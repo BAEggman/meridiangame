@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a292d">
+<title>사암마작 · 달빛 연습장</title>
+<style>:root{--ink:#08272a;--cream:#fff3d7;--foam:#c3dcd0;--gold:#f5ce86;--sea:#8be6c7;--rose:#ffae91;--serif:"Songti SC","Baskerville","AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif CJK KR",serif;--tw:clamp(72px,min(7.8vw,10.1vh),104px);--th:calc(var(--tw)*1.32);--pad:clamp(12px,2vh,24px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:#071d23}
+body{margin:0;color:var(--cream);text-align:center;font:500 16px/1.45 "Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+.land,.veil{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.land{background-color:#0c3436;background-size:100% 100%;background-position:center}
+.veil{z-index:-1;background:linear-gradient(180deg,#02172288 0%,transparent 17%,transparent 72%,#02191d9e),radial-gradient(ellipse at 50% 9%,#061c2680,transparent 48%)}
+button,input,select{font:inherit;color:inherit}button{touch-action:manipulation;cursor:pointer;border:none;background:none;padding:0;transition:filter .14s,background-color .14s,transform .14s}button:disabled{cursor:default;opacity:.48}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffc561;outline-offset:4px}
+button svg,.brand svg,.floret{display:inline-block;vertical-align:middle;flex-shrink:0;width:19px;height:19px}
+button:not(:disabled):active{transform:translateY(2px)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.11)}.chip:hover,.nav:hover{background:#fcf5dc19}.piece:not(:disabled):hover{transform:translateY(-6px)}}
+header,.brand,.toolbar,.row,.chips,.section,.btn,.nav,.chip,.primary,.head,.tab,.hero h1,.round,.grade,.reading,.rack,.tray,.tip,.stats,.total,.choices,.lineUp{display:flex;justify-content:center;align-items:center}
+header{height:68px;justify-content:space-between;gap:8px;padding:0 clamp(12px,3.5vw,70px);background:#041e27a8;border-bottom:1px solid #dfc2893b}
+.brand{font-family:var(--serif);font-weight:800;gap:11px;font-size:24px;letter-spacing:1px}
+.brand svg{width:36px;height:42px}.toolbar{gap:8px}.nav{gap:8px;padding:9px 13px;border-radius:10px;font-size:15px;color:var(--cream)}.nav svg,.chip svg{color:var(--gold)}.nav em{font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums}.nav.solo{width:37px;height:37px;padding:0;border:1px solid #f2dfab49;border-radius:50%}.vline{height:20px;background:#f7db9338;width:1px;margin:0 7px}
+main{width:min(92%,950px);margin:0 auto}
+.hero{padding:clamp(15px,2.7vh,34px) 0 clamp(15px,2.4vh,28px);text-shadow:0 2px 8px #08252b}
+.hero h1{margin:7px 0 0;gap:16px;font-size:clamp(34px,4.9vh,55px);line-height:1.15;letter-spacing:1px;font-weight:750;font-family:var(--serif)}
+.hero h1 span{font-size:.54em;color:var(--gold);letter-spacing:.12em;font-weight:500}
+.hero h1 .tag{font-family:system-ui;font-size:14px;letter-spacing:0}
+.grade{color:var(--gold);font-weight:650;gap:10px;font-size:15px;letter-spacing:.04em}
+.dots{display:flex;gap:6px;align-items:center}.dots i{width:7px;height:7px;transform:rotate(45deg);background:#fff3d633;border:1px solid #f1ce87a6}.dots .on{background:#ffda90;box-shadow:0 0 8px #f1cc8380}.dots .now{width:10px;height:10px}
+.board{position:relative;isolation:isolate;padding:calc(var(--pad) + 7px) clamp(16px,3vw,42px) calc(var(--pad) + 8px);background:radial-gradient(ellipse at 50% 5%,#24665a,#10463f 57%,#0c3736);border:2px solid #dfb975;border-radius:30px;box-shadow:0 2px 0 2px #59351f,0 6px 0 1px #825432,0 9px 0 #2d211b,0 19px 32px #00151782,inset 0 0 0 6px #0e302c,inset 0 0 0 7px #d3b46e8c,inset 0 0 50px #011d1bb3}
+.board:before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:21px;background:repeating-linear-gradient(35deg,#bafaed06 0 1px,transparent 1px 4px),repeating-linear-gradient(-35deg,#00171709 0 1px,transparent 1px 4px);pointer-events:none}
+.corner{position:absolute;width:50px;height:50px;left:14px;top:14px;color:#d3b674ad;pointer-events:none}.tr{left:auto;right:14px;transform:scaleX(-1)}.bl{top:auto;bottom:14px;transform:scaleY(-1)}.br{left:auto;right:14px;top:auto;bottom:14px;transform:scale(-1)}
+.row{gap:clamp(8px,1vw,14px);flex-wrap:wrap}
+.slots{display:flex;align-items:stretch;justify-content:center;gap:clamp(24px,5vw,64px)}
+.side{--hue:var(--sea);width:calc(2 * var(--tw) + 26px)}
+.side.red{--hue:var(--rose)}
+.section{color:var(--hue);gap:11px;margin-bottom:10px;font-weight:700;font-size:17px}
+.section:before,.section:after{content:"";background:linear-gradient(90deg,transparent,var(--hue));flex:1;height:1px;opacity:.56}
+.section:after{transform:scaleX(-1)}.section strong{font:700 21px var(--serif)}
+.slotrow{display:flex;gap:clamp(6px,1vw,13px);justify-content:center}
+.piece,.space,.entry{width:var(--tw);height:var(--th);display:inline-flex;align-items:center;justify-content:center;flex-direction:column;position:relative;flex-shrink:0;border-radius:calc(var(--tw)*.12)}
+.piece{font-weight:600;background:linear-gradient(123deg,#fffdf1 5%,#fbf3d8 60%,#ead8b0);color:#153b38;border:1px solid #b59967;box-shadow:inset 1px 2px 1px #fffef4,inset 0 -3px 0 #c9b388,0 3px #b89e6b,0 6px #428277,0 8px #08312c,0 10px 9px #00141087;user-select:none;line-height:1}
+.piece:before{content:"";inset:5px;position:absolute;border:1px solid #bda4724d;border-radius:calc(var(--tw)*.078);pointer-events:none}
+.piece b{display:block;font-family:var(--serif);font-weight:900;font-size:calc(var(--tw)*.375);line-height:1.02;letter-spacing:.01em;text-shadow:0 1px white}
+.piece.long b{font-size:calc(var(--tw)*.276);line-height:1}
+.piece small{display:block;font-size:calc(var(--tw)*.174);font-weight:700;letter-spacing:.025em;margin-top:calc(var(--tw)*.06);color:#665638}
+.side .piece b{color:#106550}.red .piece b{color:#a2392d}
+.piece .seal{position:absolute;right:8%;top:8%;font:700 calc(var(--tw)*.113) var(--serif);color:#a56d40}
+.piece.gold{outline:2px solid #ffd176;box-shadow:0 0 24px #ffce7052,0 7px #8d744a}
+.space,.entry{background:#082b2ca8;border:1.5px dashed #93ba9f73;box-shadow:inset 0 3px 12px #02191370;color:#aacbb4}
+.space.focus{color:#ffde9d;border-color:#ffdb83;background:#e1a85418;box-shadow:inset 0 0 16px #ffc76012,0 0 16px #ffd7781c}
+.space b{font-size:calc(var(--tw)*.36);font-weight:500}
+.space small{font-size:calc(var(--tw)*.17);font-weight:600}
+.space .sv{font:700 calc(var(--tw)*.23) var(--serif);color:var(--hue);margin-bottom:6px}
+.space em{font-style:normal;font-size:calc(var(--tw)*.18);color:var(--cream)}
+.entry{height:calc(var(--th)*.74);width:var(--tw);font-size:calc(var(--tw)*.23);padding:0 3px;text-align:center;border:1px solid #ffdf9f80;color:var(--cream);background:#082e2c}
+.entry::placeholder{color:#bdd6bd80;font-size:14px}
+.divider{display:flex;align-items:center;gap:11px;max-width:750px;margin:calc(var(--pad) + 7px) auto 12px;color:#eed097}
+.divider:before,.divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#ffe1ac6b)}.divider:after{transform:scaleX(-1)}.floret{width:22px;height:22px}
+.cue{font-size:clamp(17px,1.54vw,21px);line-height:1.47;font-weight:650;letter-spacing:-.018em}.cue b,.golden,.memo strong{color:var(--gold)}
+.faint,.tip{color:var(--foam);font-size:15px}.tip{padding:4px 0 0;gap:7px}.tip + .cue{margin-top:4px}
+.rack,.tray{flex-wrap:wrap;gap:clamp(9px,1.25vw,17px);margin:16px auto 0}
+.rack{position:relative;width:fit-content;padding:0 clamp(28px,5vw,68px) 18px;isolation:isolate}
+.rack:after{content:"";height:16px;bottom:0;left:0;right:0;position:absolute;border-radius:6px;z-index:-1;background:linear-gradient(#efc386 0,#b07840 19%,#754326 33%,#492715 76%,#2d1811 85%,#855331);box-shadow:0 6px 7px #00171875,inset 0 0 0 1px #4f2c20}
+.rack .piece{--tw:clamp(77px,min(8.6vw,10.35vh),110px);--th:calc(var(--tw)*1.32);transform-origin:bottom}
+.memo{font-size:16px;line-height:1.6;margin:11px auto 0;color:#f1dcb5}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:18px}
+.primary,.btn,.chip{gap:7px;font-weight:650;font-size:15px;border:1px solid #e8cf935e;border-radius:14px;min-height:42px;padding:9px 17px}.chip{border-radius:30px;color:var(--cream);background:#071f24aa}
+.primary{background:linear-gradient(#ffe5a9,#eec07b);border-color:#fce8b6;color:#402e18;box-shadow:0 3px 0 #8a5728,0 6px 11px #041a1c66;font-weight:750}
+.btn{background:#062d2b70;color:#ffedcc}.btn.active,.nav.active{color:#ffdf94;border-color:#ffd383;background:#fbcd7520}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px auto 12px;width:97%;flex-wrap:wrap}.stats{gap:15px;font-size:14px;color:#e3e9dc}.stats b{color:var(--gold);font-weight:700}.chips{gap:7px;flex-wrap:wrap}
+.label{font-size:14px;color:#c8dfd3;letter-spacing:.05em;font-weight:650;margin:12px 0 5px}.subrow{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px auto;flex-wrap:wrap}.subrow .tray{margin:0}.subrow .label{margin:0}
+.compact{--tw:clamp(60px,min(6vw,8.3vh),82px);--th:calc(var(--tw)*1.28)}.compact .slots{gap:34px}.compact .divider{margin:20px auto 10px}.compact .memo{font-size:14px}
+.mini{--tw:clamp(51px,min(6.5vw,7.7vh),74px);--th:calc(var(--tw)*1.3);gap:10px;margin-top:8px;padding-bottom:8px}
+.piece.marked,.piece.picked{transform:translateY(-5px);outline:2px solid #ffd570}.piece.picked{opacity:.42;box-shadow:0 3px 0 #072c29;outline:0}.piece.picked:after{content:attr(data-pos);position:absolute;inset:0;border-radius:inherit;color:#fff9de;background:#062922e6;display:grid;place-items:center;font-size:22px}
+.choices{margin:16px auto;gap:12px;flex-wrap:wrap}.answer{background:linear-gradient(#fff6db,#eddaac);border:1px solid #ffefc0;color:#143b36;border-radius:13px;padding:16px;min-width:132px;box-shadow:0 4px #93744d,0 7px #143931}.answer b{display:block;font:700 22px var(--serif);margin-bottom:4px}
+.advice,.warning,.gain{margin:12px auto 0;max-width:720px;font-size:15px;line-height:1.5}.warning{color:#ffd690}.advice{padding:11px 12px;border-radius:11px;background:#06232791;color:#ffe4b5}.gain{color:var(--gold);font-size:20px;font-weight:700}.success .side .piece{animation:bloom .45s ease-out}.success .side.red .piece{animation-delay:.07s}
+@keyframes bloom{0%{transform:translateY(6px);opacity:.7}45%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+.sheetBody{padding:22px 24px 26px}.head{justify-content:space-between;padding:15px 21px;position:sticky;top:0;z-index:3;background:#103a38;border-bottom:1px solid #ad9d6747}.head h2{font-size:23px;margin:0;font-family:var(--serif)}.close{font-size:24px;width:36px;height:36px;border:1px solid #ead9a658;border-radius:50%}
+dialog{padding:0;background:#0b2d2c;border:1px solid #d2ac6d;color:var(--cream);border-radius:22px;width:min(92%,720px);max-height:90dvh;overscroll-behavior:contain;box-shadow:0 24px 100px #020e13;text-align:left;line-height:1.6}
+dialog::backdrop{background:#02141bba;backdrop-filter:blur(4px)}
+dialog h3{font-size:18px;margin:18px 0 6px;color:#ffdc9a}dialog h3:first-child{margin-top:0}dialog p{margin:5px 0 12px;color:#d8e3d8}dialog ol{padding-left:23px}dialog li{margin-bottom:8px}
+.total{gap:7px;padding-bottom:14px;justify-content:space-evenly;text-align:center}.total div{font-size:14px;color:#bed9cd}.total b{display:block;font-variant-numeric:tabular-nums;color:var(--gold);font-size:24px}
+.matrix{display:grid;grid-template-columns:minmax(32px,.62fr) repeat(4,1fr);gap:6px;align-items:center;margin-top:12px}.cell{padding:8px 0 7px;border-radius:9px;background:#1b4741;line-height:1.3;font-size:15px;border:1px solid #aadacc25}.cell small{color:#c9ddcc;display:block;font-size:12px;margin-top:4px}.cell.ready{background:#1d594b;color:#9ef3cf}.cell.todo{border-color:#ffd485;color:#ffd890}.cell.live{outline:2px solid var(--gold)}.chan{font-size:15px;text-align:center;color:#f3d998}.pickset{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:12px 0}.desc{padding:14px;border:1px solid #f5d69942;border-radius:12px;text-align:center;margin:12px 0}.legend{color:#d4e5d7;font-size:14px}
+.lineUp{justify-content:space-between;gap:12px;margin:14px 0;padding-bottom:12px;border-bottom:1px solid #fbdfa226}.lineUp .btn{flex-shrink:0}summary{cursor:pointer;color:#ffdb9e}.credits{font-size:14px}.hidden{display:none!important}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus:not(:focus-visible){outline:none}
+@media(max-width:820px){
+:root{--tw:clamp(55px,14vw,82px);--th:calc(var(--tw)*1.35)}.brand{font-size:21px;gap:6px}.brand svg{width:29px}.nav{gap:5px;padding:8px}.vline{display:none}header{padding:0 17px}.toolbar{gap:4px}.rack .piece{--tw:clamp(66px,18vw,88px)}.stats{gap:10px}.nav.solo{width:34px;height:34px}
+}
+@media(max-width:620px){
+:root{--tw:clamp(51px,16.8vw,78px);--pad:15px}
+.land{background-size:132% 100%;background-position:53% 0}.veil{background:linear-gradient(#00182077,transparent 38%,#011c2355)}
+header{height:56px;padding:0 10px;gap:5px}.brand{font-size:18px;letter-spacing:0}.brand svg{width:25px;height:31px}.nav{font-size:14px;padding:6px;gap:4px}.nav svg{width:17px}.nav em,.hideS{display:none}.toolbar{gap:2px}.nav.solo{border:none;width:31px}.nav.solo svg{width:19px}
+main{width:95%}.hero{padding:19px 0}.hero h1{font-size:33px;gap:11px}.grade{font-size:13px}.board{padding:23px 13px 24px;border-radius:22px}.board:before{border-radius:16px}.corner{width:30px;height:30px;top:12px;left:12px}.tr,.br{right:12px;left:auto}.bl,.br{bottom:12px;top:auto}
+.slots,.compact .slots{gap:15px}.side{width:calc(var(--tw)*2 + 10px)}.section{font-size:15px;margin-bottom:9px;gap:6px}.section strong{font-size:18px}
+.cue{font-size:17px}.memo{font-size:14px;padding:0 5px}.rack{padding:0 26px 18px;gap:12px;margin-top:16px}.rack .piece{--tw:clamp(62px,20.5vw,88px)}.tip,.faint{font-size:14px}
+footer{justify-content:center;gap:12px;flex-direction:column}.chip,.btn,.primary{font-size:14px;min-height:41px;padding:8px 13px}.chip{padding:7px 11px}.stats{gap:12px;font-size:14px}
+.mini,.compact .mini{--tw:clamp(46px,13.5vw,64px);gap:8px;row-gap:17px}.mini.many{--tw:clamp(42px,12.5vw,59px);max-width:295px}.subrow{flex-direction:column;gap:8px}.subrow .tray{gap:14px}.compact{--tw:clamp(49px,15vw,71px)}.label{margin-top:9px}
+.compact .actions{gap:8px;margin-top:13px}.compact .divider{margin-top:18px}.compact .cue{font-size:16px}
+.sheetBody{padding:16px 12px 22px}.head{padding:12px 16px}.matrix{gap:5px}.cell{font-size:13px}.cell small{font-size:11px}.chan{font-size:13px}.choices{gap:12px}.answer{min-width:43%;font-size:15px;padding:11px 8px}.answer b{font-size:19px}.advice,.warning{font-size:14px}.lineUp{gap:6px;font-size:14px}
+}
+@media(max-height:760px) and (min-width:621px){header{height:54px}.hero{padding:12px 0}.hero h1{font-size:35px}.board{padding-top:17px;padding-bottom:19px}.memo{margin-top:8px}.rack{margin-top:12px}.divider{margin:17px auto 8px}.actions{margin-top:12px}.cue{font-size:17px}.compact .section{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+.answer small{display:block;font-size:13px;margin-top:4px}
+@media(max-aspect-ratio:1/1){
+.land{background-size:100% 51%;background-position:50% 0;background-repeat:no-repeat;background-color:#09292c;mask-image:linear-gradient(to bottom,#000 0 29%,transparent 52%)}
+}
+@media(max-width:620px){
+.land{background-size:120% 115vw;background-position:center 11px}
+.hero{padding:16px 0 19px}.hero h1{font-size:clamp(26px,7.2vw,33px)}
+.hero h1:has(.tag){gap:5px;font-size:25px}.hero h1 .tag{font-size:12px}
+.pickset .btn{font-size:13px;padding:7px 9px}.compact .pickset{gap:6px;margin:8px 0}.compact .pickset .btn{font-size:13px;min-height:37px;padding:6px 9px}
+}
+@media(max-width:365px){.nav>svg{display:none}.nav.solo svg{display:block}.brand{font-size:16px}.hero h1{font-size:24px}.chip,.btn{font-size:13px}}
+a.homeLink{color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #f2dfab49;border-radius:10px;font-size:14px;font-weight:650;white-space:nowrap}
+.homeLink svg{width:18px;height:18px}.homeLink:focus-visible,.homeLink:hover{background:#fff1ca25}
+.brandRow{display:flex;align-items:center;gap:16px}
+@media(max-width:720px){.brandRow{gap:7px}.homeLink span,.brandRow .brand svg{display:none}a.homeLink{padding:6px}}
+@media(max-width:355px){header{padding:0 5px}.brandRow{gap:4px}.toolbar{gap:0}.nav{padding-inline:4px}}
+</style>
+</head>
+<body>
+<div class="land" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTYwMCA5ODAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiIHdpZHRoPSIxNjAwIiBoZWlnaHQ9Ijk4MCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InNqc2t5IiB4Mj0iMCIgeTI9IjEiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMDQxODI3Ii8+PHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiMwZDMyNDAiLz48c3RvcCBvZmZzZXQ9Ii4zNCIgc3RvcC1jb2xvcj0iIzI0NjE2MyIvPjxzdG9wIG9mZnNldD0iLjQ4IiBzdG9wLWNvbG9yPSIjNjhhNTlhIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiMyZTc3NzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNjIzMmMiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJzamhhbG8iPjxzdG9wIHN0b3AtY29sb3I9IiNmN2Q0ODgiIHN0b3Atb3BhY2l0eT0iLjYzIi8+PHN0b3Agb2Zmc2V0PSIuMzIiIHN0b3AtY29sb3I9IiNlZGNlODYiIHN0b3Atb3BhY2l0eT0iLjMiLz48c3RvcCBvZmZzZXQ9Ii41MyIgc3RvcC1jb2xvcj0iI2U3ZDA5NCIgc3RvcC1vcGFjaXR5PSIuMTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhZmRkYTYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2ptb29uIiB4Mj0iLjE1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjRjZSIvPjxzdG9wIG9mZnNldD0iLjQ4IiBzdG9wLWNvbG9yPSIjZmZkZjk3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBhMTVjIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzam1pc3QiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzQzNmU2YiIvPjxzdG9wIG9mZnNldD0iLjU4IiBzdG9wLWNvbG9yPSIjNjA5MTg1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYmVkMGE1Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzanJhbmdlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMxYzRlNTUiLz48c3RvcCBvZmZzZXQ9Ii42MiIgc3RvcC1jb2xvcj0iIzNiNzg3NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkyYjk5ZCIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2pyaWRnZSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMTIzNjQwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiMxNzU3NWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1MjhlODAiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNqd2FsbCIgeDI9Ii4wOCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMwZDI2MzIiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzEwM2Y0NiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI5NjM1ZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2pjbGlmZiIgeDE9IjAiIHgyPSIuNiIgeTI9IjEiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMTk0NDQzIi8+PHN0b3Agb2Zmc2V0PSIuMyIgc3RvcC1jb2xvcj0iIzEwMmYzNCIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjMDcxZTI5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDQxOTI1Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2p3YXRlciIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNzlhMDk0Ii8+PHN0b3Agb2Zmc2V0PSIuMTMiIHN0b3AtY29sb3I9IiM0ZDg2ODEiLz48c3RvcCBvZmZzZXQ9Ii40MiIgc3RvcC1jb2xvcj0iIzI3NWQ1ZCIvPjxzdG9wIG9mZnNldD0iLjgzIiBzdG9wLWNvbG9yPSIjMGMzMDNjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUxOTIyIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJzanNoYWRlIiBjeD0iLjUiIGN5PSIuMyIgcj0iLjUiPjxzdG9wIHN0b3AtY29sb3I9IiMwMzFiMjgiIHN0b3Atb3BhY2l0eT0iLjkzIi8+PHN0b3Agb2Zmc2V0PSIuNDEiIHN0b3AtY29sb3I9IiMwNDFkMjkiIHN0b3Atb3BhY2l0eT0iLjc3Ii8+PHN0b3Agb2Zmc2V0PSIuODIiIHN0b3AtY29sb3I9IiMwNDE4MjYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2pmYWRlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMwNTE1MWUiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMDUxNTFlIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzE0MWQiIHN0b3Atb3BhY2l0eT0iLjg0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzanJvb2YiIHgyPSIuMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNzZiNjgiLz48c3RvcCBvZmZzZXQ9Ii41NCIgc3RvcC1jb2xvcj0iIzEzNDU0ZCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBhMjgzMyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2pwYXBlciIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZGI4NzQ2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZGM4MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZkYWQ1NSIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0ic2psaWdodCI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZDE3NiIgc3RvcC1vcGFjaXR5PSIuNzQiLz48c3RvcCBvZmZzZXQ9Ii40IiBzdG9wLWNvbG9yPSIjZmZjNjYxIiBzdG9wLW9wYWNpdHk9Ii4zMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y4OWQ0NyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHBhdHRlcm4gaWQ9InNqZ2xhc3MiIHdpZHRoPSI4IiBoZWlnaHQ9IjkiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0wIDlWMEg4TTQgMFY5TTAgNUg4IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NDM0MjMiIHN0cm9rZS13aWR0aD0iLjc1Ii8+PC9wYXR0ZXJuPgo8cGF0dGVybiBpZD0ic2p0aWxlIiB3aWR0aD0iNiIgaGVpZ2h0PSI1IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCAxUTMgNSA2IDEiIHN0cm9rZT0iIzU4OTI4NyIgc3Ryb2tlLXdpZHRoPSIuOCIgZmlsbD0ibm9uZSIvPjwvcGF0dGVybj4KPGcgaWQ9InNqc3RhciIgZmlsbD0iI2YyZDQ4YyI+PHBhdGggZD0iTTAtNlEuNC0uMiA0LjUgMCAuNS40IDAgNi0uNC41LTQuNSAwLS40LS41IDAtNloiLz48Y2lyY2xlIHI9IjEuMiIgZmlsbD0iI2ZmZWFjNCIvPjwvZz4KPHBhdGggaWQ9InNqcmVlZCIgZD0iTTAgMUwtLjUtMTctNy0yMS0yLTIwLTktMjgtNC0yNi02LTMwLTItMjgtNy0zNi0zLTM0LTUtMzktMi0zNy0zLTQzLTEtNDEgMC00OSAxLTQyIDMtNDMgMi0zOCA1LTQwIDMtMzUgNy0zNyA0LTMxIDgtMzIgMy0yNiAxMC0yOCA0LTIyIDgtMjEgMi0xOSAxIDFaIi8+CjxnIGlkPSJzamZvcmVzdCI+PHVzZSB4bGluazpocmVmPSIjc2pyZWVkIiB0cmFuc2Zvcm09InNjYWxlKC44IC43KSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcmVlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiAxKSBzY2FsZSguNjUgLjkpIi8+PHVzZSB4bGluazpocmVmPSIjc2pyZWVkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiAzKSBzY2FsZSguNTYgLjU2KSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcmVlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTggNykgc2NhbGUoLjY2IC43OCkiLz48dXNlIHhsaW5rOmhyZWY9IiNzanJlZWQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzIDEyKSBzY2FsZSguNiAuNjIpIi8+PHVzZSB4bGluazpocmVmPSIjc2pyZWVkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOSAxMCkgc2NhbGUoLjg0IC44NSkiLz48dXNlIHhsaW5rOmhyZWY9IiNzanJlZWQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1IDE2KSBzY2FsZSguNzQgLjUxKSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcmVlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzggMTgpIHNjYWxlKC44NSAuOTYpIi8+PHVzZSB4bGluazpocmVmPSIjc2pyZWVkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiAyMikgc2NhbGUoLjY4IC42KSIvPjwvZz4KPGcgaWQ9InNqY3Jlc3QiPjxwYXRoIGQ9Ik0tMSAwQy02LTUtMTUtMTMtMjQtMTJMLTE5LTEwUS0yNi0xMS0zMy02TC0yNS04LTI5LTRRLTEyLTExLTgtMUwtMTUgMC0xMyAyLTIzIDQtMTEgMy0xOCA1LTkgNC02IDVDLTQgNyAyIDcgOCAzUTE0IDAgMTggMlQzMCAxTDM4IDAgMjktMVEyNS00IDIxLTFDMTYgMCAxMy00IDUtM1E5LTE2IDE4LTE4TDE0LTE5UTIwLTIxIDIxLTI0TDE3LTIzTDIxLTI3UTUtMjItMi0xMFoiLz48L2c+CjxnIGlkPSJzamNsb3VkIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBkPSJNMCAzM0gxMTRDMTMwIDMzIDEyNiAyNCAxMTQgMjRIODNDNTcgMjQgNjUgMTAgNzggMTBIMTAxQzEwNy01IDEyNy0yIDEyOSA3QzE0MC0xNCAxNzAtOCAxNzIgOUMxODggNiAxOTUgMTggMjA2IDE4SDIzM0MyNTEgMTggMjQ4IDI3IDIzOSAyN0gyMTZDMjA3IDI3IDIwNiAzNCAyMjAgMzRIMzMyIi8+CjxwYXRoIGQ9Ik0zOCAzOUgxNzBDMTgwIDM5IDE4NCAzMCAxNzQgMzBIMTQ4QzEzNiAzMCAxMzkgMjIgMTQ4IDIySDE3OUMxODkgMjIgMTkwIDMwIDIwMyAzME0xMTggMTlIODNRNzAgMTkgODAgMTVIMTA1QzEwOCA0IDEyMiAyIDEyOCAxNEMxNDctOCAxNjUgMyAxNjUgMTNNMjE0IDIzSDIzM00yMzkgMzlIMjkyIi8+CjwvZz4KPGcgaWQ9InNqbmVlZGxlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTAgN1EtMTYgNC0yNyA3TC0yNCA0LTMxIDUtMjYgMi0zMyAyLTI4IDAtMzEtMS0yNC0zLTI4LTQtMjUtNi0xOS02LTIzLTEwLTE3LTktMTktMTMtMTItMTEtMTQtMTUtOC0xMy03LTE3LTMtMTYtNC0yMCAxLTE3IDUtMjAgNi0xNyAxMC0xOCA5LTE1IDE0LTE2IDEyLTEzIDE5LTEyIDE2LTEwIDIzLTEwIDIyLTcgMjgtNiAyNC00IDMxLTMgMjctMSAzNCAxIDI4IDIgMzMgNSAyNSA0IDI3IDZRMTIgMyAwIDdaIi8+CjxwYXRoIGQ9Ik0tMjctMUwtMTctNS0yMi02LTEzLTctMTQtMTEtOS05LTQtMTUgMS0xMiA1LTE3IDktMTIgMTYtMTEgMTMtOSAyMy03IDIxLTUgMjktMk0tMjkgM0wtMjEgMC0xOSAxLTExLTUtOC00LTMtOSA1LTcgMTQtNiAxOC0zIDI3IDBNLTE2IDFMLTgtMS0zLTUgMi0zIDUtNCAxMy0xIDE3IDEiIHN0cm9rZT0iIzcyYTA4MiIgc3Ryb2tlLXdpZHRoPSIxLjE1IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuMzQiLz4KPHBhdGggZD0iTS0yNCA0TC0yMCAzTS0xOC0zTC0xMi01TS0xMC0xMUwtNS0xNE0tMTAgMkwtNSAwTTEtMTFMNC0xNE0xMi05TDE3LTlNMjAtNEwyNC0zIiBzdHJva2U9IiNiN2JhODYiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iLjk1IiBvcGFjaXR5PSIuNTMiLz4KPC9nPgo8ZyBpZD0ic2pzcHJheSI+CjxwYXRoIGQ9Ik0wIDQwUTQgMjctMS04UTYgOSA1IDIyTDIwIDYgMTYgMCAyMiA0IDMxLTYgMjUgNCA0MCAyIDI0IDggNiAyNyAzIDQwWk02IDMyTC0yMSAxMS0zOSA4LTI3IDctMzIgMi0yMiA2LTE5LTItMTggOFoiLz4KPHVzZSB4bGluazpocmVmPSIjc2puZWVkbGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yOSAyKSByb3RhdGUoLTkpIHNjYWxlKC43MSAuNzcpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqbmVlZGxlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMCAtNCkgcm90YXRlKDkpIHNjYWxlKC44OSAuODEpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqbmVlZGxlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyIC0xNCkgc2NhbGUoMS4xMiAuOTgpIi8+CjwvZz4KPGcgaWQ9InNqcGluZSI+CjxwYXRoIGQ9Ik0tMjEgMTBRLTE3LTExLTQtMjVDMTEtMzYgMjgtNDIgMzQtNTdMMzUtNjZRMzYtOTEgNjctMTAxTDg3LTEwNCA5NC0xMDkgMTIzLTExNiAxNTYtMTEzIDEyMi0xMTAgOTgtMTAyIDgyLTk1UTU0LTkyIDUxLTY3UTQ4LTM5IDI0LTMxTDE5LTI0IDAgMTBaIi8+CjxwYXRoIGQ9Ik00MC02OFE0NS0xMDAgMzAtMTE0TDExLTEyMyA0LTE0MFEtMS0xNTAgMS0xNjZMNi0xNDUgMTYtMTMxIDQwLTEyM1E2MC0xMDcgNDYtNzJaTTcxLTk4TDk2LTEyNSAxMDctMTQ4IDE0Mi0xNjIgMTQzLTE3NCAxNDgtMTU4IDExNi0xNDMgMTA4LTEyNiAxMTgtMTI4IDExMS0xMjMgMTAwLTEyMCA4Ny05OFpNMTI1LTExMUwxNDQtMTAyIDE2OS05OSAxOTQtMTA4IDE2OS05NCAxNTAtOTMgMTM5LTk3IDEyNC0xMDAgMTAyLTEwNVpNMTAtMTIzTC01LTExNC0yMy0xMTYtMzgtMTI5LTIxLTEyMS02LTEyMSA0LTEyOFoiLz4KPHBhdGggZD0iTS0xMSAzUS01LTE5IDExLTI3VDQyLTU1UTQ3LTYyIDQ2LTcxTTUtMjRRMjYtMzUgMzQtNDZNMzctNjlRNDQtOTQgNzEtMTAwTDgwLTEwME00Ni05M1E0MC0xMTEgMjItMTE4TDEzLTEyNE03LTEzNkwxMi0xMzYgMTktMTI4IDI4LTEyOE02Mi05MUw4MS05NCA5Ni0xMDMgMTE4LTEwOU04NC0xMDRMOTgtMTIyIDEwMy0xMjMgMTA2LTEzME0xMzYtMTA1TDE1Mi0xMDAgMTY5LTk5IiBmaWxsPSJub25lIiBzdHJva2U9IiM1NDg2NzMiIHN0cm9rZS13aWR0aD0iMS41NSIgb3BhY2l0eT0iLjQ3Ii8+CjxwYXRoIGQ9Ik0tMTAtN0w3LTI4IDIyLTMzTTM4LTU0TDQzLTY4IDQ5LTc3TTQzLTEwMFEzNi0xMTIgMjAtMTE5TTQ2LTgzUTU0LTk0IDY5LTk3TTgyLTEwMUw5OS0xMDcgMTEyLTEwOE05NS0xMTZMMTAxLTEyMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2JiNzczIiBvcGFjaXR5PSIuNSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzanNwcmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjcgLTExNykgcm90YXRlKDcpIHNjYWxlKC44MyAuNTUpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3Nqc3ByYXkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc2IC0xMjYpIHJvdGF0ZSgtNikgc2NhbGUoLjk4IC43NCkiLz4KPHVzZSB4bGluazpocmVmPSIjc2pzcHJheSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQ5IC0xODApIHJvdGF0ZSgxMykgc2NhbGUoLjk0IC42NSkiLz4KPHVzZSB4bGluazpocmVmPSIjc2pzcHJheSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTA3IC0xODQpIHJvdGF0ZSgtMTQpIHNjYWxlKDEuMTUgLjk5KSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzanNwcmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMCAtMTU5KSByb3RhdGUoLTgpIHNjYWxlKDEuMDggLjc3KSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzanNwcmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjcgLTE1MSkgcm90YXRlKC0zKSBzY2FsZSguOTEgLjYpIi8+CjwvZz4KPGcgaWQ9InNqd2luZG93Ij48cmVjdCB3aWR0aD0iMjUiIGhlaWdodD0iMzYiIGZpbGw9InVybCgjc2pwYXBlcikiLz48cmVjdCB3aWR0aD0iMjUiIGhlaWdodD0iMzYiIGZpbGw9InVybCgjc2pnbGFzcykiLz48cGF0aCBkPSJNMCAwVjM2SDI1VjBaTTEyLjUgMFYzNk0wIDdIMjVNMCAzMEgyNSIgc3Ryb2tlPSIjNDQyYTI0IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L2c+CjxnIGlkPSJzanBvc3QiPjxwYXRoIGZpbGw9IiM1YjM0MmIiIGQ9Ik0tNCAxOTFINEw2IDIzN0gtNVoiLz48cGF0aCBzdHJva2U9IiNkZjk5NTIiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNLTMgMTkyVjIzNiIvPjxwYXRoIGQ9Ik0tNSAyMzFINlYyMzhILTVaTS02IDE5M0g1VjE5OUgtNloiIGZpbGw9IiMxNDJlMzIiLz48cGF0aCBzdHJva2U9IiNiNzg2NGEiIGQ9Ik0tNSAyMzFINk0tNSAxOTlINiIvPjwvZz4KPGcgaWQ9InNqYnJhY2tldCI+CjxwYXRoIGQ9Ik0tMTIgMFY0TC04IDYtNiAxMC0yIDExVjE2SDNWMTFMNyA5IDggNSAxMiA0VjBaIiBmaWxsPSIjMTE1MjRkIiBzdHJva2U9IiMwODI2MmEiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0tMTEgM0gxMU0tNyA3SDdNLTMgMTFIMyIgc3Ryb2tlPSIjYzc5ODUzIiBzdHJva2Utd2lkdGg9IjEuMyIvPgo8cGF0aCBkPSJNLTYgMUwtMiA2IDAgNSAyIDYgNiAxIiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjhkNzgiLz4KPC9nPgo8ZyBpZD0ic2psYW50ZXJuIj48Y2lyY2xlIGN5PSI3IiByPSIyMyIgZmlsbD0idXJsKCNzamxpZ2h0KSIvPjxwYXRoIGQ9Ik0wLTE1VjBNMCAxNVYyMyIgc3Ryb2tlPSIjMzIxZjFkIi8+PHJlY3QgeD0iLTUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNSIgcng9IjQuOCIgZmlsbD0idXJsKCNzanBhcGVyKSIgc3Ryb2tlPSIjZTk4OTQyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwYXRoIGQ9Ik0tMyAwSDNNLTMgMTVIMyIgc3Ryb2tlPSIjNjUzYTI2IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMCAxNlYyNCIgc3Ryb2tlPSIjZGU4OTQzIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+CjxnIGlkPSJzanJhaWwiIHN0cm9rZT0iIzE1MWUyMyIgZmlsbD0iIzY4M2QyYyIgc3Ryb2tlLXdpZHRoPSIuNyI+CjxwYXRoIGQ9Ik0wIDFIMjFWM0gwWk0wIDdIMjFWOUgwWk0wLTJIM1YxNEgwWk05IDNIMTFWMTRIOVpNMTUgM0gxN1YxNEgxNVoiLz48cGF0aCBkPSJNMCAxSDIxTTAtMUgzIiBzdHJva2U9IiNjZTk0NGIiIHN0cm9rZS13aWR0aD0iMS4xIi8+CjwvZz4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5ODAiIGZpbGw9InVybCgjc2pza3kpIi8+CjxjaXJjbGUgY3g9IjI3MCIgY3k9IjE4MyIgcj0iMjgxIiBmaWxsPSJ1cmwoI3NqaGFsbykiLz4KPGVsbGlwc2UgY3g9IjEzNjYiIGN5PSIyNDMiIHJ4PSIzMTAiIHJ5PSIyMDUiIGZpbGw9InVybCgjc2poYWxvKSIgb3BhY2l0eT0iLjI4Ii8+CjxnIHN0cm9rZT0iIzljYzRhYSIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIuNzUiIG9wYWNpdHk9Ii4yMSI+CjxwYXRoIGQ9Ik0wIDE1MVE0OSAxNDUgMTM5IDE1MFQyNDMgMTQ0TTUwIDE0N1E4OCAxNDIgMTIzIDE0NU0zMTEgODdRMzU0IDc4IDM5MiA4OVQ0OTIgODhNMzY4IDkxUTM5NyA5NyA0MzIgOTNNMTAxNCAxMjNRMTEwNCAxMDYgMTE2NSAxMjBUMTI3MiAxMjRNMTIyOCAxMTlRMTI1OSAxMjAgMTI3OSAxMTVNMTQzMiAxNDdDMTUxMSAxNDkgMTUwOSAxMjggMTYwMCAxMzgiLz4KPC9nPgo8ZyBzdHJva2U9IiNmOWRjOTMiIGZpbGw9Im5vbmUiIG9wYWNpdHk9Ii4yOSI+PGNpcmNsZSBjeD0iMjcwIiBjeT0iMTgzIiByPSI4NSIvPjxjaXJjbGUgY3g9IjI3MCIgY3k9IjE4MyIgcj0iODkiIHN0cm9rZS13aWR0aD0iLjQ1Ii8+PC9nPgo8Y2lyY2xlIGN4PSIyNzAiIGN5PSIxODMiIHI9Ijc2IiBmaWxsPSJ1cmwoI3NqbW9vbikiIHN0cm9rZT0iI2ZmZTZhYyIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGZpbGw9IiNmZmYyYjciIG9wYWNpdHk9Ii4yNyIgZD0iTTIwMiAxNDhRMjMxIDE0MyAyMzYgMTM5TDIzMiAxMzUgMjU2IDEzM1EyNjggMTIyIDI4NiAxMzZMMzA3IDEzNyAyNjYgMTQyIDIyMCAxNDRaTTIxNCAxODBRMjQ2IDE3MyAyNjUgMTc5TDI4MyAxNzUgMzAyIDE3OCAzMjQgMTc3IDI4NiAxODFIMjQ3Wk0yNDcgMjIxTDI2OSAyMTQgMjkwIDIxNiAzMTggMjEyIDMzNCAyMTYgMzExIDIxNiAyNzcgMjE5WiIvPgo8ZyBmaWxsPSIjZjdlOWM1IiBvcGFjaXR5PSIuNTEiPgo8cGF0aCBkPSJNMCAxMjZINzdMOTYgMTIzTDEyMyAxMjQgMTYwIDExOSAxODUgMTE2IDIwMiAxMTkgMjU2IDEyMSAyMDMgMTIzSDE1MEwxMjYgMTI3WiIvPgo8cGF0aCBkPSJNNjkgMTY4SDEwNUwxMTkgMTY0IDE0MyAxNjUgMTU0IDE2M0gxNzdRMTg4IDE1NyAyMDggMTU5TDI0NiAxNjMgMTg3IDE2NCAxNzMgMTY2WiIvPgo8cGF0aCBkPSJNMTI4IDE3NkwxNjMgMTcyIDE4MSAxNzQgMjA2IDE3MUgyMzVMMjE3IDE3NVoiLz4KPHBhdGggZD0iTTI5MCAxMzVMMzAyIDEzMUgzMzdMMzc3IDEyNyA0MDIgMTMwIDQzMyAxMzEgMzY2IDEzMiAzNDIgMTM1WiIgb3BhY2l0eT0iLjUiLz4KPC9nPgo8ZyBmaWxsPSIjNDE1ZTU4IiBvcGFjaXR5PSIuNDciPgo8cGF0aCBkPSJNNDUgMjAwTDE1NiAxOTcgMTg3IDE5OCAyMDIgMTk0SDIzMkwyNzYgMTk3IDIwNyAxOTggMTgxIDIwMVoiLz4KPHBhdGggZD0iTTExMyAyMDZIMTgzTDE5NSAyMDJIMjM4TDIyNyAyMDVIMjAyTDE2OCAyMDlaIi8+CjxwYXRoIGQ9Ik0yMzMgMjMySDI1N0wyODUgMjI4IDMwMyAyMjkgMzI2IDIyNSAzODQgMjIzIDQ0OSAyMzEgMzQwIDIzMSAzMDEgMjM0WiIvPgo8L2c+CjxnIG9wYWNpdHk9Ii41MyIgc3Ryb2tlPSIjYzhiMzZkIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjEiPgo8dXNlIHhsaW5rOmhyZWY9IiNzamNsb3VkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjQgMTU1KSBzY2FsZSguODEgLjc1KSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzamNsb3VkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOTEgMjE5KSBzY2FsZSgtLjg3IC41NSkiLz4KPHVzZSB4bGluazpocmVmPSIjc2pjbG91ZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTA5OCAxNTUpIHNjYWxlKC43NSAuNTcpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqY2xvdWQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MjcgMTkwKSBzY2FsZSgtLjc1IC43OCkiLz4KPC9nPgo8ZyBmaWxsPSIjMTEyOTMyIj4KPHVzZSB4bGluazpocmVmPSIjc2pjcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEzIDE4Mikgcm90YXRlKC03KSBzY2FsZSguODYgLjg5KSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzamNyZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzEgMTU5KSByb3RhdGUoLTgpIHNjYWxlKC41NCAuNTQpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqY3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMiAxNzUpIHJvdGF0ZSgtNSkgc2NhbGUoLjM2IC40MikiLz4KPC9nPgo8ZyBmaWxsPSIjZjNkZTk3Ij4KPHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzEgMTA3KSBzY2FsZSguNjUpIi8+PHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NzUgMTI3KSBzY2FsZSguOCkiLz4KPHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTYzIDEwNCkgc2NhbGUoLjcyKSIvPjx1c2UgeGxpbms6aHJlZj0iI3Nqc3RhciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQ1OCAxMjYpIHNjYWxlKC42NikiLz4KPHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MTcgMjAzKSBzY2FsZSguNTMpIi8+PHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTEyIDIxOCkgc2NhbGUoLjUyKSIvPgo8cGF0aCBvcGFjaXR5PSIuNjUiIGQ9Ik01MSA5OWgxdjJoLTF6TTg1IDEzNmgydjFoLTJ6TTEwNCAxMTVoMXYxaC0xek0xNjEgMTM2aDJ2MmgtMnpNMjA5IDg3aDF2MWgtMXpNMzE0IDkyaDF2MWgtMXpNMzY5IDEyM2gxdjJoLTF6TTQ0MSAxNTFoMnYyaC0yek00NjMgMTA0aDF2MWgtMXpNNTE0IDE0OWgydjJoLTJ6TTU1MCAxMjBoMXYxaC0xek01OTAgOTZoMnYyaC0yek0xMDQ5IDEyNWgydjJoLTJ6TTExNDAgMTQ0aDF2MWgtMXpNMTE5OCAxMzVoMnYyaC0yek0xMjcxIDEwMmgxdjFoLTF6TTEyOTMgMTMyaDJ2MWgtMnpNMTQxNSA5NmgydjJoLTJ6TTE0ODIgMTA1aDF2MmgtMXpNMTUzMCAxNjJoMXYxaC0xeiIvPgo8L2c+CjwhLS0gUmFpbi1zb2Z0ZW5lZCByYW5nZXMgLS0+CjxwYXRoIGZpbGw9InVybCgjc2ptaXN0KSIgZD0iTTAgMjI5TDIxIDIwOSAzMSAyMTEgNTEgMjAzIDYyIDIwNiA4MSAxOTkgMTAxIDIxNSAxMTMgMjE3IDEzNyAyNDEgMTYwIDI1MiAxNzYgMjUxIDIwMSAyNjIgMjMzIDI1NyAyNjMgMjY5IDI5MiAyNTkgMzEzIDI1NCAzMjkgMjQxIDMzOSAyNDUgMzUwIDI0MSAzNjcgMjIwIDM3MyAyMjMgMzkxIDIxNCA0MDggMjI3IDQyMCAyMjYgNDUzIDI1NyA0NzggMjYxIDUyMyAyODYgNTYzIDI5MSA2ODEgMzE1SDk5NEwxMDg4IDI1OSAxMTEyIDI0NSAxMTMxIDI0NSAxMTU0IDIxNyAxMTY1IDIxMCAxMTc5IDIxOCAxMTgzIDIxNSAxMjE0IDI0MiAxMjQxIDI1MSAxMzExIDI4MCAxNDA5IDI0NyAxNDYwIDIwMSAxNDg5IDE4NCAxNTAzIDE3OCAxNTA2IDE3MyAxNTEzIDE3OSAxNTMwIDE5MiAxNTQ1IDE5MCAxNjAwIDIxN1Y0OTBIMFoiIG9wYWNpdHk9Ii42NCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNiOGMyOWUiIG9wYWNpdHk9Ii4yNCIgc3Ryb2tlLXdpZHRoPSIxLjYiPgo8cGF0aCBkPSJNMzkxIDIxNkwzNzkgMjM1IDM2MyAyNDkgMzU3IDI2MU0zODkgMjI2TDM4MyAyMzkgMzg2IDI0MCAzNzkgMjU0TTgxIDIwM0w2OCAyMTQgNjAgMjI4TTExNjYgMjEzTDExNTcgMjMyIDExNTEgMjM0IDExNDQgMjUxTTExNzcgMjI1TDExNzUgMjM3IDExNjkgMjQzIDExNjMgMjU5TTE1MDUgMTgwTDE0ODkgMjAyIDE0ODggMjA3IDE0NzcgMjE1IDE0NjkgMjI4Ii8+CjwvZz4KPHBhdGggZmlsbD0iI2MxYzc5ZiIgb3BhY2l0eT0iLjQyIiBkPSJNMCAyNDVIMTMwTDE2OCAyNDEgMjQ1IDI1MSAyOTEgMjUwIDM0OCAyNDVIMzk0TDQyMCAyNDkgMzkzIDI0OCAzMjkgMjU0IDI3MCAyNTMgMjQ0IDI1NUg5NlpNMTExNCAyNTJMMTEzMiAyNDYgMTE4MyAyNDcgMTIzMiAyNDQgMTI2NyAyNTMgMTIxNCAyNTAgMTEzMyAyNTNaTTEzODEgMjIzTDE0NDYgMjE5IDE1MTggMjIyIDE1NzEgMjE1SDE2MDBWMjIwTDE1NTEgMjI0WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI3NqcmFuZ2UpIiBkPSJNMCAyOTdMNjUgMjU3IDEwOSAyNDAgMTQyIDIzMiAxODcgMjUwIDIwMSAyNjYgMjE3IDI2MyAyNDIgMjg3IDI3OSAyOTcgMzEyIDMwMiAzNTEgMjgyIDM4MCAyNzYgNDA5IDI1NCA0MjUgMjUxIDQ2NiAyMzcgNTAzIDI2NiA1NzUgMjkzIDkwNSAzNzQgMTA4OSAzMTIgMTE1NiAyNzYgMTIxMCAyNDQgMTIzMSAyMjkgMTI1NyAyNDYgMTI3OCAyNjcgMTMxNSAzMDAgMTM4MiAyNzggMTQ1NiAyNTggMTUwMCAyMzAgMTUyNCAyMzIgMTU1NSAyMjAgMTYwMCAyMjlWNTAzSDBaIiBvcGFjaXR5PSIuNzYiLz4KPGcgZmlsbD0iIzQ5NzY2ZSI+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0OSAyNDgpIHNjYWxlKC44NCAuMzMpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MyAyNjMpIHNjYWxlKDEgLjQxKSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NTggMjUyKSBzY2FsZSgtMSAuNDQpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMTggMjUzKSBzY2FsZSgtMSAuNDUpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1ODkgMjQ3KSBzY2FsZSgtMS43IC42KSIvPjwvZz4KPHBhdGggZD0iTTAgMjg3UTIzIDI4NSA4NiAyOTJMMTIzIDI4OSAxNTQgMjk0SDE5MkwyMTIgMjkwIDI1MCAyOTYgMzMwIDMwMSAzMDMgMzAzIDIzMCAyOTlIMTQzWk0xMTAgMzA1TDE5NiAzMDEgMjM0IDMwOUgzMDBMMTg0IDMxMVoiIGZpbGw9IiNhNmM0YTIiIG9wYWNpdHk9Ii40MSIvPgo8cGF0aCBmaWxsPSJ1cmwoI3NqcmlkZ2UpIiBkPSJNMCAyMzBMMzEgMjQwIDY3IDI2MCA4MiAyNjggMTAxIDI2NyAxMzAgMjgzIDEzOSAyOTggMTYwIDMwNCAxNzAgMzE5IDIxMSAzMzIgMjI4IDMyOSAyNjcgMzUxIDM1NCAzNjkgMzgxIDM5NCA1MDIgNDI5IDEwMDEgNDQ2IDEwNDcgNDI3IDExMTIgMzc1IDExNjMgMzUyIDEyMDcgMzEyIDEyNDQgMjk1IDEyNjQgMjkwIDEyODggMjYxIDEzNjcgMjU1IDE0MjUgMjU0IDE0ODIgMjg5IDE1MjkgMzEwIDE2MDAgMjc4VjU4MEgwWiIvPgo8ZyBmaWxsPSIjMWI0NzRiIj4KPHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5IDI0Nikgc2NhbGUoMS4xMyAuNTYpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcxIDI3NSkgc2NhbGUoMS4wNiAuNjQpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNiAyOTApIHNjYWxlKC44MiAuOCkiLz48dXNlIHhsaW5rOmhyZWY9IiNzamZvcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQzIDMxNSkgc2NhbGUoLjggLjU3KSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzAgMzMxKSBzY2FsZSgxLjIzIC42KSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMjYgMzQ2KSBzY2FsZSgxIC41OSkiLz4KPHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNzAgMzAwKSBzY2FsZSgtMS4xNSAuODMpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0NTMgMjkxKSBzY2FsZSgxLjIgLjc5KSIvPgo8L2c+CjwhLS0gTW9vbiBwYXZpbGlvbiAtLT4KPGcgZmlsbD0iIzEwMzYzZCI+PHVzZSB4bGluazpocmVmPSIjc2pwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDcyIDI5MSkgc2NhbGUoLS40NSAuNSkiLz48dXNlIHhsaW5rOmhyZWY9IiNzanBpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNDggMzA0KSBzY2FsZSgtLjQyIC4zNSkiLz48L2c+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNDApIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZmlsbD0iIzEyMmIyYyIgZD0iTS04MiAyMzNIODBMODggMjQyIDg3IDI0OUg3NUw3MiAyNzZINjZMNjUgMjQ3SC02MkwtNjAgMjgxSC02OEwtNzIgMjQ4SC04NFoiLz4KPHBhdGggZD0iTS04MSAyNDFIODNNLTczIDI1MEg3NE0tNjUgMjQ3TC00NiAyNjNNNjYgMjQ3TDQ5IDI2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODQ1MjMxIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZmlsbD0iIzI3MWUyMCIgZD0iTS01MiAxODVINTNWMjM3SC01MloiLz4KPHVzZSB4bGluazpocmVmPSIjc2p3aW5kb3ciIHg9Ii00NCIgeT0iMTk0Ii8+PHVzZSB4bGluazpocmVmPSIjc2p3aW5kb3ciIHg9Ii0xMiIgeT0iMTk0Ii8+PHVzZSB4bGluazpocmVmPSIjc2p3aW5kb3ciIHg9IjIwIiB5PSIxOTQiLz4KPGVsbGlwc2UgY3k9IjIxMyIgcng9Ijk5IiByeT0iNTkiIGZpbGw9InVybCgjc2psaWdodCkiIG9wYWNpdHk9Ii40OSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzanBvc3QiIHg9Ii02NSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcG9zdCIgeD0iLTQ4Ii8+PHVzZSB4bGluazpocmVmPSIjc2pwb3N0IiB4PSItMTYiLz48dXNlIHhsaW5rOmhyZWY9IiNzanBvc3QiIHg9IjE2Ii8+PHVzZSB4bGluazpocmVmPSIjc2pwb3N0IiB4PSI0OCIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcG9zdCIgeD0iNjUiLz4KPHBhdGggZmlsbD0iIzE0MzAyZiIgZD0iTS05NCAxNjlMLTcwIDE5MS01NyAxOTVINTdMNzAgMTkxIDk0IDE2OVoiLz4KPHBhdGggZD0iTS03MiAxODFMLTY2IDE4OEg2NUw3MyAxODJNLTY4IDE5Mkg2OCIgc3Ryb2tlPSIjYjE3YjQwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KPHVzZSB4bGluazpocmVmPSIjc2picmFja2V0IiB4PSItNjYiIHk9IjE3OSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqYnJhY2tldCIgeD0iLTQ4IiB5PSIxODIiLz48dXNlIHhsaW5rOmhyZWY9IiNzamJyYWNrZXQiIHg9Ii0xNiIgeT0iMTgyIi8+PHVzZSB4bGluazpocmVmPSIjc2picmFja2V0IiB4PSIxNiIgeT0iMTgyIi8+PHVzZSB4bGluazpocmVmPSIjc2picmFja2V0IiB4PSI0OCIgeT0iMTgyIi8+PHVzZSB4bGluazpocmVmPSIjc2picmFja2V0IiB4PSI2NiIgeT0iMTc5Ii8+CjxnIGlkPSJzamhhbGYiPgo8cGF0aCBkPSJNLTEgMTI5SDI4UTUyIDE1OCA4MyAxNjBROTggMTYzIDExMyAxNTFRMTA1IDE2NyA5NyAxNzNRNjUgMTg2LTEgMTg0WiIgZmlsbD0idXJsKCNzanJvb2YpIiBzdHJva2U9IiMwODFkMjgiIHN0cm9rZS13aWR0aD0iMi41Ii8+CjxwYXRoIGQ9Ik0tMSAxMzVIMjhRNTIgMTU5IDgxIDE2NEw5MiAxNjdRNjUgMTc4LTEgMTc5WiIgZmlsbD0idXJsKCNzanRpbGUpIi8+CjxwYXRoIGQ9Ik0xIDEzOFYxNzlNOCAxMzhMMTAgMTc5TTE1IDEzOEwxOSAxNzlNMjIgMTM4TDI4IDE3OU0yOCAxMzhMMzkgMTc4TTM1IDE0NUw0OSAxNzdNNDMgMTUxTDU4IDE3Nk01MyAxNTdMNjggMTc1TTYzIDE2MEw3OSAxNzMiIHN0cm9rZT0iIzA5MjgzMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyLjEiLz4KPHBhdGggZD0iTS0xIDEzM0gyOFE2NSAxNzIgMTAxIDE2MUwxMTQgMTUxTS0xIDE4MlE1MiAxODMgODQgMTc0TDEwNSAxNjQiIHN0cm9rZT0iIzBhMjAyOSIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSJub25lIi8+CjxwYXRoIGQ9Ik0tMSAxMzFIMjhRNTcgMTU4IDc3IDE2MFE5OSAxNjYgMTE1IDE1ME0tMSAxODFRNTkgMTgyIDg1IDE3M0wxMDUgMTYzIiBzdHJva2U9IiNjZGFiNmEiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik04NCAxNjFMODAgMTU1IDg3IDE1NyA4NCAxNTEgOTIgMTU4IDk2IDE1NiA5OCAxNTEgMTAzIDE1MyAxMDkgMTQ4IDExMyAxMzlRMTE4IDE0OSAxMDcgMTU3TDk2IDE2MloiIGZpbGw9IiMwZjI3MzAiLz4KPHBhdGggZD0iTTg0IDE1Mkw5MiAxNTcgOTggMTUxIDEwMyAxNTMgMTEwIDE0NyAxMTMgMTQwIiBzdHJva2U9IiNkY2I3NzMiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMS4yIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqbGFudGVybiIgeD0iODMiIHk9IjE5MyIvPgo8L2c+Cjx1c2UgeGxpbms6aHJlZj0iI3NqaGFsZiIgdHJhbnNmb3JtPSJzY2FsZSgtMSAxKSIvPgo8cGF0aCBkPSJNLTQzIDExNVEtMzUgMTI2LTIyIDEyNUgyMlEzNSAxMjYgNDMgMTE1TDM5IDEyNyAyNyAxMzZILTI3TC0zOSAxMjdaIiBmaWxsPSIjMTUyZjM1IiBzdHJva2U9IiMwODFjMjIiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNLTQzIDExNVEtMzUgMTI2LTIyIDEyNUgyMlEzNSAxMjYgNDMgMTE1TS0yOSAxMzFIMjkiIHN0cm9rZT0iI2UwYjI3MyIgc3Ryb2tlLXdpZHRoPSIxLjciIGZpbGw9Im5vbmUiLz4KPHVzZSB4bGluazpocmVmPSIjc2pyYWlsIiB4PSItODQiIHk9IjIyNCIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcmFpbCIgeD0iLTYzIiB5PSIyMjQiLz48dXNlIHhsaW5rOmhyZWY9IiNzanJhaWwiIHg9Ii00MiIgeT0iMjI0Ii8+PHVzZSB4bGluazpocmVmPSIjc2pyYWlsIiB4PSItMjEiIHk9IjIyNCIvPjx1c2UgeGxpbms6aHJlZj0iI3NqcmFpbCIgeD0iMCIgeT0iMjI0Ii8+PHVzZSB4bGluazpocmVmPSIjc2pyYWlsIiB4PSIyMSIgeT0iMjI0Ii8+PHVzZSB4bGluazpocmVmPSIjc2pyYWlsIiB4PSI0MiIgeT0iMjI0Ii8+PHVzZSB4bGluazpocmVmPSIjc2pyYWlsIiB4PSI2MyIgeT0iMjI0Ii8+CjxwYXRoIGQ9Ik0tODggMjM4SDg4IiBzdHJva2U9IiMwNTE5MjQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0tODggMjM2SDg4IiBzdHJva2U9IiNlZmE4NWUiIHN0cm9rZS13aWR0aD0iMS43Ii8+CjwvZz4KPHBhdGggZmlsbD0idXJsKCNzandhbGwpIiBkPSJNMCAzNjdMMzggMzgwIDcyIDQwNSA4NiA0MDAgMTM2IDQzMyAxNjUgNDU2IDIyMyA0OTIgMjc2IDUwMSAzMzUgNTUwIDUyMSA1OTEgMTAwMiA1NjcgMTEzNCA0OTMgMTI0OCA0MTggMTI1MCAzNzAgMTI4MCAzNDYgMTI2OCAzMzkgMTI3NCAzMTkgMTI4OCAzMTMgMTI4MyAyODQgMTI5NyAyNTggMTMzMiAyNTQgMTM0NCAyNDkgMTM3MCAyNTcgMTQxMCAyNTIgMTQzMiAyNTkgMTQ2NiAyNTUgMTQ4OCAyNDMgMTUyMSAyNTMgMTU2MyAyMzAgMTYwMCAyMzZWNjU1SDBaIi8+CjxnIGZpbGw9IiM1MjdkNmIiIG9wYWNpdHk9Ii40OSI+CjxwYXRoIGQ9Ik0xMjQ2IDQxN0wxMjc0IDM4OCAxMjc4IDM2OCAxMzExIDMzOSAxMzEzIDI5OSAxMzQzIDI1OSAxMzMxIDI2OSAxMzA2IDI5NCAxMzA2IDMzNyAxMjczIDM2NFpNMTMxOSAzOTRMMTMzOCAzNjMgMTMzMSAzMzYgMTM0NSAzMDUgMTM2NyAyOTAgMTM1MSAzMDcgMTMzOCAzMzcgMTM0MyAzNzFaTTEzNTggMzk4TDEzNzAgMzY3IDEzNjcgMzQ2IDEzODggMzEzIDEzOTEgMjgzIDEzOTYgMjgxIDEzOTcgMzE0IDEzNzMgMzQ2IDEzNzYgMzY1WiIvPgo8cGF0aCBkPSJNMTMgMzkwTDgzIDQzNyAxMjYgNDUyIDE0MSA0ODAgMTcwIDQ5NiAxNDcgNDczIDEzNiA0NDcgODcgNDMwWiIvPgo8L2c+CjxnIGZpbGw9IiMxMDMyMzgiPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDAzIDI5OCkgc2NhbGUoMS40OCAuODcpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MDQgMjczKSBzY2FsZSgtMS4zNSAxLjQpIi8+PHVzZSB4bGluazpocmVmPSIjc2pwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTg5IDMxMikgc2NhbGUoLS42OSAuOTgpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyIDQwMCkgc2NhbGUoMS4yOSAuODYpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDQyMikgc2NhbGUoMS4zNiAxLjEzKSIvPjwvZz4KPHBhdGggZD0iTTAgMzY3TDkzIDM3MyAxMzIgMzY2IDI0NSAzNzIgMjgzIDM3NCAzNTAgMzkyIDI3MSAzODYgMjIyIDM4OSAxODcgMzg2IDU1IDM5MFpNMCAzOThIODlMMTQ4IDQxMEgxOThMMjY4IDQxNkgwWk0xNjAwIDQzMkwxNTUzIDQyOCAxNTAyIDQzMSAxNDY2IDQyMSAxMzgxIDQyNCAxMzEwIDQzNyAxNDE1IDQzNCAxNDgxIDQ1MUgxNjAwWk0xMzgwIDQ1NEgxNDM2TDE1MTQgNDY3SDE0MDFMMTMxNiA0NTlaIiBmaWxsPSIjYjJjN2E1IiBvcGFjaXR5PSIuMjkiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDZjMjhhIiBvcGFjaXR5PSIuMzMiPjx1c2UgeGxpbms6aHJlZj0iI3NqY2xvdWQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zMCAzNDcpIHNjYWxlKC45OSAuODEpIi8+PHVzZSB4bGluazpocmVmPSIjc2pjbG91ZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYxMCAzOTMpIHNjYWxlKC0uODYgMS4xKSIvPjwvZz4KPHBhdGggZmlsbD0idXJsKCNzandhdGVyKSIgZD0iTTAgNTYxTDIyOSA1NDggMjU1IDU3MiAxMzE1IDU3MyAxNDQ3IDU0OCAxNDg1IDU2MCAxNjAwIDU0OFY5ODBIMFoiLz4KPGcgZmlsbD0iI2MwYzg5MyIgb3BhY2l0eT0iLjU4Ij4KPHBhdGggZD0iTTY5IDU2NUgyODlMMjEzIDU2OVpNMTA4IDU3OEwxNjkgNTc0IDIyNSA1NzhaTTE5OCA1OTFMMjczIDU4NiAzODEgNTkxWk01MSA2MDZIMTY5TDIzMiA2MTBaTTE3MyA2MTdMMjQ5IDYxNCAyOTUgNjE3Wk0xMjggNjM5TDE5OSA2MzIgMjQ0IDYzNVpNMzcgNjc0TDI2MCA2NjkgMTE3IDY3NFpNMTIyIDcwNkwyMTIgNzAwIDI1MCA3MDZaTTk4IDczOUwyNTQgNzM1IDIyMyA3NDBaTTEyNzAgNTczTDE0OTQgNTY4IDE0MjUgNTc0Wk0xMzU1IDU4NUwxNDAwIDU4MSAxNDk0IDU4NVpNMTM3NSA2MDRMMTQzNyA1OTggMTUxMCA2MDBaTTEzMzEgNjQxTDE0MzIgNjM0IDE0OTcgNjQxWk0xMzkzIDY2N0wxNTgwIDY2MyAxNDQ1IDY2OFpNMTQyNiA3MDFMMTU1NCA3MDIgMTUyOSA2OTlaTTEzMTkgNzM1TDE0NzIgNzMwIDE0MDUgNzM1WiIvPgo8L2c+CjxnIGZpbGw9IiMwYjJjMzYiPgo8cGF0aCBkPSJNMCA0MjJMMjYgNDEzIDY0IDQ1MSAxMDIgNDk5IDEyMSA1MTAgMTY3IDUyMCAxNzMgNTM1IDIwNyA1NTAgMjI5IDU1MSAyNTUgNTcxIDE3OCA1NjggMTY0IDU3NCAwIDU3NloiLz4KPHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0MCA1MzQpIHNjYWxlKDEuMzQgMS4xKSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzkgNTUyKSBzY2FsZSgxLjI3IC44OCkiLz4KPHBhdGggZD0iTTE2MDAgMzQ3TDE1MzggMzkxIDE1MTUgNDAxIDE0NzIgNDQ4IDE0MjggNDg0IDE0MDkgNTEwIDEzODIgNTE2IDEzMzQgNTY0IDEzMTkgNTc5IDE0MjIgNTcxIDE0NzYgNTk1IDE2MDAgNTg2WiIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzamZvcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQ5NSA0NTYpIHNjYWxlKC0xLjM4IDEuNSkiLz48dXNlIHhsaW5rOmhyZWY9IiNzamZvcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQ2OCA0ODApIHNjYWxlKC0xLjE4IDEuNzUpIi8+PHVzZSB4bGluazpocmVmPSIjc2pmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0MjAgNTE1KSBzY2FsZSgtMS4yNCAxLjAzKSIvPjx1c2UgeGxpbms6aHJlZj0iI3NqZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzc0IDU1OCkgc2NhbGUoLTEuNDYgMS4zMikiLz4KPC9nPgo8IS0tIFdpbmRvdyBmcmFtaW5nIHRyZWVzIGFuZCBzdG9uZXMgLS0+Cjx1c2UgeGxpbms6aHJlZj0iI3NqcGluZSIgZmlsbD0iIzBhMjczMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMiA1MjMpIHNjYWxlKDEuMDMgMS4xMikiLz4KPHVzZSB4bGluazpocmVmPSIjc2pwaW5lIiBmaWxsPSIjMDcxZjI5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjA1IDUwNikgc2NhbGUoLTEuMTMgLjkxKSIvPgo8cGF0aCBmaWxsPSJ1cmwoI3NqY2xpZmYpIiBkPSJNMCA0NjBMMjAgNDY4IDU0IDUwOSA0OCA1MjkgNjkgNTU0IDgzIDYwMSAxMTAgNjEyIDEyOCA2NjUgMTU4IDY4MCAxOTMgNjk0IDIxMiA3MTYgMjM0IDc3NCAyNzQgNzgzIDMxMyA4NTkgMzgxIDg5MSA4MDEgOTQwIDExNjcgOTEzIDEyODEgODM1IDEzODAgODEwIDE0NDQgNzM2IDE0NDggNzEzIDE0NjMgNjc5IDE0NjEgNjUzIDE1MTAgNjIxIDE1MDEgNTk3IDE1MTkgNTU0IDE1NDkgNTMwIDE1NTggNDkxIDE1NzggNDcwIDE2MDAgNDU2Vjk4MEgwWiIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2U9IiM0NjczNjkiIHN0cm9rZS13aWR0aD0iMi4zIiBvcGFjaXR5PSIuNjciPgo8cGF0aCBkPSJNMCA1MDRMMzUgNTI2IDU4IDU1NyA2NyA2MDAgNzcgNjE0IDk1IDYyMCA5NiA2NDIgMTE5IDY3Mk0yIDUzOUw0MCA1NzIgNTcgNjAwIDUyIDYwOCA2MSA2MjcgNzggNjQzTTEwNCA2ODBMMTQyIDY5NSAxNjMgNzE4IDE5MiA3MjQgMjAzIDc0OE0xNjAwIDQ5OUwxNTU4IDU1MCAxNTM5IDU2MyAxNTMzIDYwMSAxNTM4IDYyMiAxNDk0IDY1NyAxNDgzIDY5NU0xNjAwIDUzNUwxNTc3IDU2NiAxNTU5IDU4MSAxNTU0IDYzMSAxNTExIDY3MSAxNTEwIDY5MCAxNDgxIDcyNyIvPgo8L2c+Cjx1c2UgeGxpbms6aHJlZj0iI3NqcGluZSIgZmlsbD0iIzA3MWUyNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTggNzIzKSBzY2FsZSguODYgLjkzKSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNzanBpbmUiIGZpbGw9IiMwNDE5MjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MDQgNzM2KSBzY2FsZSgtMS4yIDEuMTIpIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NqcGluZSIgZmlsbD0iIzA0MTkyMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzAgODc1KSBzY2FsZSgxLjIzIC44MSkiLz4KPGcgZmlsbD0iI2Y3Y2Y3MSI+PHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB4PSIxNzMiIHk9IjQ1NiIvPjx1c2UgeGxpbms6aHJlZj0iI3Nqc3RhciIgeD0iMTQzMCIgeT0iMzk3Ii8+PHVzZSB4bGluazpocmVmPSIjc2pzdGFyIiB4PSIxMzY2IiB5PSI1MjgiLz48dXNlIHhsaW5rOmhyZWY9IiNzanN0YXIiIHg9IjE5OCIgeT0iNjY4Ii8+CjxwYXRoIGQ9Ik0xMzYgNDE5bDcgMy00IDctNC0xek0yMjkgNDcxbDMgMS00IDUtMS0yek03MCAzMjdsNCA0LTEgMy00LTR6TTIxMiAzOTlsOS0xLTMgNS03IDF6TTgyIDYyNGw2LTQtMSA2LTcgM3pNMTQ5NCA0NjdsNi01IDYgMy05IDV6TTEzODggMzYwbDItNiA0IDYtMyA1ek0xNTU2IDU4MGw0LTQgNSAxLTQgNnpNMTQyOCA2MjlsNyAxLTQgOC01LTF6TTEzMSA3MTlsNS02IDctMS01IDh6IiBvcGFjaXR5PSIuNjciLz48L2c+CjxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0idXJsKCNzanNoYWRlKSIvPgo8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5ODAiIGZpbGw9InVybCgjc2pmYWRlKSIvPgo8L3N2Zz4K')"></div>
+<div class="veil"></div>
+<div id="wrap"></div><dialog id="sheet"></dialog><div id="live" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const DATA=[{"id":0,"m":0,"k":0,"n":"폐정격","h":"肺正格","el":"金","p":["太白","太淵","少府","魚際"],"memo":"태백산의 태연이가 어제 소부산으로 갔다.","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 폐경 암기문"},{"id":1,"m":0,"k":1,"n":"폐승격","h":"肺勝格","el":"金","p":["少府","魚際","尺澤","陰谷"],"memo":"어제 소부친걸 보니 음곡에서 척택을 사라지게 해야겠다","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 폐경 암기문"},{"id":2,"m":0,"k":2,"n":"폐한격","h":"肺寒格","el":"金","p":["少府","魚際","尺澤","陰谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 肺 행 寒證의 補·瀉 열"},{"id":3,"m":0,"k":3,"n":"폐열격","h":"肺熱格","el":"金","p":["尺澤","陰谷","太白","太淵"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 肺 행 熱證의 補·瀉 열"},{"id":4,"m":1,"k":0,"n":"대장정격","h":"大腸正格","el":"金","p":["足三里","曲池","陽谷","陽谿"],"memo":"삼리나 걸어 꼭지가 돌았는데 양계장의 양곡도 바닥났다.","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 대장경 암기문"},{"id":5,"m":1,"k":1,"n":"대장승격","h":"大腸勝格","el":"金","p":["陽谷","陽谿","二間","足通谷"],"memo":"양계장과 양곡창고를 잘 보살피고 통곡하고 이간질하는 놈들은 사퇴해","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 대장경 암기문"},{"id":6,"m":1,"k":2,"n":"대장한격","h":"大腸寒格","el":"金","p":["陽谷","解谿","二間","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 大腸 행 寒證의 補·瀉 열"},{"id":7,"m":1,"k":3,"n":"대장열격","h":"大腸熱格","el":"金","p":["二間","足通谷","陽谷","解谿"],"memo":"","principle":"補水 · 瀉火","note":"","source":"교재 「사암침법 표」 삽도 · 大腸 행 熱證의 補·瀉 열"},{"id":8,"m":2,"k":0,"n":"위정격","h":"胃正格","el":"土","p":["解谿","陽谷","陷谷","足臨泣"],"memo":"양곡가의 해계모니를 비판했더니 함곡령이 떨어져 임읍막음을 당했다.","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 위경 암기문"},{"id":9,"m":2,"k":1,"n":"위승격","h":"胃勝格","el":"土","p":["陷谷","足臨泣","厲兌","商丘"],"memo":"임읍막음 함곡령이 풀리나보네 여태 안떠벌린 상구씨는 사퇴시키지마","principle":"補官(克我) + 瀉子(我生)","note":"교재 암기문은 厲兌·商丘, 삽도와 도출식은 厲兌·商陽을 瀉로 둬. 판본마다 마지막 한 혈이 달라.","source":"교재 「사암허실보사법」 승격 위경 암기문"},{"id":10,"m":2,"k":2,"n":"위한격","h":"胃寒格","el":"土","p":["解谿","陽谷","內庭","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 胃 행 寒證의 補·瀉 열"},{"id":11,"m":2,"k":3,"n":"위열격","h":"胃熱格","el":"土","p":["內庭","足通谷","足三里","委中"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 胃 행 熱證의 補·瀉 열"},{"id":12,"m":3,"k":0,"n":"비정격","h":"脾正格","el":"土","p":["大都","少府","隱白","大敦"],"memo":"소부에서 대도로 가서 대돈을 주고 은백색 말을 샀다.","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 비경 암기문"},{"id":13,"m":3,"k":1,"n":"비승격","h":"脾勝格","el":"土","p":["隱白","大敦","商丘","經渠"],"memo":"대돈주고 산 은백색 말을 잘 보관해 경거망동하는 상구씨는 사퇴시키고","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 비경 암기문"},{"id":14,"m":3,"k":2,"n":"비한격","h":"脾寒格","el":"土","p":["大都","少府","陰陵泉","陰谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 脾 행 寒證의 補·瀉 열"},{"id":15,"m":3,"k":3,"n":"비열격","h":"脾熱格","el":"土","p":["陰陵泉","陰谷","太白","太谿"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 脾 행 熱證의 補·瀉 열"},{"id":16,"m":4,"k":0,"n":"심정격","h":"心正格","el":"火","p":["少衝","大敦","少海","陰谷"],"memo":"피엑스에서 대돈주고 소충을 샀더니 음곡에서 소해되었다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 심경 암기문"},{"id":17,"m":4,"k":1,"n":"심승격","h":"心勝格","el":"火","p":["少海","陰谷","神門","太白"],"memo":"음곡에서 소해되고나서 태백산에서 신문돌린다","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 심경 암기문"},{"id":18,"m":4,"k":2,"n":"심한격","h":"心寒格","el":"火","p":["少府","然谷","少海","陰谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 心 행 寒證의 補·瀉 열"},{"id":19,"m":4,"k":3,"n":"심열격","h":"心熱格","el":"火","p":["少海","陰谷","少府","然谷"],"memo":"","principle":"補水 · 瀉火","note":"","source":"교재 「사암침법 표」 삽도 · 心 행 熱證의 補·瀉 열"},{"id":20,"m":5,"k":0,"n":"소장정격","h":"小腸正格","el":"火","p":["後谿","足臨泣","前谷","足通谷"],"memo":"후계자에 대한 정보 임읍막음 했더니 전곡사람들이 통곡했다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 소장경 암기문"},{"id":21,"m":5,"k":1,"n":"소장승격","h":"小腸勝格","el":"火","p":["前谷","足通谷","小海","足三里"],"memo":"통곡하는 전곡 사람들을 잘 보듬고, 삼리 걷던 소해는 사뿐히 무시해.","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 소장경 암기문"},{"id":22,"m":5,"k":2,"n":"소장한격","h":"小腸寒格","el":"火","p":["陽谷","崑崙","前谷","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 小腸 행 寒證의 補·瀉 열"},{"id":23,"m":5,"k":3,"n":"소장열격","h":"小腸熱格","el":"火","p":["前谷","足通谷","少海","足三里"],"memo":"","principle":"補水 · 瀉水·土","note":"삽도에서 소장 열증의 瀉는 少海·三里입니다. 여기의 少海는 심경 HT3이며, 小海(소장경 SI8)와 한자가 다릅니다.","source":"교재 「사암침법 표」 삽도 · 小腸 행 熱證의 補·瀉 열"},{"id":24,"m":6,"k":0,"n":"방광정격","h":"膀胱正格","el":"水","p":["至陰","商陽","委中","足三里"],"memo":"지음 상양히 위중한 삼리를 걷고 있다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 방광경 암기문"},{"id":25,"m":6,"k":1,"n":"방광승격","h":"膀胱勝格","el":"水","p":["委中","足三里","束骨","足臨泣"],"memo":"삼리걷는 위중한 길을 잘 보호하고 임읍에서 속골 썩이는 놈은 사라져라","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 방광경 암기문"},{"id":26,"m":6,"k":2,"n":"방광한격","h":"膀胱寒格","el":"水","p":["陽谷","崑崙","前谷","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 膀胱 행 寒證의 補·瀉 열"},{"id":27,"m":6,"k":3,"n":"방광열격","h":"膀胱熱格","el":"水","p":["前谷","足通谷","足三里","委中"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 膀胱 행 熱證의 補·瀉 열"},{"id":28,"m":7,"k":0,"n":"신정격","h":"腎正格","el":"水","p":["復溜","經渠","太谿","太白"],"memo":"신발신고 경거망동하게 복류이크댄스를 췄더니 태백산의 태계이황선생님한테 꾸중들었다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 신경 암기문"},{"id":29,"m":7,"k":1,"n":"신승격","h":"腎勝格","el":"水","p":["太谿","太白","湧泉","大敦"],"memo":"태백산 태계이황 선생님을 잘 보필하는 과정에서 대돈주고 산 용천수를 드렸다","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 신경 암기문"},{"id":30,"m":7,"k":2,"n":"신한격","h":"腎寒格","el":"水","p":["少府","然谷","陰谷","少海"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 腎 행 寒證의 補·瀉 열"},{"id":31,"m":7,"k":3,"n":"신열격","h":"腎熱格","el":"水","p":["陰谷","少海","太白","太谿"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 腎 행 熱證의 補·瀉 열"},{"id":32,"m":8,"k":0,"n":"심포정격","h":"心包正格","el":"火","p":["中衝","大敦","曲澤","陰谷"],"memo":"심뽀부려 대돈주고 중고 충전기 샀더니 음곡에서 곡택소리나게 맞았다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 심포경 암기문"},{"id":33,"m":8,"k":1,"n":"심포승격","h":"心包勝格","el":"火","p":["曲澤","陰谷","大陵","太白"],"memo":"음곡에서 곡택마련의 꿈을 꾸었지만 현실은 태백산에서 대릉만족해야 된다.","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 심포경 암기문"},{"id":34,"m":8,"k":2,"n":"심포한격","h":"心包寒格","el":"火","p":["少府","勞宮","曲澤","少海"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 心包 행 寒證의 補·瀉 열"},{"id":35,"m":8,"k":3,"n":"심포열격","h":"心包熱格","el":"火","p":["曲澤","少海","太白","大陵"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 心包 행 熱證의 補·瀉 열"},{"id":36,"m":9,"k":0,"n":"삼초정격","h":"三焦正格","el":"火","p":["中渚","足臨泣","液門","足通谷"],"memo":"삼초만에 임읍막음당한다음 중저가 폰 뺏기고 액문앞에서 통곡했다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 삼초경 암기문"},{"id":37,"m":9,"k":1,"n":"삼초승격","h":"三焦勝格","el":"火","p":["液門","足通谷","天井","足三里"],"memo":"통곡하는 액문을 잘 보호하고 천정에서 삼리를 걸으면 사라진다","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 삼초경 암기문"},{"id":38,"m":9,"k":2,"n":"삼초한격","h":"三焦寒格","el":"火","p":["支溝","崑崙","液門","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 三焦 행 寒證의 補·瀉 열"},{"id":39,"m":9,"k":3,"n":"삼초열격","h":"三焦熱格","el":"火","p":["液門","足通谷","支溝","崑崙"],"memo":"","principle":"補水 · 瀉火","note":"","source":"교재 「사암침법 표」 삽도 · 三焦 행 熱證의 補·瀉 열"},{"id":40,"m":10,"k":0,"n":"담정격","h":"膽正格","el":"木","p":["俠谿","足通谷","足竅陰","商陽"],"memo":"담이 작아 통곡하는 협계 을 비웃다가 상양한척 규음음척 했다","principle":"補母(生我) + 瀉官(克我)","note":"","source":"교재 「사암허실보사법」 정격 담경 암기문"},{"id":41,"m":10,"k":1,"n":"담승격","h":"膽勝格","el":"木","p":["足竅陰","商陽","陽輔","陽谷"],"memo":"상양한척 규음은척 보살피고 양곡 양보 안하는 형님은 사라져","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 담경 암기문"},{"id":42,"m":10,"k":2,"n":"담한격","h":"膽寒格","el":"木","p":["陽輔","陽谷","俠谿","足通谷"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 膽 행 寒證의 補·瀉 열"},{"id":43,"m":10,"k":3,"n":"담열격","h":"膽熱格","el":"木","p":["俠谿","足通谷","委中","陽陵泉"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 膽 행 熱證의 補·瀉 열"},{"id":44,"m":11,"k":0,"n":"간정격","h":"肝正格","el":"木","p":["曲泉","陰谷","中封","經渠"],"memo":"음곡에서 곡천번다고 하는 소리를 중봉 군은 경거해야해","principle":"補母(生我) + 瀉官(克我)","note":"원문에 ‘족궐음담경’이라고 쓴 줄은 혈 구성과 처방표에 따라 간정격으로 편집했습니다.","source":"교재 「사암허실보사법」 정격 간경 암기문"},{"id":45,"m":11,"k":1,"n":"간승격","h":"肝勝格","el":"木","p":["中封","經渠","行間","少府"],"memo":"경거망동하지말고 중봉군을 잘 보살피고 소부에서 행간 띄우는 놈은 사라져","principle":"補官(克我) + 瀉子(我生)","note":"","source":"교재 「사암허실보사법」 승격 간경 암기문"},{"id":46,"m":11,"k":2,"n":"간한격","h":"肝寒格","el":"木","p":["行間","少府","陰谷","曲泉"],"memo":"","principle":"補火 · 瀉水","note":"","source":"교재 「사암침법 표」 삽도 · 肝 행 寒證의 補·瀉 열"},{"id":47,"m":11,"k":3,"n":"간열격","h":"肝熱格","el":"木","p":["陰谷","曲泉","太衝","太白"],"memo":"","principle":"補水 · 瀉土","note":"","source":"교재 「사암침법 표」 삽도 · 肝 행 熱證의 補·瀉 열"},{"id":48,"m":2,"k":1,"n":"위승격 · 도표본","h":"胃勝格","el":"土","p":["陷谷","足臨泣","厲兌","商陽"],"memo":"","principle":"補官(克我) + 瀉子(我生)","note":"교재 암기문은 厲兌·商丘, 삽도와 도출식은 厲兌·商陽을 瀉로 둬. 판본마다 마지막 한 혈이 달라.","source":"교재 「사암침법 표」 그림의 위 행 · 오행 도출표"}],PTS={"太淵":["태연","LU9","土","兪","폐"],"太白":["태백","SP3","土","兪","비"],"魚際":["어제","LU10","火","滎","폐"],"少府":["소부","HT8","火","滎","심"],"陰谷":["음곡","KI10","水","合","신"],"尺澤":["척택","LU5","水","合","폐"],"曲池":["곡지","LI11","土","合","대장"],"足三里":["족삼리","ST36","土","合","위"],"陽谿":["양계","LI5","火","經","대장"],"陽谷":["양곡","SI5","火","經","소장"],"二間":["이간","LI2","水","滎","대장"],"足通谷":["족통곡","BL66","水","滎","방광"],"解谿":["해계","ST41","火","經","위"],"陷谷":["함곡","ST43","木","兪","위"],"足臨泣":["족임읍","GB41","木","兪","담"],"厲兌":["여태","ST45","金","井","위"],"商丘":["상구","SP5","金","經","비"],"商陽":["상양","LI1","金","井","대장"],"大都":["대도","SP2","火","滎","비"],"隱白":["은백","SP1","木","井","비"],"大敦":["대돈","LR1","木","井","간"],"經渠":["경거","LU8","金","經","폐"],"少衝":["소충","HT9","木","井","심"],"少海":["소해","HT3","水","合","심"],"神門":["신문","HT7","土","兪","심"],"後谿":["후계","SI3","木","兪","소장"],"前谷":["전곡","SI2","水","滎","소장"],"小海":["소해","SI8","土","合","소장"],"至陰":["지음","BL67","金","井","방광"],"委中":["위중","BL40","土","合","방광"],"束骨":["속골","BL65","木","兪","방광"],"復溜":["복류","KI7","金","經","신"],"太谿":["태계","KI3","土","兪","신"],"湧泉":["용천","KI1","木","井","신"],"中衝":["중충","PC9","木","井","심포"],"曲澤":["곡택","PC3","水","合","심포"],"大陵":["대릉","PC7","土","兪","심포"],"中渚":["중저","TE3","木","兪","삼초"],"液門":["액문","TE2","水","滎","삼초"],"天井":["천정","TE10","土","合","삼초"],"俠谿":["협계","GB43","水","滎","담"],"足竅陰":["족규음","GB44","金","井","담"],"陽輔":["양보","GB38","火","經","담"],"曲泉":["곡천","LR8","水","合","간"],"中封":["중봉","LR4","金","經","간"],"行間":["행간","LR2","火","滎","간"],"內庭":["내정","ST44","水","滎","위"],"陰陵泉":["음릉천","SP9","水","合","비"],"然谷":["연곡","KI2","火","滎","신"],"崑崙":["곤륜","BL60","火","經","방광"],"勞宮":["노궁","PC8","火","滎","심포"],"支溝":["지구","TE6","火","經","삼초"],"陽陵泉":["양릉천","GB34","土","合","담"],"太衝":["태충","LR3","土","兪","간"]};
+
+const ORG='폐 대장 위 비 심 소장 방광 신 심포 삼초 담 간'.split(' '),TITLES=['한 칸 채우기','뽑고 버리기','혼자 모으기','격 이름 찾기','네 혈 회상'],SPAN=[1,3,7,30],KEY='saam.jade.v1',ALL=Object.keys(PTS);
+const seq=n=>Array.from({length:n},(_,i)=>i),pick=a=>a[Math.floor(Math.random()*a.length)],uniq=a=>[...new Set(a)],mix=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const sortKey=a=>[a.slice(0,2).sort().join('/'),a.slice(2).sort().join('/')].join('|'),fits=(a,b)=>a.length===4&&a.every(Boolean)&&sortKey(a)===sortKey(b);
+function day(){let d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+const blank=()=>({step:0,played:0,miss:0,assists:0,box:-1,due:0,repair:0,after:0,last:-1,ever:false,clean:0,retest:0});
+function fresh(){return {v:1,derived:false,log:DATA.map(blank),rounds:0,combo:0,best:0,score:0,sound:true,last:[],today:-1,n:0,high:0,duels:0,pending:null}}
+let db=fresh(),persist=true;
+function read(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.v===1&&saved.log?.length===49) db=saved}catch{persist=false}}
+const get=i=>DATA[i===9&&db.derived?48:i],book=()=>seq(48).map(get),rec=i=>db.log[get(i).id],similar=r=>book().filter(z=>z.id!==r.id&&fits(z.p,r.p));
+const due=r=>r.box>=0&&r.due<=day(),active=()=>book().map(r=>db.log[r.id]),count=fn=>active().filter(fn).length;
+function save(){db.pending=game?.duel?resting:game;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{persist=false}}
+let game=null,resting=null;
+const stages=i=>{const r=rec(i);return r.repair?Math.min(r.step,1):Math.min(4,r.step)};
+const rem=(f,hand)=>f.p.filter(x=>!hand.includes(x));
+function decide(){
+ const ids=seq(48),lp=i=>rec(i),open=ids.filter(i=>lp(i).step<5&&lp(i).step>0),recent=db.last.at(-1);
+ const sooner=list=>[...list].sort((i,j)=>(i===recent)-(j===recent)||lp(i).last-lp(j).last)[0];
+ let fix=sooner(ids.filter(i=>lp(i).repair&&lp(i).after<=db.rounds));if(fix!=null)return fix;
+ const recheck=sooner(ids.filter(i=>lp(i).retest&&lp(i).retest<=db.rounds));if(recheck!=null)return recheck;
+ let review=sooner(ids.filter(i=>due(lp(i))&&!lp(i).repair));if(review!=null)return review;
+ const next=ids.find(i=>lp(i).step===0);
+ let available=open.filter(i=>!lp(i).repair);
+ if(next!=null&&(!available.length||open.length<3&&available.every(i=>lp(i).step>=2)))return next;
+ return sooner(available.filter(i=>!lp(i).retest))??next??sooner(ids.filter(i=>!lp(i).repair&&!lp(i).retest))??sooner(available)??sooner(ids);
+}
+function distract(f,excluded,n){
+ const near=book().filter(v=>v.m===f.m||v.k===f.k&&v.el===f.el).flatMap(v=>v.p);
+ return uniq([...mix(near),...mix(ALL)]).filter(x=>!excluded.includes(x)).slice(0,n)
+}
+function deal(i=decide(),step=stages(i),practice=false){
+ const f=get(i),p=f.p;
+ game={i,step,practice,duel:false,phase:['gap','draw','draw','rev','recall'][step],hand:[],offers:[],laid:[],discard:[],turn:0,miss:0,help:false,show:false,input:['','','',''],msg:'',done:false,score:0};
+ const g=game;
+ if(step===0){
+  const first=!i&&!rec(i).played;
+  g.hole=first?3:pick(seq(4));g.laid=p.map((x,j)=>j===g.hole?null:x);
+  g.offers=first?['尺澤','魚際','陰谷']:mix([p[g.hole],...distract(f,p,2)])
+ }else if(step===1||step===2){
+  g.hand=mix([...mix(p).slice(0,step===1?2:1),...distract(f,p,step===1?2:3)]);market()
+ }else if(step===3){
+  g.laid=p.slice();const trap=book().filter(v=>!fits(v.p,p)).sort((a,b)=>rem(a,p).length-rem(b,p).length);
+  const idx=z=>z.id===48?9:z.id;
+  g.options=mix([i, ...[...new Map([...mix(trap.slice(0,5)),...mix(trap)].map(z=>[sortKey(z.p),z])).values()].slice(0,3).map(idx)])
+ }
+ save()
+}
+function market(){
+ const g=game,fs=g.duel?g.targets.map(get):[get(g.i)],need=fs.map(z=>rem(z,g.hand)).filter(a=>a.length);
+ const must=uniq(need.map(a=>pick(a))),pool=uniq(fs.flatMap(z=>z.p));
+ const rest=distract(get(g.i),[...pool,...g.hand],7);
+ g.offers=mix(uniq([...mix(must),...mix(rest.filter(x=>!g.discard.slice(-2).includes(x))),...rest]).slice(0,3))
+}
+function takeTurn(t){
+ const g=game;if(g.done)return;
+ if(g.phase==='gap'){
+  if(!g.offers.includes(t))return;
+  if(t===get(g.i).p[g.hole]){g.laid[g.hole]=t;finish()}else{wrong('이 칸은 '+get(g.i).p[g.hole]+'('+PTS[get(g.i).p[g.hole]][0]+') 자리야. 다시 골라 봐.')}
+ }else if(g.phase==='draw'&&g.offers.includes(t)){
+  g.hand.push(t);g.turn++;g.phase='discard';g.offers=[];g.msg=''
+ }else if(g.phase==='discard'&&g.hand.includes(t)){
+  g.hand.splice(g.hand.indexOf(t),1);g.discard.push(t);g.phase='draw';g.msg='';
+  if(!g.duel&&g.step===1&&!rem(get(g.i),g.hand).length){arrange();return}
+  market()
+ }else if(g.phase==='lay'&&g.hand.includes(t)){
+  if(g.laid.includes(t)){g.laid.splice(g.laid.indexOf(t),1)}else if(g.laid.length<4)g.laid.push(t);
+  g.msg=''
+ }
+ save()
+}
+function arrange(){if(game.phase!=='draw')return;game.phase='lay';game.msg='';game.laid=[];save()}
+function backToHand(){game.phase='draw';game.laid=[];game.msg='';if(!game.offers.length)market();save()}
+function wrong(message){game.miss++;game.msg=message;save()}
+function judge(){
+ const g=game;if(g.done||g.phase!=='lay'||g.laid.length!==4)return;
+ const f=get(g.i);if(!fits(g.laid,f.p)){
+   let inHand=rem(f,g.hand).length;
+   if(inHand){backToHand();wrong('필요한 혈이 아직 손에 없어. 한 장 더 뽑아 봐.')}
+   else{g.laid=[];wrong('네 혈의 역할을 확인해 봐. 먼저 補 두 장, 그다음 瀉 두 장이야.')}
+ }else finish()
+}
+function reverse(i){
+ const g=game;if(g.done||g.phase!=='rev'||!g.options.some(j=>fits(get(j).p,get(i).p)))return;
+ if(fits(get(g.i).p,get(i).p))finish();else{g.bad=uniq([...(g.bad||[]),...g.options.filter(j=>fits(get(j).p,get(i).p))]);wrong(get(i).n+'은 보사 구성이 달라. 다시 골라 봐.')}
+}
+const normalize=s=>s.trim().normalize('NFKC').replace(/\s+/g,'').replace(/^부류$/,'복류');
+function decode(txt){
+ const s=normalize(txt);if(!s)return [];
+ return ALL.filter(x=>x===s||PTS[x][0]===s||PTS[x][1]===s.toUpperCase())
+}
+function checkRecall(){
+ const g=game;if(g.done||g.phase!=='recall')return;
+ const parsed=g.input.map(decode);
+ if(parsed.some(a=>!a.length)){g.msg='네 칸에 한 혈씩 입력해 줘. 한글 독음, 한자, 경혈 번호를 쓸 수 있어.';save();return}
+ if(parsed.some(a=>a.length>1)){g.msg='소해가 두 곳이야. 아래에서 한자를 골라 줘.';save();return}
+ const p=parsed.map(a=>a[0]),f=get(g.i);if(!fits(p,f.p)){
+  const matched=k=>uniq(p.slice(k,k+2)).filter(x=>f.p.slice(k,k+2).includes(x)).length;
+  wrong('맞은 혈은 補 '+matched(0)+'/2 · 瀉 '+matched(2)+'/2. 다시 시도하거나 도움을 열어 봐.')
+ }else{g.laid=p;finish()}
+}
+function finish(){
+ let g=game;if(g.done)return;
+ g.done=true;g.msg='';const clean=!g.miss&&!g.help;
+ if(g.duel){duelWin();save();return}
+ let r=rec(g.i),now=day();if(db.today!==now){db.n=0;db.today=now}db.n++;db.rounds++;
+ db.last=[...db.last.slice(-5),g.i];
+ r.played++;r.last=db.rounds;r.miss+=g.miss;r.assists+=Number(g.help);g.next='';
+ if(!g.practice){
+  const firstRecall=!r.ever;
+  r.retest=0;
+  if(r.repair){
+   r.repair=0;r.after=0;r.retest=db.rounds+1;g.next='다시 익혔어. 다음에는 원래 단계로 돌아가.'
+  }else if(g.step===0||g.step===1){
+   r.step=Math.max(r.step,g.step+1);g.next=get(g.i).n+'의 다음 단계는 ‘'+TITLES[r.step]+'’야.'
+  }else if(!clean){
+   r.repair=1;r.after=db.rounds+2;
+   if(g.step===4&&r.box>=0){r.box=-1;r.step=4;r.due=0}
+   g.next='두 판 뒤 쉬운 패로 다시 만나. 혼자 맞혀야 다음 단계로 넘어가.'
+  }else if(g.step<4){
+   r.step=Math.max(r.step,g.step+1);g.next=get(g.i).n+'의 다음 단계는 ‘'+TITLES[r.step]+'’야.'
+  }else if(r.box<0||due(r)){
+   r.ever=true;r.step=5;r.box=Math.min(3,r.box+1);r.due=now+SPAN[r.box];g.next=SPAN[r.box]+'일 뒤에 네 혈을 다시 떠올려 봐.'
+  }else{g.next='추가 연습을 마쳤어. 복습 예정일은 그대로야.'}
+  if(firstRecall&&r.ever){g.milestone=count(x=>x.ever);g.chapter=seq(4).every(k=>rec(get(g.i).m*4+k).ever)}
+ }else g.next='자유 연습은 단계와 복습일을 바꾸지 않아.'
+ if(clean&&g.step>=2)r.clean++;
+ db.combo=clean?db.combo+1:0;db.best=Math.max(db.best,db.combo);
+ g.score=clean?(g.step+1)*100+Math.max(0,Math.min(db.combo-1,5))*20:50;db.score+=g.score;
+ save()
+}
+function beginDuel(){
+ if(!game.duel)resting=game;
+ const studied=seq(48).filter(i=>rec(i).step>=2),pool=studied.length>=3?studied:[0,1,3];
+ let ids=[];for(let i of mix(pool))if(!ids.some(j=>fits(get(i).p,get(j).p)))ids.push(i);
+ if(ids.length<3)ids=[0,1,3];
+ const targets=ids.slice(0,3),i=targets[0],goal=uniq(targets.flatMap(j=>get(j).p));
+ const hand=mix([...mix(goal).slice(0,5),...distract(get(i),goal,2)]);
+ game={duel:true,targets,i,step:2,help:false,show:false,hand,laid:[],discard:[],offers:[],turn:0,won:[],phase:'draw',miss:0,msg:'',score:0,done:false};market()
+}
+function duelWin(){
+ const g=game;g.won.push(g.i);g.score+=500;g.targets=g.targets.filter(i=>i!==g.i);
+ if(g.won.length===2){g.score+=Math.max(0,10-g.turn)*100;db.duels++;db.high=Math.max(db.high,g.score);return}
+ g.hand=g.hand.filter(x=>!g.laid.includes(x));g.i=g.targets[0];g.done=false;g.laid=[];g.phase='draw';g.msg=get(g.won[0]).n+' 완성! 남은 손패로 한 격을 더 모아 봐.';
+ while(g.hand.length<7){
+  let pool=uniq(g.targets.flatMap(i=>rem(get(i),g.hand)));
+  if(!pool.length||g.hand.length>=6)pool=ALL.filter(x=>!g.hand.includes(x));
+  g.hand.push(pick(pool))
+ }
+ g.hand=mix(g.hand);market()
+}
+function resumeCourse(){if(game.duel)game=resting;resting=null;save()}
+
+const $=id=>document.getElementById(id),X=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const paths={
+ book:'M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2z M12 6v15',
+ sound:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8m3-11q7 7 0 14',
+ mute:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',
+ help:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0 M9 9a3.1 3.1 0 1 1 4.7 2.7Q12 12.5 12 14m0 3v.2',
+ gear:'M4 6h5m4 0h7M4 18h9m4 0h3M4 12h1m4 0h11 M13 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M9 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ play:'M2 6h9v14H2z M13 4l6-2 4 14-9 3 M5 10h3m-3 3h3m8-6 1 4',
+ hint:'M8 17h8m-7 4h6M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8M9 9q0-3 3-3',
+ next:'M3 12h17m-7-7 7 7-7 7',back:'M20 12H3m7-7-7 7 7 7',redo:'M5 4v6h6 M5 10a8 8 0 1 1 .5 6',
+ star:'M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z'
+};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>';
+const logo='<svg viewBox="0 0 35 41" aria-hidden="true"><rect x="3" y="1" width="29" height="37" rx="6" fill="#e8cc8b" stroke="#ffefbf"/><rect x="6" y="4" width="23" height="31" rx="4" fill="#11473e" stroke="#765225"/><path d="M17 30q-2-10 3-22m-4 11q-6-2-7-9 7 3 7 9m2-4q4-6 8-5-1 5-8 5m-2 9q4-6 10-5-3 5-10 5m-1 1q-4-5-7-4 1 4 7 4" fill="#efcf8e" stroke="#efcf8e"/></svg>';
+const corners=['','tr','bl','br'].map(c=>'<svg class="corner '+c+'" viewBox="0 0 50 50" aria-hidden="true"><path d="M2 46V20H17V5h28M5 40V24H21V9h18M8 15a6 6 0 1 1 6-6L8 15Z M15 30Q33 29 30 15Q17 12 15 30Z M16 29L27 19" stroke="currentColor" fill="none" stroke-width="1.3"/></svg>').join('');
+const sep='<div class="divider"><svg class="floret" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none"><path d="M12 21C1 15 4 8 4 8s9 1 8 13C1 20 1 13 1 13l4 1M12 21C23 15 20 8 20 8s-9 1-8 13c11-1 11-8 11-8l-4 1M8 10q0-4 4-8 4 4 4 8"/></svg></div>';
+const button=(cmd,label,cl='btn',off=false,attr='')=>'<button type="button" class="'+cl+'" data-c="'+cmd+'" '+(off?'disabled ':'')+attr+'>'+label+'</button>';
+const nav=(k,txt)=>button(k,icon(k),'nav solo',false,'aria-label="'+txt+'" title="'+txt+'"');
+const reading=h=>PTS[h][0],describe=h=>h+'('+reading(h)+')',quote=a=>a.map(describe).join(' · '),tag=i=>i===9?(db.derived?'도표본':'암기문'):'';
+const tile=(h,cmd='',style='',extra='')=>{
+ const [r,code,el,shu,org]=PTS[h],face='<span class="seal">'+el+'</span><b aria-hidden="true">'+[...h].join('<br>')+'</b><small>'+r+'</small>',css='piece '+(h.length>2?'long ':'')+style,
+ attrs='aria-label="'+h+' '+r+'" title="'+h+' '+r+' · '+org+'경 '+code+' · '+shu+el+'" '+extra;
+ return cmd?button(cmd,face,css,false,attrs):'<div role="img" class="'+css+'" '+attrs+'>'+face+'</div>'
+};
+const pairText=f=>'<b style="color:var(--sea)">補</b> '+quote(f.p.slice(0,2))+'　 <b style="color:var(--rose)">瀉</b> '+quote(f.p.slice(2));
+const line=f=>f.memo?'“'+X(f.memo)+'”':f.principle;
+const twins=f=>similar(f).length?'<div class="tip">'+f.n+'과 같은 보사 구성　'+similar(f).map(z=>z.n+' '+z.h).join(' · ')+'</div>':'';
+function slots(f){
+ const g=game;
+ return '<div class="slots">'+[0,1].map(k=>'<div class="side '+(k?'red':'')+'"><div class="section"><strong>'+(k?'瀉':'補')+'</strong>'+(k?'사혈':'보혈')+'</div><div class="slotrow">'+[0,1].map(j=>{
+  let n=2*k+j,h=g.laid[n];
+  if(g.done||g.phase==='rev'||g.phase==='gap'&&h||g.phase==='lay'&&h)return tile(h,!g.done&&g.phase==='lay'?'take:'+h:'');
+  if(g.phase==='recall')return '<input autocomplete="off" autocapitalize="off" spellcheck="false" class="entry" type="text" maxlength="12" aria-label="'+(k?'사혈':'보혈')+(j+1)+'" placeholder="'+(k?'사혈':'보혈')+' '+(j+1)+'" data-n="'+n+'" value="'+X(g.input[n])+'">';
+  const guide=g.step===1||g.duel||g.show,hot=g.phase==='gap'||g.phase==='lay'&&n===g.laid.length;
+  let t=f.p[n];
+  if(g.phase==='lay'&&guide){
+   const remaining=f.p.slice(k*2,k*2+2).filter(x=>!g.laid.slice(k*2,k*2+2).includes(x));
+   t=remaining[Math.max(0,n-Math.max(k*2,g.laid.length))]||t
+  }
+  return '<div class="space '+(hot?'focus':'')+'">'+(guide?'<span class="sv">'+t+'</span><em>'+reading(t)+'</em>':hot?'<b>＋</b><small>'+(g.phase==='gap'?'한 장':(k?'사혈':'보혈'))+'</small>':'<small>◇</small>')+'</div>'
+ }).join('')+'</div></div>').join('')+'</div>'
+}
+function header(){
+ const g=game;
+ return '<header><div class="brandRow"><a class="homeLink" href="./index.html" aria-label="한의카드 게임 선택" title="게임 선택">'+icon('back')+'<span>게임 선택</span></a><div class="brand">'+logo+'사암마작</div></div><div class="toolbar">'+button(g.duel?'resume':'duel',icon(g.duel?'back':'play')+(g.duel?'수련 복귀':'자유 대국'),'nav')+button('book',icon('book')+'도감 <em>'+count(r=>r.ever)+'/48</em>','nav')+'<div class="vline"></div>'+nav('help','게임 방법')+nav('gear','설정과 기록')+'</div></header>'
+}
+function title(f){
+ const g=game,r=rec(g.i),rev=g.phase==='rev'&&!g.done,head=g.duel?'자유 대국 · '+g.won.length+'/2격　'+g.turn+'수':(g.practice?'연습':r.repair&&g.step<2?'다시 익히기':g.step===4&&r.box>=0?'복습':(g.step+1)+'단계')+'　'+TITLES[g.step];
+ return '<div class="hero"><div class="grade">'+(g.duel?'':'<span class="dots">'+seq(5).map(j=>'<i class="'+(j===g.step?'on now':j<g.step?'on':'')+'"></i>').join('')+'</span>')+head+'</div><h1>'+(rev?'어떤 격일까?':g.duel&&g.done?'두 격 완성':f.n+'<span>'+f.h+'</span>'+(tag(g.i)?'<span class="tag">'+tag(g.i)+'</span>':''))+'</h1></div>'
+}
+const note=text=>'<div class="tip">'+text+'</div>',cue=text=>'<div class="cue">'+text+'</div>',memo=f=>'<div class="memo">'+line(f)+'</div>',actions=a=>'<div class="actions">'+a+'</div>';
+function donePanel(f){
+ let g=game;if(g.duel)return cue('두 격을 모았어. <b>'+g.score.toLocaleString()+'점</b>')+note(g.won.map(i=>get(i).n).join(' · ')+'　'+g.turn+'수　최고 '+db.high+'점')+actions(button('resume','수련으로')+button('duel','한 판 더 '+icon('redo'),'primary'));
+ const a=g.help||g.miss?'도움으로 완성':g.step<2?'안내 따라 완성':g.step===4?'직접 회상 성공':'혼자 완성',p=decide();
+ return cue(a+'　<b>+'+g.score+'점</b>')+(g.milestone?'<div class="gain">'+(g.milestone===48?'모든 격을 혼자 떠올렸어! 이제 날짜를 두고 기억을 확인하자.':(g.chapter?ORG[f.m]+'경 네 격 완성　':'')+'직접 회상 '+g.milestone+' / 48격')+'</div>':'')+memo(f)+note(f.memo?f.principle:'')+twins(f)+(f.note?'<div class="advice">'+X(f.note)+'</div>':'')+'<div class="advice">'+g.next+'</div>'+actions((g.practice?button('again',icon('redo')+'한 번 더'):'')+button('next',(g.practice?'자동 수련으로':'다음 판')+' '+icon('next'),'primary'))+(g.practice?'':note('다음 수련　'+(stages(p)===3?'보사 역추론':get(p).n+' · '+TITLES[stages(p)])))
+}
+function bodyPanel(f){
+ const g=game,p=g.phase;
+ if(g.done)return donePanel(f);
+ if(p==='gap'){
+  const t=f.p[g.hole];
+  return cue('<b>'+describe(t)+'</b> 패를 골라 '+(g.hole<2?'보혈':'사혈')+'을 완성해 봐.')+'<div class="rack">'+g.offers.map(x=>tile(x,'take:'+x)).join('')+'</div>'+memo(f)
+ }
+ if(p==='rev')return cue('위의 보혈과 사혈에 맞는 격을 골라 봐.')+'<div class="choices">'+g.options.map(i=>{
+  const q=get(i),same=similar(q);return button('rev:'+i,'<b>'+q.h+'</b>'+q.n+(i===9?' · '+tag(9):'')+(same.length?'<small> 또는 '+same[0].n+'</small>':''),'answer',g.bad?.includes(i))
+ }).join('')+'</div>'+note('보사 구성이 똑같은 격은 한 묶음으로 골라.')
+ if(p==='recall')return cue('보기 없이 보혈 두 개와 사혈 두 개를 적어 봐.')+note('한 칸에 한 혈씩 한글, 한자 또는 경혈 번호로 입력해. 쌍 안에서는 순서가 자유야.')+'<div id="same"></div>'+actions(button('grade','답 확인하기 '+icon('next'),'primary'));
+ const draw=p==='draw',drop=p==='discard',lay=p==='lay',guide=g.duel||g.step===1;
+ const prompt=draw?(guide&&!rem(f,g.hand).length?'네 혈이 다 모였어. 보사 놓기를 눌러 봐.':'가져올 패를 한 장 골라.'):drop?'손패에서 버릴 한 장을 골라.':g.laid.length===4?'네 혈을 확인하고 완성해 봐.':'손패에서 <b>'+(g.laid.length<2?'補 보혈':'瀉 사혈')+'</b>을 '+(g.laid.length%2?'한':'두')+' 장 골라.';
+ let hand='<div class="tray mini '+(g.duel?'many':'')+'">'+g.hand.map((x,i)=>tile(x,draw?'':'take:'+x,(g.laid.includes(x)?'picked':drop&&i===g.hand.length-1?'marked':''),'data-pos="'+(g.laid.indexOf(x)<2?'補':'瀉')+'"')).join('')+'</div>';
+ let marketRow=draw?'<div class="subrow"><div class="label">가져올 패</div><div class="tray mini">'+g.offers.map(x=>tile(x,'take:'+x)).join('')+'</div></div>':'';
+ return cue(prompt)+(draw?note(guide?(g.duel?'두 격을 완성하면 승리해. 위에서 목표 격을 바꿀 수 있어.':'위 네 혈을 모아 봐. 한 장 뽑고, 필요 없는 한 장을 버려.'):'네 혈이 모였다면 아래에서 ‘보사 놓기’를 눌러.'):drop?note('금색 테두리가 방금 뽑은 패야. 이 패를 다시 버려도 돼.'):note('같은 쌍 안에서는 순서가 자유야. 놓은 패를 누르면 뺄 수 있어.'))+marketRow+'<div class="label">내 손패　'+g.hand.length+'장'+(g.discard.length?'　·　최근 버린 패 '+g.discard.slice(-3).join(' '):'')+'</div>'+hand+
+ (lay?actions(button('hand','손패로 돌아가기')+button('judge','완성하기','primary',g.laid.length!==4)):draw&&(g.duel||g.step===2||!rem(f,g.hand).length)?actions(button('lay','보사 놓기 '+icon('next'),'primary')):'')
+}
+function helpCue(f){
+ let g=game;if(!g.show||g.done)return '';
+ let extra='';
+ if(g.phase==='draw')extra=rem(f,g.hand).length?'지금은 '+describe(g.offers.find(x=>f.p.includes(x))||g.offers[0])+' 패를 확인해 봐.':'네 혈이 다 모였어. 보사 놓기를 눌러 봐.';
+ if(g.phase==='discard'){let x=g.hand.find(x=>!f.p.includes(x));if(x)extra=describe(x)+' 패를 버려도 돼.'}
+ return '<div class="advice">'+f.n+'　'+pairText(f)+(g.step>0?memo(f):'')+(extra?note(extra):'')+'</div>'
+}
+function render(){
+ const g=game,f=get(g.i),compact=['lay','draw','discard'].includes(g.phase)&&!g.done;
+ const targetButtons=g.duel&&!g.done?'<div class="pickset">'+g.targets.map(i=>button('target:'+i,get(i).n+' · '+(4-rem(get(i),g.hand).length)+'/4','btn '+(g.i===i?'active':''),g.phase==='discard')).join('')+'</div>':'';
+ $('wrap').innerHTML=header()+'<main>'+title(f)+'<div class="board '+(compact?'compact ':'')+(g.done?'success':'')+'">'+corners+targetButtons+slots(f)+sep+bodyPanel(f)+(g.msg?'<div class="warning" role="status">'+X(g.msg)+'</div>':'')+helpCue(f)+'</div><footer><div class="stats">'+(g.duel?'<span>완성 <b>'+g.won.length+'/2</b></span><span>최고 <b>'+db.high+'점</b></span>':'<span>오늘 <b>'+(db.today===day()?db.n:0)+'판</b></span><span>연속 <b>'+db.combo+'회</b></span><span>복습 <b>'+count(due)+'격</b></span>')+'</div><div class="chips">'+
+ (!g.done?button('hint',icon('hint')+(g.show?'도움 닫기':'도움 보기'),'chip'):'')+(g.practice&&!g.done?button('next','자동 수련','chip'):'')+(g.duel?button('duel','새 대국','chip'):button('course',icon('star')+'학습 순서','chip'))+'</div></footer>'+(!persist?'<p class="warning">이 브라우저는 진도를 저장할 수 없어. 설정에서 기록을 내보내 줘.</p>':'')+'</main>';
+ if(g.phase==='recall'&&!g.done&&$('same'))ambiguous();
+ $('live').textContent=g.msg||(g.done?'완성':TITLES[g.step]);
+}
+function ambiguous(){
+ const g=game;
+ $('same').innerHTML=g.input.map((txt,n)=>decode(txt).length===2?'<div class="pickset">'+(n<2?'補':'瀉')+(n%2+1)+' 소해 선택 '+decode(txt).map(h=>button('syn:'+n+':'+h,h+' · '+PTS[h][4]+'경')).join('')+'</div>':'').join('')
+}
+const sheet=$('sheet');
+function popup(title,content){
+ sheet.innerHTML='<div class="head"><h2>'+title+'</h2>'+button('close','×','close',false,'aria-label="창 닫기"')+'</div><div class="sheetBody">'+content+'</div>';
+ if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+}
+function describeProgress(r){
+ if(r.repair)return '보충 예정';
+ if(r.step<5)return r.step?(r.step+1)+'단계':'시작 전';
+ return due(r)?'오늘 복습':(r.due-day())+'일 뒤'
+}
+const total=(v,label)=>'<div><b>'+v+'</b>'+label+'</div>';
+function catalog(){
+ popup('사암 도감', '<div class="total">'+total(count(r=>r.step>0)+'/48','시작한 격')+total(count(r=>r.ever)+'/48','직접 회상')+total(count(r=>r.box>=1),'지연 회상')+total(count(due),'오늘 복습')+'</div>'+
+ '<div class="legend">한 칸을 누르면 그 격을 연습할 수 있어. <b class="golden">위승격</b>은 '+tag(9)+' 기준이야.</div><div class="matrix">'+ORG.map((o,m)=>'<b class="chan">'+o+'경</b>'+seq(4).map(k=>{
+ const i=m*4+k,r=rec(i);return button('info:'+i,['正 정격','勝 승격','寒 한격','熱 열격'][k]+'<small>'+describeProgress(r)+'</small>','cell '+(due(r)||r.repair?'todo':r.ever?'ready':'')+(game.i===i&&game.phase!=='rev'?' live':''),false,'aria-label="'+get(i).n+' '+describeProgress(r)+'"')
+ }).join('')).join('')+'</div><p class="credits">직접 회상은 처음으로 네 혈을 도움 없이 입력한 격이야. 지연 회상은 하루 이상 지난 복습에서 다시 맞힌 격이야.</p>'+actions(button('gear','위승격 기준과 기록')+button('course','학습 순서')))
+}
+function info(i,reveal=false){
+ const f=get(i),r=rec(i);
+ if(reveal&&!game.done&&!game.duel){game.help=true;save()}
+ popup(f.n+'　'+f.h+(tag(i)?' · '+tag(i):''),'<div class="total">'+total(describeProgress(r),'자동 수련')+total(r.played,'완성한 판')+total(r.miss,'틀린 횟수')+total(r.assists,'도움받은 판')+'</div>'+
+ (reveal?'<div class="desc">'+pairText(f)+memo(f)+note(f.principle)+twins(f)+'</div>'+f.p.map((x,k)=>'<div class="lineUp"><span><b style="color:var(--'+(k<2?'sea':'rose')+')">'+(k<2?'補':'瀉')+'</b>　'+describe(x)+'</span><span>'+PTS[x][4]+'경　'+PTS[x][1]+'　'+PTS[x][3]+PTS[x][2]+'</span></div>').join('')+'<p class="credits">'+X(f.source)+'<br>'+X(f.note)+'</p>':actions(button('show:'+i,'보사와 암기문 보기'))+note('답을 열면 진행 중인 수련은 도움받은 판으로 기록해.'))+
+ '<h3>이 격만 자유 연습</h3><p>어느 단계든 고를 수 있어. 자동 수련의 진도와 복습일은 그대로 두고 현재 판만 바꿔.</p><div class="pickset">'+TITLES.map((name,j)=>button('practice:'+i+':'+j,(j+1)+' · '+name)).join('')+'</div>'+
+ actions(button('book','도감으로')+(game.duel?'':button('pick:'+i,(due(r)?'지금 복습하기':'이 격부터 수련'),'primary'))))
+}
+function guide(page){
+ const steps='<ol><li><b>한 칸 채우기</b>　빈자리에 넣을 패를 알려 줘. 한자와 독음을 보며 같은 패를 찾아.</li><li><b>뽑고 버리기</b>　위 네 혈을 보고 아래에서 한 장 뽑고 한 장 버려. 다 모으면 補 두 장, 瀉 두 장 순으로 놓아.</li><li><b>혼자 모으기</b>　격 이름만 남아. 네 혈을 모았다고 생각되면 보사 놓기를 눌러.</li><li><b>격 이름 찾기</b>　네 혈과 보사를 보고 격 이름을 맞혀. 동일한 보사 조합은 한 묶음으로 인정해.</li><li><b>네 혈 회상</b>　보기 없이 한글이나 한자로 적어. 補끼리, 瀉끼리는 순서를 바꿔도 돼.</li></ol>';
+ if(page==='course'){
+  popup('48격 학습 순서','<h3>서로 헷갈리는 격을 조금씩 섞어</h3><p>폐경부터 대장경, 위경 순으로 십이경맥을 따라가. 경맥마다 정격·승격·한격·열격을 익혀. 한꺼번에 새로 배우는 격은 보통 세 개까지야.</p>'+steps+'<h3>외운 뒤에도 네 번 더 확인해</h3><p>도움 없이 직접 회상하면 1일 뒤 다시 나와. 성공할 때마다 다음 간격이 3일, 7일, 30일로 늘고 이후 30일 간격을 유지해. 예정일보다 먼저 연습해도 복습일을 건너뛰지 않아.</p><p>3단계부터 오답이나 도움으로 마치면 두 판 뒤에 쉬운 단계로 다시 만나. 복습에서 틀리면 다시 혼자 떠올린 날부터 1일 간격으로 시작해.</p><p>시간을 기다릴 필요 없이 다음 판을 계속할 수 있어. 매일 조금씩 하려면 한 번에 10판을 목표로 해 봐.</p>'+actions(button('book','48격 도감')+button('close','계속하기','primary')))
+ }else popup('처음 한 판','<h3>보혈 두 장, 사혈 두 장이면 완성</h3><p>마작의 패 뽑기와 버리기만 가져왔어. 따로 외울 족보는 없어. 왼쪽 청록색이 補, 오른쪽 주홍색이 瀉야.</p>'+steps+
+ '<h3>자유 대국</h3><p>세 격 중 두 격을 완성하는 1인 게임이야. 손패 일곱 장을 보고 위의 목표를 바꿔 가며 필요한 패를 모아. 뽑기 전에 이미 모았다면 바로 보사를 놓아도 돼.</p><p>첫 격에 쓴 네 장만 빠지고 나머지 세 장은 다음 격에 남아. 한 격당 500점, 10수보다 적게 쓴 만큼 한 수당 100점이 더해져. 10수를 넘겨도 계속할 수 있어.</p><p>뽑고 버리기를 익힌 격이 세 종류 모이기 전에는 폐정·폐승·폐열격을 사용해. 대국 점수는 수련 진도와 별개야.</p>'+actions(button('course','복습과 진도')+button('close','시작하기','primary')))
+}
+function settings(){
+ popup('설정과 기록','<div class="total">'+total(db.rounds,'완성한 판')+total(db.best,'최고 연속')+total(db.score.toLocaleString(),'수련 점수')+total(db.high,'대국 최고점')+'</div>'+
+ '<div class="lineUp"><strong>패 소리</strong>'+button('sound',icon(db.sound?'sound':'mute')+(db.sound?'켜짐':'꺼짐'))+'</div>'+
+ '<h3>위승격 胃勝格 판본</h3><p>두 자료의 마지막 사혈이 달라. 선택한 판본만 출제하고 진도는 따로 저장해. 진행 중인 위승격은 바꾸면 다시 시작해.</p>'+
+ '<div class="pickset">'+button('edition:0','교재 암기문 · 商丘 상구','btn '+(!db.derived?'active':''),game.duel)+button('edition:1','도표·도출식 · 商陽 상양','btn '+(db.derived?'active':''),game.duel)+'</div>'+
+ (game.duel?note('수련으로 돌아가면 판본을 바꿀 수 있어.'):'')+
+ '<h3>기록 보관</h3><p>수련은 이 브라우저에 자동 저장해. 다른 브라우저나 기기로 옮길 땐 기록 파일을 사용해. 대국의 진행 중인 손패는 저장하지 않아.</p>'+
+ '<div class="pickset">'+button('export','기록 내보내기')+button('import','기록 가져오기')+'<input id="upload" type="file" accept=".json,application/json" hidden></div><div id="notice"></div>'+
+ '<details><summary>학습 범위와 자료</summary><p class="credits">한의카드 사암패의 47격과 경락 교재의 위승격을 포함해 12경 × 4격을 다뤄. 「사암허실보사법」 암기문과 「사암침법 표」의 열을 기준으로 정리했어. 한증·열증은 기존 사암패에 맞춰 한격·열격으로 표시해. 개인 교재를 익히는 게임이야. 실제 진료에 쓰는 처방 기준은 별도로 확인해 줘.</p></details>'+actions(button('close','돌아가기','primary')))
+}
+let importing=null;
+function backup(){
+ let a=document.createElement('a');const text=JSON.stringify({...db,pending:null}),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download='SaamMahjong-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)
+}
+function parseSave(s){
+ const d=JSON.parse(s),b=fresh(),num=v=>Number.isSafeInteger(v)&&Math.abs(v)<1e10;
+ if(d.v!==1||!Array.isArray(d.log)||d.log.length!==49||typeof d.derived!=='boolean')throw Error('file');
+ for(const k of Object.keys(b))if(typeof b[k]==='number'){if(!num(d[k]))throw Error('num');b[k]=d[k]}
+ b.derived=d.derived;b.sound=d.sound!==false;
+ b.log=d.log.map(r=>{const n=blank();for(const k of Object.keys(n)){if(typeof n[k]==='number'?!num(r[k]):typeof r[k]!=='boolean')throw Error('entry');n[k]=r[k]}
+ if(n.step<0||n.step>5||n.box< -1||n.box>3||n.repair<0||n.repair>1)throw Error('step');
+ n.retest=num(r.retest)?r.retest:0;return n});
+ return b
+}
+function melody(win=false){
+ if(!db.sound)return;
+ try{
+ const ac=melody.ac??=new AudioContext();ac.resume().catch(()=>{});(win?[523,659,784,1046]:[490]).forEach((q,i)=>{
+ const t=ac.currentTime+.085*i,o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=q;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.048,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+(win?.35:.095));o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.4)
+ })
+ }catch{}
+}
+function command(str){
+ const [k,a,b]=str.split(':'),g=game;
+ if(k==='close'){sheet.close();return}
+ if(k==='book'){catalog();return}
+ if(k==='help'||k==='course'){guide(k);return}
+ if(k==='gear'){settings();return}
+ if(k==='info'||k==='show'){info(+a,k==='show');return}
+ if(k==='sound'){db.sound=!db.sound;save();settings();melody();return}
+ if(k==='export'){backup();return}
+ if(k==='import'){$('upload').click();return}
+ if(k==='restore'&&importing){db=importing;importing=null;resting=null;deal()}
+ if(k==='edition'){
+  if(g.duel||db.derived===!!+a)return;
+  db.derived=!!+a;
+  if(g.i===9||g.phase==='rev'&&g.options.includes(9)){if(!g.done)deal(g.i,g.practice?g.step:stages(g.i),g.practice);else deal()}
+  save();render();settings();return
+ }
+ if(sheet.open)sheet.close();
+ let wasDone=g.done;
+ if(k==='duel')beginDuel();
+ if(k==='resume')resumeCourse();
+ if(k==='target'&&g.targets?.includes(+a)&&g.phase!=='discard'){g.i=+a;g.laid=[];g.msg='';if(g.phase==='lay')backToHand()}
+ if(k==='take')takeTurn(a);
+ if(k==='lay')arrange();if(k==='hand')backToHand();if(k==='judge')judge();
+ if(k==='rev')reverse(+a);if(k==='grade')checkRecall();
+ if(k==='syn')g.input[+a]=b;
+ if(k==='practice'||k==='pick'){resting=null;deal(+a,k==='practice'?+b:stages(+a),k==='practice')}
+ if(k==='again')deal(g.i,g.step,true);
+ if(k==='next')deal();
+ if(k==='hint'){g.show=!g.show;g.help=true}
+ save();melody(!wasDone&&game.done||g.duel&&k==='judge'&&g.phase==='draw'&&g.won.length===1);
+ render();
+ if(['next','practice','pick','resume','duel','again'].includes(k))window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-c]');if(button&&!button.disabled)command(button.dataset.c);
+ if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}
+});
+document.addEventListener('input',e=>{if(e.target.matches('.entry')){game.input[+e.target.dataset.n]=e.target.value;save();ambiguous()}});
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='upload'||!e.target.files[0])return;
+ try{const f=e.target.files[0];if(f.size>200000)throw Error();importing=parseSave(await f.text());popup('가져온 기록으로 바꿀까?','<p>현재 진도와 손패가 바뀌어. 가져온 기록은 총 '+importing.rounds+'판이야.</p>'+actions(button('close','취소')+button('restore','기록 교체','primary')))}
+ catch{if($('notice'))$('notice').textContent='이 파일은 사암마작의 기록 파일이 아니야.'}
+});
+document.addEventListener('keydown',e=>{
+ if(sheet.open||e.isComposing||e.keyCode===229||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.target.matches('.entry')){
+  if(e.key==='Enter'){e.preventDefault();let n=+e.target.dataset.n;if(n===3)command('grade');else document.querySelector('[data-n="'+(n+1)+'"]').focus()}return
+ }
+ if(e.target.matches('button')&&(e.key==='Enter'||e.key===' '))return;
+ if(e.key==='Enter'&&game.done){e.preventDefault();command(game.duel?'duel':'next')}
+ if(e.key.toLowerCase()==='h'){e.preventDefault();guide('help')}
+ if(e.key==='Escape'&&game.phase==='lay'&&!game.done)command('hand')
+});
+read();game=db.pending;if(!game)deal();render();
+
+</script>
+</body>
+</html>

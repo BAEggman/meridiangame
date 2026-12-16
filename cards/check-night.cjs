@@ -149,19 +149,30 @@ function launcher(search='') {
 }
 const hub=launcher();
 hub.press('Digit8');
+assert(html.includes('id="mahjongLink" href="./saam-mahjong.html"'));
+assert.equal(hub.get('mahjongLink').hidden,false);
 assert(hub.frame()?.night && !hub.frame().raidUI && hub.frame().journal);
 assert(hub.frame().srcdoc.includes(saveKey));
 hub.get('nightSwitch').events.click();
+assert.equal(hub.get('mahjongLink').hidden,false);
 assert(hub.frame().raidUI && hub.frame().srcdoc.includes('Saam.rings.1'));
 hub.press('KeyO');assert(hub.frame().night);
 hub.press('KeyM');assert(!hub.frame());
 for(let i=1;i<=7;i++) {
   hub.press('Digit'+i);
+  assert.equal(hub.get('mahjongLink').hidden,true);
   assert(hub.frame().raidUI && hub.frame().journal && hub.get('nightSwitch').hidden);
   hub.press('KeyM');
 }
 assert(launcher('?game=saam').frame().night);
 const classic=launcher('?classic=1&game=saam');
+assert.equal(classic.get('mahjongLink').hidden,true);
+const leaving = launcher('?game=saam');
+let landed=0;
+leaving.frame().finishNight=()=>{landed++;return true};
+leaving.get('mahjongLink').events.click({preventDefault(){throw Error('Navigation blocked')}});
+assert.equal(landed,1);
+assert.equal(leaving.frame(),null);
 assert(!classic.frame().night && !classic.frame().raidUI && !classic.frame().journal);
 console.log('Launcher OK · slot 8, classic, deep link, switch, return and seven other games');
 

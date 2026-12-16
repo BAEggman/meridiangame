@@ -154,6 +154,14 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 @media(max-width:480px){#logView .jtop h1{width:calc(100% - 78px)}#logView .jtop #logClose{order:-1;position:absolute;right:12px;top:8px}#logView .jtop select{flex:1;max-width:49%}#logView .jtop{padding-top:14px}#logView .jtop h1{margin-bottom:5px}#logView nav button{font-size:12px}}
 @media(max-height:460px){#logOpen small,#logView footer small:not(.warn){display:none}#logOpen{font-size:12px;top:3%;padding:4px 8px}#logView .jtop{padding:5px 10px}#logView footer{padding:5px 10px}}
 
+#mahjongLink{display:inline-block;white-space:nowrap;padding:5px 11px;font-weight:750;line-height:1.2;margin-left:10px;text-decoration:none;border-radius:8px;background:#14483f;border:1px solid #dab878;color:#ffe3aa}
+#mahjongLink:hover,#mahjongLink:focus-visible{background:#267361;color:white}
+#app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}
+#app header.saamHeader #where{text-align:center;overflow:hidden;text-overflow:ellipsis}
+#app header.saamHeader #cmd{display:flex;align-items:center}
+@media(max-width:820px){#app header.saamHeader #padBackNote{display:none}}
+@media(max-width:680px){#mahjongLink{margin:0 4px 0 0;padding:4px 7px;font-size:12px}}
+@media(max-width:420px){#app header.saamHeader #where{visibility:hidden}#app header.saamHeader #cmd>*{padding-inline:5px}}
 #nightSwitch{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;white-space:nowrap;padding:5px 11px;font-weight:750}
 #nightSwitch:hover,#nightSwitch:focus-visible{background:#296073;color:#fff}
 @media(max-width:1024px){#app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}#app header.saamHeader #where{text-align:center;overflow:hidden;text-overflow:ellipsis}#app header.saamHeader #adaptive{display:none}}
@@ -178,7 +186,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
-<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><button id="rbook" type="button" hidden>각성 도감</button></span></header>
+<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><button id="rbook" type="button" hidden>각성 도감</button></span></header>
 <div id="raidbar" hidden></div>
 <div id="dock"><span id="wait" role="status">게임 여는 중…</span></div></section>
 <div id="eclipse" hidden><section id="rbox" role="dialog" aria-label="각성 원정" aria-modal="true"></section></div>
@@ -1594,6 +1602,7 @@ frame.titleChanged=isTitle=>{
  frame.title=night?'사암야행 · 여우의 지붕길':i===7?'사암패 · 오행의 연쇄':book.title+' · '+book.subject;
  const toggle=get('nightSwitch');
  toggle.hidden=isClassic||i!==7;
+ get('mahjongLink').hidden=toggle.hidden;
  toggle.textContent=night?'기존 사암패':'사암야행';
  get('back').parentElement.classList.toggle('saamHeader',!toggle.hidden);
  get('padBackNote').textContent='M　/　패드 −';
@@ -1626,6 +1635,13 @@ function switchSaam(){
  if(!active)openGame(7,false,rings)
 }
 get('nightSwitch').addEventListener('click',switchSaam);
+get('mahjongLink').addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ // Finish a pending jump and close the outgoing session before leaving the hub.
+ if(!active||selection!==7||isClassic||active.raidUI?.paused()){e.preventDefault();return}
+ toMenu();
+ if(active)e.preventDefault()
+});
 function backKey(e){
  if(active&&selection===7&&!isClassic&&e.code==='KeyO'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing){
   e.preventDefault();e.stopPropagation();switchSaam();return
