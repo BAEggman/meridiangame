@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.1 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패</title>
+<title>한의학 카드게임 2.1.1 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -278,7 +278,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('기록판  2.1',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.1.1',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -826,7 +826,41 @@ function makeCompanion(frame,index,game){
  return api
 }
 
-// HanuiCards 2.1 | append-only play log. Game saves carry only the run and gate handles.
+// Seongmaek's base deck only. Keep the original eight embedded games playable via ?classic=1.
+function balanceMeridian(source){
+ const patch=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized Seongmaek deal');
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ // Only newly available forward edges count. Keep queued reviews of either relation.
+ function courseCost(ids,mem){
+   if(activePack!==0)return 0;
+   let total=0;
+   for(const id of ids){
+    const e=edges[id];
+    if(e.t!==4)continue;
+    const same=bonds[e.a][e.b],twin=same.some(v=>v.t===3);
+    if(same.some(v=>g.study[v.id]?.miss||mem.items[v.id]?.mode))continue;
+    const plays=db.seen[markId(e)]?.n||0;
+    const recent=g.records?.slice(0,6).some(v=>v.ls?.includes(id));
+    const penalty=(twin ? 0.54 : 0.80)+Math.min(3,plays)*.14+(recent ? 0.42 : 0);
+    total+=penalty*(has(0) ? 0.82 : 1)
+   }
+   return total
+ }
+ patch('function refill(fresh=false,avoid=[],opening=null){',courseCost.toString()+'\nfunction refill(fresh=false,avoid=[],opening=null){');
+ patch('points-=rotationCost(mem,added,sig);','points-=rotationCost(mem,added,sig)+courseCost(added,mem);');
+ // Leave the daily seed and the tutorial alone. Offer alternate opening candidates linking
+ // a meeting point, its meridian and its source point, without forcing a flow pair.
+ patch('}else dealOne();\n   const h=g.hand;', '}else if(opening&&!activePack&&g.clan!==1&&it%4===1)firstDraw(true);else dealOne();\n   const h=g.hand;');
+ patch('function firstDraw(){','function firstDraw(alt=false){');
+ patch('  originalRefill(true);g.hand=shuffle(g.hand)\n }\n else originalRefill(true);',
+  '  if(alt){let x=j+(p%4===2?1:0),m=out[x].find(e=>e.t===2).b;g.hand=g.clan===0?[x,m,m+12]:[j,j+1,m,m+12]}\n  originalRefill(true);g.hand=shuffle(g.hand)\n }\n else originalRefill(true);');
+ return source
+}
+
+// HanuiCards 2.1.1 | append-only play log. Game saves carry only the run and gate handles.
 function journalStore() {
  const pending=new Map(),fallback=new Map();
  let fault='',channel=null;
@@ -1392,7 +1426,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.1.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.1.1',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -1481,6 +1515,7 @@ function openGame(i,fromPad=false){
  select(i);report='';
  let html;
  try{html=source(i);if(!isClassic){
+   if(i===0)html=balanceMeridian(html);
    html=wireChild(html,i);
    try{html=wireStats(html,i)}catch(e){console.warn('통계를 준비하지 못했어',e);get('logOpen').classList.add('err')}
   }}catch{report='게임을 읽지 못했어요. 파일을 다시 다운로드해 주세요.';dirty=true;return}

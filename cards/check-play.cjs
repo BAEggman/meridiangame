@@ -6,6 +6,9 @@ const {wireChild,makeRaid,makeJournal,wireStats,summarizePlay,journalRating}=vm.
 let noop=()=>{},elem={classList:{add:noop,remove:noop,toggle:noop},getBoundingClientRect:()=>({}),getContext:()=>elem,addEventListener:noop,appendChild:noop,querySelector:()=>elem,querySelectorAll:()=>[],setAttribute:noop,style:{}};
 let raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buffer.from(v[2],'base64').toString());
 assert.equal(raw.length,8);
+// Compare the study outcomes for the same deal policy with and without the journal.
+const balanceMeridian=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n;balanceMeridian');
+raw[0]=balanceMeridian(raw[0]);
 function play(i,upgrade,role=1){
  let mem={},log=[],val=42,raid=makeRaid(i),attack=0;
  let raidUI={key:noop,showHit:noop,paused:()=>false,blocked:()=>false,finish:noop,draft:()=>false,cast:(r,...p)=>raid.cast(r.raid,...p),enter:r=>{if(!r.raid&&upgrade&&role>=0&&!r.daily&&!r.free)r.raid=raid.create(role);if(r.raid)raid.enter(r.raid,r.stage)},resolve:(r,e)=>{if(r.raid){let v=raid.resolve(r.raid,e);if(v){assert(Number.isFinite(v.damage));attack++;}}}};
