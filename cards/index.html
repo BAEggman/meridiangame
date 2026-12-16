@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패</title>
+<title>한의학 카드게임 2.1 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -101,6 +101,59 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 }
 @media(prefers-reduced-motion:reduce){#raidfx *{animation:none!important}#rbox button{transition:none}}
 
+/* Play history, independent of the canvas and its focus targets */
+#logOpen,#logView{--jl:#7ddfca;--jg:#f5d392;--jm:#a8bdcd;--ji:#e8eff4;--jb:#9cbbce30;--js:"AppleMyungjo","Batang","Songti SC",serif;color:var(--ji);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+#logOpen{position:absolute;top:6.7%;left:3.4%;display:flex;align-items:center;gap:8px;color:#f9dda1;font-weight:700;font-size:clamp(13px,min(1.25vw,2.18vh),22px);background:#10223ade;box-shadow:0 3px 16px #03091433;border:1px solid #d7c99960;border-radius:9px;padding:.53em .88em}
+#logOpen svg{width:1.05em;height:1.05em}#logOpen small{color:#acc9d9;font-size:.7em;font-weight:600}
+#logOpen:hover,#logOpen:focus-visible{background:#26405c;outline:1px solid var(--jg)}#logOpen.err{color:#ffa992}
+#logView{background:radial-gradient(ellipse at 6% -12%,#23495988,transparent 53%),#0e1b30;border:1px solid #ae9567;border-radius:21px;box-shadow:0 17px 90px #01050bd9;margin:auto;padding:0;width:min(1240px,97vw);max-width:97vw;height:min(925px,94dvh);max-height:94dvh;font-size:clamp(14px,1.08vw,18px);font-variant-numeric:tabular-nums;overflow:hidden}
+#logView[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#logView::backdrop{background:#030917e8;backdrop-filter:blur(7px)}
+#logView :is(h1,h2,h3,p){margin:0}#logView h1{font:800 1.8em var(--js);color:#ffe9bc;letter-spacing:-.05em}#logView h2{font:700 1.32em var(--js);color:#f7e0b4;margin:1.3em 0 .65em}
+#logView p{color:var(--jm);line-height:1.65}#logView small{font-size:.85em;color:var(--jm);line-height:1.5}
+#logView :is(button,select,input){font:inherit;color:inherit;border:1px solid #7393b057;border-radius:9px;background:#20364b;min-height:36px;padding:.48em .85em;cursor:pointer}
+#logView :is(button,select):hover{border-color:#e8c892}#logView :focus-visible{outline:2px solid var(--jg);outline-offset:1px}
+#logView button[aria-pressed=true]{background:var(--jg);color:#202431;font-weight:750;border-color:#f5dda5}
+#logView button:disabled{opacity:.45;cursor:default}#logView input{max-width:15em;cursor:text;user-select:text}#logView input::placeholder{color:var(--jm)}#logView select{max-width:17em}
+#logView .jrow,#logView .jtop,#logView nav,#logView footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#logView .jtop,#logView footer,#logView nav{padding:15px 3%}
+#logView .jtop{padding-top:22px;gap:14px}#logView .jtop h1{margin-right:auto}#logView nav{padding-top:0;border-bottom:1px solid var(--jb)}
+#logView nav button{min-width:6em;background:#0c1a2c7d}
+#logView footer{border-top:1px solid var(--jb);background:#0e1a2c;font-size:.9em}#logView footer small{flex:1;font-size:.96em}#logView .warn{color:#ffaf97}
+#logContent{padding:20px 3% 34px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#667e8c transparent;outline:none!important;user-select:text}
+#logContent .jcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 18px}
+#logContent .jcards section,#logContent .jpanel{position:relative;border:1px solid var(--jb);border-radius:13px;padding:1em;background:linear-gradient(115deg,#213950ab,#1b304369)}
+#logContent .jcards section:first-child{background:linear-gradient(140deg,#1a524fb5,#19324399)}
+#logContent strong{color:var(--jl)}#logContent .jcards strong{font-size:1.86em;color:#fff0ca;display:block;margin:.13em 0;letter-spacing:-.045em}
+#logContent .jcards span{font-size:.9em;font-weight:650;color:#c9dee0}#logContent .jpanel{margin-top:14px}#logContent .jpanel>div+div{margin-top:.7em}
+#logContent .jscroll{overflow:auto;border:1px solid var(--jb);border-radius:12px;background:#0b17274d;margin:12px 0}
+#logContent table{width:100%;text-align:right;border-collapse:collapse;font-size:.96em}
+#logContent :is(th,td){padding:.78em .88em;white-space:nowrap;border-bottom:1px solid #83a8cc22}
+#logContent th{font-size:.9em;background:#1d3247;color:#bed0e2}
+#logContent td:first-child,#logContent th:first-child{text-align:left;white-space:normal;min-width:5em}
+#logContent tr:last-child td{border:0}#logContent tbody tr:hover{background:#85e8cb0c}
+#logContent .jname{display:block;min-width:13em;text-align:left;line-height:1.45}
+#logContent .jmeter{width:5em;border-radius:9px;display:inline-block;height:7px;background:#7193b035;margin-right:.66em;vertical-align:middle;overflow:hidden}
+#logContent .jmeter i{height:100%;display:block;background:var(--jl)}#logContent .jmeter i.high{background:var(--jg)}
+#logContent details{border:1px solid var(--jb);border-radius:11px;margin:10px 0;background:#122339}
+#logContent summary{cursor:pointer;line-height:1.55;padding:.9em 1em}#logContent summary strong{margin:0 .55em}
+#logContent details>section{padding:0 1em 1em}#logContent details details{background:#0a1725aa}
+#logContent .jhand{padding:1em 0;border-top:1px solid var(--jb);line-height:1.6}
+#logContent .jhand p{font-size:.95em;word-break:normal}#logContent .jhand b{color:#ffdc99}#logContent .jrow{margin:10px 0}
+#logContent .jempty{text-align:center;padding:2.3em 1em;line-height:1.65}#logContent .jempty h2{margin:0 0 10px}
+#logView .jextra{margin-left:auto;font-size:.88em;color:var(--jm)}#logView .jlabel{font-size:.85em;color:var(--jm)}
+@media(max-aspect-ratio:10/11){#logOpen{top:94.25%;left:2.2%;padding:6px;font-size:clamp(11px,2.4vw,17px)}#logOpen small,#logOpen svg{display:none}}
+@media(max-width:780px),(max-height:560px){
+#logView{font-size:14px;height:97dvh;max-height:97dvh;border-radius:14px}
+#logView .jtop,#logView nav,#logView footer{padding:10px 12px;gap:6px}
+#logView .jtop h1{font-size:1.38em}#logView nav{padding-top:0}#logView nav button{min-width:0;flex:1;padding:7px 5px;white-space:nowrap}
+#logView .jextra,#logView .jlabel{display:none}#logView :is(button,select,input){font-size:13px;padding:7px 9px;min-height:32px}
+#logContent{padding:12px}#logContent .jcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#logContent .jcards strong{font-size:1.55em}
+#logView footer small{min-width:100%;font-size:12px}#logContent .jcards section{padding:10px}#logContent .jname{min-width:10em}
+}
+@media(max-width:480px){#logView .jtop h1{width:calc(100% - 78px)}#logView .jtop #logClose{order:-1;position:absolute;right:12px;top:8px}#logView .jtop select{flex:1;max-width:49%}#logView .jtop{padding-top:14px}#logView .jtop h1{margin-bottom:5px}#logView nav button{font-size:12px}}
+@media(max-height:460px){#logOpen small,#logView footer small:not(.warn){display:none}#logOpen{font-size:12px;top:3%;padding:4px 8px}#logView .jtop{padding:5px 10px}#logView footer{padding:5px 10px}}
+
 </style></head>
 <body>
 <main id="menu" aria-label="한의학 카드게임 선택"><div id="stage"><canvas id="table" aria-hidden="true"></canvas>
@@ -108,7 +161,17 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 <button type="button" class="pick" aria-label="풍뢰패 병인 병기"></button>
 <button type="button" class="pick" aria-label="백초패 본초"></button>
 <button type="button" class="pick" aria-label="영천패 정기신혈진액"></button>
-<button type="button" class="pick" aria-label="설한패 상한·온병"></button><button type="button" class="pick" aria-label="방제패 처방"></button><button type="button" class="pick" aria-label="천기패 오운육기"></button><button type="button" class="pick" aria-label="사암패 사암침법"></button></div></main>
+<button type="button" class="pick" aria-label="설한패 상한·온병"></button><button type="button" class="pick" aria-label="방제패 처방"></button><button type="button" class="pick" aria-label="천기패 오운육기"></button><button type="button" class="pick" aria-label="사암패 사암침법"></button><button id="logOpen" type="button" aria-label="플레이 통계" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="10" width="4" height="8" rx="1"/><rect x="8" y="3" width="4" height="15" rx="1"/><rect x="15" y="7" width="4" height="11" rx="1"/></svg>플레이 통계 <small>I · R3</small></button></div></main>
+<dialog id="logView" aria-labelledby="logHeading">
+ <div class="jtop"><h1 id="logHeading">플레이 통계</h1>
+ <select id="logGame" aria-label="게임"></select><select id="logMode" aria-label="모드"></select>
+ <select id="logPeriod" aria-label="조회 기간"><option value="0">전체 기간</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select>
+ <button id="logClose">닫기</button></div>
+ <nav id="logTabs" aria-label="통계 종류"></nav>
+ <div tabindex="0" id="logContent"></div>
+ <footer><small id="logNotice" role="status"></small><button data-file="json">전체 JSON</button><button data-file="runs">원정 CSV</button><button data-file="gates">관문 CSV</button><button data-file="links">연결 CSV</button></footer>
+</dialog>
+
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
 <span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><button id="rbook" type="button" hidden>각성 도감</button></span></header>
@@ -215,7 +278,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('각성판  2.0',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.1',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -584,7 +647,7 @@ function makeCompanion(frame,index,game){
   let key=[!!a,a?.stage,a?.round,a?.armed,a?.charge,a?.ended,a?.resolved,a?.hp,a?.role,!!t.can,t.run?.daily,t.run?.free,t.live,memo.star].join('/');
   if(key===signature)return;signature=key;
   bar.hidden=!a;
-  book.textContent=a?'각성 도감  V':t.live?'기본 원정  ·  V':'✦  각성판  2.0';
+  book.textContent=a?'각성 도감  V':t.live?'기본 원정  ·  V':'✦  각성판  2.1';
   if(!a){bar.innerHTML='';return}
   let skill=battle.skills[a.role],result=a.last;
   bar.className='rankR'+a.rank+(a.boss?' bossR':'')+(a.ended?' dimR':'');
@@ -617,7 +680,7 @@ function makeCompanion(frame,index,game){
  function details(){
   let a=current(),st=state(),skill=a&&battle.skills[a.role],shown=memo.last;
   let xp=a?'<div class="summaryR">'+metric(a)+'　누적 피해 '+fmt(a.points)+'　수문장 '+a.kills+'회 격파</div>':'';
-  let intro='<div class="bannerR">'+art(a?.rank||0,'book')+'<div><label>'+game+'　/　각성판 2.0</label><h1>'+(skill?skill[1]+'의 원정':'수문장 도전')+'</h1><p>'+(skill?skill[2]:st.live?'진행 중인 원정과 집중 수련은 원래 규칙을 사용해. 새 일반 원정에서 각성을 고를 수 있어.':'새 일반 원정을 시작하면 세 가지 능력이 나타나. 기본 규칙도 선택할 수 있어.')+'</p>'+xp+'</div></div>';
+  let intro='<div class="bannerR">'+art(a?.rank||0,'book')+'<div><label>'+game+'　/　각성판 2.1</label><h1>'+(skill?skill[1]+'의 원정':'수문장 도전')+'</h1><p>'+(skill?skill[2]:st.live?'진행 중인 원정과 집중 수련은 원래 규칙을 사용해. 새 일반 원정에서 각성을 고를 수 있어.':'새 일반 원정을 시작하면 세 가지 능력이 나타나. 기본 규칙도 선택할 수 있어.')+'</p>'+xp+'</div></div>';
   let charms=battle.charms.map(([c,n,h,m,b],i)=>{
    let k=a?.meters[i]||0;
    return '<div class="sealR '+(k===m?'onR':'')+'">'+moon(c)+'<div><strong>'+n+'</strong><em>'+(k===m?'각성':k+' / '+m)+'</em><p>'+h+' '+m+'회<br>'+b+'</p></div></div>'
@@ -759,18 +822,678 @@ function makeCompanion(frame,index,game){
  root.onclick=e=>{if(e.target===root)close()};
  let api={draft:preview,enter:stage,finish,resolve,showHit,cast:(r,...args)=>battle.cast(r.raid,...args),key,controller,draw,
   paused:()=>!!mode,blocked:()=>!!mode||frozen,dispose:()=>{seq++;burst.hidden=true;root.hidden=true;bar.hidden=true;book.hidden=true;bar.innerHTML='';dialog.innerHTML='';bar.onclick=book.onclick=dialog.onclick=root.onclick=null;try{audio?.close().catch(()=>{})}catch{}}};
- book.hidden=false;book.textContent='✦  각성판  2.0';
+ book.hidden=false;book.textContent='✦  각성판  2.1';
  return api
 }
 
+// HanuiCards 2.1 | append-only play log. Game saves carry only the run and gate handles.
+function journalStore() {
+ const pending=new Map(),fallback=new Map();
+ let fault='',channel=null;
+ const ready=new Promise(resolve=>{
+  try{
+   const req=indexedDB.open('hanui.play.v1',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('segments',{keyPath:'key'});
+   req.onsuccess=()=>{channel=req.result;channel.onversionchange=()=>{channel.close();channel=null};resolve(channel)};
+   req.onerror=req.onblocked=()=>{fault='저장소를 열지 못했어';resolve(null)}
+  }catch{fault='이 브라우저에서 저장소를 열지 못했어';resolve(null)}
+ });
+ function put(row){
+  if(!row)return;
+  pending.set(row.key,row);
+  if(!channel){if(!fault){ready.then(()=>{if(pending.get(row.key)===row)flush(row)});return}flush(row);return}
+  flush(row)
+ }
+ function flush(row){
+  if(!pending.has(row.key))return;
+  pending.delete(row.key);
+  const bad=()=>{fault='저장 공간 또는 접근 권한 확인 필요';fallback.set(row.key,row)};
+  if(!channel){bad();return}
+  try{
+   let t=channel.transaction('segments','readwrite');
+   t.objectStore('segments').put(row);
+   t.onabort=bad;t.oncomplete=()=>fallback.delete(row.key)
+  }catch{bad()}
+ }
+ async function all(){
+  await ready;
+  let rows=[];
+  if(channel)try{rows=await new Promise((ok,no)=>{
+   let q=channel.transaction('segments').objectStore('segments').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)
+  })}catch{fault='이전 기록을 읽지 못했어'}
+  let by=new Map(rows.map(o=>[o.key,o]));
+  for(let [k,v] of [...fallback,...pending])by.set(k,v);
+  return [...by.values()].sort((a,b)=>a.start-b.start||a.order-b.order)
+ }
+ return {put,all,status:()=>fault?fault+' · 일부 기록은 이 탭에서만 유지돼. JSON으로 저장해 줘.':channel?'이 브라우저에 자동 저장 중':'저장소 확인 중',warn:()=>!!fault,ready}
+}
+function journalRating(i,n,meta={}){
+ const rows=[
+  [2,3,5,4,5,7,7,8,9],[2,4,5,5,6,7,7,8,9],[3,4,6,5,6,8,8,9,10],[2,3,5,4,6,7,7,8,9],
+  [3,4,6,5,7,8,8,9,10],[3,4,6,5,6,8,7,9,10],[3,4,6,5,6,8,7,8,9],[3,4,6,5,6,8,7,8,10]
+ ];
+ const base=rows[i][(n-1)%9];
+ if(meta.extra)return meta.rating||5;
+ let off=(i<6?[-1,0,1][meta.rank]||0:meta.practice?-1:0)+(n>9?1:0);
+ return Math.min(10,Math.max(1,base+off))
+}
+function makeJournal(i,store,clock=()=>performance.now(),date=()=>Date.now(),visible=()=>!document.hidden&&document.hasFocus()){
+ let seg,read=()=>'',last=clock(),lastInput=last,lastStore=last,prev='',order=0;
+ const uid=()=>{try{return crypto.randomUUID()}catch{return date().toString(36)+'-'+Math.round(clock()*1000)+'-'+ ++order+'-'+Math.random().toString(36).slice(2)}};
+ function phase(){try{return seg&&visible()?read()||'':''}catch{return ''}}
+ function sample(t=clock()){
+  const next=phase(),elapsed=Math.max(0,t-last);
+  if(seg&&prev){
+   let counted=Math.min(elapsed,Math.max(0,lastInput+90000-last));
+   if(prev==='play'&&seg.outcome)counted=0;
+   if(counted>0&&(!seg.outcome||prev==='shop'))seg[prev]+=counted;
+   if(t>lastInput+90000)seg.idle+=Math.min(elapsed,t-lastInput-90000);
+  }
+  if(!prev&&next)lastInput=t;
+  if(seg&&prev!==next){
+   if(prev&&!next)seg.stops++;
+   if(!prev&&next)seg.starts++;
+  }
+  last=t;prev=next;
+ }
+ function save(){
+  if(!seg)return;
+  seg.updated=date();lastStore=clock();store.put(seg)
+ }
+ function input(){sample();lastInput=last}
+ function pulse(){
+  if(!seg)return;
+  let old=prev;sample();if((old&&!prev)||prev&&last-lastStore>=5000)save()
+ }
+ function suspend(){sample();prev='';save()}
+ function end(){suspend();seg=null;read=()=>''}
+ function open(run,meta,reader,how='next'){
+  end();
+  const now=date(),fresh=!run._playLog||how==='new';
+  if(fresh)run._playLog={id:uid(),since:now,partial:how!=='new'};
+  let ref=run._playLog;
+  if(!ref.gate||how!=='resume'||ref.n!==meta.n){
+   ref.gate=uid();ref.n=meta.n;ref.outcome='';ref.retry=how==='retry'
+  }
+  seg={key:uid(),order:++order,version:1,i,id:ref.id,since:ref.since,partial:ref.partial,gate:ref.gate,retry:ref.retry,start:now,
+    play:0,shop:0,study:0,show:0,idle:0,stops:0,starts:0,events:[],dict:{},outcome:ref.outcome||'',...meta,rating:journalRating(i,meta.n,meta)};
+  read=reader;last=lastInput=clock();prev=phase();save()
+ }
+ function log(kind,p={},run=null,result=''){
+  if(!seg)return;
+  input();
+  if(p.dict){Object.assign(seg.dict,p.dict);delete p.dict}
+  if(p.possible){
+   p.possible=[...new Set(p.possible)];
+   p.used=[...new Set(p.used||[])];
+   p.unused=p.possible.filter(k=>!p.used.includes(k))
+  }
+  const r=run?.raid;
+  if(r&&kind==='hand'){
+   const v=r.round!==seg.lastRound&&r.round?r.last:null;
+   p.battle={damage:v?.damage||0,strike:!!v?.strike,combo:v?.combo||0,hit:!!v?.hit,kill:!!v?.kill,
+    foe:r.enemy,hearts:r.hp,charge:r.charge,stars:r.star,meters:r.meters.slice(),effects:v?.log||[],evolve:v?.evolve||[]};
+   seg.lastRound=r.round
+  }
+  seg.events.push({kind,at:date(),ms:Math.round(seg.play+seg.study),...p});
+  if(result&&!seg.outcome){
+   seg.outcome=result;seg.finish=date();
+   if(run?._playLog)run._playLog.outcome=result
+  }
+  save()
+ }
+ return {open,log,end,input,suspend,pulse,save,peek:()=>seg}
+}
+// Reduce segments from resumed sessions without counting a hand twice.
+function summarizePlay(rows){
+ const by=new Map(),gates=new Map(),edges=new Map(),hands=[],slots=new Map();
+ const link=(s,k)=>{
+  let key=s.i+'|'+k;
+  if(!edges.has(key))edges.set(key,{i:s.i,k,label:s.dict[k]||k,chances:0,used:0,direct:0,help:0,miss:0,skipped:0,discard:0,natural:0,delayed:0,kept:0,last:0,recover:0,awaiting:false});
+  return edges.get(key)
+ };
+ for(let s of rows){
+  if(!by.has(s.id)){
+   const run={id:s.id,i:s.i,mode:s.mode,level:s.level,role:s.role,slot:s.slot,extra:s.extra,practice:s.practice,since:s.since,partial:s.partial,gates:[],play:0,study:0,shop:0,show:0,idle:0,total:0,status:'진행 중',finish:null};
+   let old=slots.get(s.i+'|'+s.slot);
+   if(old&&!old.finish&&old.status==='진행 중')old.status='교체';
+   slots.set(s.i+'|'+s.slot,run);by.set(s.id,run)
+  }
+  const r=by.get(s.id);
+  if(!gates.has(s.gate)){
+   let g={id:s.gate,run:s.id,unit:s.unit,incomplete:s.partial&&!r.gates.length,i:s.i,n:s.n,mode:s.mode,name:s.name,level:s.level,rating:s.rating,role:s.role,goal:s.goal,limit:s.limit,retry:s.retry,extra:s.extra,practice:s.practice,
+    start:s.start,play:0,shop:0,study:0,idle:0,show:0,stops:0,resumes:0,turns:0,points:0,hints:0,swaps:0,casts:0,miss:0,direct:0,combo:0,damage:0,kill:false,events:[],hands:[],outcome:''};
+   gates.set(s.gate,g);r.gates.push(g)
+  }
+  let g=gates.get(s.gate);
+  const offset=g.play+g.study;
+  for(let k of ['play','study','show','shop','idle']){g[k]+=s[k];r[k]+=s[k]}
+  g.stops+=s.stops;g.resumes+=(g.segments||0)>0?1:0;g.segments=(g.segments||0)+1;
+  r.total=r.play+r.study+r.show+r.shop;r.updated=s.updated;
+  for(let k of Object.keys(s.dict))link(s,k);
+  for(let e of s.events){
+   const a={...e,ms:e.ms+Math.round(offset)};g.events.push(a);
+   if(!e.hint&&!e.reveal)for(let k of new Set([...(e.direct||[]),...(e.errors||[])])){
+    let item=link(s,k);
+    if(item.lastProbe&&e.at-item.lastProbe>=86400000){
+     item.delayed++;if(e.direct?.includes(k))item.kept++
+    }
+    item.lastProbe=e.at
+   }
+   if(e.hint||e.reveal)for(let k of new Set([...(e.help||[]),...(e.errors||[])]))link(s,k).lastProbe=e.at;
+   if(e.kind==='hint')g.hints++;
+   if(e.kind==='swap'){g.swaps++;for(let k of e.lost||[])link(s,k).discard++}
+   if(e.kind==='cast')g.casts++;
+   if(e.kind==='hand'){
+    a.think=Math.max(0,a.ms-(g.lastHand||0));g.lastHand=a.ms;
+    g.turns++;g.points+=e.gain||0;g.hands.push(a);hands.push(a);
+    if(e.battle){g.damage+=e.battle.damage;g.kill||=e.battle.kill}
+    g.combo=Math.max(g.combo,e.combo||0,e.battle?.combo||0);
+    for(let k of e.possible||[]){let v=link(s,k);v.chances++;if((e.natural||e.possible).includes(k))v.natural++;if(e.used.includes(k)){v.used++;v.last=e.at}else v.skipped++}
+   }
+   for(let k of new Set(e.direct||[])){
+    let v=link(s,k);v.direct++;g.direct++;if(v.awaiting){v.recover++;v.awaiting=false}v.last=e.at
+   }
+   for(let k of new Set(e.help||[]))link(s,k).help++;
+   if(e.wrong)g.miss++;
+   for(let k of new Set(e.errors||[])){let v=link(s,k);v.miss++;v.awaiting=true}
+  }
+  if(s.outcome)g.outcome=s.outcome;
+  if(s.finish){
+   g.finish=s.finish;
+   if(s.outcome==='clear'&&s.last&&!r.finish){
+    r.status=s.extra?'수련 완료':'완주';r.finish=s.finish;r.elapsed=r.partial?null:r.total;r.toWinPlay=r.partial?null:r.play+r.study
+   }else if(!r.finish&&s.outcome==='quit')r.status='포기';
+   else if(!r.finish&&s.outcome==='loss')r.status='실패';
+   else if(!r.finish&&s.outcome==='retry')r.status='재도전 대기'
+  }
+  if(!r.finish&&s.retry&&!s.outcome)r.status='진행 중'
+ }
+ return {runs:[...by.values()].reverse(),gates:[...gates.values()],edges:[...edges.values()],hands}
+}
+
+function wireStats(source,i){
+ // Keep all observers behind a guard. A failed measurement must never consume a turn.
+ function place(s,b='',a=''){
+  const at=source.indexOf(s);
+  if(at<0||source.indexOf(s,at+s.length)!==-1)throw Error('Stats anchor '+i+' '+s);
+  source=source.slice(0,at)+b+s+a+source.slice(at+s.length)
+ }
+ const before=(k,s)=>place(k,s),after=(k,s)=>place(k,'',s);
+ let common="const playJournal=window.frameElement.journal,observe=fn=>{try{fn()}catch(e){playJournal?.error?.(e)}},trace=(type,data={},run=null,end='')=>playJournal?.log(type,data,run,end);\n";
+ const bind=(anchor,fn)=>before(anchor,common+fn.toString().split('\n').slice(1,-1).join('\n')+'\n');
+ const code=(f)=>'observe('+f.toString()+');';
+ if(i<6){
+  bind('function newGate(){',function coreRead(){
+   const statsKey=e=>key+'/'+activePack+'/'+e.id,statsLabel=e=>packNames[activePack]+' · '+fact(e);
+   function optionsNow(){
+    let avail=new Set([...g.hand,...g.gift,...g.sel]);
+    return edges.filter(e=>avail.has(e.a)&&avail.has(e.b)).map(statsKey)
+   }
+   function coreOpen(how){
+    const run=g;
+    playJournal.open(g,{n:g.stage+1,name:room(),slot:key,mode:packNames[activePack]+(g.daily?' · 일일':''),level:difficulty[g.rank],rank:g.rank,
+     last:g.stage===8,goal:target(),limit:turns(),seed:g.origin,clan:clans[g.clan],role:g.raid?.role??-1,daily:g.daily,
+     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points},
+     ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
+    trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
+   }
+   function coreHand(v){
+    const ok=v.ok?v.actual.find(e=>e.t===v.bet):null,used=v.hits.map(h=>statsKey(h.e)),wrong=v.bet>=0&&!v.ok;
+    const direct=ok&&!g.aided?[statsKey(ok)]:[];
+    trace('hand',{cards:liveHand().map(name),chosen:v.ids.map(name),gift:g.gift.map(name),possible:optionsNow(),used,
+     natural:edges.filter(e=>g.hand.includes(e.a)&&g.hand.includes(e.b)).map(statsKey),
+     adjacent:v.hits.filter(x=>x.j===x.i+1).map(x=>statsKey(x.e)),direct,help:g.aided?used.filter(k=>!g.guided?.length||g.guided.some(n=>k.endsWith('/'+n))):[],
+     errors:wrong?v.actual.map(statsKey):[],wrong,bet:v.bet>=0?kinds[v.bet]:null,betOK:!!v.ok,
+     hint:!!g.aided,path:!!v.path,gain:v.n,left:g.left-1,goal:target(),stock:g.redraw,magic:g.magic,combo:v.ok?g.streak+1:0,
+     balance:g.cash,items:g.items.map(k=>charms[k][0]),boosts:v.events.filter(x=>x.kind!=='link').map(x=>x.label)},g,
+     g.points+v.n>=target()?'clear':g.left===1?'loss':'')
+   }
+  });
+  before("go('game');sound('enter')","observe(()=>coreOpen(g.stage?'next':'new'));");
+  before("defaultRun();go(g.screen);","observe(()=>coreOpen('resume'));");
+  before("g.cash-=cost;g.shop.rerolls++;",'observe(()=>trace("reroll",{cost}));');
+  before('g.nb++;g.left--;g.points+=v.n;', 'observe(()=>coreHand(v));');
+  before('train(e,ok);modal();',code(()=>{
+   let k=statsKey(e);trace('cast',{target:k,from:name(a),answer:name(i),expected:name(right),wrong:!ok,direct:ok&&!g.aided?[k]:[],help:ok&&g.aided?[k]:[],errors:ok?[]:[k],hint:!!g.aided})
+  }));
+  after('g.redraw--;let gone=g.sel.slice();', 'let wasAvailable=[];observe(()=>{wasAvailable=optionsNow()});');
+  after('refill(false,gone);',code(()=>{let next=optionsNow();trace('swap',{removed:gone.map(name),cards:liveHand().map(name),lost:wasAvailable.filter(k=>!next.includes(k)),offered:next})}));
+  after("g.hints--;g.aided=true;",'observe(()=>trace("hint",{source:layer||"hand"}));');
+  before("g.hints--;a.cut=", 'observe(()=>{trace("hint",{source:"lesson"})});');
+  before("recordStudy(id,ok,a.cut>=0);",code(()=>{if(!standalone)trace('quiz',{question:bank[id][1],expected:bank[id][2],answer:bank[a.choices[c]][2],hint:a.cut>=0,wrong:!ok})}));
+  after('function toggle(i){','observe(()=>trace("pick",{item:name(i),undo:g.sel.includes(i)}));');
+  before('g.bet=g.bet===t?-1:t;', 'observe(()=>trace("bet",{choice:kinds[t],undo:g.bet===t}));');
+  after('g.shop.books=shuffle(R(6)).slice(0,2);',code(()=>trace('offer',{items:g.shop.stock.map(k=>charms[k][0]),books:g.shop.books.map(k=>kinds[k]),balance:g.cash})));
+  before('g.cash-=cost;if(scroll)',code(()=>trace('buy',{item:scroll?kinds[id]:charms[id][0],cost,scroll})));
+  before('g.items.splice(g.items.indexOf(id),1);','observe(()=>trace("sell",{item:charms[id][0],coin}));');
+  before('db.log.unshift(done);', 'observe(()=>trace("end",{quit,total:g.total},g,quit?"quit":"loss"));');
+  after("standalone=true;alone=a;returnStudy=prior;modal('quiz')",";"+code(()=>{
+    playJournal.open({}, {n:1,slot:key+'-quiz',mode:'문장 복습',name:'문장 복습',extra:true,level:'수련',rating:4,role:-1},
+     ()=>standalone&&layer==='quiz'?'study':'','new')
+  }));
+  before('db.tick++;r.last=db.tick;',code(()=>{
+   if(!standalone)return;
+   let k=key+'/study/'+id,correct=bank[id][2],hint=a.cut>=0;
+   trace('hand',{dict:{[k]:bank[id][1]+' → '+correct},cards:a.choices.map(n=>bank[n][2]),chosen:[bank[a.choices[c]][2]],possible:[k],used:ok?[k]:[],direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k],wrong:!ok,gain:0,hint})
+  }));
+  if(i===2){
+   before('function start(m,retry=false){',function relayStats(){
+    function relayOpen(mode){
+     const run=s;
+     playJournal.open(s,{n:s.idx+1,slot:'ig/'+s.mode,name:ko(target()),mode:'인경약 · '+modes[s.mode]+(s.retry?' 재도전':''),level:'특별',extra:true,rating:[6,7,8][s.mode],last:s.idx===s.plan.length-1,role:-1},
+     ()=>scene==='relay'&&panel==='round'&&s===run&&!layer?s.solved?'show':'play':'',mode)
+    }
+    function relayHand(correct,reveal=false){
+     let dict={},used=[],keys=answer().map((v,j)=>{
+      let k='ig/'+s.mode+'/'+target()+'/'+v;
+      dict[k]=modes[s.mode]+' · '+ko(target())+' → '+ko(v);
+      if(!reveal&&(s.mode===2?s.sel[j]===v:s.sel.includes(v)))used.push(k);
+      return k
+     });
+     const hint=s.aided||!!s.miss||reveal;
+     trace('hand',{dict,possible:keys,used,direct:hint?[]:used,help:hint?used:[],errors:correct?[]:keys.filter(k=>!used.includes(k)),wrong:!correct,reveal,hint,combo:s.combo,gain:correct?s.gain:0,moves:s.moves,cards:s.opts.map(ko),chosen:s.sel.map(ko),expected:answer().map(ko)},s,correct?'clear':'')
+    }
+   }.toString().split('\n').slice(1,-1).join('\n')+'\n');
+   after("s=marks.runs[m];","observe(()=>relayOpen('resume'));");
+   before("switchTo('round','ig0')","observe(()=>relayOpen(s.idx?'next':'new'));");
+   before('s.guide=id;s.aided=true;s.hints--;','observe(()=>trace("hint",{source:"인경약"}));');
+   after("if(more.length||need.length||bad>=0){","observe(()=>relayHand(false));");
+   before('s.score+=s.gain;s.solved=true;','observe(()=>relayHand(true,reveal));');
+  }
+  if(i===4){
+   before("function begin(review=false){",function crossStats(){
+    function crossOpen(mode){
+     const run=s;
+     playJournal.open(s,{n:s.pos*2+s.side+1,slot:'cross',name:cue()[0],mode:'상한·온병 교차'+(s.review?' 재도전':''),level:'특별',extra:true,rating:7+s.side,last:s.side===1&&s.pos===s.plan.length-1,role:-1},
+      ()=>scene==='cross'&&!layer&&s===run&&!s.finished?s.done?'show':'play':'',mode)
+    }
+    function crossHand(correct,reveal=false){
+     let dict={},used=[],label=v=>row().cards[v].slice(1,3).join(' '),keys=ans().map(v=>{
+      let k='cross/'+id()+'/'+s.side+'/'+v;
+      dict[k]=cue()[0]+' → '+label(v);
+      if(!reveal&&s.sel.includes(v))used.push(k);return k
+     });
+     let hint=s.assist||!!s.miss||reveal;
+     trace('hand',{dict,possible:keys,used,direct:hint?[]:used,help:hint?used:[],errors:correct?[]:keys.filter(k=>!used.includes(k)),wrong:!correct,reveal,hint,combo:s.combo,gain:correct?s.gain:0,moves:s.moves,cards:s.order.map(label),chosen:s.sel.map(label),expected:ans().map(label)},s,correct?'clear':'')
+    }
+   }.toString().split('\n').slice(1,-1).join('\n')+'\n');
+   before("s.guide=i;s.hints--;s.assist=true;",'observe(()=>trace("hint",{source:"교차"}));');
+   after("guide:null,done:false,msg:'',gain:0,show:false});","observe(()=>crossOpen(s.pos||s.side?'next':'new'));");
+   after("if(book.run){s=book.run;","observe(()=>crossOpen('resume'));");
+   after("if(!show&&(minus||plus)){",'observe(()=>crossHand(false));');
+   before("s.score+=s.gain;s.sel=a;s.done=true;","observe(()=>crossHand(true,show));");
+  }
+ }else if(i===6){
+  bind('function beginStage(){',function skyRead(){
+   function skyOpen(how){
+    let run=g;
+    playJournal.open(g,{slot:KEY,n:g.stage+1,last:g.stage===8,mode:g.focus<0?'원정':types[g.focus],practice:g.focus>=0,role:g.raid?.role??-1,
+     name:titles[g.stage%9],level:g.focus<0?'일반':'집중',goal:goal(),limit:limit(),items:g.relics.map(k=>artifacts[k][0]),startingScore:g.points},
+     ()=>g!==run||screen!=='game'||overlay?'':g.scene==='shop'?'shop':g.scene!=='play'?'':g.result?'show':'play',how)
+   }
+   function skyHand(){
+    const dict={},possible=[];
+    const ids=g.routes.map(x=>{
+     let pool=g.hand.map(h=>h.v),valid=x.ans.every(v=>{let j=pool.indexOf(v);if(j<0)return false;pool.splice(j,1);return true});
+     return skyAtoms(x).map((a,j)=>{
+      let k='sky/'+a+'/'+x.ans[j];
+      dict[k]=types[x.t]+' · '+x.title+' / '+(x.labs[j]||'자리 '+(j+1))+' → '+form(x.ans[j]);
+      if(valid)possible.push(k);return k
+     })
+    });
+    return {dict,possible,ids}
+   }
+  });
+  after("g.last=[...g.last,a.id,b.id].slice(-10);",code(()=>{
+   if(g.left===limit())skyOpen(g.stage?'next':'new');
+   trace('deal',{cards:g.hand.map(x=>x.v),routes:g.routes.map(x=>x.title),review:g.review})
+  }));
+  after("if(a==='resume'){screen='game';","observe(()=>{skyOpen('resume');save()});");
+  before('g.result={...ev,pts,hits,win,found,clear,calc};',code(()=>{
+   let {dict,possible,ids}=skyHand(),used=[],errors=[],direct=[],help=[];
+   ev.answer.forEach((v,j)=>{
+    let n=a.any?a.ans.indexOf(v):j,k=ids[g.route][n];
+    if(!ev.ok[j])errors.push(k);
+    else{used.push(k);(g.hinted[g.route]?help:direct).push(k)}
+   });
+   trace('hand',{dict,possible,used,errors,direct,help,wrong:!win,hint:g.hinted[g.route],gain:pts,goal:goal(),combo:g.chain,left:g.left,bet:g.bet,
+    cards:g.hand.map(z=>z.v),chosen:c.map(z=>z.v),expected:ev.answer,route:a.title,alternative:g.routes[1-g.route].title,foil:c.filter(z=>z.foil).length,review:g.review,stock:g.swaps,items:g.relics.map(k=>artifacts[k][0])},g,clear?'clear':!g.left?'loss':'')
+  }));
+  after('g.hints--;g.hinted[g.route]=true;', 'observe(()=>trace("hint",{source:active().title}));');
+  before("g.route=r;g.bet=false;",'observe(()=>trace("route",{from:g.route,to:r}));');
+  before('g.hand=g.hand.map((c,i)=>g.sel.includes(i)?c:seedCard(c.v));','observe(()=>trace("swap",{type:"runes"}));');
+  after("function choose(i){if(g.result)return;",'observe(()=>trace("pick",{item:g.hand[i].v,undo:g.sel.includes(i)}));');
+  after("g.scene='shop';g.reward=3+g.left;g.coins+=g.reward;g.shop=stock();", 'observe(()=>trace("offer",{left:g.left,items:g.shop.map(k=>artifacts[k][0]),balance:g.coins}));');
+  after("g.coins-=2;g.shop=stock();",'observe(()=>trace("reroll",{cost:2,items:g.shop.map(k=>artifacts[k][0])}));');
+  before('g.coins-=artifacts[i][3];','observe(()=>trace("buy",{item:artifacts[i][0],cost:artifacts[i][3]}));');
+ }else{
+  bind("function gate(){",function saamRead(){
+   function needleOpen(how){
+    let run=s;
+    playJournal.open(s,{slot:KEY+(s.free?'free':''),n:s.stage+1,last:s.free||s.stage===8,mode:s.free?'집중 · '+title[s.kind]:'원정',practice:s.free,extra:s.free,role:s.raid?.role??-1,
+     name:title[s.kind],level:s.free?'집중':'일반',goal:s.kind?total():goal(),unit:s.kind?'문제':'점',limit:s.kind?total():s.left,items:s.gifts.slice(),startingScore:s.points},
+     ()=>s!==run||view!=='play'||modal?'':s.status==='active'?'play':s.status==='reward'?'shop':s.status==='hit'?'show':'',how)
+   }
+   function needleHand(ok,gain,why){
+    let origin=s.kind||!ok?s.cur:s.result.old,x=D[origin],dict={},possible=[],used=[],errors=[],chosen=[],cards=[],best=0;
+    const add=(k,label,taken)=>{dict[k]=label;possible.push(k);if(taken)used.push(k);else if(s.kind)errors.push(k)};
+    if(!s.kind){
+     cards=s.hand.map(j=>D[j].n);chosen=[D[why].n];
+     for(let j of s.hand)if(!s.missed.includes(j)&&!s.used.slice(0,ok?-1:undefined).includes(j)&&link(origin,j).length){
+      add('chain/'+origin+'/'+j,x.n+' 瀉 → '+D[j].n+' 補 · '+link(origin,j).join('·'),ok&&j===why)
+     }
+     best=ok?s.result.hits.length:0
+    }else if(s.kind===3){
+     cards=s.hand.map(j=>D[j].n);chosen=s.select.map(j=>D[j].n);
+     for(let j of equiv(s.cur))if(s.hand.includes(j))add('reverse/'+s.cur+'/'+j,x.n+' 역추론 → '+D[j].n,s.select.includes(j))
+    }else{
+     cards=s.hand.slice();chosen=[...s.a,...s.b];
+     for(let z of ['a','b'])for(let h of x[z])if(s.hand.includes(h))add('needle/'+s.cur+'/'+z+'/'+h,x.n+' '+(z==='a'?'補 ':'瀉 ')+h+' '+P[h],s[z].includes(h))
+    }
+    let cleared=ok&&(s.kind?s.round+1>=total():s.points>=goal()),hint=!!s.assist;
+    trace('hand',{dict,possible,used,errors,wrong:!ok,hint,gain,goal:s.kind?total():goal(),progress:s.kind?s.round+Number(ok):s.points,combo:s.combo,
+     left:s.left,moves:s.moves,direct:hint?[]:used,help:hint?used:[],cards,chosen,links:best,items:s.gifts.slice(),origin:x.n},s,cleared?'clear':'')
+   }
+  });
+  before("storeRun();visit('play','p0');fx('enter')",code(()=>{
+   if(s.round===0)needleOpen(s._playLog?.n===s.stage+1?'retry':s.stage?'next':'new');
+   trace('deal',{mode:title[s.kind],round:s.round})
+  }));
+  after('function resume(v){s=v;',"observe(()=>{needleOpen('resume');storeRun()});");
+  before('s.status=\'hit\';s.score+=gain;', 'observe(()=>needleHand(true,gain,id));');
+  before('s.combo=0;s.wrong++;record(id,false,false);','observe(()=>needleHand(false,0,id));');
+  after("function fail(why){",'observe(()=>trace("fail",{why},s,"retry"));');
+  before("s.assist=true;return true",'observe(()=>trace("hint",{source:peek?"peek":"hint"}));');
+  after("const id=s.hand[n];msg='';",'observe(()=>trace("pick",{item:s.kind===0||s.kind===3?D[id].n:id,undo:s.select.includes(id)||s.a.includes(id)||s.b.includes(id)}));');
+  before("s.status='hit';s.result={gain:0,yes:equiv(s.cur)};",'observe(()=>trace("reveal",{id:s.cur},s,s.round+1>=total()?"clear":""));');
+  before("s.swaps--;dealChain(true)","let beforeSwap=s.hand.slice();");
+  after("s.swaps--;dealChain(true)",';'+code(()=>{let lost=beforeSwap.filter(j=>!s.hand.includes(j)&&link(s.cur,j).length).map(j=>'chain/'+s.cur+'/'+j);trace('swap',{removed:beforeSwap.map(j=>D[j].n),cards:s.hand.map(j=>D[j].n),lost,dict:Object.fromEntries(lost.map(k=>[k,D[s.cur].n+' 瀉 → '+D[+k.split('/').at(-1)].n+' 補']))})}));
+  before("s.gifts.push(g);",'observe(()=>trace("buy",{item:g,stamp:v,offered:s.choices.slice()}));');
+ }
+ return source
+}
+
+// User-facing statistics. Render only outside the game. Never suggest a move mid-hand.
+function playDesk(store){
+ const openButton=get('logOpen'),dialog=get('logView'),area=get('logContent'),game=get('logGame'),period=get('logPeriod'),mode=get('logMode'),notice=get('logNotice');
+ const pages=['요약','관문','연결','원정 기록','재미 분석'],roles=['승부사','소환술사','수집가','연금술사','광전사','점성가'],role=k=>roles[k]||'기본';
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const num=v=>Math.round(v).toLocaleString('ko-KR'),ratio=(v,n)=>n?Math.round(v/n*100)+'%':'—',seconds=v=>+(v/1000).toFixed(2);
+ const duration=v=>{if(!Number.isFinite(v))return '—';let t=Math.round(v/1000);return (t>=3600?Math.floor(t/3600)+'시간 ':'')+(t>=60?Math.floor(t/60)%60+'분 ':'')+(t%60)+'초'};
+ const date=v=>new Date(v).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+ const sum=(a,f)=>a.reduce((v,o)=>v+(f(o)||0),0),avg=a=>a.length?sum(a,x=>x)/a.length:null;
+ const med=a=>{let s=a.filter(Number.isFinite).sort((a,b)=>a-b);return s.length?(s[(s.length-1)>>1]+s[s.length>>1])/2:null};
+ const title=i=>books[i]?.title||'';
+ const options=a=>a.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
+ const cards=a=>'<div class="jcards">'+a.map(([k,v,d])=>'<section><span>'+k+'</span><strong>'+v+'</strong><small>'+d+'</small></section>').join('')+'</div>';
+ const table=(columns,rs)=>'<div class="jscroll"><table><thead><tr>'+columns.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rs.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const meter=n=>'<span class="jmeter"><i class="'+(n>=8?'high':'')+'" style="width:'+10*n+'%"></i></span>'+n;
+ const empty=msg=>'<div class="jempty"><h2>'+msg+'</h2><p>원정을 시작하면 자동으로 기록해. 기간이나 게임 필터도 확인해 봐.</p></div>';
+ const button=(cmd,name)=>'<button data-j="'+cmd+'">'+name+'</button>';
+ const results={clear:'통과',loss:'실패',quit:'포기',retry:'실패 · 재도전'};
+ const rule='예상 난이도는 10점 만점이야. 목표 점수와 제출 횟수, 필요한 연결 수, 헷갈리는 선택지, 보스 제약을 보고 정했어. 실제 통과율과는 별개야.';
+ let raw=[],shown=[],view,page=0,search='',sort='used',offset=0,held=false,next=0,loaded=false,token=0,filterMode='',listSize=20;
+ function subset(){
+  const since=+period.value?Date.now()-Number(period.value)*86400000:0;
+  shown=raw.filter(s=>(game.value==='*'||s.i===+game.value)&&(!mode.value||s.mode===mode.value)&&s.since>=since);
+  view=summarizePlay(shown)
+ }
+ function modes(){
+  let list=raw.filter(s=>game.value==='*'||s.i===+game.value);
+  mode.innerHTML=options([['','모든 모드'],...Array.from(new Set(list.map(s=>s.mode)),n=>[n,n])]);
+  if([...mode.options].some(o=>o.value===filterMode))mode.value=filterMode;else filterMode=''
+ }
+ function summary(){
+  let {runs,gates,edges,hands}=view,regular=runs.filter(r=>!r.extra&&!r.practice),won=regular.filter(r=>r.status==='완주'),times=won.map(r=>r.elapsed).filter(Number.isFinite);
+  let chances=sum(edges,e=>e.chances),hits=sum(edges,e=>e.used),unused=chances-hits;
+  let s=cards([['활동 시간',duration(sum(runs,r=>r.total)),'기록된 플레이 '+num(runs.length)+'회'],['9관 완주',won.length+' / '+regular.length,'일반·일일 원정 기준'],['완주 중앙값',duration(med(times)),'최단 '+duration(times.length?Math.min(...times):null)],['연결 사용률',ratio(hits,chances),'사용 '+num(hits)+' · 미사용 '+num(unused)]]);
+  if(!runs.length)return s+empty('아직 기록한 원정이 없어')+'<p>상단 관문 탭에서 게임별 예상 난이도를 먼저 확인할 수 있어. 게임 선택 화면에서 I 또는 오른쪽 스틱을 클릭하면 통계가 열려.</p>';
+  let recent=runs[0],last=recent.gates.at(-1),most=edges.filter(e=>e.skipped).sort((a,b)=>b.skipped-a.skipped||b.chances-a.chances)[0];
+  const bottleneck=gates.filter(g=>g.hands.length).sort((a,b)=>b.play-a.play)[0];
+  s+='<div class="jpanel"><div><strong>최근 플레이</strong>　'+title(recent.i)+' · '+esc(recent.mode)+' · '+last.n+'관 · '+recent.status+' · '+duration(recent.total)+'</div>'+
+    (bottleneck?'<div><strong>가장 오래 고민한 관문</strong>　'+title(bottleneck.i)+' '+bottleneck.n+'관 '+esc(bottleneck.name)+' · '+duration(bottleneck.play)+'</div>':'')+
+    (most?'<div><strong>자주 남긴 연결</strong>　'+esc(most.label)+' · '+most.chances+'번 중 '+most.skipped+'번 미사용</div>':'')+'</div>';
+  s+='<h2>게임별 플레이</h2>'+table(['게임','플레이','활동 시간','제출','한 수 중앙값','힌트','9관 완주'],books.flatMap((b,i)=>{
+    let a=runs.filter(r=>r.i===i),q=a.flatMap(r=>r.gates),h=q.flatMap(g=>g.hands);
+    return a.length?[[b.title,a.length,duration(sum(a,r=>r.total)),h.length,duration(med(h.map(x=>x.think))),sum(q,g=>g.hints),won.filter(r=>r.i===i).length]]:[]
+   }));
+  return s+'<p>활동 시간은 손패 고민·문장 풀이·점수 확인·장터 이용을 합쳐. 일시정지·도감·백그라운드와 조작이 없는 90초 이후는 제외해. 기존 원정에서 이어 시작한 경우 이전 시간은 추정하지 않아. 기간은 원정을 기록하기 시작한 날 기준이야.</p>'
+ }
+ function gatesPage(){
+  const include=game.value==='*'?books.map((b,i)=>i):[+game.value];
+  let gs=view.gates.filter(g=>!g.extra&&g.n<=9);
+  let detail=include.length===1?include[0]:null;
+  let rows=Array.from({length:9},(_,j)=>{
+   const n=j+1,arr=gs.filter(g=>g.n===n),done=arr.filter(g=>['clear','loss','retry'].includes(g.outcome)),ok=done.filter(g=>g.outcome==='clear');
+   const rates=include.map(i=>journalRating(i,n)),lo=Math.min(...rates),high=Math.max(...rates),rating=lo===high?meter(lo):lo+'–'+high;
+   let stage=detail===7?['연쇄','연쇄','거울 변환','연쇄','연쇄','네 혈 조립','연쇄','연쇄','역추론'][j]:n%3?'일반':'수문장';
+   const times=ok.filter(g=>!g.incomplete).map(g=>g.play+g.study+g.show);
+   return ['<b>'+n+'관</b>　<small>'+esc((detail===null?'':arr.at(-1)?.name)||stage)+'</small>',rating,arr.length,ratio(ok.length,done.length),duration(med(times)),duration(times.length?Math.min(...times):null),duration(times.at(-1)),sum(arr,g=>g.hints),sum(arr,g=>g.miss)]
+  });
+  let body='<p>'+rule+' 표시값은 순행·일반 기준이고, 원정 기록에는 산책 −1, 천문 +1, 집중 수련 보정을 적용해.</p>'+table(['관문','예상 / 10','진입','통과율','통과 중앙값','최단','최근 통과','힌트','오답'],rows);
+  if(detail===null)body+='<h2>게임별 예상 난이도</h2>'+table(['게임',...Array.from({length:9},(_,j)=>j+1+'관')],books.map((b,i)=>[b.title,...Array.from({length:9},(_,j)=>journalRating(i,j+1))]));
+  return body+'<p>진입은 재도전을 포함해. 통과율은 결과가 확정된 통과·실패만, 시간은 처음부터 측정한 통과 기록만 사용해. 한 관문의 시간은 진입부터 목표를 넘긴 제출까지야. 장터는 완주 시간에만 들어가. 보너스 관문과 특별 수련은 원정 기록에서 확인할 수 있어.</p>'
+ }
+ function linksPage(){
+  const e=view.edges;
+  const offered=e.filter(x=>x.chances),unused=offered.filter(x=>!x.used);
+  return cards([['기회가 있던 연결',num(offered.length),'종류 기준'],['한 번 이상 사용',num(offered.length-unused.length),'제출에 포함된 연결'],['아직 안 쓴 연결',num(unused.length),'기회가 1회 이상'],['오답 뒤 직접 성공',num(sum(e,x=>x.recover)),'같은 관계를 다시 맞힌 횟수']])+
+   '<div class="jrow"><input id="jFind" type="search" placeholder="한자·한글·관계 검색" aria-label="연결 검색" value="'+esc(search)+'"><select id="jSort" aria-label="연결 정렬">'+options([['used','자주 사용'],['rare','드물게 사용'],['skip','미사용 횟수'],['rate','낮은 사용률 · 기회 3회 이상'],['never','한 번도 안 쓴 연결'],['wrong','오답 많은 순'],['discard','교환으로 잃은 연결'],['unseen','기회가 없던 연결']])+'</select></div><div id="jList"></div>'+
+   '<p>가능은 제출 시 손패로 만들 수 있던 관계를 한 수에 한 번씩 센 값이야. 다른 선택과 동시에 전부 만들 수 있다는 뜻은 아니야. 미사용은 오답과 구분해. 직접은 지목·소환·정답 칸을 도움 없이 맞힌 횟수여서 사용 횟수와 다를 수 있어. 교환은 패를 바꾸면서 사라진 관계야. 기회가 없던 연결은 열어 본 패의 등록 자료 기준이야.</p>'
+ }
+ function linkList(){
+  let match=search.toLowerCase().replace(/\s/g,''),rows=view.edges.filter(e=>(e.label+title(e.i)).toLowerCase().replace(/\s/g,'').includes(match));
+  rows=rows.filter(x=>sort==='unseen'?!x.chances:sort==='never'?x.chances&&!x.used:sort==='rate'?x.chances>=3:sort==='wrong'?x.miss:sort==='discard'?x.discard:x.chances);
+  const order={used:e=>-e.used,rare:e=>e.used,skip:e=>-e.skipped,never:e=>-e.skipped,wrong:e=>-e.miss,rate:e=>e.used/e.chances,discard:e=>-e.discard,unseen:()=>0}[sort];
+  rows.sort((a,b)=>order(a)-order(b)||b.chances-a.chances||a.label.localeCompare(b.label,'ko'));
+  const total=rows.length;
+  get('jList').innerHTML=(total?table(['연결','가능','사용','미사용','사용률','직접','도움','오답','교환'],rows.slice(offset,offset+25).map(e=>['<span class="jname"><small>'+title(e.i)+'</small>　'+esc(e.label)+'</span>',e.chances,e.used,e.skipped,ratio(e.used,e.chances),e.direct,e.help,e.miss,e.discard])):'<p>이 조건에 맞는 연결 기록이 없어.</p>')+
+   '<div class="jrow"><small>전체 '+num(total)+'개'+(total?'　'+(offset+1)+'–'+Math.min(total,offset+25):'')+'</small>'+(offset?button('prev','이전'):'')+(offset+25<total?button('next','다음'):'')+'</div>'
+ }
+ function history(){
+  if(!view.runs.length)return empty('원정 기록이 없어');
+  let list=view.runs.slice(0,listSize);
+  return '<p>원정을 펼치면 관문별 시간과 각 수의 선택지를 볼 수 있어. 직접 남긴 재미 평가도 이 브라우저에 저장돼.</p>'+list.map((r,index)=>{
+   let h=r.gates.at(-1);
+   return '<details data-run="'+index+'"><summary>'+date(r.since)+'　<strong>'+title(r.i)+' · '+esc(r.mode)+'</strong> '+r.status+'　'+h.n+'관 · '+duration(r.total)+(r.partial?'　이어서 측정':'')+'</summary><section></section></details>'
+  }).join('')+(list.length<view.runs.length?button('more','이전 기록 더 보기'):'')
+ }
+ function inspect(index,el){
+  let r=view.runs[index],ref=raw.find(s=>s.id===r.id),dict={};
+  for(let s of shown)if(s.id===r.id)Object.assign(dict,s.dict);
+  const labels=keys=>(keys||[]).map(k=>esc(dict[k]||k)).join('　/　')||'없음';
+  const vote=(k,list)=>'<div class="jrow"><small>'+list[0]+'</small>'+list.slice(1).map((label,j)=>'<button data-vote="'+k+'" data-v="'+(j+1)+'" aria-pressed="'+(ref[k]===j+1)+'">'+label+'</button>').join('')+'</div>';
+  el.innerHTML='<p>'+esc(r.level)+' · '+role(r.role)+'　고민 '+duration(r.play)+'　문장 '+duration(r.study)+'　점수 확인 '+duration(r.show)+'　장터 '+duration(r.shop)+
+   (r.finish&&!r.extra?'　<strong>9관 완주 '+duration(r.elapsed)+'</strong>':'')+'</p>'+vote('fun',['한 판 더?','그만할래','보통','또 할래'])+vote('feel',['체감 난이도','쉬움','적당함','어려움'])+
+   r.gates.map(g=>'<details><summary>'+g.n+'관　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　'+duration(g.play+g.study+g.show)+'　예상 '+g.rating+'/10　'+g.turns+'수　힌트 '+g.hints+'회'+(g.retry?'　재도전':'')+'</summary><section><p>장터 '+duration(g.shop)+'　교환 '+g.swaps+'　소환 '+g.casts+'　오답 '+g.miss+'　누적 피해 '+num(g.damage)+'　다시 접속 '+g.resumes+'회</p>'+
+   g.hands.map((a,j)=>'<div class="jhand"><b>'+(j+1)+'수　'+num(a.gain)+'점　'+duration(a.think)+'</b>　'+(a.wrong?'오답 포함　':'')+(a.hint?'도움 사용':'')+
+    '<p>손패　'+esc(a.cards.join(' · '))+'</p><p>선택　'+esc(a.chosen.join(' → '))+'</p><p><strong>사용 '+a.used.length+'</strong>　'+labels(a.used)+'</p><p>가능했지만 남긴 연결 '+a.unused.length+'　'+labels(a.unused)+'</p></div>').join('')+'</section></details>').join('')
+ }
+
+ function pace(){
+  const {runs,gates,hands}=view;
+  if(!runs.length)return empty('기록이 쌓이면 비교할 수 있어');
+  let before=new Map(),repeat=0,eligible=0,sequences=[],turns=0,choices=0,near=0,final=0;
+  for(let r of runs)for(let g of r.gates){
+   if(g.outcome==='loss'&&g.goal&&g.points>=.9*g.goal)near++;
+   if(g.outcome==='clear'&&g.hands.at(-1)?.left===0)final++;
+   for(let h of g.hands){
+    const form=h.cards.slice().sort().join('|'),id=[r.i,r.mode].join('/');
+    if(before.has(id)){eligible++;if(before.get(id)===form)repeat++}
+    before.set(id,form);
+    if(h.think>0)sequences.push(h.think);
+    turns++;choices+=h.possible.length
+   }
+  }
+  const failures=gates.filter(g=>g.outcome==='loss').length;
+  const order=runs.filter(r=>!r.extra&&!r.practice).slice().sort((a,b)=>a.since-b.since);
+  let retry=0,total=0,unknown=0;
+  for(let j=0;j<order.length;j++){
+   const r=order[j],n=order[j+1];
+   if(!r.finish&&!['실패','포기'].includes(r.status))continue;
+   if(!n&&Date.now()-r.updated<120000){unknown++;continue}
+   total++;if(n&&n.since>=r.updated&&n.since-r.updated<=120000)retry++
+  }
+  const voted=shown.filter(x=>x.fun),felt=shown.filter(x=>x.feel);
+  let body=cards([['연속 같은 손패',ratio(repeat,eligible),repeat+'회 / '+eligible+'회 비교'],['한 수 중앙값',duration(med(sequences)),'고민·문장 풀이 시간'],['아까운 실패',near+' / '+failures,'목표 90% 이상에서 실패'],['2분 안에 새 원정',ratio(retry,total),retry+'회 / '+total+'회 종료 뒤']]);
+  body+='<div class="jpanel"><div>한 수에 가능한 연결　<strong>'+(turns?(choices/turns).toFixed(1)+'개':'—')+'</strong>　마지막 수 통과　<strong>'+final+'회</strong>　기록된 오답 뒤 회복　<strong>'+sum(view.edges,x=>x.recover)+'회</strong></div>'+
+   '<div>직접 평가　또 할래 '+voted.filter(x=>x.fun===3).length+' / '+voted.length+'회　·　적당한 난이도 '+felt.filter(x=>x.feel===2).length+' / '+felt.length+'회</div></div>';
+  let groups=[];
+  for(let id=-1;id<6;id++){
+   let a=order.filter(r=>r.role===id),q=a.flatMap(r=>r.gates),h=q.flatMap(g=>g.hands);
+   if(!a.length)continue;
+   groups.push([role(id),a.length,a.filter(r=>r.finish).length,num(sum(q,g=>g.damage)),sum(h,x=>x.battle?.strike?1:0),sum(q,g=>g.kill&&g.n%3===0?1:0),duration(med(h.map(x=>x.think)))])
+  }
+  if(groups.length)body+='<h2>능력별 비교</h2>'+table(['능력','도전','완주','누적 피해','강타','수문장 격파','한 수 중앙값'],groups);
+  let buckets=[0,10,20,30,60].map((v,i)=>({label:['첫 10분','10~20분','20~30분','30~60분','60분 이후'][i],n:0,t:[],ok:0,tries:0,hints:0})),rowCount=0;
+  for(let r of runs){
+   let elapsed=0;
+   for(let g of r.gates){
+    for(let e of g.events){
+     const m=(elapsed+e.ms)/60000,band=buckets[m<10?0:m<20?1:m<30?2:m<60?3:4];
+     if(e.kind==='hand'){band.n++;band.t.push(e.think)}
+     if(e.kind==='hint')band.hints++;
+     const probe=['cast','quiz'].includes(e.kind)||e.kind==='hand'&&(e.bet!=null||e.origin||e.expected||e.wrong||e.direct?.length);
+     if(probe&&!e.hint&&!e.reveal){band.tries++;if(!e.wrong)band.ok++}
+    }
+    elapsed+=g.play+g.study
+   }
+  }
+  body+='<h2>원정이 길어지면 달라지는 것</h2>'+table(['누적 고민 시간','제출','한 수 중앙값','무힌트 정답','정답률','힌트'],buckets.map(v=>[v.label,v.n,duration(med(v.t)),v.ok+' / '+v.tries,ratio(v.ok,v.tries),v.hints]));
+  const delayed=sum(view.edges,e=>e.delayed),kept=sum(view.edges,e=>e.kept);
+  body+='<p>원정 하나에서 손패와 문장을 푸는 데 쓴 시간으로 나눴어. 무힌트 정답률은 지목·소환·문제처럼 정오를 판단할 수 있는 시도만 포함해.</p><div class="jpanel"><strong>24시간 뒤 다시 맞힌 연결　'+ratio(kept,delayed)+'</strong>　'+kept+' / '+delayed+'회<p>같은 관계를 앞서 확인한 뒤 24시간 이상 지나 다시 직접 답한 기록이야. 단순 득점 연결과 힌트를 쓴 재시도는 제외해.</p></div>';
+  let issues=[...hands].filter(h=>h.think>0).sort((a,b)=>b.think-a.think).slice(0,4);
+  if(issues.length)body+='<h2>오래 고민한 손패</h2>'+table(['선택한 순서','고민 시간','가능','사용','도움'],issues.map(h=>['<span class="jname">'+esc(h.chosen.join(' → ')||'제출 없음')+'</span>',duration(h.think),h.possible.length,h.used.length,h.hint?'사용':'—']));
+  return body+'<p>같은 게임·모드의 연속 제출에서 카드 순서를 무시하고 비교해. 새 원정 비율은 필터에 포함된 일반·일일 원정의 종료와 다음 시작을 비교해. 다시 시작하거나 오래 고민했다고 해서 재미나 암기 수준이 확정되는 건 아니야.</p>'
+ }
+ function render(){
+  if(!loaded)return;
+  subset();
+  [...dialog.querySelectorAll('[data-page]')].forEach((b,j)=>b.setAttribute('aria-pressed',String(page===j)));
+  area.innerHTML=[summary,gatesPage,linksPage,history,pace][page]();
+  if(page===2){get('jSort').value=sort;linkList()}
+  area.scrollTop=0;
+  notice.textContent=store.status()+' · JSON은 전체 기록, CSV는 현재 필터 기준';
+  notice.classList.toggle('warn',store.warn());
+  for(let b of dialog.querySelectorAll('[data-file]'))b.disabled=b.dataset.file==='json'?!raw.length:!shown.length
+ }
+ async function open(){
+  if(active||dialog.open)return;
+  let key=++token;loaded=false;held=true;page=0;offset=0;listSize=20;
+  area.textContent='기록 읽는 중…';dialog.showModal();area.focus();
+  raw=await store.all();if(key!==token||!dialog.open)return;
+  modes();loaded=true;render()
+ }
+ function close(){
+  ++token;held=true;dialog.close();stick.lock();picks[selection]?.focus({preventScroll:true})
+ }
+ function file(type){
+  let ext='csv',data,name;
+  if(type==='json'){
+   ext='json';name='all';
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.1.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+    definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
+  }else{
+   const {runs,gates,edges}=view;
+   const tab=type==='links'?[
+    ['게임','연결 ID','연결','가능','사용','미사용','사용률','직접 정답','도움','오답','오답 뒤 직접 성공','교환으로 사라짐','소환 전부터 가능','24시간 이상 재시도','그중 직접 성공'],
+    ...edges.map(e=>[title(e.i),e.k,e.label,e.chances,e.used,e.skipped,ratio(e.used,e.chances),e.direct,e.help,e.miss,e.recover,e.discard,e.natural,e.delayed,e.kept])
+   ]:type==='runs'?[
+    ['게임','모드','난이도','능력','원정 ID','시작 UTC','결과','전체 활동 초','9관 완주 초','손패 초','문장 초','장터 초','점수 확인 초','관문 시도','재미 평가 1~3','난이도 평가 1~3'],
+    ...runs.map(r=>{const v=shown.find(s=>s.id===r.id);return [title(r.i),r.mode,r.level,role(r.role),r.id,new Date(r.since).toISOString(),r.status,seconds(r.total),r.elapsed==null||r.extra?'':seconds(r.elapsed),seconds(r.play),seconds(r.study),seconds(r.shop),seconds(r.show),r.gates.length,v.fun,v.feel]})
+   ]:[
+    ['게임','모드','능력','원정 ID','관문 시도 ID','관문','이름','예상 난이도','결과','활동 초','장터 초','손패 초','문장 초','점수 확인 초','제출','누적 득점','목표','단위','힌트','교환','소환','오답','직접 성공','최고 연속','피해','격파','재도전','중간 측정','시작 UTC'],
+    ...gates.map(g=>[title(g.i),g.mode,role(g.role),g.run,g.id,g.n,g.name,g.rating,results[g.outcome]||'미완료',seconds(g.play+g.study+g.show),seconds(g.shop),seconds(g.play),seconds(g.study),seconds(g.show),g.turns,g.points,g.goal,g.unit||'점',g.hints,g.swaps,g.casts,g.miss,g.direct,g.combo,g.damage,+g.kill,+g.retry,+!!g.incomplete,new Date(g.start).toISOString()])
+   ];
+   name=type;
+   const cell=v=>{let s=String(v??'');return '"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'};
+   data='\uFEFF'+tab.map(row=>row.map(cell).join(',')).join('\r\n')
+  }
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}));
+  a.href=url;a.download='HanuiCards-'+name+'-'+new Date().toISOString().slice(0,10)+'.'+ext;
+  dialog.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }
+ function change(j){page=(j+pages.length)%pages.length;offset=0;render()}
+ game.innerHTML=options([['*','게임 전체'],...books.map((v,j)=>[j,v.title])]);
+ get('logTabs').innerHTML=pages.map((v,j)=>'<button data-page="'+j+'">'+v+'</button>').join('')+'<small class="jextra">← → 탭 이동　·　B / Esc 닫기</small>';
+ openButton.onclick=open;get('logClose').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};
+ game.onchange=()=>{filterMode='';modes();offset=0;render()};
+ period.onchange=()=>{offset=0;render()};mode.onchange=()=>{filterMode=mode.value;offset=0;render()};
+ area.addEventListener('toggle',e=>{
+  let d=e.target;if(d.open&&d.hasAttribute('data-run'))inspect(+d.dataset.run,d.querySelector('section'))
+ },true);
+ dialog.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!loaded)return;
+  let d=b.dataset;
+  if(d.page!=null)change(+d.page);
+  if(d.j==='prev'||d.j==='next'){offset+=d.j==='next'?25:-25;linkList();area.scrollTop=0}
+  if(d.j==='more'){listSize+=20;render()}
+  if(d.file)file(d.file);
+  if(d.vote){
+   let id=view.runs[+b.closest('[data-run]').dataset.run].id,s=raw.find(x=>x.id===id);
+   s[d.vote]=s[d.vote]===+d.v?null:+d.v;store.put(s);
+   for(let c of b.parentNode.querySelectorAll('button'))c.setAttribute('aria-pressed',String(s[d.vote]===+c.dataset.v))
+  }
+ });
+ area.addEventListener('input',e=>{if(e.target.id==='jFind'){search=e.target.value;offset=0;linkList()}});
+ area.addEventListener('change',e=>{if(e.target.id==='jSort'){sort=e.target.value;offset=0;linkList()}});
+ function key(e){
+  if(active||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return false;
+  if(!dialog.open){if(e.target===openButton&&['Enter','Space'].includes(e.code))return true;if(e.code!=='KeyI')return false;if(!e.repeat)open();e.preventDefault();return true}
+  if(e.target.matches('input,select'))return true;
+  if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();if(!e.repeat)close()}
+  else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();change(page+(e.code==='ArrowLeft'?-1:1))}
+  else if(['ArrowUp','ArrowDown'].includes(e.code)){area.scrollBy(0,e.code==='ArrowUp'?-90:90);e.preventDefault()}
+  return true
+ }
+ function padKey(p,b,prev,t){
+  if(active)return false;
+  const just=j=>b[j]&&!prev[j],swap=books[selection].swap,back=swap?1:0;
+  if(held){if(!b.some(Boolean)&&Math.max(...(p.axes||[]).slice(0,2).map(Math.abs),0)<.4)held=false;return true}
+  if(!dialog.open){if(just(11)){open();return true}return false}
+  if(just(back)||just(11)||just(8)){close();return true}
+  const x=p.axes?.[0]||0,y=p.axes?.[1]||0;
+  if(just(14)||just(4))change(page-1);
+  if(just(15)||just(5))change(page+1);
+  if(t>=next){
+   if(b[12]||b[13]||Math.abs(y)>.45){area.scrollBy(0,b[12]||y<-.45?-103:103);next=t+100}
+   else if(Math.abs(x)>.55){change(page+Math.sign(x));next=t+350}
+  }
+  if(just(2)||just(3)){game.selectedIndex=(game.selectedIndex+(just(2)?1:-1)+game.options.length)%game.options.length;game.onchange()}
+  if(just(1-back)&&page===3){let d=[...area.querySelectorAll('details')].find(x=>x.getBoundingClientRect().bottom>area.getBoundingClientRect().top+16);if(d)d.open=!d.open}
+  return true
+ }
+ return {key,padKey,open,report(){openButton.classList.toggle('err',store.warn());openButton.title=store.status()}}
+}
+
+const playStore=journalStore(),desk=playDesk(playStore);
+playStore.ready.then(()=>desk.report());
+function journalSuspend(){active?.journal?.suspend()}
+function journalWake(){active?.journal?.input()}
+window.addEventListener('pagehide',journalSuspend);
+window.addEventListener('blur',()=>{if(!document.hasFocus())journalSuspend()});
+window.addEventListener('focus',journalWake);
+document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend():journalWake());
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 function openGame(i,fromPad=false){
- if(active||i<0||i>=books.length)return;
+ if(active||get('logView').open||i<0||i>=books.length)return;
  select(i);report='';
  let html;
- try{html=source(i);if(!isClassic)html=wireChild(html,i)}catch{report='게임을 읽지 못했어요. 파일을 다시 다운로드해 주세요.';dirty=true;return}
+ try{html=source(i);if(!isClassic){
+   html=wireChild(html,i);
+   try{html=wireStats(html,i)}catch(e){console.warn('통계를 준비하지 못했어',e);get('logOpen').classList.add('err')}
+  }}catch{report='게임을 읽지 못했어요. 파일을 다시 다운로드해 주세요.';dirty=true;return}
  const frame=document.createElement('iframe'),book=books[i];
  if(!isClassic)frame.raidUI=makeCompanion(frame,i,book.title);
+ if(!isClassic){
+  const j=frame.journal=makeJournal(i,playStore,undefined,undefined,()=>!document.hidden&&document.hasFocus()&&!frame.raidUI?.paused());
+  j.error=e=>{console.warn('통계 기록 실패',e);get('logOpen').classList.add('err')};
+  frame.addEventListener('load',()=>{
+   if(active!==frame)return;
+   for(let k of ['pointerdown','keydown','wheel'])frame.contentWindow.addEventListener(k,j.input,{capture:true,passive:true})
+  });
+ }
  frame.padLaunch=fromPad;frame.entryTilt=entryTilt;
 frame.entryKeys=old.slice();
 frame.backToGames=()=>{if(active===frame)toMenu()};
@@ -816,7 +1539,7 @@ function toMenu(){
  }catch{
   if(!confirm('이 환경에서는 기록 저장을 확인할 수 없어요. 게임 선택으로 돌아가면 현재 진행 상황이 사라질 수 있어요. 돌아갈까요?')){f.contentWindow.focus();return}
  }
- f.raidUI?.dispose();f.remove();active=null;stick.lock();players.hidden=true;menu.hidden=false;document.title=home;
+ f.journal?.end();desk.report();f.raidUI?.dispose();f.remove();active=null;stick.lock();players.hidden=true;menu.hidden=false;document.title=home;
  records();fit();select(selection,true);
 }
 get('back').addEventListener('click',toMenu);
@@ -826,6 +1549,7 @@ picks.forEach((el,i)=>{
  el.addEventListener('focus',()=>{if(!active)select(i)});
 });
 window.addEventListener('keydown',e=>{
+ if(desk.key(e))return;
  if(active){active.raidUI?.key(e);if(!e.defaultPrevented)backKey(e);return}
  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
  const d=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.code)+1;
@@ -844,7 +1568,8 @@ function poll(t){
  if(!hadFocus||padIdentity&&identity!==padIdentity){old=down;hadFocus=true;stick.lock()}
  padIdentity=identity;
  const minus=just(8),go=just(books[selection].swap?0:1);
- const captured=active?.raidUI?.controller(p,down,old,t);
+ if(active?.journal&&down.some((v,j)=>v&&!old[j]))active.journal.input();
+ const captured=desk.padKey(p,down,old,t)||active?.raidUI?.controller(p,down,old,t);
  old=down;
  if(captured)return;
  entryTilt=down.slice(12,16).some(Boolean)||Math.max(Math.abs(p.axes?.[0]||0),Math.abs(p.axes?.[1]||0))>.36;
@@ -857,8 +1582,8 @@ function poll(t){
 function tick(t){
  if(!document.hidden){
   poll(t);
-  active?.raidUI?.draw();
-  if(!active&&(dirty||!reduced.matches&&t-lastDraw>49))paint(t)
+  active?.raidUI?.draw();active?.journal?.pulse();
+  if(!active&&!get('logView').open&&(dirty||!reduced.matches&&t-lastDraw>49))paint(t)
  }
  requestAnimationFrame(tick);
 }
