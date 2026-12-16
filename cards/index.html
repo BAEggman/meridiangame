@@ -990,7 +990,7 @@ function makeJournal(i,store,clock=()=>performance.now(),date=()=>Date.now(),vis
   if(seg.unit==='구슬'&&kind==='hand'&&!seg.inProgress){
    seg.inProgress=true;
    // Date the play at its first landing, even if the preview was saved days ago.
-   seg.since=date();
+   seg.start=seg.since=date();
    if(run?._playLog){
     run._playLog.since=seg.since;
     delete run._playLog.preview

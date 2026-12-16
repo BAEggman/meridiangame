@@ -240,3 +240,18 @@ assert.equal(stats().runs.length,1);
 assert([...segments.values()].every(s=>s.since===landingTime));
 assert.equal(stats().gates[0].points,1);
 console.log('Period filter uses first landing across days and resumes OK');
+
+// Keep the two CSV start dates aligned when the preview remains open overnight.
+journal.end();segments.clear();store.delete(saveKey);
+boot();key('Space');key('KeyF');
+ms+=86400000;
+journal.pulse();
+assert.equal(stats().runs.length,0);
+const nextDay=1800000000000+ms;
+key('Enter');
+assert.equal(stats().runs[0].since,nextDay);
+assert.equal(stats().gates[0].start,nextDay);
+assert(leave());boot();
+assert.equal(stats().gates[0].start,nextDay);
+assert.equal(stats().runs.length,1);
+console.log('Overnight preview and gate start match the first landing OK');
