@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.2.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
+<title>한의학 카드게임 2.4.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -164,6 +164,13 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 @media(max-width:420px){#app header.saamHeader #where{visibility:hidden}#app header.saamHeader #cmd>*{padding-inline:5px}}
 #nightSwitch{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;white-space:nowrap;padding:5px 11px;font-weight:750}
 #nightSwitch:hover,#nightSwitch:focus-visible{background:#296073;color:#fff}
+#rulesPick{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;padding:5px 6px;font:inherit;font-weight:750;font-size:14px;line-height:1.3;max-width:210px;cursor:pointer}
+#rulesPick:hover,#rulesPick:focus-visible{background:#296073;color:#fff}
+#rulesPick.old{background:#1d2a3a;border-color:#4c698180;color:#adc8d9}
+#rulesPick option{background:#12283a;color:#e9f6f3}
+#app header.rulesHeader #cmd{white-space:nowrap}
+@media(max-width:1100px){#app header.rulesHeader #padBackNote{display:none}}
+@media(max-width:680px){#rulesPick{margin:0 4px 0 0;font-size:12px;padding:4px 3px;max-width:128px}}
 @media(max-width:1024px){#app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}#app header.saamHeader #where{text-align:center;overflow:hidden;text-overflow:ellipsis}#app header.saamHeader #adaptive{display:none}}
 @media(max-width:680px){#nightSwitch{margin:0 4px 0 0;font-size:12px;padding:4px 7px}#app header.saamHeader #cmd{align-items:center}}
 </style></head>
@@ -186,7 +193,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
-<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><button id="rbook" type="button" hidden>각성 도감</button></span></header>
+<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><select id="rulesPick" title="규칙 버전. 고르면 그 버전의 규칙으로 게임을 다시 열어요. 진행 중인 원정은 이어하기로 이어져요." hidden></select><button id="rbook" type="button" hidden>각성 도감</button></span></header>
 <div id="raidbar" hidden></div>
 <div id="dock"><span id="wait" role="status">게임 여는 중…</span></div></section>
 <div id="eclipse" hidden><section id="rbox" role="dialog" aria-label="각성 원정" aria-modal="true"></section></div>
@@ -291,7 +298,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('기록판  2.2.0',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.4.0',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -531,6 +538,7 @@ function makeRaid(index) {
   let rage=a.boss&&before<=a.max*.35;
   let counter=strike||stun||(rage?(pierce||active[1]):a.intent===0?pierce:a.intent===1?active[1]:false);
   if(a.guard&&(strike||pierce||stun)){a.guard=false;log.push('방어막 파괴')}
+  if(e.rival<1)scale(e.rival,'상대');
   if(a.guard)scale(.72,'방어막');
   if(real&&!strike)a.charge=Math.min(3,a.charge+1);
   if(both(1,2)&&active[1]&&active[2])a.charge=Math.min(3,a.charge+1);
@@ -584,7 +592,7 @@ function wireChild(source,i) {
     const direct=v.ok||summoned.length>0;
     raidUI.resolve(g,{gain:v.n,goal:target(),end:g.points+v.n>=target()||g.left===1,clean:!g.aided&&!(v.bet>=0&&!v.ok),
      direct,mark:v.ok,spell:summoned.length>0,path:v.path,short:v.ids.length<=3&&v.hits.length>0,
-     failed:v.bet>=0&&!v.ok,stock:g.redraw,equipped:[6,22,7,21].map(has),
+     failed:v.bet>=0&&!v.ok,stock:g.redraw,equipped:[6,22,7,21].map(has),rival:v.rival?v.rival.cut:1,
      keys:[...(v.ok?[v.actual.find(q=>q.t===v.bet).id]:[]),...summoned]},true)
    }
   `);
@@ -883,6 +891,311 @@ function balanceMeridian(source){
  return source
 }
 
+// HanuiCards 2.3.0 | recall-first rules for the six card decks.
+// Applied when a deck opens, before the raid and journal hooks. The embedded games stay untouched,
+// so ?classic=1 and the header switch (localStorage hanui.rules.v1 = "off") still run the 2.2.0 rules.
+//  1. Hint: the first press only names a card and the kind of relation. Showing the answer costs one more
+//     hint, halves those links for the gate and never places the declaration.
+//  2. Memory summon: once per hand instead of once per gate, with a visible slot. A hand that scores the
+//     recalled relation is multiplied.
+//  3. A relation that was missed, hinted or left alone for days pays double when it is linked unaided.
+//     One that was just shown, clued, missed or looked up in the book waits out that hand and the next.
+//  4. Dealing: relations and combinations that were used more than the rest of the deck come up less often.
+// The daily seed and the tutorial keep their original card stream.
+function recallRules(source,i){
+ const swap=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized recall rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
+ const who=source.match(/dialog\('([^']{1,12})의 힌트     ·     '\+g\.hints\+'회 남음',/)?.[1]||'여우';
+ function kit(){
+  // half: links whose answer was shown. due: relations that were missed, hinted or left for days.
+  // call: a hand that scores a summoned relation. wear, set: dealing cost of well-worn relations and combinations.
+  const RC={half:.5,due:2,call:1.8,days:[1,3,7,14,30],wear:.6,set:.5};
+  const rcWhy=['','틀렸던 관계','힌트로 본 관계','오래 안 본 관계'];
+  let rcMemo={k:'',map:new Map()};
+  // A relation that was just shown, clued, missed or looked up is not recalled yet.
+  function rcTell(id){
+   if(!g)return;
+   const told=g.told??=[];
+   if(!told.includes(id))told.push(id)
+  }
+  function rcFresh(id){return (g.told||[]).includes(id)||(g.past||[]).includes(id)}
+  function rcSeen(e){if(scene==='game')rcTell(e.id)}
+  // Relations that pay double: 1 missed, 2 hinted, 3 not seen since their rest ended (wall time only).
+  function rcDue(){
+   const mem=deckRotation(),day=Math.floor(Date.now()/86400000),k=[activePack,mem.tick,day,g.nb,g.hints,g.right,g.wrong].join('.');
+   if(rcMemo.k===k)return rcMemo.map;
+   const map=new Map();
+   for(const id in mem.items){
+    const a=mem.items[id];let kind=0;
+    if(a.mode){if(mem.tick-(a.at??-9)>1||a.day!==day)kind=a.mode===1?1:2}
+    else if(a.level>0&&day-(a.day??day)>=RC.days[Math.min(4,Math.max(0,Math.ceil(a.level)-1))])kind=3;
+    if(kind)map.set(+id,kind)
+   }
+   rcMemo={k,map};return map
+  }
+  // One factor per scored link. Only pairs laid side by side, the declared pair and a summoned pair count as recalled.
+  function rcScale(hits,bet){
+   const due=rcDue(),shown=g.shown||[],called=g.called||[];
+   return hits.map(({e,i,j})=>{
+    if(shown.includes(e.id))return {k:RC.half,why:0};
+    const c=called.find(v=>v.e===e.id);
+    if(c)return {k:c.due?RC.due:1,why:c.due};
+    const kind=due.get(e.id);
+    if(!kind||rcFresh(e.id)||wasGuided(e)||j!==i+1||i===0&&bet>=0&&e.t!==bet)return {k:1,why:0};
+    return {k:RC.due,why:kind}
+   })
+  }
+  function rcTag(s){return s.k===1?'':s.k<1?'      ·      답을 본 연결  절반':'      ·      '+rcWhy[s.why]+'  ×'+s.k}
+  function rcCalled(hits){return (g.called||[]).some(c=>hits.some(h=>h.e.id===c.e))}
+  function rcCast(e,ok,alt){
+   if(ok){if(!wasGuided(e))(g.called??=[]).push({e:e.id,due:rcFresh(e.id)?0:rcDue().get(e.id)||0})}
+   else if(alt)rcTell(alt.id)
+  }
+  function rcCount(){
+   const due=rcDue();if(!due.size)return 0;
+   const shown=g.shown||[];
+   return new Set(inHandLinks(liveHand()).filter(id=>due.has(id)&&!rcFresh(id)&&!shown.includes(id))).size
+  }
+  function rcBadge(){
+   const n=rcCount();if(!n)return;
+   box(118,513,104,28,'#3b2d12e6',gold,9,1.3);txt('두 배  '+n,170,527,17,gold,820)
+  }
+  function rcExplain(text,count){
+   const n=rcCount();
+   if(!n||count||g.lit?.some(i=>g.hand.includes(i))||!g.stage&&g.intro&&g.counter===0)return text;
+   return '두 배 관계 '+n+'개     ·     틀렸거나 힌트를 받았던 관계, 오래 안 본 관계를 힌트 없이 나란히 이으면 그 연결은 두 배야.'
+  }
+  // Clues walk through the hinted combination, one link per card.
+  function rcSteps(v){
+   const first=h=>h.i===0&&h.j===1&&h.e.t===v.bet,near=h=>h.i===h.j-1;
+   const hits=evaluate(v.ids,v.bet).hits.slice().sort((a,b)=>a.j-b.j||near(b)-near(a)||first(b)-first(a)||b.i-a.i),seen=new Set(),steps=[];
+   for(const h of hits)if(!seen.has(h.j)){seen.add(h.j);steps.push(h)}
+   return steps
+  }
+  function rcStep(v){
+   solution=v;v.cl??=[];
+   if(v.step===1){modal('hint');return true}
+   const s=rcSteps(v).find(h=>!(g.sel.includes(v.ids[h.i])&&g.sel.includes(v.ids[h.j])));
+   if(!s){flash(v.cl.length?'단서로 짚은 패는 모두 놓았어. 순서를 확인하고 제출해 봐.':'놓은 패에서 더 이을 패를 찾지 못했어. 이대로 내거나 순서를 바꿔 봐.');return true}
+   if(!v.cl.includes(s.e.id)){
+    if(!g.hints){if(!v.cl.length){flash('다음 관문에서 힌트 3회가 채워져');return false}}
+    else{
+     if(!readHint())return false;
+     v.cl.push(s.e.id);markGuided([s.e.id]);rcTell(s.e.id)
+    }
+   }
+   v.see=v.cl.includes(s.e.id)?s.e.id:v.cl.at(-1);
+   modal('hint');save();return true
+  }
+  function rcReveal(){
+   const v=solution;
+   if(!v||v.step===1||!readHint())return;
+   const ids=evaluate(v.ids,v.bet).hits.map(h=>h.e.id),mem=deckRotation();
+   v.step=1;g.shown=[...new Set([...(g.shown||[]),...ids])];markGuided(ids);
+   for(const id of ids)reviewSignal(mem,id,'hint');
+   navTarget='place';routeCursor.clear();save()
+  }
+  function rcClueView(v){
+   const steps=rcSteps(v),s=steps.find(h=>h.e.id===v.see)||steps[0],a=v.ids[s.i],tone=kcols[s.e.t]||gold;
+   dialog(rcWho+'의 단서     ·     힌트 '+g.hints+'회 남음',v.changed&&v.cl.length<2&&g.sel.length?'지금 놓은 패로는 이을 길을 찾지 못했어. 이 패에서 다시 시작해 봐.':'답은 이 손패 안에 있어. 어떤 패인지 떠올려 봐.',1264,769);
+   drawCard(a,527,205,160,228);
+   txt(kinds[s.e.t],800,292,29,tone,850,'center',210);txt('→',800,340,38,tone,800);
+   box(913,205,160,228,'#172d4570',tone,13,2);box(921,213,144,212,null,'#4a6d8290',8,1);txt('?',993,319,86,tone,900);
+   txt(cue(s.e,a),800,498,31,gold,840,'center',1180);
+   txt('찾아서 나란히 놓으면 점수는 그대로야.',800,556,23,mint,680);
+   txt('답 보기는 힌트를 한 번 더 써. 그 연결들은 이 관문에서 점수가 절반이 돼.',800,600,21,fog,600,'center',1180);
+   button('직접 찾기',374,719,290,65,()=>modal(),gold,25,'place');
+   button(g.hints?'답 보기     ·     힌트 1회':'답 보기     ·     남은 힌트 없음',688,719,540,65,rcReveal,'',23,'reveal')
+  }
+  function rcGhostDraw(n,all,w,h){
+   if(g.magic<1)return;
+   const x=800-(all*(w+13)-13)/2+n*(w+13),hot=tap('recall',x,665-h/2-9,w,h+13,summon,'놓은 마지막 패와 이어지는 패를 떠올려 불러와. 맞히면 이번 수 ×'+RC.call+', 틀려도 제출 횟수는 그대로야.'),y=665-h/2-(hot?9:0);
+   box(x,y,w,h,hot?'#2f2a5ed9':'#1b1d3f9c',lilac,11,hot?2.6:1.5);box(x+6,y+6,w-12,h-12,null,'#d3b7ff3d',7,1);
+   txt('召',x+w/2,y+h*.36,w*.34,lilac,900,'center',w,serif);txt('기억 소환',x+w/2,y+h*.63,w*.125,ivory,750,'center',w-10);
+   txt('맞히면 ×'+RC.call,x+w/2,y+h*.76,w*.115,lilac,700,'center',w-10)
+  }
+  // Dealing cost of relations used more than the deck average and of combinations submitted repeatedly.
+  function rcWear(added,hand,base){
+   const mem=deckRotation();let total=0,cost=0;
+   for(const e of edges)total+=db.seen[markId(e)]?.n||0;
+   const mean=total/Math.max(1,edges.length);
+   for(const id of added){
+    const e=edges[id];
+    if(g.study[id]?.miss||mem.items[id]?.mode)continue;
+    if(typeof courseCost==='function'&&!activePack&&e.t===4)continue;
+    const over=((db.seen[markId(e)]?.n||0)+1)/(mean+1);
+    if(over>1)cost+=RC.wear*Math.min(3,Math.log2(over))
+   }
+   const book=db.combo?.[activePack];
+   if(book){
+    let sets=0;
+    for(const key in book){
+     if(book[key]<2)continue;
+     const ids=key.split('.').map(Number);
+     if(ids.every(c=>hand.includes(c))&&ids.some(c=>!base.includes(c)))sets+=RC.set*Math.min(3,Math.log2(book[key]))
+    }
+    cost+=Math.min(3,sets)
+   }
+   return cost
+  }
+  function rcTally(v){
+   if(!v.hits.length)return;
+   const book=(db.combo??={})[activePack]??={},key=v.ids.slice().sort((a,b)=>a-b).join('.');
+   book[key]=(book[key]||0)+1;
+   const keys=Object.keys(book);
+   if(keys.length>400){keys.sort((a,b)=>book[a]-book[b]);for(const k of keys.slice(0,100))delete book[k]}
+  }
+ }
+ before('function handHint(){\n','const rcWho='+JSON.stringify(who)+';\n'+kit.toString().split('\n').slice(1,-1).join('\n')+'\n');
+
+ // 1. Hint: clue first.
+ swap(" if(!g.hints){if(prev){solution={...prev,n:evaluate(prev.ids,prev.bet).n};modal('hint');return}return flash('다음 관문에서 힌트 3회가 채워져')}\n",
+  " if(prev){rcStep(prev);return}\n if(!g.hints)return flash('다음 관문에서 힌트 3회가 채워져');\n");
+ swap(" if(!best){if(prev){solution={...prev,n:evaluate(prev.ids,prev.bet).n};modal('hint');return}return flash('바로 이어지는 패가 없어. 교환이나 기억 소환을 써 봐.')}\n",
+  " if(!best)return flash('바로 이어지는 패가 없어. 교환이나 기억 소환을 써 봐.');\n");
+ swap(" if(!readHint())return;\n best.changed=picked.some((i,j)=>best.ids[j]!==i);\n markGuided(evaluate(best.ids,best.bet).hits.map(h=>h.e.id));g.clues.push(best);solution=best;modal('hint');save()\n}",
+  " best.changed=picked.some((i,j)=>best.ids[j]!==i);best.step=0;best.cl=[];\n g.clues.push(best);if(!rcStep(best))g.clues.pop()\n}");
+ after('function hintView(){\n let v=solution,l=v.ids.length;\n',' if(v.step!==1&&v.cl)return rcClueView(v);\n');
+ swap("v.changed?'선택한 순서에서 새 조합을 찾지 못했어. 이렇게 바꿔 봐.':'이 순서로 놓아 봐. 직접 선택하거나 아래 버튼으로 패를 놓을 수 있어.'",
+  "'답을 본 연결은 이 관문에서 점수가 절반이야. 지목은 직접 골라. 다음에 혼자 이으면 두 배로 돌아와.'");
+ swap(" txt((v.bet<0?'지목 생략':'첫 두 장  ·  '+kinds[v.bet]+' 지목')+(v.path?'     한붓 ×1.5':'')+'     예상  '+fmt(v.n)+'점',800,498,31,gold,840);",
+  " txt((v.path?'한붓 ×1.5     ·     ':'')+'지금 내면  '+fmt(evaluate(v.ids,-1).n)+'점',800,498,31,gold,840);");
+ swap('g.bet=solution.bet;','g.bet=-1;');
+ swap('function wasGuided(e){return g.aided&&(!g.guided||g.guided.includes(e.id))}',
+  'function wasGuided(e){return (g.shown||[]).includes(e.id)||g.aided&&(!g.guided||g.guided.includes(e.id))}');
+ before('Object.assign(g,{hints:3,points:0,','g.shown=[];');
+
+ // 2. Memory summon: once per hand.
+ after('function resetHints(){\n',' g.magic=1+Number(has(12));g.called=[];g.past=g.told||[];g.told=[];\n');
+ swap("'이 관문의 소환을 다 썼어'","'이번 수의 소환은 이미 썼어'");
+ swap("'관문마다 기억 소환 1회 추가'","'손마다 기억 소환 1회 추가'");
+ swap("dialog('기억 소환    ·    '+g.magic+'회',","dialog('기억 소환    ·    맞히면 이번 수 ×'+RC.call,");
+ before('train(e,ok);modal();','rcCast(e,ok,alt);');
+ before(" if(hits.length&&g.aura)add('전권 수련   정답 보너스',0,0,1+g.aura/10,-1,-1,'aura');",
+  " if(hits.length&&rcCalled(hits))add('기억 소환   떠올린 패를 이었다',0,0,RC.call,-1,-1,'path');\n");
+ swap('n=display.length,w=min(158,(1520-(n-1)*13)/n)','n=display.length,rcAll=n+(g.magic>0),w=min(158,(1520-(rcAll-1)*13)/rcAll)');
+ swap('x=800-(n*(w+13)-13)/2+i*(w+13)','x=800-(rcAll*(w+13)-13)/2+i*(w+13)');
+
+ // 3. Double score for relations that are due.
+ swap(" for(let {e,i,j} of hits)add(fact(e),10+6*g.lv[e.t],mul[e.t]+g.lv[e.t],1,i,j,'link');",
+  " const rcS=rcScale(hits,bet);\n for(let [n,{e,i,j}] of hits.entries())add(fact(e)+rcTag(rcS[n]),(10+6*g.lv[e.t])*rcS[n].k,(mul[e.t]+g.lv[e.t])*rcS[n].k,1,i,j,'link');");
+ swap(' return {ids,hits,used:used.size,actual,ok,path,chips,m,x,bet,n:round(chips*m*x),events}',
+  ' return {ids,hits,used:used.size,actual,ok,path,chips,m,x,bet,n:round(chips*m*x),events,scale:rcS.map(s=>s.k)}');
+ after(" left('손패   '+n,31,527,19,ivory);\n",' rcBadge();rcGhostDraw(n,rcAll,w,h);\n');
+ before(" txt(explain,800,527,20,'#d8e7ed',700,'center',1170);",' if(!tip)explain=rcExplain(explain,count);\n');
+
+ // Every miss or hint starts the wait. Showing the answer and then playing the pair is one hint, not two.
+ after('function reviewSignal(mem,key,kind){\n const v=mem.items[key]??={};\n',
+  " if(kind==='miss'||kind==='hint'){rcTell(+key);if(kind==='hint'&&v.mode===2&&v.at===mem.tick&&v.day===Math.floor(Date.now()/86400000))return}\n");
+ before('let z=db.seen[markId(e)];left(kinds[e.t],158,y+33,19,kcols[e.t]);','rcSeen(e);');
+ swap("직접 맞힌 관계는 복습에서 빠져.',1420,809);","직접 맞힌 관계는 복습에서 빠져.'+(scene==='game'?'   여기서 본 관계는 다음 수까지 두 배가 안 붙어.':''),1420,809);");
+
+ // 4. Dealing: worn relations and combinations wait longer.
+ after('   points-=rotationCost(mem,added,sig);\n','   points-=rcWear(added,h,base);\n');
+ after(' recordPlay(v);\n',' rcTally(v);\n');
+
+ // In-game guide.
+ before('function guide(learn){',"tutorials[1][1]='놓은 마지막 패와 이어지는 패를 떠올려 고르면 손에 없어도 놓여. 손마다 한 번, 맞히면 그 수는 ×'+RC.call+'.';\ntutorials[4][1]='관문마다 힌트 세 번을 손패, 기억 소환, 전권 수련이 나눠 써. 기억 소환에서는 두 장으로 좁혀 줘.';\ntutorials[4][3]='손패 힌트는 단서 먼저. 답을 보면 그 연결은 그 관문에서 절반, 나중에 혼자 이으면 두 배야.';\n");
+ return source
+}
+
+// HanuiCards 2.4.0 | a rival answers every hand with the cards the player left.
+// Applied on top of the 2.3.0 rules (recallRules) when the 2.4.0 rule set is chosen.
+//  1. After a hand is submitted, the rival plays the best combination of the cards still in the hand,
+//     scored by the same evaluator without the player's recall bonuses. Gate points are untouched.
+//  2. In an awakened run the hand's damage keeps 1 - rival / own score, never less than RV.floor.
+//  3. A relation the rival showed that the player has not linked alone yet counts as a shown answer:
+//     half for the rest of the gate, double later when it is linked unaided. A known one only waits
+//     out this hand and the next, so holding cards for the next hand is never punished.
+function rivalRules(source,i){
+ const swap=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized rival rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
+ function kit(){
+  // floor: the least a hand's damage keeps when the rival scores as much as the player or more.
+  const RV={floor:.4};
+  let rvPlain=false;
+  // The rival's best play with the cards left in the hand.
+  function rvBest(v){
+   const left=g.hand.filter(c=>!v.ids.includes(c));
+   if(left.length<2)return null;
+   const aura=g.aura;let best=null;
+   rvPlain=true;g.aura=0;
+   try{
+    (function walk(ids){
+     if(ids.length>=2){
+      const b=bonds[ids[0]][ids[1]],r=evaluate(ids,b.length?b[0].t:-1);
+      if(r.hits.length&&r.used===ids.length&&(!best||r.n>best.n))best={ids:ids.slice(),n:r.n,hits:[...new Set(r.hits.map(h=>h.e.id))]}
+     }
+     if(ids.length<maxHand())for(const c of left)if(!ids.includes(c))walk(ids.concat(c))
+    })([])
+   }finally{rvPlain=false;g.aura=aura}
+   return best
+  }
+  // Runs in submit before the score is added, so the raid and the journal see the rival's play.
+  function rvPlay(v){
+   if(g.intro&&!g.stage)return;
+   const r=rvBest(v);
+   if(!r)return;
+   const mem=deckRotation();
+   r.lines=r.hits.map(id=>fact(edges[id]));
+   r.fresh=r.hits.filter(id=>{const a=mem.items[id];return !(a&&a.mode===0&&a.level>0)});
+   r.cut=v.n>0?Math.max(RV.floor,1-r.n/v.n):1;
+   v.rival=r
+  }
+  // Runs after the player's own links are recorded.
+  function rvMark(v){
+   const r=v.rival;
+   if(!r)return;
+   const mem=deckRotation();
+   for(const id of r.hits){
+    if(r.fresh.includes(id)){g.shown=[...new Set([...(g.shown||[]),id])];reviewSignal(mem,id,'hint')}
+    else rcTell(id)
+   }
+   v.events.push({label:'상대   남긴 패로  +'+fmt(r.n),p:0,q:0,z:1,i:-1,j:-1,kind:'rival',chips:v.chips,m:v.m,x:v.x,n:v.n})
+  }
+  function rvPanel(v,final,ix){
+   const r=v.rival;
+   if(!r||!final&&v.events[ix]?.kind!=='rival')return;
+   const x=1316,y=104,w=268,more=r.lines.length>6?1:0,n=more?5:r.lines.length,fresh=r.fresh.length>0,hurt=!!g.raid&&r.cut<1;
+   box(x,y,w,82+(n+more)*32+(fresh?52:0)+(hurt?38:0),'#17133aee',lilac,12,1.6);
+   left('상대',x+16,y+29,23,lilac,850);right('+'+fmt(r.n),x+w-16,y+29,22,ivory);
+   left('남긴 패 '+r.ids.length+'장을 이었어',x+16,y+58,16,fog,650,w-32);
+   for(let k=0;k<n;k++)left(r.lines[k],x+16,y+92+k*32,17,r.fresh.includes(r.hits[k])?gold:ivory,700,w-32);
+   if(more)left('그 밖에 '+(r.lines.length-n)+'개',x+16,y+92+n*32,16,fog,650,w-32);
+   let yy=y+92+(n+more)*32;
+   if(fresh){left('노란 줄은 혼자 이은 적 없는 관계',x+16,yy,15,gold,650,w-32);left('이 관문 절반, 나중에 혼자 이으면 두 배',x+16,yy+22,15,fog,600,w-32);yy+=52}
+   if(hurt)left('내 피해  ×'+Number(r.cut.toFixed(2)),x+16,yy+4,19,coral,820)
+  }
+ }
+ before('function handHint(){\n',kit.toString().split('\n').slice(1,-1).join('\n')+'\n');
+
+ // The rival is scored without the player's doubles, halves and summon bonus.
+ after('function rcScale(hits,bet){\n','   if(rvPlain)return hits.map(()=>({k:1,why:0}));\n');
+ swap('function rcCalled(hits){return (g.called||[]).some(','function rcCalled(hits){return !rvPlain&&(g.called||[]).some(');
+
+ // Submit: the rival plays, then its relations are marked.
+ before('g.nb++;g.left--;g.points+=v.n;','rvPlay(v);');
+ after(' rcTally(v);\n',' rvMark(v);\n');
+
+ // Tally: one more beat for the rival, a panel beside the played cards and time to read it.
+ swap("if(z.kind==='no'){rum.wrong();sound('bad')}","if(z.kind==='rival'){sound('shuffle');burst(1450,150,lilac,14)}\n   else if(z.kind==='no'){rum.wrong();sound('bad')}");
+ swap("seq.events.some(e=>e.kind==='no')?3.9:","seq.events.some(e=>e.kind==='no'||e.kind==='rival')?3.9:");
+ swap("o?.kind==='no'?coral:ivory","o?.kind==='no'?coral:o?.kind==='rival'?lilac:ivory");
+ before(' let found=v.hits.filter((h,j)=>j<=ix).map(h=>fact(h.e));',' rvPanel(v,final,ix);\n');
+
+ // In-game guide.
+ before('function guide(learn){',"tutorials[3][4]='보상은 기본 6냥, 수문장 +2냥, 저축 이자 최대 3냥. 장터에서 부적 4개와 관계 강화를 사. 9관을 깨면 완주야.';\ntutorials[3][5]='수를 내면 상대가 내가 남긴 패로 받아쳐. 그만큼 각성 원정의 피해가 줄어. 상대가 보여 준 관계는 혼자 이은 적이 없으면 이 관문에서 절반이야.';\n");
+ return source
+}
+
 // HanuiCards 2.2.0 | append-only play log. Game saves carry only the run and gate handles.
 function journalStore() {
  const pending=new Map(),fallback=new Map();
@@ -1111,7 +1424,7 @@ function wireStats(source,i){
     const run=g;
     playJournal.open(g,{n:g.stage+1,name:room(),slot:key,mode:packNames[activePack]+(g.daily?' · 일일':''),level:difficulty[g.rank],rank:g.rank,
      last:g.stage===8,goal:target(),limit:turns(),seed:g.origin,clan:clans[g.clan],role:g.raid?.role??-1,daily:g.daily,
-     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points},
+     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||''},
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
@@ -1122,7 +1435,7 @@ function wireStats(source,i){
      natural:edges.filter(e=>g.hand.includes(e.a)&&g.hand.includes(e.b)).map(statsKey),
      adjacent:v.hits.filter(x=>x.j===x.i+1).map(x=>statsKey(x.e)),direct,help:g.aided?used.filter(k=>!g.guided?.length||g.guided.some(n=>k.endsWith('/'+n))):[],
      errors:wrong?v.actual.map(statsKey):[],wrong,bet:v.bet>=0?kinds[v.bet]:null,betOK:!!v.ok,
-     hint:!!g.aided,path:!!v.path,gain:v.n,left:g.left-1,goal:target(),stock:g.redraw,magic:g.magic,combo:v.ok?g.streak+1:0,
+     hint:!!g.aided,path:!!v.path,gain:v.n,left:g.left-1,rival:v.rival?v.rival.n:0,goal:target(),stock:g.redraw,magic:g.magic,combo:v.ok?g.streak+1:0,
      balance:g.cash,items:g.items.map(k=>charms[k][0]),boosts:v.events.filter(x=>x.kind!=='link').map(x=>x.label)},g,
      g.points+v.n>=target()?'clear':g.left===1?'loss':'')
    }
@@ -1485,7 +1798,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.2.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.4.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -1569,12 +1882,23 @@ window.addEventListener('blur',()=>{if(!document.hasFocus())journalSuspend()});
 window.addEventListener('focus',journalWake);
 document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend():journalWake());
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
+// Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
+// The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules]];
+const rulesKey='hanui.rules.v1';
+function rulesLevel(){
+ let v='';try{v=localStorage.getItem(rulesKey)||''}catch{}
+ v={off:'2.2.0',on:'2.3.0'}[v]||v;
+ const at=ruleSets.findIndex(r=>r[0]===v);
+ return at<0?ruleSets.length-1:at
+}
 function openGame(i,fromPad=false,rings=false){
  if(active||get('logView').open||i<0||i>=books.length)return;
  select(i);report='';
  const night=i===7&&!isClassic&&!rings;
- let html;
+ let html,level=ruleSets[0][0];
  try{html=source(night?'Night':i);if(!isClassic&&!night){
+   if(i<6)try{for(const [name,,rule] of ruleSets.slice(1,rulesLevel()+1)){html=rule(html,i);level=name}}catch(e){console.warn(level+' 다음 규칙을 준비하지 못했어',e)}
    if(i===0)html=balanceMeridian(html);
    html=wireChild(html,i);
    try{html=wireStats(html,i)}catch(e){console.warn('통계를 준비하지 못했어',e);get('logOpen').classList.add('err')}
@@ -1591,6 +1915,7 @@ function openGame(i,fromPad=false,rings=false){
   });
  }
  frame.padLaunch=fromPad;frame.entryTilt=entryTilt;
+ frame.rules=i<6&&!isClassic?level:'';
 frame.entryKeys=old.slice();
 frame.backToGames=()=>{if(active===frame)toMenu()};
 frame.titleChanged=isTitle=>{
@@ -1602,6 +1927,9 @@ frame.titleChanged=isTitle=>{
  frame.title=night?'사암야행 · 여우의 지붕길':i===7?'사암패 · 오행의 연쇄':book.title+' · '+book.subject;
  const toggle=get('nightSwitch');
  toggle.hidden=isClassic||i!==7;
+ const rules=get('rulesPick'),shown=frame.rules||ruleSets[rulesLevel()][0];
+ rules.hidden=isClassic||i>5;rules.value=shown;rules.classList.toggle('old',shown!==ruleSets.at(-1)[0]);
+ get('back').parentElement.classList.toggle('rulesHeader',!rules.hidden);
  get('mahjongLink').hidden=toggle.hidden;
  toggle.textContent=night?'기존 사암패':'사암야행';
  get('back').parentElement.classList.toggle('saamHeader',!toggle.hidden);
@@ -1635,6 +1963,17 @@ function switchSaam(){
  if(!active)openGame(7,false,rings)
 }
 get('nightSwitch').addEventListener('click',switchSaam);
+for(const [name,note] of ruleSets){const o=document.createElement('option');o.value=name;o.textContent='규칙 '+name+' · '+note;get('rulesPick').appendChild(o)}
+function switchRules(){
+ const pick=get('rulesPick'),next=pick.value,i=selection;
+ pick.value=active?.rules||ruleSets[rulesLevel()][0];
+ if(!active||i>5||isClassic||active.raidUI?.paused())return;
+ toMenu();
+ if(active)return;
+ try{localStorage.setItem(rulesKey,next)}catch{}
+ openGame(i)
+}
+get('rulesPick').addEventListener('change',switchRules);
 get('mahjongLink').addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  // Finish a pending jump and close the outgoing session before leaving the hub.
