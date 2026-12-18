@@ -5,11 +5,17 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const logic=html.slice(html.indexOf('function makeRaid('),html.indexOf('function makeCompanion('));
 const {wireChild,makeRaid,makeJournal,wireStats,summarizePlay}=vm.runInNewContext(logic+'\n'+html.slice(html.indexOf('function journalStore('),html.indexOf('function playDesk('))+'\n;({wireChild,makeRaid,makeJournal,wireStats,summarizePlay})',{crypto:require('node:crypto').webcrypto});
-const {balanceMeridian,recallRules}=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n;({balanceMeridian,recallRules})');
+const stored={value:null};
+const {balanceMeridian,recallRules,ruleSets,rulesLevel}=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n'+html.slice(html.indexOf('const ruleSets='),html.indexOf('function openGame('))+'\n;({balanceMeridian,recallRules,ruleSets,rulesLevel})',{localStorage:{getItem:()=>stored.value}});
 const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buffer.from(v[2],'base64').toString());
 assert.equal(raw.length,8);
-// The hub applies the rules to the six card decks only, behind the switch, and never in classic mode.
-assert(html.includes("if(i<6&&rulesOn())try{html=recallRules(html,i)}"));
+// The hub applies the chosen rule version to the six card decks only, and never in classic mode.
+assert(html.includes("if(i<6)try{for(const [name,,rule] of ruleSets.slice(1,rulesLevel()+1)){html=rule(html,i);level=name}}"));
+// The version chooser: 2.2.0 is the embedded game untouched, 2.3.0 is recallRules. The newest version is the default,
+// and what 2.3.0 stored for its on / off switch still means the same.
+assert.equal(ruleSets[0][0],'2.2.0');assert.equal(ruleSets[0][2],undefined);assert.equal(ruleSets[1][0],'2.3.0');assert.equal(ruleSets[1][2],recallRules);
+for(const [value,level] of [[null,ruleSets.length-1],['',ruleSets.length-1],['9.9.9',ruleSets.length-1],['off',0],['2.2.0',0],['on',1],['2.3.0',1]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+assert(html.includes('<select id="rulesPick"'));assert(html.includes("get('rulesPick').addEventListener('change',switchRules)"));
 assert(html.includes("try{html=source(night?'Night':i);if(!isClassic&&!night){"));
 
 const noop=()=>{},elem={classList:{add:noop,remove:noop,toggle:noop},getBoundingClientRect:()=>({}),getContext:()=>elem,addEventListener:noop,appendChild:noop,querySelector:()=>elem,querySelectorAll:()=>[],setAttribute:noop,style:{}};

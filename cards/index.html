@@ -164,12 +164,13 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 @media(max-width:420px){#app header.saamHeader #where{visibility:hidden}#app header.saamHeader #cmd>*{padding-inline:5px}}
 #nightSwitch{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;white-space:nowrap;padding:5px 11px;font-weight:750}
 #nightSwitch:hover,#nightSwitch:focus-visible{background:#296073;color:#fff}
-#rulesSwitch{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;white-space:nowrap;padding:5px 11px;font-weight:750;font-size:14px;line-height:1.3}
-#rulesSwitch:hover,#rulesSwitch:focus-visible{background:#296073;color:#fff}
-#rulesSwitch.off{background:#1d2a3a;border-color:#4c698180;color:#adc8d9}
+#rulesPick{margin-left:10px;border-radius:8px;border:1px solid #83b6ba80;background:#1a3b4b;color:#a7f9e7;padding:5px 6px;font:inherit;font-weight:750;font-size:14px;line-height:1.3;max-width:210px;cursor:pointer}
+#rulesPick:hover,#rulesPick:focus-visible{background:#296073;color:#fff}
+#rulesPick.old{background:#1d2a3a;border-color:#4c698180;color:#adc8d9}
+#rulesPick option{background:#12283a;color:#e9f6f3}
 #app header.rulesHeader #cmd{white-space:nowrap}
 @media(max-width:1100px){#app header.rulesHeader #padBackNote{display:none}}
-@media(max-width:680px){#rulesSwitch{margin:0 4px 0 0;font-size:12px;padding:4px 7px}}
+@media(max-width:680px){#rulesPick{margin:0 4px 0 0;font-size:12px;padding:4px 3px;max-width:128px}}
 @media(max-width:1024px){#app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}#app header.saamHeader #where{text-align:center;overflow:hidden;text-overflow:ellipsis}#app header.saamHeader #adaptive{display:none}}
 @media(max-width:680px){#nightSwitch{margin:0 4px 0 0;font-size:12px;padding:4px 7px}#app header.saamHeader #cmd{align-items:center}}
 </style></head>
@@ -192,7 +193,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
-<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><button id="rulesSwitch" type="button" title="새 규칙: 힌트는 단서 먼저, 기억 소환은 손마다, 틀렸던 관계는 두 배. 누르면 예전 규칙과 바꾸고 게임을 다시 열어요." hidden></button><button id="rbook" type="button" hidden>각성 도감</button></span></header>
+<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><select id="rulesPick" title="규칙 버전. 고르면 그 버전의 규칙으로 게임을 다시 열어요. 진행 중인 원정은 이어하기로 이어져요." hidden></select><button id="rbook" type="button" hidden>각성 도감</button></span></header>
 <div id="raidbar" hidden></div>
 <div id="dock"><span id="wait" role="status">게임 여는 중…</span></div></section>
 <div id="eclipse" hidden><section id="rbox" role="dialog" aria-label="각성 원정" aria-modal="true"></section></div>
@@ -1329,7 +1330,7 @@ function wireStats(source,i){
     const run=g;
     playJournal.open(g,{n:g.stage+1,name:room(),slot:key,mode:packNames[activePack]+(g.daily?' · 일일':''),level:difficulty[g.rank],rank:g.rank,
      last:g.stage===8,goal:target(),limit:turns(),seed:g.origin,clan:clans[g.clan],role:g.raid?.role??-1,daily:g.daily,
-     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points},
+     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||''},
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
@@ -1787,15 +1788,23 @@ window.addEventListener('blur',()=>{if(!document.hasFocus())journalSuspend()});
 window.addEventListener('focus',journalWake);
 document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend():journalWake());
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
+// Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
+// The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules]];
 const rulesKey='hanui.rules.v1';
-function rulesOn(){try{return localStorage.getItem(rulesKey)!=='off'}catch{return true}}
+function rulesLevel(){
+ let v='';try{v=localStorage.getItem(rulesKey)||''}catch{}
+ v={off:'2.2.0',on:'2.3.0'}[v]||v;
+ const at=ruleSets.findIndex(r=>r[0]===v);
+ return at<0?ruleSets.length-1:at
+}
 function openGame(i,fromPad=false,rings=false){
  if(active||get('logView').open||i<0||i>=books.length)return;
  select(i);report='';
  const night=i===7&&!isClassic&&!rings;
- let html;
+ let html,level=ruleSets[0][0];
  try{html=source(night?'Night':i);if(!isClassic&&!night){
-   if(i<6&&rulesOn())try{html=recallRules(html,i)}catch(e){console.warn('새 규칙을 준비하지 못했어',e)}
+   if(i<6)try{for(const [name,,rule] of ruleSets.slice(1,rulesLevel()+1)){html=rule(html,i);level=name}}catch(e){console.warn(level+' 다음 규칙을 준비하지 못했어',e)}
    if(i===0)html=balanceMeridian(html);
    html=wireChild(html,i);
    try{html=wireStats(html,i)}catch(e){console.warn('통계를 준비하지 못했어',e);get('logOpen').classList.add('err')}
@@ -1812,6 +1821,7 @@ function openGame(i,fromPad=false,rings=false){
   });
  }
  frame.padLaunch=fromPad;frame.entryTilt=entryTilt;
+ frame.rules=i<6&&!isClassic?level:'';
 frame.entryKeys=old.slice();
 frame.backToGames=()=>{if(active===frame)toMenu()};
 frame.titleChanged=isTitle=>{
@@ -1823,8 +1833,8 @@ frame.titleChanged=isTitle=>{
  frame.title=night?'사암야행 · 여우의 지붕길':i===7?'사암패 · 오행의 연쇄':book.title+' · '+book.subject;
  const toggle=get('nightSwitch');
  toggle.hidden=isClassic||i!==7;
- const rules=get('rulesSwitch'),fresh=i<6&&rulesOn();
- rules.hidden=isClassic||i>5;rules.textContent=fresh?'새 규칙 켬':'새 규칙 끔';rules.classList.toggle('off',!fresh);
+ const rules=get('rulesPick'),shown=frame.rules||ruleSets[rulesLevel()][0];
+ rules.hidden=isClassic||i>5;rules.value=shown;rules.classList.toggle('old',shown!==ruleSets.at(-1)[0]);
  get('back').parentElement.classList.toggle('rulesHeader',!rules.hidden);
  get('mahjongLink').hidden=toggle.hidden;
  toggle.textContent=night?'기존 사암패':'사암야행';
@@ -1859,15 +1869,17 @@ function switchSaam(){
  if(!active)openGame(7,false,rings)
 }
 get('nightSwitch').addEventListener('click',switchSaam);
+for(const [name,note] of ruleSets){const o=document.createElement('option');o.value=name;o.textContent='규칙 '+name+' · '+note;get('rulesPick').appendChild(o)}
 function switchRules(){
- if(!active||selection>5||isClassic||active.raidUI?.paused())return;
- const i=selection,next=rulesOn()?'off':'on';
+ const pick=get('rulesPick'),next=pick.value,i=selection;
+ pick.value=active?.rules||ruleSets[rulesLevel()][0];
+ if(!active||i>5||isClassic||active.raidUI?.paused())return;
  toMenu();
  if(active)return;
  try{localStorage.setItem(rulesKey,next)}catch{}
  openGame(i)
 }
-get('rulesSwitch').addEventListener('click',switchRules);
+get('rulesPick').addEventListener('change',switchRules);
 get('mahjongLink').addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  // Finish a pending jump and close the outgoing session before leaving the hub.
