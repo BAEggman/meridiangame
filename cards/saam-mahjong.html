@@ -142,6 +142,74 @@ a.homeLink{color:var(--gold);text-decoration:none;display:inline-flex;align-item
 body.padmode .padfocus{outline:3px solid #f2a900!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(242,169,0,.28)!important;position:relative;z-index:2}
 #padtoast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#1d2733;color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
 #padtoast.show{opacity:.94;transform:translate(-50%,0)}
+
+.drlead{color:#cfe0d2}
+.drcard{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#123f3b;border:1px solid #aadacc30;border-radius:14px;padding:12px 14px;margin:10px 0}
+dialog .drcard h3{margin:0 0 4px}.drcard p{margin:0 0 4px!important;font-size:14px;line-height:1.5}.drcard small{color:var(--gold);font-size:12.5px}
+.drcard button{flex-shrink:0;white-space:nowrap}
+.drtop{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#b9cdbf;margin:-6px 0 6px;font-variant-numeric:tabular-nums}
+.drboard{overflow-x:auto;margin:2px 0 8px}
+.drboard table{border-collapse:separate;border-spacing:3px;margin:0 auto}
+.drboard th{font:800 14px var(--serif);color:#ffdc9a;padding:0 2px;text-align:center}
+.drboard th.hl{color:#fff;text-decoration:underline 2px #d4a017}
+.drboard tr th:first-child{text-align:right}
+.drboard tr th:first-child span{display:inline-block;min-width:36px;padding:2px 4px;border-radius:6px;background:var(--c);color:#fff;font:800 12px/1.3 sans-serif;text-align:center}
+.drboard tr.hl th:first-child span{box-shadow:0 0 0 2px #ffdc9a}
+.drboard td{width:54px;height:30px;text-align:center;vertical-align:middle;background:#fffdf1;color:#143b36;border-radius:6px;padding:0}
+.drboard td b{font:800 14px/1 var(--serif)}.drboard td.l3 b{font-size:12.5px;letter-spacing:-.04em}
+.drboard td .dri{width:17px;height:17px;opacity:.5;vertical-align:middle}
+.drboard td.no{background:#ffffff0d}.drboard td.no .dri{opacity:.18}
+.drboard td.cross{box-shadow:inset 0 0 0 2px #e8c77a}
+.drboard td.tgt{background:#ffe7a6;box-shadow:0 0 0 3px #d4a017}
+.drboard td .q{font:900 19px/1 sans-serif;color:#b0451f}
+.drboard td.good{background:#cfeedd}.drboard td.bad{background:#f7cfc6;box-shadow:inset 0 0 0 2px #c8452f}
+.drq{font-size:17px;margin:6px 0 12px;text-align:center;line-height:1.6}
+.drq small{display:block;font-size:13px;color:#b9cdbf}
+.drbig{font:800 25px var(--serif);color:#ffdc9a;margin-right:2px}
+.dri{width:20px;height:20px;vertical-align:-4px;flex-shrink:0;display:inline-block}
+.drm{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--c);color:#fff;font:800 14px/1.4 sans-serif;vertical-align:1px}
+.dropts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 8px}
+.dropt{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;background:linear-gradient(#fff6db,#eddaac);color:#143b36;border:1px solid #ffefc0;border-radius:12px;padding:10px 8px;font-size:15px;box-shadow:0 3px #93744d;position:relative;min-height:56px;line-height:1.25}
+button.dropt{cursor:pointer}button.dropt:active{transform:translateY(2px);box-shadow:0 1px #93744d}
+.dropt b{font:800 20px var(--serif)}.dropt small{font-size:13px;color:#5b5232;font-weight:600}
+.dropt em{position:absolute;left:7px;top:4px;font:700 11px/1 sans-serif;color:#a18657;font-style:normal}
+.dropt>i{font-style:normal;font-weight:800;color:#7a6a44;margin:0 2px}
+.dropt .drm{font-size:15px}
+.dropt.good{background:#d6f1e1;border-color:#3f8f4e;box-shadow:0 0 0 3px #3f8f4e}
+.dropt.bad{background:#f8d4cb;box-shadow:0 0 0 3px #c8452f}
+.dropt.dim{opacity:.42}
+.drel{display:inline-flex;align-items:center;gap:2px;margin:0 5px;font:800 16px var(--serif);white-space:nowrap}
+.drel i{font-style:normal;color:#1f6fae;font-weight:900;margin-right:3px}.drel.red i{color:#c8452f}
+.drpt{display:inline-flex;align-items:center;gap:2px;margin:0 4px;white-space:nowrap}.drpt b{font-size:18px!important}
+.drfb{border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-size:14.5px;line-height:1.65;text-align:left}
+.drfb.ok{background:#1d5644}.drfb.no{background:#5b2c25}
+.drfb small{color:#cfe0d2}.drfb .tip{margin:8px 0 0}
+.drgk{text-align:center;font-size:15px;margin:2px 0 4px}.drgn{font:800 28px var(--serif);color:#ffdc9a;margin-right:8px}
+.drvs{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:wrap}
+.drvs span{padding:5px 11px;border-radius:10px;border:1px solid #aadacc40;font-size:14px;opacity:.6}
+.drvs span b{font:800 18px var(--serif);margin-right:6px}
+.drvs span.on{opacity:1;background:#1b4741;border-color:#ffdc9a;color:#ffdc9a}
+.drvs i{font-style:normal;color:#9fb6a8}
+.drpair{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin:8px 0 10px}
+.drpair div{background:#fffdf1;color:#143b36;border-radius:9px;padding:7px 4px;text-align:center;font:800 15px var(--serif);display:flex;justify-content:center;flex-wrap:wrap}
+.drpair div.flip{background:#ffe7a6;box-shadow:0 0 0 3px #d4a017}
+.drpair .hd{text-align:center;font:900 16px var(--serif);color:#7fc0ef}.drpair .hd.red{color:#f08a75}
+.drpair .rw{font-size:13px;white-space:nowrap}.drpair .rw b{font:800 17px var(--serif);margin-right:5px;color:#ffdc9a}
+.drres{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.drres th{color:#ffdc9a;text-align:left;padding:4px 6px;border-bottom:1px solid #ad9d6747}
+.drres td{padding:6px;border-bottom:1px solid #ffffff12}.drres td b{font:800 16px var(--serif)}
+.drres td.good{color:#8fe0b0}.drres td.bad{color:#ffb3a3}
+@media(max-width:480px){
+ .drboard table{border-spacing:2px}.drboard td{width:46px;height:28px}.drboard td b{font-size:12.5px}.drboard td.l3 b{font-size:11px}
+ .drboard tr th:first-child span{min-width:30px;font-size:11px;padding:2px 2px}.drboard th{font-size:12.5px}
+ .dropts{gap:8px}.dropt{min-height:50px;font-size:14px;padding:9px 5px}.dropt b{font-size:18px}.drq{font-size:16px}
+ .drcard{flex-direction:column;align-items:stretch}.drel{font-size:14px;margin:0 2px}.drpt b{font-size:16px!important}
+ .drpair .rw{font-size:12px;white-space:normal}.drpair .rw b{display:block;margin:0}
+}
+
+.nav{white-space:nowrap}
+@media(max-width:420px){.drlbl{display:none}}
+@media(max-width:365px){.drnav>svg{display:block}}
 </style>
 </head>
 <body>
@@ -419,7 +487,7 @@ function slots(f){
 }
 function header(){
  const g=game;
- return '<header><div class="brandRow"><a class="homeLink" href="./index.html" aria-label="한의카드 게임 선택" title="게임 선택">'+icon('back')+'<span>게임 선택</span></a><div class="brand">'+logo+'사암마작</div></div><div class="toolbar">'+button(g.duel?'resume':'duel',icon(g.duel?'back':'play')+(g.duel?'수련 복귀':'자유 대국'),'nav')+button('book',icon('book')+'도감 <em>'+count(r=>r.ever)+'/48</em>','nav')+'<div class="vline"></div>'+nav('help','게임 방법')+nav('gear','설정과 기록')+'</div></header>'
+ return '<header><div class="brandRow"><a class="homeLink" href="./index.html" aria-label="한의카드 게임 선택" title="게임 선택">'+icon('back')+'<span>게임 선택</span></a><div class="brand">'+logo+'사암마작</div></div><div class="toolbar">'+button(g.duel?'resume':'duel',icon(g.duel?'back':'play')+(g.duel?'수련 복귀':'자유 대국'),'nav')+button('drill:menu',icon('drill')+'<span class="drlbl"><span class="hideS">암기 </span>훈련</span>','nav drnav',false,'title="암기 훈련" aria-label="암기 훈련"')+button('book',icon('book')+'도감 <em>'+count(r=>r.ever)+'/48</em>','nav')+'<div class="vline"></div>'+nav('help','게임 방법')+nav('gear','설정과 기록')+'</div></header>'
 }
 function title(f){
  const g=game,r=rec(g.i),rev=g.phase==='rev'&&!g.done,head=g.duel?'자유 대국 · '+g.won.length+'/2격　'+g.turn+'수':(g.practice?'연습':r.repair&&g.step<2?'다시 익히기':g.step===4&&r.box>=0?'복습':(g.step+1)+'단계')+'　'+TITLES[g.step];
@@ -429,7 +497,7 @@ const note=text=>'<div class="tip">'+text+'</div>',cue=text=>'<div class="cue">'
 function donePanel(f){
  let g=game;if(g.duel)return cue('두 격을 모았어. <b>'+g.score.toLocaleString()+'점</b>')+note(g.won.map(i=>get(i).n).join(' · ')+'　'+g.turn+'수　최고 '+db.high+'점')+actions(button('resume','수련으로')+button('duel','한 판 더 '+icon('redo'),'primary'));
  const a=g.help||g.miss?'도움으로 완성':g.step<2?'안내 따라 완성':g.step===4?'직접 회상 성공':'혼자 완성',p=decide();
- return cue(a+'　<b>+'+g.score+'점</b>')+(g.milestone?'<div class="gain">'+(g.milestone===48?'모든 격을 혼자 떠올렸어! 이제 날짜를 두고 기억을 확인하자.':(g.chapter?ORG[f.m]+'경 네 격 완성　':'')+'직접 회상 '+g.milestone+' / 48격')+'</div>':'')+memo(f)+'<div class="advice">'+bigClock(f)+'</div>'+note(f.memo?f.principle:'')+twins(f)+(f.note?'<div class="advice">'+X(f.note)+'</div>':'')+'<div class="advice">'+g.next+'</div>'+actions((g.practice?button('again',icon('redo')+'한 번 더'):'')+button('next',(g.practice?'자동 수련으로':'다음 판')+' '+icon('next'),'primary'))+(g.practice?'':note('다음 수련　'+(stages(p)===3?'보사 역추론':get(p).n+' · '+TITLES[stages(p)])))
+ return cue(a+'　<b>+'+g.score+'점</b>')+(g.milestone?'<div class="gain">'+(g.milestone===48?'모든 격을 혼자 떠올렸어! 이제 날짜를 두고 기억을 확인하자.':(g.chapter?ORG[f.m]+'경 네 격 완성　':'')+'직접 회상 '+g.milestone+' / 48격')+'</div>':'')+memo(f)+'<div class="advice">'+bigClock(f)+'</div>'+note(f.memo?f.principle:'')+twins(f)+(f.note?'<div class="advice">'+X(f.note)+'</div>':'')+'<div class="advice">'+g.next+'</div>'+actions((g.step===4&&(g.miss||g.help)?button('drill:start:1',icon('drill')+'판 회상'):'')+(g.practice?button('again',icon('redo')+'한 번 더'):'')+button('next',(g.practice?'자동 수련으로':'다음 판')+' '+icon('next'),'primary'))+(g.practice?'':note('다음 수련　'+(stages(p)===3?'보사 역추론':get(p).n+' · '+TITLES[stages(p)])))
 }
 function bodyPanel(f){
  const g=game,p=g.phase;
@@ -503,7 +571,7 @@ function guide(page){
 function settings(){
  popup('설정과 기록','<div class="total">'+total(db.rounds,'완성한 판')+total(db.best,'최고 연속')+total(db.score.toLocaleString(),'수련 점수')+total(db.high,'대국 최고점')+'</div>'+
  '<div class="lineUp"><strong>패 소리</strong>'+button('sound',icon(db.sound?'sound':'mute')+(db.sound?'켜짐':'꺼짐'))+'</div>'+
- '<h3>패 그림 읽기</h3><p>왼쪽 위 딱지 = 그 혈이 있는 경락(딱지 색은 그 경락의 오행). 가운데 그림 = 그 혈의 오행: 나무 木 · 불꽃 火 · 흙더미 土 · 엽전 金 · 물방울 水. 금빛 동그라미와 本 = 本穴(경락 오행과 혈 오행이 같은 혈). 격 하나는 보통 같은 그림 두 장으로 補, 다른 그림 두 장으로 瀉를 채워: 本穴 한 장 + 내 경락의 같은 그림 한 장.</p><h3>패드 조작</h3><p>스위치 프로 콘·조이콘을 연결하고 아무 버튼이나 한 번 눌러. 십자키나 왼쪽 스틱으로 이동, A 선택, B 뒤로·창 닫기, X 도움, Y 도감, + 설정, − 처음 한 판, ZR 지금 단계의 주 버튼(보사 놓기·완성하기·다음 판) 바로 누르기, L·R 대국 목표 바꾸기, ZL 맨 위로. 패를 완성하면 고르는 자리가 다음 판 버튼으로 가고, 놓을 패를 고르면 다음 빈 패로 넘어가. 진동은 이동·패 뽑기·버리기·놓기·틀림·완성마다 달라.</p><h3>위승격 胃勝格 판본</h3><p>두 자료의 마지막 사혈이 달라. 선택한 판본만 출제하고 진도는 따로 저장해. 진행 중인 위승격은 바꾸면 다시 시작해.</p>'+
+ '<h3>패 그림 읽기</h3><p>왼쪽 위 딱지 = 그 혈이 있는 경락(딱지 색은 그 경락의 오행). 가운데 그림 = 그 혈의 오행: 나무 木 · 불꽃 火 · 흙더미 土 · 엽전 金 · 물방울 水. 금빛 동그라미와 本 = 本穴(경락 오행과 혈 오행이 같은 혈). 격 하나는 보통 같은 그림 두 장으로 補, 다른 그림 두 장으로 瀉를 채워: 本穴 한 장 + 내 경락의 같은 그림 한 장.</p><h3>암기 훈련</h3><p>위쪽 훈련 버튼에서 세 가지를 골라. 오수혈 판 회상은 12경락 × 井滎兪經合 판의 빈칸 이름을 먼저 떠올린 뒤 보기를 열어 고르고, 틀린 혈만 1 · 3 · 7 · 30일 간격으로 다시 나와. 규칙 먼저 고르기는 오행 그림 짝, 경락, 혈 이름 순서로 풀며 규칙 실수와 이름 실수를 따로 세. 헷갈리는 짝은 같은 경락의 正格과 勝格, 寒格과 熱格을 나란히 풀고 熱格의 瀉 예외를 짚어. 키보드는 숫자 1~4로 보기, Enter로 다음. 패드는 A 선택, ZR 다음, B 닫기.</p><h3>패드 조작</h3><p>스위치 프로 콘·조이콘을 연결하고 아무 버튼이나 한 번 눌러. 십자키나 왼쪽 스틱으로 이동, A 선택, B 뒤로·창 닫기, X 도움, Y 도감, + 설정, − 처음 한 판, ZR 지금 단계의 주 버튼(보사 놓기·완성하기·다음 판) 바로 누르기, L·R 대국 목표 바꾸기, ZL 맨 위로. 패를 완성하면 고르는 자리가 다음 판 버튼으로 가고, 놓을 패를 고르면 다음 빈 패로 넘어가. 진동은 이동·패 뽑기·버리기·놓기·틀림·완성마다 달라.</p><h3>위승격 胃勝格 판본</h3><p>두 자료의 마지막 사혈이 달라. 선택한 판본만 출제하고 진도는 따로 저장해. 진행 중인 위승격은 바꾸면 다시 시작해.</p>'+
  '<div class="pickset">'+button('edition:0','교재 암기문 · 商丘 상구','btn '+(!db.derived?'active':''),game.duel)+button('edition:1','도표·도출식 · 商陽 상양','btn '+(db.derived?'active':''),game.duel)+'</div>'+
  (game.duel?note('수련으로 돌아가면 판본을 바꿀 수 있어.'):'')+
  '<h3>기록 보관</h3><p>수련은 이 브라우저에 자동 저장해. 다른 브라우저나 기기로 옮길 땐 기록 파일을 사용해. 대국의 진행 중인 손패는 저장하지 않아.</p>'+
@@ -561,6 +629,7 @@ function command(str){
  if(k==='book'){catalog();return}
  if(k==='help'||k==='course'){guide(k);return}
  if(k==='gear'){settings();return}
+ if(k==='drill'){drillCmd(a,b);return}
  if(k==='info'||k==='show'){info(+a,k==='show');return}
  if(k==='sound'){db.sound=!db.sound;save();settings();melody();return}
  if(k==='export'){backup();return}
@@ -609,6 +678,284 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='h'){e.preventDefault();guide('help')}
  if(e.key==='Escape'&&game.phase==='lay'&&!game.done)command('hand')
 });
+/* ===== 암기 훈련: 오수혈 판 회상 · 규칙 먼저 고르기 · 헷갈리는 짝 ===== */
+paths.drill='M4 5h16v14H4z M4 9.7h16 M4 14.3h16 M9.3 5v14 M14.7 5v14';
+const drSHU=['井','滎','兪','經','合'],drSH='木火土金水';
+const drCell=h=>[ORG.indexOf(PTS[h][4]),drSHU.indexOf(PTS[h][3])];
+const drAt=(m,c)=>ALL.find(h=>PTS[h][4]===ORG[m]&&PTS[h][3]===drSHU[c]);
+const drCellEl=(m,c)=>(YINO.has(ORG[m])?'木火土金水':'金水木火土')[c];
+const drIco=e=>'<svg class="dri" viewBox="0 0 40 40" aria-hidden="true">'+ICON[e]+'</svg>';
+const drDB=()=>{const d=db.drill??={};d.pt??={};d.rk??={};d.pr??={};return d};
+const drPtR=h=>drDB().pt[h]||{b:0,d:-1,m:0,s:0};
+const drPt=h=>drDB().pt[h]??={b:0,d:-1,m:0,s:0};
+const drW=()=>{const w={};book().forEach(f=>f.p.forEach(h=>w[h]=(w[h]||0)+1));return w};
+const drUse=h=>book().filter(f=>f.p.includes(h));
+const drName=h=>'<b>'+h+'</b><small>'+reading(h)+'</small>';
+const drSide=(f,k)=>f.p.slice(2*k,2*k+2);
+const drSideEl=(f,k)=>uniq(drSide(f,k).map(h=>PTS[h][2])).join('·');
+const drEls=s=>s.split('·').map(drIco).join('');
+const drElLabel=(b,s)=>'<span class="drel"><i>補</i>'+drEls(b)+b+'</span><span class="drel red"><i>瀉</i>'+drEls(s)+s+'</span>';
+const drMer=o=>'<span class="drm" style="--c:'+ELC[MELO[o]]+'">'+o+'</span>';
+const drPairKey=p=>[...p].sort().join('·');
+const drPairHtml=p=>p.map(h=>'<span class="drpt">'+drIco(PTS[h][2])+'<b>'+h+'</b></span>').join('');
+const drShuNote=(m)=>YINO.has(ORG[m])?'음경: 井木 滎火 兪土 經金 合水':'양경: 井金 滎水 兪木 經火 合土';
+const drFind=(m,k)=>book().find(f=>f.m===m&&f.k===k);
+const drGap=b=>[1,3,7,30][Math.max(0,Math.min(b,4)-1)];
+let DR=null,DRH=null;
+
+function drBoard(o={}){
+ const [tm,tc]=o.t||[-1,-1],P=drDB().pt;
+ let s='<div class="drboard"><table><tr><th></th>'+drSHU.map((x,c)=>'<th class="'+(c===tc?'hl':'')+'">'+x+'</th>').join('')+'</tr>';
+ ORG.forEach((og,m)=>{
+  s+='<tr class="'+(m===tm?'hl':'')+'"><th><span style="--c:'+ELC[MELO[og]]+'">'+og+'</span></th>';
+  drSHU.forEach((_,c)=>{
+   const h=drAt(m,c),e=drCellEl(m,c);
+   if(!h){s+='<td class="no" title="사암 48격에 쓰이지 않는 자리">'+drIco(e)+'</td>';return}
+   const tgt=m===tm&&c===tc,mk=(o.mark&&o.mark[h])||'',named=o.names&&o.names.has(h);
+   const showN=o.all||named||(tgt&&o.show)||(!tgt&&h!==o.hide&&(P[h]?.b||0)>=2);
+   s+='<td class="'+(tgt?'tgt ':'')+mk+((m===tm||c===tc)&&!tgt?' cross':'')+(h.length>2?' l3':'')+'">'+(tgt&&!o.show?'<b class="q">?</b>':showN?'<b>'+h+'</b>':drIco(e))+'</td>'
+  });
+  s+='</tr>'
+ });
+ return s+'</table></div>'
+}
+
+/* ---------- 공통 진행 ---------- */
+function drShow(){
+ if(!DR){drMenu();return}
+ DR.sig++;
+ if(DR.end){popup(DR.title,DR.result());return}
+ const q=DR.list[DR.n],last=DR.n+1>=DR.list.length;
+ let body='<div class="drtop"><span>'+(DR.n+1)+' / '+DR.list.length+'</span>'+(DR.tally?'<span>'+DR.tally()+'</span>':'')+'</div>';
+ if(q.stage==='learn'||q.stage==='card')body+=q.html()+actions(button('drill:next',(q.btn||(last?'결과 보기':'다음'))+' '+icon('next'),'primary'));
+ else{
+  body+=(q.top?q.top():'')+'<div class="drq">'+q.prompt+'</div>';
+  if(q.stage==='ask')body+=actions(button('drill:dunno','모르겠어')+button('drill:see','떠올렸어 · 보기 열기','primary'));
+  else{
+   const fb=q.stage==='fb';
+   body+='<div class="dropts">'+q.opts.map((o,j)=>{
+    if(!fb)return button('drill:pick:'+j,'<em>'+(j+1)+'</em>'+o.html,'dropt');
+    const st=q.ans.includes(o.key)?' good':o.key===q.chosen?' bad':' dim';
+    return '<div class="dropt'+st+'">'+o.html+'</div>'
+   }).join('')+'</div>';
+   if(fb)body+='<div class="drfb '+(q.ok?'ok':'no')+'">'+(q.ok?'<b>맞았어.</b> ':q.chosen==null?'<b>이번에 익히자.</b> ':'<b>아쉬워.</b> ')+(q.why?q.why():'')+'</div>'+actions(button('drill:next',(last?'결과 보기':'다음')+' '+icon('next'),'primary'));
+  }
+ }
+ popup(DR.title,body);
+ const p=sheet.querySelector('.sheetBody');if(p){p.tabIndex=-1;p.focus({preventScroll:true})}
+}
+function drGrade(q,ok){q.ok=ok;q.stage='fb';DRH=ok?'tile':'wrong';if(q.grade)q.grade(ok)}
+function drillCmd(a,b){
+ if(a==='menu'){DR=null;drMenu();return}
+ if(a==='start'){DR=null;({1:drPtStart,2:drRuleStart,3:drPairStart})[+b]?.();save();melody();drShow();return}
+ if(!DR||DR.end){drMenu();return}
+ const q=DR.list[DR.n];
+ if(a==='see'&&q.stage==='ask')q.stage='opts';
+ else if(a==='dunno'&&q.stage==='ask'){q.chosen=null;drGrade(q,false)}
+ else if(a==='pick'&&q.stage==='opts'&&q.opts[+b]){q.chosen=q.opts[+b].key;drGrade(q,q.ans.includes(q.chosen))}
+ else if(a==='next'&&['fb','learn','card'].includes(q.stage)){
+  if(q.leave)q.leave();
+  DR.n++;
+  if(DR.n>=DR.list.length){DR.end=true;if(DR.finish)DR.finish();save();melody(true);DRH='done';drShow();return}
+ }else return;
+ save();melody();drShow()
+}
+
+/* ---------- 메뉴 ---------- */
+function drMenu(){
+ DR=null;
+ const w=drW(),T=day(),pts=Object.keys(w),R=drPtR;
+ const due=pts.filter(h=>R(h).s&&R(h).d<=T).length,firm=pts.filter(h=>R(h).b>=2).length,seen=pts.filter(h=>R(h).s).length;
+ const rk=drDB().rk,rkIds=Object.keys(rk),rkDue=rkIds.filter(id=>rk[id].d<=T).length,last=rkIds.reduce((a,id)=>(a[0]+=rk[id].r,a[1]+=rk[id].n,a),[0,0]);
+ const pr=drDB().pr,prDone=new Set(Object.keys(pr).map(k=>k.split('-')[0])).size;
+ const recm=due>0||seen<pts.length?1:rkDue>0||rkIds.length<48?2:3;
+ const card=(n,t,d,st)=>'<div class="drcard"><div><h3>'+n+'. '+t+'</h3><p>'+d+'</p><small>'+st+'</small></div>'+button('drill:start:'+n,(n===recm?'추천 ':'')+'시작 '+icon('next'),n===recm?'primary':'btn')+'</div>';
+ popup('암기 훈련','<p class="drlead">손패 게임은 패를 <b>알아보는</b> 힘을 키워. 여기 세 가지는 패 없이 <b>떠올리는</b> 힘을 따로 키워. 한 번에 2~4분, 하루 하나씩이면 충분해.</p>'+
+  card(1,'오수혈 판 회상','12경락 × 井滎兪經合 판의 빈칸을 보고 혈 이름을 먼저 머릿속으로 떠올린 뒤 골라. 틀린 혈만 다시 나오고, 여러 격에 쓰이는 혈(足通谷 18격 · 陰谷 16격 · 少府 11격)부터 익혀.','오늘 복습 '+due+'혈 · 굳힌 혈 '+firm+'/'+pts.length+' · 본 혈 '+seen+'/'+pts.length)+
+  card(2,'규칙 먼저 고르기','격 하나를 오행 그림 짝, 경락, 혈 이름 순서로 맞혀. 틀린 것을 규칙 실수와 이름 실수로 나눠 세어, 어디가 약한지 보여 줘. 이름에서 틀린 혈은 판 회상 복습에 들어가.','푼 격 '+rkIds.length+'/48 · 다시 볼 격 '+rkDue+(rkIds.length?' · 지난 기록 규칙 실수 '+last[0]+' · 이름 실수 '+last[1]:''))+
+  card(3,'헷갈리는 짝','같은 경락의 正格과 勝格, 寒格과 熱格을 나란히 풀어. 같은 패 짝이 補와 瀉로 뒤집히는 자리와 熱格의 瀉 예외(土가 아닌 격)를 짚어.','푼 경락 '+prDone+'/12'))
+}
+
+/* ---------- 1. 오수혈 판 회상 ---------- */
+function drGradePt(h,ok,first){
+ const r=drPt(h),T=day();r.s=1;
+ if(first){if(ok){r.b=Math.min(r.b+1,4);r.d=T+drGap(r.b)}else{r.b=0;r.d=T;r.m++}}
+ else if(ok&&r.d<=T)r.d=T+1;
+}
+function drQPt(h,type){
+ const [m,c]=drCell(h),o=ORG[m],e=PTS[h][2],yin=YINO.has(o);
+ const q={kind:'pt',h,type};
+ const info=()=>'<span class="drbig">'+h+'</span> '+reading(h)+' = '+drMer(o)+'경 '+PTS[h][3]+' '+drIco(e)+e+' · '+PTS[h][1]+'<br><small>'+drShuNote(m)+' · 이 혈을 쓰는 격 '+drUse(h).length+'개: '+drUse(h).map(f=>f.n).join(' · ')+'</small>';
+ if(type==='name'){
+  q.stage='ask';q.top=()=>drBoard({t:[m,c],show:q.stage==='fb'});
+  q.prompt=drMer(o)+'경 <b>'+PTS[h][3]+'</b> '+drIco(e)+e+' 자리의 혈은?<small>먼저 머릿속으로 이름을 떠올리고 보기를 열어.</small>';
+  const row=drSHU.map((_,cc)=>drAt(m,cc)).filter(x=>x&&x!==h);
+  const col=ORG.map((_,mm)=>drAt(mm,c)).filter(x=>x&&x!==h&&YINO.has(PTS[x][4])===yin);
+  const mates=uniq(drUse(h).flatMap(f=>f.p)).filter(x=>x!==h);
+  const d=uniq([pick(row),pick(col),...mix(mates),...mix(row),...mix(col),...mix(ALL)]).filter(x=>x&&x!==h).slice(0,3);
+  q.opts=mix([h,...d]).map(x=>({key:x,html:drName(x)}));
+ }else{
+  q.stage='opts';q.top=()=>drBoard({hide:h,t:q.stage==='fb'?[m,c]:null,show:true});
+  q.prompt='<span class="drbig">'+h+'</span> '+reading(h)+'은(는) 판의 어느 칸?';
+  const ck=(mm,cc)=>mm+'-'+cc,cand=[];
+  [c-1,c+1].forEach(cc=>{if(cc>=0&&cc<5&&drAt(m,cc))cand.push([m,cc])});
+  ORG.forEach((og,mm)=>{if(mm!==m&&MELO[og]===MELO[o]&&drAt(mm,c))cand.push([mm,c])});
+  ORG.forEach((og,mm)=>{if(mm!==m&&YINO.has(og)===yin&&drAt(mm,c))cand.push([mm,c])});
+  const seen=new Set([ck(m,c)]),d=[];
+  for(const x of [...cand.slice(0,2),...mix(cand)]){const k=ck(...x);if(!seen.has(k)){seen.add(k);d.push(x)}if(d.length===3)break}
+  q.opts=mix([[m,c],...d]).map(([mm,cc])=>({key:ck(mm,cc),html:drMer(ORG[mm])+'<b>'+drSHU[cc]+'</b>'+drIco(drCellEl(mm,cc))}));
+  q.ans=[ck(m,c)];
+ }
+ if(!q.ans)q.ans=[h];
+ q.why=()=>info();
+ q.grade=ok=>{const first=!DR.tried.has(h);DR.tried.add(h);DR.tested.add(h);drGradePt(h,ok,first);if(ok&&first)DR.good++;
+  if(!ok){DR.bad.add(h);DR.list.splice(Math.min(DR.n+4,DR.list.length),0,drQPt(h,'name'))}};
+ return q
+}
+function drLearn(h){
+ const [m,c]=drCell(h),o=ORG[m],e=PTS[h][2];
+ return {kind:'learn',stage:'learn',btn:'외웠어',leave:()=>{drPt(h).s=1},html:()=>drBoard({t:[m,c],show:true})+
+  '<div class="drq">새 혈　<span class="drbig">'+h+'</span> '+reading(h)+'<br>'+drMer(o)+'경 <b>'+PTS[h][3]+'</b> '+drIco(e)+e+' · '+PTS[h][1]+'</div>'+
+  note(drShuNote(m)+'<br>이 혈을 쓰는 격 '+drUse(h).length+'개: '+drUse(h).map(f=>f.n).join(' · '))}
+}
+function drPtStart(){
+ const w=drW(),T=day(),pts=Object.keys(w),R=drPtR;
+ const due=pts.filter(h=>R(h).s&&R(h).d<=T).sort((a,b)=>R(b).m-R(a).m||w[b]-w[a]).slice(0,10);
+ const fresh=pts.filter(h=>!R(h).s).sort((a,b)=>w[b]-w[a]||drCell(a)[0]-drCell(b)[0]||drCell(a)[1]-drCell(b)[1]);
+ const news=fresh.slice(0,due.length>=8?2:Math.min(6,12-due.length));
+ const rest=mix(pts.filter(h=>R(h).s&&R(h).d>T)).sort((a,b)=>R(a).b-R(b).b||R(b).m-R(a).m);
+ const old=mix([...due,...rest.slice(0,Math.max(0,12-due.length-news.length))]);
+ const type=h=>R(h).b>=2&&Math.random()<.4?'cell':'name';
+ DR={kind:1,title:'오수혈 판 회상',sig:0,n:0,list:[],tried:new Set(),tested:new Set(),bad:new Set(),good:0,end:false};
+ const L=DR.list;
+ for(const h of news){L.push(drLearn(h));L.push(...old.splice(0,2).map(x=>drQPt(x,type(x))));L.push(drQPt(h,'name'))}
+ L.push(...old.map(x=>drQPt(x,type(x))));
+ DR.tally=()=>'처음에 맞힘 '+DR.good+' · 다시 '+DR.bad.size;
+ DR.result=()=>{
+  const marks={};DR.tested.forEach(h=>marks[h]=DR.bad.has(h)?'bad':'good');
+  const left=Object.keys(drW()).filter(h=>drPtR(h).s&&drPtR(h).d<=day()).length;
+  return '<div class="total">'+total(DR.good+'/'+DR.tested.size,'처음에 맞힘')+total(DR.bad.size,'다시 볼 혈')+total(left,'오늘 남은 복습')+'</div>'+
+   drBoard({mark:marks,names:DR.tested})+
+   (DR.bad.size?note('내일 먼저 나올 혈: '+[...DR.bad].map(h=>h+' '+reading(h)).join(' · ')):note('처음에 다 맞혔어. 맞힌 혈은 1 · 3 · 7 · 30일 간격으로 다시 나와.'))+
+   actions(button('drill:menu','훈련 목록')+button('drill:start:1','한 판 더 '+icon('redo'),'primary'))
+ };
+ if(!L.length)L.push({stage:'card',html:()=>note('오늘 할 혈이 없어. 내일 다시 와 줘.')});
+}
+
+/* ---------- 2. 규칙 먼저 고르기 ---------- */
+const drHotEx=()=>book().filter(f=>f.k===3&&drSideEl(f,1)!=='土');
+const drHotNote=f=>'<div class="tip">熱格은 대개 <b>補水 · 瀉土</b>. 瀉가 土가 아닌 熱格: '+drHotEx().map(g=>(g.id===f.id?'<b>':'')+g.n+' 瀉'+drSideEl(g,1)+(g.id===f.id?'</b>':'')).join(' · ')+'</div>';
+const drSideNotes=(f,k)=>quirks(f).notes.filter(([,x])=>x.startsWith(k?'瀉':'補')).map(([t,x])=>'<div class="qnote"><span class="qk qk-'+t+'" style="position:static;display:inline-block;margin-right:6px">'+(t==='b'?'빌림':'예외')+'</span>'+X(x)+'</div>').join('');
+function drRkPick(){
+ const R=drDB().rk,T=day(),ids=seq(48),s=i=>R[get(i).id];
+ const due=ids.filter(i=>s(i)&&s(i).d<=T).sort((a,b)=>(s(b).r*2+s(b).n)-(s(a).r*2+s(a).n));
+ const started=mix(ids.filter(i=>!s(i)&&rec(i).step>0)),rest=ids.filter(i=>!s(i)&&!rec(i).step);
+ return uniq([...due.slice(0,2),...started,...rest,...mix(ids)]).slice(0,3)
+}
+function drRuleQs(i){
+ const f=get(i),o=ORG[f.m],me=MELO[o],B=drSideEl(f,0),S=drSideEl(f,1),key=B+'|'+S,res=DR.res[f.id]={f,r:0,n:0,miss:[]};
+ const top=()=>'<div class="drgk"><span class="drgn">'+f.h+'</span>'+f.n+'</div>';
+ const sh=(x,n)=>drSH[(drSH.indexOf(x)+n)%5];
+ const kin=seq(4).map(k=>drFind(f.m,k)).filter(Boolean).map(g=>drSideEl(g,0)+'|'+drSideEl(g,1));
+ const rule=[sh(me,4)+'|'+sh(me,3),sh(me,3)+'|'+sh(me,1),'火|水','水|火','水|土',sh(me,4)+'|'+sh(me,1),sh(me,1)+'|'+sh(me,4)];
+ const d1=uniq([S+'|'+B,...mix(kin),...mix(rule)]).filter(x=>x!==key).slice(0,3);
+ const qs=[];
+ const mark=(cat,h)=>ok=>{if(!ok){res[cat]++;if(h){res.miss.push(h);const r=drPt(h);r.s=1;r.m++;r.d=day();r.b=Math.max(0,r.b-1)}}DR.cnt[cat][ok?0:1]++};
+ qs.push({kind:'rule',stage:'opts',top,prompt:'補 · 瀉에 놓을 <b>오행 그림</b> 짝은?',opts:mix([key,...d1]).map(x=>({key:x,html:drElLabel(...x.split('|'))})),ans:[key],
+  why:()=>'<b>'+f.principle+'</b>. '+o+'경은 '+me+'.'+(f.k===3?drHotNote(f):''),grade:mark('r')});
+ for(const k of [0,1]){
+  const pair=drSide(f,k),els=drSideEl(f,k).split('·'),ord=a=>[...a].sort((x,y)=>ORG.indexOf(x)-ORG.indexOf(y));
+  const right=ord(uniq(pair.map(h=>PTS[h][4]))),rk=right.join('+');
+  const partners=ORG.filter(x=>els.includes(MELO[x])&&x!==o),cand=[...partners.map(x=>[o,x]),[o]];
+  for(let a=0;a<partners.length;a++)for(let b=a+1;b<partners.length;b++)cand.push([partners[a],partners[b]]);
+  cand.push(...mix(ORG.filter(x=>x!==o)).map(x=>[o,x]));
+  const d=uniq(cand.map(c=>ord(uniq(c)).join('+'))).filter(x=>x!==rk);
+  const opts=[rk,...mix(d.slice(0,4)).slice(0,2),...d.slice(4).slice(0,1)];
+  qs.push({kind:'rule',stage:'opts',top,prompt:'<b>'+(k?'瀉':'補')+'</b> '+drEls(drSideEl(f,k))+drSideEl(f,k)+' 두 장은 어느 <b>경락</b>에서?',
+   opts:mix(uniq(opts)).map(x=>({key:x,html:x.split('+').map(drMer).join('<i>+</i>')+(x.includes('+')?'':'<i>두 장</i>')})),ans:[rk],
+   why:()=>'本穴 = '+els.join('·')+' 경락의 '+els.join('·')+'혈 · 나머지 한 장 = '+o+'경의 '+els.join('·')+'혈.'+drSideNotes(f,k),grade:mark('r')});
+ }
+ f.p.forEach((h,n)=>{
+  const [m,c]=drCell(h),og=PTS[h][4],e=PTS[h][2];
+  const row=drSHU.map((_,cc)=>drAt(m,cc)).filter(x=>x&&x!==h),same=ALL.filter(x=>x!==h&&PTS[x][2]===e);
+  const d=uniq([...mix(row).slice(0,2),...mix(same),...mix(ALL)]).filter(x=>x!==h).slice(0,3);
+  qs.push({kind:'name',stage:'opts',top,prompt:'<b>'+(n<2?'補':'瀉')+'</b> · '+drMer(og)+'경 '+drIco(e)+e+'혈은?',opts:mix([h,...d]).map(x=>({key:x,html:drName(x)})),ans:[h],
+   why:()=>'<b>'+h+'</b> '+reading(h)+' = '+og+'경 '+PTS[h][3]+' '+e+' · '+PTS[h][1],grade:mark('n',h)});
+ });
+ return qs
+}
+function drRuleStart(){
+ DR={kind:2,title:'규칙 먼저 고르기',sig:0,n:0,list:[],res:{},cnt:{r:[0,0],n:[0,0]},end:false};
+ for(const i of drRkPick())DR.list.push(...drRuleQs(i));
+ DR.tally=()=>'규칙 '+DR.cnt.r[0]+'✓ '+DR.cnt.r[1]+'✗ · 이름 '+DR.cnt.n[0]+'✓ '+DR.cnt.n[1]+'✗';
+ DR.finish=()=>{const T=day(),R=drDB().rk;for(const x of Object.values(DR.res)){const old=R[x.f.id]||{c:0};const c=old.c+1;R[x.f.id]={c,r:x.r,n:x.n,d:x.r+x.n?T+1:T+drGap(c)}}};
+ DR.result=()=>{
+  const rows=Object.values(DR.res),R=rows.reduce((a,x)=>a+x.r,0),N=rows.reduce((a,x)=>a+x.n,0);
+  const verdict=!R&&!N?'규칙도 이름도 다 맞혔어. 이 격들은 1일 뒤부터 간격을 두고 다시 나와.':R>=N?'<b>규칙 쪽이 더 흔들려.</b> 이름보다 먼저 "補母 · 瀉官" 같은 원리와 本穴 경락을 굳히자. 헷갈리는 짝 훈련이 도움이 돼.':'<b>규칙은 잡혔고 이름이 막혀.</b> 틀린 이름은 오수혈 판 회상 복습에 넣었어.';
+  return '<div class="total">'+total(DR.cnt.r[1],'규칙 실수')+total(DR.cnt.n[1],'이름 실수')+total(rows.length,'푼 격')+'</div>'+
+   '<table class="drres"><tr><th>격</th><th>규칙</th><th>이름</th></tr>'+rows.map(x=>'<tr><td><b>'+x.f.h+'</b> '+x.f.n+'</td><td class="'+(x.r?'bad':'good')+'">'+(x.r?x.r+'번 틀림':'맞음')+'</td><td class="'+(x.n?'bad':'good')+'">'+(x.n?x.miss.join(' · '):'맞음')+'</td></tr>').join('')+'</table>'+
+   note(verdict)+actions(button('drill:menu','훈련 목록')+(N?button('drill:start:1','판 회상으로'):'')+button('drill:start:2','다음 세 격 '+icon('redo'),'primary'))
+ };
+}
+
+/* ---------- 3. 헷갈리는 짝 ---------- */
+function drPrPick(){
+ const R=drDB().pr,T=day(),err=m=>(R[m+'-0']?.e||0)+(R[m+'-1']?.e||0),has=m=>R[m+'-0']||R[m+'-1'];
+ const due=seq(12).filter(m=>[0,1].some(s=>R[m+'-'+s]&&R[m+'-'+s].d<=T)).sort((a,b)=>err(b)-err(a));
+ const started=mix(seq(12).filter(m=>!has(m)&&seq(48).some(i=>get(i).m===m&&rec(i).step>0)));
+ const rest=seq(12).filter(m=>!has(m));
+ return [...due,...started,...rest,...mix(seq(12))][0]
+}
+function drPairQs(m,set){
+ const fa=drFind(m,set?2:0),fb=drFind(m,set?3:1);if(!fa||!fb)return[];
+ const sides=[[fa,0],[fa,1],[fb,0],[fb,1]],keyOf=([f,k])=>drPairKey(drSide(f,k)),res=DR.res[m+'-'+set]={m,set,e:0};
+ const pool=[];for(const s of sides){const k=keyOf(s);if(!pool.some(p=>p.k===k))pool.push({k,p:drSide(...s)})}
+ if(pool.length<3){const o=drFind(m,set?0:2);if(o)for(const k of [0,1]){const kk=drPairKey(drSide(o,k));if(pool.length<3&&!pool.some(p=>p.k===kk))pool.push({k:kk,p:drSide(o,k)})}}
+ const top=cur=>()=>'<div class="drvs">'+[fa,fb].map(f=>'<span class="'+(f===cur?'on':'')+'"><b>'+f.h+'</b>'+f.n+'</span>').join('<i>·</i>')+'</div>';
+ const grade=ok=>{if(!ok)res.e++;DR.cnt[ok?0:1]++};
+ const qs=[];
+ for(const s of mix(sides)){
+  const [f,k]=s;
+  if(set&&f===fb&&k===1){
+   const right=drSideEl(fb,1),opts=uniq([right,'土','火','水·土']).slice(0,3);
+   qs.push({kind:'hot',stage:'opts',top:top(fb),prompt:'<b>'+fb.h+'</b>의 <b>瀉</b>에 놓는 오행 그림은?',opts:mix(opts).map(x=>({key:x,html:drEls(x)+'<b>'+x+'</b>'})),ans:[right],why:()=>drHotNote(fb),grade});
+  }
+  qs.push({kind:'pair',stage:'opts',top:top(f),prompt:'<b>'+f.h+'</b> '+f.n+'의 <b>'+(k?'瀉':'補')+'</b>는?',opts:mix(pool).map(p=>({key:p.k,html:drPairHtml(p.p)})),ans:[keyOf(s)],
+   why:()=>'<b>'+f.principle+'</b>'+drSideNotes(f,k),grade});
+ }
+ qs.push({kind:'sum',stage:'card',html:()=>drPairTable(fa,fb,set)});
+ return qs
+}
+function drPairTable(fa,fb,set){
+ const kk=(f,k)=>drPairKey(drSide(f,k)),flips=[];
+ for(const k of [0,1])for(const j of [0,1])if(kk(fa,k)===kk(fb,j))flips.push([k,j,drSide(fa,k)]);
+ const fl=new Set(flips.map(([k,,p])=>drPairKey(p)));
+ const cell=(f,k)=>'<div class="'+(fl.has(kk(f,k))?'flip':'')+'">'+drPairHtml(drSide(f,k))+'</div>';
+ return '<h3>'+(set?'寒格 · 熱格':'正格 · 勝格')+' 나란히 보기</h3><div class="drpair"><span></span><span class="hd">補</span><span class="hd red">瀉</span>'+[fa,fb].map(f=>'<span class="rw"><b>'+f.h+'</b>'+f.n+'</span>'+cell(f,0)+cell(f,1)).join('')+'</div>'+
+  (flips.length?note(flips.map(([k,j,p])=>'<b>'+p.join('·')+'</b>: '+fa.n+'에선 '+(k?'瀉':'補')+(k===j?', '+fb.n+'에서도 '+(j?'瀉':'補')+', 같은 자리':', '+fb.n+'에선 '+(j?'瀉':'補')+'로 뒤집혀')).join('<br>')):'')+
+  note('<b>'+fa.n+'</b> '+fa.principle+'<br><b>'+fb.n+'</b> '+fb.principle)+(set?drHotNote(fb):'')+drSideNotes(fa,0)+drSideNotes(fa,1)+drSideNotes(fb,0)+drSideNotes(fb,1)
+}
+function drPairStart(){
+ const m=drPrPick();
+ DR={kind:3,title:'헷갈리는 짝 · '+ORG[m]+'경',sig:0,n:0,list:[],res:{},cnt:[0,0],end:false,m};
+ DR.list.push(...drPairQs(m,0),...drPairQs(m,1));
+ DR.tally=()=>DR.cnt[0]+'✓ '+DR.cnt[1]+'✗';
+ DR.finish=()=>{const T=day(),R=drDB().pr;for(const [k,x] of Object.entries(DR.res)){const c=(R[k]?.c||0)+1;R[k]={c,e:x.e,d:x.e?T+1:T+drGap(c)}}};
+ DR.result=()=>{const fs=[0,1,2,3].map(k=>drFind(m,k)).filter(Boolean);
+  return '<div class="total">'+total(DR.cnt[0],'맞힘')+total(DR.cnt[1],'틀림')+total(Object.values(DR.res).filter(x=>!x.e).length+'/2','실수 없는 묶음')+'</div>'+
+   '<div class="drpair"><span></span><span class="hd">補</span><span class="hd red">瀉</span>'+fs.map(f=>'<span class="rw"><b>'+f.h+'</b>'+f.n+'</span><div>'+drPairHtml(drSide(f,0))+'</div><div>'+drPairHtml(drSide(f,1))+'</div>').join('')+'</div>'+
+   note(Object.values(DR.res).some(x=>x.e)?'틀린 묶음은 내일 다시 나와. 맞힌 묶음은 간격을 두고 다시 나와.':'다 맞혔어. 다음에는 다른 경락이 나와.')+
+   actions(button('drill:menu','훈련 목록')+button('drill:start:3','다른 경락 '+icon('redo'),'primary'))};
+}
+
+/* 숫자키 1~9 보기 고르기, Enter 다음 */
+try{window.addEventListener('keydown',e=>{
+ if(!sheet.open||!DR||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
+ const n=+e.key;
+ if(n>=1&&n<=9){const b=sheet.querySelectorAll('button[data-c^="drill:pick:"]')[n-1];if(b){e.preventDefault();b.click()}return}
+ if(e.key==='Enter'&&!document.activeElement?.matches('button')){const p=sheet.querySelector('.primary');if(p){e.preventDefault();p.click()}}
+});}catch{}
+
 /* 패드 조작 (닌텐도 스위치 프로 콘·조이콘, 일반 패드) */
 const PAD={on:false,el:null,key:null,sig:'',main:null,mainSig:'',prev:[],held:{},rep:{},raf:0,idx:0,laid:false};
 const pk=e=>(e.dataset.c||e.dataset.n||e.textContent).slice(0,40);
@@ -617,11 +964,11 @@ function padItems(){
  return [...root.querySelectorAll('button[data-c]:not([disabled]),.entry,summary')].filter(e=>{if(!sheet.open&&sheet.contains(e))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'})
 }
 function padFull(){const g=game;try{return g.phase==='draw'&&!g.duel&&g.step!==2&&!rem(get(g.i),g.hand).length}catch{return false}}
-function padSig(){const g=game;return [sheet.open?'S':'',g.duel?'d':'',g.i,g.step,g.phase,g.done?1:0,g.duel?g.won.length:'',g.phase==='lay'&&g.laid.length===4?4:'',padFull()?'f':''].join('|')}
+function padSig(){const g=game;return [sheet.open?'S'+(DR?DR.sig:''):'',g.duel?'d':'',g.i,g.step,g.phase,g.done?1:0,g.duel?g.won.length:'',g.phase==='lay'&&g.laid.length===4?4:'',padFull()?'f':''].join('|')}
 /* 상황마다 먼저 갈 자리 */
 function padDefault(){
  const items=padItems();if(!items.length)return null;
- if(sheet.open)return items.find(e=>e.classList.contains('primary'))||items[0];
+ if(sheet.open)return items.find(e=>e.classList.contains('primary'))||items.find(e=>e.matches('.dropt'))||items[0];
  const g=game,board=document.querySelector('.board'),q=s=>items.find(e=>board&&board.contains(e)&&e.matches(s));
  let e=null;
  if(g.done)e=q('.actions .primary')||q('.actions button');
@@ -680,7 +1027,7 @@ const HAPT={
 function haptic(n){const p=HAPT[n];if(!p)return;let a;try{a=navigator.getGamepads()[PAD.idx]?.vibrationActuator}catch{}if(!a)return;
  clearTimeout(haptic.t);(haptic.q||[]).forEach(clearTimeout);haptic.q=p.map(([t,ms,s,w])=>setTimeout(()=>{try{a.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w})}catch{}},t))}
 function padSnap(){const g=game;return{done:g.done,miss:g.miss,msg:g.msg,bad:(g.bad||[]).length,laid:g.laid.length,phase:g.phase,won:g.duel?g.won.length:0,sheet:sheet.open}}
-function padFeel(b){const g=game;
+function padFeel(b){const g=game;if(DRH){const h=DRH;DRH=null;return haptic(h)}
  if(!b.done&&g.done)return haptic(g.duel?'win':'done');
  if(g.duel&&g.won.length>b.won)return haptic('half');
  if(g.miss>b.miss||(g.bad||[]).length>b.bad||(g.msg&&g.msg!==b.msg))return haptic('wrong');
@@ -702,7 +1049,7 @@ function padPress(name){
  if(name==='plus'){command('gear');haptic('open');return}
  if(name==='minus'){guide('help');haptic('open');return}
  if(name==='L'||name==='R'){if(g.duel&&g.targets&&!g.done&&g.phase!=='discard'){const k=g.targets.indexOf(g.i),n=g.targets[(k+(name==='R'?1:g.targets.length-1))%g.targets.length];command('target:'+n);haptic('tile')}else haptic('edge');return}
- if(name==='ZR'){if(!sheet.open)padMain();return}
+ if(name==='ZR'){if(!sheet.open)padMain();else{const p=sheet.querySelector('.primary:not([disabled])');if(p)padClick(p);else haptic('edge')}return}
  if(name==='ZL'){window.scrollTo({top:0,behavior:'smooth'});haptic('move')}
 }
 function padLoop(t){
