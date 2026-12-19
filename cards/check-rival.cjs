@@ -10,10 +10,10 @@ const {balanceMeridian,recallRules,rivalRules,ruleSets,rulesLevel}=vm.runInNewCo
 const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buffer.from(v[2],'base64').toString());
 assert.equal(raw.length,8);
 
-// The chooser: three versions, each applied on top of the one before it. The newest is the default.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0');
+// The chooser: each version is applied on top of the one before it. The newest is the default (check-fit.cjs has 2.5.0).
+assert.equal(ruleSets.slice(0,3).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0');
 assert.equal(ruleSets[1][2],recallRules);assert.equal(ruleSets[2][2],rivalRules);
-for(const [value,level] of [[null,2],['',2],['9.9.9',2],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,ruleSets.length-1],['',ruleSets.length-1],['9.9.9',ruleSets.length-1],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 assert(html.includes("if(i<6)try{for(const [name,,rule] of ruleSets.slice(1,rulesLevel()+1)){html=rule(html,i);level=name}}"));
 assert(html.includes("frame.rules=i<6&&!isClassic?level:'';"));
 // The rival needs the 2.3.0 rules under it.

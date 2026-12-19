@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.4.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
+<title>한의학 카드게임 2.5.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -298,7 +298,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('기록판  2.4.0',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.5.0',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -1196,6 +1196,140 @@ function rivalRules(source,i){
  return source
 }
 
+// HanuiCards 2.5.0 | the gate goals and the rival follow the player's own record.
+// Applied on top of the 2.4.0 rules (rivalRules) when the 2.5.0 rule set is chosen.
+//  1. Every deck and pack keeps a fitted multiplier in this browser (localStorage hanui.fit.v1), 1 at first.
+//     A run takes it when it starts and keeps it: it multiplies every gate goal and the rival's score.
+//  2. When a run is decided the multiplier moves one step (fitNext): up after the ninth gate is cleared,
+//     more for every gate cleared with a submit to spare and less for every gate that leaned on shown
+//     answers; down after a failed gate, more the earlier the run failed. Leaving a run changes nothing.
+//     The ninth gate's dialog and the closing screen say how it moved.
+//  3. The daily challenge and the tutorial run neither use nor move it. Endless gates use it only.
+//  4. A deck that has not finished a run under these rules takes its first value from the play log
+//     (fitSeed): the same step replayed over its latest runs.
+const fitKey='hanui.fit.v1';
+// win: step for a finished run. ease: more for each gate cleared with a submit to spare. peek: less for each gate
+// that leaned on shown answers. fail: step for a run that failed at the ninth gate. early: more for each gate
+// short of the ninth. share: least part of a gate's links made without a shown answer. min, max: the range.
+// last: how many runs of the play log seed a deck.
+const FIT={win:.02,ease:.01,peek:.015,fail:.12,early:.02,share:.5,min:.5,max:6,last:12};
+// The multiplier after a run: {won, gate (where it failed, 1 to 9), ease, peek}.
+function fitNext(x,run){
+ const step=run.won?FIT.win+FIT.ease*run.ease-FIT.peek*run.peek:-(FIT.fail+FIT.early*(9-run.gate));
+ return Math.min(FIT.max,Math.max(FIT.min,Math.round(x*(1+step)*1000)/1000))
+}
+// First values from the play log, by deck and pack ("0/0"). Runs played under 2.5.0 carry the multiplier
+// they were played at, so a lost setting is rebuilt from where the log left off.
+function fitSeed(rows){
+ const runs=new Map();
+ for(const s of [...rows||[]].sort((p,q)=>p.start-q.start)){
+  if(!(s.i>=0&&s.i<6)||!s.id||!s.gate||s.daily||s.intro||s.partial||s.extra||!(s.n<=9))continue;
+  let r=runs.get(s.id);
+  if(!r)runs.set(s.id,r={i:s.i,pack:s.pack,fit:+s.fit||0,gates:new Map()});
+  let a=r.gates.get(s.gate);
+  if(!a)r.gates.set(s.gate,a={n:s.n,old:!s.rules||s.rules==='2.2.0',spare:0,peek:0,outcome:''});
+  for(const e of s.events||[]){
+   // 2.2.0 hints placed the whole answer; later versions log the shown answer as "hint" and the clue as "hand".
+   if(e.kind==='hint'&&(e.source==='hint'||a.old&&e.source==='hand'))a.peek++;
+   if(e.kind!=='hand')continue;
+   a.spare=e.left||0;
+   if(r.pack===undefined&&e.possible?.length)r.pack=+String(e.possible[0]).split('/').at(-2)||0
+  }
+  if(s.outcome)a.outcome=s.outcome
+ }
+ const by={};
+ for(const r of runs.values()){
+  const gates=[...r.gates.values()],lost=gates.find(a=>a.outcome==='loss'),won=gates.some(a=>a.n===9&&a.outcome==='clear');
+  if(!won&&!lost)continue;
+  const clear=gates.filter(a=>a.outcome==='clear');
+  (by[r.i+'/'+(r.pack||0)]??=[]).push({fit:r.fit,won,gate:lost?lost.n:9,ease:clear.filter(a=>!a.peek&&a.spare>0).length,peek:clear.filter(a=>a.peek).length})
+ }
+ const seed={};
+ for(const [key,list] of Object.entries(by)){
+  let x=1;
+  for(const run of list.slice(-FIT.last)){if(run.fit>0)x=run.fit;x=fitNext(x,run)}
+  seed[key]=x
+ }
+ return seed
+}
+// The hub hands the seed to the decks that have not finished a run under these rules.
+function fitAdopt(rows,store){
+ let have=null;try{have=JSON.parse(store.getItem(fitKey)||'{}')}catch{}
+ if(!have||typeof have!=='object'||Array.isArray(have))have={};
+ let changed=false;
+ for(const [k,x] of Object.entries(fitSeed(rows)))if(!(have[k]?.n>0)&&have[k]?.x!==x){have[k]={x,n:0};changed=true}
+ if(changed)try{store.setItem(fitKey,JSON.stringify(have))}catch{}
+ return changed
+}
+function fitRules(source,i){
+ const swap=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized fit rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
+ function kit(){
+  const fitShow=x=>Number(x).toFixed(2);
+  const fitTell=m=>'맞춤 난이도   ×'+fitShow(m.from)+(m.to===m.from?'  그대로':'  →  ×'+fitShow(m.to))+'   ·   다음 원정부터';
+  function fitAll(){let a=null;try{a=JSON.parse(localStorage.getItem(fitKey)||'{}')}catch{}return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}
+  function fitRead(pack=activePack){const x=+fitAll()[fitDeck+'/'+pack]?.x;return x>=FIT.min&&x<=FIT.max?x:1}
+  const fitOf=()=>g&&g.fit>0?g.fit:1;
+  // A run starts: it takes the stored multiplier and keeps it. The daily challenge and the tutorial run stay plain.
+  function fitOpen(){
+   if(!g.stage){const on=!g.daily&&!g.intro;g.fit=on?fitRead():1;g.fitRun=on?{ease:0,peek:0}:null;g.fitMove=null}
+   if(g.fitRun)g.fitRun.now={peek:0,links:0,alone:0}
+  }
+  function fitHand(v){
+   const a=g.fitRun?.now;
+   if(a)v.hits.forEach((h,k)=>{a.links++;if(!(v.scale[k]<1))a.alone++})
+  }
+  function fitPeek(){if(g.fitRun?.now)g.fitRun.now.peek++}
+  // A gate ends. A cleared gate is counted; the ninth gate cleared or any gate failed decides the run.
+  function fitClose(won){
+   const a=g.fitRun;
+   if(!a||!a.now||!won&&g.left||g.stage>8)return;
+   if(won){
+    if(a.now.peek>0||a.now.links>0&&a.now.alone/a.now.links<FIT.share)a.peek++;
+    else if(g.left>0)a.ease++;
+    a.now=null;
+    if(g.stage<8)return
+   }
+   g.fitRun=null;
+   const all=fitAll(),key=fitDeck+'/'+activePack,from=fitRead();
+   const to=fitNext(from,{won,gate:g.stage+1,ease:a.ease,peek:a.peek});
+   all[key]={x:to,n:(all[key]?.n||0)+1,at:Date.now()};
+   try{localStorage.setItem(fitKey,JSON.stringify(all))}catch{}
+   // Shown where the run ends: the ninth gate's dialog and the closing screen.
+   g.fitMove={from,to}
+  }
+  // The rival grows and shrinks with the same multiplier.
+  function fitRival(r){
+   const k=fitOf();
+   if(k!==1){r.raw=r.n;r.fit=k;r.n=Math.max(1,Math.round(r.n*k))}
+  }
+ }
+ before('function handHint(){\n','const fitKey='+JSON.stringify(fitKey)+',fitDeck='+i+',FIT='+JSON.stringify(FIT)+';\n'+fitNext.toString()+'\n'+kit.toString().split('\n').slice(1,-1).join('\n')+'\n');
+
+ // Gate goal.
+ swap('*[.64,1,1.53][g.rank]*','*[.64,1,1.53][g.rank]*fitOf()*');
+ after('function newGate(){','fitOpen();');
+ // What each gate looked like: links made alone, answers shown, and how it ended.
+ after(' rvMark(v);\n',' fitHand(v);\n');
+ after('v.step=1;g.shown=[...new Set([...(g.shown||[]),...ids])];markGuided(ids);','fitPeek();');
+ before(' if(won){clearGate();return}\n',' fitClose(won);\n');
+ // Rival.
+ before('r.cut=v.n>0?Math.max(RV.floor,1-r.n/v.n):1;','fitRival(r);');
+ swap("left('남긴 패 '+r.ids.length+'장을 이었어',x+16,y+58,16,fog,650,w-32);","left('남긴 패 '+r.ids.length+'장을 이었어'+(r.fit?'   ·   맞춤 ×'+fitShow(r.fit):''),x+16,y+58,16,fog,650,w-32);");
+ // Board, setup screen and guide.
+ swap("txt('앞으로 '+fmt(max(0,limit-points))+'점',183,356,19,mint);","txt('앞으로 '+fmt(max(0,limit-points))+'점'+(g.fitRun||g.fit>0&&g.fit!==1||g.stage>8&&g.fit>0&&!g.daily&&!g.intro?'   ·   맞춤 ×'+fitShow(fitOf()):''),183,356,19,mint,650,'center',268);");
+ before(" button('뒤로',437,789,198,65,()=>go('home'));\n"," if(!daily)txt('맞춤 난이도  ×'+fitShow(fitRead())+'   ·   관문 목표와 상대 점수에 함께 곱해져. 원정이 끝날 때마다 조금씩 오르내려.',800,764,18,lilac);\n");
+ swap('done={pack:activePack,','done={fit:g.fitMove||null,pack:activePack,');
+ before(' axis(124,483,631);\n',' if(z.fit)txt(fitTell(z.fit),438,684,20,lilac);\n');
+ after("'     극복  '+g.returns,800,607,23,gold);\n",'  if(g.fitMove)txt(fitTell(g.fitMove),800,641,20,lilac);\n');
+ before('function guide(learn){',"tutorials[3][1]='정해진 제출 횟수 안에 목표를 넘기면 통과해. 남은 제출 횟수만큼 엽전을 더 받아. 목표와 상대 점수는 맞춤 난이도만큼 오르내려.';\n");
+ return source
+}
+
 // HanuiCards 2.2.0 | append-only play log. Game saves carry only the run and gate handles.
 function journalStore() {
  const pending=new Map(),fallback=new Map();
@@ -1424,7 +1558,7 @@ function wireStats(source,i){
     const run=g;
     playJournal.open(g,{n:g.stage+1,name:room(),slot:key,mode:packNames[activePack]+(g.daily?' · 일일':''),level:difficulty[g.rank],rank:g.rank,
      last:g.stage===8,goal:target(),limit:turns(),seed:g.origin,clan:clans[g.clan],role:g.raid?.role??-1,daily:g.daily,
-     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||''},
+     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||'',pack:activePack,fit:+g.fit||0},
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
@@ -1798,7 +1932,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.4.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.5.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -1875,6 +2009,8 @@ function playDesk(store){
 
 const playStore=journalStore(),desk=playDesk(playStore);
 playStore.ready.then(()=>desk.report());
+// 2.5.0: decks that have not finished a run under the fitted difficulty take their first value from the play log.
+playStore.all().then(rows=>fitAdopt(rows,localStorage)).catch(()=>{});
 function journalSuspend(){active?.journal?.suspend()}
 function journalWake(){active?.journal?.input()}
 window.addEventListener('pagehide',journalSuspend);
@@ -1884,7 +2020,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend(
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 // Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
 // The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
-const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules]];
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','맞춤 난이도',fitRules]];
 const rulesKey='hanui.rules.v1';
 function rulesLevel(){
  let v='';try{v=localStorage.getItem(rulesKey)||''}catch{}
