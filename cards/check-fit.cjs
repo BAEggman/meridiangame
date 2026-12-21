@@ -1,24 +1,24 @@
 // Run with: node cards/check-fit.cjs
-// 2.5.0 fitted difficulty on the six card decks, through the same load-time pipeline the hub uses:
+// 2.6.0 fitted difficulty on the six card decks, through the same load-time pipeline the hub uses:
 // the chosen rule versions in order -> balanceMeridian (deck 1) -> wireChild -> wireStats.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const logic=html.slice(html.indexOf('function makeRaid('),html.indexOf('function makeCompanion('));
 const {wireChild,makeRaid,makeJournal,wireStats}=vm.runInNewContext(logic+'\n'+html.slice(html.indexOf('function journalStore('),html.indexOf('function playDesk('))+'\n;({wireChild,makeRaid,makeJournal,wireStats})',{crypto:require('node:crypto').webcrypto});
 const stored={value:null};
-const {balanceMeridian,recallRules,rivalRules,fitRules,fitSeed,fitAdopt,fitNext,fitKey,FIT,ruleSets,rulesLevel}=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n'+html.slice(html.indexOf('const ruleSets='),html.indexOf('function openGame('))+'\n;({balanceMeridian,recallRules,rivalRules,fitRules,fitSeed,fitAdopt,fitNext,fitKey,FIT,ruleSets,rulesLevel})',{localStorage:{getItem:()=>stored.value}});
+const {balanceMeridian,recallRules,rivalRules,focusRules,fitRules,fitSeed,fitAdopt,fitNext,fitKey,FIT,ruleSets,rulesLevel}=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n'+html.slice(html.indexOf('const ruleSets='),html.indexOf('function openGame('))+'\n;({balanceMeridian,recallRules,rivalRules,focusRules,fitRules,fitSeed,fitAdopt,fitNext,fitKey,FIT,ruleSets,rulesLevel})',{localStorage:{getItem:()=>stored.value}});
 const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buffer.from(v[2],'base64').toString());
 assert.equal(raw.length,8);
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 
-// The chooser: four versions, each applied on top of the one before it. The newest is the default.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0');
-assert.equal(ruleSets[3][2],fitRules);
-for(const [value,level] of [[null,3],['',3],['9.9.9',3],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
-// The fitted difficulty needs the 2.4.0 rules under it.
+// The chooser: five versions, each applied on top of the one before it. The newest is the default.
+assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0');
+assert.equal(ruleSets[3][2],focusRules);assert.equal(ruleSets[4][2],fitRules);
+for(const [value,level] of [[null,4],['',4],['9.9.9',4],['2.6.0',4],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+// The fitted difficulty needs the rival of 2.4.0 under it. It is written for the rival as 2.5.0 leaves it.
 assert.throws(()=>fitRules(recallRules(raw[0],0),0),/Unrecognized fit rule/);
 // The hub: the play log keeps the pack and the multiplier of every gate, and seeds the decks when it opens.
-assert(html.includes("rules:window.frameElement.rules||'',pack:activePack,fit:+g.fit||0},"));
+assert(html.includes("rules:window.frameElement.rules||'',recallV:1,pack:activePack,fit:+g.fit||0},"));
 assert(html.includes('playStore.all().then(rows=>fitAdopt(rows,localStorage)).catch(()=>{});'));
 assert.equal(fitKey,'hanui.fit.v1');
 
@@ -55,7 +55,7 @@ const programs=new Map();
 const fitOf=(mem,key)=>JSON.parse(mem[fitKey]||'{}')[key];
 const fitMem=(i,x,n=1,pack=0)=>({[fitKey]:JSON.stringify({[i+'/'+pack]:{x,n}})});
 // role: the awakening of an awakened run (-1 plays without one).
-function play(i,body,{level=3,mem={},draw=false,role=-1}={}){
+function play(i,body,{level=4,mem={},draw=false,role=-1}={}){
  let val=42,clock=0;const log=[],hits=[],raid=makeRaid(i),segments=new Map(),errors=[],el=draw?canvas:elem;
  const raidUI={key:noop,showHit:noop,paused:()=>false,blocked:()=>false,finish:noop,draft:()=>false,cast:(r,...p)=>raid.cast(r.raid,...p),enter:r=>{if(!r.raid&&role>=0&&!r.daily)r.raid=raid.create(role);if(r.raid)raid.enter(r.raid,r.stage)},resolve:(r,e)=>{hits.push(e.rival);if(r.raid)raid.resolve(r.raid,e)}};
  const journal=makeJournal(i,{put:s=>segments.set(s.key,structuredClone(s))},()=>clock+=100,()=>clock+1500000000000,()=>true);journal.error=e=>errors.push(e.stack.split('\n').slice(0,4).join('\n'));
@@ -135,12 +135,28 @@ const RIVAL=[
 "const base=plain(r.ids).n;",
 "if(g.fit===1){assert.equal(r.n,base);assert(!('fit' in r)&&!('raw' in r))}",
 "else{assert.equal(r.raw,base);assert.equal(r.fit,g.fit);assert.equal(r.n,Math.max(1,Math.round(base*g.fit)))}",
-"assert.equal(r.cut,v.n>0?Math.max(RV.floor,1-r.n/v.n):1);",
+"assert.equal(r.cut,v.n>0?Math.max(RV.floors[g.rank],1-r.n/v.n):1);",
 "now=seqStart+countTime()+.2;paint();log.push({mine:v.n,base,rival:r.n,cut:r.cut})"
 ].join('\n');
 
+// The rival goes for a link the player missed before (2.5.0). The multiplier is applied to the score of that choice.
+const FOCUS=[
+"start(29009,false,false);const move={ids:pairOf(g.hand)},free=rvBest(move);assert.equal(free.priority,0);",
+"const ids=[...new Set(inHandLinks(g.hand.filter(x=>!move.ids.includes(x))))],id=ids.find(x=>!free.hits.includes(x))??ids[0];",
+"db.bad[markId(edges[id])]=1;const best=rvBest(move);assert.equal(best.target,id);assert.equal(best.priority,2);",
+"g.sel=move.ids;g.bet=-1;submit();const r=g.report.rival;assert.equal(r.target,id);assert.equal(r.visible[0],id);assert.equal(r.raw,best.n);assert.equal(r.fit,g.fit);",
+"now=seqStart+countTime()+.2;paint();log.push({raw:r.raw,n:r.n})"
+].join('\n');
+// With the largest multiplier the rival outscores the hand at every difficulty: the damage share rests on its floor.
+const CAPS=[
+"for(let k=0;k<3;k++){",
+" rank=k;start(29009,false,false);g.sel=pairOf(g.hand);g.bet=-1;submit();",
+" const r=g.report.rival;assert.equal(r.fit,FIT.max);assert(r.n>=g.report.n);assert.equal(r.cut,RV.floors[k])",
+"}"
+].join('\n');
+
 // 4. The chooser reopens a deck under another rule version. A saved run continues under each of them and the board draws.
-//    A run begun under an older version stays plain; a fitted run keeps its multiplier while 2.5.0 is on.
+//    A run begun under an older version stays plain; a fitted run keeps its multiplier while 2.6.0 is on.
 const LEAVE="start(29009,false,false);paint();g.sel=pairOf(g.hand);g.bet=-1;submit();paint();assert(g.report);log.push(g.fit??null)";
 const BACK=level=>[
 "assert(g,'saved run');resume();paint();assert.equal(layer,'count');advance(true);paint();",
@@ -149,7 +165,7 @@ level?"handHint();paint();if(layer==='hint'){rcReveal();paint();acceptHint()}pai
 " if(g.sel.length<2)g.sel=g.hand.slice(0,2);",
 // The gate is kept open so that the same run can be carried through every version.
 " g.left=4;const points=g.points=-1e9;submit();paint();assert.equal(g.points,points+g.report.n);",
-" assert.equal(typeof fitOpen==='function',"+(level>2)+");",
+" assert.equal(typeof fitOpen==='function',"+(level>3)+");",
 " log.push(['resumed',g.fit??null,target()])",
 "}"
 ].join('\n');
@@ -161,7 +177,7 @@ const tell=m=>'맞춤 난이도   ×'+m.from.toFixed(2)+(m.to===m.from?'  그대
 const DAILY="daily=true;start(89231,false,false);for(let n=0;n<3&&g&&scene==='game';n++){log.push(g.hand.slice());g.sel=g.hand.slice(0,2);g.bet=-1;submit();advance(true)}";
 
 for(let i=0;i<6;i++){
- new vm.Script(fitRules(rivalRules(recallRules(raw[i],i),i),i).split('<script>').at(-1).split('</script>')[0]);
+ new vm.Script(fitRules(focusRules(rivalRules(recallRules(raw[i],i),i),i),i).split('<script>').at(-1).split('</script>')[0]);
  const key=i+'/0';
 
  // A finished run: five gates with a submit to spare, two that leaned on shown answers, two on the last submit.
@@ -173,7 +189,7 @@ for(let i=0;i<6;i++){
  const goals=won.log.filter(x=>x.goal);assert.equal(goals.length,9);assert(goals.every(x=>x.goal>x.bare));
  // The play log: every gate carries the pack, the multiplier and the rule version, and the goal it was played at.
  const gates=won.segments.filter(s=>s.n<=9);
- assert(won.segments.every(s=>s.pack===0&&s.fit===1.5&&s.rules==='2.5.0'),'gate log '+i);
+ assert(won.segments.every(s=>s.pack===0&&s.fit===1.5&&s.rules==='2.6.0'&&s.recallV===1),'gate log '+i);
  assert.deepEqual(gates.map(s=>s.goal),goals.map(x=>x.goal));
  // Read back from that log, the seed sees the same run except for the gate that leaned on links shown earlier:
  // the log does not say which links were halved, so that gate reads as one with a submit to spare.
@@ -198,15 +214,15 @@ for(let i=0;i<6;i++){
  assert.equal(play(i,STAY,{mem:fitMem(i,1.3)}).log.join(),'stay');
 
  // Daily challenge and tutorial run: plain goals, nothing moves. The daily card stream is the same under every version.
- const plain=play(i,GOAL,{level:2}).log[0];
+ const plain=play(i,GOAL,{level:3}).log[0];assert.equal(play(i,GOAL,{level:2}).log[0],plain);
  assert.equal(play(i,GOAL).log[0],plain,'no record yet');assert(play(i,GOAL,{mem:fitMem(i,1.5)}).log[0]>plain);
- assert.equal(play(i,GOAL,{level:2,mem:fitMem(i,1.5)}).log[0],plain,'2.4.0 ignores it');
+ for(const level of [2,3])assert.equal(play(i,GOAL,{level,mem:fitMem(i,1.5)}).log[0],plain,ruleSets[level][0]+' ignores it');
  const daily=play(i,PLAINRUN("daily=true;start(89231,false,false);"),{mem:fitMem(i,1.5),draw:true});
- assert.equal(daily.log.at(-1),'plain');assert.equal(daily.log[0],play(i,"daily=true;start(89231,false,false);log.push(target())",{level:2}).log[0],'daily goal '+i);
+ assert.equal(daily.log.at(-1),'plain');assert.equal(daily.log[0],play(i,"daily=true;start(89231,false,false);log.push(target())",{level:3}).log[0],'daily goal '+i);
  assert(daily.segments.every(s=>s.fit===1));
  const intro=play(i,PLAINRUN("start(29009,true,true);if(layer)modal();assert(g.intro&&!g.stage);"),{mem:fitMem(i,1.5),draw:true});
  assert.equal(intro.log.at(-1),'plain');
- const streams=[3,2,1,0].map(level=>JSON.stringify(play(i,DAILY,{level,mem:fitMem(i,1.7)}).log));
+ const streams=[4,3,2,1,0].map(level=>JSON.stringify(play(i,DAILY,{level,mem:fitMem(i,1.7)}).log));
  assert(streams.every(s=>s===streams[0]),'daily stream '+i);
 
  // Rival: the same cards and the same plain score, multiplied.
@@ -215,12 +231,20 @@ for(let i=0;i<6;i++){
  assert.equal(rivals[1].base,rivals[0].base);assert.equal(rivals[2].base,rivals[0].base);assert.equal(rivals[1].mine,rivals[0].mine);
  assert(rivals[1].rival>rivals[0].rival&&rivals[2].rival<rivals[0].rival&&rivals[1].cut<=rivals[0].cut&&rivals[2].cut>=rivals[0].cut);
 
- // Screens: the setup screen, the board and the rival's panel name the multiplier; 2.4.0 draws none of it.
+ // Screens: the setup screen, the board and the rival's panel name the multiplier; 2.4.0 and 2.5.0 draw none of it.
  inked.length=0;play(i,SCREENS+RIVAL,{mem:fitMem(i,1.25),draw:true});
  assert(inked.some(t=>t.startsWith('맞춤 난이도  ×1.25')),'setup screen '+i);assert(inked.some(t=>t.includes('점   ·   맞춤 ×1.25')),'board '+i);
- assert(inked.some(t=>t.includes('장을 이었어   ·   맞춤 ×1.25')),'panel '+i);
- inked.length=0;play(i,SCREENS.replace("hand('ease')","g.sel=pairOf(g.hand);submit()")+"now=seqStart+countTime()+.2;paint();",{level:2,mem:fitMem(i,1.25),draw:true});
- assert(inked.some(t=>t.includes('장을 이었어'))&&!inked.some(t=>t.includes('맞춤')),'2.4.0 screens '+i);
+ assert(inked.some(t=>t.endsWith('장을 이었어 · 맞춤 ×1.25')),'panel '+i);
+ for(const level of [2,3]){
+  inked.length=0;play(i,SCREENS.replace("hand('ease')","g.sel=pairOf(g.hand);submit()")+"now=seqStart+countTime()+.2;paint();",{level,mem:fitMem(i,1.25),draw:true});
+  assert(inked.some(t=>t.includes('장을 이었어'))&&!inked.some(t=>t.includes('맞춤')),ruleSets[level][0]+' screens '+i)
+ }
+ // The rival of 2.5.0 under the multiplier: it still goes for the link missed before, its score is multiplied
+ // after the choice, and the damage share stops at the floor of each difficulty.
+ inked.length=0;const focus=play(i,FOCUS,{mem:fitMem(i,1.25),draw:true}).log[0];
+ assert.equal(focus.n,Math.max(1,Math.round(focus.raw*1.25)),'focused rival '+i);
+ assert(inked.includes('첫 줄 · 이전에 틀린 연결 · 맞춤 ×1.25'),'focus panel '+i);
+ assert.equal(play(i,CAPS,{mem:fitMem(i,FIT.max),role:2}).hits.join(),'0.8,0.6,0.4','floors '+i);
  inked.length=0;const end=play(i,ENDS,{mem:fitMem(i,1.25),draw:true}).log[0];
  assert(end.to>1.25);assert.equal(inked.filter(t=>t===tell(end)).length,2,'dialog and closing screen '+i);
  inked.length=0;play(i,RUN(['ease','fail'])+"paint();",{mem:fitMem(i,1.25),draw:true});
@@ -229,19 +253,19 @@ for(let i=0;i<6;i++){
  inked.length=0;play(i,"daily=true;start(89231,false,false);hand('fail');paint();",{mem:fitMem(i,1.25),draw:true});
  assert(inked.some(t=>t.includes('관 통과'))&&!inked.some(t=>t.includes('맞춤')),'daily closing screen '+i);
 
- // 2.5.0 -> 2.4.0 -> 2.3.0 -> 2.2.0 -> 2.5.0 -> 2.2.0 -> 2.5.0 on one saved run: it keeps its multiplier.
+ // 2.6.0 -> 2.5.0 -> 2.4.0 -> 2.3.0 -> 2.2.0 -> 2.6.0 -> 2.2.0 -> 2.6.0 on one saved run: it keeps its multiplier.
  const mem=fitMem(i,1.4);assert.equal(play(i,LEAVE,{mem,draw:true}).log[0],1.4);
- for(const level of [2,1,0,3,0,3]){
+ for(const level of [3,2,1,0,4,0,4]){
   const r=play(i,BACK(level),{level,mem,draw:true}).log[0];
   assert(r[0]==='resumed'&&r[1]===1.4,'saved run '+i+' under '+ruleSets[level][0]);
-  if(level<3)assert.equal(r[2],plain,'plain goal under '+ruleSets[level][0]);else assert(r[2]>plain,'fitted goal again')
+  if(level<4)assert.equal(r[2],plain,'plain goal under '+ruleSets[level][0]);else assert(r[2]>plain,'fitted goal again')
  }
- // A run begun under 2.4.0 stays plain under 2.5.0 and moves nothing when it fails.
- const old=fitMem(i,1.4);assert.equal(play(i,LEAVE,{level:2,mem:old,draw:true}).log[0],null);
+ // A run begun under 2.5.0 stays plain under 2.6.0 and moves nothing when it fails.
+ const old=fitMem(i,1.4);assert.equal(play(i,LEAVE,{level:3,mem:old,draw:true}).log[0],null);
  const cont=play(i,"resume();advance(true);assert.equal(g.fit,undefined);assert.equal(target(),"+plain+");for(let n=0;n<4&&g;n++){g.sel=g.hand.slice(0,2);g.points=-1e9;submit();advance(true)}assert.equal(g,null);log.push('old')",{mem:old});
  assert.equal(cont.log.join(),'old');assert.equal(fitOf(old,key).x,1.4);assert.equal(fitOf(old,key).n,1);
 
- console.log(i+1,'goals x1.5 ['+goals.slice(0,3).map(x=>x.bare+' -> '+x.goal).join(', ')+', ...], finished run 1.5 -> '+step+', failed at gate 1 and 5: 2 -> '+fitNext(2,{won:false,gate:1})+' and '+fitNext(2,{won:false,gate:5})+', rival '+rivals[0].rival+' -> '+rivals[1].rival+' (x2) and '+rivals[2].rival+' (x0.5), daily and tutorial plain, log, seed, screens and saves across four versions OK')
+ console.log(i+1,'goals x1.5 ['+goals.slice(0,3).map(x=>x.bare+' -> '+x.goal).join(', ')+', ...], finished run 1.5 -> '+step+', failed at gate 1 and 5: 2 -> '+fitNext(2,{won:false,gate:1})+' and '+fitNext(2,{won:false,gate:5})+', rival '+rivals[0].rival+' -> '+rivals[1].rival+' (x2) and '+rivals[2].rival+' (x0.5), daily and tutorial plain, log, seed, screens, the focused rival and saves across five versions OK')
 }
 
 // 5. First values from the play log.
@@ -274,9 +298,9 @@ for(let i=0;i<6;i++){
  assert.equal(fitSeed([...run('a',9,'clear'),seg('a',10,'clear'),seg('a',11,'loss')])['0/0'],win(9,0));
  // Decks and packs keep their own values. Older logs name the pack only in their relation keys.
  assert.deepEqual({...fitSeed([...run('a',9,'clear',{meta:{pack:2}}),...run('b',3,'loss',{meta:{i:4}}),...run('c',2,'loss',{deck:1})])},{'0/2':win(9,0),'4/0':fail(3),'0/1':fail(2)});
- // A run played under 2.5.0 carries its multiplier: the seed continues from the latest one.
- assert.equal(fitSeed([...run('a',9,'clear'),...run('b',9,'clear',{meta:{fit:1.4,rules:'2.5.0'}})])['0/0'],win(9,0,1.4));
- assert.equal(fitSeed([...run('b',9,'clear',{meta:{fit:1.4,rules:'2.5.0'}}),...run('c',2,'loss',{meta:{fit:0}})])['0/0'],fail(2,win(9,0,1.4)));
+ // A run played under 2.6.0 carries its multiplier: the seed continues from the latest one.
+ assert.equal(fitSeed([...run('a',9,'clear'),...run('b',9,'clear',{meta:{fit:1.4,rules:'2.6.0'}})])['0/0'],win(9,0,1.4));
+ assert.equal(fitSeed([...run('b',9,'clear',{meta:{fit:1.4,rules:'2.6.0'}}),...run('c',2,'loss',{meta:{fit:0}})])['0/0'],fail(2,win(9,0,1.4)));
  // Only the latest runs count, and the range holds.
  let twelve=1;for(let k=0;k<FIT.last;k++)twelve=win(9,0,twelve);
  const many=Array.from({length:FIT.last+8},(_,k)=>run('r'+k,k<8?1:9,k<8?'loss':'clear')).flat();
@@ -293,5 +317,5 @@ for(let i=0;i<6;i++){
  for(const text of ['junk','[1]','7','null']){b=box(text);assert.equal(fitAdopt(rows,b),true);assert.equal(b.read()['0/0'].x,win(9,0))}
  b=box(undefined);assert.equal(fitAdopt([],b),false);assert.equal(b.m[fitKey],undefined);
  assert.doesNotThrow(()=>fitAdopt(rows,{getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('full')}}));
- console.log('Play log: finished 1 -> '+win(9,0)+', leaning on answers 1 -> '+win(0,9)+', failed at gate 4: 1 -> '+fail(4)+', twelve finished runs 1 -> '+twelve+', seed handed to decks without a 2.5.0 run')
+ console.log('Play log: finished 1 -> '+win(9,0)+', leaning on answers 1 -> '+win(0,9)+', failed at gate 4: 1 -> '+fail(4)+', twelve finished runs 1 -> '+twelve+', seed handed to decks without a 2.6.0 run')
 }

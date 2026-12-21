@@ -6,7 +6,8 @@ const source = html.match(/<script>([\s\S]*?)<\/script>/);
 assert(source, 'Missing mahjong script');
 const script = new vm.Script(source[1] + `
   db.sound = false;
-  ({ command, get, rec, day, count, due, decode, sortKey, PTS, get game(){ return game }, db })
+  ({ command, get, rec, day, count, due, decode, sortKey, PTS, get game(){ return game }, db,
+     drRuleStart, drPairStart, drGrade, drGradePt, drPtR, drReview, parseSave, save, get drill(){return DR} })
 `);
 const store = new Map([['Saam.rings.1', 'legacy'], ['saam.night.fox.v1', 'night']]);
 const localStorage = {getItem: k => store.get(k) ?? null, setItem(k, v) {
@@ -130,3 +131,33 @@ assert.equal(JSON.stringify(app.game), saved);
 assert.equal(JSON.stringify(app.db.log), progress);
 assert.equal(boot().db.duels, 1);
 console.log('사암마작 OK · 48 × 5, spaced recall, twins, editions, recovery, duel, independent saves');
+
+// Use the actual drill builders, grading and completion callbacks, with a cold start each day.
+for(const kind of ['rk','pr']){
+ store.delete('saam.jade.v1');days=0;
+ const key=kind==='rk'?'0':'0-0';
+ for(const [advance,miss,gap] of [[0,true,1],[1,true,1],[1,true,1],[1,false,1],[1,false,3],[3,false,7],[7,false,30],[30,true,1],[1,false,1]]){
+  days+=advance;app=boot();
+  if(kind==='rk')app.drRuleStart();else app.drPairStart();
+  const d=app.drill;assert(d.res[key],'expected lung drill');
+  for(const [i,q] of d.list.entries())if(q.grade)app.drGrade(q,!(miss&&i===0));
+  d.finish();app.save();
+  const row=app.db.drill[kind][key];
+  assert.equal(row.d-app.day(),gap,kind+' scheduled interval');
+  assert.equal(row.b,miss?0:[1,3,7,30].indexOf(gap)+1);
+  const early=app.drReview(row,0,app.day());
+  assert.equal(early.b,row.b);assert.equal(early.d,row.d);
+  const backup=app.parseSave(JSON.stringify(app.db));
+  assert.equal(backup.drill[kind][key].d,row.d);
+  assert.equal(backup.drill[kind][key].b,row.b)
+ }
+}
+assert.equal(app.drReview({c:29,d:0},0,10).d,11,'legacy attempt count must not promote');
+app.drGradePt('足通谷',true,true);app.drGradePt('足通谷',true,true);
+assert.equal(app.drPtR('足通谷').b,1);
+app.drGradePt('足通谷',false,true);app.drGradePt('足通谷',true,false);
+assert.equal(app.drPtR('足通谷').b,0);assert.equal(app.drPtR('足通谷').d,app.day()+1);
+const legacy=JSON.parse(JSON.stringify(app.db));delete legacy.drill.pr['0-0'].b;
+assert.equal(app.parseSave(JSON.stringify(legacy)).drill.pr['0-0'].b,0);
+assert.equal(app.parseSave(JSON.stringify(legacy)).drill.pt['足通谷'].d,app.day()+1);
+console.log('Rule and pair drills OK · three misses → 1, 3, 7, 30 days, reset, extra practice and backup restore');
