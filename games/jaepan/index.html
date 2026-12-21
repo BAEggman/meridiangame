@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>원님 재판</title>
+<meta name="description" content="病因病機를 외우는 재판 놀이. 원님이 되어 고변 한두 마디를 듣고 마당에 꿇어앉은 피고 가운데 범인인 邪氣나 병기를 지목한다. 맞히면 피고가 닮은 병기에게 죄를 떠넘기고, 증언을 하나씩 갈라 물리친다. 六淫, 七情, 虛實, 陰陽, 氣血, 津液, 內生五邪, 病機十九條 여덟 날로 된 한의학 암기 게임이며 북 박자에 맞춰 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* 밤의 동헌. 등불 아래 마당에 피고들이 호패를 달고 꿇어앉아 있고, 고변은 한지에 적혀 온다. 붉은 것은 罪, 옥빛은 떠넘겨진 상대와 放. */
+  --night: #14100d;     /* 밤 */
+  --yard: #231a14;      /* 마당 흙 */
+  --yard2: #33261c;     /* 등불이 닿는 흙 */
+  --line: #5d4735;      /* 마당의 테 */
+  --paper: #f3ead6;     /* 한지 */
+  --paper2: #e3d5b7;    /* 한지의 그늘 */
+  --edge: #8f7d5c;      /* 호패의 옆면 */
+  --ink: #1d1814;       /* 먹 */
+  --ink2: #6d5f4e;      /* 바랜 먹 */
+  --red: #c23a2b;       /* 朱 */
+  --redL: #ff8370;
+  --jade: #2f7f6c;      /* 옥빛 */
+  --jadeL: #7fd3bd;
+  --lamp: #f2b24c;      /* 등불 */
+  --lampL: #ffe2a3;
+  --lampD: #a66a1c;
+  --on: #efe6d4;        /* 밤 위의 글 */
+  --dim: #b3a48e;       /* 밤 위의 흐린 글 */
+  --f-han: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Songti SC", serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--night); color: var(--on); font: 15px/1.5 var(--f-body); -webkit-text-size-adjust: 100%; overflow: hidden;
+  background-image: radial-gradient(120% 70% at 50% -10%, rgba(242, 178, 76, .13), transparent 62%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 5px); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, .padc { outline: 3px solid var(--lamp); outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+b, i, u, em { font-style: normal; text-decoration: none; }
+kbd { font: 600 11px/1 var(--f-body); border: 1px solid currentColor; border-radius: 4px; padding: 2px 5px; margin-left: 6px; opacity: .75; }
+.padonly { display: none; }
+body.padon .padonly { display: inline-block; }
+body.padon .keyonly { display: none; }
+.sp { flex: 1; }
+#app { height: 100%; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+
+/* ---------- 처음 화면 ---------- */
+#scrTitle { flex: 1; overflow-y: auto; padding: clamp(18px, 4vw, 44px) clamp(16px, 5vw, 64px) 28px; display: flex; flex-direction: column; gap: 18px; }
+.mast { max-width: 760px; }
+.over { margin: 0 0 4px; font: 700 13px/1 var(--f-han); letter-spacing: .35em; color: var(--lamp); }
+h1 { margin: 0; font: 900 clamp(40px, 9vw, 76px)/1.02 var(--f-han); letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+h1::after { content: "罪"; display: inline-block; margin-left: .22em; width: 1.05em; height: 1.05em; font-size: .46em; line-height: 1.02em; text-align: center; color: var(--redL); border: .09em solid var(--redL); border-radius: .08em; transform: rotate(-7deg) translateY(-.5em); background: rgba(194, 58, 43, .12); }
+.lead { margin: 12px 0 0; max-width: 36em; color: #d8cbb4; }
+.lead b { font-weight: 600; }
+.lead .red { color: var(--redL); }
+.lead .jade { color: var(--jadeL); }
+#days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 9px 14px; max-width: 1000px; }
+#days li { display: flex; gap: 6px; align-items: stretch; }
+#days .mini { align-self: center; }
+.dayc { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 12px; align-items: baseline; text-align: left; padding: 9px 14px 10px 10px; background: var(--paper); color: var(--ink); border-radius: 2px; border-left: 3px double var(--red); box-shadow: inset 5px 0 0 var(--paper), inset 6px 0 0 var(--red); transition: transform .08s; }
+.dayc:active { transform: scale(.97); }
+.dayc .nth { grid-row: 1 / 4; align-self: center; white-space: nowrap; font: 700 12.5px/1 var(--f-han); color: var(--red); writing-mode: vertical-rl; letter-spacing: .12em; padding-left: 6px; }
+.dayc b { font: 900 21px/1.2 var(--f-han); }
+.dayc i { font-size: 12px; color: var(--ink2); }
+.dayc .rec { font-size: 12px; line-height: 1.35; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.dayc.done .rec { color: var(--red); font-weight: 600; }
+.dayc.done b::after { content: "決"; display: inline-block; margin-left: 8px; width: 1.25em; height: 1.25em; font: 900 13px/1.2em var(--f-han); text-align: center; color: var(--red); border: 1.5px solid var(--red); border-radius: 2px; transform: rotate(-8deg) translateY(-2px); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill, .mini { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: #e6dac4; background: var(--yard2); transition: transform .08s; }
+.mini { padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+.pill:active, .mini:active { transform: scale(.94); }
+.mini:disabled { opacity: .38; cursor: default; }
+.fine { margin: 0; font-size: 12px; color: var(--dim); max-width: 62em; }
+.fine b { color: #e6dac4; }
+
+/* ---------- 놀이 화면 ---------- */
+#scrGame { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+#hud { display: flex; align-items: center; gap: 10px; padding: 8px clamp(10px, 2vw, 20px); font-size: 13px; color: #d8cbb4; flex-wrap: wrap; }
+#hudDay { font: 700 15px/1 var(--f-han); color: var(--paper); white-space: nowrap; }
+#hudDay small { font: 500 11px/1 var(--f-body); color: var(--dim); margin-left: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px; }
+#hudCase { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#hudRun b { color: var(--lampL); font-size: 15px; }
+#hudRun .pips { display: inline-flex; gap: 3px; margin-left: 2px; }
+#hudRun .pips i { width: 5px; height: 12px; border-radius: 1px; background: #4a3a2c; transform: skewX(-12deg); }
+#hudRun .pips i.on { background: var(--lamp); box-shadow: 0 0 6px rgba(242, 178, 76, .7); }
+#hudAnger i { width: 16px; height: 16px; display: inline-grid; place-items: center; border: 1.5px dashed #6e5a47; border-radius: 50%; font: 900 10px/1 var(--f-han); color: transparent; }
+#hudAnger i.on { border: 1.5px solid var(--redL); color: var(--redL); background: rgba(194, 58, 43, .25); transform: rotate(-6deg); }
+.coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--lampL), var(--lamp) 55%, var(--lampD)); display: inline-block; position: relative; }
+.coin::after { content: ""; position: absolute; inset: 4.5px; background: var(--night); }
+#hudCoins b { color: var(--paper); font-size: 16px; min-width: 1.4em; text-align: right; display: inline-block; }
+#court { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 6px clamp(8px, 2vw, 20px) 10px; }
+#court > * { flex: none; width: min(100%, 960px); }
+
+/* 고변: 한지 한 장 */
+#plaint { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; padding: 12px 16px 12px 14px; background: var(--paper); color: var(--ink); border-radius: 2px; border-left: 6px solid var(--red); box-shadow: 0 12px 26px rgba(0, 0, 0, .5);
+  background-image: repeating-linear-gradient(0deg, rgba(29, 24, 20, .022) 0 1px, transparent 1px 4px); }
+#plHead { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.go { width: 44px; height: 44px; display: grid; place-items: center; font: 900 27px/1 var(--f-han); color: var(--paper); background: var(--red); border-radius: 50%; }
+#plNo { font: 700 12px/1 var(--f-han); color: var(--ink2); letter-spacing: .08em; white-space: nowrap; }
+#plaint.helped #plNo::after { content: " · 족보 봄"; color: var(--red); letter-spacing: 0; }
+#clues { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 22px; min-height: 76px; min-width: 0; }
+.clue, .ans { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lb { font: 700 11px/1.2 var(--f-han); letter-spacing: .1em; color: var(--red); min-height: 1.2em; }
+.clue b, .ans b { font: 900 clamp(26px, 4.2vw, 44px)/1.1 var(--f-han); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.clue b.kor { font-size: clamp(19px, 2.6vw, 28px); line-height: 1.3; }
+.clue b.mix { font-size: clamp(22px, 3.2vw, 34px); line-height: 1.2; }
+.clue i, .ans i { font-size: 12px; color: var(--ink2); line-height: 1.2; min-height: 1.2em; }
+.clue.veil b { color: transparent; border-radius: 3px; background: repeating-linear-gradient(-45deg, rgba(29, 24, 20, .16) 0 5px, rgba(29, 24, 20, .07) 5px 10px); user-select: none; }
+.clue.late b { color: var(--ink2); }
+.ch { display: inline-block; opacity: 0; }
+.ch.on { opacity: 1; animation: inkIn .14s ease-out; }
+@keyframes inkIn { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: none; } }
+.ans { margin-left: auto; align-items: center; padding-left: 16px; border-left: 1px solid var(--paper2); }
+.ans b { min-width: 1.4em; text-align: center; color: var(--ink2); }
+.ans.got b { color: var(--red); }
+.ans.lost b { color: var(--ink); }
+.more { align-self: center; padding: 11px 14px; border: 1.5px solid var(--ink); border-radius: 2px; font: 700 14px/1 var(--f-han); white-space: nowrap; transition: transform .08s; }
+.more:active { transform: scale(.95); }
+.more:disabled { opacity: .36; cursor: default; }
+
+/* 마당의 피고: 호패 */
+#yard, #duel { position: relative; padding: 20px 14px 16px; background: linear-gradient(var(--yard2), var(--yard)); border: 1px solid var(--line); border-radius: 4px; box-shadow: inset 0 34px 60px -34px rgba(242, 178, 76, .22); }
+#yard::before, #yard::after, #duel::before, #duel::after { content: ""; position: absolute; top: -7px; width: 13px; height: 19px; border-radius: 45% 45% 50% 50%; background: radial-gradient(circle at 50% 40%, var(--lampL), var(--lamp) 60%, var(--lampD)); box-shadow: 0 0 16px 5px rgba(242, 178, 76, .34); transition: box-shadow .1s, filter .1s; }
+#yard::before, #duel::before { left: 12px; }
+#yard::after, #duel::after { right: 12px; }
+#scrGame.beat #yard::before, #scrGame.beat #yard::after, #scrGame.beat #duel::before, #scrGame.beat #duel::after { filter: brightness(1.25); box-shadow: 0 0 22px 9px rgba(242, 178, 76, .5); }
+#yard { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 13px 12px; }
+#yard.grouped { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 26px; }
+.grp { display: flex; align-items: stretch; gap: 8px; }
+.gl { align-self: center; writing-mode: vertical-rl; font: 700 12px/1 var(--f-han); letter-spacing: .18em; color: var(--lamp); }
+.sus { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 70px; min-width: 0; padding: 13px 6px 8px; background: var(--paper); color: var(--ink); border-radius: 3px 3px 9px 9px; box-shadow: 0 6px 0 var(--edge), 0 12px 16px rgba(0, 0, 0, .45); transition: transform .06s, box-shadow .06s, filter .18s; }
+.sus::before { content: ""; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--yard); opacity: .5; }
+.sus b { font: 900 clamp(20px, 2.5vw, 30px)/1.1 var(--f-han); letter-spacing: -.01em; white-space: nowrap; }
+.sus.l5 b { font-size: clamp(16px, 1.9vw, 23px); }
+.sus i { font-size: 11px; color: var(--ink2); line-height: 1.2; white-space: nowrap; }
+.grouped .sus { min-width: 86px; }
+.sus:hover { filter: brightness(1.07); }
+.sus:active, .sus.aim { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge), 0 4px 8px rgba(0, 0, 0, .45); }
+.sus:disabled { cursor: default; }
+.sus:disabled:hover { filter: none; }
+.sus.dim, .sus.dim:hover { filter: brightness(.5) saturate(.6); }
+.sus.hit { outline: 4px solid var(--red); outline-offset: -4px; }
+.sus.real { outline: 4px solid var(--lampD); outline-offset: -4px; box-shadow: 0 6px 0 var(--edge), 0 0 22px 4px rgba(242, 178, 76, .55); }
+.sus.miss, .sus.miss:hover { filter: brightness(.74); }
+.sus.blamed { outline: 4px solid var(--jade); outline-offset: -4px; }
+.sus.hit::after, .sus.miss::after, .sus.real::after, .sus.blamed::after { position: absolute; right: -7px; top: -9px; width: 26px; height: 26px; display: grid; place-items: center; font: 900 15px/1 var(--f-han); color: var(--paper); border-radius: 50%; transform: rotate(8deg); box-shadow: 0 3px 6px rgba(0, 0, 0, .4); }
+.sus.hit::after { content: "捕"; background: var(--red); }
+.sus.real::after { content: "犯"; background: var(--lampD); }
+.sus.miss::after { content: "✕"; background: var(--ink2); font-family: var(--f-body); }
+.sus.blamed::after { content: "？"; background: var(--jade); }
+
+/* 대질: 두 놈 사이에 증언 한 장 */
+#duel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.side { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 196px; min-width: 0; padding: 30px 10px 12px; background: var(--paper); color: var(--ink); border-radius: 3px 3px 10px 10px; border-top: 6px solid var(--ink2); box-shadow: 0 7px 0 var(--edge), 0 14px 20px rgba(0, 0, 0, .45); transition: transform .05s, box-shadow .05s; }
+.side.acc { border-top-color: var(--red); }
+.side.riv { border-top-color: var(--jade); }
+.side .who { font: 700 11.5px/1 var(--f-han); letter-spacing: .1em; color: var(--ink2); }
+.side.acc .who { color: var(--red); }
+.side.riv .who { color: var(--jade); }
+.side > b { font: 900 clamp(26px, 4vw, 44px)/1.12 var(--f-han); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; }
+.side > b.l5 { font-size: clamp(19px, 2.7vw, 30px); }
+.side > i { font-size: 12px; color: var(--ink2); }
+.side kbd { position: absolute; top: 8px; margin: 0; }
+#btnL kbd { left: 9px; }
+#btnR kbd { right: 9px; }
+.side:active, .side.down { transform: translateY(6px); box-shadow: 0 1px 0 var(--edge), 0 4px 8px rgba(0, 0, 0, .45); }
+.pins { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 8px; }
+.pin { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: 2px 6px; max-width: 100%; padding: 3px 8px; background: var(--paper2); border-radius: 2px; border-left: 3px solid var(--ink2); }
+.acc .pin { border-left-color: var(--red); }
+.riv .pin { border-left-color: var(--jade); }
+.pin b { font: 700 16px/1.25 var(--f-han); overflow-wrap: anywhere; }
+.pin b.kor { font-size: 13.5px; }
+.pin i { font-size: 10.5px; color: var(--ink2); }
+.seal { position: absolute; right: 8px; bottom: 8px; width: 54px; height: 54px; display: grid; place-items: center; font: 900 33px/1 var(--f-han); border: 4px solid currentColor; border-radius: 6px; transform: rotate(-8deg); mix-blend-mode: multiply; pointer-events: none; background: rgba(194, 58, 43, .06); }
+.seal.red { color: var(--red); }
+.seal.jade { color: var(--jade); border-radius: 50%; background: rgba(47, 127, 108, .06); }
+#mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
+#stmt { width: 100%; min-height: 128px; display: grid; place-items: center; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; padding: 14px 18px 12px; background: var(--paper); color: var(--ink); border-radius: 2px; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -6px; box-shadow: 0 12px 24px rgba(0, 0, 0, .5); }
+.card b { font: 900 clamp(26px, 4.2vw, 46px)/1.12 var(--f-han); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; }
+.card b.kor { font-size: clamp(19px, 2.6vw, 28px); line-height: 1.3; }
+.card b.mix { font-size: clamp(22px, 3.2vw, 36px); line-height: 1.2; }
+.card i { font-size: 12.5px; color: var(--ink2); min-height: 1.2em; }
+.card.nope { outline-color: var(--red); border-color: var(--red); }
+#beats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px; min-height: 17px; }
+#beats i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--lamp); opacity: .32; }
+#beats i.on { background: var(--lamp); opacity: 1; box-shadow: 0 0 8px rgba(242, 178, 76, .7); }
+#beats.hurry i.on { background: var(--redL); border-color: var(--redL); box-shadow: 0 0 10px rgba(255, 131, 112, .85); }
+.nb { font-size: 12px; color: var(--dim); }
+
+/* 되짚기: 두 피고의 증언을 나란히 */
+#say:empty { display: none; }
+.rev { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: var(--paper); color: var(--ink); border-radius: 2px; border-top: 4px solid var(--jade); box-shadow: 0 10px 22px rgba(0, 0, 0, .4); }
+.rev.bad { border-top-color: var(--red); }
+.rev p { margin: 0; font-size: 14px; line-height: 1.55; color: #3a342c; }
+.rev p b { font: 700 16px/1.3 var(--f-han); color: var(--ink); }
+.rev p .head { color: var(--red); font-size: 17px; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.col { min-width: 0; padding: 8px 10px 9px; border: 1px solid var(--paper2); border-top: 3px solid var(--ink2); }
+.col.acc { border-top-color: var(--red); }
+.col.riv { border-top-color: var(--jade); }
+.col h4 { margin: 0 0 6px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; }
+.col h4 b { font: 900 21px/1.1 var(--f-han); }
+.col h4 i { font-size: 11px; color: var(--ink2); }
+.col h4 em { font: 700 10.5px/1 var(--f-han); color: var(--paper); background: var(--ink2); padding: 3px 5px; border-radius: 1px; }
+.col.acc h4 em { background: var(--red); }
+.col.riv h4 em { background: var(--jade); }
+.col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.col li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 7px; padding: 2px 5px; border-radius: 2px; }
+.col li u { font: 700 10.5px/1.2 var(--f-han); color: var(--red); }
+.col li b { font: 700 15.5px/1.3 var(--f-han); }
+.col li b.kor { font-size: 13px; font-family: var(--f-body); font-weight: 600; }
+.col li i { font-size: 10.5px; color: var(--ink2); }
+.col li small { font-size: 11.5px; color: var(--ink2); }
+.col li.hl { background: rgba(242, 178, 76, .38); box-shadow: inset 3px 0 0 var(--lampD); }
+.revB { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
+.pen { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--red); }
+.big { align-self: flex-start; flex: none; background: var(--ink); color: var(--paper); border-radius: 2px; padding: 10px 18px; font: 700 15px/1 var(--f-han); transition: transform .08s; }
+.big:active { transform: scale(.95); }
+.big.ghost { background: none; color: var(--ink); border: 1.5px solid var(--ink); }
+#foot { padding: 4px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+#msg { margin: 0; min-height: 1.5em; text-align: center; font-size: 13px; color: var(--dim); }
+#msg.warn { color: var(--redL); font-weight: 600; }
+/* 외침: 「네 이놈!」 */
+#cry { position: absolute; left: 50%; top: 40%; z-index: 30; pointer-events: none; opacity: 0; transform: translate(-50%, -100%); white-space: nowrap; font: 900 clamp(20px, 3.2vw, 34px)/1.1 var(--f-han); color: var(--lampL); text-shadow: 0 2px 0 #000, 0 0 16px #000, 0 0 30px rgba(0, 0, 0, .9); }
+#cry b { color: var(--jadeL); }
+#cry.red { color: var(--redL); }
+
+/* 겹쳐 뜨는 창 */
+#ov { position: fixed; inset: 0; background: rgba(10, 7, 5, .78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+#ovBox { width: min(780px, 100%); max-height: 100%; min-height: 0; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 2px; display: flex; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); border-top: 5px solid var(--red); }
+#ovBody { padding: 16px 18px 18px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#ovBody > * { flex: none; }
+#ovBody h2 { margin: 0; font: 900 24px/1.2 var(--f-han); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#ovBody h2 small { font: 500 12px/1.3 var(--f-body); color: var(--ink2); }
+#ovBody h3 { margin: 6px 0 -4px; font: 700 15px/1.2 var(--f-han); color: var(--red); }
+#ovBody p, #ovBody li { margin: 0; font-size: 13.5px; color: #3a342c; max-width: 66ch; }
+#ovBody ol, #ovBody ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 5px; }
+#ovBody b { font-weight: 600; color: var(--ink); }
+#ovBody .fine { color: var(--ink2); }
+#ovBody .fine b { color: var(--ink); }
+#ovBody .fine.warn { color: var(--red); font-weight: 600; }
+#ovBody .row .pill { background: var(--paper2); color: var(--ink); border-color: var(--ink2); }
+.book { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.book th, .book td { border: 1px solid #c9b48f; padding: 5px 7px; text-align: left; vertical-align: top; }
+.book th { background: var(--paper2); white-space: nowrap; font-weight: 600; }
+.book tr:first-child th { font: 700 13px/1.2 var(--f-han); color: var(--red); }
+.book th b { font: 900 17px/1.2 var(--f-han); display: block; }
+.book th i { font-size: 10.5px; color: var(--ink2); font-weight: 400; }
+.book tr.gh th { background: var(--ink2); color: var(--paper); font: 700 12px/1.2 var(--f-han); letter-spacing: .14em; }
+.tv { display: inline-flex; flex-direction: column; margin: 1px 10px 2px 0; vertical-align: top; }
+.tv b { font: 700 14.5px/1.2 var(--f-han); white-space: nowrap; }
+.tv b.kor { font: 600 12.5px/1.3 var(--f-body); white-space: normal; }
+.tv i { font-size: 10px; color: var(--ink2); line-height: 1.15; }
+.pairl { display: flex; align-items: flex-start; gap: 0 2px; }
+.pairl em { margin: 1px 10px 0 0; color: var(--red); font-weight: 700; }
+.jol { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.jol small { font-size: 11.5px; color: var(--ink2); }
+.ledger { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 14px; border-top: 2px solid var(--red); border-bottom: 2px solid var(--red); padding: 10px 2px; margin: 0; }
+.ledger dt { color: #3a342c; }
+.ledger dd { margin: 0; text-align: right; font: 700 17px/1.2 var(--f-han); font-variant-numeric: tabular-nums; }
+.ledger .sum { font-weight: 600; color: var(--ink); border-top: 1px solid var(--red); padding-top: 8px; }
+.ledger dd.sum { font-size: 30px; color: var(--red); }
+.verdict { font: 700 16px/1.3 var(--f-han); }
+#ovBody .verdict.pass { color: var(--red); }
+.missed { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.missed td, .missed th { border-bottom: 1px solid var(--paper2); padding: 4px 6px 4px 0; text-align: left; vertical-align: baseline; }
+.missed th { font: 700 14.5px/1.2 var(--f-han); white-space: nowrap; width: 1%; padding-right: 14px; }
+.missed td:nth-child(2) { width: 1%; white-space: nowrap; padding-right: 14px; color: var(--red); font: 700 12.5px/1.2 var(--f-han); }
+.missed td b { font: 700 14.5px/1.2 var(--f-han); }
+.missed td s { color: var(--ink2); }
+.ju-float { font: 900 20px/1 var(--f-han); color: var(--lampL); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.flycoin { position: fixed; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--lampL), var(--lamp) 55%, var(--lampD)); box-shadow: 0 0 6px rgba(242, 178, 76, .7); pointer-events: none; z-index: 92; }
+
+@media (max-width: 760px) {
+  #hud kbd, .more kbd.keyonly, .side kbd.keyonly { display: none !important; }
+  /* 좁은 화면: 위 줄에 날과 사건 수, 아래 줄에 연승 · 원성 · 엽전과 단추 */
+  #hud { gap: 5px 7px; padding: 6px 10px 4px; }
+  #hud .sp { flex-basis: 100%; height: 0; }
+  #hudRun .lbl, #hudAnger .lbl { display: none; }
+  #hudCoins { margin-right: auto; }
+  #hud .mini { padding: 5px 9px; }
+  #hudDay { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  #court { gap: 10px; padding: 4px 8px 8px; justify-content: flex-start; }
+  #plaint { grid-template-columns: auto minmax(0, 1fr); padding: 9px 10px 10px; gap: 8px 10px; }
+  .go { width: 34px; height: 34px; font-size: 21px; }
+  #clues { min-height: 62px; gap: 6px 14px; }
+  .ans { padding-left: 10px; }
+  .more { grid-column: 1 / -1; padding: 10px; }
+  #yard { grid-template-columns: repeat(var(--pcols, 3), minmax(0, 1fr)); gap: 11px 7px; padding: 16px 8px 12px; }
+  #yard.grouped { gap: 12px 14px; }
+  .grp { gap: 6px; }
+  .grouped .sus { min-width: 52px; }
+  .sus { min-height: 52px; padding: 11px 3px 6px; }
+  .sus b { font-size: 20px; }
+  .sus.l3 b { font-size: 17.5px; }
+  .sus.l5 b { font-size: 15px; }
+  .sus i { font-size: 10px; }
+  #duel { grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 8px 12px; }
+  #mid { grid-column: 1 / -1; grid-row: 1; gap: 10px; }
+  #stmt { min-height: 104px; }
+  .side { min-height: 132px; padding: 12px 6px 10px; }
+  .seal { width: 44px; height: 44px; font-size: 27px; right: 5px; bottom: 5px; }
+  .rev { padding: 10px; }
+  .cmp { gap: 6px; }
+  .col { padding: 6px 6px 7px; }
+  .col li b { font-size: 14.5px; }
+  #ovBody { padding: 14px 12px 16px; }
+  .book th, .book td { padding: 4px 5px; }
+}
+@media (max-height: 640px) and (min-width: 761px) {
+  #court { gap: 10px; }
+  #clues { min-height: 64px; }
+  .sus { min-height: 58px; padding-top: 11px; }
+  #yard { gap: 11px 12px; padding: 16px 12px 12px; }
+  .side { min-height: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+html.fast * { transition: none !important; animation: none !important; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">病因 病機</p>
+      <h1>원님 재판</h1>
+      <p class="lead">고변을 듣고 마당에 꿇어앉은 피고 가운데 <b class="red">범인</b>을 지목한다. 피고가 닮은 놈에게 죄를 떠넘기면, 증언을 하나씩 갈라 <b class="jade">물리친다</b>.</p>
+    </header>
+    <ol id="days" aria-label="날 고르기"></ol>
+    <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudDay"></span><span id="hudCase"></span><span class="sp"></span>
+      <span class="stat" id="hudRun" aria-label="연승"></span>
+      <span class="stat" id="hudAnger" aria-label="오판"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b>냥</span>
+      <button class="mini" id="btnBook" data-act="book">족보<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <main id="court">
+      <section id="plaint" aria-live="polite">
+        <div id="plHead"><b class="go">告</b><span id="plNo"></span></div>
+        <div id="clues"></div>
+        <button class="more" id="btnMore" data-act="more">더 듣는다<kbd class="keyonly">D</kbd><kbd class="padonly">Y</kbd></button>
+      </section>
+      <section id="yard" aria-label="마당의 피고"></section>
+      <section id="duel" hidden>
+        <button class="side" id="btnL" data-act="left"></button>
+        <div id="mid"><div id="stmt"></div><div id="beats" aria-hidden="true"></div></div>
+        <button class="side" id="btnR" data-act="right"></button>
+      </section>
+      <div id="say" aria-live="polite"></div>
+    </main>
+    <footer id="foot"><p id="msg"></p></footer>
+    <div id="cry" aria-hidden="true"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = {"lab":{"c1":["첫 단서",""],"c2":["둘째 단서",""],"key":["핵심어",""],"gye":["季節","계절"],"teuk":["特徵","특징"],"seong":["性質","성질"],"bal":["發現","발현"],"gi":["氣의 변화",""],"jang":["五臟","오장"],"win":["이긴다",""],"lose":["진다",""],"jo":["條文","조문"],"dwi":["뒷구절",""],"pul":["풀이",""]},"days":[{"id":"d1","han":"六淫","ko":"육음","sub":"風 寒 暑 濕 燥 火의 성질과 발현","kind":"yuk","cols":3,"yard":[{"s":"風","ko":"풍","grp":"","st":[{"t":"春","ko":"봄","r":"gye"},{"t":"百病之長","ko":"백병지장","r":"teuk"},{"t":"善行","ko":"선행","r":"seong"},{"t":"數變","ko":"삭변","r":"seong"},{"t":"輕揚開泄","ko":"경양개설","r":"seong"},{"t":"游走不定","ko":"유주부정","r":"bal","of":"善行"},{"t":"變化迅速","ko":"변화신속","r":"bal","of":"數變"},{"t":"汗出惡風","ko":"한출오풍","r":"bal","of":"輕揚開泄"}],"lead":[{"k":"風|游走不定","c":[5,6]},{"k":"風|游走不定","c":[5,7]},{"k":"風|變化迅速","c":[6,5]},{"k":"風|變化迅速","c":[6,7]},{"k":"風|汗出惡風","c":[7,5]},{"k":"風|汗出惡風","c":[7,6]}],"riv":[1,2,3,4,5],"pair":[]},{"s":"寒","ko":"한","grp":"","st":[{"t":"冬","ko":"겨울","r":"gye"},{"t":"陰邪","ko":"음사","r":"teuk","sh":1},{"t":"凝滯","ko":"응체","r":"seong"},{"t":"收引","ko":"수인","r":"seong"},{"t":"傷陽","ko":"상양","r":"seong"},{"t":"不通則痛","ko":"불통즉통","r":"bal","of":"凝滯"},{"t":"筋脈拘急","ko":"근맥구급","r":"bal","of":"收引"},{"t":"惡寒無汗","ko":"오한무한","r":"bal","of":"傷陽"}],"lead":[{"k":"寒|不通則痛","c":[5,6]},{"k":"寒|不通則痛","c":[5,7]},{"k":"寒|筋脈拘急","c":[6,5]},{"k":"寒|筋脈拘急","c":[6,7]},{"k":"寒|惡寒無汗","c":[7,5]},{"k":"寒|惡寒無汗","c":[7,6]}],"riv":[0,2,3,4,5],"pair":[]},{"s":"暑","ko":"서","grp":"","st":[{"t":"夏","ko":"여름","r":"gye"},{"t":"陽邪","ko":"양사","r":"teuk","sh":1},{"t":"升散","ko":"승산","r":"seong"},{"t":"炎熱","ko":"염열","r":"seong"},{"t":"挾濕","ko":"협습","r":"seong"},{"t":"傷津耗氣","ko":"상진모기","r":"bal","of":"升散"},{"t":"高熱煩渴","ko":"고열번갈","r":"bal","of":"炎熱"},{"t":"四肢困倦","ko":"사지곤권","r":"bal","of":"挾濕"}],"lead":[{"k":"暑|傷津耗氣","c":[5,6]},{"k":"暑|傷津耗氣","c":[5,7]},{"k":"暑|高熱煩渴","c":[6,5]},{"k":"暑|高熱煩渴","c":[6,7]},{"k":"暑|四肢困倦","c":[7,5]},{"k":"暑|四肢困倦","c":[7,6]}],"riv":[0,1,3,4,5],"pair":[]},{"s":"濕","ko":"습","grp":"","st":[{"t":"長夏","ko":"장하","r":"gye"},{"t":"陰邪","ko":"음사","r":"teuk","sh":1},{"t":"重濁","ko":"중탁","r":"seong"},{"t":"黏滯","ko":"점체","r":"seong"},{"t":"趨下","ko":"추하","r":"seong"},{"t":"頭重如裹","ko":"두중여과","r":"bal","of":"重濁"},{"t":"纏綿難癒","ko":"전면난유","r":"bal","of":"黏滯"},{"t":"下肢水腫","ko":"하지수종","r":"bal","of":"趨下"}],"lead":[{"k":"濕|頭重如裹","c":[5,6]},{"k":"濕|頭重如裹","c":[5,7]},{"k":"濕|纏綿難癒","c":[6,5]},{"k":"濕|纏綿難癒","c":[6,7]},{"k":"濕|下肢水腫","c":[7,5]},{"k":"濕|下肢水腫","c":[7,6]}],"riv":[0,1,2,4,5],"pair":[]},{"s":"燥","ko":"조","grp":"","st":[{"t":"秋","ko":"가을","r":"gye"},{"t":"溫燥凉燥","ko":"온조량조","r":"teuk"},{"t":"乾澀","ko":"건삽","r":"seong"},{"t":"傷肺","ko":"상폐","r":"seong"},{"t":"易傷津液","ko":"이상진액","r":"seong"},{"t":"口鼻乾燥","ko":"구비건조","r":"bal","of":"乾澀"},{"t":"乾咳少痰","ko":"건해소담","r":"bal","of":"傷肺"},{"t":"皮膚乾裂","ko":"피부균열","r":"bal","of":"易傷津液"}],"lead":[{"k":"燥|口鼻乾燥","c":[5,6]},{"k":"燥|口鼻乾燥","c":[5,7]},{"k":"燥|乾咳少痰","c":[6,5]},{"k":"燥|乾咳少痰","c":[6,7]},{"k":"燥|皮膚乾裂","c":[7,5]},{"k":"燥|皮膚乾裂","c":[7,6]}],"riv":[0,1,2,3,5],"pair":[]},{"s":"火","ko":"화","grp":"","st":[{"t":"陽邪","ko":"양사","r":"teuk","sh":1},{"t":"炎上","ko":"염상","r":"seong"},{"t":"生風動血","ko":"생풍동혈","r":"seong"},{"t":"易致腫瘍","ko":"이치종양","r":"seong"},{"t":"口舌生瘡","ko":"구설생창","r":"bal","of":"炎上"},{"t":"抽搐出血","ko":"추축출혈","r":"bal","of":"生風動血"},{"t":"肉腐爲膿","ko":"육부위농","r":"bal","of":"易致腫瘍"}],"lead":[{"k":"火|口舌生瘡","c":[4,5]},{"k":"火|口舌生瘡","c":[4,6]},{"k":"火|抽搐出血","c":[5,4]},{"k":"火|抽搐出血","c":[5,6]},{"k":"火|肉腐爲膿","c":[6,4]},{"k":"火|肉腐爲膿","c":[6,5]}],"riv":[0,1,2,3,4],"pair":[]}]},{"id":"d2","han":"七情","ko":"칠정","sub":"감정마다 氣가 어떻게 변하고 어느 장에 딸리며 누가 누구를 이기는가","kind":"jeong","cols":4,"yard":[{"s":"怒","ko":"노","grp":"","st":[{"t":"氣上","ko":"기상","r":"gi"},{"t":"肝","ko":"간","r":"jang"},{"t":"思를 이긴다","ko":"사","r":"win"},{"t":"悲에게 진다","ko":"비","r":"lose"}],"lead":[{"k":"怒|肝","c":[0,1]},{"k":"怒|思를 이긴다","c":[0,2]},{"k":"怒|悲에게 진다","c":[0,3]}],"riv":[1,2,3,4,5,6],"pair":[]},{"s":"喜","ko":"희","grp":"","st":[{"t":"氣緩","ko":"기완","r":"gi"},{"t":"心","ko":"심","r":"jang"},{"t":"憂를 이긴다","ko":"우","r":"win"},{"t":"恐에게 진다","ko":"공","r":"lose"}],"lead":[{"k":"喜|心","c":[0,1]},{"k":"喜|憂를 이긴다","c":[0,2]},{"k":"喜|恐에게 진다","c":[0,3]}],"riv":[0,2,3,4,5,6],"pair":[]},{"s":"思","ko":"사","grp":"","st":[{"t":"氣結","ko":"기결","r":"gi"},{"t":"脾","ko":"비","r":"jang"},{"t":"恐을 이긴다","ko":"공","r":"win"},{"t":"怒에게 진다","ko":"노","r":"lose"}],"lead":[{"k":"思|脾","c":[0,1]},{"k":"思|恐을 이긴다","c":[0,2]},{"k":"思|怒에게 진다","c":[0,3]}],"riv":[0,1,3,4,5,6],"pair":[]},{"s":"悲","ko":"비","grp":"","st":[{"t":"氣消","ko":"기소","r":"gi"},{"t":"肺","ko":"폐","r":"jang","sh":1},{"t":"怒를 이긴다","ko":"노","r":"win"}],"lead":[{"k":"悲|怒를 이긴다","c":[0,2]}],"riv":[0,1,2,4,5,6],"pair":[]},{"s":"恐","ko":"공","grp":"","st":[{"t":"氣下","ko":"기하","r":"gi"},{"t":"腎","ko":"신","r":"jang"},{"t":"喜를 이긴다","ko":"희","r":"win"},{"t":"思에게 진다","ko":"사","r":"lose"}],"lead":[{"k":"恐|腎","c":[0,1]},{"k":"恐|喜를 이긴다","c":[0,2]},{"k":"恐|思에게 진다","c":[0,3]}],"riv":[0,1,2,3,5,6],"pair":[]},{"s":"驚","ko":"경","grp":"","st":[{"t":"氣亂","ko":"기란","r":"gi"}],"lead":[{"k":"驚","c":[0]}],"riv":[0,1,2,3,4,6],"pair":[]},{"s":"憂","ko":"우","grp":"","st":[{"t":"肺","ko":"폐","r":"jang","sh":1},{"t":"喜에게 진다","ko":"희","r":"lose"}],"lead":[{"k":"憂","c":[1]}],"riv":[0,1,2,3,4,5],"pair":[]}]},{"id":"d3","han":"邪正盛衰","ko":"사정성쇠","sub":"虛와 實, 眞假, 병의 경과 열두 가지","kind":"tri","cols":4,"yard":[{"s":"實","ko":"실","grp":"","st":[{"t":"腹痛拒按","ko":"복통거안","r":"c1"},{"t":"脈實有力","ko":"맥실유력","r":"c2"},{"t":"邪盛","ko":"사성","r":"key"}],"lead":[{"k":"實","c":[0,1]}],"riv":[1],"pair":[1]},{"s":"虛","ko":"허","grp":"","st":[{"t":"神疲乏力","ko":"신피핍력","r":"c1"},{"t":"脈弱無力","ko":"맥약무력","r":"c2"},{"t":"正氣不足","ko":"정기부족","r":"key"}],"lead":[{"k":"虛","c":[0,1]}],"riv":[0],"pair":[0]},{"s":"虛實錯雜","ko":"허실착잡","grp":"","st":[{"t":"脹滿拒按","ko":"창만거안","r":"c1"},{"t":"乏力脈弱","ko":"핍력맥약","r":"c2"},{"t":"邪實正虛","ko":"사실정허","r":"key"}],"lead":[{"k":"虛實錯雜","c":[0,1]}],"riv":[11],"pair":[]},{"s":"因實致虛","ko":"인실치허","grp":"","st":[{"t":"壯熱滑數","ko":"장열활삭","r":"c1"},{"t":"乏力脈微","ko":"핍력맥미","r":"c2"},{"t":"實久傷正","ko":"실구상정","r":"key"}],"lead":[{"k":"因實致虛","c":[0,1]}],"riv":[4],"pair":[4]},{"s":"因虛致實","ko":"인허치실","grp":"","st":[{"t":"氣陽虛","ko":"기양허","r":"c1"},{"t":"痰濕瘀血","ko":"담습어혈","r":"c2"},{"t":"推動無力","ko":"추동무력","r":"key"}],"lead":[{"k":"因虛致實","c":[0,1]}],"riv":[3],"pair":[3]},{"s":"眞實假虛","ko":"진실가허","grp":"","st":[{"t":"按之有力","ko":"안지유력","r":"c1"},{"t":"胸腹硬滿","ko":"흉복경만","r":"c2"},{"t":"大實有羸狀","ko":"대실유리상","r":"key"}],"lead":[{"k":"眞實假虛","c":[0,1]}],"riv":[6],"pair":[6]},{"s":"眞虛假實","ko":"진허가실","grp":"","st":[{"t":"按之無力","ko":"안지무력","r":"c1"},{"t":"舌淡胖嫩","ko":"설담반눈","r":"c2"},{"t":"至虛有盛候","ko":"지허유성후","r":"key"}],"lead":[{"k":"眞虛假實","c":[0,1]}],"riv":[5],"pair":[5]},{"s":"正勝邪退","ko":"정승사퇴","grp":"","st":[{"t":"熱退脈緩","ko":"열퇴맥완","r":"c1"},{"t":"精神轉佳","ko":"정신전가","r":"c2"},{"t":"正氣恢復","ko":"정기회복","r":"key"}],"lead":[{"k":"正勝邪退","c":[0,1]}],"riv":[8],"pair":[8]},{"s":"邪勝正衰","ko":"사승정쇠","grp":"","st":[{"t":"病勢惡化","ko":"병세악화","r":"c1"},{"t":"陰陽離決","ko":"음양이결","r":"c2"},{"t":"邪盛正衰","ko":"사성정쇠","r":"key"}],"lead":[{"k":"邪勝正衰","c":[0,1]}],"riv":[7],"pair":[7]},{"s":"邪去正虛","ko":"사거정허","grp":"","st":[{"t":"餘證","ko":"여증","r":"c1"},{"t":"神疲","ko":"신피","r":"c2"},{"t":"正未復","ko":"정미복","r":"key"}],"lead":[{"k":"邪去正虛","c":[0,1]}],"riv":[10],"pair":[10]},{"s":"正虛邪戀","ko":"정허사련","grp":"","st":[{"t":"低熱反復","ko":"저열반복","r":"c1"},{"t":"病程遷延","ko":"병정천연","r":"c2"},{"t":"餘邪未淸","ko":"여사미청","r":"key"}],"lead":[{"k":"正虛邪戀","c":[0,1]}],"riv":[9],"pair":[9]},{"s":"邪正相持","ko":"사정상지","grp":"","st":[{"t":"病勢膠着","ko":"병세교착","r":"c1"},{"t":"邪氣稽留","ko":"사기계류","r":"c2"},{"t":"勢均力敵","ko":"세균역적","r":"key"}],"lead":[{"k":"邪正相持","c":[0,1]}],"riv":[2],"pair":[]}]},{"id":"d4","han":"陰陽失調","ko":"음양실조","sub":"偏勝과 偏衰, 格拒, 亡陽과 亡陰 열 가지","kind":"tri","cols":4,"yard":[{"s":"陽偏勝","ko":"양편승","grp":"","st":[{"t":"壯熱面赤","ko":"장열면적","r":"c1"},{"t":"便乾尿黃","ko":"변건뇨황","r":"c2"},{"t":"陽勝則熱","ko":"양승즉열","r":"key"}],"lead":[{"k":"陽偏勝","c":[0,1]}],"riv":[3,1],"pair":[3,1]},{"s":"陰偏勝","ko":"음편승","grp":"","st":[{"t":"脘腹冷痛","ko":"완복냉통","r":"c1"},{"t":"下利淸稀","ko":"하리청희","r":"c2"},{"t":"陰勝則寒","ko":"음승즉한","r":"key"}],"lead":[{"k":"陰偏勝","c":[0,1]}],"riv":[2,0],"pair":[2,0]},{"s":"陽偏衰","ko":"양편쇠","grp":"","st":[{"t":"畏寒肢冷","ko":"외한지랭","r":"c1"},{"t":"脈遲無力","ko":"맥지무력","r":"c2"},{"t":"陽虛外寒","ko":"양허외한","r":"key"}],"lead":[{"k":"陽偏衰","c":[0,1]}],"riv":[1,3],"pair":[1,3]},{"s":"陰偏衰","ko":"음편쇠","grp":"","st":[{"t":"五心煩熱","ko":"오심번열","r":"c1"},{"t":"舌紅少苔","ko":"설홍소태","r":"c2"},{"t":"陰虛內熱","ko":"음허내열","r":"key"}],"lead":[{"k":"陰偏衰","c":[0,1]}],"riv":[0,2],"pair":[0,2]},{"s":"陰陽互損","ko":"음양호손","grp":"","st":[{"t":"陰損及陽","ko":"음손급양","r":"c1"},{"t":"陽損及陰","ko":"양손급음","r":"c2"},{"t":"陰陽兩虛","ko":"음양양허","r":"key"}],"lead":[{"k":"陰陽互損","c":[0,1]}],"riv":[7],"pair":[]},{"s":"陰盛格陽","ko":"음성격양","grp":"","st":[{"t":"面赤如妝","ko":"면적여장","r":"c1"},{"t":"下利淸穀","ko":"하리청곡","r":"c2"},{"t":"眞寒假熱","ko":"진한가열","r":"key"}],"lead":[{"k":"陰盛格陽","c":[0,1]}],"riv":[6],"pair":[6]},{"s":"陽盛格陰","ko":"양성격음","grp":"","st":[{"t":"四肢厥冷","ko":"사지궐랭","r":"c1"},{"t":"胸腹灼熱","ko":"흉복작열","r":"c2"},{"t":"眞熱假寒","ko":"진열가한","r":"key"}],"lead":[{"k":"陽盛格陰","c":[0,1]}],"riv":[5],"pair":[5]},{"s":"陰陽轉化","ko":"음양전화","grp":"","st":[{"t":"寒極生熱","ko":"한극생열","r":"c1"},{"t":"熱極生寒","ko":"열극생한","r":"c2"},{"t":"重陰必陽","ko":"중음필양","r":"key"}],"lead":[{"k":"陰陽轉化","c":[0,1]}],"riv":[4],"pair":[]},{"s":"亡陽","ko":"망양","grp":"","st":[{"t":"汗稀而凉","ko":"한희이량","r":"c1"},{"t":"脈微欲絶","ko":"맥미욕절","r":"c2"},{"t":"陽氣暴脫","ko":"양기폭탈","r":"key"}],"lead":[{"k":"亡陽","c":[0,1]}],"riv":[9],"pair":[9]},{"s":"亡陰","ko":"망음","grp":"","st":[{"t":"汗熱而黏","ko":"한열이점","r":"c1"},{"t":"舌光紅","ko":"설광홍","r":"c2"},{"t":"陰液暴脫","ko":"음액폭탈","r":"key"}],"lead":[{"k":"亡陰","c":[0,1]}],"riv":[8],"pair":[8]}]},{"id":"d5","han":"氣血失常","ko":"기혈실상","sub":"氣病 · 血病 · 氣血 관계 열여섯 가지","kind":"tri","cols":4,"yard":[{"s":"氣虛","ko":"기허","grp":"","st":[{"t":"氣短懶言","ko":"기단나언","r":"c1"},{"t":"動則加重","ko":"동즉가중","r":"c2"},{"t":"元氣不足","ko":"원기부족","r":"key"}],"lead":[{"k":"氣虛","c":[0,1]}],"riv":[1],"pair":[1]},{"s":"氣滯","ko":"기체","grp":"","st":[{"t":"局部脹痛","ko":"국부창통","r":"c1"},{"t":"走竄不定","ko":"주찬부정","r":"c2"},{"t":"氣機不暢","ko":"기기불창","r":"key"}],"lead":[{"k":"氣滯","c":[0,1]}],"riv":[0],"pair":[0]},{"s":"氣逆","ko":"기역","grp":"","st":[{"t":"嘔呃噯氣","ko":"구애애기","r":"c1"},{"t":"咳逆氣喘","ko":"해역기천","r":"c2"},{"t":"氣機上逆","ko":"기기상역","r":"key"}],"lead":[{"k":"氣逆","c":[0,1]}],"riv":[3],"pair":[3]},{"s":"氣陷","ko":"기함","grp":"","st":[{"t":"臟器下垂","ko":"장기하수","r":"c1"},{"t":"脘腹墜脹","ko":"완복추창","r":"c2"},{"t":"升擧無力","ko":"승거무력","r":"key"}],"lead":[{"k":"氣陷","c":[0,1]}],"riv":[2],"pair":[2]},{"s":"氣閉","ko":"기폐","grp":"","st":[{"t":"牙關緊閉","ko":"아관긴폐","r":"c1"},{"t":"突然昏厥","ko":"돌연혼궐","r":"c2"},{"t":"氣機閉塞","ko":"기기폐색","r":"key"}],"lead":[{"k":"氣閉","c":[0,1]}],"riv":[5],"pair":[5]},{"s":"氣脫","ko":"기탈","grp":"","st":[{"t":"氣息微弱","ko":"기식미약","r":"c1"},{"t":"汗出不止","ko":"한출부지","r":"c2"},{"t":"正氣外脫","ko":"정기외탈","r":"key"}],"lead":[{"k":"氣脫","c":[0,1]}],"riv":[4],"pair":[4]},{"s":"血虛","ko":"혈허","grp":"","st":[{"t":"唇舌色淡","ko":"순설색담","r":"c1"},{"t":"頭暈目眩","ko":"두훈목현","r":"c2"},{"t":"生血不足","ko":"생혈부족","r":"key"}],"lead":[{"k":"血虛","c":[0,1]}],"riv":[7],"pair":[7]},{"s":"血瘀","ko":"혈어","grp":"","st":[{"t":"刺痛夜甚","ko":"자통야심","r":"c1"},{"t":"舌紫暗","ko":"설자암","r":"c2"},{"t":"血行不暢","ko":"혈행불창","r":"key"}],"lead":[{"k":"血瘀","c":[0,1]}],"riv":[6,9],"pair":[6,9]},{"s":"血熱","ko":"혈열","grp":"","st":[{"t":"身熱夜甚","ko":"신열야심","r":"c1"},{"t":"舌質紅絳","ko":"설질홍강","r":"c2"},{"t":"熱入血分","ko":"열입혈분","r":"key"}],"lead":[{"k":"血熱","c":[0,1]}],"riv":[9],"pair":[9]},{"s":"血寒","ko":"혈한","grp":"","st":[{"t":"局部冷痛","ko":"국부냉통","r":"c1"},{"t":"得溫則減","ko":"득온즉감","r":"c2"},{"t":"寒凝血脈","ko":"한응혈맥","r":"key"}],"lead":[{"k":"血寒","c":[0,1]}],"riv":[7,8],"pair":[7,8]},{"s":"氣滯血瘀","ko":"기체혈어","grp":"","st":[{"t":"脹刺並見","ko":"창자병견","r":"c1"},{"t":"舌紫脈澁","ko":"설자맥삽","r":"c2"},{"t":"氣滯不行","ko":"기체불행","r":"key"}],"lead":[{"k":"氣滯血瘀","c":[0,1]}],"riv":[11],"pair":[11]},{"s":"氣虛血瘀","ko":"기허혈어","grp":"","st":[{"t":"乏力氣短","ko":"핍력기단","r":"c1"},{"t":"痛固定喜按","ko":"통고정희안","r":"c2"},{"t":"推動無力","ko":"추동무력","r":"key"}],"lead":[{"k":"氣虛血瘀","c":[0,1]}],"riv":[10],"pair":[10]},{"s":"氣不攝血","ko":"기불섭혈","grp":"","st":[{"t":"血色淡","ko":"혈색담","r":"c1"},{"t":"出血面白","ko":"출혈면백","r":"c2"},{"t":"統攝無力","ko":"통섭무력","r":"key"}],"lead":[{"k":"氣不攝血","c":[0,1]}],"riv":[13],"pair":[13]},{"s":"氣隨血脫","ko":"기수혈탈","grp":"","st":[{"t":"大出血後","ko":"대출혈후","r":"c1"},{"t":"冷汗淋漓","ko":"냉한임리","r":"c2"},{"t":"血脫氣亡","ko":"혈탈기망","r":"key"}],"lead":[{"k":"氣隨血脫","c":[0,1]}],"riv":[12],"pair":[12]},{"s":"氣血兩虛","ko":"기혈양허","grp":"","st":[{"t":"心悸失眠","ko":"심계실면","r":"c1"},{"t":"少氣懶言","ko":"소기나언","r":"c2"},{"t":"氣血俱虛","ko":"기혈구허","r":"key"}],"lead":[{"k":"氣血兩虛","c":[0,1]}],"riv":[15],"pair":[15]},{"s":"氣血不榮經脈","ko":"기혈불영경맥","grp":"","st":[{"t":"肢體麻木","ko":"지체마목","r":"c1"},{"t":"肌膚甲錯","ko":"기부갑착","r":"c2"},{"t":"經脈失養","ko":"경맥실양","r":"key"}],"lead":[{"k":"氣血不榮經脈","c":[0,1]}],"riv":[14],"pair":[14]}]},{"id":"d6","han":"津液代謝失常","ko":"진액대사실상","sub":"津液의 부족과 정체 여덟 가지","kind":"tri","cols":4,"yard":[{"s":"津液不足","ko":"진액부족","grp":"","st":[{"t":"口渴引飮","ko":"구갈인음","r":"c1"},{"t":"舌紅少津","ko":"설홍소진","r":"c2","sh":1},{"t":"津液耗傷","ko":"진액모상","r":"key"}],"lead":[{"k":"津液不足","c":[0,1]}],"riv":[3],"pair":[3]},{"s":"濕濁困阻","ko":"습탁곤조","grp":"","st":[{"t":"頭重如裹","ko":"두중여과","r":"c1"},{"t":"舌苔厚膩","ko":"설태후니","r":"c2"},{"t":"脾失運化","ko":"비실운화","r":"key"}],"lead":[{"k":"濕濁困阻","c":[0,1]}],"riv":[2],"pair":[2]},{"s":"痰飮凝聚","ko":"담음응취","grp":"","st":[{"t":"梅核氣","ko":"매핵기","r":"c1"},{"t":"腸間漉漉","ko":"장간녹록","r":"c2"},{"t":"津液凝聚","ko":"진액응취","r":"key"}],"lead":[{"k":"痰飮凝聚","c":[0,1]}],"riv":[1],"pair":[1]},{"s":"水液瀦留","ko":"수액저류","grp":"","st":[{"t":"水腫","ko":"수종","r":"c1"},{"t":"小便不利","ko":"소변불리","r":"c2"},{"t":"氣化失常","ko":"기화실상","r":"key"}],"lead":[{"k":"水液瀦留","c":[0,1]}],"riv":[0],"pair":[0]},{"s":"水停氣阻","ko":"수정기조","grp":"","st":[{"t":"胸滿咳喘","ko":"흉만해천","r":"c1"},{"t":"心悸胸悶","ko":"심계흉민","r":"c2"},{"t":"水飮阻滯","ko":"수음조체","r":"key"}],"lead":[{"k":"水停氣阻","c":[0,1]}],"riv":[5],"pair":[5]},{"s":"氣隨液脫","ko":"기수액탈","grp":"","st":[{"t":"大汗吐瀉","ko":"대한토사","r":"c1"},{"t":"氣息微弱","ko":"기식미약","r":"c2"},{"t":"津液急脫","ko":"진액급탈","r":"key"}],"lead":[{"k":"氣隨液脫","c":[0,1]}],"riv":[4],"pair":[4]},{"s":"津枯血燥","ko":"진고혈조","grp":"","st":[{"t":"鼻咽乾燥","ko":"비인건조","r":"c1"},{"t":"舌紅少津","ko":"설홍소진","r":"c2","sh":1},{"t":"血燥化熱","ko":"혈조화열","r":"key"}],"lead":[{"k":"津枯血燥","c":[0,1]}],"riv":[7],"pair":[7]},{"s":"津虧血瘀","ko":"진휴혈어","grp":"","st":[{"t":"舌有瘀斑","ko":"설유어반","r":"c1"},{"t":"斑疹外露","ko":"반진외로","r":"c2"},{"t":"血行澁滯","ko":"혈행삽체","r":"key"}],"lead":[{"k":"津虧血瘀","c":[0,1]}],"riv":[6],"pair":[6]}]},{"id":"d7","han":"內生五邪","ko":"내생오사","sub":"內風 다섯 · 內寒 · 內濕 · 內燥 · 火 넷","kind":"tri","cols":4,"yard":[{"s":"肝陽化風","ko":"간양화풍","grp":"","st":[{"t":"眩暈欲仆","ko":"현훈욕부","r":"c1"},{"t":"肢麻震顫","ko":"지마진전","r":"c2"},{"t":"肝陽亢盛","ko":"간양항성","r":"key"}],"lead":[{"k":"肝陽化風","c":[0,1]}],"riv":[1],"pair":[1]},{"s":"熱極生風","ko":"열극생풍","grp":"","st":[{"t":"高熱神昏","ko":"고열신혼","r":"c1"},{"t":"角弓反張","ko":"각궁반장","r":"c2"},{"t":"邪熱極盛","ko":"사열극성","r":"key"}],"lead":[{"k":"熱極生風","c":[0,1]}],"riv":[0],"pair":[0]},{"s":"陰虛風動","ko":"음허풍동","grp":"","st":[{"t":"手足蠕動","ko":"수족연동","r":"c1"},{"t":"筋攣肉瞤","ko":"근련육순","r":"c2"},{"t":"陰液虧損","ko":"음액휴손","r":"key"}],"lead":[{"k":"陰虛風動","c":[0,1]}],"riv":[3],"pair":[3]},{"s":"血虛生風","ko":"혈허생풍","grp":"","st":[{"t":"肢體麻木","ko":"지체마목","r":"c1"},{"t":"筋肉拘攣","ko":"근육구련","r":"c2"},{"t":"筋脈失養","ko":"근맥실양","r":"key"}],"lead":[{"k":"血虛生風","c":[0,1]}],"riv":[2,4],"pair":[2,4]},{"s":"血燥生風","ko":"혈조생풍","grp":"","st":[{"t":"皮膚乾澀","ko":"피부건삽","r":"c1"},{"t":"瘙痒脫屑","ko":"소양탈설","r":"c2"},{"t":"肌膚失潤","ko":"기부실윤","r":"key"}],"lead":[{"k":"血燥生風","c":[0,1]}],"riv":[3],"pair":[3]},{"s":"內寒","ko":"내한","grp":"","st":[{"t":"蜷臥喜暖","ko":"권와희난","r":"c1"},{"t":"小便淸長","ko":"소변청장","r":"c2"},{"t":"脾腎陽虛","ko":"비신양허","r":"key"}],"lead":[{"k":"內寒","c":[0,1]}],"riv":[7],"pair":[7]},{"s":"內濕","ko":"내습","grp":"","st":[{"t":"納呆口膩","ko":"납매구니","r":"c1"},{"t":"便溏","ko":"변당","r":"c2"},{"t":"脾失運化","ko":"비실운화","r":"key"}],"lead":[{"k":"內濕","c":[0,1]}],"riv":[7],"pair":[7]},{"s":"內燥","ko":"내조","grp":"","st":[{"t":"乾咳便秘","ko":"건해변비","r":"c1"},{"t":"舌上無津","ko":"설상무진","r":"c2"},{"t":"津液虧損","ko":"진액휴손","r":"key"}],"lead":[{"k":"內燥","c":[0,1]}],"riv":[5,6],"pair":[5,6]},{"s":"陽盛化火","ko":"양성화화","grp":"","st":[{"t":"壯熱面赤","ko":"장열면적","r":"c1"},{"t":"脈洪數","ko":"맥홍삭","r":"c2"},{"t":"陽氣過亢","ko":"양기과항","r":"key"}],"lead":[{"k":"陽盛化火","c":[0,1]}],"riv":[11],"pair":[11]},{"s":"邪鬱化火","ko":"사울화화","grp":"","st":[{"t":"寒鬱化熱","ko":"한울화열","r":"c1"},{"t":"發熱口苦","ko":"발열구고","r":"c2"},{"t":"邪鬱","ko":"사울","r":"key"}],"lead":[{"k":"邪鬱化火","c":[0,1]}],"riv":[10],"pair":[10]},{"s":"五志化火","ko":"오지화화","grp":"","st":[{"t":"急躁易怒","ko":"급조이노","r":"c1"},{"t":"目赤脅痛","ko":"목적협통","r":"c2"},{"t":"情志過極","ko":"정지과극","r":"key"}],"lead":[{"k":"五志化火","c":[0,1]}],"riv":[9],"pair":[9]},{"s":"陰虛火旺","ko":"음허화왕","grp":"","st":[{"t":"顴紅升火","ko":"관홍승화","r":"c1"},{"t":"骨蒸潮熱","ko":"골증조열","r":"c2"},{"t":"陰不制陽","ko":"음부제양","r":"key"}],"lead":[{"k":"陰虛火旺","c":[0,1]}],"riv":[8],"pair":[8]}]},{"id":"d8","han":"病機十九條","ko":"병기십구조","sub":"諸○○○ 皆屬於 무엇인가. 조문 스무 줄과 귀속 열셋","kind":"jo","cols":5,"yard":[{"s":"肝","ko":"간","grp":"五臟","st":[{"t":"諸風掉眩","ko":"제풍도현","r":"jo","g":"諸風掉眩"},{"t":"떨림과 어지럼","ko":"","r":"pul","g":"諸風掉眩"}],"lead":[{"k":"諸風掉眩","c":[0,1]}],"riv":[1,2,3,4],"pair":[]},{"s":"心","ko":"심","grp":"五臟","st":[{"t":"諸痛痒瘡","ko":"제통양창","r":"jo","g":"諸痛痒瘡"},{"t":"아픔가려움","ko":"","r":"pul","g":"諸痛痒瘡"}],"lead":[{"k":"諸痛痒瘡","c":[0,1]}],"riv":[0,2,3,4],"pair":[]},{"s":"脾","ko":"비","grp":"五臟","st":[{"t":"諸濕腫滿","ko":"제습종만","r":"jo","g":"諸濕腫滿"},{"t":"부종과 창만","ko":"","r":"pul","g":"諸濕腫滿"}],"lead":[{"k":"諸濕腫滿","c":[0,1]}],"riv":[0,1,3,4],"pair":[]},{"s":"肺","ko":"폐","grp":"五臟","st":[{"t":"諸氣䐜鬱","ko":"제기분울","r":"jo","g":"諸氣䐜鬱"},{"t":"숨막힘","ko":"","r":"pul","g":"諸氣䐜鬱"}],"lead":[{"k":"諸氣䐜鬱","c":[0,1]}],"riv":[0,1,2,4],"pair":[]},{"s":"腎","ko":"신","grp":"五臟","st":[{"t":"諸寒收引","ko":"제한수인","r":"jo","g":"諸寒收引"},{"t":"수축당김","ko":"","r":"pul","g":"諸寒收引"}],"lead":[{"k":"諸寒收引","c":[0,1]}],"riv":[0,1,2,3],"pair":[]},{"s":"下","ko":"하","grp":"上下","st":[{"t":"諸厥固泄","ko":"제궐고설","r":"jo","g":"諸厥固泄"},{"t":"궐역 · 배설이상","ko":"","r":"pul","g":"諸厥固泄"}],"lead":[{"k":"諸厥固泄","c":[0,1]}],"riv":[6],"pair":[]},{"s":"上","ko":"상","grp":"上下","st":[{"t":"諸痿喘嘔","ko":"제위천구","r":"jo","g":"諸痿喘嘔"},{"t":"위증 · 숨참 · 구토","ko":"","r":"pul","g":"諸痿喘嘔"}],"lead":[{"k":"諸痿喘嘔","c":[0,1]}],"riv":[5],"pair":[]},{"s":"火","ko":"화","grp":"六氣","st":[{"t":"諸熱瞀瘛","ko":"제열무계","r":"jo","g":"諸熱瞀瘛"},{"t":"혼미와 경련","ko":"","r":"pul","g":"諸熱瞀瘛"},{"t":"諸逆衝上","ko":"제역충상","r":"jo","g":"諸逆衝上"},{"t":"기역상충","ko":"","r":"pul","g":"諸逆衝上"},{"t":"諸躁狂越","ko":"제조광월","r":"jo","g":"諸躁狂越"},{"t":"초조와 발광","ko":"","r":"pul","g":"諸躁狂越"},{"t":"諸禁鼓慄","ko":"제금고율","r":"jo","g":"諸禁鼓慄"},{"t":"如喪神守","ko":"여상신수","r":"dwi","g":"諸禁鼓慄"},{"t":"입과 턱떨림","ko":"","r":"pul","g":"諸禁鼓慄"},{"t":"諸病胕腫","ko":"제병부종","r":"jo","g":"諸病胕腫"},{"t":"疼酸驚駭","ko":"동산경해","r":"dwi","g":"諸病胕腫"},{"t":"부종산통","ko":"","r":"pul","g":"諸病胕腫"}],"lead":[{"k":"諸熱瞀瘛","c":[0,1]},{"k":"諸逆衝上","c":[2,3]},{"k":"諸躁狂越","c":[4,5]},{"k":"諸禁鼓慄","c":[6,7]},{"k":"諸病胕腫","c":[9,10]}],"riv":[8,9,10,11,12,8,8,8],"pair":[]},{"s":"熱","ko":"열","grp":"六氣","st":[{"t":"諸脹腹大","ko":"제창복대","r":"jo","g":"諸脹腹大"},{"t":"복부팽창","ko":"","r":"pul","g":"諸脹腹大"},{"t":"諸病有聲","ko":"제병유성","r":"jo","g":"諸病有聲"},{"t":"鼓之如鼓","ko":"고지여고","r":"dwi","g":"諸病有聲"},{"t":"북같은소리","ko":"","r":"pul","g":"諸病有聲"},{"t":"諸轉反戾","ko":"제전반려","r":"jo","g":"諸轉反戾"},{"t":"水液渾濁","ko":"수액혼탁","r":"dwi","g":"諸轉反戾"},{"t":"구련과 탁액","ko":"","r":"pul","g":"諸轉反戾"},{"t":"諸嘔吐酸","ko":"제구토산","r":"jo","g":"諸嘔吐酸"},{"t":"暴注下迫","ko":"폭주하박","r":"dwi","g":"諸嘔吐酸"},{"t":"토산 · 급한설사","ko":"","r":"pul","g":"諸嘔吐酸"}],"lead":[{"k":"諸脹腹大","c":[0,1]},{"k":"諸病有聲","c":[2,3]},{"k":"諸轉反戾","c":[5,6]},{"k":"諸嘔吐酸","c":[8,9]}],"riv":[7,9,10,11,12,7,7,7],"pair":[]},{"s":"風","ko":"풍","grp":"六氣","st":[{"t":"諸暴强直","ko":"제폭강직","r":"jo","g":"諸暴强直"},{"t":"돌연강직","ko":"","r":"pul","g":"諸暴强直"}],"lead":[{"k":"諸暴强直","c":[0,1]}],"riv":[7,8,10,11,12],"pair":[]},{"s":"寒","ko":"한","grp":"六氣","st":[{"t":"諸病水液","ko":"제병수액","r":"jo","g":"諸病水液"},{"t":"澄澈淸冷","ko":"징철청랭","r":"dwi","g":"諸病水液"},{"t":"맑고찬수액","ko":"","r":"pul","g":"諸病水液"}],"lead":[{"k":"諸病水液","c":[0,1]}],"riv":[7,8,9,11,12],"pair":[]},{"s":"濕","ko":"습","grp":"六氣","st":[{"t":"諸痙項强","ko":"제경항강","r":"jo","g":"諸痙項强"},{"t":"목의강직","ko":"","r":"pul","g":"諸痙項强"}],"lead":[{"k":"諸痙項强","c":[0,1]}],"riv":[7,8,9,10,12],"pair":[]},{"s":"燥","ko":"조","grp":"補入","st":[{"t":"諸澁枯涸","ko":"제삽고학","r":"jo","g":"諸澁枯涸"},{"t":"乾勁皴揭","ko":"건경준게","r":"dwi","g":"諸澁枯涸"},{"t":"마르고갈라짐","ko":"","r":"pul","g":"諸澁枯涸"}],"lead":[{"k":"諸澁枯涸","c":[0,1]}],"riv":[7,8,9,10,11],"pair":[]}]}]};
+</script>
+<script>
+/* 손맛 틀(JU) — 소리(모두 합성) · 멈칫 · 흔들림 · 튐 · 조각 · 숫자 올리기 · 박자 맞춰 차례로 울리기.
+   games/ 의 게임이 함께 쓴다. build.py 가 이 파일을 게임 페이지에 그대로 넣는다.
+   소리는 하나하나가 「(A, t, o) → 소리 마디들을 A.out 에 잇는 함수」라서, 같은 함수를 OfflineAudioContext 에 돌려 파형을 잴 수 있다(kit/test/sound.cjs). */
+(function (root) {
+  'use strict';
+  const JU = root.JU = { muted: false, fast: false, rush: false, calm: false, A: null };
+  const doc = root.document;
+  JU.fast = !!(root.location && /[?&]fast=1/.test(root.location.search));
+  JU.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------- 음 ----------
+  // 다섯 음 음계 둘. 밝은 쪽(솔 라 도 레 미)은 맞혔을 때, 어두운 쪽(라 도 레 미 솔)은 틀렸을 때 쓴다. 모든 가락이 이 안에서만 움직여서 소리끼리 부딪치지 않는다.
+  JU.BRIGHT = [0, 2, 5, 7, 9]; JU.DARK = [0, 3, 5, 7, 10]; JU.BASE = 196;
+  JU.note = (i, dark) => { const s = dark ? JU.DARK : JU.BRIGHT, n = s.length, o = Math.floor(i / n), k = ((i % n) + n) % n; return JU.BASE * Math.pow(2, (o * 12 + s[k]) / 12); };
+
+  // ---------- 소리 장치 ----------
+  function chain(ctx) {                                   // 소리 → 크기 → 누르개(겹쳐 울려도 찢어지지 않게) → 스피커
+    const out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    out.gain.value = .8;
+    comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 10; comp.attack.value = .002; comp.release.value = .16;
+    out.connect(comp); comp.connect(ctx.destination);
+    const n = Math.floor(ctx.sampleRate * 1.2), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let s = 22222;                                        // 씨앗이 정해진 잡음: 잴 때마다 같은 파형이 나온다
+    for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    return { ctx, out, noise: b };
+  }
+  JU.chain = chain;
+  JU.unlock = () => {
+    if (JU.fast) return;
+    if (JU.A) { if (JU.A.ctx.state === 'suspended') JU.A.ctx.resume().catch(() => {}); return; }
+    try { const C = root.AudioContext || root.webkitAudioContext; JU.A = chain(new C()); } catch (e) { JU.A = null; }
+  };
+  const live = () => { const A = JU.A; if (!A || JU.muted || JU.fast) return null; if (A.ctx.state === 'running') return A; A.ctx.resume().catch(() => {}); return null; };   // 잠든 장치에는 쌓아 두지 않는다
+
+  // ---------- 소리 조각 ----------
+  // 떨림 하나: f 에서 f2 로 미끄러지고, a 초 만에 커졌다가 dur 초에 걸쳐 사라진다
+  function osc(A, t, o) {
+    const c = A.ctx, s = c.createOscillator(), g = c.createGain(), dur = o.dur || .2, a = o.a || .004;
+    s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f, t);
+    if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+    if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(o.f * (o.vibAmt || .012), t + dur * .6); l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + dur + .05); }
+    const lv = Math.max(.0002, o.g || .3), top = o.drive ? 1 : lv;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let last = s;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lp2) f.frequency.exponentialRampToValueAtTime(o.lp2, t + dur); f.Q.value = o.q || .7; last.connect(f); last = f; }
+    last.connect(g); last = g;
+    if (o.drive) {                                        // 낮은 소리를 살짝 찌그러뜨려 배음을 얹는다: 작은 스피커(노트북 · 휴대폰)는 150Hz 아래를 못 내서, 배음이 없으면 북이 안 들린다
+      const w = c.createWaveShaper(), k = o.drive, n = 1024, cv = new Float32Array(n), v = c.createGain();
+      for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(k * x) / Math.tanh(k); }
+      w.curve = cv; v.gain.value = lv; last.connect(w); w.connect(v); last = v;
+    }
+    last.connect(o.to || A.out); s.start(t); s.stop(t + dur + .03);
+  }
+  // 잡음 한 줌: 거르개(type · f → f2)를 지나 dur 초에 걸쳐 사라진다
+  function nz(A, t, o) {
+    const c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), dur = o.dur || .08, a = o.a || .002;
+    s.buffer = A.noise; s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1500, t);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur); f.Q.value = o.q || .9;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, o.g || .3), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(o.to || A.out); s.start(t, (o.off || 0) % 1); s.stop(t + dur + .03);
+  }
+  JU.osc = osc; JU.nz = nz;
+
+  // ---------- 악기 ----------
+  const S = JU.SFX = {};
+  // 목탁: 속 빈 나무. 단추를 누를 때
+  S.wood = (A, t, o = {}) => { const f = o.f || 830, g = o.g || .5; osc(A, t, { f, dur: .085, g: g * .9, a: .001 }); osc(A, t, { f: f * 1.51, dur: .05, g: g * .45, a: .001 }); nz(A, t, { f: f * 2.4, dur: .014, g: g * .7, q: 1.2 }); };
+  // 딱: 얇고 마른 나무(죽비 · 서랍 닿는 소리)
+  S.clack = (A, t, o = {}) => { const g = o.g || .5; nz(A, t, { f: 2600, dur: .02, g: g, q: .8 }); osc(A, t, { f: o.f || 1250, dur: .035, g: g * .5, a: .001, type: 'triangle' }); };
+  // 북: 낮고 둥근 가죽. f 가 낮을수록 크고 무겁다
+  S.drum = (A, t, o = {}) => { const f = o.f || 96, g = o.g || .85, dur = o.dur || .34; osc(A, t, { f: f * 1.75, f2: f, glide: .045, dur, g: g * .8, a: .002, drive: 2.6 }); osc(A, t, { f: f * 3.1, f2: f * 2.1, glide: .03, dur: dur * .4, g: g * .3, a: .002 }); nz(A, t, { f: 620, f2: 260, dur: .055, g: g * .6, q: .7 }); nz(A, t, { f: 2200, dur: .01, g: g * .3, q: .8 }); };
+  // 북 테: 따닥
+  S.rim = (A, t, o = {}) => { const g = o.g || .45; nz(A, t, { f: 1800, dur: .018, g, q: 2 }); osc(A, t, { f: 620, dur: .04, g: g * .6, a: .001, type: 'triangle' }); };
+  // 징: 여러 쇠 떨림이 서로 조금 어긋나 울렁인다. 큰 마무리에만
+  S.gong = (A, t, o = {}) => {
+    const f = o.f || 147, g = o.g || .5, dur = o.dur || 2.4;
+    [[1, 1], [1.004, .7], [1.49, .5], [2.02, .42], [2.035, .3], [2.74, .22], [3.42, .12]].forEach(([m, v], i) => osc(A, t, { f: f * m * 1.025, f2: f * m, glide: .5, dur: dur * (1 - i * .09), g: g * v * .5, a: .012 }));
+    nz(A, t, { type: 'bandpass', f: 520, dur: .09, g: g * .5, q: .6 });
+  };
+  // 꽹: 얇은 쇠. 아주 짧게, 경고에만
+  S.kkwaeng = (A, t, o = {}) => { const g = o.g || .25; [1180, 1890, 2930, 4120].forEach((f, i) => osc(A, t, { f, dur: .16 - i * .02, g: g * (1 - i * .18), a: .001, type: 'triangle' })); nz(A, t, { type: 'highpass', f: 5000, dur: .05, g: g * .5 }); };
+  // 맑은 종(편경처럼): 맞혔을 때의 가락
+  S.chime = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .24, dur = o.dur || .9; osc(A, t, { f, dur, g, a: .003 }); osc(A, t, { f: f * 2.76, dur: dur * .5, g: g * .3, a: .002 }); osc(A, t, { f: f * 5.4, dur: dur * .22, g: g * .1, a: .001 }); };
+  // 줄 뜯기(가야금처럼): 뜯는 순간 살짝 높았다가 내려앉고, 끝에 떤다
+  S.pluck = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .32, dur = o.dur || .6; osc(A, t, { f: f * 1.03, f2: f, glide: .03, dur, g, a: .002, type: 'triangle', vib: o.vib || 0, vibAmt: .014 }); osc(A, t, { f: f * 2, dur: dur * .35, g: g * .25, a: .002, type: 'sawtooth', lp: 3200, lp2: 700 }); nz(A, t, { f: 2400, dur: .012, g: g * .35 }); };
+  // 엽전: 얇은 구리가 부딪치는 소리. i 를 주면 조금씩 다른 높이
+  S.coin = (A, t, o = {}) => { const k = 1 + ((o.i || 0) % 5) * .035, g = o.g || .22; osc(A, t, { f: 2680 * k, dur: .11, g, a: .001 }); osc(A, t, { f: 4010 * k, dur: .08, g: g * .6, a: .001 }); osc(A, t, { f: 5370 * k, dur: .05, g: g * .3, a: .001 }); nz(A, t, { type: 'highpass', f: 6000, dur: .012, g: g * .5 }); };
+  // 붓: 종이를 쓸고 지나간다
+  S.brush = (A, t, o = {}) => nz(A, t, { f: 700, f2: 2600, dur: o.dur || .2, g: o.g || .34, q: .7, a: .03, off: o.off || .1 });
+  // 종이: 넘기거나 밀 때
+  S.paper = (A, t, o = {}) => { nz(A, t, { f: 4200, f2: 3000, dur: o.dur || .11, g: o.g || .3, q: .6, a: .012, off: o.off || .3 }); nz(A, t, { f: 900, dur: .05, g: (o.g || .3) * .4, q: .5, off: .5 }); };
+  // 서랍: 나무가 밀려 나오다 턱에 걸린다
+  S.slide = (A, t, o = {}) => { const g = o.g || .3; nz(A, t, { type: 'lowpass', f: 260, f2: 620, dur: .15, g, q: .6, a: .02, off: .7 }); S.clack(A, t + .14, { g: g * .9, f: 760 }); };
+  // 도장: 쾅. 맨 앞의 딱(높은 소리) + 몸통(낮게 떨어지는 소리) + 책상이 울리는 꼬리. 세 겹이 한 점에서 같이 난다
+  S.stamp = (A, t, o = {}) => {
+    const g = o.g || 1;
+    nz(A, t, { f: 3200, dur: .012, g: g * .8, q: .7 }); nz(A, t, { type: 'lowpass', f: 1400, f2: 240, dur: .07, g: g * .7, q: .5 });
+    osc(A, t, { f: 420, f2: 150, glide: .05, dur: .09, g: g * .7, a: .001, type: 'triangle' });                 // 나무 책상을 친 「탁」(작은 스피커에서도 남는 가운데 소리)
+    osc(A, t, { f: 168, f2: 58, glide: .07, dur: .26, g: g * .8, a: .001, drive: 3 }); osc(A, t, { f: 84, f2: 41, glide: .1, dur: .34, g: g * .5, a: .002, drive: 2 });
+    nz(A, t + .012, { type: 'lowpass', f: 520, f2: 140, dur: .2, g: g * .32, q: .4, off: .9 });
+  };
+  // 둑: 틀렸을 때. 낮고 막힌 소리(귀를 찌르지 않게 높은 쪽을 깎았다)
+  S.thud = (A, t, o = {}) => { const g = o.g || .7; osc(A, t, { f: 118, f2: 62, glide: .12, dur: .3, g: g * .8, a: .002, drive: 2.2 }); osc(A, t, { f: 110, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); osc(A, t, { f: 116.5, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); nz(A, t, { type: 'lowpass', f: 500, dur: .05, g: g * .5 }); };
+  // 맥: 한 번 뛴다. depth 0(얕게 뜸) ~ 1(깊이 가라앉음) · tight 0(느슨) ~ 1(팽팽) · g 크기
+  S.beat = (A, t, o = {}) => {
+    const d = o.depth === undefined ? .5 : o.depth, tight = o.tight || 0, g = o.g || .5, f = 150 - d * 62, dur = .2 - tight * .1 + d * .06;
+    osc(A, t, { f: f * 1.6, f2: f, glide: .05 - tight * .02, dur, g: g * .85, a: .004 + (1 - tight) * .01, drive: 1.8 + tight });
+    nz(A, t, { f: 560 - d * 260 + tight * 700, dur: .03 + (1 - tight) * .015, g: g * (.5 + tight * .5 - d * .15), q: .8 });
+    if (o.string) osc(A, t, { f: f * 3, dur: .12, g: g * .22, type: 'triangle', a: .002 });            // 弦: 줄을 누른 듯한 떨림을 얹는다
+    if (o.roll) osc(A, t + .07, { f: f * 1.35, f2: f * .95, glide: .05, dur: dur * .8, g: g * .45, a: .012 });   // 滑: 구슬이 굴러 한 번 더 민다
+  };
+  // 짧은 삑(숫자가 올라갈 때): 음계의 음 하나
+  S.tick = (A, t, o = {}) => { const f = o.f || JU.note(5); osc(A, t, { f, dur: o.dur || .055, g: o.g || .2, a: .001, type: 'triangle' }); osc(A, t, { f: f * 2, dur: .03, g: (o.g || .2) * .35, a: .001 }); };
+  // 톡: 쪽지가 붙을 때
+  S.pop = (A, t, o = {}) => { const f = o.f || 420; osc(A, t, { f, f2: f * 1.9, glide: .05, dur: .08, g: o.g || .24, a: .002 }); };
+  // 휙: 화면이 넘어갈 때
+  S.whoosh = (A, t, o = {}) => nz(A, t, { f: o.up ? 400 : 2400, f2: o.up ? 2400 : 400, dur: o.dur || .22, g: o.g || .3, q: .8, a: .05, off: .2 });
+  // 방울: 딸랑(다음 사람이 들어올 때)
+  S.bell = (A, t, o = {}) => { const g = o.g || .16; [0, .09].forEach((d, i) => { osc(A, t + d, { f: 2093 * (i ? 1.19 : 1), dur: .22, g, a: .001 }); osc(A, t + d, { f: 2093 * 2.7 * (i ? 1.19 : 1), dur: .08, g: g * .3, a: .001 }); }); };
+  // 부채: 촤락 펴지는 소리(세 번 빠르게 스친다)
+  S.fan = (A, t, o = {}) => [0, .035, .07].forEach((d, i) => nz(A, t + d, { f: 1800 + i * 900, dur: .045, g: (o.g || .3) * (1 - i * .15), q: 1.1, a: .004, off: .13 * i }));
+  // 가락: 음계의 음 번호들을 gap 초 간격으로. inst 는 위의 악기 이름
+  S.run = (A, t, o = {}) => (o.notes || [5, 6, 7, 9]).forEach((n, i) => S[o.inst || 'chime'](A, t + i * (o.gap || .075), { f: JU.note(n, o.dark), g: (o.g || .14) * (i === (o.notes || [0, 0, 0, 0]).length - 1 ? 1.15 : 1), dur: o.dur }));
+
+  // 지금 울린다. at 은 몇 초 뒤
+  // o.at 은 몇 초 뒤, o.t 는 소리 시계의 시각(박에 맞출 때)
+  JU.play = (name, o) => { const A = live(); if (!A || !S[name]) return; try { S[name](A, (o && o.t) || A.ctx.currentTime + ((o && o.at) || 0), o || {}); } catch (e) { /* 소리 하나가 안 나도 놀이는 간다 */ } };
+
+  // ---------- 박(박자를 이어 가는 바닥 소리) ----------
+  // 맥박 · 북 박처럼 놀이 내내 이어지는 박. 소리 시계로 미리 예약해서 화면이 바빠도 박이 흔들리지 않는다.
+  const bed = JU.bed = { on: false, bpm: 72, fn: null, onBeat: null, i: 0, next: 0, t0: 0, timer: 0, hold: false };
+  function pump() {
+    const A = live(); if (!A || !bed.on || bed.hold) { if (A) bed.next = Math.max(bed.next, A.ctx.currentTime + .05); return; }
+    const now = A.ctx.currentTime; if (bed.next < now) bed.next = now + .03;
+    while (bed.next < now + .12) {
+      const w = bed.next, i = bed.i++; let step = 60 / Math.max(20, bed.bpm), gap = 1;
+      try { const r = bed.fn && bed.fn(A, w, i); if (typeof r === 'number') gap = r; } catch (e) { /* 박 하나를 건너뛴다 */ }
+      if (bed.onBeat) root.setTimeout(bed.onBeat, Math.max(0, (w - now) * 1000), i);
+      bed.t0 = w; bed.next = w + step * gap;
+    }
+  }
+  bed.start = (fn, bpm, onBeat) => { bed.fn = fn; bed.bpm = bpm || bed.bpm; bed.onBeat = onBeat || null; bed.i = 0; bed.next = 0; bed.t0 = 0; bed.on = true; if (!bed.timer && !JU.fast) bed.timer = root.setInterval(pump, 30); };
+  // 박을 잘게 나눈 다음 칸이 오는 때: { t: 소리 시계의 시각, ms: 지금부터 몇 ms 뒤, step: 한 칸의 길이(ms) }. 칸은 0.2초를 넘지 않게 나눈다.
+  // 누른 순간의 소리는 바로 내고, 뒤따르는 소리(증상이 적히는 소리 같은 것)를 이 칸에 맞추면 박을 타는 것처럼 들린다. 박이 안 돌면 바로
+  bed.grid = () => {
+    const A = live(), beat = 60 / Math.max(20, bed.bpm); let div = 1; while (beat / div > .2) div *= 2;
+    const step = beat / div;
+    if (!A || !bed.on || !bed.t0) return { t: 0, ms: 0, step: step * 1000 };
+    const now = A.ctx.currentTime, k = Math.ceil((now + .015 - bed.t0) / step), t = bed.t0 + k * step;
+    return { t, ms: Math.max(0, (t - now) * 1000), step: step * 1000 };
+  };
+  bed.stop = () => { bed.on = false; if (bed.timer) { root.clearInterval(bed.timer); bed.timer = 0; } };
+  if (doc) doc.addEventListener('visibilitychange', () => { bed.hold = doc.hidden; });
+
+  // ---------- 때 맞추기 ----------
+  JU.wait = ms => new Promise(r => (JU.fast || JU.rush || ms <= 0) ? r() : root.setTimeout(r, ms));
+  // 멈칫: 움직이던 것이 ms 동안 그대로 얼었다가 간다. 세게 친 순간을 눈에 남긴다
+  JU.stop = ms => {
+    if (JU.fast || JU.rush || JU.calm || !doc || !doc.getAnimations) return Promise.resolve();
+    const an = doc.getAnimations().filter(a => a.playState === 'running'); an.forEach(a => a.pause());
+    return new Promise(r => root.setTimeout(() => { an.forEach(a => { try { a.play(); } catch (e) { /* 그새 지워진 것 */ } }); r(); }, ms));
+  };
+  // 차례로: 하나하나 fn 을 부르고 gap 만큼 쉰다. 뒤로 갈수록 빨라진다(accel < 1)
+  JU.cadence = async (items, fn, o = {}) => { let g = o.gap || 150; for (let i = 0; i < items.length; i++) { await fn(items[i], i); await JU.wait(g); g = Math.max(o.min || 60, g * (o.accel || .9)); } };
+
+  // ---------- 움직임 ----------
+  const anim = (el, frames, opt) => { if (!el || !el.animate || JU.fast) return null; try { return el.animate(frames, opt); } catch (e) { return null; } };
+  // 흔들림: 세게 맞은 판이 덜덜 떨다 멎는다
+  JU.shake = (el, o = {}) => {
+    const p = (o.power || 8) * (JU.calm ? .25 : 1), n = o.n || 7, fr = [{ transform: 'translate(0,0)' }];
+    for (let i = 1; i < n; i++) { const k = 1 - i / n, sx = (i % 2 ? 1 : -1) * p * k, sy = ((i * 7) % 3 - 1) * p * .55 * k; fr.push({ transform: `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${((o.rot || 0) * k * (i % 2 ? 1 : -1)).toFixed(2)}deg)` }); }
+    fr.push({ transform: 'translate(0,0)' });
+    return anim(el, fr, { duration: o.ms || 280, easing: 'linear' });
+  };
+  // 튐: 커졌다가 살짝 눌렸다가 제자리
+  JU.punch = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 1})` }, { transform: `scale(${o.s || 1.16})`, offset: .28 }, { transform: 'scale(.97)', offset: .62 }, { transform: 'scale(1)' }], { duration: o.ms || 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  // 눌림: 위에서 눌려 납작해졌다가 튀어 오른다
+  JU.squash = (el, o = {}) => anim(el, [{ transform: 'scale(1,1)' }, { transform: `scale(${1 + (o.k || .12)},${1 - (o.k || .12)})`, offset: .25 }, { transform: `scale(${1 - (o.k || .12) * .5},${1 + (o.k || .12) * .6})`, offset: .6 }, { transform: 'scale(1,1)' }], { duration: o.ms || 260, easing: 'ease-out' });
+  // 떨어져 꽂힘: 위에서 크게 내려와 쾅(도장)
+  JU.slam = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 2.6}) rotate(${o.rot0 || -14}deg)`, opacity: 0 }, { transform: `scale(.92) rotate(${o.rot || -6}deg)`, opacity: 1, offset: .55 }, { transform: `scale(1.05) rotate(${o.rot || -6}deg)`, offset: .75 }, { transform: `scale(1) rotate(${o.rot || -6}deg)`, opacity: 1 }], { duration: o.ms || 220, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+  // 들어옴 · 나감
+  JU.enter = (el, o = {}) => anim(el, [{ transform: `translate(${o.x || 0}px,${o.y === undefined ? 14 : o.y}px) scale(${o.s || .96})`, opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,.9,.3,1.2)', delay: o.delay || 0, fill: 'backwards' });
+  JU.leave = (el, o = {}) => anim(el, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${o.x || 0}px,${o.y === undefined ? -18 : o.y}px) rotate(${o.rot || 0}deg)`, opacity: 0 }], { duration: o.ms || 200, easing: 'ease-in', fill: 'forwards' });
+  JU.mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+  // ---------- 번쩍 · 조각 · 떠오르는 글 ----------
+  let fx = null, parts = [], raf = 0, flashEl = null;
+  function layer() {
+    if (fx || !doc || JU.fast) return fx;
+    fx = doc.createElement('canvas'); fx.id = 'ju-fx'; fx.setAttribute('aria-hidden', 'true');
+    fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    doc.body.appendChild(fx);
+    flashEl = doc.createElement('div'); flashEl.setAttribute('aria-hidden', 'true'); flashEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:89;opacity:0';
+    doc.body.appendChild(flashEl);
+    return fx;
+  }
+  function draw() {
+    raf = 0; if (!fx) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1), w = root.innerWidth, h = root.innerHeight;
+    if (fx.width !== Math.round(w * dpr) || fx.height !== Math.round(h * dpr)) { fx.width = Math.round(w * dpr); fx.height = Math.round(h * dpr); }
+    const c = fx.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const now = root.performance.now(); let alive = 0;
+    for (const p of parts) {
+      const k = (now - p.t0) / p.life; if (k >= 1) continue; alive++;
+      const dt = Math.min(.05, (now - p.t) / 1000); p.t = now;
+      if (p.ring) { c.globalAlpha = (1 - k) * .8; c.strokeStyle = p.color; c.lineWidth = p.size * (1 - k) + 1; c.beginPath(); c.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3)), 0, 6.283); c.stroke(); continue; }
+      p.vy += p.grav * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.spin * dt;
+      c.globalAlpha = k < .7 ? 1 : (1 - k) / .3; c.fillStyle = p.color;
+      const s = p.size * (p.shrink ? 1 - k * .7 : 1);
+      if (p.shape === 'dot') { c.beginPath(); c.arc(p.x, p.y, s, 0, 6.283); c.fill(); }
+      else { c.save(); c.translate(p.x, p.y); c.rotate(p.a); if (p.shape === 'coin') { c.beginPath(); c.ellipse(0, 0, s, s * Math.abs(Math.cos(p.a * 2)) + 1, 0, 0, 6.283); c.fill(); c.globalCompositeOperation = 'destination-out'; c.fillRect(-s * .28, -s * .28, s * .56, s * .56); c.globalCompositeOperation = 'source-over'; } else c.fillRect(-s, -s * .45, s * 2, s * .9); c.restore(); }
+    }
+    c.globalAlpha = 1;
+    if (alive) raf = root.requestAnimationFrame(draw); else { parts = []; c.clearRect(0, 0, w, h); }
+  }
+  // 조각이 튄다. shape: dot(먹물 · 불티) · shard(종잇조각) · coin(엽전)
+  JU.burst = (x, y, o = {}) => {
+    if (JU.fast || !layer()) return;
+    const n = Math.round((o.n || 14) * (JU.calm ? .4 : 1)), cols = o.colors || ['#fff'], now = root.performance.now(), sp = o.speed || 320, a0 = o.angle === undefined ? -Math.PI / 2 : o.angle, spread = o.spread === undefined ? Math.PI * 2 : o.spread;
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * spread, v = sp * (.35 + Math.random() * .65); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: o.grav === undefined ? 900 : o.grav, drag: o.drag || 1.6, size: (o.size || 4) * (.6 + Math.random() * .7), color: cols[i % cols.length], life: (o.life || 600) * (.7 + Math.random() * .5), t0: now, t: now, a: Math.random() * 6.28, spin: (Math.random() - .5) * 14, shape: o.shape || 'dot', shrink: o.shrink !== false }); }
+    if (!raf) raf = root.requestAnimationFrame(draw);
+  };
+  // 둥근 물결이 퍼진다(친 자리)
+  JU.ring = (x, y, o = {}) => { if (JU.fast || JU.calm || !layer()) return; const now = root.performance.now(); parts.push({ ring: true, x, y, r0: o.r0 || 8, r1: o.r || 90, size: o.size || 6, color: o.color || '#fff', life: o.life || 380, t0: now, t: now }); if (!raf) raf = root.requestAnimationFrame(draw); };
+  // 번쩍
+  JU.flash = (color, o = {}) => { if (JU.fast || !layer()) return; flashEl.style.background = color || '#fff'; anim(flashEl, [{ opacity: (o.a || .35) * (JU.calm ? .4 : 1) }, { opacity: 0 }], { duration: o.ms || 180, easing: 'ease-out' }); };
+  // 글이 떠올랐다 사라진다(+3냥 같은 것)
+  JU.float = (x, y, html, o = {}) => {
+    if (JU.fast || !doc) return;
+    const el = doc.createElement('div'); el.className = 'ju-float ' + (o.cls || ''); el.innerHTML = html;
+    el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,-50%);pointer-events:none;z-index:91;white-space:nowrap`;
+    doc.body.appendChild(el);
+    const a = anim(el, [{ transform: 'translate(-50%,-30%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.12)', opacity: 1, offset: .2 }, { transform: `translate(-50%,${-(o.rise || 150)}%) scale(1)`, opacity: 1, offset: .7 }, { transform: `translate(-50%,${-(o.rise || 150) - 40}%) scale(1)`, opacity: 0 }], { duration: o.ms || 900, easing: 'ease-out' });
+    if (a) a.onfinish = () => el.remove(); else el.remove();
+  };
+  // 숫자가 차르르 올라간다. 한 칸마다 음이 하나씩 올라가는 삑
+  JU.count = async (el, a, b, o = {}) => {
+    const fmt = o.fmt || (v => String(v)), n = Math.min(Math.abs(b - a), o.steps || 18);
+    if (JU.fast || JU.rush || n <= 0) { el.textContent = fmt(b); return; }
+    const gap = Math.max(22, Math.min(70, (o.ms || 520) / n));
+    for (let i = 1; i <= n; i++) {
+      if (JU.rush) break;
+      el.textContent = fmt(Math.round(a + (b - a) * i / n));
+      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i });
+      await JU.wait(gap);
+    }
+    el.textContent = fmt(b);
+  };
+  // 손에 오는 떨림: 컨트롤러 · (되는 기기에서는) 휴대폰
+  JU.rumble = (ms, weak, strong) => {
+    if (JU.muted || JU.fast) return;
+    try { Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); }); } catch (e) { /* 떨지 못하는 패드 */ }
+    try { if (root.navigator.vibrate && JU.touch) root.navigator.vibrate(Math.min(60, ms)); } catch (e) { /* 떨지 못하는 기기 */ }
+  };
+  if (doc) doc.addEventListener('touchstart', () => { JU.touch = true; }, { passive: true, once: true });
+
+  // ---------- 묶음: 자주 쓰는 한 방 ----------
+  // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 세 겹 + 멈칫 + 흔들림 + 물결 + 조각 + 손 떨림이 한 점에서 같이 난다
+  JU.bang = async (el, o = {}) => {
+    const m = el ? JU.mid(el) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+    JU.play('stamp', { g: o.g || 1 }); JU.rumble(o.buzz || 140, .5, 1);
+    JU.ring(m.x, m.y, { color: o.color || '#c8372d', r: o.r || 120 });
+    JU.burst(m.x, m.y, { n: o.n || 18, colors: o.colors || [o.color || '#c8372d', '#7d1f18', '#e9b9a8'], speed: 420, life: 520, size: 4, grav: 1100 });
+    if (o.flash !== false) JU.flash(o.color || '#c8372d', { a: .16 });
+    await JU.stop(o.stop === undefined ? 70 : o.stop);
+    JU.shake(o.shake || (doc && doc.getElementById('app')) || el, { power: o.power || 9, ms: 300 });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
+   브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
+   닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, cfg.swap() 이 그것을 손으로 뒤집는다.
+   짚은 자리는 줄 단위로 옮긴다(누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 화면이 여러 구역(차트 · 약장처럼 나란히 놓인 판)이면
+   줄은 구역 안에서만 만들고, 구역 끝에서 더 누르면 그 방향에 있는 다른 구역의 가장 가까운 단추로 건너간다(옆에 아무것도 없을 때만 줄 끝에서 반대쪽으로 넘어간다).
+
+   PD.init({
+     root:  () => 지금 단추를 찾을 곳(창이 떠 있으면 그 창),
+     ctx:   () => 상황 이름. 바뀌면 짚을 자리를 pick 으로 다시 정한다,
+     pick:  (단추들, 상황, 방금 있던 자리) => 처음 짚을 단추(없으면 null: 미리 짚지 않는다),
+     key:   단추 → 다시 그려도 같은 이름(없으면 id · data-k),
+     zone:  단추 → 구역 이름(없으면 화면 전체가 한 구역),
+     wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
+     scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
+     on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
+     swap:  () => A · B 를 손으로 뒤집었는가,
+     note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
+     move:  () => 자리를 옮겼을 때(소리),
+     any:   () => 어느 단추든 새로 눌렸을 때
+   })
+   PD.sync()  다시 그린 뒤 · 창을 여닫은 뒤에 부른다      PD.step(t)  한 번 읽고 움직인다(검사에서 직접 부른다)
+   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래 */
+(function (root) {
+  'use strict';
+  const doc = root.document, nav = root.navigator;
+  const PD = root.PD = { on: false, name: '', flip: false, blocked: !(nav && nav.getGamepads), old: {}, dir: 0, at: 0, t: 0, key: '', ctx: null, cx: 0, pt: null, cfg: null, last: {}, was: null };
+  const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
+  PD.nice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
+  const keyOf = el => (PD.cfg.key && PD.cfg.key(el)) || (el.id ? '#' + el.id : el.dataset.k || '');
+  const zoneOf = el => (PD.cfg.zone && PD.cfg.zone(el)) || '';
+  function list() { const r = PD.cfg.root(); return r ? Array.from(r.querySelectorAll('button,[data-pad]')).filter(b => !b.disabled && b.offsetParent !== null && keyOf(b)) : []; }
+  function rows(ls) {
+    const out = [];
+    ls.map(e => Object.assign(mid(e), { e })).sort((a, b) => a.y - b.y).forEach(o => { const r = out[out.length - 1]; if (r && Math.abs(o.y - r.y) < Math.min(o.h, r.h) * .5) r.it.push(o); else out.push({ y: o.y, h: o.h, it: [o] }); });
+    out.forEach(r => r.it.sort((a, b) => a.x - b.x));
+    return out;
+  }
+  PD.near = (ls, pt) => ls.reduce((a, b) => { const p = mid(a), q = mid(b); return Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(p.x - pt.x, p.y - pt.y) ? b : a; });
+  function show() {
+    doc.querySelectorAll('.padc').forEach(e => e.classList.remove('padc'));
+    if (!PD.on || !PD.key) return null;
+    const el = list().find(e => keyOf(e) === PD.key) || null;
+    if (el) el.classList.add('padc');
+    return el;
+  }
+  PD.cur = show;
+  function set(el, keepX, still) {
+    PD.key = el ? keyOf(el) : '';
+    const on = show(); if (!on) return;
+    const m = mid(on); PD.pt = { x: m.x, y: m.y }; if (!keepX) PD.cx = m.x;
+    PD.last[zoneOf(on)] = PD.key;
+    if (!still && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  PD.set = set;
+  PD.sync = () => {
+    if (!PD.on || !PD.cfg) return;
+    const ls = list(), ctx = PD.cfg.ctx();
+    const moved = ctx !== PD.ctx;
+    let el = ls.find(e => keyOf(e) === PD.key) || null;
+    if (moved) {                                       // 창을 열었다 닫으면 열기 전에 짚던 자리로 돌아온다
+      const was = PD.was; PD.was = { ctx: PD.ctx, key: PD.key }; PD.ctx = ctx; PD.last = {};
+      el = (was && was.ctx === ctx && ls.find(e => keyOf(e) === was.key)) || null;
+    }
+    if (!el) el = PD.cfg.pick ? PD.cfg.pick(ls, ctx, PD.pt) : ls[0] || null;
+    set(el, false, moved);                             // 화면이 바뀐 순간에는 굴리지 않는다(긴 창이 맨 아래 단추까지 내려가 버리지 않게)
+  };
+  // 다른 구역에서 그 방향에 있는 가장 가까운 단추. 옆으로 갈 때는 나란히 놓인 것(세로로 겹치는 것)만 본다
+  function cross(ls, cur, d) {
+    const p = cur.getBoundingClientRect(), pm = mid(cur), z = zoneOf(cur); let best = null, bs = Infinity;
+    for (const e of ls) {
+      if (zoneOf(e) === z) continue;
+      const q = e.getBoundingClientRect(), qm = mid(e);
+      const there = d === 1 ? q.right <= p.left + 2 : d === 2 ? q.left >= p.right - 2 : d === 3 ? q.bottom <= p.top + 2 : q.top >= p.bottom - 2;
+      if (!there || (d < 3 && !(q.bottom > p.top + 2 && q.top < p.bottom - 2))) continue;
+      const sc = d < 3 ? Math.abs(qm.y - pm.y) * 4 + Math.abs(qm.x - pm.x) : Math.abs(qm.x - PD.cx) * 4 + Math.abs(qm.y - pm.y);
+      if (sc < bs) { bs = sc; best = e; }
+    }
+    return best;
+  }
+  function move(d) {                                   // 1 왼쪽 · 2 오른쪽 · 3 위 · 4 아래. 옮겼으면 true
+    const ls = list(); if (!ls.length) return false;
+    const cur = ls.find(e => keyOf(e) === PD.key);
+    if (!cur) { set((PD.cfg.pick && PD.cfg.pick(ls, PD.ctx, PD.pt)) || (PD.pt ? PD.near(ls, PD.pt) : ls[0])); return true; }
+    const z = zoneOf(cur), rs = rows(ls.filter(e => zoneOf(e) === z)), ri = rs.findIndex(r => r.it.some(o => o.e === cur)), row = rs[ri], ci = row.it.findIndex(o => o.e === cur);
+    if (d < 3) {
+      const k = ci + (d === 1 ? -1 : 1);
+      const to = row.it[k] ? row.it[k].e : cross(ls, cur, d) || (PD.cfg.wrap && PD.cfg.wrap(cur) ? row.it[(k + row.it.length) % row.it.length].e : null);
+      if (to && to !== cur) { set(to); return true; }
+      return false;
+    }
+    const nr = rs[ri + (d === 3 ? -1 : 1)];
+    if (nr) { set(nr.it.reduce((a, b) => Math.abs(b.x - PD.cx) < Math.abs(a.x - PD.cx) ? b : a).e, true); return true; }      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+    const to = cross(ls, cur, d);
+    if (to) { set(to); return true; }
+    return false;
+  }
+  PD.move = move;
+  PD.jump = (z, first) => {
+    const ls = list().filter(e => zoneOf(e) === z); if (!ls.length) return false;
+    const el = ls.find(e => keyOf(e) === PD.last[z]) || (first && first(ls)) || ls[0];
+    if (keyOf(el) === PD.key) return false;
+    set(el); return true;
+  };
+  function read() {
+    let ls;
+    try { ls = nav.getGamepads(); } catch (e) { PD.blocked = true; note(); return null; }
+    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, swap = !!(PD.cfg.swap && PD.cfg.swap());
+    for (const p of Array.from(ls || [])) {
+      if (!p || p.connected === false || !p.buttons) continue;
+      const flip = /xbox|xinput|045e/i.test(p.id) !== swap;
+      const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
+      const put = (k, v) => { if (v) o.b[k] = true; };
+      put('ok', dn(flip ? 0 : 1)); put('back', dn(flip ? 1 : 0)); put('x', dn(flip ? 2 : 3)); put('y', dn(flip ? 3 : 2));
+      put('l', dn(4)); put('r', dn(5)); put('zl', dn(6)); put('zr', dn(7)); put('minus', dn(8)); put('plus', dn(9)); put('up', dn(12)); put('down', dn(13)); put('left', dn(14)); put('right', dn(15));
+      const ax = p.axes || [], big = (v, w) => Math.abs(v || 0) > Math.abs(w) ? v : w;
+      o.x = big(ax[0], o.x); o.y = big(ax[1], o.y); o.ry = big(ax[3], o.ry);
+      if (!o.n++) { o.name = p.id; o.flip = flip; }
+    }
+    return o.n ? o : null;
+  }
+  function note() { if (PD.cfg && PD.cfg.note) PD.cfg.note({ on: PD.on, name: PD.nice(PD.name), flip: PD.flip, blocked: PD.blocked }); }
+  PD.note = note;
+  PD.step = t => {
+    const o = read(), cfg = PD.cfg;
+    if (!o) { if (PD.on) { PD.on = false; PD.name = ''; doc.body.classList.remove('padon'); show(); note(); } PD.old = {}; PD.dir = 0; return; }
+    const dt = Math.min(50, Math.max(0, t - PD.t)); PD.t = t;
+    const dir = o.b.left ? 1 : o.b.right ? 2 : o.b.up ? 3 : o.b.down ? 4 : Math.max(Math.abs(o.x), Math.abs(o.y)) < .5 ? 0 : Math.abs(o.x) > Math.abs(o.y) ? (o.x < 0 ? 1 : 2) : (o.y < 0 ? 3 : 4);
+    if (!PD.on || o.name !== PD.name || o.flip !== PD.flip) {
+      const first = !PD.on;
+      PD.on = true; PD.name = o.name; PD.flip = o.flip; doc.body.classList.add('padon'); note();
+      if (first) { PD.ctx = null; PD.sync(); PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
+    }
+    const prev = PD.old, just = k => !!o.b[k] && !prev[k];
+    const step = !!dir && (dir !== PD.dir || t >= PD.at);
+    if (step) PD.at = t + (dir === PD.dir ? 170 : 380);
+    if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
+    PD.old = o.b; PD.dir = dir;
+    const box = cfg.scroll && cfg.scroll();
+    if (step) { const went = move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
+    if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
+    if (just('ok')) { const el = show(); if (el) el.click(); return; }
+    for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }
+  };
+  PD.init = cfg => {
+    PD.cfg = cfg; note();
+    if (PD.blocked || (root.JU && root.JU.fast) || /[?&]fast=1/.test(root.location.search)) return;       // 검사에서는 스스로 읽지 않는다(PD.step 을 직접 부른다)
+    const loop = t => { try { PD.step(t); } catch (e) { root.console.error(e); } root.requestAnimationFrame(loop); };
+    root.requestAnimationFrame(loop);
+  };
+})(window);
+
+</script>
+<script>
+/* 원님 재판 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다)
+   사건 하나: ① 고변(증언 한두 마디)을 듣고 마당에 꿇어앉은 피고 가운데 범인을 지목한다
+              ② 맞으면 피고가 닮은 상대에게 죄를 떠넘긴다 → 증언이 하나씩 나오고, 그것이 둘 가운데 누구의 것인지 가른다(대질)
+   틀리게 지목하면 오판(셋이면 파직). 대질에서 헛짚으면 덤과 연승을 잃는다. */
+(function (root) {
+  'use strict';
+  const JP = root.JP = {};
+
+  // 숫자는 여기 한 곳에만 둔다
+  JP.RULE = {
+    cases: 8,         // 하루 사건 수
+    base: 3,          // 범인을 바르게 지목한 값(냥)
+    early: 2,         // 첫 마디만 듣고 지목한 덤(둘째 마디가 있는 사건에서 · 족보를 안 봤을 때)
+    hit: 1,           // 대질에서 증언 하나를 바르게 가른 값
+    win: 2,           // 대질을 끝까지 이긴 덤
+    combo: 3,         // 연승 덤의 한도(둘째 사건부터 +1, +2, +3)
+    anger: 3,         // 오판(원성). 다 차면 그날로 파직
+    duel: 3,          // 대질에 나오는 증언 수(모자라면 있는 만큼)
+    beats: { slow: 0, mid: 8, fast: 5 },   // 대질 증언 하나에 주는 북 박 수. slow 는 세지 않는다
+    pass: 60,         // 하루 녹봉이 이만큼이고 파직되지 않았으면 그 날을 뗀 것
+  };
+
+  // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
+  JP.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const pickW = (rnd, items, w) => {
+    const ws = items.map(w), sum = ws.reduce((x, y) => x + y, 0); let r = rnd() * sum;
+    for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  };
+  const shuffle = (rnd, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+  // ---------- 자료 ----------
+  // days[날] = { id, han, ko, sub, kind, cols, yard }. yard[피고] = { s, ko, grp, st 증언들, lead 고변들, riv 떠넘길 상대들, pair 덱의 감별 상대 }
+  JP.load = data => {
+    const D = JP.D = { lab: data.lab, days: data.days.map((d, di) => Object.assign({}, d, { i: di, yard: d.yard.map((y, i) => Object.assign({}, y, { i })) })) };
+    return D;
+  };
+  // stats[열쇠] = [본 횟수, 깨끗이 맞힌 횟수]. 틀렸던 사건 · 아직 못 본 사건이 더 자주 나온다
+  JP.weight = (stats, key) => { const s = stats && stats[key]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
+
+  // ---------- 사건 하나 ----------
+  function makeCase(day, p, rnd, no) {
+    const y = day.yard[p.x], L = y.lead[p.li];
+    const rv = y.riv[Math.floor(rnd() * y.riv.length)];
+    return { no, key: p.k, x: p.x, li: p.li, clues: L.c.map(c => y.st[c]), shown: 1, rival: rv, deck: y.pair.indexOf(rv) >= 0, flip: rnd() < .5, dseed: Math.floor(rnd() * 4294967296), duel: [], at: 0, left: 0,
+      helped: false, picked: null, ok: null, early: false, hits: 0, won: null, miss: null, earn: 0, bonus: 0 };
+  }
+  // 대질 증언은 지목한 순간에 정한다: 둘 가운데 한쪽에만 있는 것. 양쪽에서 적어도 하나씩 나오고, 고변에서 이미 들은 마디(shown 개)는 안 들은 것이 떨어졌을 때만 다시 나온다
+  function makeDuel(day, c, shown) {
+    const R = JP.RULE, rnd = JP.rng(c.dseed), y = day.yard[c.x], z = day.yard[c.rival], tx = {}, tz = {}, seen = {};
+    y.st.forEach(s => { tx[s.t] = 1; }); z.st.forEach(s => { tz[s.t] = 1; }); c.clues.slice(0, shown).forEach(s => { seen[s.t] = 1; });
+    const ox = y.st.filter(s => !tz[s.t]), oz = z.st.filter(s => !tx[s.t]);
+    const n = Math.min(R.duel, ox.length + oz.length);
+    let kx = n <= 2 ? 1 : (rnd() < .5 ? 1 : 2);
+    kx = Math.max(n - oz.length, Math.min(kx, ox.length, n - 1));
+    const fresh = shuffle(rnd, ox.filter(s => !seen[s.t])), old = shuffle(rnd, ox.filter(s => seen[s.t]));
+    return shuffle(rnd, fresh.concat(old).slice(0, kx).map(s => ({ t: s.t, ko: s.ko, r: s.r, own: 'x' }))
+      .concat(shuffle(rnd, oz.slice()).slice(0, n - kx).map(s => ({ t: s.t, ko: s.ko, r: s.r, own: 'y' }))));
+  }
+  JP.makeDuel = makeDuel;
+  JP.makeCase = makeCase;
+
+  // ---------- 하루 ----------
+  // di 날(0부터). opt.pace 는 slow · mid · fast, opt.n 은 사건 수
+  JP.day = (di, seed, stats, opt) => {
+    const R = JP.RULE, D = JP.D, day = D.days[di], rnd = JP.rng(seed), o = opt || {}, n = o.n || R.cases;
+    const pool = []; day.yard.forEach(y => y.lead.forEach((L, li) => pool.push({ x: y.i, li, k: day.id + '|' + L.k })));
+    const usedX = {}, usedK = {}, cases = []; let last = -1;
+    const spread = day.kind !== 'jo';                    // 조문의 날은 같은 귀속(火 · 熱)이 여러 번 나와도 된다
+    for (let c = 0; c < n; c++) {
+      const tries = [p => !usedK[p.k] && (!spread || !usedX[p.x]) && p.x !== last, p => !usedK[p.k] && p.x !== last, p => !usedK[p.k], p => p.x !== last, () => true];
+      let cand = [];
+      for (const f of tries) { cand = pool.filter(f); if (cand.length) break; }
+      const p = pickW(rnd, cand, q => JP.weight(stats, q.k));
+      usedX[p.x] = 1; usedK[p.k] = 1; last = p.x;
+      cases.push(makeCase(day, p, rnd, c + 1));
+    }
+    return { di, seed, pace: o.pace in R.beats ? o.pace : 'mid', cases, n: cases.length, pos: -1, cur: null, phase: 'idle',
+      coins: 0, fees: 0, duels: 0, bonus: 0, anger: 0, streak: 0, top: 0, closed: false, log: [] };
+  };
+  const beatsOf = S => JP.RULE.beats[S.pace] || 0;
+
+  // 다음 사건을 부른다
+  JP.begin = S => {
+    if (S.phase !== 'idle' || S.pos + 1 >= S.n) return null;
+    S.pos++; S.cur = S.cases[S.pos]; S.phase = 'hear';
+    return S.cur;
+  };
+  // 고변을 한 마디 더 듣는다
+  JP.canMore = S => S.phase === 'hear' && S.cur.shown < S.cur.clues.length;
+  JP.more = S => { if (!JP.canMore(S)) return null; return S.cur.clues[S.cur.shown++]; };
+  // 족보를 편다(그 사건은 한마디 덤과 연승이 없다)
+  JP.book = S => { if (S.phase !== 'hear') return false; S.cur.helped = true; return true; };
+  // 범인을 지목한다
+  JP.accuse = (S, i) => {
+    if (S.phase !== 'hear') return null;
+    const R = JP.RULE, c = S.cur, day = JP.D.days[S.di];
+    if (!day.yard[i]) return null;
+    c.picked = i; c.ok = i === c.x;
+    if (!c.ok) { S.anger++; S.streak = 0; S.phase = 'review'; S.log.push(c); return { ok: false, x: c.x, picked: i, earn: 0, anger: S.anger }; }
+    c.early = !c.helped && c.shown === 1 && c.clues.length > 1;
+    const earn = R.base + (c.early ? R.early : 0);
+    c.earn += earn; S.coins += earn; S.fees += earn;
+    S.log.push(c);
+    c.duel = makeDuel(day, c, c.shown);
+    if (c.duel.length) { S.phase = 'duel'; c.at = 0; c.left = beatsOf(S); return { ok: true, x: c.x, early: c.early, earn, duel: true }; }
+    const f = finish(S, true);
+    return { ok: true, x: c.x, early: c.early, earn: earn + f.bonus, duel: false, bonus: f.bonus, streak: S.streak };
+  };
+  // 사건을 깨끗이 끝냈다: 연승(족보를 본 사건은 연승에 넣지 않는다)
+  function finish(S, clean) {
+    const R = JP.RULE, c = S.cur; let bonus = 0;
+    if (clean && !c.helped) { S.streak++; S.top = Math.max(S.top, S.streak); bonus = Math.min(R.combo, S.streak - 1); c.bonus = bonus; c.earn += bonus; S.coins += bonus; S.bonus += bonus; }
+    S.phase = 'done';
+    return { bonus };
+  }
+  // 대질: 지금 증언이 누구의 것인가. side = 'x'(지목한 피고) · 'y'(떠넘긴 상대) · null(북이 다 울릴 때까지 못 가름)
+  JP.sort = (S, side) => {
+    if (S.phase !== 'duel') return null;
+    const R = JP.RULE, c = S.cur, st = c.duel[c.at], ok = side === st.own;
+    if (!ok) { c.won = false; c.miss = { at: c.at, side: side || null }; S.streak = 0; S.phase = 'review'; return { ok: false, st, own: st.own, side: side || null, timeout: !side, earn: 0 }; }
+    c.hits++; c.at++; c.left = beatsOf(S);
+    let earn = R.hit; c.earn += R.hit; S.coins += R.hit; S.duels += R.hit;
+    if (c.at < c.duel.length) return { ok: true, st, own: st.own, earn, done: false, n: c.hits };
+    c.won = true; earn += R.win; c.earn += R.win; S.coins += R.win; S.duels += R.win;
+    const f = finish(S, true);
+    return { ok: true, st, own: st.own, earn: earn + f.bonus, done: true, bonus: f.bonus, streak: S.streak, n: c.hits };
+  };
+  // 북 한 박. 대질 중에 박이 다하면 못 가른 것으로 친다. 돌려주는 것: 남은 박, 다했으면 JP.sort 의 결과
+  JP.beat = S => {
+    if (S.phase !== 'duel' || !beatsOf(S)) return null;
+    const c = S.cur; c.left--;
+    if (c.left > 0) return { left: c.left };
+    return Object.assign({ left: 0 }, JP.sort(S, null));
+  };
+  JP.ack = S => { if (S.phase !== 'review') return false; S.phase = 'done'; return true; };
+  // 사건을 닫는다. 하루가 끝났으면 'end'
+  JP.next = S => {
+    if (S.phase !== 'done') return null;
+    S.cur = null;
+    if (S.anger >= JP.RULE.anger) { S.closed = true; S.phase = 'end'; return 'end'; }
+    if (S.pos + 1 >= S.n) { S.phase = 'end'; return 'end'; }
+    S.phase = 'idle'; return 'idle';
+  };
+  JP.result = S => {
+    const done = S.log, right = done.filter(c => c.ok).length, won = done.filter(c => c.won).length, clean = done.filter(c => c.ok && c.won !== false && !c.helped).length;
+    return { n: S.n, tried: done.length, right, wrong: done.length - right, won, lostDuel: done.filter(c => c.won === false).length, early: done.filter(c => c.early).length, helped: done.filter(c => c.helped).length, clean,
+      left: S.n - done.length, fees: S.fees, duels: S.duels, bonus: S.bonus, profit: S.coins, top: S.top, closed: S.closed, pass: !S.closed && S.coins >= JP.RULE.pass };
+  };
+  // 하루의 기록을 통계에 더한다. 깨끗이 끝낸 사건(바르게 지목 · 대질 이김 · 족보 안 봄)만 맞힌 것으로 친다
+  JP.note = (stats, S) => {
+    const f = stats.f || (stats.f = {});
+    S.log.forEach(c => { const a = f[c.key] || (f[c.key] = [0, 0]); a[0]++; if (c.ok && c.won !== false && !c.helped) a[1]++; });
+    return stats;
+  };
+
+  // ---------- 가상 원님(숫자를 맞추는 데 쓴다) ----------
+  // o.p 피고 하나를 아는 확률 · o.early 아는 피고는 첫 마디에 지목한다 · o.book 모르면 족보를 편다 · o.slow 대질에서 박을 놓칠 확률 · o.salt 아는 피고를 정하는 씨앗
+  JP.bot = (S, o, rnd) => {
+    const day = JP.D.days[S.di], h = s => { let x = 2166136261 ^ (o.salt || 0); for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995); x ^= x >>> 15; return (x >>> 0) / 4294967296; };
+    const knows = i => o.p >= 1 || h(day.id + '|' + day.yard[i].s) < o.p;
+    let guard = 0;
+    while (S.phase !== 'end' && guard++ < 10000) {
+      if (S.phase === 'idle') { JP.begin(S); continue; }
+      if (S.phase === 'hear') {
+        const c = S.cur; let pick = c.x;
+        if (knows(c.x)) { if (!o.early) JP.more(S); }
+        else if (o.book) { JP.more(S); JP.book(S); }
+        else { JP.more(S); const unk = day.yard.map(y => y.i).filter(i => !knows(i)); pick = unk[Math.floor(rnd() * unk.length)]; }
+        JP.accuse(S, pick); continue;
+      }
+      if (S.phase === 'duel') {
+        const c = S.cur, st = c.duel[c.at];
+        if (o.slow && rnd() < o.slow) { JP.sort(S, null); continue; }
+        JP.sort(S, knows(c.x) || knows(c.rival) ? st.own : (rnd() < .5 ? 'x' : 'y')); continue;
+      }
+      if (S.phase === 'review') { JP.ack(S); continue; }
+      if (S.phase === 'done') { JP.next(S); continue; }
+    }
+    return JP.result(S);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 원님 재판 — 화면 · 소리 · 조작. 규칙은 core.js(JP), 손맛과 소리는 kit/juice.js(JU), 컨트롤러는 kit/pad.js(PD). */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = JP.load(DATA), R = JP.RULE, LAB = D.lab, DAYS = D.days;
+const KEY = 'jaepan.v1';
+let db = { sound: true, padSwap: false, pace: 'mid', day: {}, f: {} };
+const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, shown: 0, lv: 0, mute: 0, cd: false, cdFrom: 0, type: 0, say: 0, beat: 0, beatAt: 0 };
+const Q = new URLSearchParams(location.search);
+const hot = window.claude && window.claude.hot;
+const RED = '#c23a2b', JADE = '#2f7f6c', LAMP = ['#ffe2a3', '#f2b24c', '#a66a1c'];
+const NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째'], HAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'], PACE = { slow: '느긋', mid: '보통', fast: '불호령' };
+
+function load(d) {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  if (d && d.db) db = Object.assign(db, d.db);
+  if (!(db.pace in R.beats)) db.pace = 'mid';
+  JU.muted = !db.sound;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
+
+// 받침에 따라 조사를 고른다(읽기를 받는다)
+const pp = (ko, a, b) => { const r = String(ko).replace(/[^가-힣]/g, ''); return r && (r.charCodeAt(r.length - 1) - 0xAC00) % 28 > 0 ? a : b; };
+// 글의 꼴: 한자만 · 한자와 우리말이 섞임(mix) · 우리말만(kor). 우리말이 섞일수록 길어서 작게 적는다
+const tc = t => /[\u3400-\u9fff]/.test(t) ? (/[가-힣]/.test(t) ? ' class="mix"' : '') : ' class="kor"';
+const rel = st => st.r === 'win' || st.r === 'lose';                   // 「思를 이긴다」처럼 글에 관계가 다 들어 있는 증언
+const labOf = st => rel(st) ? '' : st.r === 'c1' || st.r === 'c2' ? '단서' : LAB[st.r][0];
+const stKo = st => st.ko && !rel(st) ? st.ko : st.t;
+const stHTML = st => `<b${tc(st.t)}>${esc(st.t)}</b><i>${st.ko && !rel(st) ? esc(st.ko) : ''}</i>`;
+const level = n => n >= 7 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : 0;      // 연승이 길수록 깔린 가락이 한 겹씩 는다
+const tempo = S => S.pace === 'fast' ? 88 : S.pace === 'slow' ? 70 : 76;
+const sus = i => $('yard').querySelector(`[data-s="${i}"]`);
+const anim = (el, fr, o) => { if (!el || !el.animate || JU.fast) return null; try { return el.animate(fr, o); } catch (e) { return null; } };
+const still = el => { if (el && el.getAnimations) el.getAnimations().forEach(a => a.cancel()); };
+
+// ---------- 처음 화면 ----------
+function title() {
+  bedStop(); G.S = null; G.run = false; G.busy = false; G.cd = false; G.type++; JU.rush = false;
+  $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
+  $('days').innerHTML = DAYS.map((d, i) => {
+    const rec = db.day[d.id];
+    return `<li><button class="dayc${rec && rec.pass ? ' done' : ''}" data-day="${i}" data-k="day${i}"><span class="nth">${NTH[i]} 날</span><b>${esc(d.han)}</b><i>${esc(d.ko)} · 피고 ${d.yard.length}</i><span class="rec">${rec && rec.days ? `${rec.days}일 · 최고 ${rec.best}냥${rec.pass ? ' · 뗌' : ''}` : esc(d.sub)}</span></button><button class="mini" data-bookday="${i}" data-k="bk${i}" aria-label="${esc(d.han)} 족보 읽기">족보</button></li>`;
+  }).join('');
+  setOpts(); PD.note(); PD.sync();
+}
+function setOpts() {
+  $('btnPace').textContent = '빠르기 ' + PACE[db.pace];
+  document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; });
+  const n = R.beats[db.pace];
+  $('optNote').textContent = n ? `빠르기 ${PACE[db.pace]}: 대질에서 증언 하나를 북 ${n}박 안에 갈라야 한다.` : '빠르기 느긋: 대질에서 북이 박을 세지 않는다.';
+}
+function padNote(st) {
+  const el = $('padNote'); if (!el) return;
+  if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
+  else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 피고를 옮기고 <b>A</b> 지목 · <b>Y</b> 더 듣는다 · 대질은 <b>L</b> 왼쪽 · <b>R</b> 오른쪽(ZL · ZR 도 같다) · <b>B</b> 창 닫기 · <b>+</b> 족보 · <b>−</b> 놀이법. A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 누른다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+}
+
+// ---------- 하루 시작 ----------
+function start(di) {
+  JU.unlock();
+  const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  G.S = JP.day(di, seed, db.f, { pace: db.pace });
+  G.shown = 0; G.run = false; G.busy = false; G.ended = false; G.lv = 0; G.mute = 0; G.cd = false; G.type++; JU.rush = false;
+  $('scrTitle').hidden = true; $('scrGame').hidden = false;
+  drawYard(); $('duel').hidden = true; $('yard').hidden = false; $('plaint').hidden = false;
+  $('clues').innerHTML = ''; $('plNo').textContent = ''; $('plaint').classList.remove('helped'); $('btnMore').disabled = true;
+  say(''); drawHud(); note('');
+  intro();
+}
+function intro() {
+  const S = G.S, d = DAYS[S.di], n = R.beats[S.pace];
+  JU.play('paper', { g: .26 });
+  ov('intro', `<h2>${NTH[S.di]} 날 · ${esc(d.han)} <small>${esc(d.ko)}</small></h2>
+    <p>오늘 마당에 끌려온 피고는 <b>${d.yard.length}명</b>이다: ${esc(d.sub)}.</p>
+    <p>사건은 ${S.n}건. 고변을 듣고 <b>범인을 지목</b>하면, 피고가 닮은 놈에게 죄를 떠넘긴다. 둘을 <b>대질</b>시켜 증언 ${R.duel}개가 누구의 것인지 가른다.</p>
+    <p class="fine">${n ? `빠르기 ${PACE[S.pace]}: 대질에서 증언 하나를 북 ${n}박 안에 갈라야 한다.` : '빠르기 느긋: 대질에서 북이 박을 세지 않는다.'} 피고의 자리는 늘 같다.</p>
+    <div class="row"><button class="big" data-act="open" data-k="open">재판을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">족보 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+}
+function openCourt() {
+  if (!G.S || G.run) return;
+  $('ov').hidden = true; G.ovId = ''; G.run = true; G.beatAt = 0;
+  JU.play('drum', { f: 72, g: .7 }); JU.play('whoosh', { up: true, g: .14, at: .08 });
+  bedStart(); callCase();
+}
+
+// ---------- 그리기 ----------
+function drawHud() {
+  const S = G.S, d = DAYS[S.di];
+  $('hudDay').innerHTML = `${NTH[S.di]} 날<span class="reg"> · ${esc(d.han)}</span><small>${PACE[S.pace]}</small>`;
+  $('hudCase').textContent = `사건 ${Math.max(0, Math.min(S.n, S.pos + 1))} / ${S.n}`;
+  $('hudRun').innerHTML = `<span class="lbl">연승</span><b id="runN">${S.streak}</b><span class="pips">${[1, 2, 3, 4].map(i => `<i class="${G.lv >= i ? 'on' : ''}"></i>`).join('')}</span>`;
+  $('hudAnger').innerHTML = '<span class="lbl">원성</span>' + Array.from({ length: R.anger }, (_, i) => `<i class="${i < S.anger ? 'on' : ''}">怨</i>`).join('');
+  $('coinN').textContent = G.shown;
+  $('btnBook').disabled = S.phase === 'duel';
+}
+// 마당: 피고는 늘 덱의 차례대로 같은 자리에 앉는다. 갈래(五臟 · 上下 · 六氣 …)가 있는 날은 갈래끼리 묶는다
+function drawYard() {
+  const d = DAYS[G.S.di], el = $('yard'), long = Math.max.apply(null, d.yard.map(y => y.s.length));
+  const tag = y => `<button class="sus${y.s.length >= 5 ? ' l5' : y.s.length >= 3 ? ' l3' : ''}" data-s="${y.i}" data-k="s${y.i}"><b>${esc(y.s)}</b><i>${esc(y.ko)}</i></button>`;
+  el.style.setProperty('--cols', d.cols); el.style.setProperty('--pcols', d.cols > 3 && long > 1 ? 3 : d.cols);
+  if (d.yard.some(y => y.grp)) {
+    const gs = []; d.yard.forEach(y => { const g = gs[gs.length - 1]; if (g && g.n === y.grp) g.it.push(y); else gs.push({ n: y.grp, it: [y] }); });
+    el.className = 'grouped'; el.innerHTML = gs.map(g => `<div class="grp"><span class="gl">${esc(g.n)}</span>${g.it.map(tag).join('')}</div>`).join('');
+  } else { el.className = ''; el.innerHTML = d.yard.map(tag).join(''); }
+}
+// 고변 한 장. all 이면 안 들은 마디까지 다 보인다(사건이 끝난 뒤)
+function drawPlaint(all) {
+  const S = G.S, c = S.cur, d = DAYS[S.di];
+  $('plaint').classList.toggle('helped', !!c.helped);
+  $('plNo').textContent = `第${HAN[c.no - 1]}件`;
+  $('clues').innerHTML = c.clues.map((st, i) => i < c.shown || all
+    ? `<span class="clue${i >= c.shown ? ' late' : ''}" data-c="${i}"><span class="lb">${esc(labOf(st) || '고변')}</span>${stHTML(st)}</span>`
+    : `<span class="clue veil" data-c="${i}"><span class="lb">둘째 마디</span><b>${'？'.repeat(Math.min(4, Array.from(st.t).length))}</b><i>아직 안 들었다</i></span>`).join('')
+    + `<span class="ans" id="ans"><span class="lb">${d.kind === 'jo' ? '皆屬於' : '犯人'}</span><b>？</b><i></i></span>`;
+  const more = $('btnMore'), can = JP.canMore(S) && !all;
+  more.disabled = !can; more.firstChild.textContent = c.clues.length < 2 ? '더 들을 말이 없다' : can ? '더 듣는다' : '다 들었다';
+}
+function answer(y, cls) { const a = $('ans'); if (!a) return; a.className = 'ans ' + cls; a.querySelector('b').textContent = y.s; a.querySelector('i').textContent = y.ko; JU.punch(a, { s: 1.3 }); }
+// 고변이 한 글자씩 적힌다. 깔린 박을 잘게 나눈 칸마다 한 글자, 글자마다 목탁 한 번
+function typeClue(i) {
+  const tok = ++G.type, el = $('clues').querySelector(`[data-c="${i}"] b`);
+  if (!el || JU.fast || JU.calm) return;
+  const chars = Array.from(el.textContent), g = JU.bed.grid(), step = Math.max(60, Math.min(190, g.step)) / (chars.length > 5 ? 2 : 1);
+  el.innerHTML = chars.map(ch => `<span class="ch">${esc(ch)}</span>`).join('');
+  const cs = el.children; let k = 0;
+  const go = () => {
+    if (tok !== G.type || !cs[k] || !cs[k].isConnected) return;
+    cs[k].classList.add('on');
+    if (chars[k].trim()) JU.play('wood', k === chars.length - 1 ? { f: 300, g: .2 } : { f: 380 + (k % 2) * 60, g: .13 });
+    if (++k < cs.length) setTimeout(go, step);
+  };
+  setTimeout(go, Math.min(260, g.ms + 40));
+}
+function stopType() { G.type++; $('clues').querySelectorAll('.ch').forEach(c => c.classList.add('on')); }
+// 아래 한 줄. msg 가 없으면 지금 할 일을 적는다
+function note(msg, warn) {
+  clearTimeout(G.say);
+  const S = G.S, el = $('msg');
+  const base = !S || !G.run ? '' : S.phase === 'hear' ? (JP.canMore(S) ? '범인을 지목한다. 확신이 없으면 한 마디 더 듣는다' : '범인을 지목한다') : S.phase === 'duel' && G.cd !== null && !G.busy ? '이 증언은 누구의 것인가' : '';
+  el.textContent = msg === undefined ? base : msg; el.classList.toggle('warn', !!warn);
+  if (msg) { JU.punch(el, { s: 1.05 }); G.say = setTimeout(() => note(), 2600); }
+}
+const say = html => { $('say').innerHTML = html; };
+// 외침: 피고 머리 위에 잠깐 뜬다
+function cry(el, html, cls) {
+  const c = $('cry'), host = $('scrGame').getBoundingClientRect(), r = el.getBoundingClientRect();
+  c.className = cls || ''; c.innerHTML = html;
+  c.style.left = Math.max(110, Math.min(host.width - 110, r.left + r.width / 2 - host.left)) + 'px'; c.style.top = Math.max(44, r.top - host.top - 4) + 'px';
+  still(c);
+  anim(c, [{ opacity: 0, transform: 'translate(-50%,-70%) scale(.55) rotate(-5deg)' }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1.16) rotate(-3deg)', offset: .13 }, { opacity: 1, transform: 'translate(-50%,-104%) scale(1) rotate(-3deg)', offset: .78 }, { opacity: 0, transform: 'translate(-50%,-128%) scale(1) rotate(-3deg)' }], { duration: 1050, easing: 'ease-out' });
+}
+
+// ---------- 깔린 가락(동헌의 북) ----------
+// 여덟 칸이 한 마디. 바닥은 둥 — 딱. 연승이 길어지면 한 겹씩 붙고, 틀리면 한 마디 동안 멎었다가 바닥부터 다시 간다.
+// 대질에서는 북이 박을 센다: 남은 박이 줄수록 높고 크게, 마지막 세 박은 테를 덧친다.
+function bedStart() {
+  bedStop(); if (JU.fast || !G.S) return;
+  const RIFF = [5, -1, 7, -1, 9, 7, -1, 5, 4, -1, 5, -1, 7, -1, 9, -1], F = JU.SFX;
+  JU.bed.start((A, t, i) => {
+    const S = G.S; if (!S) return;
+    const b = i % 8, lv = G.lv, half = 30 / tempo(S);
+    const cd = b % 2 === 0 && counting() && performance.now() + (t - A.ctx.currentTime) * 1000 >= G.cdFrom;
+    if (cd) {
+      const left = S.cur.left - 1, n = R.beats[S.pace];
+      if (left >= 1) { F.drum(A, t, { f: 76 + (n - left) * 5, g: left <= 3 ? .55 : .3, dur: .26 }); if (left <= 3) F.rim(A, t + half, { g: .16 + (3 - left) * .05 }); if (left === 1) F.kkwaeng(A, t + half, { g: .05 }); }
+    }
+    if (G.mute > 0) { G.mute--; if (b % 4 === 0 && !cd) F.tick(A, t, { f: JU.note(0), g: .03 }); return; }
+    if (!cd) { if (b === 0) F.drum(A, t, { f: 70, g: .2, dur: .3 }); if (b === 4) F.wood(A, t, { f: 330, g: .05 }); }
+    if (lv >= 1 && (b === 3 || b === 7 || (lv >= 2 && b % 2 === 1))) F.rim(A, t, { g: .04 });
+    if (lv >= 2 && (b === 0 || b === 3 || b === 5)) F.pluck(A, t, { f: JU.note(b === 5 ? -3 : -5), g: .15, dur: .32 });
+    if (lv >= 3) { const n = RIFF[(Math.floor(i / 8) % 2) * 8 + b]; if (n >= 0) F.chime(A, t, { f: JU.note(n + 5), g: .045, dur: .5 }); }
+    if (lv >= 4) { if (b === 6) F.drum(A, t, { f: 96, g: .16, dur: .2 }); if (b === 2) F.clack(A, t, { g: .07, f: 900 }); }
+  }, tempo(G.S) * 2, i => { if (i % 2 === 0) { G.beatAt = performance.now(); beat(); } });
+}
+function bedStop() { JU.bed.stop(); }
+// 대질의 북이 세고 있는가: 증언이 놓여 있고, 창이 안 떠 있을 때만
+const counting = () => { const S = G.S; return !!(S && G.run && G.cd && !G.busy && S.phase === 'duel' && $('ov').hidden); };
+// 한 박. 등불이 한 번 밝아지고, 대질 중이면 남은 박이 하나 준다
+function beat() {
+  const el = $('scrGame');
+  if (!JU.calm && !JU.fast) { el.classList.add('beat'); clearTimeout(G.beat); G.beat = setTimeout(() => el.classList.remove('beat'), 120); }
+  tickDuel();
+}
+// 소리가 꺼져 있거나 소리 장치가 잠들어 있으면 깔린 가락이 박을 주지 않는다. 그때는 화면 시계가 같은 빠르기로 박을 준다
+function frame(t) {
+  const S = G.S;
+  if (S && G.run && !JU.bed.hold) {
+    const ms = 60000 / tempo(S);
+    if (!G.beatAt || t < G.beatAt) G.beatAt = t;
+    if (t - G.beatAt > ms * 1.6) { G.beatAt = t - ms * .6; try { beat(); } catch (e) { console.error(e); } }
+  } else G.beatAt = 0;
+  requestAnimationFrame(frame);
+}
+
+// ---------- 사건 ----------
+function callCase() {
+  const S = G.S, c = JP.begin(S); if (!c) return;
+  G.busy = false; G.cd = false; JU.rush = false;
+  if (G.ovId === 'book' && !$('ov').hidden) JP.book(S);                // 족보를 편 채로 다음 사건을 맞았다
+  $('duel').hidden = true; $('yard').hidden = false; $('plaint').hidden = false; $('beats').className = '';
+  $('yard').querySelectorAll('.sus').forEach(b => { b.disabled = false; b.classList.remove('aim', 'hit', 'miss', 'real', 'blamed', 'dim'); });
+  say(''); drawPlaint(); drawHud();
+  JU.play('drum', { f: 84, g: .5 }); JU.play('drum', { f: 84, g: .34, at: .16 }); JU.play('paper', { g: .24, at: .05 });
+  still($('plaint')); JU.enter($('plaint'), { x: -46, y: 0, ms: 210 });
+  JU.punch($('hudCase'), { s: 1.18 });
+  typeClue(0);
+  $('court').scrollTop = 0;
+  note(); PD.sync();
+}
+function more() {
+  const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'hear' || !$('ov').hidden) return;
+  if (!JP.canMore(S)) { JU.play('rim', { g: .16 }); note('더 들을 말이 없다', true); return; }
+  stopType(); JP.more(S); drawPlaint();
+  JU.play('paper', { g: .22, dur: .1 }); JU.rumble(20, .15, 0);
+  typeClue(S.cur.shown - 1);
+  note(S.cur.helped ? '한 마디 더 들었다' : `한 마디 더 들었다. 첫 마디 덤 ${R.early}냥은 없다`);
+  PD.sync();
+}
+// 지목. 차례: 누른 순간 부채가 펴지고 호통이 뜬다 → 깔린 박의 다음 칸에 북이 떨어진다(쾅 · 멈칫 · 흔들림) → 맞으면 엽전, 피고가 닮은 놈에게 죄를 떠넘기고 대질로 간다. 틀리면 원성.
+async function accuse(i) {
+  const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'hear' || !$('ov').hidden) return;
+  const day = DAYS[S.di], c = S.cur, el = sus(i); if (!el || !day.yard[i]) return;
+  G.busy = true; JU.rush = false; stopType();
+  const st0 = S.streak, res = JP.accuse(S, i), x = day.yard[c.x], all = Array.from($('yard').querySelectorAll('.sus'));
+  all.forEach(b => { b.disabled = true; }); $('btnMore').disabled = true; drawHud();
+  el.classList.add('aim'); JU.play('fan', { g: .32 }); JU.rumble(25, .2, .1);
+  cry(el, '네 이놈!', 'red'); note('');
+  const g = JU.bed.grid(); let lead = g.ms; while (lead < 110) lead += g.step; if (lead > 420) lead = 180;
+  await JU.wait(lead);
+  if (G.S !== S) return;
+  el.classList.remove('aim');
+  JU.play('drum', { f: 70, g: .8 });
+  if (res.ok) {
+    el.classList.add('hit'); all.forEach(b => { if (b !== el) b.classList.add('dim'); });
+    answer(x, 'got');
+    await JU.bang(el, { color: RED, shake: $('yard'), power: 9, buzz: 130 });
+    JU.play('run', { notes: [5, 7, 9].map(n => n + Math.min(5, st0)), at: .04, gap: .06, inst: 'pluck', g: .2 });
+    earn(el, res.earn);
+    note(res.early ? `첫 마디에 잡았다. ${R.base}냥에 덤 ${R.early}냥` : `잡았다. ${R.base}냥`);
+    if (!res.duel) { G.lv = level(S.streak); drawHud(); await JU.wait(520); if (G.S === S) advance(); return; }
+    await JU.wait(420);
+    if (G.S !== S) return;
+    // 피고가 닮은 놈에게 죄를 떠넘긴다
+    const z = day.yard[c.rival], rv = sus(c.rival);
+    rv.classList.remove('dim'); rv.classList.add('blamed');
+    JU.play('pop', { f: 330, g: .26 }); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.punch(rv, { s: 1.2 }); JU.rumble(40, .3, .1);
+    cry(el, `억울하오! <b>${esc(z.s)}</b>의 짓이오!`);
+    note(`${x.s}${pp(x.ko, '이', '가')} ${z.s}에게 죄를 떠넘긴다. 둘을 대질시킨다`);
+    await JU.wait(780);
+    if (G.S !== S) return;
+    return enterDuel();
+  }
+  // 오판: 죄 없는 피고를 잡았다
+  const real = sus(c.x);
+  el.classList.add('miss'); real.classList.add('real'); all.forEach(b => { if (b !== el && b !== real) b.classList.add('dim'); });
+  drawPlaint(true); answer(x, 'lost');
+  G.lv = 0; G.mute = 8; drawHud();
+  JU.play('thud', { g: .55 }); JU.play('kkwaeng', { g: .09, at: .02 }); JU.rumble(220, .6, .9);
+  JU.flash('#000', { a: .3, ms: 240 }); JU.shake($('yard'), { power: 9, ms: 300, rot: .5 });
+  const mk = $('hudAnger').querySelectorAll('i')[S.anger - 1]; if (mk) { JU.slam(mk, { ms: 220, from: 3.2, rot: -6, rot0: -22 }); JU.play('pop', { f: 240, g: .2, at: .14 }); }
+  cry(el, '생사람 잡네!', 'red');
+  showReviewAccuse(res);
+  G.busy = false; PD.sync();
+}
+
+// ---------- 대질 ----------
+// 두 놈이 마주 선다(쿵, 쿵). 가운데에 증언이 한 장씩 떨어지고, 그것을 제 주인 쪽으로 쳐 보낸다
+async function enterDuel() {
+  const S = G.S, c = S.cur, day = DAYS[S.di], x = day.yard[c.x], z = day.yard[c.rival], L = $('btnL'), Rb = $('btnR');
+  const side = (y, acc, key, pad) => `<kbd class="keyonly">${key}</kbd><kbd class="padonly">${pad}</kbd><span class="who">${acc ? '지목한 피고' : '떠넘겨진 상대'}</span><b${y.s.length >= 5 ? ' class="l5"' : ''}>${esc(y.s)}</b><i>${esc(y.ko)}</i><span class="pins"></span>`;
+  L.className = 'side ' + (c.flip ? 'riv' : 'acc'); L.innerHTML = side(c.flip ? z : x, !c.flip, 'F', 'L');
+  Rb.className = 'side ' + (c.flip ? 'acc' : 'riv'); Rb.innerHTML = side(c.flip ? x : z, c.flip, 'J', 'R');
+  $('stmt').innerHTML = ''; $('beats').innerHTML = ''; $('beats').className = '';
+  $('yard').hidden = true; $('plaint').hidden = true; $('duel').hidden = false; drawHud();      // 고변은 치운다: 들은 마디가 대질에 다시 나와도 눈앞에 답이 놓여 있지 않게
+  JU.play('whoosh', { g: .12, dur: .16 });
+  const g = JU.bed.grid(), d1 = g.ms, d2 = g.ms + Math.max(170, g.step);
+  still(L); still(Rb);
+  JU.enter(L, { x: -90, y: 0, ms: 170, delay: d1 }); JU.enter(Rb, { x: 90, y: 0, ms: 170, delay: d2 });
+  JU.play('drum', { f: 92, g: .5, at: d1 / 1000 + .12 }); JU.play('drum', { f: 80, g: .56, at: d2 / 1000 + .12 });
+  note('');
+  await JU.wait(d2 + 260);
+  if (G.S !== S || S.cur !== c) return;
+  nextStmt();
+}
+function nextStmt() {
+  const S = G.S, c = S.cur, st = c.duel[c.at], n = R.beats[S.pace];
+  $('stmt').innerHTML = `<div class="card"><span class="lb">${esc(labOf(st) || '증언')} · ${c.at + 1} / ${c.duel.length}</span>${stHTML(st)}</div>`;
+  $('beats').className = ''; $('beats').innerHTML = n ? Array.from({ length: n }, () => '<i class="on"></i>').join('') : '<span class="nb">북이 박을 세지 않는다</span>';
+  $('btnL').classList.remove('down'); $('btnR').classList.remove('down');
+  JU.play('paper', { g: .2, dur: .1 }); JU.play('clack', { g: .14, f: 760, at: .1 });
+  JU.enter($('stmt').firstElementChild, { y: -44, ms: 160, s: 1.1 });
+  G.busy = false; JU.rush = false; G.cd = !!n; G.cdFrom = performance.now() + 30000 / tempo(S);       // 놓인 지 반 박이 안 된 박은 세지 않는다
+  note(); PD.sync();
+}
+// 북 한 박. force 는 검사에서 박을 직접 줄 때
+function tickDuel(force) {
+  const S = G.S; if (!counting() || (!force && performance.now() < G.cdFrom)) return null;
+  const r = JP.beat(S); if (!r) return null;
+  $('beats').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < r.left));
+  if (r.left > 0) { if (r.left <= 3) { $('beats').classList.add('hurry'); JU.punch($('stmt').firstElementChild, { s: 1.035, ms: 130 }); } return r; }
+  duelMiss(r); return r;
+}
+// 증언을 한쪽으로 쳐 보낸다. dir = 'l' · 'r'
+async function sort(dir) {
+  const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'duel' || !$('ov').hidden) return;
+  const c = S.cur, card = $('stmt').firstElementChild; if (!card) return;
+  const side = (dir === 'l') !== c.flip ? 'x' : 'y', btn = $(dir === 'l' ? 'btnL' : 'btnR'), st = c.duel[c.at];
+  G.busy = true; G.cd = false; JU.rush = false;
+  const res = JP.sort(S, side);
+  note(''); btn.classList.add('down'); JU.play('fan', { g: .26 }); JU.rumble(20, .15, .05);
+  const a = JU.mid(card), b = JU.mid(btn);
+  const fly = anim(card, [{ transform: 'translate(0,0) scale(1) rotate(0deg)' }, { transform: `translate(${((b.x - a.x) * .86).toFixed(0)}px,${((b.y - a.y) * .7).toFixed(0)}px) scale(.5) rotate(${dir === 'l' ? -9 : 9}deg)` }], { duration: 110, easing: 'cubic-bezier(.5,0,.95,.6)', fill: 'forwards' });
+  await JU.wait(110);
+  if (G.S !== S) return;
+  btn.classList.remove('down');
+  if (!res.ok) { if (fly) fly.cancel(); JU.shake(card, { power: 7, ms: 240 }); return duelMiss(res); }
+  // 바르게 갈랐다: 증언이 그 피고 아래에 붙는다. 하나씩 맞힐수록 소리가 높아지고 조각이 더 튄다
+  $('stmt').innerHTML = '';
+  const pins = btn.querySelector('.pins'); pins.insertAdjacentHTML('beforeend', `<span class="pin">${stHTML(st)}</span>`);
+  JU.enter(pins.lastElementChild, { y: -10, ms: 140, s: 1.3 });
+  const n = res.n, col = side === 'x' ? RED : JADE;
+  JU.play('wood', { f: JU.note(4 + n * 2), g: .36 }); JU.play('drum', { f: 92 + n * 9, g: .42, dur: .22 });
+  JU.ring(b.x, b.y, { color: col, r: 80 + n * 14 }); JU.burst(b.x, b.y, { n: 7 + n * 4, colors: [col, '#f3ead6', LAMP[1]], speed: 280 + n * 50, life: 420, size: 3.5, grav: 1000 });
+  JU.punch(btn, { s: 1.05 + n * .02, ms: 200 }); JU.rumble(50, .3, .25 + n * .12);
+  earn(btn, R.hit);
+  if (!res.done) {
+    const g = JU.bed.grid(); let lead = g.ms; while (lead < 210) lead += g.step;
+    await JU.wait(Math.min(lead, 480));
+    if (G.S !== S || S.cur !== c) return;
+    return nextStmt();
+  }
+  // 다 갈랐다: 지목한 피고에게 罪 도장
+  $('beats').innerHTML = '';
+  await JU.wait(200);
+  if (G.S !== S) return;
+  const acc = $(c.flip ? 'btnR' : 'btnL'), lv0 = G.lv;
+  seal(acc, '罪', 'red');
+  await JU.bang(acc, { color: RED, shake: $('duel'), power: 10, buzz: 170 });
+  JU.play('gong', { g: .2, at: .03, dur: 1.5 }); JU.play('run', { notes: [5, 7, 9, 12].map(v => v + Math.min(6, S.streak)), at: .1, gap: .07 });
+  G.lv = level(S.streak); drawHud();
+  if (res.bonus || S.streak === 1) JU.punch($('runN'), { s: 1.5 });
+  if (G.lv > lv0) { JU.play('chime', { f: JU.note(12 + G.lv * 2), g: .16, at: .4 }); const m = JU.mid($('hudRun')); JU.float(m.x, m.y + 26, '가락이 한 겹 붙는다', { rise: 60, ms: 900 }); }
+  earn(acc, res.earn - R.hit);
+  cry(acc, '죽을죄를 지었소!');
+  note(`대질에서 이겼다. 덤 ${R.win}냥${res.bonus ? ` · 연승 덤 ${res.bonus}냥` : ''}`);
+  await JU.wait(820);
+  if (G.S === S) advance();
+}
+function seal(el, ch, cls) {
+  const s = document.createElement('span'); s.className = 'seal ' + cls; s.textContent = ch; el.appendChild(s);
+  const a = JU.slam(s, { ms: 110, from: 2.6, rot: -8, rot0: -20 }); if (a) a.onfinish = () => a.cancel();
+}
+// 헛짚었거나 북이 다 울렸다: 피고가 빠져나간다(放)
+function duelMiss(res) {
+  const S = G.S, c = S.cur, acc = $(c.flip ? 'btnR' : 'btnL'), card = $('stmt').firstElementChild;
+  G.busy = true; G.cd = false; G.lv = 0; G.mute = 8; drawHud();
+  $('beats').querySelectorAll('i').forEach(d => d.classList.remove('on'));
+  if (card) card.classList.add('nope');
+  JU.play('thud', { g: .55 }); JU.play('kkwaeng', { g: .08, at: .02 }); JU.rumble(200, .6, .9);
+  JU.shake($('duel'), { power: 8, ms: 280, rot: .4 });
+  seal(acc, '放', 'jade');
+  cry(acc, res.timeout ? '북이 다 울렸소!' : '거 보시오, 아니잖소!');
+  showReviewDuel(res);
+  G.busy = false; PD.sync();
+}
+
+// ---------- 되짚기 ----------
+// 피고 하나의 증언을 줄로. 조문의 날은 조문 하나에 뒷구절 · 풀이를 붙여 한 줄로 묶는다
+function lines(day, y) {
+  if (day.kind !== 'jo') return y.st.map(s => ({ lab: labOf(s) + (s.of ? ' · ' + s.of : ''), t: s.t, ko: rel(s) ? '' : s.ko, sub: '', keys: [s.t] }));
+  const out = [], by = {};
+  y.st.forEach(s => { let L = by[s.g]; if (!L) { L = by[s.g] = { lab: '', t: s.g, ko: '', sub: [], keys: [] }; out.push(L); } L.keys.push(s.t); if (s.r === 'jo') L.ko = s.ko; else L.sub.push(s.t); });
+  out.forEach(L => { L.sub = L.sub.join(' · '); });
+  return out;
+}
+const colHTML = (day, y, who, cls, hl) => `<div class="col ${cls}"><h4><b>${esc(y.s)}</b><i>${esc(y.ko)}</i><em>${who}</em></h4><ul>${lines(day, y).map(L => `<li class="${L.keys.some(k => hl[k]) ? 'hl' : ''}">${L.lab ? `<u>${esc(L.lab)}</u>` : ''}<b${tc(L.t)}>${esc(L.t)}</b>${L.ko ? `<i>${esc(L.ko)}</i>` : ''}${L.sub ? `<small>${esc(L.sub)}</small>` : ''}</li>`).join('')}</ul></div>`;
+const ackBtn = '<button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button>';
+function showRev(html) {
+  say(html);
+  JU.enter($('say').firstElementChild, { y: 16, ms: 190 }); JU.play('paper', { g: .2, at: .08 });
+  note(''); $('court').scrollTop = $('court').scrollHeight;
+  if (!PD.on) { const a = $('btnAck'); if (a && a.focus) a.focus({ preventScroll: true }); }
+}
+function showReviewAccuse(res) {
+  const S = G.S, c = S.cur, day = DAYS[S.di], x = day.yard[res.x], p = day.yard[res.picked], hl = {};
+  c.clues.forEach(s => { hl[s.t] = 1; });
+  showRev(`<div class="rev bad"><p><b class="head">오판이다.</b> 이 고변의 범인은 <b>${esc(x.s)}</b>(${esc(x.ko)})${pp(x.ko, '이다', '다')}. 죄 없는 <b>${esc(p.s)}</b>${pp(p.ko, '을', '를')} 잡아 원성이 높아졌다.</p>
+    <div class="cmp">${colHTML(day, x, '범인', 'acc', hl)}${colHTML(day, p, '지목한 피고', 'riv', {})}</div>
+    <div class="revB"><span class="pen">원성 ${S.anger} / ${R.anger}${S.anger >= R.anger ? ' · 파직이다' : ''}</span>${ackBtn}</div></div>`);
+}
+function showReviewDuel(res) {
+  const S = G.S, c = S.cur, day = DAYS[S.di], x = day.yard[c.x], z = day.yard[c.rival], own = res.own === 'x' ? x : z, hl = {};
+  hl[res.st.t] = 1;
+  const cx = colHTML(day, x, '지목한 피고', 'acc', hl), cz = colHTML(day, z, '떠넘겨진 상대', 'riv', hl);
+  showRev(`<div class="rev"><p><b class="head">${res.timeout ? '북이 다 울렸다.' : '헛짚었다.'}</b> 「${esc(res.st.t)}」${pp(stKo(res.st), '은', '는')} <b>${esc(own.s)}</b>(${esc(own.ko)})의 증언이다. 대질에서 져서 이긴 덤과 연승이 없다.</p>
+    <div class="cmp">${c.flip ? cz + cx : cx + cz}</div>
+    <div class="revB"><span class="pen"></span>${ackBtn}</div></div>`);
+}
+function ack() { const S = G.S; if (!S || G.busy || !JP.ack(S)) return; JU.play('tick', { g: .14 }); advance(); }
+// 사건을 닫고 다음 사건을 부른다
+async function advance() {
+  const S = G.S; if (!S) return;
+  G.busy = true; G.cd = false;
+  JU.play('whoosh', { g: .1, dur: .15 });
+  const a = JU.leave($('plaint'), { x: 70, y: 0, ms: 150 }), b = JU.leave($('say'), { y: 10, ms: 150 });
+  await JU.wait(160);
+  if (G.S !== S) return;
+  if (a) a.cancel(); if (b) b.cancel();
+  say(''); G.shown = S.coins; $('coinN').textContent = G.shown;
+  const nx = JP.next(S);
+  G.busy = false;
+  if (nx === 'end') return endDay();
+  if (nx === 'idle') callCase();
+}
+// 엽전이 날아와 쌓인다. 한 닢 닿을 때마다 소리 하나 · 숫자 하나
+function earn(from, n) {
+  const to = $('hudCoins'), S = G.S; if (n <= 0) return;
+  const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .18 }); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
+  if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
+  const a = JU.mid(from), b = JU.mid(to);
+  JU.float(b.x, b.y + 34, `+${n}냥`, { rise: 60, ms: 800 });            // 얼마가 붙는지는 엽전이 쌓이는 자리 아래에 뜬다(피고 위의 외침을 가리지 않게)
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'flycoin'; document.body.appendChild(c);
+    const dx = (Math.random() - .5) * 90, dy = -30 - Math.random() * 60;
+    const an = c.animate([{ transform: `translate(${a.x - 7}px,${a.y - 7}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - 7 + dx}px,${a.y - 7 + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - 7}px,${b.y - 7}px) scale(.7)`, opacity: 1 }], { duration: 400, delay: 40 + i * Math.max(30, 56 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
+    an.onfinish = () => { c.remove(); land(i); };
+  }
+}
+
+// ---------- 하루 마감 ----------
+async function endDay() {
+  const S = G.S; if (!S || G.ended) return;
+  G.ended = true; G.run = false; G.busy = true; G.cd = false; JU.rush = false; bedStop();
+  const r = JP.result(S), day = DAYS[S.di];
+  JP.note(db, S);
+  const rec = db.day[day.id] || (db.day[day.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
+  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
+  say(''); note('');
+  const missed = S.log.map(c => {
+    const x = day.yard[c.x], z = day.yard[c.rival];
+    if (!c.ok) { const p = day.yard[c.picked]; return `<tr><th>${esc(x.s)}</th><td>오판</td><td>「${c.clues.slice(0, c.shown).map(s => esc(s.t)).join(' · ')}」에 <s>${esc(p.s)}</s>${pp(p.ko, '을', '를')} 지목했다</td></tr>`; }
+    if (c.won === false) { const st = c.duel[c.miss.at], o = st.own === 'x' ? x : z; return `<tr><th>${esc(x.s)}</th><td>대질</td><td>${esc(z.s)}${pp(z.ko, '과', '와')} 가르다가 놓쳤다: 「${esc(st.t)}」${pp(stKo(st), '은', '는')} <b>${esc(o.s)}</b>의 증언</td></tr>`; }
+    return '';
+  }).join('');
+  const nextDay = DAYS[S.di + 1];
+  const verdict = r.pass ? `${R.pass}냥을 넘겼다. ${esc(day.han)}의 날을 뗐다.` : r.closed ? '원성이 다 차서 파직되었다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`;
+  ov('end', `<h2>하루 마감 · ${NTH[S.di]} 날 <small>${esc(day.han)} · ${PACE[S.pace]}</small></h2>
+    <p>사건 ${r.tried}건 가운데 범인을 <b>${r.right}번</b> 바르게 지목했고, 대질은 <b>${r.won}번</b> 이겼다${r.wrong ? `. 오판 ${r.wrong}번` : ''}${r.helped ? `. 족보를 편 사건 ${r.helped}건` : ''}${r.left ? `. 파직되어 못 본 사건 ${r.left}건` : ''}.</p>
+    <dl class="ledger"><dt>지목한 값${r.early ? ` (첫 마디에 잡은 것 ${r.early}건)` : ''}</dt><dd id="ldFee">0</dd><dt>대질한 값${r.won ? ` (이긴 대질 ${r.won}번)` : ''}</dt><dd id="ldDuel">0</dd><dt>연승 덤${r.top > 1 ? ` (가장 길게 ${r.top}연승)` : ''}</dt><dd id="ldBonus">0</dd><dt class="sum">오늘 녹봉</dt><dd class="sum" id="ldSum">0</dd></dl>
+    <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${verdict}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    ${missed ? `<h3>오늘 놓친 것</h3><table class="missed">${missed}</table>` : ''}
+    <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${nextDay ? `<button class="big ghost" data-act="nextday" data-k="nextday">다음 날 · ${esc(nextDay.han)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">날 고르기</button></div>`);
+  // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 합계에 쾅
+  JU.play('drum', { f: 72, g: .7 });
+  await JU.wait(240);
+  await JU.count($('ldFee'), 0, r.fees, { ms: 400, note: 5 });
+  JU.play('rim'); await JU.wait(130);
+  if (r.duels) { await JU.count($('ldDuel'), 0, r.duels, { ms: 340, note: 7 }); JU.play('rim'); await JU.wait(130); }
+  if (r.bonus) { await JU.count($('ldBonus'), 0, r.bonus, { ms: 260, note: 10 }); JU.play('rim'); await JU.wait(130); }
+  await JU.wait(160);
+  if (G.S !== S || G.ovId !== 'end') return;
+  $('ldFee').textContent = r.fees; $('ldDuel').textContent = r.duels; $('ldBonus').textContent = r.bonus; $('ldSum').textContent = r.profit;
+  $('ldVerdict').style.visibility = 'visible';
+  if (r.pass) { JU.bang($('ldSum'), { color: RED, shake: $('ovBox'), power: 7 }); JU.play('gong', { at: .05, g: firstPass ? .5 : .3 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); const m = JU.mid($('ldSum')); JU.burst(m.x, m.y, { n: 26, shape: 'coin', colors: LAMP, speed: 460, size: 6, life: 1000, spread: Math.PI * 1.2 }); }
+  else { JU.play('thud', { g: .5 }); JU.punch($('ldSum'), { s: 1.12 }); }
+  G.busy = false; PD.sync();
+}
+
+// ---------- 겹쳐 뜨는 창 ----------
+function ov(id, html, done) {
+  G.ovId = id; G.ovDone = done || null;
+  $('ovBody').innerHTML = html; $('ov').hidden = false; $('ovBody').scrollTop = 0;
+  JU.enter($('ovBox'), { y: 18, ms: 180, s: .98 });
+  PD.sync();
+  if (!PD.on) { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
+}
+function ovClose() {
+  if ($('ov').hidden || G.ovId === 'end' || G.ovId === 'intro') return;      // 하루 마감 · 하루 시작 창은 제 단추로만 닫힌다
+  $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 });
+  const f = G.ovDone; G.ovDone = null; if (f) f();
+  note(); PD.sync();
+}
+// 족보: 그날 마당에 앉은 피고와 그 증언을 표 한 장으로
+function bookBody(di, used) {
+  const day = DAYS[di];
+  const tv = (t, ko) => `<span class="tv"><b${tc(t)}>${esc(t)}</b>${ko ? `<i>${esc(ko)}</i>` : ''}</span>`;
+  const of = (y, r) => y.st.filter(s => s.r === r).map(s => rel(s) ? tv(Array.from(s.t)[0], s.ko) : tv(s.t, s.ko)).join('');
+  const nm = y => `<th><b>${esc(y.s)}</b><i>${esc(y.ko)}</i></th>`;
+  let head, rows;
+  if (day.kind === 'yuk') { head = ['季節', '特徵', '性質 → 發現']; rows = day.yard.map(y => `<tr>${nm(y)}<td>${of(y, 'gye')}</td><td>${of(y, 'teuk')}</td><td>${y.st.filter(s => s.r === 'seong').map(s => `<span class="pairl">${tv(s.t, s.ko)}<em>→</em>${y.st.filter(b => b.of === s.t).map(b => tv(b.t, b.ko)).join('')}</span>`).join('')}</td></tr>`); }
+  else if (day.kind === 'jeong') { head = ['氣의 변화', '五臟', '이긴다', '진다']; rows = day.yard.map(y => `<tr>${nm(y)}<td>${of(y, 'gi')}</td><td>${of(y, 'jang')}</td><td>${of(y, 'win')}</td><td>${of(y, 'lose')}</td></tr>`); }
+  else if (day.kind === 'tri') { head = ['단서', '핵심어', '닮은 상대']; rows = day.yard.map(y => `<tr>${nm(y)}<td>${of(y, 'c1')}${of(y, 'c2')}</td><td>${of(y, 'key')}</td><td>${y.riv.map(r => tv(day.yard[r].s, day.yard[r].ko)).join('')}</td></tr>`); }
+  else { head = ['條文 · 뒷구절 · 풀이']; let g = null; rows = day.yard.map(y => `${y.grp !== g ? `<tr class="gh"><th colspan="2">${esc(g = y.grp)}</th></tr>` : ''}<tr>${nm(y)}<td>${lines(day, y).map(L => `<span class="jol">${tv(L.t, L.ko)}<small>${esc(L.sub)}</small></span>`).join('')}</td></tr>`); }
+  const made = day.kind === 'tri' ? day.yard.filter(y => !y.pair.length) : [];
+  return `<h2>족보 <small>${NTH[di]} 날 · ${esc(day.han)} ${esc(day.ko)}</small></h2>
+    ${used ? '<p class="fine warn">족보를 폈다. 이 사건에는 첫 마디 덤과 연승이 붙지 않는다.</p>' : ''}
+    <p class="fine">${esc(day.sub)}. 마당에도 이 차례로 앉는다.</p>
+    <table class="book"><tr><th></th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>
+    ${made.length ? `<p class="fine">${made.map(y => esc(y.s)).join(' · ')}${pp(made[made.length - 1].ko, '은', '는')} 덱에 감별 짝이 없어서 이 놀이가 서로 짝지었다.</p>` : ''}
+    <div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
+}
+// di 를 주면 그날의 족보(처음 화면에서). 재판 중에는 고변을 듣는 동안에만 펴지고, 펴면 그 사건은 덤과 연승이 없다
+function openBook(di) {
+  const S = G.S, back = G.ovId === 'intro' && !$('ov').hidden ? intro : null;
+  if (!$('ov').hidden && !back) return;
+  let used = false;
+  if (S && G.run) {
+    if (S.phase === 'duel') { JU.play('rim', { g: .2 }); note('대질 중에는 족보를 못 편다', true); return; }
+    if (S.phase === 'hear') { JP.book(S); used = true; $('plaint').classList.add('helped'); }
+  }
+  JU.play('paper', { g: .3, dur: .16 });
+  ov('book', bookBody(di === undefined ? S.di : di, used), back);
+}
+function openHow() {
+  if (!$('ov').hidden && G.ovId !== '') return;
+  JU.play('paper', { g: .3 });
+  ov('how', `<h2>놀이법</h2>
+    <ol>
+      <li>사건마다 <b>고변</b> 한 마디가 적혀 온다. 마당에 꿇어앉은 피고 가운데 범인을 눌러 <b>지목</b>한다. 바르게 지목하면 ${R.base}냥.</li>
+      <li>확신이 없으면 <b>더 듣는다</b>. 첫 마디만 듣고 맞히면 덤 ${R.early}냥이 붙는다.</li>
+      <li>잡힌 피고는 닮은 놈에게 죄를 떠넘긴다. 둘을 <b>대질</b>시킨다. 증언이 한 장씩 나오면 둘 가운데 누구의 것인지 가른다. 하나 가를 때마다 ${R.hit}냥, ${R.duel}개를 다 가르면 덤 ${R.win}냥.</li>
+      <li>대질에서는 <b>북</b>이 박을 센다. 북이 다 울리도록 못 가르거나 헛짚으면 대질에서 진다. 벌은 없지만 이긴 덤과 연승을 잃는다.</li>
+      <li>죄 없는 피고를 지목하면 <b>오판</b>이다. 원성이 ${R.anger}번 쌓이면 그날로 파직된다.</li>
+      <li>사건을 깨끗이 끝내면(바르게 지목하고 대질도 이김) 연승이 쌓여 덤이 ${R.combo}냥까지 붙고, 깔린 가락이 한 겹씩 두꺼워진다.</li>
+      <li><b>족보</b>는 고변을 듣는 동안 펴 볼 수 있다. 펴 본 사건에는 첫 마디 덤과 연승이 붙지 않는다. 대질 중에는 못 편다.</li>
+      <li>하루에 사건 ${R.cases}건. 파직되지 않고 <b>${R.pass}냥</b>을 벌면 그날을 뗀 것이다.</li>
+    </ol>
+    <p class="fine">빠르기: <b>느긋</b>은 북이 박을 세지 않고, <b>보통</b>은 증언 하나에 북 ${R.beats.mid}박, <b>불호령</b>은 ${R.beats.fast}박이다.</p>
+    <p class="fine">글쇠: 피고를 누르면 지목한다. 화살표로 피고를 옮기고 Enter · <b>D</b> 더 듣는다 · <b>R</b> 족보 · 대질은 <b>F</b>(또는 ←) 왼쪽, <b>J</b>(또는 →) 오른쪽 · <b>M</b> 소리.</p>
+    <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 피고를 옮기고 <b>A</b> 지목, <b>Y</b> 더 듣는다, 대질은 <b>L</b> 왼쪽 · <b>R</b> 오른쪽(ZL · ZR 도 같다), <b>B</b> 창 닫기, <b>+</b> 족보, <b>−</b> 놀이법.</p>
+    <p class="fine">피고의 자리는 날마다 늘 같다. 자리째로 외우면 빨라진다. 지목은 깔린 북 박의 다음 칸에 맞춰 떨어진다.</p>
+    <p class="fine">피고와 증언은 모두 한의카드 풍뢰패(病因病機) 덱의 패와 연결에서 가져왔다. 떠넘기는 상대는 六淫 · 七情의 날에는 같은 마당의 다른 피고, 병기의 날에는 덱의 감별 짝, 病機十九條의 날에는 같은 갈래(五臟 · 上下 · 六氣)의 피고다.</p>
+    <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
+}
+function openQuit() {
+  if (!$('ov').hidden) return;
+  ov('quit', `<h2>오늘 재판을 그만둘까</h2><p>그만두면 오늘 본 사건은 기록에 남지 않는다.</p><div class="row"><button class="big" data-act="close" data-k="close">계속 본다</button><button class="big ghost" data-act="home" data-k="home">그만둔다</button></div>`);
+}
+
+// ---------- 누르기 ----------
+const ACT = {
+  how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, open: openCourt, ack, more,
+  left: () => sort('l'), right: () => sort('r'),
+  sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
+  swap() { db.padSwap = !db.padSwap; save(); PD.note(); },
+  pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); },
+  again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
+  nextday() { const di = G.S.di + 1; $('ov').hidden = true; G.ovId = ''; start(di); },
+  home() { title(); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button');
+  if (!t) { if (e.target === $('ov')) ovClose(); return; }
+  JU.unlock();
+  if (t.dataset.s !== undefined) return accuse(+t.dataset.s);
+  if (t.dataset.day !== undefined) return start(+t.dataset.day);
+  if (t.dataset.bookday !== undefined) return openBook(+t.dataset.bookday);
+  const f = ACT[t.dataset.act]; if (f) f(t);
+});
+// 연출이 도는 동안 한 번 더 누르면 남은 연출을 건너뛴다. 고변이 적히는 동안 누르면 바로 다 적힌다
+document.addEventListener('pointerdown', () => { if (G.busy) JU.rush = true; else if (G.S && G.run) stopType(); });
+// 화살표로 마당의 피고 사이를 옮긴다. 위아래는 가장 가까운 줄에서 가장 가까운 자리로
+function arrow(key) {
+  const ls = Array.from($('yard').querySelectorAll('.sus')).filter(b => !b.disabled && b.offsetParent !== null); if (!ls.length) return false;
+  const cur = ls.indexOf(document.activeElement); let to = cur;
+  if (cur < 0) to = 0;
+  else if (key === 'ArrowLeft') to = (cur - 1 + ls.length) % ls.length;
+  else if (key === 'ArrowRight') to = (cur + 1) % ls.length;
+  else {
+    const m = ls.map(b => JU.mid(b)), me = m[cur], up = key === 'ArrowUp'; let bs = Infinity;
+    m.forEach((q, j) => { const dy = (q.y - me.y) * (up ? -1 : 1); if (dy < 8) return; const sc = dy * 3 + Math.abs(q.x - me.x); if (sc < bs) { bs = sc; to = j; } });
+  }
+  ls[to].focus(); if (to !== cur) JU.play('tick', { g: .05, f: JU.note(8) });
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { ovClose(); return; }
+  // 글자 글쇠는 자리(code)로 읽는다: 한글 자판 상태에서도 F · J · D · R · M 이 그대로 먹는다
+  const k = /^Key[A-Z]$/.test(e.code || '') ? e.code[3].toLowerCase() : e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (G.busy && (k === 'Enter' || k === ' ')) JU.rush = true;
+  if (k === 'm') return ACT.sound();
+  if (!$('ov').hidden) { if (G.ovId === 'book' && k === 'r') ovClose(); return; }
+  const S = G.S; if (!S || !G.run || e.repeat) return;
+  if (k === 'r') return openBook();
+  if (S.phase === 'hear') {
+    if (k === 'd') return more();
+    if (k.indexOf('Arrow') === 0 && arrow(k)) e.preventDefault();
+  } else if (S.phase === 'duel') {
+    if (k === 'f' || k === 'ArrowLeft') { e.preventDefault(); sort('l'); }
+    else if (k === 'j' || k === 'ArrowRight') { e.preventDefault(); sort('r'); }
+  }
+});
+
+// ---------- 컨트롤러 ----------
+const padL = () => { if ($('ov').hidden) sort('l'); };
+const padR = () => { if ($('ov').hidden) sort('r'); };
+PD.init({
+  root: () => !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle'),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : 'g' + (G.S.cur ? G.S.cur.no : 0) + G.S.phase,
+  pick: (ls, ctx, pt) => {
+    if (ctx[0] === 'o') return ls.find(e => e.classList.contains('big')) || ls[0] || null;
+    if (ctx === 't') return ls.find(e => e.dataset.day !== undefined) || null;
+    const a = ls.find(e => e.id === 'btnAck'); if (a) return a;
+    const ss = ls.filter(e => e.classList.contains('sus'));                 // 첫 사건은 첫 피고, 그 뒤로는 앞 사건에서 짚던 자리와 가장 가까운 피고
+    return ss.length ? (pt && G.S && G.S.pos > 0 ? PD.near(ss, pt) : ss[0]) : null;
+  },
+  zone: el => el.closest('#hud') ? 'hud' : el.closest('#plaint') ? 'plaint' : el.closest('#yard') ? 'yard' : el.closest('#duel') ? 'duel' : el.closest('#say') ? 'say' : '',
+  wrap: el => el.classList.contains('sus') || el.classList.contains('side'),
+  scroll: () => !$('ov').hidden ? $('ovBody') : null,
+  swap: () => db.padSwap, note: padNote,
+  move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
+  any: () => { JU.unlock(); if (G.busy) JU.rush = true; else if (G.S && G.run) stopType(); },
+  on: {
+    back: () => { if (!$('ov').hidden) ovClose(); },
+    y: () => { if ($('ov').hidden) more(); },
+    l: padL, zl: padL, r: padR, zr: padR,
+    plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); else if (G.ovId === 'intro') openBook(); } else if (G.S) openBook(); },
+    minus: () => { if (!$('ov').hidden) { if (G.ovId === 'how') ovClose(); } else openHow(); },
+  },
+});
+
+// ---------- 시작 ----------
+function boot(d) {
+  load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  title();
+  if (Q.has('day')) start(Math.max(0, Math.min(DAYS.length - 1, +Q.get('day'))));
+  if (!JU.fast) requestAnimationFrame(frame);
+}
+window.WONNIM = { G, D, R, JP, beat: () => tickDuel(true), db: () => db };
+if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+
+</script>
+</body>
+</html>

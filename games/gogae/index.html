@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>진맥 스무고개</title>
+<meta name="description" content="傷寒과 溫病의 처방을 가려내는 스무고개 놀이. 환자는 증상을 숨기고 있고, 차트의 열두 칸(寒熱, 汗, 脈, 舌 등)을 하나 물을 때마다 구슬 한 알이 든다. 하루에 구슬 스무 알로 환자 일곱을 보고, 약장에서 맞는 처방 서랍을 열면 도장이 찍힌다. 옥색 괘지 차트와 검은 약장으로 된 한의학 암기 게임이며, 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* 밤의 약방. 책상 위에 옥색 괘지 차트 한 장, 옆에 검은 옻칠 약장. 붉은 것은 도장 하나뿐이다. */
+  --room: #151c25;      /* 방 */
+  --room2: #202b38;     /* 방의 밝은 면 */
+  --paper: #e4ede5;     /* 괘지 */
+  --paper2: #d2e0d8;    /* 괘지의 칸 머리 */
+  --rule: #6c9a92;      /* 옥색 괘선 */
+  --ink: #172020;       /* 먹 */
+  --ink2: #566a6b;      /* 바랜 먹 */
+  --seal: #cf3d2a;      /* 인주 */
+  --bad: #2c3d68;       /* 틀린 도장(쪽빛) */
+  --brass: #cfa84f;     /* 놋쇠: 구슬 · 엽전 · 손잡이 */
+  --wood: #261d19;      /* 약장 */
+  --wood2: #382b24;
+  --f-han: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Songti SC", serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--room); color: var(--paper); font: 15px/1.5 var(--f-body); -webkit-text-size-adjust: 100%; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, .padc { outline: 3px solid var(--brass); outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+b, i { font-style: normal; }
+kbd { font: 600 11px/1 var(--f-body); border: 1px solid currentColor; border-radius: 4px; padding: 2px 5px; margin-left: 6px; opacity: .75; }
+#rodLab kbd, #cabHead > kbd { margin: 0 6px 0 0; }
+.padonly { display: none; }
+body.padon .padonly { display: inline-block; }
+.sp { flex: 1; }
+#app { height: 100%; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+
+/* ---------- 처음 화면 ---------- */
+#scrTitle { flex: 1; overflow-y: auto; padding: clamp(18px, 4vw, 44px) clamp(16px, 5vw, 64px) 28px; display: flex; flex-direction: column; gap: 18px; }
+.mast { max-width: 720px; }
+.over { margin: 0 0 4px; font: 700 13px/1 var(--f-han); letter-spacing: .35em; color: var(--rule); }
+h1 { margin: 0; font: 900 clamp(40px, 9vw, 76px)/1.02 var(--f-han); letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.05em; height: 1.05em; font-size: .46em; line-height: 1.02em; text-align: center; color: var(--seal); border: .09em solid var(--seal); border-radius: .08em; transform: rotate(-7deg) translateY(-.5em); }
+.lead { margin: 12px 0 0; max-width: 34em; color: #b9c9c4; }
+.lead b { color: var(--brass); font-weight: 600; }
+#chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 14px; max-width: 980px; }
+#chapters li { display: flex; gap: 6px; align-items: center; }
+.chap { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline; text-align: left; padding: 10px 14px; background: var(--paper); color: var(--ink); border-radius: 3px; border-left: 6px solid var(--rule); transition: transform .08s; }
+.chap:active { transform: scale(.97); }
+.chap .sub { grid-row: 1 / 3; align-self: center; font: 700 15px/1 var(--f-han); color: var(--rule); writing-mode: vertical-rl; letter-spacing: .1em; }
+.chap b { font: 700 19px/1.2 var(--f-han); }
+.chap .n { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.chap .rec { grid-column: 2 / 4; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.chap.done { border-left-color: var(--seal); }
+.chap.done .rec { color: var(--seal); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill, .mini { border: 1px solid #4a5b68; border-radius: 999px; padding: 7px 14px; font-size: 13px; color: #cdd9d5; background: var(--room2); transition: transform .08s; }
+.mini { padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+.pill:active, .mini:active { transform: scale(.94); }
+.mini[aria-pressed="true"] { background: var(--brass); color: var(--ink); border-color: var(--brass); }
+.fine { margin: 0; font-size: 12px; color: #8fa19f; max-width: 60em; }
+.fine b { color: #cdd9d5; }
+
+/* ---------- 놀이 화면 ---------- */
+#scrGame { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#hud { display: flex; align-items: center; gap: 10px; padding: 8px clamp(10px, 2vw, 20px); font-size: 13px; color: #b9c9c4; flex-wrap: wrap; }
+#hudCh { font: 700 15px/1 var(--f-han); color: var(--paper); }
+.stat { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#hudRep i { width: 13px; height: 13px; border-radius: 2px; background: var(--seal); display: inline-block; transform: rotate(-6deg); }
+#hudRep i.lost { background: none; border: 1.5px dashed #5d6c78; }
+.coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dc94, var(--brass) 55%, #8c6c26); display: inline-block; position: relative; }
+.coin::after { content: ""; position: absolute; inset: 4.5px; background: var(--room); }
+#hudCoins b { color: var(--paper); font-size: 16px; min-width: 1.4em; text-align: right; display: inline-block; }
+#desk { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(8px, 1.4vw, 18px); padding: 0 clamp(8px, 2vw, 20px) clamp(8px, 2vw, 18px); }
+
+/* 차트: 괘지 */
+#sheet { position: relative; background: var(--paper); color: var(--ink); border-radius: 2px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto;
+  background-image: repeating-linear-gradient(0deg, rgba(23, 32, 32, .022) 0 1px, transparent 1px 4px); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+#rod { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); padding-right: 0; transition: padding .3s; }
+#sheet.done #rod { padding-right: 62px; }
+#rodLab { font: 700 13px/1 var(--f-han); color: var(--ink); letter-spacing: .1em; }
+#beads { flex: 1; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 4px; background: linear-gradient(#8c6c26, #8c6c26) center / 100% 2px no-repeat; min-width: 0; }
+.bead { flex: 0 1 13px; height: 13px; min-width: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6e3a4, var(--brass) 55%, #7d5f1f); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), opacity .18s; }
+.bead.gone { transform: scale(.38); opacity: .28; }
+#beadN { font: 700 16px/1 var(--f-han); color: var(--ink); min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+#rod.low #beadN { color: var(--seal); }
+#who { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2); min-height: 26px; }
+#who b { font: 700 16px/1.2 var(--f-han); color: var(--ink); }
+#who .run { font-size: 12px; color: var(--ink2); }
+#who .run b { font-size: 15px; color: var(--seal); }
+#who .tag { font: 700 12px/1 var(--f-han); color: var(--seal); border: 1.5px solid var(--seal); border-radius: 2px; padding: 3px 5px; }
+#who .dis { font: 700 16px/1 var(--f-han); color: var(--ink); background: var(--paper2); border-bottom: 2px solid var(--rule); padding: 3px 7px; }
+#pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--seal); flex: none; box-shadow: 0 0 0 0 rgba(207, 61, 42, .5); }
+#chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(76px, 17vh, 150px), auto); border: 2px solid var(--rule); outline: 1px solid var(--rule); outline-offset: 2px; margin: 3px; }
+.cell { position: relative; padding: 20px 6px 6px; text-align: left; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--ink); transition: background .12s; }
+.cell:nth-child(4n) { border-right: 0; }
+.cell:nth-child(n+9) { border-bottom: 0; }
+.cell .lab { position: absolute; left: 0; top: 0; max-width: 100%; overflow: hidden; padding: 2px 6px 2px 5px; background: var(--paper2); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 10.5px; color: var(--ink2); white-space: nowrap; }
+.cell .lab b { font: 700 13px/1 var(--f-han); color: var(--ink); margin-right: 4px; }
+.cell .q { margin: auto; font: 500 12px/1 var(--f-body); color: var(--rule); display: inline-flex; align-items: center; gap: 4px; }
+.cell .q::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6e3a4, var(--brass) 55%, #7d5f1f); }
+.cell:not(.open):not(.late):hover { background: rgba(108, 154, 146, .16); }
+.cell:not(.open):not(.late):active { background: rgba(108, 154, 146, .3); }
+.cell.open, .cell.late { cursor: default; }
+.sg { display: block; line-height: 1.15; }
+.sg b { font: 700 clamp(14px, 1.5vw, 18px)/1.15 var(--f-han); letter-spacing: -.01em; }
+.sg i { display: block; font-size: 10.5px; color: var(--ink2); }
+.cell.many .sg i { display: none; }
+.cell .none { margin: auto; font-size: 11.5px; color: var(--ink2); }
+.cell .none::before { content: "―"; margin-right: 4px; color: var(--rule); }
+.cell.late .sg b { color: var(--ink2); }
+.cell.late .sg i, .cell.late .none { color: #8aa09c; }
+.cell.diff { background: rgba(207, 61, 42, .1); }
+#whyRow { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+#btnWhy { border: 1.5px solid var(--ink); border-radius: 2px; padding: 6px 10px; font: 700 13px/1.2 var(--f-han); color: var(--ink); background: var(--paper); transition: transform .08s; }
+#btnWhy small { margin-left: 8px; font: 500 11px/1 var(--f-body); color: var(--ink2); }
+#btnWhy:active { transform: scale(.95); }
+#btnWhy:disabled { opacity: .35; cursor: default; }
+#whyOut { margin: 0; font-size: 12px; line-height: 1.35; color: var(--ink2); flex: 1; min-width: 0; }
+#whyOut:empty { display: none; }
+#whyRow.told #btnWhy { display: none; }
+#whyOut b { font: 700 15px/1.2 var(--f-han); color: var(--ink); }
+#whyOut .to { color: var(--seal); font-weight: 700; margin: 0 4px; }
+#stamp { position: absolute; right: clamp(14px, 6%, 60px); top: 34%; width: clamp(92px, 20%, 132px); aspect-ratio: 1; display: grid; place-items: center; font: 900 clamp(58px, 12vw, 92px)/1 var(--f-han); color: var(--seal); border: 6px solid var(--seal); border-radius: 6px; background: rgba(207, 61, 42, .07); opacity: 0; pointer-events: none; transform: rotate(-6deg); mix-blend-mode: multiply; }
+#stamp.bad { color: var(--bad); border-color: var(--bad); background: rgba(44, 61, 104, .07); }
+#stamp.on { opacity: 1; }
+/* 쾅 찍힌 뒤에는 차트를 가리지 않게 오른쪽 위로 작게 물러난다 */
+#stamp.tucked { top: 6px; right: 8px; width: 54px; font-size: 34px; border-width: 3px; border-radius: 3px; transition: top .3s cubic-bezier(.3, 0, .2, 1), right .3s cubic-bezier(.3, 0, .2, 1), width .3s cubic-bezier(.3, 0, .2, 1), font-size .3s cubic-bezier(.3, 0, .2, 1), border-width .3s; }
+
+/* 약장 */
+#cab { position: relative; background: var(--wood); border-radius: 3px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; box-shadow: inset 0 0 0 2px #120d0b, 0 10px 30px rgba(0, 0, 0, .45); }
+#cabHead { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b3a394; min-height: 28px; }
+#cabNote { font: 500 13px/1.2 var(--f-han); }
+#drawers { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; align-content: start; padding: 6px; margin: -4px; }
+.drawer { position: relative; min-height: 62px; padding: 7px 6px 15px; background: linear-gradient(var(--wood2), #2c221c); border: 1px solid #120d0b; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; transition: transform .09s, filter .12s, opacity .15s; }
+.drawer::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 7px; margin-left: -8px; border-radius: 0 0 8px 8px; background: linear-gradient(#e7cf88, var(--brass) 60%, #7d5f1f); }
+.drawer b { font: 700 clamp(14px, 1.45vw, 17px)/1.15 var(--f-han); color: var(--paper); text-wrap: balance; }
+.drawer i { font-size: 10.5px; line-height: 1.2; color: #a99b8e; text-wrap: balance; }
+.drawer:hover { filter: brightness(1.18); }
+.drawer:active { transform: translateY(2px) scale(.97); }
+.drawer.off { opacity: .34; }
+.drawer.off b { text-decoration: line-through; text-decoration-color: var(--seal); }
+.drawer.pulled { transform: translateY(-5px) scale(1.04); filter: brightness(1.3); z-index: 2; box-shadow: 0 10px 18px rgba(0, 0, 0, .6); }
+.drawer.dim { opacity: .3; }
+.drawer.right { outline: 3px solid var(--seal); outline-offset: 1px; opacity: 1; }
+.drawer:disabled { cursor: default; }
+#drawers.marking .drawer { outline: 1px dashed var(--brass); outline-offset: -3px; }
+
+/* 판정 쪽지 */
+#slip { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: min(calc(100% - 16px), 600px); background: var(--paper); color: var(--ink); border-radius: 2px; display: flex; flex-direction: column; box-shadow: 0 -12px 30px rgba(0, 0, 0, .55); border-top: 5px solid var(--seal); z-index: 5; }
+#slip.bad { border-top-color: var(--bad); }
+#slipBody { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 6px; display: flex; flex-direction: column; gap: 8px; }
+#slipBody > * { flex: none; }
+#slipFoot { padding: 8px 14px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--paper2); }
+#slip h2 { margin: 0; font: 900 clamp(22px, 3vw, 30px)/1.15 var(--f-han); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#slip h2 i { font: 500 13px/1 var(--f-body); color: var(--ink2); }
+#slip h2 .verd { font-size: 13px; font-family: var(--f-body); font-weight: 600; color: var(--seal); letter-spacing: .04em; }
+#slip.bad h2 .verd { color: var(--bad); }
+#slip .ln { margin: 0; font-size: 12.5px; color: var(--ink2); }
+#slip .ln b { font: 700 15px/1.3 var(--f-han); color: var(--ink); }
+#slip .ln em { font-style: normal; font-weight: 600; color: var(--rule); margin-right: 6px; }
+#slip table { border-collapse: collapse; width: 100%; font-size: 12px; }
+#slip th, #slip td { border: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
+#slip th { background: var(--paper2); font-weight: 600; color: var(--ink2); white-space: nowrap; }
+#slip td b { font: 700 14px/1.2 var(--f-han); }
+#slip td.no { color: var(--ink2); }
+#slip .gain { margin: 0; font: 700 15px/1 var(--f-han); color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#slip .gain small { font: 400 11.5px/1.3 var(--f-body); color: var(--ink2); }
+#slip .gain .plus { color: var(--seal); }
+.big { align-self: flex-start; flex: none; background: var(--ink); color: var(--paper); border-radius: 2px; padding: 10px 18px; font: 700 15px/1 var(--f-han); transition: transform .08s; }
+.big:active { transform: scale(.95); }
+.big.ghost { background: none; color: var(--ink); border: 1.5px solid var(--ink); }
+
+/* 겹쳐 뜨는 창 */
+#ov { position: fixed; inset: 0; background: rgba(8, 12, 17, .72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+#ovBox { width: min(720px, 100%); max-height: 100%; min-height: 0; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 2px; display: flex; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); border-top: 5px solid var(--rule); }
+#ovBody { padding: 16px 18px 18px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#ovBody > * { flex: none; }
+#ovBody h2 { margin: 0; font: 900 24px/1.2 var(--f-han); }
+#ovBody p, #ovBody li { margin: 0; font-size: 13.5px; color: #2c3a3a; max-width: 62ch; }
+#ovBody ol, #ovBody ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 5px; }
+#ovBody b { font-weight: 600; color: var(--ink); }
+#ovBody .han { font-family: var(--f-han); font-weight: 700; }
+#ovBody .fine { color: var(--ink2); }
+#ovBody .row .pill { background: var(--paper2); color: var(--ink); border-color: var(--rule); }
+.book { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.book th, .book td { border: 1px solid var(--rule); padding: 5px 7px; text-align: left; vertical-align: top; }
+.book th { background: var(--paper2); white-space: nowrap; }
+.book th b { font: 700 15px/1.2 var(--f-han); display: block; }
+.book th i { font-size: 10.5px; color: var(--ink2); font-weight: 400; }
+.book .grp td { background: var(--ink); color: var(--paper); font: 700 14px/1.2 var(--f-han); }
+.tg { display: inline-block; margin: 1px 8px 1px 0; white-space: nowrap; }
+.tg em { font-style: normal; font: 700 11px/1 var(--f-han); color: var(--paper); background: var(--rule); padding: 2px 4px; margin-right: 4px; border-radius: 1px; }
+.tg b { font: 700 14px/1.2 var(--f-han); }
+.ledger { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 14px; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); padding: 10px 2px; }
+.ledger dt { color: #2c3a3a; }
+.ledger dd { margin: 0; text-align: right; font: 700 17px/1.2 var(--f-han); font-variant-numeric: tabular-nums; }
+.ledger .sum { font-weight: 600; color: var(--ink); border-top: 1px solid var(--rule); padding-top: 8px; }
+.ledger dd.sum { font-size: 30px; color: var(--seal); }
+.verdict { font: 700 16px/1.3 var(--f-han); }
+.verdict.pass { color: var(--seal); }
+.ju-float { font: 900 20px/1 var(--f-han); color: var(--brass); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.ju-float.red { color: #ff6b57; }
+.flycoin { position: fixed; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6e3a4, var(--brass) 55%, #7d5f1f); box-shadow: 0 0 6px rgba(207, 168, 79, .7); pointer-events: none; z-index: 92; }
+
+@media (max-width: 760px) {
+  #hud kbd { display: none !important; }
+  #desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  #sheet { overflow: visible; padding: 8px 8px 9px; gap: 5px; }
+  #chart { grid-auto-rows: minmax(86px, auto); margin: 2px; }
+  .cell { padding: 18px 3px 3px 4px; gap: 2px; }
+  .cell .lab { font-size: 9.5px; padding: 2px 4px; }
+  .cell .lab b { font-size: 12.5px; margin-right: 3px; }
+  .sg b { font-size: 13.5px; }
+  .sg i { font-size: 9.5px; }
+  #who { min-height: 22px; }
+  #btnWhy { padding: 5px 8px; font-size: 12.5px; }
+  #cab { padding: 6px 7px 8px; gap: 5px; }
+  #drawers { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
+  .drawer { min-height: 48px; padding: 4px 4px 12px; }
+  .drawer b { font-size: 13.5px; }
+  .drawer i { font-size: 10px; }
+  #hud { gap: 7px; padding: 6px 10px; flex-wrap: nowrap; }
+  #hudWho, #hudRep .lbl { display: none; }
+  #hud .mini { padding: 5px 9px; }
+  #hud .mini small { display: none; }
+  #stamp { top: 30%; }
+  #slip { left: 5px; right: 5px; bottom: 5px; max-height: min(70vh, 560px); }
+  #whyRow { min-height: 50px; }
+  #slip h2 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+html.fast * { transition: none !important; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">傷寒 · 溫病</p>
+      <h1>진맥 스무고개</h1>
+      <p class="lead">환자는 증상을 숨기고 있다. 차트의 칸을 하나 물을 때마다 <b>구슬 한 알</b>. 하루에 <b>스무 알</b>로 환자를 다 보고, 약장에서 맞는 서랍을 열어라.</p>
+    </header>
+    <ol id="chapters" aria-label="장 고르기"></ol>
+    <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudCh"></span><span id="hudWho"></span><span class="sp"></span>
+      <span class="stat" id="hudRep" aria-label="평판"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b>냥</span>
+      <button class="mini" id="btnBook" data-act="book">의서<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <div id="desk">
+      <section id="sheet" aria-label="환자 차트">
+        <div id="rod" aria-label="물음 구슬"><span id="rodLab"><kbd class="padonly">L</kbd>고개</span><span id="beads"></span><b id="beadN">20</b></div>
+        <div id="who"><span id="pulse" aria-hidden="true"></span><span id="whoText"></span></div>
+        <div id="chart"></div>
+        <div id="whyRow"><button id="btnWhy" data-act="why">스승께 병증 여쭙기<small>구슬 2</small><kbd class="padonly">Y</kbd></button><p id="whyOut"></p></div>
+        <div id="stamp" aria-hidden="true"></div>
+      </section>
+      <section id="cab" aria-label="약장">
+        <div id="cabHead"><kbd class="padonly">R</kbd><span id="cabNote">알겠으면 서랍을 연다</span><span class="sp"></span><button class="mini" id="btnMark" data-act="mark" aria-pressed="false">제쳐 두기<kbd class="padonly">X</kbd></button></div>
+        <div id="drawers"></div>
+        <div id="slip" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = {"buckets":[{"id":"hanyeol","han":"寒熱","ko":"한열","ask":"춥거나 더운가"},{"id":"han","han":"汗","ko":"땀","ask":"땀은 어떤가"},{"id":"dusin","han":"頭身","ko":"머리·몸","ask":"머리와 몸은 어떤가"},{"id":"pyeon","han":"二便","ko":"대소변","ask":"대소변은 어떤가"},{"id":"gu","han":"口渴","ko":"입·갈증","ask":"입과 목마름 · 먹는 것은 어떤가"},{"id":"hyung","han":"胸腹","ko":"가슴·배","ask":"가슴과 배는 어떤가"},{"id":"gu2","han":"嘔咳","ko":"구역·기침","ask":"구역질 · 기침 · 숨은 어떤가"},{"id":"sin","han":"神","ko":"정신","ask":"정신은 어떤가"},{"id":"ban","han":"斑血","ko":"반진·피","ask":"반진 · 피 · 살빛은 어떤가"},{"id":"seol","han":"舌","ko":"혀","ask":"혀는 어떤가"},{"id":"maek","han":"脈","ko":"맥","ask":"맥은 어떤가"},{"id":"etc","han":"其他","ko":"그 밖","ask":"그 밖에 다른 것은"}],"chapters":[{"id":"c0","title":"태양·표증","sub":"傷寒","tip":"자한과 무한으로 중풍·상한을 구별해. 겸증에는 어떤 방이 붙을까?","cases":[{"rx":["桂枝湯"],"signs":["鼻鳴乾嘔","頭痛","發熱惡風寒","自汗出","脈浮緩"],"why":["太陽中風","表虛"],"cure":["解肌祛風","調和營衛"]},{"rx":["麻黃湯"],"signs":["骨節疼痛","身疼腰痛","發熱惡風寒","頭痛","嘔逆","無汗而喘","脈浮緊"],"why":["太陽傷寒","表實","衛陽閉遏","營陰鬱滯"],"cure":["解表發汗","宣肺平喘"]},{"rx":["桂枝加葛根湯"],"signs":["項背强直","自汗出","脈浮緩"],"why":["項背强直","表虛"],"cure":["解肌祛風","升津液","舒經脈"]},{"rx":["葛根湯"],"signs":["項背强直","無汗而喘","脈浮緊"],"why":["項背强直","表實"],"cure":["發汗解表","升津液","舒經脈"]},{"rx":["小靑龍湯"],"signs":["咳而氣喘","乾嘔不渴","兼喘"],"why":["飮停肺寒"],"cure":["外解風寒","溫陽化飮"]},{"rx":["大靑龍湯"],"signs":["無汗而煩躁","脈浮緊"],"why":["裏有鬱熱"],"cure":["外散風寒","內淸鬱熱"]},{"rx":["桂枝加厚朴杏子湯"],"signs":["兼喘","自汗出","脈浮緩"],"why":["肺氣上逆","表虛"],"cure":[]},{"rx":["炙甘草湯"],"signs":["心動悸","脈結代"],"why":["氣血兩虛"],"cure":["通陽益氣","滋陰養血"]},{"rx":["小建中湯"],"signs":["心悸","心煩"],"why":["中虛悸煩"],"cure":["溫中健脾","助補氣血"]}],"free":null},{"id":"c1","title":"축수·결흉","sub":"傷寒","tip":"소변의 이불리로 축혈과 축수를, 눌렀을 때 통증으로 비증과 결흉을 갈라 봐.","cases":[{"rx":["桃核承氣湯"],"signs":["如狂","小腹急結","小便自利","脈沈結"],"why":["輕證","蓄血證","瘀熱"],"cure":["活血化瘀"]},{"rx":["抵當湯"],"signs":["發狂","小腹硬滿","小便自利","脈沈結"],"why":["重證","蓄血證","瘀熱"],"cure":["破血逐瘀"]},{"rx":["五苓散"],"signs":["脈浮","小便不利","煩渴","水入卽吐"],"why":["蓄水證","膀胱氣化不行"],"cure":["溫陽化氣","利水和表"]},{"rx":["大黃黃連瀉心湯"],"signs":["濡軟","按之不痛"],"why":["胃熱氣滯"],"cure":["泄熱消痞"]},{"rx":["半夏瀉心湯"],"signs":["心下痞硬","腸鳴","下利","嘔逆","按之不痛"],"why":["胃虛寒熱挾雜"],"cure":["苦泄辛開","甘溫益氣"]},{"rx":["生薑瀉心湯"],"signs":["心下痞硬","腸鳴","下利","嘔逆","按之不痛","腹中雷鳴"],"why":["胃虛寒熱挾雜"],"cure":["和胃消痞","宣散水氣"]},{"rx":["甘草瀉心湯"],"signs":["心下痞硬","腸鳴","下利","嘔逆","按之不痛","心煩不安"],"why":["胃虛寒熱挾雜"],"cure":["補中和胃","降逆消痞"]},{"rx":["附子瀉心湯"],"signs":["汗出惡寒"],"why":[],"cure":["泄熱消痞","溫經扶陽"]},{"rx":["旋覆代赭石湯"],"signs":["心下痞硬","噫氣不除"],"why":[],"cure":["滌痰降逆"]},{"rx":["大陷胸湯","大陷胸丸"],"signs":["脈沈緊","不通大便","心下硬滿疼痛"],"why":["大結胸"],"cure":["瀉熱逐水","峻藥緩攻"]},{"rx":["小陷胸湯"],"signs":["脈浮滑","按之痛","心下硬滿疼痛"],"why":["小結胸"],"cure":["淸熱滌痰"]},{"rx":["三物白散"],"signs":["疼痛拒按","心下硬滿疼痛"],"why":["寒實結胸"],"cure":["破寒實","逐水飮"]}],"free":null},{"id":"c2","title":"소양·양명","sub":"傷寒","tip":"시호제는 겸증을, 승기탕은 비만조실의 정도와 하법을 살펴봐.","cases":[{"rx":["小柴胡湯"],"signs":["口苦","咽乾","目眩","往來寒熱","胸脇苦滿","心煩喜嘔","脈弦"],"why":["少陽病","經氣鬱滯","樞機不利"],"cure":["和解少陽","助正達邪"]},{"rx":["柴胡桂枝湯"],"signs":["發熱微惡寒","肢節煩疼","微嘔"],"why":["太陽少陽合病"],"cure":[]},{"rx":["大柴胡湯","柴胡加芒硝湯"],"signs":["胸脇滿而嘔","心下急","鬱鬱微煩"],"why":["兼裏實","腑氣壅滯","正氣已虛"],"cure":[]},{"rx":["白虎湯","白虎加人蔘湯"],"signs":["身大熱","汗大出","大煩渴","脈洪大"],"why":["陽明熱證","無形邪熱"],"cure":[]},{"rx":["大承氣湯"],"signs":["不能食","繞臍痛","腹滿痛不減","脈沈遲有力"],"why":["陽明實證","痞滿燥實","燥屎","燥實內結"],"cure":["峻下"]},{"rx":["小承氣湯"],"signs":["能食"],"why":["陽明實證","痞滿而實","燥屎","燥實內結"],"cure":["和下"]},{"rx":["調胃承氣湯"],"signs":["蒸蒸發熱","汗出","心煩譫語"],"why":["陽明實證","燥實痞滿輕","燥屎","燥實內結"],"cure":["緩下"]},{"rx":["吳茱萸湯"],"signs":["飮水卽噦","食穀欲嘔","舌淡苔白"],"why":["陽明虛寒","胃陽不足"],"cure":["溫胃散寒","降逆止嘔"]}],"free":null},{"id":"c3","title":"태음·소음","sub":"傷寒","tip":"비허한증과 전신 허한을 가르고, 격양·대양·수정·열화의 단서를 이으면 돼.","cases":[{"rx":["理中湯"],"signs":["腹滿而吐","食不下","自利口不渴","腹滿時痛","脈緩弱","陰黃"],"why":["太陰病","脾虛中寒"],"cure":["溫中散寒","健脾燥濕"]},{"rx":["桂枝加大黃湯"],"signs":["腹滿大實痛"],"why":["腹滿大實痛"],"cure":[]},{"rx":["四逆湯"],"signs":["惡寒倦臥","手足厥冷","下利淸穀","脈沈微細"],"why":["少陰寒化","陽虛陰盛"],"cure":[]},{"rx":["通脈四逆湯"],"signs":["手足厥逆","下利淸穀","脈微欲絶","身反不惡寒"],"why":["格陽證","眞寒假熱"],"cure":["破陰回陽"]},{"rx":["白通湯"],"signs":["手足厥逆","下利淸穀","脈沈微細","面赤"],"why":["戴陽證","眞寒假熱"],"cure":["破陰回陽"]},{"rx":["眞武湯"],"signs":["心下悸","頭眩","身瞤動","振振欲擗地"],"why":["陽虛水停","腎陽虛衰"],"cure":["溫腎陽","散水氣"]},{"rx":["麻黃附子甘草湯","麻黃附子細辛湯"],"signs":["發熱惡寒","無汗","脈沈"],"why":["太少兩感"],"cure":["溫陽發汗"]},{"rx":["黃連阿膠湯"],"signs":["心煩","不得臥","口燥咽乾","舌紅少苔","脈沈細數"],"why":["少陰熱化","陰虛陽亢"],"cure":["育陰淸熱"]}],"free":null},{"id":"c4","title":"궐음·한열","sub":"傷寒","tip":"한열착잡·한궐·열리를 이어 봐. 궐과 열이 번갈아 나타날 때는 지속 시간도 단서야.","cases":[{"rx":["烏梅丸"],"signs":["消渴","氣上撞心","心中疼熱","饑而不欲食","食則吐蛔","蛔厥","四肢厥冷"],"why":["寒熱錯雜"],"cure":["淸上溫下"]},{"rx":["乾薑黃芩黃連人蔘湯"],"signs":["食入口則吐","下利"],"why":["寒格證","上熱下寒"],"cure":["淸上溫下","辛開苦降"]},{"rx":["當歸四逆湯"],"signs":["手足厥寒","脈細欲絶"],"why":["血虛寒厥","血虛","寒邪凝滯"],"cure":[]},{"rx":["當歸四逆加吳茱萸生薑湯"],"signs":["久寒"],"why":["久寒"],"cure":[]},{"rx":["吳茱萸湯"],"signs":["乾嘔","吐涎沫","頭痛","手足厥冷","煩躁欲死","巓頂痛"],"why":["肝寒濁陰上逆"],"cure":["溫降肝胃","通陽泄濁"]},{"rx":["白頭翁湯"],"signs":["下利膿血","腹痛","裏急後重","肛門灼熱","口渴欲飮水"],"why":["厥陰熱利","肝熱"],"cure":["淸熱燥濕","凉肝解毒"]}],"free":null},{"id":"w0","title":"위기영혈","sub":"溫病","tip":"설상과 맥을 함께 읽어. 위분에서 기분으로, 또는 심포로 갈라지는 길을 구별해.","cases":[{"rx":["銀翹散"],"alt":[],"signs":["微惡風寒","發熱","咳嗽","口微渴","舌邊尖紅","苔薄白","脈浮數"],"why":["衛分"],"cure":["辛凉解表","透邪"]},{"rx":["白虎湯"],"alt":[],"signs":["壯熱","不惡寒","汗出","口渴","舌紅","苔黃","脈洪大"],"why":["氣分"],"cure":["淸氣泄熱"]},{"rx":["淸營湯"],"alt":[],"signs":["身熱夜甚","心煩不寐","斑疹隱隱","神昏譫語","舌絳","少苔"],"why":["營分"],"cure":["淸營泄熱","透熱轉氣"]},{"rx":["犀角地黃湯"],"alt":[],"signs":["發斑","出血","躁擾","動風","舌深絳","舌紫絳"],"why":["血分"],"cure":["凉血散血","淸熱解毒"]}],"free":null},{"id":"w2","title":"풍온·춘온","sub":"溫病","tip":"풍온의 폐위·양명과 춘온의 부실 겸증을 구별해.","cases":[{"rx":["銀翹散"],"signs":["口微渴","脈浮數"],"why":["邪襲肺衛"],"cure":[],"dis":["風溫"]},{"rx":["麻杏甘石湯"],"signs":["氣急鼻煽","咳喘"],"why":["邪熱壅肺"],"cure":[],"dis":["風溫"]},{"rx":["白虎湯"],"signs":["壯熱","脈洪大"],"why":["邪傳陽明"],"cure":[],"dis":["風溫"]},{"rx":["宣白承氣湯"],"signs":["腑有熱結","便秘喘促"],"why":["邪熱阻肺"],"cure":[],"dis":["風溫"]},{"rx":["牛黃承氣湯"],"signs":["神昏譫語","腑實"],"why":["心包兼腑實"],"cure":[],"dis":["風溫"]},{"rx":["淸營湯"],"signs":["神昏","舌絳"],"why":["逆傳心包"],"cure":[],"dis":["風溫"]},{"rx":["沙參麥冬湯"],"signs":["低熱","乾咳"],"why":["肺胃陰傷"],"cure":[],"dis":["風溫"]},{"rx":["凉膈散"],"signs":["胸膈煩熱","腑實"],"why":["熱灼胸膈"],"cure":[],"dis":["春溫"]},{"rx":["增液承氣湯"],"signs":["陰液虧","腑實"],"why":["陰液虧損"],"cure":[],"dis":["春溫"]},{"rx":["新加黃龍湯"],"signs":["腑實"],"why":["氣液兩虛"],"cure":[],"dis":["春溫"]},{"rx":["導赤承氣湯"],"signs":["小腸熱","腑實"],"why":["下焦熱盛"],"cure":[],"dis":["春溫"]},{"rx":["加減玉女煎"],"signs":["氣分熱熾","營分熱熾"],"why":["氣營兩燔"],"cure":[],"dis":["春溫"]},{"rx":["犀角地黃湯"],"signs":["發斑出血","舌深絳"],"why":["熱盛動血"],"cure":[],"dis":["春溫"]},{"rx":["桃仁承氣湯"],"signs":["小腹硬滿","舌瘀斑"],"why":["熱與血結"],"cure":[],"dis":["春溫"]},{"rx":["羚角鉤藤湯"],"signs":["抽搐有力","高熱"],"why":["熱盛動風"],"cure":[],"dis":["春溫"]},{"rx":["大定風珠"],"signs":["手足蠕動","脈虛"],"why":["虛風內動"],"cure":[],"dis":["春溫"]},{"rx":["加減復脈湯"],"signs":["舌乾絳而萎","脈虛"],"why":["腎陰耗損"],"cure":[],"dis":["春溫"]},{"rx":["靑蒿鱉甲湯"],"signs":["夜熱早凉","熱退無汗"],"why":["餘熱伏陰"],"cure":[],"dis":["春溫"]}],"free":"dis"},{"id":"w3","title":"서온·습온","sub":"溫病","tip":"서온은 진기와 심영, 습온은 습과 열의 비중을 살펴봐.","cases":[{"rx":["白虎湯"],"signs":["面赤","脈洪大"],"why":["暑入陽明"],"cure":[],"dis":["暑溫"]},{"rx":["王氏淸暑益氣湯"],"signs":["汗多","神倦"],"why":["暑傷津氣"],"cure":[],"dis":["暑溫"]},{"rx":["生脈散"],"signs":["虛脫"],"why":["津氣欲脫"],"cure":[],"dis":["暑溫"]},{"rx":["淸營湯"],"signs":["神昏","舌絳"],"why":["暑入心營"],"cure":[],"dis":["暑溫"]},{"rx":["神犀丹"],"signs":["發斑","出血"],"why":["暑入血分"],"cure":[],"dis":["暑溫"]},{"rx":["安宮牛黃丸"],"signs":["神昏","肢厥"],"why":["暑厥"],"cure":[],"dis":["暑溫"]},{"rx":["羚羊鉤藤湯"],"signs":["驚厥","抽搐"],"why":["暑風"],"cure":[],"dis":["暑溫"]},{"rx":["淸絡飮"],"signs":["咯血"],"why":["暑瘵"],"cure":[],"dis":["暑溫"]},{"rx":["三仁湯"],"signs":["身熱不揚","胸悶脘痞"],"why":["邪遏衛氣"],"cure":[],"dis":["濕溫"]},{"rx":["達原飮"],"signs":["苔白厚膩","如積粉"],"why":["邪在膜原"],"cure":[],"dis":["濕溫"]},{"rx":["甘露消毒丹"],"signs":["咽腫","身黃"],"why":["濕熱蘊毒"],"cure":[],"dis":["濕溫"]},{"rx":["王氏連朴飮"],"signs":["脘痞","嘔惡"],"why":["鬱阻中焦"],"cure":[],"dis":["濕溫"]},{"rx":["菖蒲鬱金湯"],"signs":["神識昏蒙","苔垢膩"],"why":["痰蒙心包"],"cure":[],"dis":["濕溫"]},{"rx":["杏仁滑石湯"],"signs":["濕熱瀰漫"],"why":["蘊阻三焦"],"cure":[],"dis":["濕溫"]},{"rx":["犀角地黃湯"],"signs":["大便下血"],"why":["傷絡便血"],"cure":[],"dis":["濕溫"]},{"rx":["蔘附湯"],"signs":["下血過多","氣脫"],"why":["氣隨血脫"],"cure":[],"dis":["濕溫"]},{"rx":["薛氏五汁蘆根湯"],"signs":["知饑不食","苔薄膩"],"why":["餘邪未淨"],"cure":[],"dis":["濕溫"]}],"free":"dis"},{"id":"w4","title":"복서·추조 등","sub":"溫病","tip":"복서와 추조, 대두온과 난후사의 구별 단서를 찾아.","cases":[{"rx":["蒿芩淸膽湯"],"signs":["寒熱如瘧","脘痞"],"why":["邪在少陽"],"cure":[],"dis":["伏暑"]},{"rx":["枳實導滯湯"],"signs":["大便溏滯","胸腹灼熱"],"why":["邪結腸腑"],"cure":[],"dis":["伏暑"]},{"rx":["導赤淸心湯"],"signs":["小便短赤","神昏"],"why":["心熱移腸"],"cure":[],"dis":["伏暑"]},{"rx":["犀地淸絡飮"],"signs":["舌絳無苔而潤","神昏"],"why":["血絡瘀滯"],"cure":[],"dis":["伏暑"]},{"rx":["桑杏湯"],"signs":["口鼻乾燥","乾咳"],"why":["溫燥初起"],"cure":[],"dis":["秋燥"]},{"rx":["杏蘇散"],"signs":["惡寒無汗","乾咳"],"why":["凉燥初起"],"cure":[],"dis":["秋燥"]},{"rx":["淸燥救肺湯"],"signs":["氣逆","乾咳"],"why":["燥熱傷肺"],"cure":[],"dis":["秋燥"]},{"rx":["阿膠黃芩湯"],"signs":["咳血","便血"],"why":["肺燥腸熱"],"cure":[],"dis":["秋燥"]},{"rx":["五仁桔皮湯"],"signs":["大便閉","乾咳"],"why":["肺燥腸閉"],"cure":[],"dis":["秋燥"]},{"rx":["調胃承氣湯"],"signs":["便秘","陰傷"],"why":["腑實陰傷"],"cure":[],"dis":["秋燥"]},{"rx":["沙參麥冬湯"],"signs":["舌紅少苔","口舌乾燥"],"why":["肺胃陰傷"],"cure":[],"dis":["秋燥"]},{"rx":["普濟消毒飮","三黃二香散"],"signs":["頭面紅腫","咽痛"],"why":["風熱毒邪"],"cure":[],"dis":["大頭溫"]},{"rx":["余氏淸心凉膈散"],"signs":["咽腫腐","痧疹密布"],"why":["熱壅氣分"],"cure":[],"dis":["爛喉痧"]},{"rx":["安宮牛黃丸"],"signs":["舌如楊梅","痧疹紫赤"],"why":["毒燔氣營"],"cure":[],"dis":["爛喉痧"]},{"rx":["淸咽養陰湯"],"signs":["午後低熱","舌乾紅少津"],"why":["餘毒傷陰"],"cure":[],"dis":["爛喉痧"]}],"free":"dis"}],"signs":{"鼻鳴乾嘔":["gu2"],"頭痛":["dusin"],"發熱惡風寒":["hanyeol"],"自汗出":["han"],"脈浮緩":["maek"],"骨節疼痛":["dusin"],"身疼腰痛":["dusin"],"嘔逆":["gu2"],"無汗而喘":["han","gu2"],"脈浮緊":["maek"],"項背强直":["dusin"],"咳而氣喘":["gu2"],"乾嘔不渴":["gu","gu2"],"兼喘":["gu2"],"無汗而煩躁":["han","sin"],"心動悸":["hyung"],"脈結代":["maek"],"心悸":["hyung"],"心煩":["sin"],"如狂":["sin"],"小腹急結":["hyung"],"小便自利":["pyeon"],"脈沈結":["maek"],"發狂":["sin"],"小腹硬滿":["hyung"],"脈浮":["maek"],"小便不利":["pyeon"],"煩渴":["gu"],"水入卽吐":["gu2"],"濡軟":["hyung"],"按之不痛":["hyung"],"心下痞硬":["hyung"],"腸鳴":["hyung"],"下利":["pyeon"],"腹中雷鳴":["hyung"],"心煩不安":["sin"],"汗出惡寒":["hanyeol","han"],"噫氣不除":["gu2"],"脈沈緊":["maek"],"不通大便":["pyeon"],"心下硬滿疼痛":["hyung"],"脈浮滑":["maek"],"按之痛":["hyung"],"疼痛拒按":["hyung"],"口苦":["gu"],"咽乾":["gu"],"目眩":["dusin"],"往來寒熱":["hanyeol"],"胸脇苦滿":["hyung"],"心煩喜嘔":["gu2","sin"],"脈弦":["maek"],"發熱微惡寒":["hanyeol"],"肢節煩疼":["dusin"],"微嘔":["gu2"],"胸脇滿而嘔":["hyung","gu2"],"心下急":["hyung"],"鬱鬱微煩":["sin"],"身大熱":["hanyeol"],"汗大出":["han"],"大煩渴":["gu"],"脈洪大":["maek"],"不能食":["gu"],"繞臍痛":["hyung"],"腹滿痛不減":["hyung"],"脈沈遲有力":["maek"],"能食":["gu"],"蒸蒸發熱":["hanyeol"],"汗出":["han"],"心煩譫語":["sin"],"飮水卽噦":["gu","gu2"],"食穀欲嘔":["gu","gu2"],"舌淡苔白":["seol"],"腹滿而吐":["hyung","gu2"],"食不下":["gu"],"自利口不渴":["pyeon","gu"],"腹滿時痛":["hyung"],"脈緩弱":["maek"],"陰黃":["ban"],"腹滿大實痛":["hyung"],"惡寒倦臥":["hanyeol","sin"],"手足厥冷":["dusin"],"下利淸穀":["pyeon"],"脈沈微細":["maek"],"手足厥逆":["dusin"],"脈微欲絶":["maek"],"身反不惡寒":["hanyeol"],"面赤":["dusin"],"心下悸":["hyung"],"頭眩":["dusin"],"身瞤動":["dusin"],"振振欲擗地":["dusin"],"發熱惡寒":["hanyeol"],"無汗":["han"],"脈沈":["maek"],"不得臥":["sin"],"口燥咽乾":["gu"],"舌紅少苔":["seol"],"脈沈細數":["maek"],"消渴":["gu"],"氣上撞心":["hyung"],"心中疼熱":["hyung"],"饑而不欲食":["gu"],"食則吐蛔":["gu","gu2"],"蛔厥":["dusin"],"四肢厥冷":["dusin"],"食入口則吐":["gu","gu2"],"手足厥寒":["dusin"],"脈細欲絶":["maek"],"久寒":["hanyeol"],"乾嘔":["gu2"],"吐涎沫":["gu2"],"煩躁欲死":["sin"],"巓頂痛":["dusin"],"下利膿血":["pyeon","ban"],"腹痛":["hyung"],"裏急後重":["pyeon"],"肛門灼熱":["pyeon"],"口渴欲飮水":["gu"],"微惡風寒":["hanyeol"],"發熱":["hanyeol"],"咳嗽":["gu2"],"口微渴":["gu"],"舌邊尖紅":["seol"],"苔薄白":["seol"],"脈浮數":["maek"],"壯熱":["hanyeol"],"不惡寒":["hanyeol"],"口渴":["gu"],"舌紅":["seol"],"苔黃":["seol"],"身熱夜甚":["hanyeol"],"心煩不寐":["sin"],"斑疹隱隱":["ban"],"神昏譫語":["sin"],"舌絳":["seol"],"少苔":["seol"],"發斑":["ban"],"出血":["ban"],"躁擾":["sin"],"動風":["dusin"],"舌深絳":["seol"],"舌紫絳":["seol"],"氣急鼻煽":["gu2"],"咳喘":["gu2"],"腑有熱結":["pyeon"],"便秘喘促":["pyeon","gu2"],"腑實":["pyeon"],"神昏":["sin"],"低熱":["hanyeol"],"乾咳":["gu2"],"胸膈煩熱":["hanyeol","hyung"],"陰液虧":["etc"],"小腸熱":["hanyeol"],"氣分熱熾":["hanyeol"],"營分熱熾":["hanyeol"],"發斑出血":["ban"],"舌瘀斑":["seol"],"抽搐有力":["dusin"],"高熱":["hanyeol"],"手足蠕動":["dusin"],"脈虛":["maek"],"舌乾絳而萎":["seol"],"夜熱早凉":["hanyeol"],"熱退無汗":["hanyeol","han"],"汗多":["han"],"神倦":["sin"],"虛脫":["etc"],"肢厥":["dusin"],"驚厥":["dusin","sin"],"抽搐":["dusin"],"咯血":["gu2","ban"],"身熱不揚":["hanyeol"],"胸悶脘痞":["hyung"],"苔白厚膩":["seol"],"如積粉":["seol"],"咽腫":["gu"],"身黃":["ban"],"脘痞":["hyung"],"嘔惡":["gu2"],"神識昏蒙":["sin"],"苔垢膩":["seol"],"濕熱瀰漫":["etc"],"大便下血":["pyeon","ban"],"下血過多":["ban"],"氣脫":["etc"],"知饑不食":["gu"],"苔薄膩":["seol"],"寒熱如瘧":["hanyeol"],"大便溏滯":["pyeon"],"胸腹灼熱":["hanyeol","hyung"],"小便短赤":["pyeon"],"舌絳無苔而潤":["seol"],"口鼻乾燥":["gu"],"惡寒無汗":["hanyeol","han"],"氣逆":["gu2"],"咳血":["gu2","ban"],"便血":["pyeon","ban"],"大便閉":["pyeon"],"便秘":["pyeon"],"陰傷":["etc"],"口舌乾燥":["seol"],"頭面紅腫":["dusin"],"咽痛":["gu"],"咽腫腐":["gu"],"痧疹密布":["ban"],"舌如楊梅":["seol"],"痧疹紫赤":["ban"],"午後低熱":["hanyeol"],"舌乾紅少津":["seol"]},"ko":{"三仁湯":"삼인탕","三物白散":"삼물백산","三黃二香散":"삼황이향산","上熱下寒":"상열하한","下利":"하리","下利淸穀":"하리청곡","下利膿血":"하리농혈","下焦熱盛":"하초열성","下血過多":"하혈과다","不得臥":"부득와","不惡寒":"불오한","不能食":"불능식","不通大便":"불통대변","中虛悸煩":"중허계번","久寒":"구한","乾咳":"건해","乾嘔":"건구","乾嘔不渴":"건구불갈","乾薑黃芩黃連人蔘湯":"건강황금황련인삼탕","五仁桔皮湯":"오인길피탕","五苓散":"오령산","伏暑":"복서","低熱":"저열","余氏淸心凉膈散":"여씨청심양격산","便秘":"변비","便秘喘促":"변비천촉","便血":"변혈","健脾燥濕":"건비조습","傷絡便血":"상락변혈","內淸鬱熱":"내청울열","兼喘":"겸천","兼裏實":"겸이실","凉燥初起":"양조초기","凉肝解毒":"양간해독","凉膈散":"양격산","凉血散血":"양혈산혈","出血":"출혈","利水和表":"이수화표","加減復脈湯":"가감복맥탕","加減玉女煎":"가감옥녀전","助正達邪":"조정달사","助補氣血":"조보기혈","動風":"동풍","升津液":"승진액","午後低熱":"오후저열","半夏瀉心湯":"반하사심탕","厥陰熱利":"궐음열리","口微渴":"구미갈","口渴":"구갈","口渴欲飮水":"구갈욕음수","口燥咽乾":"구조인건","口舌乾燥":"구설건조","口苦":"구고","口鼻乾燥":"구비건조","吐涎沫":"토연말","吳茱萸湯":"오수유탕","和下":"화하","和胃消痞":"화위소비","和解少陽":"화해소양","咯血":"각혈","咳喘":"해천","咳嗽":"해수","咳而氣喘":"해이기천","咳血":"해혈","咽乾":"인건","咽痛":"인통","咽腫":"인종","咽腫腐":"인종부","嘔惡":"구오","嘔逆":"구역","噫氣不除":"희기불제","四肢厥冷":"사지궐랭","四逆湯":"사역탕","增液承氣湯":"증액승기탕","壯熱":"장열","外散風寒":"외산풍한","外解風寒":"외해풍한","夜熱早凉":"야열조량","大便下血":"대변하혈","大便溏滯":"대변당체","大便閉":"대변폐","大定風珠":"대정풍주","大承氣湯":"대승기탕","大柴胡湯":"대시호탕","大煩渴":"대번갈","大結胸":"대결흉","大陷胸丸":"대함흉환","大陷胸湯":"대함흉탕","大靑龍湯":"대청룡탕","大頭溫":"대두온","大黃黃連瀉心湯":"대황황련사심탕","太少兩感":"태소양감","太陰病":"태음병","太陽中風":"태양중풍","太陽傷寒":"태양상한","太陽少陽合病":"태양소양합병","如狂":"여광","如積粉":"여적분","安宮牛黃丸":"안궁우황환","宣散水氣":"선산수기","宣白承氣湯":"선백승기탕","宣肺平喘":"선폐평천","寒實結胸":"한실결흉","寒格證":"한격증","寒熱如瘧":"한열여학","寒熱錯雜":"한열착잡","寒邪凝滯":"한사응체","導赤承氣湯":"도적승기탕","導赤淸心湯":"도적청심탕","小便不利":"소변불리","小便短赤":"소변단적","小便自利":"소변자리","小建中湯":"소건중탕","小承氣湯":"소승기탕","小柴胡湯":"소시호탕","小結胸":"소결흉","小腸熱":"소장열","小腹急結":"소복급결","小腹硬滿":"소복경만","小陷胸湯":"소함흉탕","小靑龍湯":"소청룡탕","少苔":"소태","少陰寒化":"소음한화","少陰熱化":"소음열화","少陽病":"소양병","峻下":"준하","峻藥緩攻":"준약완공","巓頂痛":"전정통","往來寒熱":"왕래한열","微嘔":"미구","微惡風寒":"미오풍한","心下急":"심하급","心下悸":"심하계","心下痞硬":"심하비경","心下硬滿疼痛":"심하경만동통","心中疼熱":"심중동열","心動悸":"심동계","心包兼腑實":"심포겸부실","心悸":"심계","心煩":"심번","心煩不安":"심번불안","心煩不寐":"심번불매","心煩喜嘔":"심번희구","心煩譫語":"심번섬어","心熱移腸":"심열이장","惡寒倦臥":"오한권와","惡寒無汗":"오한무한","戴陽證":"대양증","手足厥冷":"수족궐랭","手足厥寒":"수족궐한","手足厥逆":"수족궐역","手足蠕動":"수족연동","抵當湯":"저당탕","抽搐":"추축","抽搐有力":"추축유력","按之不痛":"안지불통","按之痛":"안지통","振振欲擗地":"진진욕벽지","散水氣":"산수기","斑疹隱隱":"반진은은","新加黃龍湯":"신가황룡탕","旋覆代赭石湯":"선복대자석탕","春溫":"춘온","普濟消毒飮":"보제소독음","暑傷津氣":"서상진기","暑入心營":"서입심영","暑入血分":"서입혈분","暑入陽明":"서입양명","暑厥":"서궐","暑溫":"서온","暑瘵":"서채","暑風":"서풍","杏仁滑石湯":"행인활석탕","杏蘇散":"행소산","枳實導滯湯":"지실도체탕","柴胡加芒硝湯":"시호가망초탕","柴胡桂枝湯":"시호계지탕","格陽證":"격양증","桂枝加厚朴杏子湯":"계지가후박행자탕","桂枝加大黃湯":"계지가대황탕","桂枝加葛根湯":"계지가갈근탕","桂枝湯":"계지탕","桃仁承氣湯":"도인승기탕","桃核承氣湯":"도핵승기탕","桑杏湯":"상행탕","樞機不利":"추기불리","正氣已虛":"정기이허","毒燔氣營":"독번기영","氣上撞心":"기상충심","氣分":"기분","氣分熱熾":"기분열치","氣急鼻煽":"기급비선","氣液兩虛":"기액양허","氣營兩燔":"기영양번","氣脫":"기탈","氣血兩虛":"기혈양허","氣逆":"기역","氣隨血脫":"기수혈탈","水入卽吐":"수입즉토","汗出":"한출","汗出惡寒":"한출오한","汗多":"한다","汗大出":"한대출","沙參麥冬湯":"사삼맥동탕","泄熱消痞":"설열소비","津氣欲脫":"진기욕탈","活血化瘀":"활혈화어","消渴":"소갈","淸上溫下":"청상온하","淸咽養陰湯":"청인양음탕","淸氣泄熱":"청기설열","淸熱滌痰":"청열척담","淸熱燥濕":"청열조습","淸熱解毒":"청열해독","淸營泄熱":"청영설열","淸營湯":"청영탕","淸燥救肺湯":"청조구폐탕","淸絡飮":"청락음","溫中健脾":"온중건비","溫中散寒":"온중산한","溫燥初起":"온조초기","溫經扶陽":"온경부양","溫胃散寒":"온위산한","溫腎陽":"온신양","溫降肝胃":"온강간위","溫陽化氣":"온양화기","溫陽化飮":"온양화음","溫陽發汗":"온양발한","滋陰養血":"자음양혈","滌痰降逆":"척담강역","濕溫":"습온","濕熱瀰漫":"습열미만","濕熱蘊毒":"습열온독","濡軟":"유연","瀉熱逐水":"사열축수","炙甘草湯":"자감초탕","烏梅丸":"오매환","無形邪熱":"무형사열","無汗":"무한","無汗而喘":"무한이천","無汗而煩躁":"무한이번조","煩渴":"번갈","煩躁欲死":"번조욕사","熱壅氣分":"열옹기분","熱灼胸膈":"열작흉격","熱盛動血":"열성동혈","熱盛動風":"열성동풍","熱與血結":"열여혈결","熱退無汗":"열퇴무한","營分":"영분","營分熱熾":"영분열치","營陰鬱滯":"영음울체","燥實內結":"조실내결","燥實痞滿輕":"조실비만경","燥屎":"조시","燥熱傷肺":"조열상폐","爛喉痧":"난후사","牛黃承氣湯":"우황승기탕","犀地淸絡飮":"서지청락음","犀角地黃湯":"서각지황탕","王氏淸暑益氣湯":"왕씨청서익기탕","王氏連朴飮":"왕씨연박음","理中湯":"이중탕","甘溫益氣":"감온익기","甘草瀉心湯":"감초사심탕","甘露消毒丹":"감로소독단","生脈散":"생맥산","生薑瀉心湯":"생강사심탕","當歸四逆加吳茱萸生薑湯":"당귀사역가오수유생강탕","當歸四逆湯":"당귀사역탕","疼痛拒按":"동통거안","痞滿燥實":"비만조실","痞滿而實":"비만이실","痧疹密布":"사진밀포","痧疹紫赤":"사진자적","痰蒙心包":"담몽심포","瘀熱":"어열","發斑":"발반","發斑出血":"발반출혈","發汗解表":"발한해표","發熱":"발열","發熱微惡寒":"발열미오한","發熱惡寒":"발열오한","發熱惡風寒":"발열오풍한","發狂":"발광","白虎加人蔘湯":"백호가인삼탕","白虎湯":"백호탕","白通湯":"백통탕","白頭翁湯":"백두옹탕","目眩":"목현","眞寒假熱":"진한가열","眞武湯":"진무탕","知饑不食":"지기불식","破寒實":"파한실","破血逐瘀":"파혈축어","破陰回陽":"파음회양","神倦":"신권","神昏":"신혼","神昏譫語":"신혼섬어","神犀丹":"신서단","神識昏蒙":"신식혼몽","秋燥":"추조","經氣鬱滯":"경기울체","緩下":"완하","繞臍痛":"요제통","羚羊鉤藤湯":"영양구등탕","羚角鉤藤湯":"영각구등탕","肛門灼熱":"항문작열","肝寒濁陰上逆":"간한탁음상역","肝熱":"간열","肢厥":"지궐","肢節煩疼":"지절번동","育陰淸熱":"육음청열","肺氣上逆":"폐기상역","肺燥腸熱":"폐조장열","肺燥腸閉":"폐조장폐","肺胃陰傷":"폐위음상","胃熱氣滯":"위열기체","胃虛寒熱挾雜":"위허한열협잡","胃陽不足":"위양부족","胸悶脘痞":"흉민완비","胸脇滿而嘔":"흉협만이구","胸脇苦滿":"흉협고만","胸腹灼熱":"흉복작열","胸膈煩熱":"흉격번열","能食":"능식","脈弦":"맥현","脈微欲絶":"맥미욕절","脈沈":"맥침","脈沈微細":"맥침미세","脈沈細數":"맥침세삭","脈沈結":"맥침결","脈沈緊":"맥침긴","脈沈遲有力":"맥침지유력","脈洪大":"맥홍대","脈浮":"맥부","脈浮數":"맥부삭","脈浮滑":"맥부활","脈浮緊":"맥부긴","脈浮緩":"맥부완","脈細欲絶":"맥세욕절","脈結代":"맥결대","脈緩弱":"맥완약","脈虛":"맥허","脘痞":"완비","脾虛中寒":"비허중한","腎陰耗損":"신음모손","腎陽虛衰":"신양허쇠","腑實":"부실","腑實陰傷":"부실음상","腑有熱結":"부유열결","腑氣壅滯":"부기옹체","腸鳴":"장명","腹中雷鳴":"복중뇌명","腹滿大實痛":"복만대실통","腹滿時痛":"복만시통","腹滿痛不減":"복만통불감","腹滿而吐":"복만이토","腹痛":"복통","膀胱氣化不行":"방광기화불행","自利口不渴":"자리구불갈","自汗出":"자한출","舌乾紅少津":"설건홍소진","舌乾絳而萎":"설건강이위","舌如楊梅":"설여양매","舌淡苔白":"설담태백","舌深絳":"설심강","舌瘀斑":"설어반","舌紅":"설홍","舌紅少苔":"설홍소태","舌紫絳":"설자강","舌絳":"설강","舌絳無苔而潤":"설강무태이윤","舌邊尖紅":"설변첨홍","舒經脈":"서경맥","苔垢膩":"태구니","苔白厚膩":"태백후니","苔薄白":"태박백","苔薄膩":"태박니","苔黃":"태황","苦泄辛開":"고설신개","菖蒲鬱金湯":"창포울금탕","葛根湯":"갈근탕","蒸蒸發熱":"증증발열","蒿芩淸膽湯":"호금청담탕","蓄水證":"축수증","蓄血證":"축혈증","蔘附湯":"삼부탕","薛氏五汁蘆根湯":"설씨오즙노근탕","蘊阻三焦":"온조삼초","虛脫":"허탈","虛風內動":"허풍내동","蛔厥":"회궐","血分":"혈분","血絡瘀滯":"혈락어체","血虛":"혈허","血虛寒厥":"혈허한궐","衛分":"위분","衛陽閉遏":"위양폐알","表實":"표실","表虛":"표허","裏急後重":"이급후중","裏有鬱熱":"이유울열","補中和胃":"보중화위","解肌祛風":"해기거풍","解表發汗":"해표발한","調和營衛":"조화영위","調胃承氣湯":"조위승기탕","躁擾":"조요","身反不惡寒":"신반불오한","身大熱":"신대열","身熱不揚":"신열불양","身熱夜甚":"신열야심","身疼腰痛":"신동요통","身瞤動":"신순동","身黃":"신황","輕證":"경증","辛凉解表":"신량해표","辛開苦降":"신개고강","逆傳心包":"역전심포","透熱轉氣":"투열전기","透邪":"투사","逐水飮":"축수음","通脈四逆湯":"통맥사역탕","通陽泄濁":"통양설탁","通陽益氣":"통양익기","達原飮":"달원음","邪傳陽明":"사전양명","邪在少陽":"사재소양","邪在膜原":"사재막원","邪熱壅肺":"사열옹폐","邪熱阻肺":"사열조폐","邪結腸腑":"사결장부","邪襲肺衛":"사습폐위","邪遏衛氣":"사알위기","重證":"중증","銀翹散":"은교산","阿膠黃芩湯":"아교황금탕","附子瀉心湯":"부자사심탕","降逆止嘔":"강역지구","降逆消痞":"강역소비","陰傷":"음상","陰液虧":"음액휴","陰液虧損":"음액휴손","陰虛陽亢":"음허양항","陰黃":"음황","陽明實證":"양명실증","陽明熱證":"양명열증","陽明虛寒":"양명허한","陽虛水停":"양허수정","陽虛陰盛":"양허음성","靑蒿鱉甲湯":"청호별갑탕","面赤":"면적","項背强直":"항배강직","頭痛":"두통","頭眩":"두현","頭面紅腫":"두면홍종","風溫":"풍온","風熱毒邪":"풍열독사","食不下":"식불하","食入口則吐":"식입구즉토","食則吐蛔":"식즉토회","食穀欲嘔":"식곡욕구","飮停肺寒":"음정폐한","飮水卽噦":"음수즉홰","餘毒傷陰":"여독상음","餘熱伏陰":"여열복음","餘邪未淨":"여사미정","饑而不欲食":"기이불욕식","驚厥":"경궐","骨節疼痛":"골절동통","高熱":"고열","鬱阻中焦":"울조중초","鬱鬱微煩":"울울미번","麻杏甘石湯":"마행감석탕","麻黃湯":"마황탕","麻黃附子甘草湯":"마황부자감초탕","麻黃附子細辛湯":"마황부자세신탕","黃連阿膠湯":"황련아교탕","鼻鳴乾嘔":"비명건구"}};
+</script>
+<script>
+/* 손맛 틀(JU) — 소리(모두 합성) · 멈칫 · 흔들림 · 튐 · 조각 · 숫자 올리기 · 박자 맞춰 차례로 울리기.
+   games/ 의 게임이 함께 쓴다. build.py 가 이 파일을 게임 페이지에 그대로 넣는다.
+   소리는 하나하나가 「(A, t, o) → 소리 마디들을 A.out 에 잇는 함수」라서, 같은 함수를 OfflineAudioContext 에 돌려 파형을 잴 수 있다(kit/test/sound.cjs). */
+(function (root) {
+  'use strict';
+  const JU = root.JU = { muted: false, fast: false, rush: false, calm: false, A: null };
+  const doc = root.document;
+  JU.fast = !!(root.location && /[?&]fast=1/.test(root.location.search));
+  JU.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------- 음 ----------
+  // 다섯 음 음계 둘. 밝은 쪽(솔 라 도 레 미)은 맞혔을 때, 어두운 쪽(라 도 레 미 솔)은 틀렸을 때 쓴다. 모든 가락이 이 안에서만 움직여서 소리끼리 부딪치지 않는다.
+  JU.BRIGHT = [0, 2, 5, 7, 9]; JU.DARK = [0, 3, 5, 7, 10]; JU.BASE = 196;
+  JU.note = (i, dark) => { const s = dark ? JU.DARK : JU.BRIGHT, n = s.length, o = Math.floor(i / n), k = ((i % n) + n) % n; return JU.BASE * Math.pow(2, (o * 12 + s[k]) / 12); };
+
+  // ---------- 소리 장치 ----------
+  function chain(ctx) {                                   // 소리 → 크기 → 누르개(겹쳐 울려도 찢어지지 않게) → 스피커
+    const out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    out.gain.value = .8;
+    comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 10; comp.attack.value = .002; comp.release.value = .16;
+    out.connect(comp); comp.connect(ctx.destination);
+    const n = Math.floor(ctx.sampleRate * 1.2), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let s = 22222;                                        // 씨앗이 정해진 잡음: 잴 때마다 같은 파형이 나온다
+    for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    return { ctx, out, noise: b };
+  }
+  JU.chain = chain;
+  JU.unlock = () => {
+    if (JU.fast) return;
+    if (JU.A) { if (JU.A.ctx.state === 'suspended') JU.A.ctx.resume().catch(() => {}); return; }
+    try { const C = root.AudioContext || root.webkitAudioContext; JU.A = chain(new C()); } catch (e) { JU.A = null; }
+  };
+  const live = () => { const A = JU.A; if (!A || JU.muted || JU.fast) return null; if (A.ctx.state === 'running') return A; A.ctx.resume().catch(() => {}); return null; };   // 잠든 장치에는 쌓아 두지 않는다
+
+  // ---------- 소리 조각 ----------
+  // 떨림 하나: f 에서 f2 로 미끄러지고, a 초 만에 커졌다가 dur 초에 걸쳐 사라진다
+  function osc(A, t, o) {
+    const c = A.ctx, s = c.createOscillator(), g = c.createGain(), dur = o.dur || .2, a = o.a || .004;
+    s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f, t);
+    if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+    if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(o.f * (o.vibAmt || .012), t + dur * .6); l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + dur + .05); }
+    const lv = Math.max(.0002, o.g || .3), top = o.drive ? 1 : lv;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let last = s;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lp2) f.frequency.exponentialRampToValueAtTime(o.lp2, t + dur); f.Q.value = o.q || .7; last.connect(f); last = f; }
+    last.connect(g); last = g;
+    if (o.drive) {                                        // 낮은 소리를 살짝 찌그러뜨려 배음을 얹는다: 작은 스피커(노트북 · 휴대폰)는 150Hz 아래를 못 내서, 배음이 없으면 북이 안 들린다
+      const w = c.createWaveShaper(), k = o.drive, n = 1024, cv = new Float32Array(n), v = c.createGain();
+      for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(k * x) / Math.tanh(k); }
+      w.curve = cv; v.gain.value = lv; last.connect(w); w.connect(v); last = v;
+    }
+    last.connect(o.to || A.out); s.start(t); s.stop(t + dur + .03);
+  }
+  // 잡음 한 줌: 거르개(type · f → f2)를 지나 dur 초에 걸쳐 사라진다
+  function nz(A, t, o) {
+    const c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), dur = o.dur || .08, a = o.a || .002;
+    s.buffer = A.noise; s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1500, t);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur); f.Q.value = o.q || .9;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, o.g || .3), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(o.to || A.out); s.start(t, (o.off || 0) % 1); s.stop(t + dur + .03);
+  }
+  JU.osc = osc; JU.nz = nz;
+
+  // ---------- 악기 ----------
+  const S = JU.SFX = {};
+  // 목탁: 속 빈 나무. 단추를 누를 때
+  S.wood = (A, t, o = {}) => { const f = o.f || 830, g = o.g || .5; osc(A, t, { f, dur: .085, g: g * .9, a: .001 }); osc(A, t, { f: f * 1.51, dur: .05, g: g * .45, a: .001 }); nz(A, t, { f: f * 2.4, dur: .014, g: g * .7, q: 1.2 }); };
+  // 딱: 얇고 마른 나무(죽비 · 서랍 닿는 소리)
+  S.clack = (A, t, o = {}) => { const g = o.g || .5; nz(A, t, { f: 2600, dur: .02, g: g, q: .8 }); osc(A, t, { f: o.f || 1250, dur: .035, g: g * .5, a: .001, type: 'triangle' }); };
+  // 북: 낮고 둥근 가죽. f 가 낮을수록 크고 무겁다
+  S.drum = (A, t, o = {}) => { const f = o.f || 96, g = o.g || .85, dur = o.dur || .34; osc(A, t, { f: f * 1.75, f2: f, glide: .045, dur, g: g * .8, a: .002, drive: 2.6 }); osc(A, t, { f: f * 3.1, f2: f * 2.1, glide: .03, dur: dur * .4, g: g * .3, a: .002 }); nz(A, t, { f: 620, f2: 260, dur: .055, g: g * .6, q: .7 }); nz(A, t, { f: 2200, dur: .01, g: g * .3, q: .8 }); };
+  // 북 테: 따닥
+  S.rim = (A, t, o = {}) => { const g = o.g || .45; nz(A, t, { f: 1800, dur: .018, g, q: 2 }); osc(A, t, { f: 620, dur: .04, g: g * .6, a: .001, type: 'triangle' }); };
+  // 징: 여러 쇠 떨림이 서로 조금 어긋나 울렁인다. 큰 마무리에만
+  S.gong = (A, t, o = {}) => {
+    const f = o.f || 147, g = o.g || .5, dur = o.dur || 2.4;
+    [[1, 1], [1.004, .7], [1.49, .5], [2.02, .42], [2.035, .3], [2.74, .22], [3.42, .12]].forEach(([m, v], i) => osc(A, t, { f: f * m * 1.025, f2: f * m, glide: .5, dur: dur * (1 - i * .09), g: g * v * .5, a: .012 }));
+    nz(A, t, { type: 'bandpass', f: 520, dur: .09, g: g * .5, q: .6 });
+  };
+  // 꽹: 얇은 쇠. 아주 짧게, 경고에만
+  S.kkwaeng = (A, t, o = {}) => { const g = o.g || .25; [1180, 1890, 2930, 4120].forEach((f, i) => osc(A, t, { f, dur: .16 - i * .02, g: g * (1 - i * .18), a: .001, type: 'triangle' })); nz(A, t, { type: 'highpass', f: 5000, dur: .05, g: g * .5 }); };
+  // 맑은 종(편경처럼): 맞혔을 때의 가락
+  S.chime = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .24, dur = o.dur || .9; osc(A, t, { f, dur, g, a: .003 }); osc(A, t, { f: f * 2.76, dur: dur * .5, g: g * .3, a: .002 }); osc(A, t, { f: f * 5.4, dur: dur * .22, g: g * .1, a: .001 }); };
+  // 줄 뜯기(가야금처럼): 뜯는 순간 살짝 높았다가 내려앉고, 끝에 떤다
+  S.pluck = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .32, dur = o.dur || .6; osc(A, t, { f: f * 1.03, f2: f, glide: .03, dur, g, a: .002, type: 'triangle', vib: o.vib || 0, vibAmt: .014 }); osc(A, t, { f: f * 2, dur: dur * .35, g: g * .25, a: .002, type: 'sawtooth', lp: 3200, lp2: 700 }); nz(A, t, { f: 2400, dur: .012, g: g * .35 }); };
+  // 엽전: 얇은 구리가 부딪치는 소리. i 를 주면 조금씩 다른 높이
+  S.coin = (A, t, o = {}) => { const k = 1 + ((o.i || 0) % 5) * .035, g = o.g || .22; osc(A, t, { f: 2680 * k, dur: .11, g, a: .001 }); osc(A, t, { f: 4010 * k, dur: .08, g: g * .6, a: .001 }); osc(A, t, { f: 5370 * k, dur: .05, g: g * .3, a: .001 }); nz(A, t, { type: 'highpass', f: 6000, dur: .012, g: g * .5 }); };
+  // 붓: 종이를 쓸고 지나간다
+  S.brush = (A, t, o = {}) => nz(A, t, { f: 700, f2: 2600, dur: o.dur || .2, g: o.g || .34, q: .7, a: .03, off: o.off || .1 });
+  // 종이: 넘기거나 밀 때
+  S.paper = (A, t, o = {}) => { nz(A, t, { f: 4200, f2: 3000, dur: o.dur || .11, g: o.g || .3, q: .6, a: .012, off: o.off || .3 }); nz(A, t, { f: 900, dur: .05, g: (o.g || .3) * .4, q: .5, off: .5 }); };
+  // 서랍: 나무가 밀려 나오다 턱에 걸린다
+  S.slide = (A, t, o = {}) => { const g = o.g || .3; nz(A, t, { type: 'lowpass', f: 260, f2: 620, dur: .15, g, q: .6, a: .02, off: .7 }); S.clack(A, t + .14, { g: g * .9, f: 760 }); };
+  // 도장: 쾅. 맨 앞의 딱(높은 소리) + 몸통(낮게 떨어지는 소리) + 책상이 울리는 꼬리. 세 겹이 한 점에서 같이 난다
+  S.stamp = (A, t, o = {}) => {
+    const g = o.g || 1;
+    nz(A, t, { f: 3200, dur: .012, g: g * .8, q: .7 }); nz(A, t, { type: 'lowpass', f: 1400, f2: 240, dur: .07, g: g * .7, q: .5 });
+    osc(A, t, { f: 420, f2: 150, glide: .05, dur: .09, g: g * .7, a: .001, type: 'triangle' });                 // 나무 책상을 친 「탁」(작은 스피커에서도 남는 가운데 소리)
+    osc(A, t, { f: 168, f2: 58, glide: .07, dur: .26, g: g * .8, a: .001, drive: 3 }); osc(A, t, { f: 84, f2: 41, glide: .1, dur: .34, g: g * .5, a: .002, drive: 2 });
+    nz(A, t + .012, { type: 'lowpass', f: 520, f2: 140, dur: .2, g: g * .32, q: .4, off: .9 });
+  };
+  // 둑: 틀렸을 때. 낮고 막힌 소리(귀를 찌르지 않게 높은 쪽을 깎았다)
+  S.thud = (A, t, o = {}) => { const g = o.g || .7; osc(A, t, { f: 118, f2: 62, glide: .12, dur: .3, g: g * .8, a: .002, drive: 2.2 }); osc(A, t, { f: 110, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); osc(A, t, { f: 116.5, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); nz(A, t, { type: 'lowpass', f: 500, dur: .05, g: g * .5 }); };
+  // 맥: 한 번 뛴다. depth 0(얕게 뜸) ~ 1(깊이 가라앉음) · tight 0(느슨) ~ 1(팽팽) · g 크기
+  S.beat = (A, t, o = {}) => {
+    const d = o.depth === undefined ? .5 : o.depth, tight = o.tight || 0, g = o.g || .5, f = 150 - d * 62, dur = .2 - tight * .1 + d * .06;
+    osc(A, t, { f: f * 1.6, f2: f, glide: .05 - tight * .02, dur, g: g * .85, a: .004 + (1 - tight) * .01, drive: 1.8 + tight });
+    nz(A, t, { f: 560 - d * 260 + tight * 700, dur: .03 + (1 - tight) * .015, g: g * (.5 + tight * .5 - d * .15), q: .8 });
+    if (o.string) osc(A, t, { f: f * 3, dur: .12, g: g * .22, type: 'triangle', a: .002 });            // 弦: 줄을 누른 듯한 떨림을 얹는다
+    if (o.roll) osc(A, t + .07, { f: f * 1.35, f2: f * .95, glide: .05, dur: dur * .8, g: g * .45, a: .012 });   // 滑: 구슬이 굴러 한 번 더 민다
+  };
+  // 짧은 삑(숫자가 올라갈 때): 음계의 음 하나
+  S.tick = (A, t, o = {}) => { const f = o.f || JU.note(5); osc(A, t, { f, dur: o.dur || .055, g: o.g || .2, a: .001, type: 'triangle' }); osc(A, t, { f: f * 2, dur: .03, g: (o.g || .2) * .35, a: .001 }); };
+  // 톡: 쪽지가 붙을 때
+  S.pop = (A, t, o = {}) => { const f = o.f || 420; osc(A, t, { f, f2: f * 1.9, glide: .05, dur: .08, g: o.g || .24, a: .002 }); };
+  // 휙: 화면이 넘어갈 때
+  S.whoosh = (A, t, o = {}) => nz(A, t, { f: o.up ? 400 : 2400, f2: o.up ? 2400 : 400, dur: o.dur || .22, g: o.g || .3, q: .8, a: .05, off: .2 });
+  // 방울: 딸랑(다음 사람이 들어올 때)
+  S.bell = (A, t, o = {}) => { const g = o.g || .16; [0, .09].forEach((d, i) => { osc(A, t + d, { f: 2093 * (i ? 1.19 : 1), dur: .22, g, a: .001 }); osc(A, t + d, { f: 2093 * 2.7 * (i ? 1.19 : 1), dur: .08, g: g * .3, a: .001 }); }); };
+  // 부채: 촤락 펴지는 소리(세 번 빠르게 스친다)
+  S.fan = (A, t, o = {}) => [0, .035, .07].forEach((d, i) => nz(A, t + d, { f: 1800 + i * 900, dur: .045, g: (o.g || .3) * (1 - i * .15), q: 1.1, a: .004, off: .13 * i }));
+  // 가락: 음계의 음 번호들을 gap 초 간격으로. inst 는 위의 악기 이름
+  S.run = (A, t, o = {}) => (o.notes || [5, 6, 7, 9]).forEach((n, i) => S[o.inst || 'chime'](A, t + i * (o.gap || .075), { f: JU.note(n, o.dark), g: (o.g || .14) * (i === (o.notes || [0, 0, 0, 0]).length - 1 ? 1.15 : 1), dur: o.dur }));
+
+  // 지금 울린다. at 은 몇 초 뒤
+  // o.at 은 몇 초 뒤, o.t 는 소리 시계의 시각(박에 맞출 때)
+  JU.play = (name, o) => { const A = live(); if (!A || !S[name]) return; try { S[name](A, (o && o.t) || A.ctx.currentTime + ((o && o.at) || 0), o || {}); } catch (e) { /* 소리 하나가 안 나도 놀이는 간다 */ } };
+
+  // ---------- 박(박자를 이어 가는 바닥 소리) ----------
+  // 맥박 · 북 박처럼 놀이 내내 이어지는 박. 소리 시계로 미리 예약해서 화면이 바빠도 박이 흔들리지 않는다.
+  const bed = JU.bed = { on: false, bpm: 72, fn: null, onBeat: null, i: 0, next: 0, t0: 0, timer: 0, hold: false };
+  function pump() {
+    const A = live(); if (!A || !bed.on || bed.hold) { if (A) bed.next = Math.max(bed.next, A.ctx.currentTime + .05); return; }
+    const now = A.ctx.currentTime; if (bed.next < now) bed.next = now + .03;
+    while (bed.next < now + .12) {
+      const w = bed.next, i = bed.i++; let step = 60 / Math.max(20, bed.bpm), gap = 1;
+      try { const r = bed.fn && bed.fn(A, w, i); if (typeof r === 'number') gap = r; } catch (e) { /* 박 하나를 건너뛴다 */ }
+      if (bed.onBeat) root.setTimeout(bed.onBeat, Math.max(0, (w - now) * 1000), i);
+      bed.t0 = w; bed.next = w + step * gap;
+    }
+  }
+  bed.start = (fn, bpm, onBeat) => { bed.fn = fn; bed.bpm = bpm || bed.bpm; bed.onBeat = onBeat || null; bed.i = 0; bed.next = 0; bed.t0 = 0; bed.on = true; if (!bed.timer && !JU.fast) bed.timer = root.setInterval(pump, 30); };
+  // 박을 잘게 나눈 다음 칸이 오는 때: { t: 소리 시계의 시각, ms: 지금부터 몇 ms 뒤, step: 한 칸의 길이(ms) }. 칸은 0.2초를 넘지 않게 나눈다.
+  // 누른 순간의 소리는 바로 내고, 뒤따르는 소리(증상이 적히는 소리 같은 것)를 이 칸에 맞추면 박을 타는 것처럼 들린다. 박이 안 돌면 바로
+  bed.grid = () => {
+    const A = live(), beat = 60 / Math.max(20, bed.bpm); let div = 1; while (beat / div > .2) div *= 2;
+    const step = beat / div;
+    if (!A || !bed.on || !bed.t0) return { t: 0, ms: 0, step: step * 1000 };
+    const now = A.ctx.currentTime, k = Math.ceil((now + .015 - bed.t0) / step), t = bed.t0 + k * step;
+    return { t, ms: Math.max(0, (t - now) * 1000), step: step * 1000 };
+  };
+  bed.stop = () => { bed.on = false; if (bed.timer) { root.clearInterval(bed.timer); bed.timer = 0; } };
+  if (doc) doc.addEventListener('visibilitychange', () => { bed.hold = doc.hidden; });
+
+  // ---------- 때 맞추기 ----------
+  JU.wait = ms => new Promise(r => (JU.fast || JU.rush || ms <= 0) ? r() : root.setTimeout(r, ms));
+  // 멈칫: 움직이던 것이 ms 동안 그대로 얼었다가 간다. 세게 친 순간을 눈에 남긴다
+  JU.stop = ms => {
+    if (JU.fast || JU.rush || JU.calm || !doc || !doc.getAnimations) return Promise.resolve();
+    const an = doc.getAnimations().filter(a => a.playState === 'running'); an.forEach(a => a.pause());
+    return new Promise(r => root.setTimeout(() => { an.forEach(a => { try { a.play(); } catch (e) { /* 그새 지워진 것 */ } }); r(); }, ms));
+  };
+  // 차례로: 하나하나 fn 을 부르고 gap 만큼 쉰다. 뒤로 갈수록 빨라진다(accel < 1)
+  JU.cadence = async (items, fn, o = {}) => { let g = o.gap || 150; for (let i = 0; i < items.length; i++) { await fn(items[i], i); await JU.wait(g); g = Math.max(o.min || 60, g * (o.accel || .9)); } };
+
+  // ---------- 움직임 ----------
+  const anim = (el, frames, opt) => { if (!el || !el.animate || JU.fast) return null; try { return el.animate(frames, opt); } catch (e) { return null; } };
+  // 흔들림: 세게 맞은 판이 덜덜 떨다 멎는다
+  JU.shake = (el, o = {}) => {
+    const p = (o.power || 8) * (JU.calm ? .25 : 1), n = o.n || 7, fr = [{ transform: 'translate(0,0)' }];
+    for (let i = 1; i < n; i++) { const k = 1 - i / n, sx = (i % 2 ? 1 : -1) * p * k, sy = ((i * 7) % 3 - 1) * p * .55 * k; fr.push({ transform: `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${((o.rot || 0) * k * (i % 2 ? 1 : -1)).toFixed(2)}deg)` }); }
+    fr.push({ transform: 'translate(0,0)' });
+    return anim(el, fr, { duration: o.ms || 280, easing: 'linear' });
+  };
+  // 튐: 커졌다가 살짝 눌렸다가 제자리
+  JU.punch = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 1})` }, { transform: `scale(${o.s || 1.16})`, offset: .28 }, { transform: 'scale(.97)', offset: .62 }, { transform: 'scale(1)' }], { duration: o.ms || 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  // 눌림: 위에서 눌려 납작해졌다가 튀어 오른다
+  JU.squash = (el, o = {}) => anim(el, [{ transform: 'scale(1,1)' }, { transform: `scale(${1 + (o.k || .12)},${1 - (o.k || .12)})`, offset: .25 }, { transform: `scale(${1 - (o.k || .12) * .5},${1 + (o.k || .12) * .6})`, offset: .6 }, { transform: 'scale(1,1)' }], { duration: o.ms || 260, easing: 'ease-out' });
+  // 떨어져 꽂힘: 위에서 크게 내려와 쾅(도장)
+  JU.slam = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 2.6}) rotate(${o.rot0 || -14}deg)`, opacity: 0 }, { transform: `scale(.92) rotate(${o.rot || -6}deg)`, opacity: 1, offset: .55 }, { transform: `scale(1.05) rotate(${o.rot || -6}deg)`, offset: .75 }, { transform: `scale(1) rotate(${o.rot || -6}deg)`, opacity: 1 }], { duration: o.ms || 220, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+  // 들어옴 · 나감
+  JU.enter = (el, o = {}) => anim(el, [{ transform: `translate(${o.x || 0}px,${o.y === undefined ? 14 : o.y}px) scale(${o.s || .96})`, opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,.9,.3,1.2)', delay: o.delay || 0, fill: 'backwards' });
+  JU.leave = (el, o = {}) => anim(el, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${o.x || 0}px,${o.y === undefined ? -18 : o.y}px) rotate(${o.rot || 0}deg)`, opacity: 0 }], { duration: o.ms || 200, easing: 'ease-in', fill: 'forwards' });
+  JU.mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+  // ---------- 번쩍 · 조각 · 떠오르는 글 ----------
+  let fx = null, parts = [], raf = 0, flashEl = null;
+  function layer() {
+    if (fx || !doc || JU.fast) return fx;
+    fx = doc.createElement('canvas'); fx.id = 'ju-fx'; fx.setAttribute('aria-hidden', 'true');
+    fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    doc.body.appendChild(fx);
+    flashEl = doc.createElement('div'); flashEl.setAttribute('aria-hidden', 'true'); flashEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:89;opacity:0';
+    doc.body.appendChild(flashEl);
+    return fx;
+  }
+  function draw() {
+    raf = 0; if (!fx) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1), w = root.innerWidth, h = root.innerHeight;
+    if (fx.width !== Math.round(w * dpr) || fx.height !== Math.round(h * dpr)) { fx.width = Math.round(w * dpr); fx.height = Math.round(h * dpr); }
+    const c = fx.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const now = root.performance.now(); let alive = 0;
+    for (const p of parts) {
+      const k = (now - p.t0) / p.life; if (k >= 1) continue; alive++;
+      const dt = Math.min(.05, (now - p.t) / 1000); p.t = now;
+      if (p.ring) { c.globalAlpha = (1 - k) * .8; c.strokeStyle = p.color; c.lineWidth = p.size * (1 - k) + 1; c.beginPath(); c.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3)), 0, 6.283); c.stroke(); continue; }
+      p.vy += p.grav * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.spin * dt;
+      c.globalAlpha = k < .7 ? 1 : (1 - k) / .3; c.fillStyle = p.color;
+      const s = p.size * (p.shrink ? 1 - k * .7 : 1);
+      if (p.shape === 'dot') { c.beginPath(); c.arc(p.x, p.y, s, 0, 6.283); c.fill(); }
+      else { c.save(); c.translate(p.x, p.y); c.rotate(p.a); if (p.shape === 'coin') { c.beginPath(); c.ellipse(0, 0, s, s * Math.abs(Math.cos(p.a * 2)) + 1, 0, 0, 6.283); c.fill(); c.globalCompositeOperation = 'destination-out'; c.fillRect(-s * .28, -s * .28, s * .56, s * .56); c.globalCompositeOperation = 'source-over'; } else c.fillRect(-s, -s * .45, s * 2, s * .9); c.restore(); }
+    }
+    c.globalAlpha = 1;
+    if (alive) raf = root.requestAnimationFrame(draw); else { parts = []; c.clearRect(0, 0, w, h); }
+  }
+  // 조각이 튄다. shape: dot(먹물 · 불티) · shard(종잇조각) · coin(엽전)
+  JU.burst = (x, y, o = {}) => {
+    if (JU.fast || !layer()) return;
+    const n = Math.round((o.n || 14) * (JU.calm ? .4 : 1)), cols = o.colors || ['#fff'], now = root.performance.now(), sp = o.speed || 320, a0 = o.angle === undefined ? -Math.PI / 2 : o.angle, spread = o.spread === undefined ? Math.PI * 2 : o.spread;
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * spread, v = sp * (.35 + Math.random() * .65); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: o.grav === undefined ? 900 : o.grav, drag: o.drag || 1.6, size: (o.size || 4) * (.6 + Math.random() * .7), color: cols[i % cols.length], life: (o.life || 600) * (.7 + Math.random() * .5), t0: now, t: now, a: Math.random() * 6.28, spin: (Math.random() - .5) * 14, shape: o.shape || 'dot', shrink: o.shrink !== false }); }
+    if (!raf) raf = root.requestAnimationFrame(draw);
+  };
+  // 둥근 물결이 퍼진다(친 자리)
+  JU.ring = (x, y, o = {}) => { if (JU.fast || JU.calm || !layer()) return; const now = root.performance.now(); parts.push({ ring: true, x, y, r0: o.r0 || 8, r1: o.r || 90, size: o.size || 6, color: o.color || '#fff', life: o.life || 380, t0: now, t: now }); if (!raf) raf = root.requestAnimationFrame(draw); };
+  // 번쩍
+  JU.flash = (color, o = {}) => { if (JU.fast || !layer()) return; flashEl.style.background = color || '#fff'; anim(flashEl, [{ opacity: (o.a || .35) * (JU.calm ? .4 : 1) }, { opacity: 0 }], { duration: o.ms || 180, easing: 'ease-out' }); };
+  // 글이 떠올랐다 사라진다(+3냥 같은 것)
+  JU.float = (x, y, html, o = {}) => {
+    if (JU.fast || !doc) return;
+    const el = doc.createElement('div'); el.className = 'ju-float ' + (o.cls || ''); el.innerHTML = html;
+    el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,-50%);pointer-events:none;z-index:91;white-space:nowrap`;
+    doc.body.appendChild(el);
+    const a = anim(el, [{ transform: 'translate(-50%,-30%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.12)', opacity: 1, offset: .2 }, { transform: `translate(-50%,${-(o.rise || 150)}%) scale(1)`, opacity: 1, offset: .7 }, { transform: `translate(-50%,${-(o.rise || 150) - 40}%) scale(1)`, opacity: 0 }], { duration: o.ms || 900, easing: 'ease-out' });
+    if (a) a.onfinish = () => el.remove(); else el.remove();
+  };
+  // 숫자가 차르르 올라간다. 한 칸마다 음이 하나씩 올라가는 삑
+  JU.count = async (el, a, b, o = {}) => {
+    const fmt = o.fmt || (v => String(v)), n = Math.min(Math.abs(b - a), o.steps || 18);
+    if (JU.fast || JU.rush || n <= 0) { el.textContent = fmt(b); return; }
+    const gap = Math.max(22, Math.min(70, (o.ms || 520) / n));
+    for (let i = 1; i <= n; i++) {
+      if (JU.rush) break;
+      el.textContent = fmt(Math.round(a + (b - a) * i / n));
+      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i });
+      await JU.wait(gap);
+    }
+    el.textContent = fmt(b);
+  };
+  // 손에 오는 떨림: 컨트롤러 · (되는 기기에서는) 휴대폰
+  JU.rumble = (ms, weak, strong) => {
+    if (JU.muted || JU.fast) return;
+    try { Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); }); } catch (e) { /* 떨지 못하는 패드 */ }
+    try { if (root.navigator.vibrate && JU.touch) root.navigator.vibrate(Math.min(60, ms)); } catch (e) { /* 떨지 못하는 기기 */ }
+  };
+  if (doc) doc.addEventListener('touchstart', () => { JU.touch = true; }, { passive: true, once: true });
+
+  // ---------- 묶음: 자주 쓰는 한 방 ----------
+  // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 세 겹 + 멈칫 + 흔들림 + 물결 + 조각 + 손 떨림이 한 점에서 같이 난다
+  JU.bang = async (el, o = {}) => {
+    const m = el ? JU.mid(el) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+    JU.play('stamp', { g: o.g || 1 }); JU.rumble(o.buzz || 140, .5, 1);
+    JU.ring(m.x, m.y, { color: o.color || '#c8372d', r: o.r || 120 });
+    JU.burst(m.x, m.y, { n: o.n || 18, colors: o.colors || [o.color || '#c8372d', '#7d1f18', '#e9b9a8'], speed: 420, life: 520, size: 4, grav: 1100 });
+    if (o.flash !== false) JU.flash(o.color || '#c8372d', { a: .16 });
+    await JU.stop(o.stop === undefined ? 70 : o.stop);
+    JU.shake(o.shake || (doc && doc.getElementById('app')) || el, { power: o.power || 9, ms: 300 });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
+   브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
+   닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, cfg.swap() 이 그것을 손으로 뒤집는다.
+   짚은 자리는 줄 단위로 옮긴다(누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 화면이 여러 구역(차트 · 약장처럼 나란히 놓인 판)이면
+   줄은 구역 안에서만 만들고, 구역 끝에서 더 누르면 그 방향에 있는 다른 구역의 가장 가까운 단추로 건너간다(옆에 아무것도 없을 때만 줄 끝에서 반대쪽으로 넘어간다).
+
+   PD.init({
+     root:  () => 지금 단추를 찾을 곳(창이 떠 있으면 그 창),
+     ctx:   () => 상황 이름. 바뀌면 짚을 자리를 pick 으로 다시 정한다,
+     pick:  (단추들, 상황, 방금 있던 자리) => 처음 짚을 단추(없으면 null: 미리 짚지 않는다),
+     key:   단추 → 다시 그려도 같은 이름(없으면 id · data-k),
+     zone:  단추 → 구역 이름(없으면 화면 전체가 한 구역),
+     wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
+     scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
+     on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
+     swap:  () => A · B 를 손으로 뒤집었는가,
+     note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
+     move:  () => 자리를 옮겼을 때(소리),
+     any:   () => 어느 단추든 새로 눌렸을 때
+   })
+   PD.sync()  다시 그린 뒤 · 창을 여닫은 뒤에 부른다      PD.step(t)  한 번 읽고 움직인다(검사에서 직접 부른다)
+   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래 */
+(function (root) {
+  'use strict';
+  const doc = root.document, nav = root.navigator;
+  const PD = root.PD = { on: false, name: '', flip: false, blocked: !(nav && nav.getGamepads), old: {}, dir: 0, at: 0, t: 0, key: '', ctx: null, cx: 0, pt: null, cfg: null, last: {}, was: null };
+  const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
+  PD.nice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
+  const keyOf = el => (PD.cfg.key && PD.cfg.key(el)) || (el.id ? '#' + el.id : el.dataset.k || '');
+  const zoneOf = el => (PD.cfg.zone && PD.cfg.zone(el)) || '';
+  function list() { const r = PD.cfg.root(); return r ? Array.from(r.querySelectorAll('button,[data-pad]')).filter(b => !b.disabled && b.offsetParent !== null && keyOf(b)) : []; }
+  function rows(ls) {
+    const out = [];
+    ls.map(e => Object.assign(mid(e), { e })).sort((a, b) => a.y - b.y).forEach(o => { const r = out[out.length - 1]; if (r && Math.abs(o.y - r.y) < Math.min(o.h, r.h) * .5) r.it.push(o); else out.push({ y: o.y, h: o.h, it: [o] }); });
+    out.forEach(r => r.it.sort((a, b) => a.x - b.x));
+    return out;
+  }
+  PD.near = (ls, pt) => ls.reduce((a, b) => { const p = mid(a), q = mid(b); return Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(p.x - pt.x, p.y - pt.y) ? b : a; });
+  function show() {
+    doc.querySelectorAll('.padc').forEach(e => e.classList.remove('padc'));
+    if (!PD.on || !PD.key) return null;
+    const el = list().find(e => keyOf(e) === PD.key) || null;
+    if (el) el.classList.add('padc');
+    return el;
+  }
+  PD.cur = show;
+  function set(el, keepX, still) {
+    PD.key = el ? keyOf(el) : '';
+    const on = show(); if (!on) return;
+    const m = mid(on); PD.pt = { x: m.x, y: m.y }; if (!keepX) PD.cx = m.x;
+    PD.last[zoneOf(on)] = PD.key;
+    if (!still && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  PD.set = set;
+  PD.sync = () => {
+    if (!PD.on || !PD.cfg) return;
+    const ls = list(), ctx = PD.cfg.ctx();
+    const moved = ctx !== PD.ctx;
+    let el = ls.find(e => keyOf(e) === PD.key) || null;
+    if (moved) {                                       // 창을 열었다 닫으면 열기 전에 짚던 자리로 돌아온다
+      const was = PD.was; PD.was = { ctx: PD.ctx, key: PD.key }; PD.ctx = ctx; PD.last = {};
+      el = (was && was.ctx === ctx && ls.find(e => keyOf(e) === was.key)) || null;
+    }
+    if (!el) el = PD.cfg.pick ? PD.cfg.pick(ls, ctx, PD.pt) : ls[0] || null;
+    set(el, false, moved);                             // 화면이 바뀐 순간에는 굴리지 않는다(긴 창이 맨 아래 단추까지 내려가 버리지 않게)
+  };
+  // 다른 구역에서 그 방향에 있는 가장 가까운 단추. 옆으로 갈 때는 나란히 놓인 것(세로로 겹치는 것)만 본다
+  function cross(ls, cur, d) {
+    const p = cur.getBoundingClientRect(), pm = mid(cur), z = zoneOf(cur); let best = null, bs = Infinity;
+    for (const e of ls) {
+      if (zoneOf(e) === z) continue;
+      const q = e.getBoundingClientRect(), qm = mid(e);
+      const there = d === 1 ? q.right <= p.left + 2 : d === 2 ? q.left >= p.right - 2 : d === 3 ? q.bottom <= p.top + 2 : q.top >= p.bottom - 2;
+      if (!there || (d < 3 && !(q.bottom > p.top + 2 && q.top < p.bottom - 2))) continue;
+      const sc = d < 3 ? Math.abs(qm.y - pm.y) * 4 + Math.abs(qm.x - pm.x) : Math.abs(qm.x - PD.cx) * 4 + Math.abs(qm.y - pm.y);
+      if (sc < bs) { bs = sc; best = e; }
+    }
+    return best;
+  }
+  function move(d) {                                   // 1 왼쪽 · 2 오른쪽 · 3 위 · 4 아래. 옮겼으면 true
+    const ls = list(); if (!ls.length) return false;
+    const cur = ls.find(e => keyOf(e) === PD.key);
+    if (!cur) { set((PD.cfg.pick && PD.cfg.pick(ls, PD.ctx, PD.pt)) || (PD.pt ? PD.near(ls, PD.pt) : ls[0])); return true; }
+    const z = zoneOf(cur), rs = rows(ls.filter(e => zoneOf(e) === z)), ri = rs.findIndex(r => r.it.some(o => o.e === cur)), row = rs[ri], ci = row.it.findIndex(o => o.e === cur);
+    if (d < 3) {
+      const k = ci + (d === 1 ? -1 : 1);
+      const to = row.it[k] ? row.it[k].e : cross(ls, cur, d) || (PD.cfg.wrap && PD.cfg.wrap(cur) ? row.it[(k + row.it.length) % row.it.length].e : null);
+      if (to && to !== cur) { set(to); return true; }
+      return false;
+    }
+    const nr = rs[ri + (d === 3 ? -1 : 1)];
+    if (nr) { set(nr.it.reduce((a, b) => Math.abs(b.x - PD.cx) < Math.abs(a.x - PD.cx) ? b : a).e, true); return true; }      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+    const to = cross(ls, cur, d);
+    if (to) { set(to); return true; }
+    return false;
+  }
+  PD.move = move;
+  PD.jump = (z, first) => {
+    const ls = list().filter(e => zoneOf(e) === z); if (!ls.length) return false;
+    const el = ls.find(e => keyOf(e) === PD.last[z]) || (first && first(ls)) || ls[0];
+    if (keyOf(el) === PD.key) return false;
+    set(el); return true;
+  };
+  function read() {
+    let ls;
+    try { ls = nav.getGamepads(); } catch (e) { PD.blocked = true; note(); return null; }
+    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, swap = !!(PD.cfg.swap && PD.cfg.swap());
+    for (const p of Array.from(ls || [])) {
+      if (!p || p.connected === false || !p.buttons) continue;
+      const flip = /xbox|xinput|045e/i.test(p.id) !== swap;
+      const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
+      const put = (k, v) => { if (v) o.b[k] = true; };
+      put('ok', dn(flip ? 0 : 1)); put('back', dn(flip ? 1 : 0)); put('x', dn(flip ? 2 : 3)); put('y', dn(flip ? 3 : 2));
+      put('l', dn(4)); put('r', dn(5)); put('zl', dn(6)); put('zr', dn(7)); put('minus', dn(8)); put('plus', dn(9)); put('up', dn(12)); put('down', dn(13)); put('left', dn(14)); put('right', dn(15));
+      const ax = p.axes || [], big = (v, w) => Math.abs(v || 0) > Math.abs(w) ? v : w;
+      o.x = big(ax[0], o.x); o.y = big(ax[1], o.y); o.ry = big(ax[3], o.ry);
+      if (!o.n++) { o.name = p.id; o.flip = flip; }
+    }
+    return o.n ? o : null;
+  }
+  function note() { if (PD.cfg && PD.cfg.note) PD.cfg.note({ on: PD.on, name: PD.nice(PD.name), flip: PD.flip, blocked: PD.blocked }); }
+  PD.note = note;
+  PD.step = t => {
+    const o = read(), cfg = PD.cfg;
+    if (!o) { if (PD.on) { PD.on = false; PD.name = ''; doc.body.classList.remove('padon'); show(); note(); } PD.old = {}; PD.dir = 0; return; }
+    const dt = Math.min(50, Math.max(0, t - PD.t)); PD.t = t;
+    const dir = o.b.left ? 1 : o.b.right ? 2 : o.b.up ? 3 : o.b.down ? 4 : Math.max(Math.abs(o.x), Math.abs(o.y)) < .5 ? 0 : Math.abs(o.x) > Math.abs(o.y) ? (o.x < 0 ? 1 : 2) : (o.y < 0 ? 3 : 4);
+    if (!PD.on || o.name !== PD.name || o.flip !== PD.flip) {
+      const first = !PD.on;
+      PD.on = true; PD.name = o.name; PD.flip = o.flip; doc.body.classList.add('padon'); note();
+      if (first) { PD.ctx = null; PD.sync(); PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
+    }
+    const prev = PD.old, just = k => !!o.b[k] && !prev[k];
+    const step = !!dir && (dir !== PD.dir || t >= PD.at);
+    if (step) PD.at = t + (dir === PD.dir ? 170 : 380);
+    if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
+    PD.old = o.b; PD.dir = dir;
+    const box = cfg.scroll && cfg.scroll();
+    if (step) { const went = move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
+    if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
+    if (just('ok')) { const el = show(); if (el) el.click(); return; }
+    for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }
+  };
+  PD.init = cfg => {
+    PD.cfg = cfg; note();
+    if (PD.blocked || (root.JU && root.JU.fast) || /[?&]fast=1/.test(root.location.search)) return;       // 검사에서는 스스로 읽지 않는다(PD.step 을 직접 부른다)
+    const loop = t => { try { PD.step(t); } catch (e) { root.console.error(e); } root.requestAnimationFrame(loop); };
+    root.requestAnimationFrame(loop);
+  };
+})(window);
+
+</script>
+<script>
+/* 진맥 스무고개 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다)
+   환자 하나 = 서랍(처방) 하나. 환자는 증상을 숨기고 있고, 열두 칸 가운데 하나를 물을 때마다 그 칸의 증상을 모두 말한다.
+   물음은 하루에 구슬 스무 알. 맞히면 약값을 받고, 남긴 구슬도 값을 쳐 준다. */
+(function (root) {
+  'use strict';
+  const GG = root.GG = {};
+
+  // 숫자는 여기 한 곳에만 둔다
+  GG.RULE = {
+    beads: 20,     // 하루에 쓸 수 있는 고개 구슬(스무고개). 한 칸 물을 때마다 하나
+    ask: 1,        // 한 칸 묻는 데 드는 구슬
+    why: 2,        // 스승께 병증 이름과 치법을 여쭙는 데 드는 구슬
+    book: 4,       // 의서(그 장의 표 전부)를 펴 보는 데 드는 구슬. 그 장의 첫날은 거저
+    fee: 8,        // 맞혔을 때 받는 약값(냥)
+    again: 4,      // 덧나서 다시 온 환자를 맞혔을 때
+    combo: 3,      // 혼자 힘으로 연달아 맞힌 덤의 한도(둘째부터 +1, +2, +3)
+    left: 1,       // 하루가 끝났을 때 남은 구슬 하나의 값(냥)
+    rep: 3,        // 평판. 틀릴 때마다 하나 깎이고, 다 깎이면 그날은 문을 닫는다
+    day: 7,        // 하루에 오는 환자
+    pass: 60,      // 하루 벌이가 이만큼이면 그 장을 뗀 것으로 친다
+  };
+
+  // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
+  GG.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+  // ---------- 자료 ----------
+  GG.load = data => {
+    const D = GG.D = { buckets: data.buckets, ko: data.ko, signs: data.signs, chapters: [] };
+    D.bi = {}; data.buckets.forEach((b, i) => { D.bi[b.id] = i; });
+    data.chapters.forEach((ch, ci) => {
+      const cases = ch.cases.map((c, i) => {
+        const cells = {};
+        data.buckets.forEach(b => { cells[b.id] = []; });
+        c.signs.forEach(s => (data.signs[s] || ['etc']).forEach(b => cells[b].push(s)));
+        return { i, rx: c.rx.concat(c.alt || []), main: c.rx[0], signs: c.signs.slice(), why: c.why || [], cure: c.cure || [], dis: c.dis || [], cells };
+      });
+      const common = {};                                  // 증상마다: 이 장의 서랍 몇 개에 나오는가
+      cases.forEach(c => c.signs.forEach(s => { common[s] = (common[s] || 0) + 1; }));
+      D.chapters.push({ i: ci, id: ch.id, title: ch.title, sub: ch.sub, tip: ch.tip, free: ch.free || null, cases, common });
+    });
+    return D;
+  };
+  const key = a => a.slice().sort().join('|');
+  // 두 서랍이 갈리는 칸들
+  GG.diff = (ch, a, b) => GG.D.buckets.filter(bk => key(ch.cases[a].cells[bk.id]) !== key(ch.cases[b].cells[bk.id])).map(bk => ({ b: bk.id, a: ch.cases[a].cells[bk.id], x: ch.cases[b].cells[bk.id] }));
+  // ---------- 하루 ----------
+  // stats.rx[처방] = [본 횟수, 맞힌 횟수]. 틀렸던 것 · 아직 못 본 것이 더 자주 온다
+  GG.day = (ci, seed, stats, opt) => {
+    const R = GG.RULE, ch = GG.D.chapters[ci], rnd = GG.rng(seed), rx = (stats && stats.rx) || {};
+    const n = Math.min((opt && opt.day) || R.day, Math.max(4, ch.cases.length + 2));
+    const weight = c => { const s = rx[ch.id + '/' + c.main]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
+    const queue = []; let pool = [];
+    while (queue.length < n) {
+      if (!pool.length) pool = ch.cases.map(c => c.i);
+      const last = queue.length ? queue[queue.length - 1].c : -1;
+      let cand = pool.filter(i => i !== last); if (!cand.length) cand = pool;
+      const w = cand.map(i => weight(ch.cases[i])), sum = w.reduce((x, y) => x + y, 0);
+      let r = rnd() * sum, pick = cand[cand.length - 1];
+      for (let k = 0; k < cand.length; k++) { r -= w[k]; if (r <= 0) { pick = cand[k]; break; } }
+      pool.splice(pool.indexOf(pick), 1);
+      queue.push({ c: pick, again: false, asked: {}, why: false });
+    }
+    const S = { ci, seed, queue, pos: 0, beads: R.beads, coins: 0, rep: R.rep, streak: 0, top: 0, freeBook: !!(opt && opt.freeBook), phase: 'ask', log: [], cur: null };
+    seat(S);
+    return S;
+  };
+  function seat(S) {
+    const q = S.queue[S.pos];
+    S.cur = { c: q.c, again: q.again, asked: Object.assign({}, q.asked), why: q.why, book: false, helped: q.again, spent: 0, picked: -1, ok: null, earn: 0, bonus: 0 };
+    S.phase = 'ask';
+  }
+  GG.chapter = S => GG.D.chapters[S.ci];
+  GG.truth = S => GG.chapter(S).cases[S.cur.c];
+  // 지금 차트에 보이는 것: 칸마다 { open: 물었는가, signs: 물은 칸의 증상 }
+  GG.chart = S => {
+    const t = GG.truth(S), out = {};
+    GG.D.buckets.forEach(b => { const open = !!S.cur.asked[b.id]; out[b.id] = { open, signs: open ? t.cells[b.id].slice() : [] }; });
+    return out;
+  };
+  GG.canAsk = (S, b) => S.phase === 'ask' && !S.cur.asked[b] && S.beads >= GG.RULE.ask;
+  GG.ask = (S, b) => {
+    if (!GG.canAsk(S, b)) return null;
+    S.beads -= GG.RULE.ask; S.cur.spent += GG.RULE.ask; S.cur.asked[b] = true;
+    return { b, signs: GG.truth(S).cells[b].slice(), cost: GG.RULE.ask };
+  };
+  GG.canWhy = S => S.phase === 'ask' && !S.cur.why && S.beads >= GG.RULE.why;
+  GG.why = S => {
+    if (!GG.canWhy(S)) return null;
+    S.beads -= GG.RULE.why; S.cur.spent += GG.RULE.why; S.cur.why = true; S.cur.helped = true;
+    const t = GG.truth(S); return { why: t.why.slice(), cure: t.cure.slice(), cost: GG.RULE.why };
+  };
+  GG.bookCost = S => (S.freeBook || S.cur.book) ? 0 : GG.RULE.book;
+  GG.canBook = S => S.phase === 'ask' && S.beads >= GG.bookCost(S);
+  GG.book = S => {
+    if (!GG.canBook(S)) return null;
+    const cost = GG.bookCost(S);
+    S.beads -= cost; S.cur.spent += cost; S.cur.book = true; S.cur.helped = true;
+    return { cost };
+  };
+  // 서랍을 연다(처방을 낸다)
+  GG.pick = (S, di) => {
+    if (S.phase !== 'ask') return null;
+    const R = GG.RULE, ch = GG.chapter(S), cur = S.cur, t = ch.cases[cur.c];
+    if (!ch.cases[di]) return null;
+    cur.picked = di; cur.ok = di === cur.c; S.phase = 'verdict';
+    const res = { ok: cur.ok, truth: t, picked: ch.cases[di], earn: 0, bonus: 0, again: cur.again, back: false, streak: S.streak, rep: S.rep, diff: [] };
+    if (cur.ok) {
+      if (!cur.helped) S.streak++;                           // 스승 · 의서 · 지난 기록에 기대지 않고 맞혀야 연속이 오른다
+      res.bonus = cur.helped ? 0 : Math.min(R.combo, Math.max(0, S.streak - 1));
+      res.earn = (cur.again ? R.again : R.fee) + res.bonus;
+      S.coins += res.earn; S.top = Math.max(S.top, S.streak);
+    } else {
+      S.streak = 0; S.rep--;
+      res.diff = GG.diff(ch, cur.c, di);
+      if (!cur.again && S.rep > 0) {                         // 덧나서 하루 끝에 다시 온다. 물어 둔 칸은 기록에 남아 있다
+        const asked = Object.assign({}, cur.asked);
+        S.queue.push({ c: cur.c, again: true, asked, why: cur.why });
+        res.back = true;
+      }
+    }
+    cur.earn = res.earn; cur.bonus = res.bonus; res.streak = S.streak; res.rep = S.rep;
+    S.log.push({ rx: t.main, c: t.i, ok: cur.ok, again: cur.again, spent: cur.spent, earn: res.earn, bonus: res.bonus, asked: Object.keys(cur.asked).length, helped: cur.helped, picked: di });
+    res.over = S.rep <= 0 || S.pos + 1 >= S.queue.length;
+    return res;
+  };
+  GG.next = S => {
+    if (S.phase !== 'verdict') return S.phase;
+    if (S.rep <= 0 || S.pos + 1 >= S.queue.length) { S.phase = 'end'; S.cur = null; return 'end'; }
+    S.pos++; seat(S); return 'ask';
+  };
+  GG.result = S => {
+    const R = GG.RULE, L = S.log, first = L.filter(l => !l.again);
+    const fees = L.reduce((a, l) => a + l.earn - l.bonus, 0), bonus = L.reduce((a, l) => a + l.bonus, 0), left = S.rep > 0 ? S.beads * R.left : 0;   // 문을 닫은 날은 남은 구슬을 안 쳐 준다
+    const profit = fees + bonus + left;
+    return {
+      profit, fees, bonus, left, beads: S.beads, used: L.reduce((a, l) => a + l.spent, 0),
+      seen: L.length, cured: L.filter(l => l.ok).length, wrong: L.filter(l => !l.ok).length,
+      first: first.length, firstOk: first.filter(l => l.ok).length, solo: L.filter(l => l.ok && !l.helped).length,
+      top: S.top, closed: S.rep <= 0, pass: S.rep > 0 && profit >= R.pass,
+    };
+  };
+  // 기록에 더한다: stats.rx[장/처방] = [본 횟수, 맞힌 횟수](다시 온 환자는 안 센다)
+  GG.note = (stats, S) => {
+    stats.rx = stats.rx || {}; const ch = GG.chapter(S);
+    S.log.forEach(l => { if (l.again) return; const k = ch.id + '/' + l.rx, s = stats.rx[k] || (stats.rx[k] = [0, 0]); s[0]++; if (l.ok) s[1]++; });
+    return stats;
+  };
+
+  // ---------- 맥 소리 ----------
+  // 脈 증상의 글자 뜻을 소리로 옮긴다(浮 얕게 · 沈 깊게 · 數 빠르게 · 遲 緩 느리게 · 緊 弦 팽팽하게 · 洪 大 크게 · 微 細 弱 虛 작게 · 滑 구르듯 · 結 代 거르며).
+  // 놀이의 꾸밈일 뿐, 교재에 있는 내용이 아니다.
+  GG.pulse = signs => {
+    const s = (signs || []).filter(x => x.indexOf('脈') >= 0).join(''), has = ch => s.indexOf(ch) >= 0;
+    const p = { bpm: 72, depth: .5, tight: .3, g: 1, string: false, roll: false, skip: 0, faint: false, plain: !s };
+    if (!s) return p;
+    if (has('浮')) p.depth = .08; if (has('沈')) p.depth = .95;
+    if (has('數')) p.bpm = 108; if (has('遲')) p.bpm = 48; if (has('緩')) { p.bpm = 58; p.tight = 0; }
+    if (has('緊')) p.tight = 1; if (has('弦')) { p.tight = .85; p.string = true; }
+    if (has('洪') || has('大') || has('有力')) p.g = 1.55;
+    if (has('微') || has('細') || has('弱') || has('虛')) p.g = .5;
+    if (has('欲絶')) { p.g = .3; p.faint = true; }
+    if (has('滑')) p.roll = true;
+    if (has('代')) p.skip = 4; else if (has('結')) p.skip = 5;      // 몇 번에 한 번 거른다
+    return p;
+  };
+
+  // ---------- 가상 의원(균형을 재는 데 쓴다) ----------
+  // know: 이 의원이 아는 서랍 번호들. style: 'ask'(싸게 물어 가린다) · 'all'(다 묻는다) · 'why'(스승께 여쭙는다) · 'guess'(안 묻는다)
+  GG.bot = (S, know, rnd, style) => {
+    const ch = GG.chapter(S), B = GG.D.buckets.map(b => b.id);
+    const fits = c => { const v = GG.chart(S); return B.every(b => !v[b].open || key(v[b].signs) === key(c.cells[b])) && (!ch.free || c.dis.some(d => GG.truth(S).dis.indexOf(d) >= 0)); };
+    const known = () => ch.cases.filter(c => know.has(c.i) && fits(c));
+    const unknown = () => ch.cases.filter(c => !know.has(c.i));
+    const any = a => a[Math.floor(rnd() * a.length)];
+    if (style === 'why') { GG.why(S); const t = GG.truth(S); return GG.pick(S, know.has(t.i) ? t.i : any(ch.cases).i); }
+    if (style === 'all') B.forEach(b => GG.ask(S, b));
+    if (style === 'ask') {
+      for (let n = 0; n < 12; n++) {
+        const K = known(); if (K.length <= 1) break;
+        let best = null, bestV = K.length - 1e-9;
+        B.forEach(b => {
+          if (!GG.canAsk(S, b)) return;
+          const part = {}; K.forEach(c => { const k = key(c.cells[b]); part[k] = (part[k] || 0) + 1; });
+          const v = Object.values(part).reduce((a, x) => a + x * x, 0) / K.length;
+          if (v < bestV) { bestV = v; best = b; }
+        });
+        if (!best) break;
+        GG.ask(S, best);
+      }
+    }
+    const K = known(), U = unknown();
+    return GG.pick(S, (K.length ? any(K) : U.length ? any(U) : any(ch.cases)).i);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 진맥 스무고개 — 화면 · 소리 · 조작. 규칙은 core.js(GG), 손맛과 소리는 kit/juice.js(JU), 컨트롤러는 kit/pad.js(PD). */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets;
+const KEY = 'gogae.v1';
+let db = { sound: true, padSwap: false, ch: {}, rx: {} };
+const G = { S: null, busy: false, mark: false, off: {}, ovId: '', ovDone: null, res: null, pulse: GG.pulse([]), front: 0, pt: 0, shown: 0, say: 0 };
+const Q = new URLSearchParams(location.search);
+const hot = window.claude && window.claude.hot;
+const SEAL = '#cf3d2a', BAD = '#2c3d68', BRASS = ['#f6e3a4', '#cfa84f', '#8c6c26'];
+
+function load(d) {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  if (d && d.db) db = Object.assign(db, d.db);
+  JU.muted = !db.sound;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } }
+
+const names = a => a.map(x => `<b>${esc(x)}</b>`).join(' · ');
+const reads = a => a.map(x => KO[x] || '').join(' · ');
+const hk = x => `<b>${esc(x)}</b><i>${esc(KO[x] || '')}</i>`;
+const cellNote = b => JU.note(5 + D.bi[b]);            // 칸마다 제 음이 있다: 열두 칸이 다섯 음 음계로 두 옥타브 남짓
+
+// ---------- 처음 화면 ----------
+function title() {
+  pulseStop(); G.S = null; G.busy = false; JU.rush = false;
+  $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
+  $('chapters').innerHTML = D.chapters.map(ch => {
+    const r = db.ch[ch.id];
+    return `<li><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">서랍 ${ch.cases.length}</span><span class="rec">${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
+  }).join('');
+  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔';
+  PD.note(); PD.sync();
+}
+function padNote(st) {
+  const el = $('padNote'); if (!el) return;
+  if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
+  else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기 · <b>B</b> 창 닫기 · <b>X</b> 서랍 제쳐 두기 · <b>Y</b> 스승께 여쭙기 · <b>L</b> 차트로 · <b>R</b> 약장으로 · <b>+</b> 의서 · <b>−</b> 놀이법. A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 누른다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+}
+
+// ---------- 하루 시작 ----------
+function start(ci) {
+  JU.unlock();
+  const ch = D.chapters[ci], rec = db.ch[ch.id], seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  G.S = GG.day(ci, seed, db, { freeBook: !(rec && rec.days) });
+  G.shown = 0; G.busy = false; JU.rush = false;
+  $('scrTitle').hidden = true; $('scrGame').hidden = false;
+  $('beads').innerHTML = Array.from({ length: R.beads }, () => '<span class="bead"></span>').join('');
+  JU.play('drum', { f: 88, g: .6 }); JU.play('whoosh', { up: true, g: .16 });
+  enter();
+}
+
+// ---------- 그리기 ----------
+function setBeads() {
+  const S = G.S, n = S.beads;
+  Array.from($('beads').children).forEach((b, i) => b.classList.toggle('gone', i >= n));
+  $('beadN').textContent = n; $('rod').classList.toggle('low', n <= 3);
+}
+const drawRep = () => { $('hudRep').innerHTML = '<span class="lbl">평판</span>' + Array.from({ length: R.rep }, (_, i) => `<i class="${i < G.S.rep ? '' : 'lost'}"></i>`).join(''); };
+const runHTML = S => S.streak > 0 ? `<span class="run" id="runN">연속 <b>${S.streak}</b></span>` : '';
+function drawHud() {
+  const S = G.S, ch = GG.chapter(S);
+  $('hudCh').textContent = ch.title;
+  $('hudWho').textContent = `환자 ${Math.min(S.pos + 1, S.queue.length)} / ${S.queue.length}`;
+  drawRep();
+  $('coinN').textContent = G.shown;
+  $('btnBook').innerHTML = `의서${S.phase === 'ask' && GG.bookCost(S) ? `<small> 구슬 ${GG.bookCost(S)}</small>` : ''}<kbd class="padonly">+</kbd>`;
+  setBeads();
+}
+function drawWho() {
+  const S = G.S, t = GG.truth(S), ch = GG.chapter(S);
+  $('whoText').innerHTML = `<b>환자 ${S.pos + 1}</b> / ${S.queue.length}` + (S.cur.again ? ' <span class="tag">덧나서 다시 옴</span>' : '') + (ch.free ? ' ' + t.dis.map(d => `<span class="dis">${esc(d)}</span> ${esc(KO[d] || '')}`).join(' ') : '') + ' ' + runHTML(S);
+}
+function cellHTML(b, st) {
+  const body = !st.open && !st.late ? '<span class="q">묻기</span>' : st.signs.length ? st.signs.map(s => `<span class="sg">${hk(s)}</span>`).join('') : '<span class="none">별말 없음</span>';
+  return `<span class="lab"><b>${b.han}</b>${b.ko}</span>${body}`;
+}
+function drawChart() {
+  const S = G.S, v = GG.chart(S), t = GG.truth(S), end = S.phase === 'verdict', diff = G.res && !G.res.ok ? G.res.diff.map(x => x.b) : [];
+  $('chart').innerHTML = BK.map(b => {
+    const c = v[b.id], late = end && !c.open;
+    return `<button class="cell${c.open ? ' open' : ''}${late ? ' late' : ''}${(late ? t.cells[b.id] : c.signs).length > 2 ? ' many' : ''}${diff.indexOf(b.id) >= 0 ? ' diff' : ''}" data-b="${b.id}" data-k="c-${b.id}" aria-label="${b.han} ${b.ko}">${cellHTML(b, { open: c.open, late, signs: late ? t.cells[b.id] : c.signs })}</button>`;
+  }).join('');
+}
+function whyHTML(t) {
+  return (t.why.length ? `${names(t.why)} ${esc(reads(t.why))}` : '') + (t.cure.length ? `<span class="to">治</span>${names(t.cure)} ${esc(reads(t.cure))}` : '');
+}
+function drawWhy() {
+  const S = G.S, cur = S.cur;
+  $('btnWhy').disabled = S.phase !== 'ask' || cur.why || S.beads < R.why;
+  $('btnWhy').innerHTML = `스승께 병증 여쭙기<small>구슬 ${R.why}</small><kbd class="padonly">Y</kbd>`;
+  $('whyOut').innerHTML = cur.why ? whyHTML(GG.truth(S)) : '';
+  $('whyRow').classList.toggle('told', cur.why);
+}
+function drawDrawers() {
+  const S = G.S, ch = GG.chapter(S), end = S.phase === 'verdict';
+  $('drawers').innerHTML = ch.cases.map(c => `<button class="drawer${G.off[c.i] && !end ? ' off' : ''}${end ? (c.i === S.cur.c ? ' right' : c.i === S.cur.picked ? ' pulled' : ' dim') : ''}" data-d="${c.i}" data-k="d${c.i}"${end ? ' disabled' : ''}><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></button>`).join('');
+  $('drawers').classList.toggle('marking', G.mark && !end);
+  $('btnMark').setAttribute('aria-pressed', G.mark ? 'true' : 'false'); $('btnMark').disabled = end;
+  note();
+}
+function note(msg) {
+  clearTimeout(G.say);
+  const S = G.S, base = !S ? '' : S.phase === 'verdict' ? '' : G.mark ? '제쳐 둘 서랍을 누른다' : S.beads < R.ask ? '구슬이 떨어졌다. 서랍을 열어야 한다' : '알겠으면 서랍을 연다';
+  $('cabNote').textContent = msg || base;
+  if (msg) { JU.punch($('cabNote'), { s: 1.08 }); G.say = setTimeout(() => note(), 2200); }
+}
+function drawAll() { drawHud(); drawWho(); drawChart(); drawWhy(); drawDrawers(); }
+
+// ---------- 맥박(놀이 내내 깔리는 박) ----------
+// 맥 칸을 묻기 전에는 보통 맥이 뛴다. 물으면 그 환자의 맥으로 바뀌고 네 번은 크게 들린다.
+function dot() {
+  const p = $('pulse'); if (!p || JU.fast || !p.animate) return;
+  p.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,.55)' }, { transform: `scale(${1 + .3 * Math.min(1.6, G.pulse.g)})`, boxShadow: '0 0 0 9px rgba(207,61,42,0)', offset: .28 }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,0)' }], { duration: 300 });
+}
+const audible = () => !!(JU.A && !JU.muted && JU.A.ctx.state === 'running');
+function pulseStart() {
+  pulseStop(); if (JU.fast) return;
+  const p = G.pulse, skip = i => p.skip && i % p.skip === p.skip - 1;
+  JU.bed.start((A, t, i) => {
+    if (skip(i)) return;
+    const f = G.front > 0; if (f) G.front--;
+    JU.SFX.beat(A, t, { depth: p.depth, tight: p.tight, string: p.string, roll: p.roll, g: Math.min(.7, (f ? .5 : .17) * p.g) });
+  }, p.bpm, i => { if (!skip(i)) dot(); });
+  let i = 0; G.pt = setInterval(() => { if (!audible() && !skip(i++)) dot(); }, 60000 / p.bpm);      // 소리가 꺼져 있어도 점은 뛴다
+}
+function pulseStop() { JU.bed.stop(); if (G.pt) { clearInterval(G.pt); G.pt = 0; } }
+
+// ---------- 환자가 들어온다 ----------
+function enter() {
+  const S = G.S; G.off = {}; G.mark = false; G.res = null; G.busy = false; JU.rush = false;
+  $('slip').hidden = true; $('stamp').className = ''; $('stamp').textContent = ''; $('sheet').classList.remove('done');
+  drawAll();
+  JU.play('bell'); JU.play('paper', { at: .06 });
+  JU.enter($('who'), { x: -26, y: 0, ms: 240 });
+  Array.from($('chart').children).forEach((c, i) => JU.enter(c, { y: 0, s: .97, ms: 160, delay: 20 + i * 14 }));
+  G.pulse = GG.pulse(S.cur.asked.maek ? GG.truth(S).cells.maek : []); G.front = 0;
+  pulseStart();
+  PD.sync();
+}
+
+// ---------- 묻는다 ----------
+function ask(b) {
+  const S = G.S; if (!S || S.phase !== 'ask') return;
+  if (S.cur.asked[b]) { JU.play('rim', { g: .16 }); return; }
+  if (!GG.canAsk(S, b)) { JU.play('thud', { g: .3 }); JU.shake($('rod'), { power: 5 }); note('구슬이 떨어졌다. 서랍을 열어야 한다'); return; }
+  const r = GG.ask(S, b), bk = BK[D.bi[b]], el = $('chart').querySelector(`[data-b="${b}"]`);
+  // 누른 순간: 목탁(그 칸의 음) + 구슬이 튕겨 나가는 딱 + 칸이 눌린다. 기다리지 않는다
+  JU.play('wood', { f: cellNote(b), g: .42 }); JU.play('clack', { g: .2, at: .028, f: 1500 }); JU.rumble(35, .25, .1);
+  setBeads(); JU.punch($('beadN'), { s: 1.25, ms: 180 });
+  el.classList.add('open'); el.classList.toggle('many', r.signs.length > 2); el.innerHTML = cellHTML(bk, { open: true, signs: r.signs });
+  JU.squash(el, { k: .05, ms: 200 });
+  // 증상은 맥박을 잘게 나눈 칸에 맞춰 하나씩 적힌다(줄 뜯는 소리가 한 음씩 올라간다)
+  const g = JU.bed.grid(), base = 5 + D.bi[b];
+  if (!r.signs.length) { JU.play('rim', { t: g.t, at: g.ms / 1000, g: .2 }); JU.enter(el.querySelector('.none'), { delay: g.ms, y: 0, s: .9, ms: 160 }); }
+  else Array.from(el.querySelectorAll('.sg')).forEach((sg, j) => {
+    const d = g.ms + j * g.step;
+    JU.play('pluck', { t: g.t ? g.t + j * g.step / 1000 : 0, at: d / 1000, f: JU.note(base + j * 2), g: .27, dur: .5 });
+    JU.play('brush', { t: g.t ? g.t + j * g.step / 1000 : 0, at: d / 1000, g: .1, dur: .09 });
+    JU.enter(sg, { delay: d, y: 7, s: .8, ms: 190 });
+  });
+  if (b === 'maek') { G.pulse = GG.pulse(r.signs); G.front = 4; pulseStart(); }
+  drawWhy(); drawHud(); note();
+}
+function askWhy() {
+  const S = G.S; if (!S || S.phase !== 'ask' || S.cur.why) return;
+  if (!GG.canWhy(S)) { JU.play('thud', { g: .3 }); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${R.why}알은 있어야 여쭐 수 있다`); return; }
+  GG.why(S);
+  JU.play('wood', { f: JU.note(3), g: .4 }); JU.play('brush', { at: .05, g: .22, dur: .3 }); JU.play('pluck', { at: .12, f: JU.note(2), g: .26, dur: .9, vib: 5 }); JU.play('pluck', { at: .3, f: JU.note(5), g: .22, dur: .9, vib: 5 });
+  drawWhy(); drawHud(); note();
+  JU.enter($('whyOut'), { x: -10, y: 0, ms: 260 });
+  PD.sync();
+}
+function toggleOff(di) {
+  const S = G.S; if (!S || S.phase !== 'ask') return;
+  G.off[di] = !G.off[di]; JU.play(G.off[di] ? 'clack' : 'tick', { g: .2 });
+  drawDrawers(); PD.sync();
+}
+
+// ---------- 서랍을 연다 → 도장 ----------
+// 차례: 서랍이 밀려 나온다(맥박이 멎는다) → 숨 한 번 → 도장이 떨어져 꽂힌다(쾅 · 멈칫 · 흔들림) → 가락과 엽전 → 풀이 쪽지.
+async function pick(di) {
+  const S = G.S; if (!S || S.phase !== 'ask' || G.busy) return;
+  G.busy = true; JU.rush = false;
+  const st0 = S.streak, res = GG.pick(S, di), ok = res.ok, el = $('drawers').querySelector(`[data-d="${di}"]`), stamp = $('stamp');
+  G.res = res;
+  pulseStop();
+  JU.play('slide', { g: .34 }); JU.rumble(30, .2, .1);
+  Array.from($('drawers').children).forEach(d => d.classList.add(d === el ? 'pulled' : 'dim'));
+  await JU.wait(250);
+  stamp.textContent = ok ? '效' : '誤'; stamp.className = 'on' + (ok ? '' : ' bad');
+  JU.play('whoosh', { g: .14, dur: .13 });
+  const sl = JU.slam(stamp, { ms: 165, from: 2.8 }); if (sl) sl.onfinish = () => sl.cancel();      // 끝 모습은 CSS 와 같다. 붙들고 있지 않아야 뒤에 작게 물러날 수 있다
+  await JU.wait(160);
+  if (!ok) JU.play('thud', { g: .55, at: .01 });
+  await JU.bang(stamp, { color: ok ? SEAL : BAD, colors: ok ? [SEAL, '#7d1f18', '#e9b9a8'] : [BAD, '#141c33', '#9aa7cf'], shake: $('desk'), power: ok ? 8 : 12, buzz: ok ? 130 : 220, g: ok ? 1 : .8 });
+  drawChart(); drawDrawers(); drawWhy();
+  drawRep();
+  if (ok) {
+    // 맞혔다: 밝은 가락. 연속이 길수록 한 음씩 높은 데서 시작하고 음이 하나 더 붙는다
+    const up = Math.min(4, S.streak), notes = [5, 7, 9].map(n => n + up).concat(up > 1 ? [12 + up] : []);
+    JU.play('run', { notes, at: .06, gap: .07 });
+    if (S.streak > st0) { drawWho(); JU.punch($('runN'), { s: 1.45 }); }
+  } else {
+    JU.play('run', { notes: [7, 5, 3], dark: true, inst: 'pluck', gap: .12, at: .16, g: .17 });
+    drawWho(); const lost = $('hudRep').querySelectorAll('i')[S.rep]; if (lost) { JU.punch(lost, { s: 1.6, ms: 300 }); JU.play('pop', { at: .1, f: 300, g: .2 }); }
+    JU.shake($('sheet'), { power: 6, ms: 240, rot: .6 });
+  }
+  await JU.wait(ok ? 230 : 380);
+  stamp.classList.add('tucked'); $('sheet').classList.add('done');
+  showSlip(res);
+  if (ok) earn(stamp, res.earn);
+  G.busy = false; PD.sync();
+  if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+}
+// 엽전이 도장에서 날아와 쌓인다. 한 닢 닿을 때마다 소리 하나 · 숫자 하나
+function earn(from, n) {
+  const to = $('hudCoins'), S = G.S;
+  const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .2 }); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
+  if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
+  const a = JU.mid(from), b = JU.mid(to);
+  JU.float(a.x, a.y - 30, `+${n}냥`, { rise: 190 });
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'flycoin'; document.body.appendChild(c);
+    const dx = (Math.random() - .5) * 90, dy = -30 - Math.random() * 60;
+    const an = c.animate([{ transform: `translate(${a.x - 7}px,${a.y - 7}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - 7 + dx}px,${a.y - 7 + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - 7}px,${b.y - 7}px) scale(.7)`, opacity: 1 }], { duration: 430, delay: 60 + i * Math.max(34, 62 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
+    an.onfinish = () => { c.remove(); land(i); };
+  }
+}
+function showSlip(res) {
+  const S = G.S, t = res.truth, p = res.picked, sl = $('slip'), ch = GG.chapter(S);
+  let h = `<h2><span class="verd">${res.ok ? '맞혔다' : '틀렸다 · 맞는 약'}</span>${names(t.rx)} <i>${esc(reads(t.rx))}</i></h2>`, foot = '';
+  if (t.why.length) h += `<p class="ln"><em>병증</em>${names(t.why)} ${esc(reads(t.why))}</p>`;
+  if (t.cure.length) h += `<p class="ln"><em>치법</em>${names(t.cure)} ${esc(reads(t.cure))}</p>`;
+  if (!res.ok) {
+    const sameDis = !ch.free || t.dis.some(d => p.dis.indexOf(d) >= 0);
+    if (!sameDis) h += `<p class="ln">병부터 다르다. 이 환자는 ${names(t.dis)}, 네가 연 ${names(p.rx.slice(0, 1))}은 ${names(p.dis)}의 약이다.</p>`;
+    const cellTxt = a => a.length ? a.map(s => `<b>${esc(s)}</b>`).join(' ') : '';
+    h += `<table><tr><th>갈리는 칸</th><th>이 환자</th><th>${esc(p.rx[0])}이라면</th></tr>${res.diff.slice(0, 6).map(x => `<tr><th>${BK[D.bi[x.b]].han} ${BK[D.bi[x.b]].ko}</th><td class="${x.a.length ? '' : 'no'}">${cellTxt(x.a) || '없음'}</td><td class="${x.x.length ? '' : 'no'}">${cellTxt(x.x) || '없음'}</td></tr>`).join('')}</table>`;
+    foot = `<p class="ln">평판이 하나 깎였다.${S.rep <= 0 ? ' 다 잃어서 오늘은 문을 닫는다.' : res.back ? ' 이 환자는 덧나서 하루 끝에 다시 온다.' : ''}</p>`;
+  } else {
+    foot = `<p class="gain">약값 <span class="plus">+${res.earn - res.bonus}냥</span>${res.bonus ? `연속 덤 <span class="plus">+${res.bonus}냥</span>` : ''}${S.cur.helped ? `<small>${res.again ? '다시 온 환자는 연속에 안 든다' : '도움을 받아 맞힌 것은 연속에 안 든다'}</small>` : ''}</p>`;
+  }
+  h += '<p class="ln">차트의 흐린 글씨는 묻지 않은 칸이다.</p>';
+  sl.className = res.ok ? '' : 'bad';
+  sl.innerHTML = `<div id="slipBody">${h}</div><div id="slipFoot"><button class="big" id="btnNext" data-act="next" data-k="next">${res.over ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>${foot}</div>`;
+  sl.hidden = false; $('slipBody').scrollTop = 0;
+  JU.enter(sl, { y: 46, ms: 230, s: 1 }); JU.play('paper', { g: .22 });
+  if (!PD.on) { const nb = $('btnNext'); if (nb && nb.focus) nb.focus({ preventScroll: true }); }
+}
+function next() {
+  const S = G.S; if (!S || S.phase !== 'verdict' || G.busy) return;
+  G.shown = S.coins;
+  if (GG.next(S) === 'end') return endDay();
+  enter();
+}
+
+// ---------- 하루 마감 ----------
+async function endDay() {
+  pulseStop();
+  const S = G.S, r = GG.result(S), ch = GG.chapter(S);
+  GG.note(db, S);
+  const rec = db.ch[ch.id] || (db.ch[ch.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
+  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
+  $('slip').hidden = true; G.busy = true; JU.rush = false;
+  const nextCh = D.chapters[ch.i + 1];
+  ov('end', `<h2>하루 마감 · ${esc(ch.title)}</h2>
+    <p>환자 ${r.seen}명 가운데 <b>${r.cured}명</b>을 맞혔다${r.wrong ? `. 틀린 것 ${r.wrong}번` : ''}. 구슬은 ${r.used}알을 썼다.</p>
+    <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd><dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
+    <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${r.pass ? `${R.pass}냥을 넘겼다. 이 장을 뗐다.` : r.closed ? '평판을 다 잃어 문을 닫았다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${r.pass && nextCh ? `<button class="big ghost" data-act="nextch" data-k="nextch">다음 장 · ${esc(nextCh.title)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">장 고르기</button></div>`);
+  // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 남은 구슬이 한 알씩 엽전으로 → 합계에 쾅
+  JU.play('drum', { f: 80, g: .7 });
+  await JU.wait(260);
+  await JU.count($('ldFee'), 0, r.fees, { ms: 420, note: 5 });
+  JU.play('rim'); await JU.wait(140);
+  if (r.bonus) { await JU.count($('ldBonus'), 0, r.bonus, { ms: 260, note: 8 }); JU.play('rim'); await JU.wait(140); }
+  if (r.left) await JU.cadence(Array.from({ length: r.beads }), (_, i) => { $('ldLeft').textContent = (i + 1) * R.left; JU.play('coin', { i, g: .2 }); JU.play('tick', { f: JU.note(6 + Math.floor(i / 2)), g: .12 }); JU.punch($('ldLeft'), { s: 1.18, ms: 110 }); }, { gap: 95, accel: .9, min: 40 });
+  await JU.wait(200);
+  $('ldFee').textContent = r.fees; $('ldBonus').textContent = r.bonus; $('ldLeft').textContent = r.left; $('ldSum').textContent = r.profit;
+  $('ldVerdict').style.visibility = 'visible';
+  if (r.pass) { JU.bang($('ldSum'), { color: SEAL, shake: $('ovBox'), power: 7 }); JU.play('gong', { at: .05, g: firstPass ? .5 : .3 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); const m = JU.mid($('ldSum')); JU.burst(m.x, m.y, { n: 26, shape: 'coin', colors: BRASS, speed: 460, size: 6, life: 1000, spread: Math.PI * 1.2 }); }
+  else { JU.play('thud', { g: .5 }); JU.punch($('ldSum'), { s: 1.12 }); }
+  G.busy = false; G.shown = S.coins; PD.sync();
+  if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+}
+
+// ---------- 겹쳐 뜨는 창 ----------
+function ov(id, html, done) {
+  G.ovId = id; G.ovDone = done || null;
+  $('ovBody').innerHTML = html; $('ov').hidden = false; $('ovBody').scrollTop = 0;
+  JU.enter($('ovBox'), { y: 18, ms: 180, s: .98 });
+  PD.sync();
+  if (!PD.on) { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
+}
+function ovClose() {
+  if ($('ov').hidden || G.ovId === 'end') return;          // 하루 마감 창은 제 단추로만 닫힌다
+  $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 });
+  const f = G.ovDone; G.ovDone = null; if (f) f();
+  PD.sync();
+}
+function bookHTML(ch) {
+  let h = '', last = null;
+  ch.cases.forEach(c => {
+    const dk = c.dis.join('·');
+    if (ch.free && dk !== last) { last = dk; h += `<tr class="grp"><td colspan="2">${c.dis.map(d => `${esc(d)} ${esc(KO[d] || '')}`).join(' · ')}</td></tr>`; }
+    h += `<tr><th><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></th><td>${BK.filter(b => c.cells[b.id].length).map(b => `<span class="tg"><em>${b.han}</em>${c.cells[b.id].map(s => `<b>${esc(s)}</b>`).join(' ')}</span>`).join('')}</td></tr>`;
+  });
+  return `<table class="book">${h}</table>`;
+}
+function openBook(ci) {
+  const S = G.S; let ch = D.chapters[ci], paid = 0;
+  if (ci === undefined) {
+    if (!S) return; ch = GG.chapter(S);
+    if (S.phase === 'ask') {                                 // 진료 중에 펴면 구슬이 든다(그 장의 첫날 · 그 환자에게 이미 폈으면 거저)
+      const cost = GG.bookCost(S);
+      if (!GG.canBook(S)) { JU.play('thud', { g: .3 }); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${cost}알은 있어야 의서를 편다`); return; }
+      GG.book(S); paid = cost;
+      if (cost) { JU.play('clack', { g: .22 }); JU.play('clack', { g: .2, at: .07, f: 1400 }); }
+      drawHud(); drawWhy(); note();
+    }
+  }
+  JU.play('paper', { g: .3, dur: .16 });
+  ov('book', `<h2>의서 · ${esc(ch.title)}</h2><p class="fine">처방마다 환자가 보이는 증상을 칸별로 적었다. ${S && S.phase === 'ask' ? (paid ? `구슬 ${paid}알을 썼다. 이 환자를 보는 동안은 다시 펴도 거저다.` : S.freeBook ? '이 장의 첫날이라 거저 본다.' : '이 환자에게는 이미 폈으니 거저다.') : '진료 중이 아닐 때는 거저 읽는다.'}</p>${bookHTML(ch)}<div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`);
+}
+function openHow() {
+  JU.play('paper', { g: .3 });
+  ov('how', `<h2>놀이법</h2>
+    <ol>
+      <li>환자는 증상을 숨기고 있다. 차트의 <b>칸을 하나 누르면</b> 그 칸의 증상을 모두 말한다. 물을 때마다 <b>구슬 한 알</b>이 든다. 구슬은 하루에 ${R.beads}알뿐이다.</li>
+      <li>무슨 약인지 알겠으면 약장에서 <b>서랍을 연다</b>. 맞으면 약값 ${R.fee}냥. 도움 없이 연달아 맞히면 덤이 ${R.combo}냥까지 붙는다.</li>
+      <li>틀리면 평판이 하나 깎이고, 그 환자는 덧나서 하루 끝에 다시 온다(이때 약값은 ${R.again}냥). 평판 ${R.rep}개를 다 잃으면 그날은 문을 닫는다.</li>
+      <li>모르겠으면 <b>스승께 병증을 여쭙거나</b>(구슬 ${R.why}알: 병증 이름과 치법을 알려 준다) <b>의서를 편다</b>(구슬 ${R.book}알: 그 장의 표를 다 본다. 장마다 첫날은 거저).</li>
+      <li>하루가 끝나면 남은 구슬도 한 알에 ${R.left}냥. <b>${R.pass}냥</b>을 벌면 그 장을 뗀 것이다.</li>
+    </ol>
+    <p class="fine">서랍을 제쳐 두려면 「제쳐 두기」를 켜고 누르거나 마우스 오른쪽 단추를 누른다. 표시일 뿐 점수와는 상관없다.</p>
+    <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기, <b>B</b> 창 닫기, <b>X</b> 서랍 제쳐 두기, <b>Y</b> 스승께 여쭙기, <b>L</b> 차트로, <b>R</b> 약장으로, <b>+</b> 의서, <b>−</b> 놀이법. 차트 오른쪽 끝에서 더 가면 옆의 약장으로 건너간다.</p>
+    <p class="fine">맥 칸을 물으면 깔려 있던 맥박 소리가 그 환자의 맥으로 바뀐다. <span class="han">浮</span>는 얕게, <span class="han">沈</span>은 깊게, <span class="han">數</span>은 빠르게, <span class="han">遲 · 緩</span>은 느리게, <span class="han">緊 · 弦</span>은 팽팽하게, <span class="han">洪 · 大</span>는 크게, <span class="han">微 · 細</span>는 작게, <span class="han">結 · 代</span>는 거르며 뛴다. 글자 뜻을 소리로 옮긴 꾸밈이고 교재 내용은 아니다.</p>
+    <p class="fine">열두 칸은 증상 이름의 글자로 나눈 이 놀이의 칸이다. 증상과 처방, 병증, 치법은 모두 한의카드 설한패(傷寒 · 溫病) 덱에서 가져왔다.</p>
+    <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
+}
+function openQuit() {
+  ov('quit', `<h2>오늘 진료를 그만둘까</h2><p>그만두면 오늘 본 환자는 기록에 남지 않는다.</p><div class="row"><button class="big" data-act="close" data-k="close">계속 본다</button><button class="big ghost" data-act="home" data-k="home">그만둔다</button></div>`);
+}
+
+// ---------- 누르기 ----------
+const ACT = {
+  how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next,
+  sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.S.phase === 'ask') pulseStart(); },
+  swap() { db.padSwap = !db.padSwap; save(); PD.note(); },
+  mark() { if (!G.S || G.S.phase !== 'ask') return; G.mark = !G.mark; JU.play('tick', { g: .14 }); drawDrawers(); PD.sync(); },
+  again() { const ci = G.S.ci; $('ov').hidden = true; G.ovId = ''; start(ci); },
+  nextch() { const ci = G.S.ci + 1; $('ov').hidden = true; G.ovId = ''; start(ci); },
+  home() { title(); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button');
+  if (!t) { if (e.target === $('ov')) ovClose(); return; }
+  JU.unlock();
+  if (t.dataset.b) return ask(t.dataset.b);
+  if (t.dataset.d !== undefined) return G.mark ? toggleOff(+t.dataset.d) : pick(+t.dataset.d);
+  if (t.dataset.ch !== undefined) return start(+t.dataset.ch);
+  if (t.dataset.bookch !== undefined) return openBook(+t.dataset.bookch);
+  const f = ACT[t.dataset.act]; if (f) f(t);
+});
+// 도장이 찍히는 동안 · 장부가 적히는 동안 한 번 더 누르면 남은 연출을 건너뛴다
+document.addEventListener('pointerdown', () => { if (G.busy) JU.rush = true; });
+document.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('.drawer'); if (t && G.S && G.S.phase === 'ask') { e.preventDefault(); toggleOff(+t.dataset.d); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { ovClose(); return; }
+  if (G.busy && (e.key === 'Enter' || e.key === ' ')) JU.rush = true;
+  if (e.code === 'KeyM' || e.key === 'm' || e.key === 'M') ACT.sound();      // 자리(code)로도 읽는다: 한글 자판 상태에서도 먹는다
+});
+
+// ---------- 컨트롤러 ----------
+PD.init({
+  root: () => !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle'),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.S.phase === 'verdict' ? 'v' + G.S.pos : 'g' + G.S.pos,
+  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.ch !== undefined) || null : ctx[0] === 'v' ? ls.find(e => e.id === 'btnNext') || null : ls.find(e => e.classList.contains('cell')) || null,
+  zone: el => el.closest('#hud') ? 'hud' : el.closest('#sheet') ? 'chart' : el.closest('#cab') ? 'cab' : '',
+  wrap: el => el.classList.contains('cell') || el.classList.contains('drawer'),
+  scroll: () => !$('ov').hidden ? $('ovBody') : G.S && G.S.phase === 'verdict' ? $('slipBody') : null,
+  swap: () => db.padSwap, note: padNote,
+  move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
+  any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  on: {
+    back: () => { if (!$('ov').hidden) ovClose(); else if (G.S && G.mark) ACT.mark(); },
+    x: () => { const el = PD.cur(); if (G.S && $('ov').hidden && el && el.classList.contains('drawer')) toggleOff(+el.dataset.d); },
+    y: () => { if (G.S && $('ov').hidden) askWhy(); },
+    plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); } else if (G.S) openBook(); },
+    minus: () => { if (!$('ov').hidden) { if (G.ovId === 'how') ovClose(); } else openHow(); },
+    l: () => { if (G.S && $('ov').hidden && PD.jump('chart', ls => ls.find(e => e.classList.contains('cell')))) JU.play('tick', { g: .05, f: JU.note(8) }); },
+    r: () => { if (G.S && $('ov').hidden && PD.jump('cab', ls => ls.find(e => e.id === 'btnNext') || ls.find(e => e.classList.contains('drawer')))) JU.play('tick', { g: .05, f: JU.note(8) }); },
+  },
+});
+
+// ---------- 시작 ----------
+function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); title(); if (Q.has('ch')) start(Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
+window.GOGAE = { G, D, R };
+if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+
+</script>
+</body>
+</html>

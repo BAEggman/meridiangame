@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>처방전 검수대</title>
+<meta name="description" content="方劑 總論을 외우는 검수 놀이. 손님이 내민 처방전의 값 가운데 틀린 것이 있으면 짚어서 退 도장으로 돌려보내고, 없으면 合 도장으로 통과시킨다. 날마다 十劑, 七方, 八法, 劑型과 煎法, 처방 이름 붙이는 법 같은 규정이 하나씩 늘고 손님 줄이 밀린다. 쪽빛 보자기 위의 붉은 괘선 처방전과 놋쇠 도장으로 된 한의학 암기 게임이며, 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* 낮의 약방 검수대. 쪽빛 보자기를 깐 상 위에 붉은 괘선 처방전 한 장, 그 아래 놋쇠 도장 둘. 붉은 것은 合, 쪽빛 먹은 退. */
+  --cloth: #18223f;     /* 보자기 */
+  --cloth2: #222f55;    /* 보자기의 밝은 면 */
+  --cloth3: #33457a;    /* 보자기 위의 선 */
+  --paper: #f5efe0;     /* 한지 */
+  --paper2: #e9dec6;    /* 한지의 그늘 */
+  --rule: #bf4a3c;      /* 붉은 괘선 */
+  --ink: #1b1815;       /* 먹 */
+  --ink2: #6b6052;      /* 바랜 먹 */
+  --seal: #c8372d;      /* 인주: 合 */
+  --toe: #24356f;       /* 쪽빛 먹: 退 */
+  --brass: #cfa84f;     /* 놋쇠 */
+  --brassL: #f6e3a4;
+  --brassD: #8c6c26;
+  --on: #ebe6d8;        /* 보자기 위의 글 */
+  --dim: #9ba7c9;       /* 보자기 위의 흐린 글 */
+  --f-han: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Songti SC", serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--cloth); color: var(--on); font: 15px/1.5 var(--f-body); -webkit-text-size-adjust: 100%; overflow: hidden;
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 7px); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, .padc { outline: 3px solid var(--brass); outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+b, i, u, em { font-style: normal; text-decoration: none; }
+kbd { font: 600 11px/1 var(--f-body); border: 1px solid currentColor; border-radius: 4px; padding: 2px 5px; margin-left: 6px; opacity: .75; }
+.padonly { display: none; }
+body.padon .padonly { display: inline-block; }
+body.padon .keyonly { display: none; }
+.sp { flex: 1; }
+#app { height: 100%; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+
+/* ---------- 처음 화면 ---------- */
+#scrTitle { flex: 1; overflow-y: auto; padding: clamp(18px, 4vw, 44px) clamp(16px, 5vw, 64px) 28px; display: flex; flex-direction: column; gap: 18px; }
+.mast { max-width: 760px; }
+.over { margin: 0 0 4px; font: 700 13px/1 var(--f-han); letter-spacing: .35em; color: var(--brass); }
+h1 { margin: 0; font: 900 clamp(40px, 9vw, 76px)/1.02 var(--f-han); letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+h1::after { content: "合"; display: inline-block; margin-left: .22em; width: 1.05em; height: 1.05em; font-size: .46em; line-height: 1.02em; text-align: center; color: var(--seal); border: .09em solid var(--seal); border-radius: .08em; transform: rotate(-7deg) translateY(-.5em); background: rgba(245, 239, 224, .06); }
+.lead { margin: 12px 0 0; max-width: 36em; color: #c4cbe0; }
+.lead b { font: 900 1.15em/1 var(--f-han); padding: 0 .12em; }
+.lead .hap { color: #ff7a66; }
+.lead .toe { color: #9fb4ff; }
+#days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 9px 14px; max-width: 1000px; }
+#days li { display: flex; gap: 6px; align-items: center; }
+.dayc { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 12px; align-items: baseline; text-align: left; padding: 9px 14px 10px 10px; background: var(--paper); color: var(--ink); border-radius: 2px; border-left: 3px double var(--rule); box-shadow: inset 5px 0 0 var(--paper), inset 6px 0 0 var(--rule); transition: transform .08s; }
+.dayc:active { transform: scale(.97); }
+.dayc .nth { grid-row: 1 / 4; align-self: center; white-space: nowrap; font: 700 12.5px/1 var(--f-han); color: var(--rule); writing-mode: vertical-rl; letter-spacing: .12em; padding-left: 6px; }
+.dayc b { font: 900 21px/1.2 var(--f-han); }
+.dayc i { font-size: 12px; color: var(--ink2); }
+.dayc .rec { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.dayc.done .rec { color: var(--seal); font-weight: 600; }
+.dayc.done b::after { content: "合"; display: inline-block; margin-left: 8px; width: 1.25em; height: 1.25em; font: 900 13px/1.2em var(--f-han); text-align: center; color: var(--seal); border: 1.5px solid var(--seal); border-radius: 2px; transform: rotate(-8deg) translateY(-2px); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill, .mini { border: 1px solid #4b5c8f; border-radius: 999px; padding: 7px 14px; font-size: 13px; color: #d5dbee; background: var(--cloth2); transition: transform .08s; }
+.mini { padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+.pill:active, .mini:active { transform: scale(.94); }
+.fine { margin: 0; font-size: 12px; color: var(--dim); max-width: 62em; }
+.fine b { color: #d5dbee; }
+
+/* ---------- 놀이 화면 ---------- */
+#scrGame { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#hud { display: flex; align-items: center; gap: 10px; padding: 8px clamp(10px, 2vw, 20px); font-size: 13px; color: #c4cbe0; flex-wrap: wrap; }
+#hudDay { font: 700 15px/1 var(--f-han); color: var(--paper); white-space: nowrap; }
+#hudDay small { font: 500 11px/1 var(--f-body); color: var(--dim); margin-left: 8px; border: 1px solid #4b5c8f; border-radius: 999px; padding: 2px 7px; }
+.stat { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#hudRun b { color: var(--brassL); font-size: 15px; }
+#hudRun .pips { display: inline-flex; gap: 3px; margin-left: 2px; }
+#hudRun .pips i { width: 5px; height: 12px; border-radius: 1px; background: #3c4c7d; transform: skewX(-12deg); }
+#hudRun .pips i.on { background: var(--brass); box-shadow: 0 0 6px rgba(207, 168, 79, .7); }
+#hudStrikes i { width: 15px; height: 15px; display: inline-grid; place-items: center; border: 1.5px dashed #5b6c9d; border-radius: 2px; font: 900 10px/1 var(--f-han); color: transparent; transform: rotate(-6deg); }
+#hudStrikes i.on { border: 1.5px solid #ff7a66; color: #ff7a66; background: rgba(200, 55, 45, .2); }
+.coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--brassL), var(--brass) 55%, var(--brassD)); display: inline-block; position: relative; }
+.coin::after { content: ""; position: absolute; inset: 4.5px; background: var(--cloth); }
+#hudCoins b { color: var(--paper); font-size: 16px; min-width: 1.4em; text-align: right; display: inline-block; }
+#desk { flex: 1; min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 178px; gap: clamp(8px, 1.6vw, 22px); padding: 0 clamp(8px, 2vw, 20px); }
+
+/* 기다리는 손님 */
+#queue { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; min-width: 0; }
+#qLab, .rlab { font: 700 12px/1 var(--f-han); letter-spacing: .12em; color: var(--dim); }
+#seats { display: flex; flex-direction: column; gap: 8px; }
+.seat { position: relative; height: 52px; border: 1.5px dashed rgba(155, 167, 201, .32); border-radius: 2px; }
+.tag { position: absolute; inset: -1.5px; background: var(--paper); color: var(--ink); border-radius: 2px; display: flex; align-items: center; gap: 8px; padding: 0 10px; box-shadow: 0 5px 12px rgba(0, 0, 0, .4); border-left: 4px solid var(--rule); }
+.tag b { font: 700 14px/1 var(--f-han); white-space: nowrap; }
+.tag::after { content: ""; flex: 1; height: 16px; background: repeating-linear-gradient(0deg, rgba(27, 24, 21, .28) 0 1.5px, transparent 1.5px 6px); opacity: .6; }
+#queue.full .seat:first-child .tag { border-left-color: var(--seal); animation: fret .5s ease-in-out infinite alternate; }
+@keyframes fret { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg) translateX(-2px); } }
+#dueBox { display: flex; flex-direction: column; gap: 4px; }
+#due { height: 6px; background: rgba(155, 167, 201, .2); border-radius: 3px; overflow: hidden; }
+#due i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: var(--brass); }
+#queue.full #due i { background: #ff7a66; }
+#dueLab { font-size: 11px; color: var(--dim); }
+#queue.noclock #dueBox { visibility: hidden; }
+
+/* 검수대: 처방전 한 장 */
+#bench { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; overflow-y: auto; padding: 6px 6px 8px; }
+#slipWrap { position: relative; width: min(100%, 640px); flex: none; }
+#slip { position: relative; background: var(--paper); color: var(--ink); padding: 16px 18px 18px; border-radius: 2px; border: 2px solid var(--rule); outline: 1px solid var(--rule); outline-offset: -7px; box-shadow: 0 16px 34px rgba(0, 0, 0, .5); transform: rotate(var(--tilt, 0deg));
+  background-image: repeating-linear-gradient(0deg, rgba(27, 24, 21, .02) 0 1px, transparent 1px 4px); }
+#slip:empty { visibility: hidden; min-height: 180px; }
+.sh { display: flex; align-items: center; gap: 8px; font: 700 12px/1 var(--f-han); letter-spacing: .2em; color: var(--rule); padding: 0 2px 8px; }
+.sh .no { color: var(--ink2); letter-spacing: .12em; }
+.subj { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 0 2px 10px; }
+.subj b { font: 900 clamp(30px, 5vw, 44px)/1.05 var(--f-han); letter-spacing: -.01em; }
+.subj i { font: 500 13px/1 var(--f-body); color: var(--ink2); }
+.subj em { font: 700 12px/1 var(--f-han); color: var(--paper); background: var(--ink); padding: 4px 7px; border-radius: 1px; align-self: center; }
+.subj.list b { font-size: clamp(24px, 4vw, 32px); }
+.lines { display: grid; grid-template-columns: auto minmax(0, 1fr); border-top: 2px solid var(--rule); }
+.ln { display: contents; }
+.ln > * { border-bottom: 1px solid var(--rule); padding: 8px 4px; min-height: 58px; }
+.ln:last-child > * { border-bottom: 2px solid var(--rule); }
+.lcell { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 12px !important; border-right: 1px solid var(--rule); position: relative; max-width: 11.5em; }
+.lcell b { font: 700 17px/1.15 var(--f-han); overflow-wrap: anywhere; }
+.lcell i { font-size: 11px; color: var(--ink2); line-height: 1.2; }
+.lcell em { font: 700 11.5px/1.2 var(--f-han); color: var(--rule); }
+.lcell u { position: absolute; right: 3px; top: 3px; font: 900 9.5px/13px var(--f-han); width: 13px; height: 13px; text-align: center; color: var(--rule); border: 1px solid var(--rule); border-radius: 1px; opacity: .8; }
+.ln.new .lcell u { background: var(--rule); color: var(--paper); opacity: 1; }
+.multi .lcell { padding-right: 22px !important; }
+.list .lcell b { font-size: 18px; }
+.toks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-left: 10px !important; }
+.tok { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 11px 5px; border-radius: 3px; transition: background .1s, transform .08s; }
+.tok b, .truth b { font: 700 clamp(18px, 2.3vw, 26px)/1.15 var(--f-han); letter-spacing: -.01em; white-space: nowrap; }
+.tok b.kor, .truth b.kor, .chip b.kor { font-size: clamp(15px, 1.8vw, 19px); }
+.tok i, .truth i { font-size: 10.5px; color: var(--ink2); line-height: 1.2; white-space: nowrap; }
+.tok:hover { background: rgba(191, 74, 60, .09); }
+.tok:active { transform: scale(.94); }
+.tok:disabled { cursor: default; }
+.tok:disabled:hover { background: none; }
+/* 짚은 값: 붉은 붓 동그라미 */
+.tok.marked::after, .tok.wrong::after, .tok.caught::after { content: ""; position: absolute; inset: -2px -3px; border: 2.5px solid var(--seal); border-radius: 48% 52% 46% 54% / 58% 44% 56% 42%; transform: rotate(-4deg); pointer-events: none; animation: circle .16s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes circle { from { transform: rotate(-24deg) scale(1.5); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.tok.wrong b, .tok.caught b { text-decoration: line-through; text-decoration-color: var(--seal); text-decoration-thickness: 2.5px; color: var(--ink2); }
+.tok.okv::after { content: "맞는 값"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%) rotate(-3deg); font: 700 10px/1 var(--f-body); color: var(--paper); background: var(--toe); padding: 3px 5px; border-radius: 2px; white-space: nowrap; }
+.tok.okv { background: rgba(36, 53, 111, .1); }
+.truth { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 10px 5px; color: var(--seal); position: relative; margin-left: 12px; }
+.truth::before { content: "→"; position: absolute; left: -13px; top: 50%; transform: translateY(-60%); font: 700 14px/1 var(--f-body); color: var(--seal); }
+.truth i { color: var(--seal); opacity: .8; }
+/* 도장 자국 */
+#ink { position: absolute; right: clamp(10px, 7%, 48px); top: clamp(8px, 9%, 30px); width: clamp(86px, 21%, 128px); aspect-ratio: 1; display: grid; place-items: center; font: 900 clamp(54px, 11vw, 86px)/1 var(--f-han); color: var(--seal); border: 6px solid var(--seal); border-radius: 7px; background: rgba(200, 55, 45, .06); opacity: 0; pointer-events: none; transform: rotate(var(--rot, -7deg)); mix-blend-mode: multiply; z-index: 3; }
+#ink.toe { color: var(--toe); border-color: var(--toe); background: rgba(36, 53, 111, .06); border-radius: 50%; }
+#ink.on { opacity: .92; }
+/* 쾅 찍힌 뒤에 처방전을 더 읽어야 하면(되짚기 · 고쳐 적기) 값을 가리지 않게 오른쪽 위로 작게 물러난다 */
+#ink.tucked { top: 7px; right: 9px; width: 58px; font-size: 36px; border-width: 3.5px; transition: top .26s cubic-bezier(.3, 0, .2, 1), right .26s cubic-bezier(.3, 0, .2, 1), width .26s cubic-bezier(.3, 0, .2, 1), font-size .26s cubic-bezier(.3, 0, .2, 1), border-width .26s; }
+
+/* 처방전 아래: 한마디 · 고쳐 적기 · 되짚기 */
+#say { width: min(100%, 640px); flex: none; min-height: 92px; }
+.fixRow, .rev { background: var(--paper); color: var(--ink); border-radius: 2px; padding: 10px 14px; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; box-shadow: 0 10px 22px rgba(0, 0, 0, .4); border-top: 4px solid var(--seal); }
+.fixQ { font-size: 13px; color: var(--ink2); display: flex; flex-direction: column; gap: 2px; }
+.fixQ b { font: 700 16px/1.2 var(--f-han); color: var(--seal); }
+.fixQ strong { font: 700 15px/1.2 var(--f-han); color: var(--ink); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.chip { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 76px; padding: 7px 12px 6px; background: var(--paper2); border: 1.5px solid var(--ink); border-radius: 3px; transition: transform .08s; }
+.chip b { font: 700 19px/1.15 var(--f-han); white-space: nowrap; }
+.chip i { font-size: 10.5px; color: var(--ink2); line-height: 1.2; }
+.chip kbd { position: absolute; right: 2px; top: 2px; margin: 0; font-size: 9px; padding: 1px 3px; opacity: .5; }
+.chip:active { transform: scale(.94); }
+.chip.right { background: var(--seal); border-color: var(--seal); color: var(--paper); }
+.chip.right i { color: var(--paper); }
+.chip.nope { opacity: .4; text-decoration: line-through; }
+.chip:disabled { cursor: default; }
+.rev { border-top-color: var(--toe); align-items: flex-start; }
+.rev > div { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+.rev p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #3a342c; }
+.rev p b { font: 700 15.5px/1.3 var(--f-han); color: var(--ink); }
+.rev p .head { color: var(--toe); font-size: 16px; }
+.rev p.pen { font-size: 12px; color: var(--seal); font-weight: 600; }
+.sayNote { margin: 0; padding: 8px 2px; font-size: 13px; color: var(--dim); text-align: center; }
+.sayNote.gain { font: 700 16px/1.3 var(--f-han); color: var(--brassL); }
+.big { align-self: flex-start; flex: none; background: var(--ink); color: var(--paper); border-radius: 2px; padding: 10px 18px; font: 700 15px/1 var(--f-han); transition: transform .08s; }
+.big:active { transform: scale(.95); }
+.big.ghost { background: none; color: var(--ink); border: 1.5px solid var(--ink); }
+
+/* 오늘의 규정 */
+#regs { display: flex; flex-direction: column; gap: 7px; padding-top: 4px; min-width: 0; overflow-y: auto; }
+.regb { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; padding: 6px 9px; border: 1px solid #4b5c8f; border-radius: 3px; background: var(--cloth2); transition: transform .08s; }
+.regb:active { transform: scale(.96); }
+.regb u { grid-row: 1 / 3; width: 26px; height: 26px; display: grid; place-items: center; font: 900 15px/1 var(--f-han); color: var(--brassL); border: 1.5px solid var(--brass); border-radius: 2px; }
+.regb b { font: 700 13.5px/1.2 var(--f-han); color: var(--paper); }
+.regb i { font-size: 10.5px; color: var(--dim); line-height: 1.2; }
+.regb.new { border-color: var(--brass); }
+.regb.new u { background: var(--brass); color: var(--cloth); }
+.regb.new b::after { content: "新"; margin-left: 6px; font: 900 10px/1 var(--f-han); color: #ff7a66; }
+
+/* 도장 둘 */
+#pads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px clamp(10px, 2vw, 20px) 16px; }
+.stamp { position: relative; justify-self: center; width: min(100%, 250px); height: 78px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink);
+  background: linear-gradient(var(--brassL), var(--brass) 58%, var(--brassD)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 7px 0 #5a4416, 0 14px 20px rgba(0, 0, 0, .45); transition: transform .05s, box-shadow .05s, filter .15s; }
+.stamp b { width: 52px; height: 52px; display: grid; place-items: center; font: 900 34px/1 var(--f-han); background: var(--paper); border-radius: 6px; box-shadow: inset 0 0 0 2px currentColor; }
+.stamp.hap b { color: var(--seal); }
+.stamp.toe b { color: var(--toe); border-radius: 50%; }
+.stamp span { font: 700 15px/1 var(--f-han); }
+.stamp kbd { margin-left: 0; }
+.stamp:active, .stamp.down { transform: translateY(6px); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 1px 0 #5a4416, 0 4px 8px rgba(0, 0, 0, .45); }
+.stamp.toe:not(.armed) { filter: saturate(.35) brightness(.72); }
+.stamp.toe.armed { animation: armed .5s ease-in-out infinite alternate; }
+@keyframes armed { from { filter: brightness(1); } to { filter: brightness(1.14); } }
+#pads.beat .stamp b { transform: scale(1.05); }
+.stamp b { transition: transform .09s; }
+#padMid { margin: 0; text-align: center; font-size: 13px; color: var(--dim); min-height: 1.5em; }
+#padMid.warn { color: #ff9483; font-weight: 600; }
+
+/* 겹쳐 뜨는 창 */
+#ov { position: fixed; inset: 0; background: rgba(9, 13, 28, .74); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+#ovBox { width: min(760px, 100%); max-height: 100%; min-height: 0; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 2px; display: flex; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); border-top: 5px solid var(--rule); }
+#ovBody { padding: 16px 18px 18px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+#ovBody > * { flex: none; }
+#ovBody h2 { margin: 0; font: 900 24px/1.2 var(--f-han); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#ovBody h2 small { font: 500 12px/1.3 var(--f-body); color: var(--ink2); }
+#ovBody h3 { margin: 6px 0 -4px; font: 700 15px/1.2 var(--f-han); color: var(--rule); }
+#ovBody p, #ovBody li { margin: 0; font-size: 13.5px; color: #3a342c; max-width: 64ch; }
+#ovBody ol, #ovBody ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 5px; }
+#ovBody b { font-weight: 600; color: var(--ink); }
+#ovBody .han { font-family: var(--f-han); font-weight: 900; }
+#ovBody .han.hap { color: var(--seal); }
+#ovBody .han.toe { color: var(--toe); }
+#ovBody .fine { color: var(--ink2); }
+#ovBody .fine b { color: var(--ink); }
+#ovBody .row .pill { background: var(--paper2); color: var(--ink); border-color: var(--ink2); }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; border-bottom: 2px solid var(--rule); }
+.tabb { padding: 7px 11px 6px; font: 700 13.5px/1 var(--f-han); color: var(--ink2); border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.tabb.on { background: var(--rule); color: var(--paper); }
+.tabs kbd { color: var(--ink2); }
+.book { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.book th, .book td { border: 1px solid var(--rule); padding: 5px 7px; text-align: left; vertical-align: top; }
+.book th { background: var(--paper2); white-space: nowrap; font-weight: 600; }
+.book tr:first-child th { font: 700 13px/1.2 var(--f-han); color: var(--rule); }
+.book th b { font: 700 15px/1.2 var(--f-han); display: block; }
+.book th i { font-size: 10.5px; color: var(--ink2); font-weight: 400; margin-left: 4px; }
+.book th b + i { margin-left: 0; }
+.tv { display: inline-flex; flex-direction: column; margin: 1px 10px 2px 0; vertical-align: top; }
+.tv b { font: 700 14.5px/1.2 var(--f-han); white-space: nowrap; }
+.tv i { font-size: 10px; color: var(--ink2); line-height: 1.15; }
+.ledger { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 14px; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); padding: 10px 2px; }
+.ledger dt { color: #3a342c; }
+.ledger dd { margin: 0; text-align: right; font: 700 17px/1.2 var(--f-han); font-variant-numeric: tabular-nums; }
+.ledger .sum { font-weight: 600; color: var(--ink); border-top: 1px solid var(--rule); padding-top: 8px; }
+.ledger dd.sum { font-size: 30px; color: var(--seal); }
+.verdict { font: 700 16px/1.3 var(--f-han); }
+#ovBody .verdict.pass { color: var(--seal); }
+.missed { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.missed td, .missed th { border-bottom: 1px solid var(--paper2); padding: 4px 6px 4px 0; text-align: left; vertical-align: baseline; }
+.missed th { font: 700 14.5px/1.2 var(--f-han); white-space: nowrap; width: 1%; padding-right: 14px; }
+.missed td:nth-child(2) { width: 1%; white-space: nowrap; padding-right: 14px; color: var(--rule); font: 700 12.5px/1.2 var(--f-han); }
+.missed td b { font: 700 14.5px/1.2 var(--f-han); }
+.missed td s { color: var(--ink2); }
+.ju-float { font: 900 20px/1 var(--f-han); color: var(--brassL); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.flycoin { position: fixed; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--brassL), var(--brass) 55%, var(--brassD)); box-shadow: 0 0 6px rgba(207, 168, 79, .7); pointer-events: none; z-index: 92; }
+.ghost-tag { position: fixed; z-index: 60; pointer-events: none; }
+
+@media (max-width: 860px) {
+  #desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+  #queue { flex-direction: row; align-items: center; gap: 8px; padding-top: 0; }
+  #qLab { display: none; }
+  #seats { flex-direction: row; flex: 1; gap: 6px; min-width: 0; }
+  .seat { flex: 1; height: 30px; min-width: 0; }
+  .tag { padding: 0 6px; gap: 5px; }
+  .tag b { font-size: 12px; }
+  #dueBox { width: 64px; flex: none; }
+  #dueLab { display: none; }
+  #regs { display: none; }
+  #hud kbd, #pads kbd.keyonly { display: none !important; }
+  /* 좁은 화면: 위 줄에 날과 손님 수, 아래 줄에 연속 · 벌점 · 엽전과 단추 */
+  #hud { gap: 5px 7px; padding: 6px 10px 4px; flex-wrap: wrap; }
+  #hud .sp { flex-basis: 100%; height: 0; }
+  #hudRun .lbl, #hudStrikes .lbl { display: none; }
+  #hudCoins { margin-right: auto; }
+  #hud .mini { padding: 5px 9px; }
+  #hudDay { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  #bench { padding: 4px 2px 6px; gap: 8px; }
+  #slip { padding: 13px 12px 14px; }
+  .ln > * { min-height: 50px; padding: 6px 3px; }
+  .lcell { max-width: 8.6em; padding-right: 9px !important; }
+  .multi .lcell { padding-right: 20px !important; }
+  .lcell b { font-size: 15px; }
+  .list .lcell b { font-size: 15.5px; }
+  .toks { padding-left: 6px !important; gap: 2px 3px; }
+  .tok { padding: 6px 7px 5px; }
+  .truth { padding: 6px 6px 5px; }
+  #pads { grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 10px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #padMid { grid-column: 1 / 3; grid-row: 1; min-height: 1.3em; font-size: 12px; }
+  .stamp { width: 100%; height: 66px; }
+  .stamp b { width: 46px; height: 46px; font-size: 30px; }
+  #say { min-height: 60px; }
+  #ink.tucked { width: 46px; font-size: 28px; }
+  .fixRow, .rev { padding: 8px 10px; gap: 8px 10px; }
+  .fixRow { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fixQ { flex-direction: row; align-items: baseline; gap: 8px; }
+  .chips { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .chip { min-width: 0; padding: 6px 4px 5px; }
+  .chip b { font-size: 16.5px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+  .chip kbd { display: none; }
+  #ink { top: 6px; }
+}
+@media (max-height: 620px) and (min-width: 861px) {
+  .ln > * { min-height: 48px; padding: 5px 4px; }
+  .subj { padding-bottom: 6px; }
+  .stamp { height: 62px; }
+  .stamp b { width: 42px; height: 42px; font-size: 28px; }
+  #say { min-height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+html.fast * { transition: none !important; animation: none !important; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">方劑 總論</p>
+      <h1>처방전 검수대</h1>
+      <p class="lead">손님이 처방전을 내민다. 틀린 데가 없으면 <b class="hap">合</b>, 틀린 값이 있으면 짚고 <b class="toe">退</b>. 날마다 규정이 하나씩 늘고, 손님은 기다려 주지 않는다.</p>
+    </header>
+    <ol id="days" aria-label="날 고르기"></ol>
+    <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" id="btnSolo" data-act="solo" data-k="solo"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudDay"></span><span id="hudWho"></span><span class="sp"></span>
+      <span class="stat" id="hudRun" aria-label="연속"></span>
+      <span class="stat" id="hudStrikes" aria-label="벌점"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b>냥</span>
+      <button class="mini" id="btnBook" data-act="book">규정집<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <div id="desk">
+      <aside id="queue" aria-label="기다리는 손님">
+        <div id="qLab">기다리는 손님</div>
+        <div id="seats"></div>
+        <div id="dueBox"><div id="due"><i></i></div><span id="dueLab">다음 손님</span></div>
+      </aside>
+      <main id="bench">
+        <div id="slipWrap"><article id="slip"></article><div id="ink" aria-hidden="true"></div></div>
+        <div id="say" aria-live="polite"></div>
+      </main>
+      <aside id="regs" aria-label="오늘의 규정"></aside>
+    </div>
+    <footer id="pads">
+      <button class="stamp toe" id="btnReject" data-act="reject" aria-label="退 돌려보냄"><b>退</b><span>돌려보냄</span><kbd class="keyonly">F</kbd><kbd class="padonly">L</kbd></button>
+      <p id="padMid"></p>
+      <button class="stamp hap" id="btnPass" data-act="pass" aria-label="合 통과"><b>合</b><span>통과</span><kbd class="keyonly">J</kbd><kbd class="padonly">R</kbd></button>
+    </footer>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = {"regs":[{"id":"r1","han":"十劑","ko":"십제","sub":"宣可去壅부터 濕可去枯까지. 구절 · 뜻 · 약물 · 대표방"},{"id":"r2","han":"七方 · 君臣佐使","ko":"칠방 · 군신좌사","sub":"칠방의 기준과 대표방, 君臣佐使가 하는 일, 麻黃湯의 배역"},{"id":"r3","han":"配伍 · 加減","ko":"배오 · 가감","sub":"甘草 · 麻黃의 짝과 기본방, 주약이 바뀌면 달라지는 주치"},{"id":"r4","han":"八法","ko":"팔법","sub":"汗 吐 下 和 溫 淸 消 補의 갈래 · 적응증 · 대표방"},{"id":"r5","han":"劑型 · 煎法","ko":"제형 · 전법","sub":"先煎 後下 包煎 別煎 沖服 溶化服과 제형마다의 성질 · 예"},{"id":"r6","han":"命名 · 方劑史","ko":"명명 · 방제사","sub":"처방 이름을 붙인 근거, 의가와 의서"}],"lab":{"gu":["可","구절"],"bang":["代表方","대표방"],"sok":["之屬","약물"],"tteut":["뜻",""],"sipje":["十劑","십제"],"chang":["創始","창시"],"chul":["出典","출전"],"teuk":["特徵","특징"],"chil":["七方","칠방"],"gineung":["機能","기능"],"gun":["君","군약"],"sin":["臣","신약"],"jwa":["佐","좌약"],"sa":["使","사약"],"ingyeong":["引經藥","인경약"],"gam":["甘草와 짝",""],"ma":["麻黃과 짝",""],"juyak":["主藥","주약"],"juchi":["主治","주치"],"ga":["加","더함"],"baeo":["配伍","배오"],"bon":["本方","본방"],"gallae":["갈래",""],"jeok":["適應","적응"],"sang":["常用藥","상용약"],"chibeop":["治法","치법"],"seong":["性質","성질"],"yakjae":["藥材","약재"],"byeol":["別稱","별칭"],"ye":["例","예"],"jeonbeop":["煎法","전법"],"jehyeong":["劑型","제형"],"myeong":["命名","이름 붙인 근거"],"jeoseo":["著書","저서"],"jeoja":["著者","저자"],"changbang":["創方","창방"],"sujae":["收載方","실린 처방"]},"subs":[{"s":"宣","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去壅"],"x":["去滯","去弱","去閉","去實","去怯","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["울체분산"],"x":["막힘소통","허약보강","막힘배출","표사발산","불안진정","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["薑","橘"],"x":["防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["二陳湯","瓜蒂散"],"x":["十棗湯","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"通","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去滯"],"x":["去壅","去弱","去閉","去實","去怯","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["막힘소통"],"x":["울체분산","허약보강","막힘배출","표사발산","불안진정","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["防己"],"x":["薑","橘","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["十棗湯"],"x":["二陳湯","瓜蒂散","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"補","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去弱"],"x":["去壅","去滯","去閉","去實","去怯","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["허약보강"],"x":["울체분산","막힘소통","막힘배출","표사발산","불안진정","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["人蔘","羊肉"],"x":["薑","橘","防己","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["四君子湯"],"x":["二陳湯","瓜蒂散","十棗湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"泄","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去閉"],"x":["去壅","去滯","去弱","去實","去怯","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["막힘배출"],"x":["울체분산","막힘소통","허약보강","표사발산","불안진정","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["葶藶","大黃"],"x":["薑","橘","防己","人蔘","羊肉","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["大承氣湯"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"輕","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去實"],"x":["去壅","去滯","去弱","去閉","去怯","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["표사발산"],"x":["울체분산","막힘소통","허약보강","막힘배출","불안진정","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["麻黃","葛根"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["麻黃湯"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"重","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去怯"],"x":["去壅","去滯","去弱","去閉","去實","去脫","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["불안진정"],"x":["울체분산","막힘소통","허약보강","막힘배출","표사발산","이탈방지","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["磁石","鐵粉"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["朱砂安神丸"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","麻黃湯","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"澁","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去脫"],"x":["去壅","去滯","去弱","去閉","去實","去怯","去著","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["이탈방지"],"x":["울체분산","막힘소통","허약보강","막힘배출","표사발산","불안진정","응결완화","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["牡蠣","龍骨"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","冬葵","楡皮","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["金鎖固精丸","養臟湯"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","葵子散","麻子仁丸","二妙丸","瓊玉膏"]}]},{"s":"滑","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去著"],"x":["去壅","去滯","去弱","去閉","去實","去怯","去脫","去濕","去枯"]},{"reg":0,"rel":"tteut","v":["응결완화"],"x":["울체분산","막힘소통","허약보강","막힘배출","표사발산","불안진정","이탈방지","습기제거","진혈자윤"]},{"reg":0,"rel":"sok","v":["冬葵","楡皮"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","桑白皮","赤小豆","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["葵子散","麻子仁丸"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","二妙丸","瓊玉膏"]}]},{"s":"燥","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去濕"],"x":["去壅","去滯","去弱","去閉","去實","去怯","去脫","去著","去枯"]},{"reg":0,"rel":"tteut","v":["습기제거"],"x":["울체분산","막힘소통","허약보강","막힘배출","표사발산","불안진정","이탈방지","응결완화","진혈자윤"]},{"reg":0,"rel":"sok","v":["桑白皮","赤小豆"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","白石英","紫石英"]},{"reg":0,"rel":"bang","v":["二妙丸"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","瓊玉膏"]}]},{"s":"濕","kind":"十劑","rows":[{"reg":0,"rel":"gu","v":["去枯"],"x":["去壅","去滯","去弱","去閉","去實","去怯","去脫","去著","去濕"]},{"reg":0,"rel":"tteut","v":["진혈자윤"],"x":["울체분산","막힘소통","허약보강","막힘배출","표사발산","불안진정","이탈방지","응결완화","습기제거"]},{"reg":0,"rel":"sok","v":["白石英","紫石英"],"x":["薑","橘","防己","人蔘","羊肉","葶藶","大黃","麻黃","葛根","磁石","鐵粉","牡蠣","龍骨","冬葵","楡皮","桑白皮","赤小豆"]},{"reg":0,"rel":"bang","v":["瓊玉膏"],"x":["二陳湯","瓜蒂散","十棗湯","四君子湯","大承氣湯","麻黃湯","朱砂安神丸","金鎖固精丸","養臟湯","葵子散","麻子仁丸","二妙丸"]}]},{"s":"二陳湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["宣"],"x":["通","補","泄","輕","重","澁","滑","燥","濕"]},{"reg":5,"rel":"myeong","v":["特殊藥物"],"x":["主藥","全體藥物","修治","用量比","主效能","主藥과效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"瓜蒂散","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["宣"],"x":["通","補","泄","輕","重","澁","滑","燥","濕"]},{"reg":3,"rel":"chibeop","v":["吐法"],"x":["辛溫解表","辛凉解表","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"薑","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["宣"],"x":["通","補","泄","輕","重","澁","滑","燥","濕"]}]},{"s":"橘","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["宣"],"x":["通","補","泄","輕","重","澁","滑","燥","濕"]}]},{"s":"十棗湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["通"],"x":["宣","補","泄","輕","重","澁","滑","燥","濕"]},{"reg":3,"rel":"chibeop","v":["逐水"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"防己","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["通"],"x":["宣","補","泄","輕","重","澁","滑","燥","濕"]}]},{"s":"四君子湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["補"],"x":["宣","通","泄","輕","重","澁","滑","燥","濕"]},{"reg":1,"rel":"chil","v":["緩方"],"x":["大方","急方","奇方","複方"]},{"reg":3,"rel":"chibeop","v":["補氣"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補血","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["藥物數"],"x":["主藥","全體藥物","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"人蔘","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["補"],"x":["宣","通","泄","輕","重","澁","滑","燥","濕"]},{"reg":4,"rel":"jeonbeop","v":["別煎"],"x":["先煎","後下","包煎","沖服","溶化服"]}]},{"s":"羊肉","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["補"],"x":["宣","通","泄","輕","重","澁","滑","燥","濕"]}]},{"s":"大承氣湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["泄"],"x":["宣","通","補","輕","重","澁","滑","燥","濕"]},{"reg":1,"rel":"chil","v":["大方"],"x":["小方","緩方","奇方","複方"]},{"reg":3,"rel":"chibeop","v":["寒下"],"x":["辛溫解表","辛凉解表","吐法","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"葶藶","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["泄"],"x":["宣","通","補","輕","重","澁","滑","燥","濕"]}]},{"s":"大黃","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["泄"],"x":["宣","通","補","輕","重","澁","滑","燥","濕"]}]},{"s":"麻黃湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["輕"],"x":["宣","通","補","泄","重","澁","滑","燥","濕"]},{"reg":1,"rel":"gun","v":["麻黃"],"x":["柴胡","靑皮","白芷","桂枝","杏仁","甘草","桔梗"]},{"reg":1,"rel":"sin","v":["桂枝"],"x":["柴胡","靑皮","白芷","麻黃","杏仁","甘草","桔梗"]},{"reg":1,"rel":"jwa","v":["杏仁"],"x":["柴胡","靑皮","白芷","麻黃","桂枝","甘草","桔梗"]},{"reg":1,"rel":"sa","v":["甘草"],"x":["柴胡","靑皮","白芷","麻黃","桂枝","杏仁","桔梗"]},{"reg":3,"rel":"chibeop","v":["辛溫解表"],"x":["辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"麻黃","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["輕"],"x":["宣","通","補","泄","重","澁","滑","燥","濕"]}]},{"s":"葛根","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["輕"],"x":["宣","通","補","泄","重","澁","滑","燥","濕"]}]},{"s":"朱砂安神丸","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["重"],"x":["宣","通","補","泄","輕","澁","滑","燥","濕"]}]},{"s":"磁石","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["重"],"x":["宣","通","補","泄","輕","澁","滑","燥","濕"]}]},{"s":"鐵粉","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["重"],"x":["宣","通","補","泄","輕","澁","滑","燥","濕"]}]},{"s":"金鎖固精丸","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["澁"],"x":["宣","通","補","泄","輕","重","滑","燥","濕"]}]},{"s":"養臟湯","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["澁"],"x":["宣","通","補","泄","輕","重","滑","燥","濕"]}]},{"s":"牡蠣","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["澁"],"x":["宣","通","補","泄","輕","重","滑","燥","濕"]},{"reg":4,"rel":"jeonbeop","v":["先煎"],"x":["後下","包煎","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["貝殼"],"x":["鑛石","毒性","芳香性","粘性","帶毛","귀중품","膠質"]}]},{"s":"龍骨","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["澁"],"x":["宣","通","補","泄","輕","重","滑","燥","濕"]}]},{"s":"葵子散","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["滑"],"x":["宣","通","補","泄","輕","重","澁","燥","濕"]}]},{"s":"麻子仁丸","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["滑"],"x":["宣","通","補","泄","輕","重","澁","燥","濕"]},{"reg":3,"rel":"chibeop","v":["潤下"],"x":["辛溫解表","辛凉解表","吐法","溫下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"冬葵","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["滑"],"x":["宣","通","補","泄","輕","重","澁","燥","濕"]}]},{"s":"楡皮","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["滑"],"x":["宣","通","補","泄","輕","重","澁","燥","濕"]}]},{"s":"二妙丸","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["燥"],"x":["宣","通","補","泄","輕","重","澁","滑","濕"]}]},{"s":"桑白皮","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["燥"],"x":["宣","通","補","泄","輕","重","澁","滑","濕"]}]},{"s":"赤小豆","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["燥"],"x":["宣","通","補","泄","輕","重","澁","滑","濕"]}]},{"s":"瓊玉膏","kind":"方劑","rows":[{"reg":0,"rel":"sipje","v":["濕"],"x":["宣","通","補","泄","輕","重","澁","滑","燥"]},{"reg":4,"rel":"jehyeong","v":["膏劑"],"x":["丸劑","散劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"白石英","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["濕"],"x":["宣","通","補","泄","輕","重","澁","滑","燥"]}]},{"s":"紫石英","kind":"藥材","rows":[{"reg":0,"rel":"sipje","v":["濕"],"x":["宣","通","補","泄","輕","重","澁","滑","燥"]}]},{"s":"十劑","kind":"分類","rows":[{"reg":0,"rel":"chang","v":["陳藏器"],"x":["張仲景","錢乙","張元素","李杲","朱橚","張介賓","汪昂"]},{"reg":0,"rel":"chul","v":["本草拾遺"],"x":["傷寒雜病論","小兒藥證直訣","太平惠民和劑局方","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","素問至眞要大論"]}]},{"s":"大方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["邪氣强盛","多種多量","君二臣三佐九","下焦重病"],"x":["邪氣輕淺","君一臣二","上焦病","慢性虛弱","甘味","補上治上","補下治下","홀수약물","君二臣四","짝수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["大承氣湯"],"x":["小承氣湯","葱豉湯","四君子湯","四逆湯","獨蔘湯"]}]},{"s":"小方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["邪氣輕淺","君一臣二","上焦病"],"x":["邪氣强盛","多種多量","君二臣三佐九","下焦重病","慢性虛弱","甘味","補上治上","急性疾病","藥性强厚","補下治下","君二臣四","짝수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["小承氣湯","葱豉湯"],"x":["大承氣湯","金匱腎氣丸","柴胡桂枝湯","大靑龍湯"]}]},{"s":"小承氣湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["小方"],"x":["大方","緩方","急方","偶方","複方"]},{"reg":3,"rel":"chibeop","v":["寒下"],"x":["辛溫解表","辛凉解表","吐法","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"葱豉湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["小方"],"x":["大方","緩方","急方","奇方","複方"]}]},{"s":"緩方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["慢性虛弱","甘味","補上治上"],"x":["邪氣强盛","多種多量","君二臣三佐九","下焦重病","君一臣二","上焦病","急性疾病","藥性强厚","補下治下","홀수약물","君二臣四","짝수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["四君子湯"],"x":["大承氣湯","小承氣湯","葱豉湯","四逆湯","獨蔘湯","柴胡桂枝湯","大靑龍湯"]}]},{"s":"急方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["急性疾病","藥性强厚","補下治下"],"x":["多種多量","君二臣三佐九","下焦重病","邪氣輕淺","君一臣二","上焦病","慢性虛弱","甘味","補上治上","홀수약물","君二臣四","짝수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["四逆湯"],"x":["小承氣湯","葱豉湯","四君子湯","金匱腎氣丸","柴胡桂枝湯"]}]},{"s":"四逆湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["急方"],"x":["大方","緩方","偶方","複方"]},{"reg":3,"rel":"chibeop","v":["回陽救逆"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","溫經散寒","淸法","消法","補氣","補血","補陰"]}]},{"s":"奇方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["君一臣二","홀수약물"],"x":["邪氣强盛","多種多量","君二臣三佐九","下焦重病","上焦病","慢性虛弱","甘味","補上治上","急性疾病","藥性强厚","補下治下","君二臣四","짝수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["獨蔘湯"],"x":["大承氣湯","葱豉湯","四君子湯","金匱腎氣丸"]}]},{"s":"獨蔘湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["奇方"],"x":["大方","緩方","偶方","複方"]},{"reg":5,"rel":"myeong","v":["全體藥物"],"x":["修治","用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"偶方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["君二臣四","짝수약물"],"x":["邪氣强盛","下焦重病","邪氣輕淺","君一臣二","上焦病","慢性虛弱","甘味","補上治上","急性疾病","藥性强厚","補下治下","홀수약물","合二三方爲一"]},{"reg":1,"rel":"bang","v":["金匱腎氣丸"],"x":["小承氣湯","四逆湯","獨蔘湯","柴胡桂枝湯","大靑龍湯"]}]},{"s":"金匱腎氣丸","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["偶方"],"x":["小方","急方","奇方","複方"]},{"reg":3,"rel":"chibeop","v":["補陽"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血"]},{"reg":5,"rel":"myeong","v":["出典"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","創方者","合方","加味"]}]},{"s":"複方","kind":"七方","rows":[{"reg":1,"rel":"teuk","v":["合二三方爲一"],"x":["邪氣强盛","君二臣三佐九","下焦重病","邪氣輕淺","君一臣二","上焦病","甘味","補上治上","急性疾病","藥性强厚","補下治下","홀수약물","君二臣四","짝수약물"]},{"reg":1,"rel":"bang","v":["柴胡桂枝湯","大靑龍湯"],"x":["大承氣湯","小承氣湯","葱豉湯","四君子湯","四逆湯","獨蔘湯","金匱腎氣丸"]}]},{"s":"柴胡桂枝湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["複方"],"x":["小方","緩方","急方","偶方"]}]},{"s":"大靑龍湯","kind":"方劑","rows":[{"reg":1,"rel":"chil","v":["複方"],"x":["小方","緩方","偶方"]}]},{"s":"七方","kind":"分類","rows":[{"reg":1,"rel":"chul","v":["素問至眞要大論"],"x":["傷寒雜病論","小兒藥證直訣","太平惠民和劑局方","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","本草拾遺"]}]},{"s":"君藥","kind":"君臣佐使","rows":[{"reg":1,"rel":"gineung","v":["主劑"],"x":["主藥補助","佐助","佐制","反佐","引經","調和諸藥"]}]},{"s":"臣藥","kind":"君臣佐使","rows":[{"reg":1,"rel":"gineung","v":["主藥補助"],"x":["主劑","佐助","佐制","反佐","引經","調和諸藥"]}]},{"s":"佐藥","kind":"君臣佐使","rows":[{"reg":1,"rel":"gineung","v":["佐助","佐制","反佐"],"x":["主劑","主藥補助","引經","調和諸藥"]}]},{"s":"使藥","kind":"君臣佐使","rows":[{"reg":1,"rel":"gineung","v":["引經","調和諸藥"],"x":["主劑","主藥補助","佐助","佐制","反佐"]}]},{"s":"佐助","kind":"佐藥","rows":[{"reg":1,"rel":"gineung","v":["兼證"],"x":["독성제약","상반성미"]}]},{"s":"佐制","kind":"佐藥","rows":[{"reg":1,"rel":"gineung","v":["독성제약"],"x":["兼證","상반성미"]}]},{"s":"反佐","kind":"佐藥","rows":[{"reg":1,"rel":"gineung","v":["상반성미"],"x":["兼證","독성제약"]}]},{"s":"少陽經","kind":"引經","rows":[{"reg":1,"rel":"ingyeong","v":["柴胡","靑皮"],"x":["白芷"]}]},{"s":"陽明經","kind":"引經","rows":[{"reg":1,"rel":"ingyeong","v":["白芷"],"x":["柴胡","靑皮"]}]},{"s":"蔘苓白朮散","kind":"方劑","rows":[{"reg":1,"rel":"ingyeong","v":["桔梗"],"x":["柴胡","靑皮","白芷"]},{"reg":3,"rel":"chibeop","v":["補氣"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補血","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["主藥"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"六一散","kind":"方劑","rows":[{"reg":2,"rel":"gam","v":["滑石"],"x":["桔梗","芍藥","黑豆","夏枯草"]},{"reg":5,"rel":"myeong","v":["用量比"],"x":["主藥","全體藥物","修治","特殊藥物","主效能","主藥과效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"甘桔湯","kind":"方劑","rows":[{"reg":2,"rel":"gam","v":["桔梗"],"x":["滑石","芍藥","黑豆","夏枯草"]},{"reg":2,"rel":"juchi","v":["咽喉腫痛"],"x":["腹滿","腹痛","臟躁","表虛自汗","中氣下陷","氣虛中風","食傷","酒傷"]},{"reg":5,"rel":"myeong","v":["全體藥物"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"芍藥甘草湯","kind":"方劑","rows":[{"reg":2,"rel":"gam","v":["芍藥"],"x":["滑石","桔梗","黑豆","夏枯草"]},{"reg":2,"rel":"juchi","v":["腹痛"],"x":["咽喉腫痛","臟躁","表虛自汗","中氣下陷","氣虛中風","食傷","酒傷"]}]},{"s":"甘豆湯","kind":"方劑","rows":[{"reg":2,"rel":"gam","v":["黑豆"],"x":["滑石","桔梗","芍藥","夏枯草"]}]},{"s":"夏枯草散","kind":"方劑","rows":[{"reg":2,"rel":"gam","v":["夏枯草"],"x":["滑石","桔梗","芍藥","黑豆"]},{"reg":5,"rel":"myeong","v":["主藥"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"麻黃加朮湯","kind":"方劑","rows":[{"reg":2,"rel":"ma","v":["白朮"],"x":["石膏"]}]},{"s":"越婢湯","kind":"方劑","rows":[{"reg":2,"rel":"ma","v":["石膏"],"x":["白朮"]}]},{"s":"平胃散","kind":"方劑","rows":[{"reg":2,"rel":"juyak","v":["蒼朮"],"x":["陳皮"]},{"reg":2,"rel":"juchi","v":["食傷"],"x":["咽喉腫痛","臟躁","表虛自汗","中氣下陷","氣虛中風","酒傷"]},{"reg":4,"rel":"jehyeong","v":["散劑"],"x":["丸劑","膏劑","酒醴","藥露","浸洗劑","導藥"]},{"reg":5,"rel":"myeong","v":["主效能"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"對金飮子","kind":"方劑","rows":[{"reg":2,"rel":"juyak","v":["陳皮"],"x":["蒼朮"]},{"reg":2,"rel":"juchi","v":["酒傷"],"x":["咽喉腫痛","臟躁","表虛自汗","中氣下陷","氣虛中風","食傷"]}]},{"s":"桂枝去芍藥湯","kind":"方劑","rows":[{"reg":2,"rel":"juchi","v":["腹滿"],"x":["咽喉腫痛","臟躁","表虛自汗","中氣下陷","氣虛中風","食傷","酒傷"]}]},{"s":"甘麥大棗湯","kind":"方劑","rows":[{"reg":2,"rel":"juchi","v":["臟躁"],"x":["腹滿","咽喉腫痛","腹痛","表虛自汗","中氣下陷","氣虛中風","食傷","酒傷"]}]},{"s":"玉屛風散","kind":"方劑","rows":[{"reg":2,"rel":"juchi","v":["表虛自汗"],"x":["腹滿","咽喉腫痛","腹痛","臟躁","氣虛中風","食傷","酒傷"]}]},{"s":"補中益氣湯","kind":"方劑","rows":[{"reg":2,"rel":"juchi","v":["中氣下陷"],"x":["腹滿","咽喉腫痛","腹痛","臟躁","氣虛中風","食傷","酒傷"]},{"reg":3,"rel":"chibeop","v":["補氣"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補血","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["主效能"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"補陽還伍湯","kind":"方劑","rows":[{"reg":2,"rel":"juchi","v":["氣虛中風"],"x":["腹滿","咽喉腫痛","腹痛","臟躁","表虛自汗","中氣下陷","食傷","酒傷"]}]},{"s":"加味平胃散","kind":"方劑","rows":[{"reg":2,"rel":"ga","v":["神麯","麥芽"],"x":["人蔘","杏仁","石膏","黑豆","桔梗"]},{"reg":5,"rel":"myeong","v":["加味"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方"]}]},{"s":"相須","kind":"配伍","rows":[{"reg":2,"rel":"tteut","v":["相乘","相加"],"x":["主從關係","主藥補助"]}]},{"s":"相使","kind":"配伍","rows":[{"reg":2,"rel":"tteut","v":["主從關係","主藥補助"],"x":["相乘","相加"]}]},{"s":"汗法","kind":"八法","rows":[{"reg":3,"rel":"gallae","v":["辛溫解表","辛凉解表"],"x":["寒下","溫下","潤下","逐水","攻補兼施","回陽救逆","溫中祛寒","溫經散寒","補氣","補血","補陰","補陽"]}]},{"s":"下法","kind":"八法","rows":[{"reg":3,"rel":"gallae","v":["寒下","溫下","潤下","逐水","攻補兼施"],"x":["辛溫解表","辛凉解表","回陽救逆","溫中祛寒","溫經散寒","補氣","補血","補陰","補陽"]}]},{"s":"溫法","kind":"八法","rows":[{"reg":3,"rel":"gallae","v":["回陽救逆","溫中祛寒","溫經散寒"],"x":["辛溫解表","辛凉解表","寒下","溫下","潤下","逐水","攻補兼施","補氣","補血","補陰","補陽"]}]},{"s":"補法","kind":"八法","rows":[{"reg":3,"rel":"gallae","v":["補氣","補血","補陰","補陽"],"x":["辛溫解表","辛凉解表","寒下","溫下","潤下","逐水","攻補兼施","回陽救逆","溫中祛寒","溫經散寒"]}]},{"s":"辛溫解表","kind":"汗法","rows":[{"reg":3,"rel":"jeok","v":["表寒證"],"x":["表熱證","裏實熱證","寒積便秘","津液虧耗","懸飮","邪實正虛","少陽病"]},{"reg":3,"rel":"sang","v":["麻黃","桂枝","羌活"],"x":["連翹","牛蒡子","薄荷","桑葉"]},{"reg":3,"rel":"bang","v":["荊防敗毒散","桂枝湯","麻黃湯"],"x":["銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"荊防敗毒散","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["辛溫解表"],"x":["辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"桂枝湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["辛溫解表"],"x":["辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"辛凉解表","kind":"汗法","rows":[{"reg":3,"rel":"jeok","v":["表熱證"],"x":["表寒證","裏實熱證","寒積便秘","津液虧耗","懸飮","邪實正虛","少陽病"]},{"reg":3,"rel":"sang","v":["連翹","牛蒡子","薄荷","桑葉"],"x":["麻黃","桂枝","羌活"]},{"reg":3,"rel":"bang","v":["銀翹散","桑菊飮"],"x":["荊防敗毒散","桂枝湯","麻黃湯","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"銀翹散","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["辛凉解表"],"x":["辛溫解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"桑菊飮","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["辛凉解表"],"x":["辛溫解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"吐法","kind":"八法","rows":[{"reg":3,"rel":"bang","v":["瓜蒂散","急救稀涎散"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"急救稀涎散","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["吐法"],"x":["辛溫解表","辛凉解表","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"寒下","kind":"下法","rows":[{"reg":3,"rel":"jeok","v":["裏實熱證"],"x":["表寒證","表熱證","寒積便秘","津液虧耗","懸飮","少陽病"]},{"reg":3,"rel":"bang","v":["大承氣湯","小承氣湯","調胃承氣湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","三物備急丸","半硫丸","五仁丸","十棗湯","控涎丹","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"調胃承氣湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["寒下"],"x":["辛溫解表","辛凉解表","吐法","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"溫下","kind":"下法","rows":[{"reg":3,"rel":"jeok","v":["寒積便秘"],"x":["表寒證","表熱證","裏實熱證","津液虧耗","懸飮","邪實正虛","少陽病"]},{"reg":3,"rel":"bang","v":["三物備急丸","半硫丸"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"三物備急丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["溫下"],"x":["辛溫解表","辛凉解表","吐法","寒下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","補氣","補血","補陰","補陽"]}]},{"s":"半硫丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["溫下"],"x":["辛溫解表","辛凉解表","吐法","寒下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"潤下","kind":"下法","rows":[{"reg":3,"rel":"jeok","v":["津液虧耗"],"x":["表寒證","表熱證","裏實熱證","寒積便秘","懸飮","邪實正虛","少陽病"]},{"reg":3,"rel":"bang","v":["麻子仁丸","五仁丸"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"五仁丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["潤下"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"逐水","kind":"下法","rows":[{"reg":3,"rel":"jeok","v":["懸飮"],"x":["表寒證","表熱證","裏實熱證","寒積便秘","津液虧耗","邪實正虛","少陽病"]},{"reg":3,"rel":"bang","v":["十棗湯","控涎丹"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"控涎丹","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["逐水"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"攻補兼施","kind":"下法","rows":[{"reg":3,"rel":"jeok","v":["邪實正虛"],"x":["表寒證","表熱證","寒積便秘","津液虧耗","懸飮","少陽病"]},{"reg":3,"rel":"bang","v":["黃龍湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"黃龍湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["攻補兼施"],"x":["辛溫解表","辛凉解表","吐法","溫下","潤下","逐水","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"和法","kind":"八法","rows":[{"reg":3,"rel":"bang","v":["小柴胡湯","逍遙散","黃連湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"小柴胡湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["和法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]},{"reg":3,"rel":"jeok","v":["少陽病"],"x":["表寒證","表熱證","裏實熱證","寒積便秘","津液虧耗","懸飮","邪實正虛"]}]},{"s":"逍遙散","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["和法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["效能比喩"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"黃連湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["和法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]}]},{"s":"回陽救逆","kind":"溫法","rows":[{"reg":3,"rel":"bang","v":["四逆湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"溫中祛寒","kind":"溫法","rows":[{"reg":3,"rel":"bang","v":["理中湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"理中湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["溫中祛寒"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","溫經散寒","淸法","消法","補氣","補血","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["主效能"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"溫經散寒","kind":"溫法","rows":[{"reg":3,"rel":"bang","v":["當歸四逆湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"當歸四逆湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["溫經散寒"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","淸法","消法","補氣","補陰","補陽"]}]},{"s":"淸法","kind":"八法","rows":[{"reg":3,"rel":"bang","v":["白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","瓜蒂散","急救稀涎散","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"白虎湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["效能比喩"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"黃連解毒湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"白頭翁湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"淸營湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"犀角地黃湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補血","補陰","補陽"]}]},{"s":"黃連阿膠湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["淸法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","消法","補氣","補陽"]}]},{"s":"消法","kind":"八法","rows":[{"reg":3,"rel":"bang","v":["保和丸","枳朮湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"保和丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["消法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","補氣","補血","補陰","補陽"]}]},{"s":"枳朮湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["消法"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","補血","補陰","補陽"]}]},{"s":"補氣","kind":"補法","rows":[{"reg":3,"rel":"bang","v":["四君子湯","補中益氣湯","蔘苓白朮散"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","四物湯","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"補血","kind":"補法","rows":[{"reg":3,"rel":"bang","v":["四物湯","人蔘養營湯","當歸補血湯"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","黃連湯","四逆湯","理中湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","六味地黃丸","大補陰丸","左歸丸","金匱腎氣丸","右歸丸"]}]},{"s":"四物湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補血"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補陰","補陽"]},{"reg":5,"rel":"myeong","v":["藥物數"],"x":["主藥","全體藥物","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"人蔘養營湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補血"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補陰","補陽"]}]},{"s":"當歸補血湯","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補血"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補陰","補陽"]}]},{"s":"補陰","kind":"補法","rows":[{"reg":3,"rel":"bang","v":["六味地黃丸","大補陰丸","左歸丸"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","四逆湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯"]}]},{"s":"六味地黃丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補陰"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陽"]},{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"大補陰丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補陰"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血","補陽"]}]},{"s":"左歸丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補陰"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血"]}]},{"s":"補陽","kind":"補法","rows":[{"reg":3,"rel":"bang","v":["金匱腎氣丸","右歸丸"],"x":["荊防敗毒散","桂枝湯","麻黃湯","銀翹散","桑菊飮","瓜蒂散","急救稀涎散","大承氣湯","小承氣湯","調胃承氣湯","三物備急丸","半硫丸","麻子仁丸","五仁丸","十棗湯","控涎丹","黃龍湯","小柴胡湯","逍遙散","黃連湯","理中湯","當歸四逆湯","白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯","保和丸","枳朮湯","四君子湯","補中益氣湯","蔘苓白朮散","四物湯","人蔘養營湯","當歸補血湯","六味地黃丸","大補陰丸"]}]},{"s":"右歸丸","kind":"方劑","rows":[{"reg":3,"rel":"chibeop","v":["補陽"],"x":["辛溫解表","辛凉解表","吐法","寒下","溫下","潤下","逐水","攻補兼施","和法","回陽救逆","溫中祛寒","溫經散寒","淸法","消法","補氣","補血"]}]},{"s":"先煎","kind":"煎法","rows":[{"reg":4,"rel":"seong","v":["鑛石","貝殼","毒性"],"x":["芳香性","粘性","帶毛","귀중품","膠質"]},{"reg":4,"rel":"yakjae","v":["石膏","牡蠣","生南星","生草烏"],"x":["薄荷","砂仁","車前子","旋覆花","人蔘","犀角","琥珀","朱砂","三七根","阿膠","芒硝","鹿角膠","飴糖"]}]},{"s":"石膏","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["先煎"],"x":["後下","包煎","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["鑛石"],"x":["貝殼","毒性","芳香性","粘性","帶毛","귀중품","膠質"]}]},{"s":"生南星","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["先煎"],"x":["後下","包煎","別煎","沖服","溶化服"]}]},{"s":"生草烏","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["先煎"],"x":["後下","包煎","別煎","沖服","溶化服"]}]},{"s":"後下","kind":"煎法","rows":[{"reg":4,"rel":"seong","v":["芳香性"],"x":["鑛石","貝殼","毒性","粘性","帶毛","귀중품","膠質"]},{"reg":4,"rel":"yakjae","v":["薄荷","砂仁"],"x":["石膏","牡蠣","生南星","生草烏","車前子","旋覆花","人蔘","犀角","琥珀","朱砂","三七根","阿膠","芒硝","鹿角膠","飴糖"]}]},{"s":"薄荷","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["後下"],"x":["先煎","包煎","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["芳香性"],"x":["鑛石","貝殼","毒性","粘性","帶毛","귀중품","膠質"]}]},{"s":"砂仁","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["後下"],"x":["先煎","包煎","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["芳香性"],"x":["鑛石","貝殼","毒性","粘性","帶毛","귀중품","膠質"]}]},{"s":"包煎","kind":"煎法","rows":[{"reg":4,"rel":"seong","v":["粘性","帶毛"],"x":["鑛石","貝殼","毒性","芳香性","귀중품","膠質"]},{"reg":4,"rel":"yakjae","v":["車前子","旋覆花"],"x":["石膏","牡蠣","生南星","生草烏","薄荷","砂仁","人蔘","犀角","琥珀","朱砂","三七根","阿膠","芒硝","鹿角膠","飴糖"]}]},{"s":"車前子","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["包煎"],"x":["先煎","後下","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["粘性"],"x":["鑛石","貝殼","毒性","芳香性","帶毛","귀중품","膠質"]}]},{"s":"旋覆花","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["包煎"],"x":["先煎","後下","別煎","沖服","溶化服"]},{"reg":4,"rel":"seong","v":["帶毛"],"x":["鑛石","貝殼","毒性","芳香性","粘性","귀중품","膠質"]}]},{"s":"別煎","kind":"煎法","rows":[{"reg":4,"rel":"seong","v":["귀중품"],"x":["鑛石","貝殼","毒性","芳香性","粘性","帶毛","膠質"]},{"reg":4,"rel":"yakjae","v":["人蔘","犀角"],"x":["石膏","牡蠣","生南星","生草烏","薄荷","砂仁","車前子","旋覆花","琥珀","朱砂","三七根","阿膠","芒硝","鹿角膠","飴糖"]}]},{"s":"犀角","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["別煎"],"x":["先煎","後下","包煎","沖服","溶化服"]}]},{"s":"沖服","kind":"煎法","rows":[{"reg":4,"rel":"yakjae","v":["琥珀","朱砂","三七根"],"x":["石膏","牡蠣","生南星","生草烏","薄荷","砂仁","車前子","旋覆花","人蔘","犀角","阿膠","芒硝","鹿角膠","飴糖"]},{"reg":4,"rel":"byeol","v":["調服"],"x":["煎劑","烊化服","藥酒"]}]},{"s":"琥珀","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["沖服"],"x":["先煎","後下","包煎","別煎","溶化服"]}]},{"s":"朱砂","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["沖服"],"x":["先煎","後下","包煎","別煎","溶化服"]}]},{"s":"三七根","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["沖服"],"x":["先煎","後下","包煎","別煎","溶化服"]}]},{"s":"溶化服","kind":"煎法","rows":[{"reg":4,"rel":"seong","v":["膠質"],"x":["鑛石","貝殼","毒性","芳香性","粘性","帶毛","귀중품"]},{"reg":4,"rel":"yakjae","v":["阿膠","芒硝","鹿角膠","飴糖"],"x":["石膏","牡蠣","生南星","生草烏","薄荷","砂仁","車前子","旋覆花","人蔘","犀角","琥珀","朱砂","三七根"]},{"reg":4,"rel":"byeol","v":["烊化服"],"x":["煎劑","調服","藥酒"]}]},{"s":"阿膠","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["溶化服"],"x":["先煎","後下","包煎","別煎","沖服"]}]},{"s":"芒硝","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["溶化服"],"x":["先煎","後下","包煎","別煎","沖服"]}]},{"s":"鹿角膠","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["溶化服"],"x":["先煎","後下","包煎","別煎","沖服"]}]},{"s":"飴糖","kind":"藥材","rows":[{"reg":4,"rel":"jeonbeop","v":["溶化服"],"x":["先煎","後下","包煎","別煎","沖服"]}]},{"s":"湯劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["急性病"],"x":["慢性病","흡수완만","細末","귀중품","蒸溜","細棒","結紮"]},{"reg":4,"rel":"byeol","v":["煎劑"],"x":["調服","烊化服","藥酒"]}]},{"s":"丸劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["慢性病","흡수완만"],"x":["急性病","細末","蒸溜","細棒","結紮"]},{"reg":4,"rel":"ye","v":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸"],"x":["五苓散","平胃散","瓊玉膏","鷄矢醴","紅鹽花酒","金銀花露","礬石湯","蜜煎導法"]}]},{"s":"腎氣丸","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"抵當丸","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"舟車丸","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"備急丸","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"至寶丹","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"蘇合香丸","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["丸劑"],"x":["散劑","膏劑","酒醴","藥露","浸洗劑","導藥"]}]},{"s":"散劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["細末"],"x":["急性病","귀중품","蒸溜","細棒","結紮"]},{"reg":4,"rel":"ye","v":["五苓散","平胃散"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","瓊玉膏","鷄矢醴","紅鹽花酒","金銀花露","礬石湯","蜜煎導法"]}]},{"s":"五苓散","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["散劑"],"x":["丸劑","膏劑","酒醴","藥露","浸洗劑","導藥"]},{"reg":5,"rel":"myeong","v":["藥物數"],"x":["修治","用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"膏劑","kind":"劑型","rows":[{"reg":4,"rel":"gallae","v":["內服","外用"],"x":["水熏","火熏"]},{"reg":4,"rel":"ye","v":["瓊玉膏"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","五苓散","平胃散","鷄矢醴","紅鹽花酒","金銀花露","礬石湯","蜜煎導法"]}]},{"s":"丹劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["귀중품"],"x":["細末","蒸溜","細棒","結紮"]}]},{"s":"酒醴","kind":"劑型","rows":[{"reg":4,"rel":"byeol","v":["藥酒"],"x":["煎劑","調服","烊化服"]},{"reg":4,"rel":"ye","v":["鷄矢醴","紅鹽花酒"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","五苓散","平胃散","瓊玉膏","金銀花露","礬石湯","蜜煎導法"]}]},{"s":"鷄矢醴","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["酒醴"],"x":["丸劑","散劑","膏劑","藥露","浸洗劑","導藥"]}]},{"s":"紅鹽花酒","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["酒醴"],"x":["丸劑","散劑","膏劑","藥露","浸洗劑","導藥"]}]},{"s":"藥露","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["蒸溜"],"x":["急性病","慢性病","흡수완만","細末","귀중품","細棒","結紮"]},{"reg":4,"rel":"ye","v":["金銀花露"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","五苓散","平胃散","瓊玉膏","鷄矢醴","紅鹽花酒","礬石湯","蜜煎導法"]}]},{"s":"金銀花露","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["藥露"],"x":["丸劑","散劑","膏劑","酒醴","浸洗劑","導藥"]}]},{"s":"條劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["細棒"],"x":["急性病","慢性病","흡수완만","細末","귀중품","蒸溜","結紮"]}]},{"s":"線劑","kind":"劑型","rows":[{"reg":4,"rel":"seong","v":["結紮"],"x":["急性病","慢性病","흡수완만","細末","귀중품","蒸溜"]}]},{"s":"浸洗劑","kind":"劑型","rows":[{"reg":4,"rel":"ye","v":["礬石湯"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","五苓散","平胃散","瓊玉膏","鷄矢醴","紅鹽花酒","金銀花露","蜜煎導法"]}]},{"s":"礬石湯","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["浸洗劑"],"x":["丸劑","散劑","膏劑","酒醴","藥露","導藥"]}]},{"s":"熏劑","kind":"劑型","rows":[{"reg":4,"rel":"gallae","v":["水熏","火熏"],"x":["內服","外用"]}]},{"s":"導藥","kind":"劑型","rows":[{"reg":4,"rel":"ye","v":["蜜煎導法"],"x":["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸","五苓散","平胃散","瓊玉膏","鷄矢醴","紅鹽花酒","金銀花露","礬石湯"]}]},{"s":"蜜煎導法","kind":"方劑","rows":[{"reg":4,"rel":"jehyeong","v":["導藥"],"x":["丸劑","散劑","膏劑","酒醴","藥露","浸洗劑"]}]},{"s":"主藥","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散"],"x":["四君子湯","四物湯","八珍湯","酒製通聖散","六一散","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","陶氏平胃散","建理湯","平陳湯","胃苓湯","君苓湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"地黃飮子","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","出典","創方者","合方","加味"]}]},{"s":"香薷散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"全體藥物","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["甘桔湯","獨蔘湯","芍甘湯","枳朮丸"],"x":["四君子湯","四物湯","八珍湯","酒製通聖散","六一散","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","陶氏平胃散","建理湯","平陳湯","胃苓湯","君苓湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"芍甘湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["全體藥物"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"枳朮丸","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["全體藥物"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"藥物數","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["四君子湯","四物湯","五苓散","八珍湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","芍甘湯","枳朮丸","酒製通聖散","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"八珍湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["藥物數"],"x":["主藥","全體藥物","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","主治病證","用法","出典","創方者","加味"]}]},{"s":"主藥과數","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["六味地黃元","九味羌活湯"],"x":["酒製通聖散","理中湯","生脈散","補中益氣湯","平胃散","失笑散","起枕散","佛手散","逍遙散","白虎湯","五淋散","五積散","三氣飮","六鬱湯","內消散","鷄鳴散","吹喉散","金匱腎氣丸","陶氏平胃散","建理湯","平陳湯","胃苓湯","君苓湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"六味地黃元","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥과數"],"x":["修治","用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"九味羌活湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥과數"],"x":["修治","用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"修治","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["四製香附丸","七製香附丸","酒製通聖散"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"四製香附丸","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["修治"],"x":["用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"七製香附丸","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["修治"],"x":["用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"酒製通聖散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["修治"],"x":["主藥","全體藥物","藥物數","主藥과數","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"用量比","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["六一散","連附六一湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"連附六一湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["用量比"],"x":["修治","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"特殊藥物","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["二陳湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"主效能","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["理中湯","生脈散","補中益氣湯","平胃散"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","六一散","連附六一湯","二陳湯","五淋散","五積散","三氣飮","六鬱湯","冷附湯","四磨散","鷄鳴散","吹喉散","錢氏白朮散","柴胡四物湯"]}]},{"s":"生脈散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主效能"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"主藥과效能","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["附子理中湯","鹿茸大補湯","烏藥順氣散"],"x":["四君子湯","四物湯","八珍湯","六一散","二陳湯","五淋散","五積散","三氣飮","六鬱湯","四磨散","鷄鳴散","吹喉散"]}]},{"s":"附子理中湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥과效能"],"x":["藥物數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方"]}]},{"s":"鹿茸大補湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥과效能"],"x":["藥物數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方"]}]},{"s":"烏藥順氣散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主藥과效能"],"x":["藥物數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"效能比喩","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["失笑散","起枕散","佛手散","逍遙散","白虎湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","六一散","連附六一湯","二陳湯","五淋散","五積散","三氣飮","六鬱湯","冷附湯","四磨散","鷄鳴散","吹喉散","錢氏白朮散","柴胡四物湯"]}]},{"s":"失笑散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["效能比喩"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"起枕散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["效能比喩"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"佛手散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["效能比喩"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方","加味"]}]},{"s":"效能과數","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["十全大補湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","芍甘湯","枳朮丸","五淋散","五積散","三氣飮","六鬱湯","冷附湯","鷄鳴散","吹喉散","錢氏白朮散"]}]},{"s":"十全大補湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["效能과數"],"x":["主藥","全體藥物","修治","用量比","特殊藥物","主治病證","用法","出典","創方者"]}]},{"s":"主治病證","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["五淋散","五積散","三氣飮","六鬱湯","內消散"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","冷附湯","四磨散","鷄鳴散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"五淋散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主治病證"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","用法","出典","創方者","合方","加味"]}]},{"s":"五積散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主治病證"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","用法","出典","創方者","合方","加味"]}]},{"s":"三氣飮","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主治病證"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","用法","出典","創方者","合方","加味"]}]},{"s":"六鬱湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主治病證"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","用法","出典","創方者","合方","加味"]}]},{"s":"內消散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["主治病證"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","用法","出典","創方者","合方","加味"]}]},{"s":"用法","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["冷附湯","四磨散","鷄鳴散","吹喉散"],"x":["香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"冷附湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["用法"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","出典","創方者","合方","加味"]}]},{"s":"四磨散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["用法"],"x":["主藥","全體藥物","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","主治病證","出典","創方者","合方","加味"]}]},{"s":"鷄鳴散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["用法"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","主治病證","出典","創方者","合方","加味"]}]},{"s":"吹喉散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["用法"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主效能","主藥과效能","效能比喩","效能과數","出典","創方者","合方","加味"]}]},{"s":"出典","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["金匱腎氣丸"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"創方者","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["錢氏白朮散","陶氏平胃散"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","十全大補湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"錢氏白朮散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["創方者"],"x":["藥物數","修治","用量比","特殊藥物","主效能","效能比喩","效能과數","主治病證","用法","出典","合方","加味"]}]},{"s":"陶氏平胃散","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["創方者"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","合方","加味"]}]},{"s":"合方","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","附子理中湯","鹿茸大補湯","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","加味大補湯","加味歸脾湯","加味平胃散"]}]},{"s":"建理湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","加味"]}]},{"s":"柴平湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["藥物數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","加味"]}]},{"s":"平陳湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","加味"]}]},{"s":"胃苓湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","加味"]}]},{"s":"君苓湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","加味"]}]},{"s":"柴胡四物湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["合方"],"x":["修治","用量比","特殊藥物","主效能","效能比喩","主治病證","用法","出典","創方者","加味"]}]},{"s":"加味","kind":"命名","rows":[{"reg":5,"rel":"ye","v":["加味大補湯","加味歸脾湯","加味平胃散"],"x":["地黃飮子","香薷散","蔘苓白朮散","夏枯草散","甘桔湯","獨蔘湯","芍甘湯","枳朮丸","四君子湯","四物湯","五苓散","八珍湯","六味地黃元","九味羌活湯","四製香附丸","七製香附丸","酒製通聖散","六一散","連附六一湯","二陳湯","理中湯","生脈散","補中益氣湯","平胃散","烏藥順氣散","失笑散","起枕散","佛手散","逍遙散","白虎湯","五淋散","五積散","三氣飮","六鬱湯","內消散","冷附湯","四磨散","鷄鳴散","吹喉散","金匱腎氣丸","錢氏白朮散","陶氏平胃散","建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯"]}]},{"s":"加味大補湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["加味"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方"]}]},{"s":"加味歸脾湯","kind":"方劑","rows":[{"reg":5,"rel":"myeong","v":["加味"],"x":["主藥","全體藥物","藥物數","主藥과數","修治","用量比","特殊藥物","主治病證","用法","出典","創方者","合方"]}]},{"s":"張仲景","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["傷寒雜病論"],"x":["小兒藥證直訣","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]}]},{"s":"傷寒雜病論","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["張仲景"],"x":["錢乙","張元素","李杲","朱橚","張介賓","汪昂"]}]},{"s":"錢乙","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["小兒藥證直訣"],"x":["傷寒雜病論","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]}]},{"s":"小兒藥證直訣","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["錢乙"],"x":["張仲景","張元素","李杲","朱橚","張介賓","汪昂"]}]},{"s":"張元素","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["醫學啓源"],"x":["傷寒雜病論","小兒藥證直訣","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]},{"reg":5,"rel":"changbang","v":["九味羌活湯"],"x":["補中益氣湯","四物湯","四君子湯","逍遙散","至寶丹"]}]},{"s":"醫學啓源","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["張元素"],"x":["張仲景","錢乙","李杲","朱橚","張介賓","汪昂"]}]},{"s":"李杲","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["脾胃論","內外傷辨惑論","蘭室秘藏"],"x":["傷寒雜病論","小兒藥證直訣","醫學啓源","普濟方","景岳全書","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]},{"reg":5,"rel":"changbang","v":["補中益氣湯"],"x":["九味羌活湯","四物湯","四君子湯","逍遙散","至寶丹"]},{"reg":5,"rel":"teuk","v":["甘溫除熱","益氣升陽"],"x":["十三首","新方八陳","古方八陳"]}]},{"s":"脾胃論","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["李杲"],"x":["張仲景","錢乙","張元素","朱橚","張介賓","汪昂"]}]},{"s":"內外傷辨惑論","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["李杲"],"x":["張仲景","錢乙","張元素","朱橚","張介賓","汪昂"]}]},{"s":"蘭室秘藏","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["李杲"],"x":["張仲景","錢乙","張元素","朱橚","張介賓","汪昂"]}]},{"s":"朱橚","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["普濟方"],"x":["傷寒雜病論","小兒藥證直訣","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","景岳全書","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]}]},{"s":"普濟方","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["朱橚"],"x":["張仲景","錢乙","張元素","李杲","張介賓","汪昂"]}]},{"s":"張介賓","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["景岳全書"],"x":["傷寒雜病論","小兒藥證直訣","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","醫方集解","湯頭歌訣","本草備要","內經","太平惠民和劑局方"]}]},{"s":"景岳全書","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["張介賓"],"x":["張仲景","錢乙","張元素","李杲","朱橚","汪昂"]},{"reg":5,"rel":"teuk","v":["新方八陳","古方八陳"],"x":["十三首","甘溫除熱","益氣升陽"]}]},{"s":"汪昂","kind":"醫家","rows":[{"reg":5,"rel":"jeoseo","v":["醫方集解","湯頭歌訣","本草備要"],"x":["傷寒雜病論","小兒藥證直訣","醫學啓源","脾胃論","內外傷辨惑論","蘭室秘藏","普濟方","景岳全書","內經","太平惠民和劑局方"]}]},{"s":"醫方集解","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["汪昂"],"x":["張仲景","錢乙","張元素","李杲","朱橚","張介賓"]}]},{"s":"湯頭歌訣","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["汪昂"],"x":["張仲景","錢乙","張元素","李杲","朱橚","張介賓"]}]},{"s":"本草備要","kind":"醫書","rows":[{"reg":5,"rel":"jeoja","v":["汪昂"],"x":["張仲景","錢乙","張元素","李杲","朱橚","張介賓"]}]},{"s":"太平惠民和劑局方","kind":"醫書","rows":[{"reg":5,"rel":"sujae","v":["四物湯","四君子湯","逍遙散","至寶丹"],"x":["九味羌活湯","補中益氣湯","金匱腎氣丸","錢氏白朮散","陶氏平胃散"]}]},{"s":"內經","kind":"醫書","rows":[{"reg":5,"rel":"teuk","v":["十三首"],"x":["甘溫除熱","益氣升陽","新方八陳","古方八陳"]}]}],"tables":[{"reg":0,"title":"十劑","cols":["gu","tteut","sok","bang"],"rows":[["宣",["去壅"],["울체분산"],["薑","橘"],["二陳湯","瓜蒂散"]],["通",["去滯"],["막힘소통"],["防己"],["十棗湯"]],["補",["去弱"],["허약보강"],["人蔘","羊肉"],["四君子湯"]],["泄",["去閉"],["막힘배출"],["葶藶","大黃"],["大承氣湯"]],["輕",["去實"],["표사발산"],["麻黃","葛根"],["麻黃湯"]],["重",["去怯"],["불안진정"],["磁石","鐵粉"],["朱砂安神丸"]],["澁",["去脫"],["이탈방지"],["牡蠣","龍骨"],["金鎖固精丸","養臟湯"]],["滑",["去著"],["응결완화"],["冬葵","楡皮"],["葵子散","麻子仁丸"]],["燥",["去濕"],["습기제거"],["桑白皮","赤小豆"],["二妙丸"]],["濕",["去枯"],["진혈자윤"],["白石英","紫石英"],["瓊玉膏"]]]},{"reg":0,"title":"十劑의 유래","cols":["chang","chul"],"rows":[["十劑",["陳藏器"],["本草拾遺"]]]},{"reg":1,"title":"七方","cols":["teuk","bang"],"rows":[["大方",["邪氣强盛","多種多量","君二臣三佐九","下焦重病"],["大承氣湯"]],["小方",["邪氣輕淺","君一臣二","上焦病"],["小承氣湯","葱豉湯"]],["緩方",["慢性虛弱","甘味","補上治上"],["四君子湯"]],["急方",["急性疾病","藥性强厚","補下治下"],["四逆湯"]],["奇方",["君一臣二","홀수약물"],["獨蔘湯"]],["偶方",["君二臣四","짝수약물"],["金匱腎氣丸"]],["複方",["合二三方爲一"],["柴胡桂枝湯","大靑龍湯"]]]},{"reg":1,"title":"七方의 출전","cols":["chul"],"rows":[["七方",["素問至眞要大論"]]]},{"reg":1,"title":"君臣佐使","cols":["gineung"],"rows":[["君藥",["主劑"]],["臣藥",["主藥補助"]],["佐藥",["佐助","佐制","反佐"]],["使藥",["引經","調和諸藥"]],["佐助",["兼證"]],["佐制",["독성제약"]],["反佐",["상반성미"]]]},{"reg":1,"title":"麻黃湯의 배역","cols":["gun","sin","jwa","sa"],"rows":[["麻黃湯",["麻黃"],["桂枝"],["杏仁"],["甘草"]]]},{"reg":1,"title":"引經藥","cols":["ingyeong"],"rows":[["少陽經",["柴胡","靑皮"]],["陽明經",["白芷"]],["蔘苓白朮散",["桔梗"]]]},{"reg":2,"title":"甘草 · 麻黃의 짝","cols":["gam","ma"],"rows":[["六一散",["滑石"],[]],["甘桔湯",["桔梗"],[]],["芍藥甘草湯",["芍藥"],[]],["甘豆湯",["黑豆"],[]],["夏枯草散",["夏枯草"],[]],["麻黃加朮湯",[],["白朮"]],["越婢湯",[],["石膏"]]]},{"reg":2,"title":"주약과 주치","cols":["juyak","juchi","ga"],"rows":[["甘桔湯",[],["咽喉腫痛"],[]],["芍藥甘草湯",[],["腹痛"],[]],["平胃散",["蒼朮"],["食傷"],[]],["對金飮子",["陳皮"],["酒傷"],[]],["桂枝去芍藥湯",[],["腹滿"],[]],["甘麥大棗湯",[],["臟躁"],[]],["玉屛風散",[],["表虛自汗"],[]],["補中益氣湯",[],["中氣下陷"],[]],["補陽還伍湯",[],["氣虛中風"],[]],["加味平胃散",[],[],["神麯","麥芽"]]]},{"reg":2,"title":"配伍","cols":["tteut"],"rows":[["相須",["相乘","相加"]],["相使",["主從關係","主藥補助"]]]},{"reg":3,"title":"八法의 갈래","cols":["gallae"],"rows":[["汗法",["辛溫解表","辛凉解表"]],["下法",["寒下","溫下","潤下","逐水","攻補兼施"]],["溫法",["回陽救逆","溫中祛寒","溫經散寒"]],["補法",["補氣","補血","補陰","補陽"]]]},{"reg":3,"title":"갈래마다","cols":["jeok","sang","bang"],"rows":[["辛溫解表",["表寒證"],["麻黃","桂枝","羌活"],["荊防敗毒散","桂枝湯","麻黃湯"]],["辛凉解表",["表熱證"],["連翹","牛蒡子","薄荷","桑葉"],["銀翹散","桑菊飮"]],["吐法",[],[],["瓜蒂散","急救稀涎散"]],["寒下",["裏實熱證"],[],["大承氣湯","小承氣湯","調胃承氣湯"]],["溫下",["寒積便秘"],[],["三物備急丸","半硫丸"]],["潤下",["津液虧耗"],[],["麻子仁丸","五仁丸"]],["逐水",["懸飮"],[],["十棗湯","控涎丹"]],["攻補兼施",["邪實正虛"],[],["黃龍湯"]],["和法",[],[],["小柴胡湯","逍遙散","黃連湯"]],["回陽救逆",[],[],["四逆湯"]],["溫中祛寒",[],[],["理中湯"]],["溫經散寒",[],[],["當歸四逆湯"]],["淸法",[],[],["白虎湯","黃連解毒湯","白頭翁湯","淸營湯","犀角地黃湯","黃連阿膠湯"]],["消法",[],[],["保和丸","枳朮湯"]],["補氣",[],[],["四君子湯","補中益氣湯","蔘苓白朮散"]],["補血",[],[],["四物湯","人蔘養營湯","當歸補血湯"]],["補陰",[],[],["六味地黃丸","大補陰丸","左歸丸"]],["補陽",[],[],["金匱腎氣丸","右歸丸"]]]},{"reg":4,"title":"煎法","cols":["seong","yakjae","byeol"],"rows":[["先煎",["鑛石","貝殼","毒性"],["石膏","牡蠣","生南星","生草烏"],[]],["後下",["芳香性"],["薄荷","砂仁"],[]],["包煎",["粘性","帶毛"],["車前子","旋覆花"],[]],["別煎",["귀중품"],["人蔘","犀角"],[]],["沖服",[],["琥珀","朱砂","三七根"],["調服"]],["溶化服",["膠質"],["阿膠","芒硝","鹿角膠","飴糖"],["烊化服"]]]},{"reg":4,"title":"劑型","cols":["seong","gallae","ye","byeol"],"rows":[["湯劑",["急性病"],[],[],["煎劑"]],["丸劑",["慢性病","흡수완만"],[],["六味地黃丸","腎氣丸","抵當丸","舟車丸","備急丸","至寶丹","蘇合香丸"],[]],["散劑",["細末"],[],["五苓散","平胃散"],[]],["膏劑",[],["內服","外用"],["瓊玉膏"],[]],["丹劑",["귀중품"],[],[],[]],["酒醴",[],[],["鷄矢醴","紅鹽花酒"],["藥酒"]],["藥露",["蒸溜"],[],["金銀花露"],[]],["條劑",["細棒"],[],[],[]],["線劑",["結紮"],[],[],[]],["浸洗劑",[],[],["礬石湯"],[]],["熏劑",[],["水熏","火熏"],[],[]],["導藥",[],[],["蜜煎導法"],[]]]},{"reg":5,"title":"이름을 붙인 근거","cols":["ye"],"rows":[["主藥",["地黃飮子","香薷散","蔘苓白朮散","夏枯草散"]],["全體藥物",["甘桔湯","獨蔘湯","芍甘湯","枳朮丸"]],["藥物數",["四君子湯","四物湯","五苓散","八珍湯"]],["主藥과數",["六味地黃元","九味羌活湯"]],["修治",["四製香附丸","七製香附丸","酒製通聖散"]],["用量比",["六一散","連附六一湯"]],["特殊藥物",["二陳湯"]],["主效能",["理中湯","生脈散","補中益氣湯","平胃散"]],["主藥과效能",["附子理中湯","鹿茸大補湯","烏藥順氣散"]],["效能比喩",["失笑散","起枕散","佛手散","逍遙散","白虎湯"]],["效能과數",["十全大補湯"]],["主治病證",["五淋散","五積散","三氣飮","六鬱湯","內消散"]],["用法",["冷附湯","四磨散","鷄鳴散","吹喉散"]],["出典",["金匱腎氣丸"]],["創方者",["錢氏白朮散","陶氏平胃散"]],["合方",["建理湯","柴平湯","平陳湯","胃苓湯","君苓湯","柴胡四物湯"]],["加味",["加味大補湯","加味歸脾湯","加味平胃散"]]]},{"reg":5,"title":"醫家와 醫書","cols":["jeoseo","changbang","sujae","teuk"],"rows":[["張仲景",["傷寒雜病論"],[],[],[]],["錢乙",["小兒藥證直訣"],[],[],[]],["張元素",["醫學啓源"],["九味羌活湯"],[],[]],["李杲",["脾胃論","內外傷辨惑論","蘭室秘藏"],["補中益氣湯"],[],["甘溫除熱","益氣升陽"]],["朱橚",["普濟方"],[],[],[]],["張介賓",["景岳全書"],[],[],[]],["景岳全書",[],[],[],["新方八陳","古方八陳"]],["汪昂",["醫方集解","湯頭歌訣","本草備要"],[],[],[]],["太平惠民和劑局方",[],[],["四物湯","四君子湯","逍遙散","至寶丹"],[]],["內經",[],[],[],["十三首"]]]}],"ko":{"七方":"칠방","七製香附丸":"칠제향부환","三七根":"삼칠근","三氣飮":"삼기음","三物備急丸":"삼물비급환","上焦病":"상초병","下法":"하법","下焦重病":"하초중병","中氣下陷":"중기하함","丸劑":"환제","丹劑":"단제","主劑":"주제","主從關係":"주종관계","主效能":"주효능","主治病證":"주치병증","主藥":"주약","主藥補助":"주약보조","主藥과效能":"주약과효능","主藥과數":"주약과수","九味羌活湯":"구미강활탕","二妙丸":"이묘환","二陳湯":"이진탕","五仁丸":"오인환","五淋散":"오림산","五積散":"오적산","五苓散":"오령산","人蔘":"인삼","人蔘養營湯":"인삼양영탕","佐制":"좌제","佐助":"좌조","佐藥":"좌약","佛手散":"불수산","使藥":"사약","保和丸":"보화환","修治":"수치","偶方":"우방","備急丸":"비급환","傷寒雜病論":"상한잡병론","先煎":"선전","內外傷辨惑論":"내외상변혹론","內服":"내복","內消散":"내소산","內經":"내경","全體藥物":"전체약물","八珍湯":"팔진탕","六一散":"육일산","六味地黃丸":"육미지황환","六味地黃元":"육미지황원","六鬱湯":"육울탕","兼證":"겸증","冬葵":"동규","冷附湯":"냉부탕","出典":"출전","別煎":"별전","創方者":"창방자","加味":"가미","加味大補湯":"가미대보탕","加味平胃散":"가미평위산","加味歸脾湯":"가미귀비탕","包煎":"포전","十三首":"십삼수","十全大補湯":"십전대보탕","十劑":"십제","十棗湯":"십조탕","半硫丸":"반류환","去壅":"거옹","去實":"거실","去弱":"거약","去怯":"거겁","去枯":"거고","去滯":"거체","去濕":"거습","去脫":"거탈","去著":"거착","去閉":"거폐","反佐":"반좌","古方八陳":"고방팔진","右歸丸":"우귀환","合二三方爲一":"합이삼방위일","合方":"합방","吐法":"토법","君一臣二":"군일신이","君二臣三佐九":"군이신삼좌구","君二臣四":"군이신사","君苓湯":"군령탕","君藥":"군약","吹喉散":"취후산","和法":"화법","咽喉腫痛":"인후종통","四君子湯":"사군자탕","四物湯":"사물탕","四磨散":"사마산","四製香附丸":"사제향부환","四逆湯":"사역탕","回陽救逆":"회양구역","地黃飮子":"지황음자","夏枯草":"하고초","夏枯草散":"하고초산","外用":"외용","多種多量":"다종다량","大承氣湯":"대승기탕","大方":"대방","大補陰丸":"대보음환","大靑龍湯":"대청룡탕","大黃":"대황","太平惠民和劑局方":"태평혜민화제국방","失笑散":"실소산","奇方":"기방","宣":"선","寒下":"한하","寒積便秘":"한적변비","對金飮子":"대금음자","導藥":"도약","小兒藥證直訣":"소아약증직결","小承氣湯":"소승기탕","小方":"소방","小柴胡湯":"소시호탕","少陽病":"소양병","少陽經":"소양경","左歸丸":"좌귀환","帶毛":"대모","平胃散":"평위산","平陳湯":"평진탕","建理湯":"건리탕","引經":"인경","張介賓":"장개빈","張仲景":"장중경","張元素":"장원소","後下":"후하","急性疾病":"급성질병","急性病":"급성병","急救稀涎散":"급구희연산","急方":"급방","慢性病":"만성병","慢性虛弱":"만성허약","懸飮":"현음","抵當丸":"저당환","控涎丹":"공연단","攻補兼施":"공보겸시","效能比喩":"효능비유","效能과數":"효능과수","散劑":"산제","新方八陳":"신방팔진","旋覆花":"선복화","普濟方":"보제방","景岳全書":"경악전서","本草備要":"본초비요","本草拾遺":"본초습유","朱橚":"주숙","朱砂":"주사","朱砂安神丸":"주사안신환","李杲":"이고","杏仁":"행인","枳朮丸":"지출환","枳朮湯":"지출탕","柴平湯":"시평탕","柴胡":"시호","柴胡四物湯":"시호사물탕","柴胡桂枝湯":"시호계지탕","桂枝":"계지","桂枝去芍藥湯":"계지거작약탕","桂枝湯":"계지탕","桑白皮":"상백피","桑菊飮":"상국음","桑葉":"상엽","桔梗":"길경","條劑":"조제","楡皮":"유피","橘":"귤","毒性":"독성","氣虛中風":"기허중풍","水熏":"수훈","汗法":"한법","汪昂":"왕앙","沖服":"충복","泄":"설","津液虧耗":"진액휴모","浸洗劑":"침세제","消法":"소법","淸法":"청법","淸營湯":"청영탕","湯劑":"탕제","湯頭歌訣":"탕두가결","溫下":"온하","溫中祛寒":"온중거한","溫法":"온법","溫經散寒":"온경산한","溶化服":"용화복","滑":"활","滑石":"활석","潤下":"윤하","澁":"삽","濕":"습","火熏":"화훈","烊化服":"양화복","烏藥順氣散":"오약순기산","煎劑":"전제","熏劑":"훈제","燥":"조","牛蒡子":"우방자","牡蠣":"모려","特殊藥物":"특수약물","犀角":"서각","犀角地黃湯":"서각지황탕","獨蔘湯":"독삼탕","玉屛風散":"옥병풍산","理中湯":"이중탕","琥珀":"호박","瓊玉膏":"경옥고","瓜蒂散":"과체산","甘味":"감미","甘桔湯":"감길탕","甘溫除熱":"감온제열","甘草":"감초","甘豆湯":"감두탕","甘麥大棗湯":"감맥대조탕","生南星":"생남성","生脈散":"생맥산","生草烏":"생초오","用法":"용법","用量比":"용량비","當歸四逆湯":"당귀사역탕","當歸補血湯":"당귀보혈탕","白朮":"백출","白石英":"백석영","白芷":"백지","白虎湯":"백호탕","白頭翁湯":"백두옹탕","益氣升陽":"익기승양","相乘":"상승","相使":"상사","相加":"상가","相須":"상수","石膏":"석고","砂仁":"사인","磁石":"자석","礬石湯":"반석탕","神麯":"신곡","粘性":"점성","紅鹽花酒":"홍염화주","素問至眞要大論":"소문지진요대론","紫石英":"자석영","細末":"세말","細棒":"세봉","結紮":"결찰","線劑":"선제","緩方":"완방","羊肉":"양육","羌活":"강활","胃苓湯":"위령탕","脾胃論":"비위론","腎氣丸":"신기환","腹滿":"복만","腹痛":"복통","膏劑":"고제","膠質":"교질","臟躁":"장조","臣藥":"신약","至寶丹":"지보단","舟車丸":"주거환","芍甘湯":"작감탕","芍藥":"작약","芍藥甘草湯":"작약감초탕","芒硝":"망초","芳香性":"방향성","荊防敗毒散":"형방패독산","葛根":"갈근","葱豉湯":"총시탕","葵子散":"규자산","葶藶":"정력","蒸溜":"증류","蒼朮":"창출","蔘苓白朮散":"삼령백출산","薄荷":"박하","薑":"강","藥性强厚":"약성강후","藥物數":"약물수","藥酒":"약주","藥露":"약로","蘇合香丸":"소합향환","蘭室秘藏":"난실비장","蜜煎導法":"밀전도법","表寒證":"표한증","表熱證":"표열증","表虛自汗":"표허자한","裏實熱證":"이실열증","補":"보","補上治上":"보상치상","補下治下":"보하치하","補中益氣湯":"보중익기탕","補氣":"보기","補法":"보법","補血":"보혈","補陰":"보음","補陽":"보양","補陽還伍湯":"보양환오탕","複方":"복방","調和諸藥":"조화제약","調服":"조복","調胃承氣湯":"조위승기탕","貝殼":"패각","赤小豆":"적소두","起枕散":"기침산","越婢湯":"월비탕","車前子":"차전자","輕":"경","辛凉解表":"신량해표","辛溫解表":"신온해표","逍遙散":"소요산","逐水":"축수","通":"통","連翹":"연교","連附六一湯":"연부육일탕","邪實正虛":"사실정허","邪氣强盛":"사기강성","邪氣輕淺":"사기경천","酒傷":"주상","酒製通聖散":"주제통성산","酒醴":"주례","醫學啓源":"의학계원","醫方集解":"의방집해","重":"중","金匱腎氣丸":"금궤신기환","金銀花露":"금은화로","金鎖固精丸":"금쇄고정환","銀翹散":"은교산","錢乙":"전을","錢氏白朮散":"전씨백출산","鐵粉":"철분","鑛石":"광석","防己":"방기","阿膠":"아교","附子理中湯":"부자이중탕","陳皮":"진피","陳藏器":"진장기","陶氏平胃散":"도씨평위산","陽明經":"양명경","靑皮":"청피","食傷":"식상","飴糖":"이당","養臟湯":"양장탕","香薷散":"향유산","鷄矢醴":"계시례","鷄鳴散":"계명산","鹿茸大補湯":"녹용대보탕","鹿角膠":"녹각교","麥芽":"맥아","麻子仁丸":"마자인환","麻黃":"마황","麻黃加朮湯":"마황가출탕","麻黃湯":"마황탕","黃連湯":"황련탕","黃連解毒湯":"황련해독탕","黃連阿膠湯":"황련아교탕","黃龍湯":"황룡탕","黑豆":"흑두","龍骨":"용골"}};
+</script>
+<script>
+/* 손맛 틀(JU) — 소리(모두 합성) · 멈칫 · 흔들림 · 튐 · 조각 · 숫자 올리기 · 박자 맞춰 차례로 울리기.
+   games/ 의 게임이 함께 쓴다. build.py 가 이 파일을 게임 페이지에 그대로 넣는다.
+   소리는 하나하나가 「(A, t, o) → 소리 마디들을 A.out 에 잇는 함수」라서, 같은 함수를 OfflineAudioContext 에 돌려 파형을 잴 수 있다(kit/test/sound.cjs). */
+(function (root) {
+  'use strict';
+  const JU = root.JU = { muted: false, fast: false, rush: false, calm: false, A: null };
+  const doc = root.document;
+  JU.fast = !!(root.location && /[?&]fast=1/.test(root.location.search));
+  JU.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------- 음 ----------
+  // 다섯 음 음계 둘. 밝은 쪽(솔 라 도 레 미)은 맞혔을 때, 어두운 쪽(라 도 레 미 솔)은 틀렸을 때 쓴다. 모든 가락이 이 안에서만 움직여서 소리끼리 부딪치지 않는다.
+  JU.BRIGHT = [0, 2, 5, 7, 9]; JU.DARK = [0, 3, 5, 7, 10]; JU.BASE = 196;
+  JU.note = (i, dark) => { const s = dark ? JU.DARK : JU.BRIGHT, n = s.length, o = Math.floor(i / n), k = ((i % n) + n) % n; return JU.BASE * Math.pow(2, (o * 12 + s[k]) / 12); };
+
+  // ---------- 소리 장치 ----------
+  function chain(ctx) {                                   // 소리 → 크기 → 누르개(겹쳐 울려도 찢어지지 않게) → 스피커
+    const out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    out.gain.value = .8;
+    comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 10; comp.attack.value = .002; comp.release.value = .16;
+    out.connect(comp); comp.connect(ctx.destination);
+    const n = Math.floor(ctx.sampleRate * 1.2), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let s = 22222;                                        // 씨앗이 정해진 잡음: 잴 때마다 같은 파형이 나온다
+    for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
+    return { ctx, out, noise: b };
+  }
+  JU.chain = chain;
+  JU.unlock = () => {
+    if (JU.fast) return;
+    if (JU.A) { if (JU.A.ctx.state === 'suspended') JU.A.ctx.resume().catch(() => {}); return; }
+    try { const C = root.AudioContext || root.webkitAudioContext; JU.A = chain(new C()); } catch (e) { JU.A = null; }
+  };
+  const live = () => { const A = JU.A; if (!A || JU.muted || JU.fast) return null; if (A.ctx.state === 'running') return A; A.ctx.resume().catch(() => {}); return null; };   // 잠든 장치에는 쌓아 두지 않는다
+
+  // ---------- 소리 조각 ----------
+  // 떨림 하나: f 에서 f2 로 미끄러지고, a 초 만에 커졌다가 dur 초에 걸쳐 사라진다
+  function osc(A, t, o) {
+    const c = A.ctx, s = c.createOscillator(), g = c.createGain(), dur = o.dur || .2, a = o.a || .004;
+    s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f, t);
+    if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+    if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(o.f * (o.vibAmt || .012), t + dur * .6); l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + dur + .05); }
+    const lv = Math.max(.0002, o.g || .3), top = o.drive ? 1 : lv;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(top, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let last = s;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); if (o.lp2) f.frequency.exponentialRampToValueAtTime(o.lp2, t + dur); f.Q.value = o.q || .7; last.connect(f); last = f; }
+    last.connect(g); last = g;
+    if (o.drive) {                                        // 낮은 소리를 살짝 찌그러뜨려 배음을 얹는다: 작은 스피커(노트북 · 휴대폰)는 150Hz 아래를 못 내서, 배음이 없으면 북이 안 들린다
+      const w = c.createWaveShaper(), k = o.drive, n = 1024, cv = new Float32Array(n), v = c.createGain();
+      for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(k * x) / Math.tanh(k); }
+      w.curve = cv; v.gain.value = lv; last.connect(w); w.connect(v); last = v;
+    }
+    last.connect(o.to || A.out); s.start(t); s.stop(t + dur + .03);
+  }
+  // 잡음 한 줌: 거르개(type · f → f2)를 지나 dur 초에 걸쳐 사라진다
+  function nz(A, t, o) {
+    const c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), dur = o.dur || .08, a = o.a || .002;
+    s.buffer = A.noise; s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1500, t);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur); f.Q.value = o.q || .9;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, o.g || .3), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(o.to || A.out); s.start(t, (o.off || 0) % 1); s.stop(t + dur + .03);
+  }
+  JU.osc = osc; JU.nz = nz;
+
+  // ---------- 악기 ----------
+  const S = JU.SFX = {};
+  // 목탁: 속 빈 나무. 단추를 누를 때
+  S.wood = (A, t, o = {}) => { const f = o.f || 830, g = o.g || .5; osc(A, t, { f, dur: .085, g: g * .9, a: .001 }); osc(A, t, { f: f * 1.51, dur: .05, g: g * .45, a: .001 }); nz(A, t, { f: f * 2.4, dur: .014, g: g * .7, q: 1.2 }); };
+  // 딱: 얇고 마른 나무(죽비 · 서랍 닿는 소리)
+  S.clack = (A, t, o = {}) => { const g = o.g || .5; nz(A, t, { f: 2600, dur: .02, g: g, q: .8 }); osc(A, t, { f: o.f || 1250, dur: .035, g: g * .5, a: .001, type: 'triangle' }); };
+  // 북: 낮고 둥근 가죽. f 가 낮을수록 크고 무겁다
+  S.drum = (A, t, o = {}) => { const f = o.f || 96, g = o.g || .85, dur = o.dur || .34; osc(A, t, { f: f * 1.75, f2: f, glide: .045, dur, g: g * .8, a: .002, drive: 2.6 }); osc(A, t, { f: f * 3.1, f2: f * 2.1, glide: .03, dur: dur * .4, g: g * .3, a: .002 }); nz(A, t, { f: 620, f2: 260, dur: .055, g: g * .6, q: .7 }); nz(A, t, { f: 2200, dur: .01, g: g * .3, q: .8 }); };
+  // 북 테: 따닥
+  S.rim = (A, t, o = {}) => { const g = o.g || .45; nz(A, t, { f: 1800, dur: .018, g, q: 2 }); osc(A, t, { f: 620, dur: .04, g: g * .6, a: .001, type: 'triangle' }); };
+  // 징: 여러 쇠 떨림이 서로 조금 어긋나 울렁인다. 큰 마무리에만
+  S.gong = (A, t, o = {}) => {
+    const f = o.f || 147, g = o.g || .5, dur = o.dur || 2.4;
+    [[1, 1], [1.004, .7], [1.49, .5], [2.02, .42], [2.035, .3], [2.74, .22], [3.42, .12]].forEach(([m, v], i) => osc(A, t, { f: f * m * 1.025, f2: f * m, glide: .5, dur: dur * (1 - i * .09), g: g * v * .5, a: .012 }));
+    nz(A, t, { type: 'bandpass', f: 520, dur: .09, g: g * .5, q: .6 });
+  };
+  // 꽹: 얇은 쇠. 아주 짧게, 경고에만
+  S.kkwaeng = (A, t, o = {}) => { const g = o.g || .25; [1180, 1890, 2930, 4120].forEach((f, i) => osc(A, t, { f, dur: .16 - i * .02, g: g * (1 - i * .18), a: .001, type: 'triangle' })); nz(A, t, { type: 'highpass', f: 5000, dur: .05, g: g * .5 }); };
+  // 맑은 종(편경처럼): 맞혔을 때의 가락
+  S.chime = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .24, dur = o.dur || .9; osc(A, t, { f, dur, g, a: .003 }); osc(A, t, { f: f * 2.76, dur: dur * .5, g: g * .3, a: .002 }); osc(A, t, { f: f * 5.4, dur: dur * .22, g: g * .1, a: .001 }); };
+  // 줄 뜯기(가야금처럼): 뜯는 순간 살짝 높았다가 내려앉고, 끝에 떤다
+  S.pluck = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .32, dur = o.dur || .6; osc(A, t, { f: f * 1.03, f2: f, glide: .03, dur, g, a: .002, type: 'triangle', vib: o.vib || 0, vibAmt: .014 }); osc(A, t, { f: f * 2, dur: dur * .35, g: g * .25, a: .002, type: 'sawtooth', lp: 3200, lp2: 700 }); nz(A, t, { f: 2400, dur: .012, g: g * .35 }); };
+  // 엽전: 얇은 구리가 부딪치는 소리. i 를 주면 조금씩 다른 높이
+  S.coin = (A, t, o = {}) => { const k = 1 + ((o.i || 0) % 5) * .035, g = o.g || .22; osc(A, t, { f: 2680 * k, dur: .11, g, a: .001 }); osc(A, t, { f: 4010 * k, dur: .08, g: g * .6, a: .001 }); osc(A, t, { f: 5370 * k, dur: .05, g: g * .3, a: .001 }); nz(A, t, { type: 'highpass', f: 6000, dur: .012, g: g * .5 }); };
+  // 붓: 종이를 쓸고 지나간다
+  S.brush = (A, t, o = {}) => nz(A, t, { f: 700, f2: 2600, dur: o.dur || .2, g: o.g || .34, q: .7, a: .03, off: o.off || .1 });
+  // 종이: 넘기거나 밀 때
+  S.paper = (A, t, o = {}) => { nz(A, t, { f: 4200, f2: 3000, dur: o.dur || .11, g: o.g || .3, q: .6, a: .012, off: o.off || .3 }); nz(A, t, { f: 900, dur: .05, g: (o.g || .3) * .4, q: .5, off: .5 }); };
+  // 서랍: 나무가 밀려 나오다 턱에 걸린다
+  S.slide = (A, t, o = {}) => { const g = o.g || .3; nz(A, t, { type: 'lowpass', f: 260, f2: 620, dur: .15, g, q: .6, a: .02, off: .7 }); S.clack(A, t + .14, { g: g * .9, f: 760 }); };
+  // 도장: 쾅. 맨 앞의 딱(높은 소리) + 몸통(낮게 떨어지는 소리) + 책상이 울리는 꼬리. 세 겹이 한 점에서 같이 난다
+  S.stamp = (A, t, o = {}) => {
+    const g = o.g || 1;
+    nz(A, t, { f: 3200, dur: .012, g: g * .8, q: .7 }); nz(A, t, { type: 'lowpass', f: 1400, f2: 240, dur: .07, g: g * .7, q: .5 });
+    osc(A, t, { f: 420, f2: 150, glide: .05, dur: .09, g: g * .7, a: .001, type: 'triangle' });                 // 나무 책상을 친 「탁」(작은 스피커에서도 남는 가운데 소리)
+    osc(A, t, { f: 168, f2: 58, glide: .07, dur: .26, g: g * .8, a: .001, drive: 3 }); osc(A, t, { f: 84, f2: 41, glide: .1, dur: .34, g: g * .5, a: .002, drive: 2 });
+    nz(A, t + .012, { type: 'lowpass', f: 520, f2: 140, dur: .2, g: g * .32, q: .4, off: .9 });
+  };
+  // 둑: 틀렸을 때. 낮고 막힌 소리(귀를 찌르지 않게 높은 쪽을 깎았다)
+  S.thud = (A, t, o = {}) => { const g = o.g || .7; osc(A, t, { f: 118, f2: 62, glide: .12, dur: .3, g: g * .8, a: .002, drive: 2.2 }); osc(A, t, { f: 110, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); osc(A, t, { f: 116.5, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); nz(A, t, { type: 'lowpass', f: 500, dur: .05, g: g * .5 }); };
+  // 맥: 한 번 뛴다. depth 0(얕게 뜸) ~ 1(깊이 가라앉음) · tight 0(느슨) ~ 1(팽팽) · g 크기
+  S.beat = (A, t, o = {}) => {
+    const d = o.depth === undefined ? .5 : o.depth, tight = o.tight || 0, g = o.g || .5, f = 150 - d * 62, dur = .2 - tight * .1 + d * .06;
+    osc(A, t, { f: f * 1.6, f2: f, glide: .05 - tight * .02, dur, g: g * .85, a: .004 + (1 - tight) * .01, drive: 1.8 + tight });
+    nz(A, t, { f: 560 - d * 260 + tight * 700, dur: .03 + (1 - tight) * .015, g: g * (.5 + tight * .5 - d * .15), q: .8 });
+    if (o.string) osc(A, t, { f: f * 3, dur: .12, g: g * .22, type: 'triangle', a: .002 });            // 弦: 줄을 누른 듯한 떨림을 얹는다
+    if (o.roll) osc(A, t + .07, { f: f * 1.35, f2: f * .95, glide: .05, dur: dur * .8, g: g * .45, a: .012 });   // 滑: 구슬이 굴러 한 번 더 민다
+  };
+  // 짧은 삑(숫자가 올라갈 때): 음계의 음 하나
+  S.tick = (A, t, o = {}) => { const f = o.f || JU.note(5); osc(A, t, { f, dur: o.dur || .055, g: o.g || .2, a: .001, type: 'triangle' }); osc(A, t, { f: f * 2, dur: .03, g: (o.g || .2) * .35, a: .001 }); };
+  // 톡: 쪽지가 붙을 때
+  S.pop = (A, t, o = {}) => { const f = o.f || 420; osc(A, t, { f, f2: f * 1.9, glide: .05, dur: .08, g: o.g || .24, a: .002 }); };
+  // 휙: 화면이 넘어갈 때
+  S.whoosh = (A, t, o = {}) => nz(A, t, { f: o.up ? 400 : 2400, f2: o.up ? 2400 : 400, dur: o.dur || .22, g: o.g || .3, q: .8, a: .05, off: .2 });
+  // 방울: 딸랑(다음 사람이 들어올 때)
+  S.bell = (A, t, o = {}) => { const g = o.g || .16; [0, .09].forEach((d, i) => { osc(A, t + d, { f: 2093 * (i ? 1.19 : 1), dur: .22, g, a: .001 }); osc(A, t + d, { f: 2093 * 2.7 * (i ? 1.19 : 1), dur: .08, g: g * .3, a: .001 }); }); };
+  // 부채: 촤락 펴지는 소리(세 번 빠르게 스친다)
+  S.fan = (A, t, o = {}) => [0, .035, .07].forEach((d, i) => nz(A, t + d, { f: 1800 + i * 900, dur: .045, g: (o.g || .3) * (1 - i * .15), q: 1.1, a: .004, off: .13 * i }));
+  // 가락: 음계의 음 번호들을 gap 초 간격으로. inst 는 위의 악기 이름
+  S.run = (A, t, o = {}) => (o.notes || [5, 6, 7, 9]).forEach((n, i) => S[o.inst || 'chime'](A, t + i * (o.gap || .075), { f: JU.note(n, o.dark), g: (o.g || .14) * (i === (o.notes || [0, 0, 0, 0]).length - 1 ? 1.15 : 1), dur: o.dur }));
+
+  // 지금 울린다. at 은 몇 초 뒤
+  // o.at 은 몇 초 뒤, o.t 는 소리 시계의 시각(박에 맞출 때)
+  JU.play = (name, o) => { const A = live(); if (!A || !S[name]) return; try { S[name](A, (o && o.t) || A.ctx.currentTime + ((o && o.at) || 0), o || {}); } catch (e) { /* 소리 하나가 안 나도 놀이는 간다 */ } };
+
+  // ---------- 박(박자를 이어 가는 바닥 소리) ----------
+  // 맥박 · 북 박처럼 놀이 내내 이어지는 박. 소리 시계로 미리 예약해서 화면이 바빠도 박이 흔들리지 않는다.
+  const bed = JU.bed = { on: false, bpm: 72, fn: null, onBeat: null, i: 0, next: 0, t0: 0, timer: 0, hold: false };
+  function pump() {
+    const A = live(); if (!A || !bed.on || bed.hold) { if (A) bed.next = Math.max(bed.next, A.ctx.currentTime + .05); return; }
+    const now = A.ctx.currentTime; if (bed.next < now) bed.next = now + .03;
+    while (bed.next < now + .12) {
+      const w = bed.next, i = bed.i++; let step = 60 / Math.max(20, bed.bpm), gap = 1;
+      try { const r = bed.fn && bed.fn(A, w, i); if (typeof r === 'number') gap = r; } catch (e) { /* 박 하나를 건너뛴다 */ }
+      if (bed.onBeat) root.setTimeout(bed.onBeat, Math.max(0, (w - now) * 1000), i);
+      bed.t0 = w; bed.next = w + step * gap;
+    }
+  }
+  bed.start = (fn, bpm, onBeat) => { bed.fn = fn; bed.bpm = bpm || bed.bpm; bed.onBeat = onBeat || null; bed.i = 0; bed.next = 0; bed.t0 = 0; bed.on = true; if (!bed.timer && !JU.fast) bed.timer = root.setInterval(pump, 30); };
+  // 박을 잘게 나눈 다음 칸이 오는 때: { t: 소리 시계의 시각, ms: 지금부터 몇 ms 뒤, step: 한 칸의 길이(ms) }. 칸은 0.2초를 넘지 않게 나눈다.
+  // 누른 순간의 소리는 바로 내고, 뒤따르는 소리(증상이 적히는 소리 같은 것)를 이 칸에 맞추면 박을 타는 것처럼 들린다. 박이 안 돌면 바로
+  bed.grid = () => {
+    const A = live(), beat = 60 / Math.max(20, bed.bpm); let div = 1; while (beat / div > .2) div *= 2;
+    const step = beat / div;
+    if (!A || !bed.on || !bed.t0) return { t: 0, ms: 0, step: step * 1000 };
+    const now = A.ctx.currentTime, k = Math.ceil((now + .015 - bed.t0) / step), t = bed.t0 + k * step;
+    return { t, ms: Math.max(0, (t - now) * 1000), step: step * 1000 };
+  };
+  bed.stop = () => { bed.on = false; if (bed.timer) { root.clearInterval(bed.timer); bed.timer = 0; } };
+  if (doc) doc.addEventListener('visibilitychange', () => { bed.hold = doc.hidden; });
+
+  // ---------- 때 맞추기 ----------
+  JU.wait = ms => new Promise(r => (JU.fast || JU.rush || ms <= 0) ? r() : root.setTimeout(r, ms));
+  // 멈칫: 움직이던 것이 ms 동안 그대로 얼었다가 간다. 세게 친 순간을 눈에 남긴다
+  JU.stop = ms => {
+    if (JU.fast || JU.rush || JU.calm || !doc || !doc.getAnimations) return Promise.resolve();
+    const an = doc.getAnimations().filter(a => a.playState === 'running'); an.forEach(a => a.pause());
+    return new Promise(r => root.setTimeout(() => { an.forEach(a => { try { a.play(); } catch (e) { /* 그새 지워진 것 */ } }); r(); }, ms));
+  };
+  // 차례로: 하나하나 fn 을 부르고 gap 만큼 쉰다. 뒤로 갈수록 빨라진다(accel < 1)
+  JU.cadence = async (items, fn, o = {}) => { let g = o.gap || 150; for (let i = 0; i < items.length; i++) { await fn(items[i], i); await JU.wait(g); g = Math.max(o.min || 60, g * (o.accel || .9)); } };
+
+  // ---------- 움직임 ----------
+  const anim = (el, frames, opt) => { if (!el || !el.animate || JU.fast) return null; try { return el.animate(frames, opt); } catch (e) { return null; } };
+  // 흔들림: 세게 맞은 판이 덜덜 떨다 멎는다
+  JU.shake = (el, o = {}) => {
+    const p = (o.power || 8) * (JU.calm ? .25 : 1), n = o.n || 7, fr = [{ transform: 'translate(0,0)' }];
+    for (let i = 1; i < n; i++) { const k = 1 - i / n, sx = (i % 2 ? 1 : -1) * p * k, sy = ((i * 7) % 3 - 1) * p * .55 * k; fr.push({ transform: `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${((o.rot || 0) * k * (i % 2 ? 1 : -1)).toFixed(2)}deg)` }); }
+    fr.push({ transform: 'translate(0,0)' });
+    return anim(el, fr, { duration: o.ms || 280, easing: 'linear' });
+  };
+  // 튐: 커졌다가 살짝 눌렸다가 제자리
+  JU.punch = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 1})` }, { transform: `scale(${o.s || 1.16})`, offset: .28 }, { transform: 'scale(.97)', offset: .62 }, { transform: 'scale(1)' }], { duration: o.ms || 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  // 눌림: 위에서 눌려 납작해졌다가 튀어 오른다
+  JU.squash = (el, o = {}) => anim(el, [{ transform: 'scale(1,1)' }, { transform: `scale(${1 + (o.k || .12)},${1 - (o.k || .12)})`, offset: .25 }, { transform: `scale(${1 - (o.k || .12) * .5},${1 + (o.k || .12) * .6})`, offset: .6 }, { transform: 'scale(1,1)' }], { duration: o.ms || 260, easing: 'ease-out' });
+  // 떨어져 꽂힘: 위에서 크게 내려와 쾅(도장)
+  JU.slam = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 2.6}) rotate(${o.rot0 || -14}deg)`, opacity: 0 }, { transform: `scale(.92) rotate(${o.rot || -6}deg)`, opacity: 1, offset: .55 }, { transform: `scale(1.05) rotate(${o.rot || -6}deg)`, offset: .75 }, { transform: `scale(1) rotate(${o.rot || -6}deg)`, opacity: 1 }], { duration: o.ms || 220, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+  // 들어옴 · 나감
+  JU.enter = (el, o = {}) => anim(el, [{ transform: `translate(${o.x || 0}px,${o.y === undefined ? 14 : o.y}px) scale(${o.s || .96})`, opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,.9,.3,1.2)', delay: o.delay || 0, fill: 'backwards' });
+  JU.leave = (el, o = {}) => anim(el, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${o.x || 0}px,${o.y === undefined ? -18 : o.y}px) rotate(${o.rot || 0}deg)`, opacity: 0 }], { duration: o.ms || 200, easing: 'ease-in', fill: 'forwards' });
+  JU.mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+  // ---------- 번쩍 · 조각 · 떠오르는 글 ----------
+  let fx = null, parts = [], raf = 0, flashEl = null;
+  function layer() {
+    if (fx || !doc || JU.fast) return fx;
+    fx = doc.createElement('canvas'); fx.id = 'ju-fx'; fx.setAttribute('aria-hidden', 'true');
+    fx.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    doc.body.appendChild(fx);
+    flashEl = doc.createElement('div'); flashEl.setAttribute('aria-hidden', 'true'); flashEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:89;opacity:0';
+    doc.body.appendChild(flashEl);
+    return fx;
+  }
+  function draw() {
+    raf = 0; if (!fx) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1), w = root.innerWidth, h = root.innerHeight;
+    if (fx.width !== Math.round(w * dpr) || fx.height !== Math.round(h * dpr)) { fx.width = Math.round(w * dpr); fx.height = Math.round(h * dpr); }
+    const c = fx.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const now = root.performance.now(); let alive = 0;
+    for (const p of parts) {
+      const k = (now - p.t0) / p.life; if (k >= 1) continue; alive++;
+      const dt = Math.min(.05, (now - p.t) / 1000); p.t = now;
+      if (p.ring) { c.globalAlpha = (1 - k) * .8; c.strokeStyle = p.color; c.lineWidth = p.size * (1 - k) + 1; c.beginPath(); c.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - k, 3)), 0, 6.283); c.stroke(); continue; }
+      p.vy += p.grav * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.spin * dt;
+      c.globalAlpha = k < .7 ? 1 : (1 - k) / .3; c.fillStyle = p.color;
+      const s = p.size * (p.shrink ? 1 - k * .7 : 1);
+      if (p.shape === 'dot') { c.beginPath(); c.arc(p.x, p.y, s, 0, 6.283); c.fill(); }
+      else { c.save(); c.translate(p.x, p.y); c.rotate(p.a); if (p.shape === 'coin') { c.beginPath(); c.ellipse(0, 0, s, s * Math.abs(Math.cos(p.a * 2)) + 1, 0, 0, 6.283); c.fill(); c.globalCompositeOperation = 'destination-out'; c.fillRect(-s * .28, -s * .28, s * .56, s * .56); c.globalCompositeOperation = 'source-over'; } else c.fillRect(-s, -s * .45, s * 2, s * .9); c.restore(); }
+    }
+    c.globalAlpha = 1;
+    if (alive) raf = root.requestAnimationFrame(draw); else { parts = []; c.clearRect(0, 0, w, h); }
+  }
+  // 조각이 튄다. shape: dot(먹물 · 불티) · shard(종잇조각) · coin(엽전)
+  JU.burst = (x, y, o = {}) => {
+    if (JU.fast || !layer()) return;
+    const n = Math.round((o.n || 14) * (JU.calm ? .4 : 1)), cols = o.colors || ['#fff'], now = root.performance.now(), sp = o.speed || 320, a0 = o.angle === undefined ? -Math.PI / 2 : o.angle, spread = o.spread === undefined ? Math.PI * 2 : o.spread;
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * spread, v = sp * (.35 + Math.random() * .65); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: o.grav === undefined ? 900 : o.grav, drag: o.drag || 1.6, size: (o.size || 4) * (.6 + Math.random() * .7), color: cols[i % cols.length], life: (o.life || 600) * (.7 + Math.random() * .5), t0: now, t: now, a: Math.random() * 6.28, spin: (Math.random() - .5) * 14, shape: o.shape || 'dot', shrink: o.shrink !== false }); }
+    if (!raf) raf = root.requestAnimationFrame(draw);
+  };
+  // 둥근 물결이 퍼진다(친 자리)
+  JU.ring = (x, y, o = {}) => { if (JU.fast || JU.calm || !layer()) return; const now = root.performance.now(); parts.push({ ring: true, x, y, r0: o.r0 || 8, r1: o.r || 90, size: o.size || 6, color: o.color || '#fff', life: o.life || 380, t0: now, t: now }); if (!raf) raf = root.requestAnimationFrame(draw); };
+  // 번쩍
+  JU.flash = (color, o = {}) => { if (JU.fast || !layer()) return; flashEl.style.background = color || '#fff'; anim(flashEl, [{ opacity: (o.a || .35) * (JU.calm ? .4 : 1) }, { opacity: 0 }], { duration: o.ms || 180, easing: 'ease-out' }); };
+  // 글이 떠올랐다 사라진다(+3냥 같은 것)
+  JU.float = (x, y, html, o = {}) => {
+    if (JU.fast || !doc) return;
+    const el = doc.createElement('div'); el.className = 'ju-float ' + (o.cls || ''); el.innerHTML = html;
+    el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translate(-50%,-50%);pointer-events:none;z-index:91;white-space:nowrap`;
+    doc.body.appendChild(el);
+    const a = anim(el, [{ transform: 'translate(-50%,-30%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-70%) scale(1.12)', opacity: 1, offset: .2 }, { transform: `translate(-50%,${-(o.rise || 150)}%) scale(1)`, opacity: 1, offset: .7 }, { transform: `translate(-50%,${-(o.rise || 150) - 40}%) scale(1)`, opacity: 0 }], { duration: o.ms || 900, easing: 'ease-out' });
+    if (a) a.onfinish = () => el.remove(); else el.remove();
+  };
+  // 숫자가 차르르 올라간다. 한 칸마다 음이 하나씩 올라가는 삑
+  JU.count = async (el, a, b, o = {}) => {
+    const fmt = o.fmt || (v => String(v)), n = Math.min(Math.abs(b - a), o.steps || 18);
+    if (JU.fast || JU.rush || n <= 0) { el.textContent = fmt(b); return; }
+    const gap = Math.max(22, Math.min(70, (o.ms || 520) / n));
+    for (let i = 1; i <= n; i++) {
+      if (JU.rush) break;
+      el.textContent = fmt(Math.round(a + (b - a) * i / n));
+      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i });
+      await JU.wait(gap);
+    }
+    el.textContent = fmt(b);
+  };
+  // 손에 오는 떨림: 컨트롤러 · (되는 기기에서는) 휴대폰
+  JU.rumble = (ms, weak, strong) => {
+    if (JU.muted || JU.fast) return;
+    try { Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); }); } catch (e) { /* 떨지 못하는 패드 */ }
+    try { if (root.navigator.vibrate && JU.touch) root.navigator.vibrate(Math.min(60, ms)); } catch (e) { /* 떨지 못하는 기기 */ }
+  };
+  if (doc) doc.addEventListener('touchstart', () => { JU.touch = true; }, { passive: true, once: true });
+
+  // ---------- 묶음: 자주 쓰는 한 방 ----------
+  // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 세 겹 + 멈칫 + 흔들림 + 물결 + 조각 + 손 떨림이 한 점에서 같이 난다
+  JU.bang = async (el, o = {}) => {
+    const m = el ? JU.mid(el) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+    JU.play('stamp', { g: o.g || 1 }); JU.rumble(o.buzz || 140, .5, 1);
+    JU.ring(m.x, m.y, { color: o.color || '#c8372d', r: o.r || 120 });
+    JU.burst(m.x, m.y, { n: o.n || 18, colors: o.colors || [o.color || '#c8372d', '#7d1f18', '#e9b9a8'], speed: 420, life: 520, size: 4, grav: 1100 });
+    if (o.flash !== false) JU.flash(o.color || '#c8372d', { a: .16 });
+    await JU.stop(o.stop === undefined ? 70 : o.stop);
+    JU.shake(o.shake || (doc && doc.getElementById('app')) || el, { power: o.power || 9, ms: 300 });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
+   브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
+   닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, cfg.swap() 이 그것을 손으로 뒤집는다.
+   짚은 자리는 줄 단위로 옮긴다(누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 화면이 여러 구역(차트 · 약장처럼 나란히 놓인 판)이면
+   줄은 구역 안에서만 만들고, 구역 끝에서 더 누르면 그 방향에 있는 다른 구역의 가장 가까운 단추로 건너간다(옆에 아무것도 없을 때만 줄 끝에서 반대쪽으로 넘어간다).
+
+   PD.init({
+     root:  () => 지금 단추를 찾을 곳(창이 떠 있으면 그 창),
+     ctx:   () => 상황 이름. 바뀌면 짚을 자리를 pick 으로 다시 정한다,
+     pick:  (단추들, 상황, 방금 있던 자리) => 처음 짚을 단추(없으면 null: 미리 짚지 않는다),
+     key:   단추 → 다시 그려도 같은 이름(없으면 id · data-k),
+     zone:  단추 → 구역 이름(없으면 화면 전체가 한 구역),
+     wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
+     scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
+     on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
+     swap:  () => A · B 를 손으로 뒤집었는가,
+     note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
+     move:  () => 자리를 옮겼을 때(소리),
+     any:   () => 어느 단추든 새로 눌렸을 때
+   })
+   PD.sync()  다시 그린 뒤 · 창을 여닫은 뒤에 부른다      PD.step(t)  한 번 읽고 움직인다(검사에서 직접 부른다)
+   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래 */
+(function (root) {
+  'use strict';
+  const doc = root.document, nav = root.navigator;
+  const PD = root.PD = { on: false, name: '', flip: false, blocked: !(nav && nav.getGamepads), old: {}, dir: 0, at: 0, t: 0, key: '', ctx: null, cx: 0, pt: null, cfg: null, last: {}, was: null };
+  const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
+  PD.nice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
+  const keyOf = el => (PD.cfg.key && PD.cfg.key(el)) || (el.id ? '#' + el.id : el.dataset.k || '');
+  const zoneOf = el => (PD.cfg.zone && PD.cfg.zone(el)) || '';
+  function list() { const r = PD.cfg.root(); return r ? Array.from(r.querySelectorAll('button,[data-pad]')).filter(b => !b.disabled && b.offsetParent !== null && keyOf(b)) : []; }
+  function rows(ls) {
+    const out = [];
+    ls.map(e => Object.assign(mid(e), { e })).sort((a, b) => a.y - b.y).forEach(o => { const r = out[out.length - 1]; if (r && Math.abs(o.y - r.y) < Math.min(o.h, r.h) * .5) r.it.push(o); else out.push({ y: o.y, h: o.h, it: [o] }); });
+    out.forEach(r => r.it.sort((a, b) => a.x - b.x));
+    return out;
+  }
+  PD.near = (ls, pt) => ls.reduce((a, b) => { const p = mid(a), q = mid(b); return Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(p.x - pt.x, p.y - pt.y) ? b : a; });
+  function show() {
+    doc.querySelectorAll('.padc').forEach(e => e.classList.remove('padc'));
+    if (!PD.on || !PD.key) return null;
+    const el = list().find(e => keyOf(e) === PD.key) || null;
+    if (el) el.classList.add('padc');
+    return el;
+  }
+  PD.cur = show;
+  function set(el, keepX, still) {
+    PD.key = el ? keyOf(el) : '';
+    const on = show(); if (!on) return;
+    const m = mid(on); PD.pt = { x: m.x, y: m.y }; if (!keepX) PD.cx = m.x;
+    PD.last[zoneOf(on)] = PD.key;
+    if (!still && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  PD.set = set;
+  PD.sync = () => {
+    if (!PD.on || !PD.cfg) return;
+    const ls = list(), ctx = PD.cfg.ctx();
+    const moved = ctx !== PD.ctx;
+    let el = ls.find(e => keyOf(e) === PD.key) || null;
+    if (moved) {                                       // 창을 열었다 닫으면 열기 전에 짚던 자리로 돌아온다
+      const was = PD.was; PD.was = { ctx: PD.ctx, key: PD.key }; PD.ctx = ctx; PD.last = {};
+      el = (was && was.ctx === ctx && ls.find(e => keyOf(e) === was.key)) || null;
+    }
+    if (!el) el = PD.cfg.pick ? PD.cfg.pick(ls, ctx, PD.pt) : ls[0] || null;
+    set(el, false, moved);                             // 화면이 바뀐 순간에는 굴리지 않는다(긴 창이 맨 아래 단추까지 내려가 버리지 않게)
+  };
+  // 다른 구역에서 그 방향에 있는 가장 가까운 단추. 옆으로 갈 때는 나란히 놓인 것(세로로 겹치는 것)만 본다
+  function cross(ls, cur, d) {
+    const p = cur.getBoundingClientRect(), pm = mid(cur), z = zoneOf(cur); let best = null, bs = Infinity;
+    for (const e of ls) {
+      if (zoneOf(e) === z) continue;
+      const q = e.getBoundingClientRect(), qm = mid(e);
+      const there = d === 1 ? q.right <= p.left + 2 : d === 2 ? q.left >= p.right - 2 : d === 3 ? q.bottom <= p.top + 2 : q.top >= p.bottom - 2;
+      if (!there || (d < 3 && !(q.bottom > p.top + 2 && q.top < p.bottom - 2))) continue;
+      const sc = d < 3 ? Math.abs(qm.y - pm.y) * 4 + Math.abs(qm.x - pm.x) : Math.abs(qm.x - PD.cx) * 4 + Math.abs(qm.y - pm.y);
+      if (sc < bs) { bs = sc; best = e; }
+    }
+    return best;
+  }
+  function move(d) {                                   // 1 왼쪽 · 2 오른쪽 · 3 위 · 4 아래. 옮겼으면 true
+    const ls = list(); if (!ls.length) return false;
+    const cur = ls.find(e => keyOf(e) === PD.key);
+    if (!cur) { set((PD.cfg.pick && PD.cfg.pick(ls, PD.ctx, PD.pt)) || (PD.pt ? PD.near(ls, PD.pt) : ls[0])); return true; }
+    const z = zoneOf(cur), rs = rows(ls.filter(e => zoneOf(e) === z)), ri = rs.findIndex(r => r.it.some(o => o.e === cur)), row = rs[ri], ci = row.it.findIndex(o => o.e === cur);
+    if (d < 3) {
+      const k = ci + (d === 1 ? -1 : 1);
+      const to = row.it[k] ? row.it[k].e : cross(ls, cur, d) || (PD.cfg.wrap && PD.cfg.wrap(cur) ? row.it[(k + row.it.length) % row.it.length].e : null);
+      if (to && to !== cur) { set(to); return true; }
+      return false;
+    }
+    const nr = rs[ri + (d === 3 ? -1 : 1)];
+    if (nr) { set(nr.it.reduce((a, b) => Math.abs(b.x - PD.cx) < Math.abs(a.x - PD.cx) ? b : a).e, true); return true; }      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+    const to = cross(ls, cur, d);
+    if (to) { set(to); return true; }
+    return false;
+  }
+  PD.move = move;
+  PD.jump = (z, first) => {
+    const ls = list().filter(e => zoneOf(e) === z); if (!ls.length) return false;
+    const el = ls.find(e => keyOf(e) === PD.last[z]) || (first && first(ls)) || ls[0];
+    if (keyOf(el) === PD.key) return false;
+    set(el); return true;
+  };
+  function read() {
+    let ls;
+    try { ls = nav.getGamepads(); } catch (e) { PD.blocked = true; note(); return null; }
+    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, swap = !!(PD.cfg.swap && PD.cfg.swap());
+    for (const p of Array.from(ls || [])) {
+      if (!p || p.connected === false || !p.buttons) continue;
+      const flip = /xbox|xinput|045e/i.test(p.id) !== swap;
+      const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
+      const put = (k, v) => { if (v) o.b[k] = true; };
+      put('ok', dn(flip ? 0 : 1)); put('back', dn(flip ? 1 : 0)); put('x', dn(flip ? 2 : 3)); put('y', dn(flip ? 3 : 2));
+      put('l', dn(4)); put('r', dn(5)); put('zl', dn(6)); put('zr', dn(7)); put('minus', dn(8)); put('plus', dn(9)); put('up', dn(12)); put('down', dn(13)); put('left', dn(14)); put('right', dn(15));
+      const ax = p.axes || [], big = (v, w) => Math.abs(v || 0) > Math.abs(w) ? v : w;
+      o.x = big(ax[0], o.x); o.y = big(ax[1], o.y); o.ry = big(ax[3], o.ry);
+      if (!o.n++) { o.name = p.id; o.flip = flip; }
+    }
+    return o.n ? o : null;
+  }
+  function note() { if (PD.cfg && PD.cfg.note) PD.cfg.note({ on: PD.on, name: PD.nice(PD.name), flip: PD.flip, blocked: PD.blocked }); }
+  PD.note = note;
+  PD.step = t => {
+    const o = read(), cfg = PD.cfg;
+    if (!o) { if (PD.on) { PD.on = false; PD.name = ''; doc.body.classList.remove('padon'); show(); note(); } PD.old = {}; PD.dir = 0; return; }
+    const dt = Math.min(50, Math.max(0, t - PD.t)); PD.t = t;
+    const dir = o.b.left ? 1 : o.b.right ? 2 : o.b.up ? 3 : o.b.down ? 4 : Math.max(Math.abs(o.x), Math.abs(o.y)) < .5 ? 0 : Math.abs(o.x) > Math.abs(o.y) ? (o.x < 0 ? 1 : 2) : (o.y < 0 ? 3 : 4);
+    if (!PD.on || o.name !== PD.name || o.flip !== PD.flip) {
+      const first = !PD.on;
+      PD.on = true; PD.name = o.name; PD.flip = o.flip; doc.body.classList.add('padon'); note();
+      if (first) { PD.ctx = null; PD.sync(); PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
+    }
+    const prev = PD.old, just = k => !!o.b[k] && !prev[k];
+    const step = !!dir && (dir !== PD.dir || t >= PD.at);
+    if (step) PD.at = t + (dir === PD.dir ? 170 : 380);
+    if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
+    PD.old = o.b; PD.dir = dir;
+    const box = cfg.scroll && cfg.scroll();
+    if (step) { const went = move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
+    if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
+    if (just('ok')) { const el = show(); if (el) el.click(); return; }
+    for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }
+  };
+  PD.init = cfg => {
+    PD.cfg = cfg; note();
+    if (PD.blocked || (root.JU && root.JU.fast) || /[?&]fast=1/.test(root.location.search)) return;       // 검사에서는 스스로 읽지 않는다(PD.step 을 직접 부른다)
+    const loop = t => { try { PD.step(t); } catch (e) { root.console.error(e); } root.requestAnimationFrame(loop); };
+    root.requestAnimationFrame(loop);
+  };
+})(window);
+
+</script>
+<script>
+/* 처방전 검수대 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다)
+   손님이 처방전을 내민다. 처방전 한 장 = 줄 서너 개, 줄 하나 = 「대상 · 항목 · 값」. 값 가운데 많아야 하나가 틀렸다.
+   틀린 데가 없으면 合(통과), 있으면 틀린 값을 짚고 退(돌려보냄). 날마다 규정(교재의 한 단원)이 하나씩 늘어난다. */
+(function (root) {
+  'use strict';
+  const GS = root.GS = {};
+
+  // 숫자는 여기 한 곳에만 둔다
+  GS.RULE = {
+    day: 12,          // 하루에 오는 손님(처방전)
+    fee: 5,           // 바르게 검수한 한 장의 삯(냥)
+    combo: 3,         // 연달아 바르게 검수한 덤의 한도(둘째부터 +1, +2, +3)
+    fix: 2,           // 돌려보낼 때 바른 값을 골라 적어 주면 받는 덤
+    strikes: 3,       // 벌점. 다 차면 그날은 문을 닫는다
+    seats: 3,         // 기다리는 자리. 넘치면 가장 오래 기다린 손님이 그냥 간다
+    bad: 0.5,         // 하루 처방전 가운데 틀린 값이 있는 것의 몫. 날마다 그 수에서 하나 많거나 적다(열두 장이면 5 ~ 7장)
+    lines: [3, 4],    // 여러 대상을 묶은 처방전의 줄 수
+    show: 3,          // 한 줄에 보이는 값의 한도
+    seedBad: 0.6,     // 틀린 값이 「자주 틀리던 줄」에 놓일 확률
+    newShare: 0.6,    // 그날 새로 든 규정에서 나오는 처방전의 몫
+    pace: { slow: null, mid: [13, 10], fast: [9, 6.5] },   // 손님 사이 간격(초): 첫 손님 → 마지막 손님. slow 는 시계가 없다
+    idle: 0.7,        // 검수대도 자리도 비면 다음 손님이 이만큼 뒤에 온다
+    pass: 70,         // 하루 벌이가 이만큼이고 문을 닫지 않았으면 그 규정을 뗀 것(연습은 치지 않는다)
+  };
+
+  // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
+  GS.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const pickW = (rnd, items, w) => {
+    const ws = items.map(w), sum = ws.reduce((x, y) => x + y, 0); let r = rnd() * sum;
+    for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  };
+  const shuffle = (rnd, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const take = (rnd, items, n, w) => { const pool = items.slice(), out = []; while (out.length < n && pool.length) { const p = pickW(rnd, pool, w); pool.splice(pool.indexOf(p), 1); out.push(p); } return out; };
+
+  // ---------- 자료 ----------
+  // subs[대상] = { s, kind, rows }. rows[줄] = { reg 규정, rel 항목, v 맞는 값들, x 틀린 값으로 써도 되는 것들 }
+  GS.load = data => {
+    const D = GS.D = { regs: data.regs, lab: data.lab, ko: data.ko, tables: data.tables, subs: [], rows: [], home: {} };
+    data.subs.forEach((s, si) => {
+      const sub = { i: si, s: s.s, kind: s.kind, rows: [] };
+      s.rows.forEach(r => {
+        const row = { i: D.rows.length, si, s: s.s, kind: s.kind, reg: r.reg, rel: r.rel, v: r.v.slice(), x: r.x.slice(), key: r.reg + '|' + s.s + '|' + r.rel };
+        D.rows.push(row); sub.rows.push(row);
+        const h = D.home[r.rel] || (D.home[r.rel] = {});
+        r.v.forEach(v => { (h[v] || (h[v] = [])).push(s.s); });
+      });
+      D.subs.push(sub);
+    });
+    return D;
+  };
+  // 그 값이 본디 누구의 것인가(틀린 값을 풀이할 때)
+  GS.homeOf = (rel, v) => ((GS.D.home[rel] || {})[v] || []).slice();
+  // stats[줄] = [본 횟수, 맞힌 횟수]. 틀렸던 줄 · 아직 못 본 줄이 더 자주 나온다
+  GS.weight = (stats, row) => { const s = stats && stats[row.key]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
+
+  // ---------- 처방전 한 장 ----------
+  // act 지금 쓰는 규정들 · newest 오늘 새로 든 규정 · used 오늘 이미 나온 대상
+  function makeSlip(D, act, newest, rnd, stats, used, no, wantBad) {
+    const R = GS.RULE, inAct = r => act.indexOf(r.reg) >= 0, fresh = r => !used[r.si], w = r => GS.weight(stats, r);
+    const wantNew = act.length === 1 || rnd() < R.newShare;
+    let cand = D.rows.filter(r => inAct(r) && fresh(r) && (r.reg === newest) === wantNew);
+    if (!cand.length) cand = D.rows.filter(r => inAct(r) && fresh(r));
+    if (!cand.length) cand = D.rows.filter(inAct);
+    const seed = pickW(rnd, cand, w), own = D.subs[seed.si].rows.filter(inAct);
+    let rows, one = own.length >= 2;
+    if (one) {                                              // 한 대상을 여러 규정 · 여러 항목으로 본다
+      rows = own.length <= R.lines[1] ? own.slice() : [seed].concat(take(rnd, own.filter(r => r !== seed), R.lines[1] - 1, w));
+      rows.sort((a, b) => a.i - b.i);
+    } else {                                                // 같은 항목의 여러 대상을 한 장에 묶는다
+      const n = R.lines[0] + Math.floor(rnd() * (R.lines[1] - R.lines[0] + 1)), got = {};
+      rows = [seed]; got[seed.si] = 1;
+      // 같은 항목의 아직 안 나온 대상 → 같은 규정의 안 나온 대상 → (규정이 작아 다 나왔으면) 이미 나온 대상. 한 장 안에서는 대상이 겹치지 않는다
+      const fill = f => { const pool = D.rows.filter(r => r.reg === seed.reg && !got[r.si] && f(r)); while (rows.length < n && pool.length) { const p = pickW(rnd, pool, w); rows.push(p); got[p.si] = 1; for (let i = pool.length - 1; i >= 0; i--) if (pool[i].si === p.si) pool.splice(i, 1); } };
+      fill(r => fresh(r) && r.rel === seed.rel); fill(fresh); fill(r => r.rel === seed.rel); fill(() => true);
+      shuffle(rnd, rows);
+    }
+    rows.forEach(r => { used[r.si] = 1; });
+    const lines = rows.map(r => ({ row: r.i, s: r.s, kind: r.kind, reg: r.reg, rel: r.rel, isNew: r.reg === newest && act.length > 1, vals: r.v.length <= R.show ? r.v.slice() : shuffle(rnd, r.v.slice()).slice(0, R.show) }));
+    const sl = { no, one, head: one ? { s: seed.s, kind: seed.kind } : { reg: seed.reg, rel: rows.every(r => r.rel === seed.rel) ? seed.rel : '' }, lines, seedLine: rows.indexOf(seed), bad: null, fix: null };
+    if (wantBad === undefined ? rnd() < R.bad : wantBad) {
+      const li = rnd() < R.seedBad ? sl.seedLine : Math.floor(rnd() * lines.length), ln = lines[li], row = D.rows[ln.row];
+      const shown = {}; if (one) { shown[seed.s] = 1; lines.forEach(l => l.vals.forEach(v => { shown[v] = 1; })); } else { shown[ln.s] = 1; ln.vals.forEach(v => { shown[v] = 1; }); }
+      const xs = row.x.filter(v => !shown[v]);
+      if (xs.length) {
+        const ti = Math.floor(rnd() * ln.vals.length), was = ln.vals[ti], now = xs[Math.floor(rnd() * xs.length)];
+        ln.vals[ti] = now;
+        sl.bad = { k: li + '-' + ti, l: li, t: ti, was, now };
+        const rest = shuffle(rnd, xs.filter(v => v !== now)).slice(0, 2);
+        if (rest.length) sl.fix = shuffle(rnd, [was].concat(rest));
+      }
+    }
+    return sl;
+  }
+  GS.makeSlip = makeSlip;
+
+  // ---------- 하루 ----------
+  // di 날(0부터). 그날은 규정 0 ~ di 를 쓴다(opt.solo 면 그날 것만). opt.pace 는 slow · mid · fast
+  GS.day = (di, seed, stats, opt) => {
+    const R = GS.RULE, D = GS.D, rnd = GS.rng(seed), o = opt || {};
+    const act = o.solo ? [di] : Array.from({ length: di + 1 }, (_, i) => i), used = {}, all = [], n = o.n || R.day;
+    // 틀린 값이 든 장의 수를 먼저 정하고 차례를 섞는다(운 좋게 틀린 장이 거의 없는 날이 없도록)
+    const nb = Math.max(0, Math.min(n, Math.round(n * R.bad) + Math.floor(rnd() * 3) - 1)), plan = shuffle(rnd, Array.from({ length: n }, (_, i) => i < nb));
+    for (let k = 0; k < n; k++) all.push(makeSlip(D, act, di, rnd, stats, used, k + 1, plan[k]));
+    return { di, act, solo: !!o.solo, seed, pace: o.pace in R.pace ? o.pace : 'mid', all, n: all.length, arrived: 0, served: 0, lost: 0, wait: [], desk: null, deskAt: 0, mark: null,
+      phase: 'idle', t: 0, nextAt: R.idle, coins: 0, fees: 0, bonus: 0, fixes: 0, fixed: 0, strikes: 0, streak: 0, top: 0, closed: false, log: [], res: null };
+  };
+  GS.gap = S => { const g = GS.RULE.pace[S.pace]; return g ? g[0] + (g[1] - g[0]) * Math.min(1, S.arrived / Math.max(1, S.n - 1)) : GS.RULE.idle; };
+  // 시계를 dt 초 돌린다. 일어난 일을 차례로 돌려준다: arrive 손님이 옴 · leave 기다리다 감 · desk 검수대에 올라옴 · end 하루 끝
+  // 고쳐 적는 동안 · 틀린 것을 되짚는 동안은 시계가 선다
+  GS.tick = (S, dt) => {
+    const R = GS.RULE, ev = [];
+    if (S.phase === 'end') return ev;
+    const clock = !!R.pace[S.pace];
+    if (S.phase !== 'fix' && S.phase !== 'review') {
+      S.t += dt;
+      const room = () => clock || S.wait.length < R.seats;        // 시계가 없으면 자리가 날 때만 들어온다(아무도 가지 않는다)
+      if (!S.desk && !S.wait.length && S.arrived < S.n && S.nextAt > S.t + R.idle) S.nextAt = S.t + R.idle;
+      while (S.arrived < S.n && S.t >= S.nextAt && room()) {
+        const sl = S.all[S.arrived++]; sl.at = S.nextAt; S.wait.push(sl); ev.push({ type: 'arrive', slip: sl });
+        S.nextAt += GS.gap(S);
+        seat(S, ev);
+        while (S.wait.length > R.seats) { const out = S.wait.shift(); S.lost++; ev.push({ type: 'leave', slip: out }); }
+      }
+      if (!clock && S.t >= S.nextAt) S.nextAt = S.t;               // 자리가 없어 못 들어온 동안 밀린 시간은 버린다
+    }
+    seat(S, ev);
+    if (S.phase === 'idle' && !S.desk && !S.wait.length && S.arrived >= S.n) { S.phase = 'end'; ev.push({ type: 'end' }); }
+    return ev;
+  };
+  function seat(S, ev) {
+    if (S.desk || !S.wait.length || S.phase !== 'idle') return;
+    S.desk = S.wait.shift(); S.mark = null; S.phase = 'check'; S.deskAt = S.t;
+    ev.push({ type: 'desk', slip: S.desk });
+  }
+  // 다음 손님까지 남은 몫(0 ~ 1). 시계가 없으면 0
+  GS.due = S => { if (!GS.RULE.pace[S.pace] || S.arrived >= S.n) return 0; const g = GS.gap(S); return Math.max(0, Math.min(1, 1 - (S.nextAt - S.t) / g)); };
+
+  // 값을 짚는다(다시 누르면 뗀다). k = '줄-값'
+  GS.mark = (S, k) => {
+    if (S.phase !== 'check' || !S.desk) return null;
+    const p = String(k).split('-'), ln = S.desk.lines[+p[0]];
+    if (!ln || ln.vals[+p[1]] === undefined) return null;
+    S.mark = S.mark === k ? null : k;
+    return S.mark;
+  };
+  // 도장: 'pass' 合 · 'reject' 退(짚은 값이 있어야 한다)
+  GS.stamp = (S, kind) => {
+    if (S.phase !== 'check' || !S.desk || (kind !== 'pass' && kind !== 'reject')) return null;
+    if (kind === 'reject' && !S.mark) return null;
+    const R = GS.RULE, sl = S.desk, bad = sl.bad;
+    const type = kind === 'pass' ? (bad ? 'missed' : 'pass-ok') : !bad ? 'clean-rejected' : S.mark === bad.k ? 'caught' : 'wrongspot';
+    const ok = type === 'pass-ok' || type === 'caught';
+    const res = { ok, type, kind, mark: kind === 'reject' ? S.mark : null, slip: sl, earn: 0, bonus: 0, fix: null, took: S.t - S.deskAt };
+    S.served++;
+    if (ok) { S.streak++; S.top = Math.max(S.top, S.streak); res.bonus = Math.min(R.combo, S.streak - 1); res.earn = R.fee + res.bonus; S.coins += res.earn; S.fees += R.fee; S.bonus += res.bonus; }
+    else { S.strikes++; S.streak = 0; }
+    res.streak = S.streak; res.strikes = S.strikes;
+    S.res = res; S.log.push(res);
+    S.phase = type === 'caught' && sl.fix ? 'fix' : ok ? 'done' : 'review';
+    return res;
+  };
+  // 잡아낸 값의 바른 값을 고른다(틀려도 벌은 없다)
+  GS.fix = (S, i) => {
+    if (S.phase !== 'fix') return null;
+    const sl = S.desk, pick = sl.fix[i]; if (pick === undefined) return null;
+    const ok = pick === sl.bad.was;
+    if (ok) { S.coins += GS.RULE.fix; S.fixes += GS.RULE.fix; S.fixed++; }
+    S.res.fix = { pick, ok }; S.phase = 'done';
+    return { ok, pick, was: sl.bad.was, earn: ok ? GS.RULE.fix : 0 };
+  };
+  GS.ack = S => { if (S.phase !== 'review') return false; S.phase = 'done'; return true; };
+  // 검수대를 비운다. 하루가 끝났으면 'end'
+  GS.next = S => {
+    if (S.phase !== 'done') return null;
+    S.desk = null; S.mark = null;
+    if (S.strikes >= GS.RULE.strikes) { S.closed = true; S.phase = 'end'; return 'end'; }
+    if (S.served + S.lost >= S.n) { S.phase = 'end'; return 'end'; }
+    S.phase = 'idle'; return 'idle';
+  };
+  // 연습: 시계가 없는 날 · 지난 규정을 빼고 그날 것만 본 날(첫째 날은 뺄 것이 없으니 아니다). 연습은 뗀 것으로 치지 않는다
+  GS.result = S => {
+    const ok = S.log.filter(r => r.ok).length, practice = !GS.RULE.pace[S.pace] || (S.solo && S.di > 0);
+    return { n: S.n, served: S.served, ok, miss: S.served - ok, lost: S.lost, left: S.n - S.served - S.lost, caught: S.log.filter(r => r.type === 'caught').length, fixed: S.fixed,
+      fees: S.fees, bonus: S.bonus, fixes: S.fixes, profit: S.coins, top: S.top, closed: S.closed, practice, pass: !S.closed && !practice && S.coins >= GS.RULE.pass };
+  };
+  // 틀린 것을 되짚을 때 보여 줄 것: 어느 값이 틀렸고 바른 값은 무엇이며, 틀린 값은 본디 누구의 것인가
+  GS.review = res => {
+    const sl = res.slip, D = GS.D, out = { type: res.type, bad: null, mark: null };
+    if (sl.bad) { const ln = sl.lines[sl.bad.l], row = D.rows[ln.row]; out.bad = { k: sl.bad.k, s: ln.s, rel: ln.rel, was: sl.bad.was, now: sl.bad.now, all: row.v.slice(), home: GS.homeOf(ln.rel, sl.bad.now) }; }
+    if (res.mark && (!sl.bad || res.mark !== sl.bad.k)) { const p = res.mark.split('-'), ln = sl.lines[+p[0]]; out.mark = { k: res.mark, s: ln.s, rel: ln.rel, v: ln.vals[+p[1]] }; }
+    return out;
+  };
+  // 하루의 기록을 통계에 더한다. 맞게 본 장은 모든 줄이 맞은 것으로, 틀리게 본 장은 문제가 된 줄만 틀린 것으로 친다
+  GS.note = (stats, S) => {
+    const D = GS.D, f = stats.f || (stats.f = {}), add = (row, ok) => { const a = f[row.key] || (f[row.key] = [0, 0]); a[0]++; if (ok) a[1]++; };
+    S.log.forEach(r => {
+      const sl = r.slip;
+      if (r.ok) { sl.lines.forEach(l => add(D.rows[l.row], true)); return; }
+      const hit = {}; if (sl.bad) hit[sl.bad.l] = 1; if (r.mark) hit[+r.mark.split('-')[0]] = 1;
+      Object.keys(hit).forEach(l => add(D.rows[sl.lines[+l].row], false));
+    });
+    return stats;
+  };
+
+  // ---------- 가상 손님맞이(숫자를 맞추는 데 쓴다) ----------
+  // o.p 줄 하나를 아는 확률 · o.q 모르는 줄이 있을 때 괜히 돌려보내는 확률 · o.look 모르는 줄을 규정집에서 찾아보는 확률
+  // o.read 값 하나 읽는 데 드는 초 · o.base 한 장마다 드는 초 · o.lookT 한 번 찾아보는 데 드는 초 · o.salt 아는 줄을 정하는 씨앗
+  GS.bot = (S, o, rnd) => {
+    const D = GS.D, h = s => { let x = 2166136261 ^ (o.salt || 0); for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995); x ^= x >>> 15; return (x >>> 0) / 4294967296; };
+    const knows = row => o.p >= 1 || h(row.key) < o.p, step = .25;
+    let guard = 0;
+    while (S.phase !== 'end' && guard++ < 100000) {
+      if (S.phase === 'idle') { GS.tick(S, step); continue; }
+      if (S.phase === 'check') {
+        const sl = S.desk; let need = (o.base === undefined ? 2 : o.base), mark = null;
+        const known = sl.lines.map(l => knows(D.rows[l.row]));
+        sl.lines.forEach((l, i) => { need += l.vals.length * (o.read === undefined ? 1.1 : o.read); if (!known[i] && rnd() < (o.look || 0)) { known[i] = true; need += (o.lookT === undefined ? 9 : o.lookT); } });
+        if (sl.bad && known[sl.bad.l]) mark = sl.bad.k;
+        else { const unk = known.map((k, i) => k ? -1 : i).filter(i => i >= 0); if (unk.length && rnd() < (o.q || 0)) { const li = unk[Math.floor(rnd() * unk.length)]; mark = li + '-' + Math.floor(rnd() * sl.lines[li].vals.length); } }
+        if (R_clock(S)) { let left = need; while (left > 0) { GS.tick(S, Math.min(step, left)); left -= step; } }
+        if (mark) { GS.mark(S, mark); GS.stamp(S, 'reject'); } else GS.stamp(S, 'pass');
+        continue;
+      }
+      if (S.phase === 'fix') { const sl = S.desk, i = knows(D.rows[sl.lines[sl.bad.l].row]) ? sl.fix.indexOf(sl.bad.was) : Math.floor(rnd() * sl.fix.length); GS.fix(S, i); continue; }
+      if (S.phase === 'review') { GS.ack(S); continue; }
+      if (S.phase === 'done') { if (R_clock(S)) GS.tick(S, .5); GS.next(S); continue; }
+    }
+    return GS.result(S);
+  };
+  const R_clock = S => !!GS.RULE.pace[S.pace];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* 처방전 검수대 — 화면 · 소리 · 조작. 규칙은 core.js(GS), 손맛과 소리는 kit/juice.js(JU), 컨트롤러는 kit/pad.js(PD). */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = GS.load(DATA), R = GS.RULE, KO = D.ko, LAB = D.lab, REGS = D.regs;
+const KEY = 'geomsu.v1';
+let db = { sound: true, padSwap: false, pace: 'mid', solo: false, day: {}, f: {} };
+const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, shown: 0, lv: 0, mute: 0, last: 0, tabs: [], tab: 0, say: 0, beat: 0 };
+const Q = new URLSearchParams(location.search);
+const hot = window.claude && window.claude.hot;
+const SEAL = '#c8372d', TOE = '#24356f', BRASS = ['#f6e3a4', '#cfa84f', '#8c6c26'];
+const NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째'], PACE = { slow: '느긋', mid: '보통', fast: '장날' };
+const SHORT = REGS.map(r => r.han[0]);                    // 규정마다 한 글자 표: 十 七 配 八 劑 命
+const clocked = S => !!R.pace[S.pace];
+
+function load(d) {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  if (d && d.db) db = Object.assign(db, d.db);
+  if (!(db.pace in R.pace)) db.pace = 'mid';
+  JU.muted = !db.sound;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
+
+// 값 하나: 한자 아래에 읽기. 우리말로만 된 값은 조금 작게
+const hk = x => KO[x] ? `<b>${esc(x)}</b><i>${esc(KO[x])}</i>` : `<b${/[가-힣]/.test(x) ? ' class="kor"' : ''}>${esc(x)}</b>`;
+// 받침에 따라 조사를 고른다(한자는 읽기로 본다)
+const pp = (w, a, b) => { const r = String(KO[w] || w).replace(/[^가-힣]/g, ''); return r && (r.charCodeAt(r.length - 1) - 0xAC00) % 28 > 0 ? a : b; };
+const lab = rel => LAB[rel][0];
+const level = n => n >= 9 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;      // 연속이 길수록 깔린 가락이 한 겹씩 는다
+
+// ---------- 처음 화면 ----------
+function title() {
+  bedStop(); G.S = null; G.run = false; G.busy = false; JU.rush = false;
+  $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
+  $('days').innerHTML = REGS.map((r, i) => {
+    const rec = db.day[r.id];
+    return `<li><button class="dayc${rec && rec.pass ? ' done' : ''}" data-day="${i}" data-k="day${i}"><span class="nth">${NTH[i]} 날</span><b>${esc(r.han)}</b><i>${esc(r.ko)}</i><span class="rec">${rec && rec.days ? `${rec.days}일 · 최고 ${rec.best}냥${rec.pass ? ' · 뗌' : ''}` : `규정 ${i + 1}장`}</span></button><button class="mini" data-bookday="${i}" data-k="bk${i}" aria-label="${esc(r.han)} 규정집 읽기">규정집</button></li>`;
+  }).join('');
+  setOpts(); PD.note(); PD.sync();
+}
+function setOpts() {
+  $('btnPace').textContent = '빠르기 ' + PACE[db.pace]; $('btnSolo').textContent = db.solo ? '그날 규정만' : '지난 규정 섞음';
+  document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; });
+  const g = R.pace[db.pace];
+  $('optNote').textContent = (g ? `빠르기 ${PACE[db.pace]}: 손님이 ${g[0]}초에서 ${g[1]}초 간격으로 온다.` : '빠르기 느긋: 시계가 없는 연습이다. 뗀 것으로 치지 않는다.') + (db.solo ? ' 그날 규정만 나온다(첫째 날 말고는 연습으로 친다).' : ' 지난 날의 규정도 섞여 나온다.');
+}
+function padNote(st) {
+  const el = $('padNote'); if (!el) return;
+  if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
+  else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 값을 옮기고 <b>A</b> 짚기 · <b>L</b> 退 · <b>R</b> 合(ZL · ZR 도 같다) · <b>B</b> 짚은 것 떼기 · 창 닫기 · <b>+</b> 규정집 · <b>−</b> 놀이법. A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 누른다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+}
+
+// ---------- 하루 시작 ----------
+function start(di) {
+  JU.unlock();
+  const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  G.S = GS.day(di, seed, db.f, { pace: db.pace, solo: db.solo });
+  G.shown = 0; G.run = false; G.busy = false; G.ended = false; G.lv = 0; G.mute = 0; JU.rush = false;
+  $('scrTitle').hidden = true; $('scrGame').hidden = false;
+  $('slip').innerHTML = ''; $('ink').className = ''; say('');
+  drawHud(); drawSeats(); drawRegs(); drawDue(); note('');
+  intro();
+}
+function intro() {
+  const S = G.S, r = REGS[S.di], g = R.pace[S.pace], old = S.act.filter(x => x !== S.di);
+  JU.play('paper', { g: .26 });
+  ov('intro', `<h2>${NTH[S.di]} 날 · ${esc(r.han)} <small>${esc(r.ko)}</small></h2>
+    <p>오늘 새로 드는 규정: <b>${esc(r.sub)}</b>.</p>
+    ${old.length ? `<p>지난 규정 ${old.map(x => `<b class="han">${esc(REGS[x].han)}</b>`).join(' · ')}도 섞여 나온다. 같은 처방이 여러 규정에 걸려 있으면 한 장에 함께 적혀 온다.</p>` : ''}
+    <p class="fine">${g ? `빠르기 ${PACE[S.pace]}: 손님 ${S.n}명이 ${g[0]}초에서 ${g[1]}초 간격으로 온다. 기다리는 자리는 ${R.seats}개. 규정집을 펴 보는 동안에도 손님은 온다.` : `빠르기 느긋: 시계가 없는 연습이다. 손님 ${S.n}명이 기다려 준다. 뗀 것으로 치지는 않는다.`}${S.solo && S.di ? ' 그날 규정만 나오는 연습이다.' : ''}</p>
+    <div class="row"><button class="big" data-act="open" data-k="open">문을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">규정집 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+}
+function openShop() {
+  if (!G.S || G.run) return;
+  $('ov').hidden = true; G.ovId = ''; G.run = true; G.last = 0;
+  JU.play('drum', { f: 88, g: .6 }); JU.play('whoosh', { up: true, g: .16 });
+  bedStart(); note(); PD.sync();
+}
+
+// ---------- 그리기 ----------
+function drawHud() {
+  const S = G.S, r = REGS[S.di];
+  $('hudDay').innerHTML = `${NTH[S.di]} 날<span class="reg"> · ${esc(r.han)}</span><small>${PACE[S.pace]}${S.solo && S.di ? ' · 이 규정만' : ''}</small>`;
+  $('hudWho').textContent = `손님 ${Math.min(S.n, S.served + S.lost + (S.desk && S.phase !== 'done' ? 1 : 0))} / ${S.n}`;
+  $('hudRun').innerHTML = `<span class="lbl">연속</span><b id="runN">${S.streak}</b><span class="pips">${[1, 2, 3, 4].map(i => `<i class="${G.lv >= i ? 'on' : ''}"></i>`).join('')}</span>`;
+  $('hudStrikes').innerHTML = '<span class="lbl">벌점</span>' + Array.from({ length: R.strikes }, (_, i) => `<i class="${i < S.strikes ? 'on' : ''}">罰</i>`).join('');
+  $('coinN').textContent = G.shown;
+}
+function drawSeats() {
+  const S = G.S;
+  $('seats').innerHTML = Array.from({ length: R.seats }, (_, i) => { const sl = S.wait[i]; return `<div class="seat">${sl ? `<div class="tag" data-no="${sl.no}"><b>第${sl.no}號</b></div>` : ''}</div>`; }).join('');
+  $('queue').classList.toggle('full', clocked(S) && S.wait.length >= R.seats && S.arrived < S.n);
+  $('queue').classList.toggle('noclock', !clocked(S));
+}
+function drawDue() {
+  const S = G.S; if (!S) return;
+  $('due').firstElementChild.style.transform = `scaleX(${GS.due(S).toFixed(3)})`;
+  const q = $('bookQ'); if (q) q.textContent = clocked(S) && G.run ? `기다리는 손님 ${S.wait.length} / ${R.seats}` : '';
+}
+function drawRegs() {
+  const S = G.S;
+  $('regs').innerHTML = '<div class="rlab">오늘의 규정</div>' + S.act.map(r => `<button class="regb${r === S.di && S.act.length > 1 ? ' new' : ''}" data-reg="${r}" data-k="reg${r}"><u>${SHORT[r]}</u><b>${esc(REGS[r].han)}</b><i>${esc(REGS[r].ko)}</i></button>`).join('') + `<p class="fine">누르면 규정집이 그 장으로 펴진다${clocked(S) ? '. 펴 보는 동안에도 손님은 온다' : ''}.</p>`;
+}
+// 도장 사이의 한마디. msg 가 없으면 지금 할 일을 적는다
+function note(msg, warn) {
+  clearTimeout(G.say);
+  const S = G.S, el = $('padMid');
+  const base = !S || !G.run ? '' : S.phase === 'check' ? (S.mark ? '짚었다. 退를 찍으면 돌려보낸다' : '틀린 값이 있으면 짚고 退, 없으면 合') : S.phase === 'fix' ? '바른 값을 고른다. 틀려도 벌은 없다' : S.phase === 'idle' ? '다음 손님을 기다린다' : '';
+  el.textContent = msg === undefined ? base : msg; el.classList.toggle('warn', !!warn);
+  if (msg) { JU.punch(el, { s: 1.06 }); G.say = setTimeout(() => note(), 2400); }
+}
+const say = html => { $('say').innerHTML = html; };
+// 처방전 한 장. m = { frozen 값을 더 못 누른다 · wrong 틀린 자리 · caught 잡아낸 자리 · truth 바른 값 · okv 맞는 값인데 짚은 자리 }
+function slipHTML(sl, m) {
+  m = m || {};
+  const S = G.S, multi = S.act.length > 1;
+  const head = sl.one
+    ? `<h2 class="subj"><b>${esc(sl.head.s)}</b>${KO[sl.head.s] ? `<i>${esc(KO[sl.head.s])}</i>` : ''}<em>${esc(sl.head.kind)}</em></h2>`
+    : `<h2 class="subj list"><b>${esc(sl.head.rel ? lab(sl.head.rel) : REGS[sl.head.reg].han)}</b>${sl.head.rel && LAB[sl.head.rel][1] ? `<i>${esc(LAB[sl.head.rel][1])}</i>` : ''}<em>${esc(sl.head.rel ? REGS[sl.head.reg].han : '여러 항목')}</em></h2>`;
+  const lines = sl.lines.map((l, li) => {
+    const L = LAB[l.rel], left = sl.one ? `<b>${esc(L[0])}</b>${L[1] ? `<i>${esc(L[1])}</i>` : ''}` : `<b>${esc(l.s)}</b>${KO[l.s] ? `<i>${esc(KO[l.s])}</i>` : ''}<em>${esc(L[0])}</em>`;
+    const toks = l.vals.map((v, ti) => {
+      const k = li + '-' + ti, hit = m.wrong === k || m.caught === k;
+      return `<button class="tok${S.mark === k && !m.frozen ? ' marked' : ''}${m.wrong === k ? ' wrong' : ''}${m.caught === k ? ' caught' : ''}${m.okv === k ? ' okv' : ''}" data-tk="${k}" data-k="t${k}"${m.frozen ? ' disabled' : ''}>${hk(v)}</button>${hit && m.truth ? `<span class="truth">${hk(m.truth)}</span>` : ''}`;
+    }).join('');
+    return `<div class="ln${l.isNew ? ' new' : ''}"><span class="lcell">${multi ? `<u>${SHORT[l.reg]}</u>` : ''}${left}</span><span class="toks">${toks}</span></div>`;
+  }).join('');
+  return `<div class="sh"><span>處方箋</span><span class="no">第 ${sl.no} 號</span></div>${head}<div class="lines">${lines}</div>`;
+}
+function redraw(m) { const sl = G.S.desk; if (sl) $('slip').innerHTML = slipHTML(sl, m); }
+
+// ---------- 깔린 가락(약연 가는 박) ----------
+// 여덟 칸이 한 마디. 바닥은 슥 — 딱. 연속이 길어지면 한 겹씩 붙고, 틀리면 한 마디 동안 멎었다가 바닥부터 다시 간다. 기다리는 손님이 많을수록 빨라진다.
+const tempo = S => (S.pace === 'fast' ? 98 : S.pace === 'slow' ? 84 : 91) + Math.min(R.seats, S.wait.length) * 4;
+function bedStart() {
+  bedStop(); if (JU.fast || !G.S) return;
+  const RIFF = [5, -1, 7, -1, 9, 7, -1, 5, 4, -1, 5, -1, 7, -1, 9, -1], F = JU.SFX;
+  JU.bed.start((A, t, i) => {
+    const S = G.S; if (!S) return;
+    JU.bed.bpm = tempo(S) * 2;
+    const b = i % 8, lv = G.lv;
+    if (G.mute > 0) { G.mute--; if (b % 4 === 0) F.tick(A, t, { f: JU.note(0), g: .03 }); return; }
+    if (b === 0 || b === 4) F.brush(A, t, { g: .05, dur: .16 });
+    if (b === 2 || b === 6) F.wood(A, t, { f: 520, g: .06 });
+    if (lv >= 1 && (b === 3 || b === 7 || (lv >= 2 && b % 2 === 1))) F.rim(A, t, { g: .04 });
+    if (lv >= 2 && (b === 0 || b === 3 || b === 5)) F.pluck(A, t, { f: JU.note(b === 5 ? -3 : -5), g: .15, dur: .32 });
+    if (lv >= 3) { const n = RIFF[(Math.floor(i / 8) % 2) * 8 + b]; if (n >= 0) F.chime(A, t, { f: JU.note(n + 5), g: .045, dur: .5 }); }
+    if (lv >= 4) { if (b === 0) F.drum(A, t, { f: 92, g: .2 }); if (b === 4) F.clack(A, t, { g: .08, f: 900 }); }
+  }, tempo(G.S) * 2, i => { if (i % 4 === 0) beat(); });
+}
+function bedStop() { JU.bed.stop(); }
+function beat() { const p = $('pads'); if (!p || JU.calm) return; p.classList.add('beat'); clearTimeout(G.beat); G.beat = setTimeout(() => p.classList.remove('beat'), 110); }
+
+// ---------- 손님 줄 ----------
+function onArrive(sl) {
+  const S = G.S, n = S.wait.length, g = JU.bed.grid(), at = g.ms / 1000;
+  drawSeats(); drawHud();
+  JU.play('bell', { t: g.t, at, g: S.desk === sl ? .13 : .09 });
+  if (S.desk === sl) return;                                // 곧장 검수대로 온 손님은 문 종소리만
+  JU.play('tick', { t: g.t ? g.t + .1 : 0, at: at + .1, f: JU.note(8 + n * 2), g: .14 });
+  const tag = $('seats').querySelector(`[data-no="${sl.no}"]`); if (tag) JU.enter(tag, { x: -36, y: 0, ms: 200 });
+  if (clocked(S) && n >= R.seats && S.arrived < S.n) { JU.play('rim', { at: at + .22, g: .2 }); JU.play('rim', { at: at + .34, g: .2 }); note('자리가 찼다. 한 명 더 오면 맨 앞 손님이 그냥 간다', true); }
+}
+function onLeave() {
+  drawSeats(); drawHud();
+  JU.play('whoosh', { g: .16, dur: .2 }); JU.play('thud', { g: .28, at: .05 }); JU.rumble(60, .3, .2);
+  JU.shake($('queue'), { power: 5, ms: 220 });
+  const m = JU.mid($('seats')); JU.float(m.x, m.y, '그냥 감', { rise: 110, ms: 800 });
+  note('기다리던 손님 하나가 그냥 갔다', true);
+}
+// 처방전이 검수대에 올라온다
+function showSlip(sl) {
+  const el = $('slip'), w = $('slipWrap');
+  G.busy = false; JU.rush = false;
+  if (w.getAnimations) w.getAnimations().forEach(a => a.cancel());
+  el.style.setProperty('--tilt', (((sl.no * 37) % 5) - 2) * .3 + 'deg');
+  el.className = (sl.one ? 'one' : 'list') + (G.S.act.length > 1 ? ' multi' : ''); el.innerHTML = slipHTML(sl);
+  $('ink').className = ''; $('ink').textContent = ''; $('btnReject').classList.remove('armed');
+  say(''); drawSeats(); drawHud(); note();
+  JU.play('paper', { g: .26, dur: .13 }); JU.play('clack', { g: .1, f: 700, at: .12 });
+  JU.enter(w, { x: -64, y: -6, ms: 190, s: .98 });
+  Array.from(el.querySelectorAll('.tok')).forEach((t, i) => JU.enter(t, { y: 6, s: .9, ms: 150, delay: 70 + i * 22 }));
+  $('bench').scrollTop = 0;
+  PD.sync();
+}
+function handle(evs) { for (const e of evs) { if (e.type === 'arrive') onArrive(e.slip); else if (e.type === 'leave') onLeave(e.slip); else if (e.type === 'desk') showSlip(e.slip); else if (e.type === 'end') endDay(); } }
+// 시계를 dt 초 돌린다. 놀이법 · 그만두기 창이 떠 있는 동안은 선다. 규정집은 펴 놓아도 간다
+function step(dt) {
+  const S = G.S; if (!S || !G.run || S.phase === 'end') return;
+  if (!$('ov').hidden && G.ovId !== 'book') return;
+  handle(GS.tick(S, dt));
+  drawDue();
+}
+function frame(t) { const dt = G.last ? Math.min(.25, Math.max(0, (t - G.last) / 1000)) : 0; G.last = t; try { step(dt); } catch (e) { console.error(e); } requestAnimationFrame(frame); }
+
+// ---------- 짚기 ----------
+function mark(k) {
+  const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'check') return;
+  if (GS.mark(S, k) === null && S.mark !== null) return;
+  const now = S.mark;
+  $('slip').querySelectorAll('.tok').forEach(t => t.classList.toggle('marked', t.dataset.tk === now));
+  $('btnReject').classList.toggle('armed', !!now);
+  if (now) { const p = now.split('-'); JU.play('brush', { g: .2, dur: .11 }); JU.play('pop', { f: JU.note(6 + (+p[0]) * 2 + (+p[1])), g: .2, at: .03 }); JU.rumble(20, .15, 0); }
+  else JU.play('tick', { f: JU.note(3), g: .12 });
+  note();
+}
+
+// ---------- 도장 ----------
+// 차례: 누른 순간 도장이 들린다(착) → 깔린 박의 다음 칸에 떨어져 꽂힌다(쾅 · 멈칫 · 흔들림 · 먹 튐) → 맞았으면 가락과 엽전, 틀렸으면 한 박 뒤 낮은 소리와 벌점.
+async function stamp(kind) {
+  const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'check' || !$('ov').hidden) return;
+  const pass = kind === 'pass', pad = $(pass ? 'btnPass' : 'btnReject');
+  if (!pass && !S.mark) { JU.play('rim', { g: .22 }); JU.shake(pad, { power: 5 }); note('틀린 값을 먼저 짚고 退를 찍는다', true); return; }
+  G.busy = true; JU.rush = false;
+  const st0 = S.streak, lv0 = G.lv, res = GS.stamp(S, kind), ink = $('ink');
+  pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.rumble(25, .2, .1);
+  $('slip').querySelectorAll('.tok').forEach(t => { t.disabled = true; });
+  const g = JU.bed.grid(); let lead = g.ms; while (lead < 85) lead += g.step; if (lead > 320) lead = 120;
+  await JU.wait(lead - 80);
+  const rot = (pass ? -7 : 6) + Math.round(Math.random() * 8 - 4);
+  ink.textContent = pass ? '合' : '退'; ink.style.setProperty('--rot', rot + 'deg'); ink.className = 'on ' + (pass ? 'hap' : 'toe');
+  const sl = JU.slam(ink, { ms: 95, from: 2.4, rot, rot0: rot - 9 }); if (sl) sl.onfinish = () => sl.cancel();
+  await JU.wait(80);
+  pad.classList.remove('down');
+  JU.play(pass ? 'wood' : 'drum', pass ? { f: JU.note(7), g: .32 } : { f: 84, g: .5 });
+  await JU.bang(ink, { color: pass ? SEAL : TOE, colors: pass ? [SEAL, '#7d1f18', '#e9b9a8'] : [TOE, '#101936', '#9aa7cf'], shake: $('bench'), power: 8, buzz: 120 });
+  JU.squash($('slip'), { k: .025, ms: 160 });
+  if (res.ok) {
+    G.lv = level(S.streak); drawHud();
+    const up = Math.min(6, S.streak);
+    JU.play('run', { notes: [5, 7, 9].map(n => n + up).concat(up > 2 ? [12 + up] : []), at: .05, gap: .065 });
+    if (S.streak > st0) JU.punch($('runN'), { s: 1.5 });
+    if (G.lv > lv0) { JU.play('chime', { f: JU.note(12 + G.lv * 2), g: .16, at: .28 }); const m = JU.mid($('hudRun')); JU.float(m.x, m.y + 26, '가락이 한 겹 붙는다', { rise: 60, ms: 900 }); }
+    if (res.type === 'caught') {
+      ink.classList.add('tucked');
+      if (S.phase === 'fix') { redraw({ frozen: true, caught: res.mark }); showFix(); G.busy = false; PD.sync(); return; }      // 고쳐 적기를 기다린다
+      redraw({ frozen: true, caught: res.mark, truth: res.slip.bad.was });
+    }
+    earn(ink, res.earn);
+    await JU.wait(res.type === 'caught' ? 620 : 250);
+    return advance();
+  }
+  // 잘못 찍었다
+  await JU.wait(110);
+  G.lv = 0; G.mute = 8; drawHud();
+  JU.play('thud', { g: .5 }); JU.play('kkwaeng', { g: .09, at: .02 }); JU.rumble(200, .6, .9);
+  JU.shake($('slipWrap'), { power: 7, ms: 260, rot: .7 });
+  const pen = $('hudStrikes').querySelectorAll('i')[S.strikes - 1]; if (pen) { JU.slam(pen, { ms: 200, from: 3, rot: -6, rot0: -20 }); JU.play('pop', { f: 260, g: .2, at: .12 }); }
+  ink.classList.add('tucked');
+  showReview(res);
+  G.busy = false; PD.sync();
+}
+// 잡아낸 값의 바른 값을 묻는다
+function showFix() {
+  const S = G.S, sl = S.desk, ln = sl.lines[sl.bad.l];
+  say(`<div class="fixRow"><span class="fixQ"><b>잡았다</b><span><strong>${esc(ln.s)}</strong>의 <strong>${esc(lab(ln.rel))}</strong>, 바른 값은?</span></span><span class="chips">${sl.fix.map((v, i) => `<button class="chip" data-fix="${i}" data-k="fx${i}">${hk(v)}<kbd class="keyonly">${i + 1}</kbd></button>`).join('')}</span></div>`);
+  JU.enter($('say').firstElementChild, { y: 14, ms: 170 }); JU.play('paper', { g: .2, at: .05 });
+  note(`바른 값을 고르면 덤 ${R.fix}냥. 틀려도 벌은 없다`);
+  $('bench').scrollTop = $('bench').scrollHeight;
+  if (!PD.on) { const c = $('say').querySelector('.chip'); if (c && c.focus) c.focus({ preventScroll: true }); }
+}
+async function pickFix(i) {
+  const S = G.S; if (!S || G.busy || S.phase !== 'fix') return;
+  const sl = S.desk, r = GS.fix(S, i); if (!r) return;
+  G.busy = true; JU.rush = false;
+  const chips = Array.from($('say').querySelectorAll('.chip'));
+  chips.forEach((c, j) => { c.disabled = true; if (sl.fix[j] === r.was) c.classList.add('right'); else if (j === i) c.classList.add('nope'); });
+  redraw({ frozen: true, caught: S.res.mark, truth: r.was });
+  if (r.ok) { JU.play('chime', { f: JU.note(14), g: .2 }); JU.play('chime', { f: JU.note(17), g: .16, at: .08 }); JU.punch(chips[i], { s: 1.14 }); JU.rumble(40, .3, .2); }
+  else { JU.play('rim', { g: .24 }); JU.play('pluck', { f: JU.note(3, true), g: .2, at: .06, dur: .5 }); JU.shake(chips[i], { power: 4 }); }
+  earn($('ink'), S.res.earn + r.earn);
+  note(r.ok ? `바르게 고쳤다. 덤 ${R.fix}냥` : '바른 값은 붉게 적힌 것이다');
+  await JU.wait(r.ok ? 480 : 1100);
+  advance();
+}
+// 잘못 찍은 장을 되짚는다: 어디가 틀렸고 바른 값은 무엇인가
+function showReview(res) {
+  const S = G.S, v = GS.review(res);
+  let msg;
+  if (res.type === 'clean-rejected') {
+    redraw({ frozen: true, okv: v.mark.k });
+    msg = `<b class="head">틀린 데가 없는 처방전이었다.</b> <b>${esc(v.mark.s)}</b>의 ${esc(lab(v.mark.rel))}: <b>${esc(v.mark.v)}</b>${pp(v.mark.v, '은', '는')} 맞는 값이다.`;
+  } else {
+    const b = v.bad;
+    redraw({ frozen: true, wrong: b.k, truth: b.was, okv: v.mark ? v.mark.k : null });
+    msg = `<b class="head">${res.type === 'missed' ? '틀린 값을 놓쳤다.' : '틀린 곳은 거기가 아니었다.'}</b> <b>${esc(b.s)}</b>의 ${esc(lab(b.rel))}: <b>${b.all.map(esc).join(' · ')}</b>.` +
+      (b.home.length ? ` <b>${esc(b.now)}</b>${pp(b.now, '은', '는')} <b>${b.home.slice(0, 3).map(esc).join(' · ')}</b>${b.home.length > 3 ? ' 들' : ''}의 것이다.` : '');
+  }
+  say(`<div class="rev"><div><p>${msg}</p><p class="pen">벌점 ${S.strikes} / ${R.strikes}${S.strikes >= R.strikes ? ' · 오늘은 문을 닫는다' : ''}</p></div><button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button></div>`);
+  JU.enter($('say').firstElementChild, { y: 16, ms: 190 }); JU.play('paper', { g: .2, at: .08 });
+  note('');
+  $('bench').scrollTop = $('bench').scrollHeight;
+  if (!PD.on) { const a = $('btnAck'); if (a && a.focus) a.focus({ preventScroll: true }); }
+}
+function ack() { const S = G.S; if (!S || G.busy || !GS.ack(S)) return; JU.play('tick', { g: .14 }); advance(); }
+// 본 장이 날아가고 다음 손님을 부른다. 통과한 장은 오른쪽으로, 돌려보낸 장은 손님 쪽으로
+async function advance() {
+  const S = G.S, pass = S.res && S.res.kind === 'pass', w = $('slipWrap');
+  G.busy = true;
+  JU.play('whoosh', { g: .1, up: pass, dur: .15 });
+  const a = JU.leave(w, { x: pass ? 300 : -300, y: pass ? -24 : 16, rot: pass ? 8 : -10, ms: 170 });
+  await JU.wait(170);
+  if (G.S !== S) return;
+  $('slip').innerHTML = ''; $('ink').className = ''; $('ink').textContent = ''; say(''); $('btnReject').classList.remove('armed');
+  if (a) a.cancel();
+  G.shown = S.coins; $('coinN').textContent = G.shown;
+  const nx = GS.next(S);
+  G.busy = false; drawHud(); note();
+  if (nx === 'end') return endDay();
+  step(0); PD.sync();
+}
+// 엽전이 도장에서 날아와 쌓인다. 한 닢 닿을 때마다 소리 하나 · 숫자 하나
+function earn(from, n) {
+  const to = $('hudCoins'), S = G.S;
+  const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .18 }); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
+  if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
+  const a = JU.mid(from), b = JU.mid(to);
+  JU.float(a.x, a.y - 30, `+${n}냥`, { rise: 170 });
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'flycoin'; document.body.appendChild(c);
+    const dx = (Math.random() - .5) * 90, dy = -30 - Math.random() * 60;
+    const an = c.animate([{ transform: `translate(${a.x - 7}px,${a.y - 7}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - 7 + dx}px,${a.y - 7 + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - 7}px,${b.y - 7}px) scale(.7)`, opacity: 1 }], { duration: 400, delay: 40 + i * Math.max(30, 56 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
+    an.onfinish = () => { c.remove(); land(i); };
+  }
+}
+
+// ---------- 하루 마감 ----------
+async function endDay() {
+  const S = G.S; if (!S || G.ended) return;
+  G.ended = true; G.run = false; G.busy = true; JU.rush = false; bedStop();
+  const r = GS.result(S), reg = REGS[S.di];
+  GS.note(db, S);
+  const rec = db.day[reg.id] || (db.day[reg.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
+  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
+  $('slip').innerHTML = ''; say(''); note('');
+  const missed = S.log.filter(x => !x.ok).map(x => GS.review(x)).map(v => v.bad
+    ? `<tr><th>${esc(v.bad.s)}</th><td>${esc(lab(v.bad.rel))}</td><td><s>${esc(v.bad.now)}</s> → <b>${v.bad.all.map(esc).join(' · ')}</b></td></tr>`
+    : `<tr><th>${esc(v.mark.s)}</th><td>${esc(lab(v.mark.rel))}</td><td><b>${esc(v.mark.v)}</b> · 맞는 값인데 돌려보냈다</td></tr>`).join('');
+  const nextDay = REGS[S.di + 1];
+  const verdict = r.pass ? `${R.pass}냥을 넘겼다. ${esc(reg.han)}까지 뗐다.` : r.closed ? '벌점이 다 차서 문을 닫았다.' : r.practice ? (r.profit >= R.pass ? `연습이라 뗀 것으로 치지는 않는다. 빠르기 보통이나 장날에 지난 규정을 섞어서 ${R.pass}냥을 넘기면 뗀다.` : `연습. ${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`) : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`;
+  ov('end', `<h2>하루 마감 · ${NTH[S.di]} 날 <small>${esc(reg.han)} · ${PACE[S.pace]}</small></h2>
+    <p>손님 ${r.n}명 가운데 <b>${r.ok}장</b>을 바르게 검수했다${r.miss ? `. 잘못 찍은 것 ${r.miss}장` : ''}${r.lost ? `. 기다리다 간 손님 ${r.lost}명` : ''}${r.left ? `. 문을 닫아 못 본 손님 ${r.left}명` : ''}.</p>
+    <dl class="ledger"><dt>검수 삯</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>고쳐 적은 덤${r.caught ? ` (잡아낸 ${r.caught}개 가운데 ${r.fixed}개)` : ''}</dt><dd id="ldFix">0</dd><dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
+    <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${verdict}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    ${missed ? `<h3>오늘 잘못 본 것</h3><table class="missed">${missed}</table>` : ''}
+    <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${nextDay ? `<button class="big ghost" data-act="nextday" data-k="nextday">다음 날 · ${esc(nextDay.han)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">날 고르기</button></div>`);
+  // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 합계에 쾅
+  JU.play('drum', { f: 80, g: .7 });
+  await JU.wait(240);
+  await JU.count($('ldFee'), 0, r.fees, { ms: 400, note: 5 });
+  JU.play('rim'); await JU.wait(130);
+  if (r.bonus) { await JU.count($('ldBonus'), 0, r.bonus, { ms: 280, note: 8 }); JU.play('rim'); await JU.wait(130); }
+  if (r.fixes) { await JU.count($('ldFix'), 0, r.fixes, { ms: 220, note: 10 }); JU.play('rim'); await JU.wait(130); }
+  await JU.wait(160);
+  if (G.S !== S || G.ovId !== 'end') return;
+  $('ldFee').textContent = r.fees; $('ldBonus').textContent = r.bonus; $('ldFix').textContent = r.fixes; $('ldSum').textContent = r.profit;
+  $('ldVerdict').style.visibility = 'visible';
+  if (r.pass) { JU.bang($('ldSum'), { color: SEAL, shake: $('ovBox'), power: 7 }); JU.play('gong', { at: .05, g: firstPass ? .5 : .3 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); const m = JU.mid($('ldSum')); JU.burst(m.x, m.y, { n: 26, shape: 'coin', colors: BRASS, speed: 460, size: 6, life: 1000, spread: Math.PI * 1.2 }); }
+  else { JU.play('thud', { g: .5 }); JU.punch($('ldSum'), { s: 1.12 }); }
+  G.busy = false; PD.sync();
+}
+
+// ---------- 겹쳐 뜨는 창 ----------
+function ov(id, html, done) {
+  G.ovId = id; G.ovDone = done || null;
+  $('ovBody').innerHTML = html; $('ov').hidden = false; $('ovBody').scrollTop = 0;
+  JU.enter($('ovBox'), { y: 18, ms: 180, s: .98 });
+  PD.sync();
+  if (!PD.on) { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
+}
+function ovClose() {
+  if ($('ov').hidden || G.ovId === 'end' || G.ovId === 'intro') return;      // 하루 마감 · 하루 시작 창은 제 단추로만 닫힌다
+  $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 });
+  G.last = 0;
+  const f = G.ovDone; G.ovDone = null; if (f) f();
+  PD.sync();
+}
+function bookBody() {
+  const reg = G.tabs[G.tab], S = G.S;
+  const tables = D.tables.filter(t => t.reg === reg).map(t => `<h3>${esc(t.title)}</h3><table class="book"><tr><th></th>${t.cols.map(c => `<th>${esc(LAB[c][0])}${LAB[c][1] ? `<i>${esc(LAB[c][1])}</i>` : ''}</th>`).join('')}</tr>${t.rows.map(r => `<tr><th><b>${esc(r[0])}</b>${KO[r[0]] ? `<i>${esc(KO[r[0]])}</i>` : ''}</th>${r.slice(1).map(vs => `<td>${vs.map(v => `<span class="tv"><b>${esc(v)}</b>${KO[v] ? `<i>${esc(KO[v])}</i>` : ''}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</table>`).join('');
+  return `<h2>규정집 <small id="bookQ"></small></h2>
+    <div class="tabs">${G.tabs.map((r, i) => `<button class="tabb${i === G.tab ? ' on' : ''}" data-tab="${i}" data-k="tab${i}">${esc(REGS[r].han)}</button>`).join('')}${G.tabs.length > 1 ? '<kbd class="padonly">L</kbd><kbd class="padonly">R</kbd>' : ''}</div>
+    <p class="fine">${esc(REGS[reg].sub)}.${S && G.run && clocked(S) ? ' 펴 보는 동안에도 손님은 온다.' : ''}</p>${tables}
+    <div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
+}
+// reg 를 주면 그 장으로 편다. 안 주면 지금 짚은(짚고 있는) 줄의 규정, 없으면 처방전 첫 줄의 규정, 그것도 없으면 오늘 새 규정
+function openBook(reg, only) {
+  const S = G.S, back = G.ovId === 'intro' ? intro : null;
+  if (!$('ov').hidden && G.ovId !== 'intro') return;
+  G.tabs = only !== undefined ? [only] : S ? S.act.slice() : REGS.map((_, i) => i);
+  if (reg === undefined && S && S.desk && S.phase === 'check') {
+    const cur = PD.cur() || document.activeElement, k = S.mark || (cur && cur.dataset && cur.dataset.tk) || '0-0';
+    reg = S.desk.lines[+k.split('-')[0]].reg;
+  }
+  G.tab = Math.max(0, G.tabs.indexOf(reg === undefined ? (S ? S.di : 0) : reg));
+  JU.play('paper', { g: .3, dur: .16 });
+  ov('book', bookBody(), back);
+  drawDue();
+}
+function tab(i) {
+  if (G.ovId !== 'book' || $('ov').hidden || G.tabs.length < 2) return;
+  G.tab = ((i % G.tabs.length) + G.tabs.length) % G.tabs.length;
+  $('ovBody').innerHTML = bookBody(); $('ovBody').scrollTop = 0; JU.play('paper', { g: .2, dur: .09 }); JU.play('tick', { f: JU.note(8 + G.tab), g: .1 });
+  drawDue(); PD.sync();
+}
+function openHow() {
+  if (!$('ov').hidden && G.ovId !== '') return;
+  JU.play('paper', { g: .3 });
+  const m = R.pace.mid, f = R.pace.fast;
+  ov('how', `<h2>놀이법</h2>
+    <ol>
+      <li>손님이 처방전을 내민다. 적힌 값은 모두 맞거나, <b>딱 하나</b>가 틀렸다.</li>
+      <li>틀린 데가 없으면 <b class="han hap">合</b>(통과). 틀린 값이 있으면 그 값을 <b>짚고</b> <b class="han toe">退</b>(돌려보냄).</li>
+      <li>바르게 검수하면 삯 ${R.fee}냥. 연달아 맞히면 덤이 ${R.combo}냥까지 붙고, 깔린 가락이 한 겹씩 두꺼워진다.</li>
+      <li>틀린 값을 잡아내면 <b>바른 값</b>을 묻는다. 맞히면 덤 ${R.fix}냥, 틀려도 벌은 없다.</li>
+      <li>잘못 찍으면 벌점. 벌점 ${R.strikes}개면 그날은 문을 닫는다.</li>
+      <li>손님은 계속 온다. 기다리는 자리는 ${R.seats}개이고, 넘치면 가장 오래 기다린 손님이 그냥 간다(벌점은 없고 삯만 놓친다). <b>규정집</b>은 언제든 펴 볼 수 있지만 그동안에도 손님은 온다.</li>
+      <li>하루에 손님 ${R.day}명. 문을 닫지 않고 <b>${R.pass}냥</b>을 벌면 그날의 규정까지 뗀 것이다.</li>
+    </ol>
+    <p class="fine">빠르기: <b>느긋</b>은 시계가 없는 연습(뗀 것으로 치지 않는다), <b>보통</b>은 손님이 ${m[0]}초에서 ${m[1]}초 간격, <b>장날</b>은 ${f[0]}초에서 ${f[1]}초 간격으로 온다. 「그날 규정만」도 연습으로 친다(첫째 날은 빼고).</p>
+    <p class="fine">글쇠: 값을 누르면 짚는다. <b>F</b> 退 · <b>J</b> 合 · <b>R</b> 규정집 · 화살표로 값을 옮기고 Enter 로 짚는다 · 바른 값 고르기는 1 2 3.</p>
+    <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 값을 옮기고 <b>A</b> 짚기, <b>L</b> 退, <b>R</b> 合(ZL · ZR 도 같다), <b>B</b> 짚은 것 떼기 · 창 닫기, <b>+</b> 규정집(펴 놓고 L · R 로 장을 넘긴다), <b>−</b> 놀이법.</p>
+    <p class="fine">도장은 깔린 박의 다음 칸에 맞춰 떨어진다. 줄 왼쪽의 작은 글자(${SHORT.join(' ')})는 그 줄이 어느 규정인지를 뜻하고, 붉게 칠해진 것이 그날 새로 든 규정이다.</p>
+    <p class="fine">값과 연결은 모두 한의카드 방제패(方劑 總論) 덱에서 가져왔다. 틀린 값은 같은 표의 다른 칸에서 가져오되, 표로 보아 분명히 틀린 것만 쓴다.</p>
+    <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
+}
+function openQuit() {
+  if (!$('ov').hidden) return;
+  ov('quit', `<h2>오늘 장사를 그만둘까</h2><p>그만두면 오늘 본 처방전은 기록에 남지 않는다.</p><div class="row"><button class="big" data-act="close" data-k="close">계속 본다</button><button class="big ghost" data-act="home" data-k="home">그만둔다</button></div>`);
+}
+
+// ---------- 누르기 ----------
+const ACT = {
+  how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, open: openShop, ack,
+  pass: () => stamp('pass'), reject: () => stamp('reject'),
+  sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
+  swap() { db.padSwap = !db.padSwap; save(); PD.note(); },
+  pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); },
+  solo() { db.solo = !db.solo; save(); setOpts(); JU.play('tick', { g: .14 }); },
+  again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
+  nextday() { const di = G.S.di + 1; $('ov').hidden = true; G.ovId = ''; start(di); },
+  home() { title(); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button');
+  if (!t) { if (e.target === $('ov')) ovClose(); return; }
+  JU.unlock();
+  if (t.dataset.tk) return mark(t.dataset.tk);
+  if (t.dataset.fix !== undefined) return pickFix(+t.dataset.fix);
+  if (t.dataset.tab !== undefined) return tab(+t.dataset.tab);
+  if (t.dataset.reg !== undefined) return openBook(+t.dataset.reg);
+  if (t.dataset.day !== undefined) return start(+t.dataset.day);
+  if (t.dataset.bookday !== undefined) return openBook(+t.dataset.bookday, +t.dataset.bookday);
+  const f = ACT[t.dataset.act]; if (f) f(t);
+});
+// 도장이 찍히는 동안 · 장부가 적히는 동안 한 번 더 누르면 남은 연출을 건너뛴다
+document.addEventListener('pointerdown', () => { if (G.busy) JU.rush = true; });
+// 화살표로 값(또는 바른 값 후보) 사이를 옮긴다
+function arrow(key) {
+  const S = G.S; if (!S || !G.run) return false;
+  const sel = S.phase === 'check' ? '.tok' : S.phase === 'fix' ? '.chip' : '', ls = sel ? Array.from($('bench').querySelectorAll(sel)).filter(b => !b.disabled) : [];
+  if (!ls.length) return false;
+  const cur = ls.indexOf(document.activeElement);
+  let to = 0;
+  if (cur >= 0) {
+    if (key === 'ArrowLeft') to = (cur - 1 + ls.length) % ls.length;
+    else if (key === 'ArrowRight') to = (cur + 1) % ls.length;
+    else if (sel === '.chip') to = cur;
+    else { const p = ls[cur].dataset.tk.split('-').map(Number), li = p[0] + (key === 'ArrowUp' ? -1 : 1), row = ls.filter(b => +b.dataset.tk.split('-')[0] === li); to = row.length ? ls.indexOf(row[Math.min(p[1], row.length - 1)]) : cur; }
+  }
+  ls[to].focus({ preventScroll: false }); if (to !== cur) JU.play('tick', { g: .05, f: JU.note(8) });
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { ovClose(); return; }
+  // 글자 글쇠는 자리(code)로 읽는다: 한글 자판 상태에서도 F · J · R · M 이 그대로 먹는다
+  const k = /^Key[A-Z]$/.test(e.code || '') ? e.code[3].toLowerCase() : e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (G.busy && (k === 'Enter' || k === ' ')) JU.rush = true;
+  if (k === 'm') return ACT.sound();
+  if (!$('ov').hidden) {
+    if (G.ovId === 'book') { if (k === 'ArrowLeft') tab(G.tab - 1); else if (k === 'ArrowRight') tab(G.tab + 1); else if (k === 'r') ovClose(); }
+    return;
+  }
+  if (!G.S || !G.run || e.repeat) return;
+  if (k === 'f') { e.preventDefault(); return stamp('reject'); }
+  if (k === 'j') { e.preventDefault(); return stamp('pass'); }
+  if (k === 'r') return openBook();
+  if (G.S.phase === 'fix' && /^[1-3]$/.test(k)) return pickFix(+k - 1);
+  if (k.indexOf('Arrow') === 0 && arrow(k)) e.preventDefault();
+});
+
+// ---------- 컨트롤러 ----------
+const padL = () => { if (!$('ov').hidden) { if (G.ovId === 'book') tab(G.tab - 1); } else stamp('reject'); };
+const padR = () => { if (!$('ov').hidden) { if (G.ovId === 'book') tab(G.tab + 1); } else stamp('pass'); };
+PD.init({
+  root: () => !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle'),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : 'g' + (G.S.desk ? G.S.desk.no : 0) + G.S.phase,
+  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.day !== undefined) || null : ls.find(e => e.id === 'btnAck') || ls.find(e => e.classList.contains('chip')) || ls.find(e => e.classList.contains('tok')) || null,
+  zone: el => el.closest('#hud') ? 'hud' : el.closest('#bench') ? 'slip' : el.closest('#regs') ? 'regs' : el.closest('#pads') ? 'pads' : '',
+  wrap: el => el.classList.contains('tok') || el.classList.contains('chip'),
+  scroll: () => !$('ov').hidden ? $('ovBody') : null,
+  swap: () => db.padSwap, note: padNote,
+  move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
+  any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  on: {
+    back: () => { if (!$('ov').hidden) ovClose(); else if (G.S && G.S.mark) mark(G.S.mark); },
+    l: padL, zl: padL, r: padR, zr: padR,
+    plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); else if (G.ovId === 'intro') openBook(); } else if (G.S) openBook(); },
+    minus: () => { if (!$('ov').hidden) { if (G.ovId === 'how') ovClose(); } else openHow(); },
+  },
+});
+
+// ---------- 시작 ----------
+function boot(d) {
+  load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  title();
+  if (Q.has('day')) start(Math.max(0, Math.min(REGS.length - 1, +Q.get('day'))));
+  if (!JU.fast) requestAnimationFrame(frame);
+}
+window.GEOMSU = { G, D, R, GS, step, db: () => db };
+if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+
+</script>
+</body>
+</html>

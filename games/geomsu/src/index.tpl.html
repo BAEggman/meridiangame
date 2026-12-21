@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>처방전 검수대</title>
+<meta name="claude:search" content="方劑 總論을 외우는 검수 놀이. 손님이 내민 처방전의 값 가운데 틀린 것이 있으면 짚어서 退 도장으로 돌려보내고, 없으면 合 도장으로 통과시킨다. 날마다 十劑, 七方, 八法, 劑型과 煎法, 처방 이름 붙이는 법 같은 규정이 하나씩 늘고 손님 줄이 밀린다. 쪽빛 보자기 위의 붉은 괘선 처방전과 놋쇠 도장으로 된 한의학 암기 게임이며, 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">方劑 總論</p>
+      <h1>처방전 검수대</h1>
+      <p class="lead">손님이 처방전을 내민다. 틀린 데가 없으면 <b class="hap">合</b>, 틀린 값이 있으면 짚고 <b class="toe">退</b>. 날마다 규정이 하나씩 늘고, 손님은 기다려 주지 않는다.</p>
+    </header>
+    <ol id="days" aria-label="날 고르기"></ol>
+    <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" id="btnSolo" data-act="solo" data-k="solo"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudDay"></span><span id="hudWho"></span><span class="sp"></span>
+      <span class="stat" id="hudRun" aria-label="연속"></span>
+      <span class="stat" id="hudStrikes" aria-label="벌점"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b>냥</span>
+      <button class="mini" id="btnBook" data-act="book">규정집<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <div id="desk">
+      <aside id="queue" aria-label="기다리는 손님">
+        <div id="qLab">기다리는 손님</div>
+        <div id="seats"></div>
+        <div id="dueBox"><div id="due"><i></i></div><span id="dueLab">다음 손님</span></div>
+      </aside>
+      <main id="bench">
+        <div id="slipWrap"><article id="slip"></article><div id="ink" aria-hidden="true"></div></div>
+        <div id="say" aria-live="polite"></div>
+      </main>
+      <aside id="regs" aria-label="오늘의 규정"></aside>
+    </div>
+    <footer id="pads">
+      <button class="stamp toe" id="btnReject" data-act="reject" aria-label="退 돌려보냄"><b>退</b><span>돌려보냄</span><kbd class="keyonly">F</kbd><kbd class="padonly">L</kbd></button>
+      <p id="padMid"></p>
+      <button class="stamp hap" id="btnPass" data-act="pass" aria-label="合 통과"><b>合</b><span>통과</span><kbd class="keyonly">J</kbd><kbd class="padonly">R</kbd></button>
+    </footer>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
