@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 output/
 dist/
+
+# games/: 한의카드에서 꺼낸 덱과 화면 사진은 올리지 않는다
+games/.decks/
+games/*/shots/

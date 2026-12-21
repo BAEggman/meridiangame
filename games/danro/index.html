@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단로 · 精神氣血津液 짓기</title>
+<meta name="description" content="몸 안의 화로에서 氣와 血과 津液을 지어내는 암기 게임. 재료를 고르고 肺, 胸中, 脾胃, 中焦, 腎, 命門, 下焦, 脈中 여덟 화로 가운데 맞는 곳에 넣어 불을 때면 元氣, 宗氣, 營氣, 衛氣, 血, 津液이 나온다. 주문서를 장작 안에 채우며 닷새를 버틴다. 한의학 精神氣血津液 단원의 생성 과정을 외우는 데 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#1a1512; --bg2:#241c17; --card:#2e241d; --line:rgba(255,236,210,.13); --ink:#f6ecdf; --dim:#b9a793;
+  --ember:#ff8a3c; --ember2:#d9541e; --gold:#f2c15a; --jade:#7fd1ae; --bad:#ff7b6b; --blood:#c8323a;
+  --serif:"Nanum Myeongjo","AppleMyungjo","Songti SC","STSong","Noto Serif KR","Noto Serif CJK KR","Batang",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:radial-gradient(110% 80% at 50% 100%,#3a2216 0%,var(--bg2) 45%,var(--bg) 100%);word-break:keep-all;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:1180px;margin:0 auto}
+kbd{font:600 10.5px var(--sans);background:rgba(0,0,0,.3);border-radius:5px;padding:1px 5px;margin-left:6px;color:var(--dim)}
+[hidden]{display:none !important}
+
+/* 처음 화면 */
+#scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
+.pot{width:58px;height:46px;border-radius:10px 10px 24px 24px;background:linear-gradient(180deg,#5a4636,#2e241d);border:2px solid #0d0907;position:relative;box-shadow:0 14px 26px -6px var(--ember)}
+.pot span{position:absolute;left:50%;bottom:-13px;width:26px;height:26px;margin-left:-13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#ffd27a,var(--ember) 55%,transparent 72%);animation:flick 1.1s infinite alternate}
+@keyframes flick{from{transform:scale(.9) translateY(1px);opacity:.8}to{transform:scale(1.12) translateY(-2px);opacity:1}}
+.over{margin:0;letter-spacing:.4em;font-size:12px;color:var(--dim);padding-left:.4em}
+h1{font:800 clamp(40px,7vw,62px)/1.05 var(--serif);margin:0;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.4)}
+h1 small{font-size:.42em;color:var(--ember);margin-left:.35em;letter-spacing:.1em}
+.lead{max-width:580px;margin:4px 0 6px;line-height:1.75;font-size:15.5px;color:#eadccb}
+.lead b{color:var(--gold);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.big{background:linear-gradient(180deg,#ff9d55,var(--ember2));color:#2a1204;font-weight:800;font-size:18px;padding:13px 26px;border-radius:14px;box-shadow:0 5px 0 #8f3410,0 12px 24px rgba(0,0,0,.35)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #8f3410}
+.big kbd{color:#2a1204;background:rgba(0,0,0,.15)}
+.pill{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.pill:disabled{opacity:.4;cursor:default}
+.mini{border:1px solid var(--line);background:rgba(0,0,0,.3);padding:4px 10px;border-radius:8px;font-size:12.5px}
+.fine{color:var(--dim);font-size:12.5px;line-height:1.6;margin:0;font-weight:400}
+p.fine{max-width:580px}
+
+/* 판 */
+#scrGame{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 12px 10px;gap:8px}
+#hud{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--dim);flex-wrap:wrap}
+#hud .sp{flex:1}
+#hud b{color:#fff}
+#hudFuel{display:flex;align-items:center;gap:6px;color:var(--ember);font-weight:700}
+#hudFuel .pips{display:flex;gap:2px}
+#hudFuel .pips i{width:7px;height:14px;border-radius:2px;background:var(--ember);box-shadow:0 0 6px rgba(255,138,60,.6)}
+#hudFuel .pips i.off{background:#4a3a2e;box-shadow:none}
+#hudHearts{color:var(--bad);letter-spacing:2px;font-size:15px}
+#hudHearts .off{color:#4a3a2e}
+#hudCoins{color:var(--gold);font-weight:700}
+#main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(230px,1fr) minmax(330px,1.35fr) minmax(210px,.9fr);gap:10px}
+.col{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.col h3{margin:0;font-size:13px;color:var(--gold);font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#orderList{display:flex;flex-direction:column;gap:7px}
+.order{background:linear-gradient(180deg,#f4e6c9,#e4d0a6);color:#2a1d10;border-radius:10px;padding:8px 10px 8px 12px;border:2px solid #1b120b;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.order .obtn{display:block;width:100%;text-align:left;color:inherit;padding:0}
+.order .obtn:disabled{cursor:default}
+.order kbd{position:absolute;right:8px;bottom:6px;margin:0;background:rgba(0,0,0,.14);color:#5b4630}
+.order small{display:block;font-size:11px;color:#7a6243;font-weight:700}
+.order b{font:800 19px/1.25 var(--serif)}
+.order b i{font:600 12px var(--sans);font-style:normal;color:#6b5a45;margin-left:3px}
+.order .toks{font:800 16px/1.35 var(--serif)}
+.order .toks i{font:600 11.5px var(--sans);font-style:normal;color:#6b5a45}
+.order .pay{position:absolute;right:8px;top:7px;font-size:11.5px;font-weight:700;color:#8a5a12}
+.order.done{opacity:.5;filter:saturate(.4)}
+.order.done::after{content:"냄";position:absolute;right:10px;bottom:6px;font:800 20px var(--serif);color:var(--blood);border:2px solid var(--blood);border-radius:6px;padding:0 6px;transform:rotate(-8deg)}
+.order.can{box-shadow:0 0 0 3px var(--jade),0 3px 8px rgba(0,0,0,.35)}
+.order.miss{animation:shake .4s}
+.order .who{display:inline-block;margin-top:4px;padding:0;font-size:11.5px;font-weight:700;color:#7a3d12;text-decoration:underline}
+#btnEnd.sure{border-color:var(--bad);color:var(--bad)}
+#furs{flex:1;display:grid;grid-template-columns:20px 1fr 1fr 1fr 62px;grid-template-rows:repeat(3,1fr);gap:8px;min-height:210px}
+.zone{display:flex;align-items:center;justify-content:center;font:800 13px var(--serif);color:var(--dim);border-right:2px solid var(--line)}
+.fur{position:relative;border-radius:14px 14px 22px 22px;background:linear-gradient(180deg,#56443a,#2c221b);border:2px solid #0d0907;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px 10px;box-shadow:inset 0 -10px 16px -8px rgba(255,138,60,.45),0 3px 8px rgba(0,0,0,.4);transition:transform .12s,box-shadow .12s}
+.fur b{font:800 clamp(19px,2.6vh,25px)/1.1 var(--serif);color:#fff}
+.fur i{font-style:normal;font-size:11.5px;color:var(--dim)}
+.fur kbd{position:absolute;top:4px;right:5px;margin:0}
+.fur.vein{grid-column:5;grid-row:1 / span 3;border-radius:30px;background:linear-gradient(180deg,#7a2a30,#3a1518);box-shadow:inset 0 0 18px rgba(200,50,58,.5),0 3px 8px rgba(0,0,0,.4);gap:6px}
+.fur.vein b{line-height:1.25}
+@media (hover:hover){.fur:not(:disabled):hover{transform:translateY(-2px);box-shadow:inset 0 -14px 20px -8px rgba(255,138,60,.8),0 6px 14px rgba(0,0,0,.5)}}
+.fur.ready{border-color:var(--ember)}
+.fur.hit{animation:glow .7s}
+.fur.miss{animation:shake .4s;border-color:var(--bad)}
+@keyframes glow{0%{box-shadow:0 0 0 0 var(--gold)}40%{box-shadow:0 0 0 9px rgba(242,193,90,.55),inset 0 -20px 30px -6px var(--ember)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#mats{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.mat{position:relative;border-radius:10px;border:2px solid #0d0907;background:linear-gradient(180deg,#f6eedb,#e6d8ba);color:#1c1612;padding:6px 9px 5px;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:0;box-shadow:0 3px 7px rgba(0,0,0,.4)}
+.mat b{font:800 18px/1.15 var(--serif)}
+.mat i{font-style:normal;font-size:10.5px;color:#6b5a45}
+.mat u{position:absolute;top:-8px;right:-7px;text-decoration:none;font:800 10.5px var(--sans);background:var(--jade);color:#0d2a1e;border-radius:999px;padding:1px 6px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.mat kbd{position:absolute;top:-8px;left:-6px;margin:0;background:#0d0907}
+.mat.raw{background:linear-gradient(180deg,#dfe9d6,#bccdb0)}
+.mat.base{background:linear-gradient(180deg,#f8e3b0,#e9c877)}
+.mat.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--ember),0 8px 14px rgba(0,0,0,.5)}
+.mat.new{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+#msg{margin:0;text-align:center;min-height:44px;font-size:14.5px;line-height:22px;display:flex;flex-direction:column;justify-content:flex-end}
+#msgRes{color:#eadccb}
+#msgAsk{font-weight:600;color:#fff}
+#msg b{color:var(--gold)}
+#msg .bad{color:var(--bad)}
+#msg .good{color:var(--jade)}
+#tongs b{color:var(--ember)}
+
+/* 겹쳐 뜨는 창 */
+#ov{position:fixed;inset:0;background:rgba(10,6,4,.76);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.panel{width:min(100%,760px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#35281f,#231a14);border:1px solid rgba(255,236,210,.2);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.panel h2{font:800 clamp(20px,3.4vh,26px)/1.3 var(--serif);margin:0 0 6px;color:#fff}
+.panel h2 .em{color:var(--gold)}
+.panel h3{font-size:13px;color:var(--dim);font-weight:600;margin:16px 0 7px}
+.panel p{margin:6px 0;line-height:1.65;font-size:14.5px;color:#eadccb}
+.panel ol{margin:6px 0;padding-left:20px;line-height:1.75;font-size:14.5px;color:#eadccb}
+.panel b{color:var(--gold)}
+.next{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px 18px;background:linear-gradient(180deg,rgba(35,26,20,0),#231a14 30%);border-radius:0 0 18px 18px}
+.flist{display:flex;flex-direction:column;gap:5px}
+.f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.f b{font:800 16px var(--serif);color:#fff}
+.f b i{font:600 11px var(--sans);font-style:normal;color:var(--dim);margin-left:2px}
+.f em{font-style:normal;font:800 15px var(--serif);color:#2a1204;background:var(--ember);border-radius:7px;padding:1px 8px}
+.f .ar{color:var(--dim)}
+.f.x{border-color:rgba(255,123,107,.5)}
+.f.x .tag{color:var(--bad);font-size:12px;font-weight:700;margin-left:auto}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.entry{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.entry h4{margin:0;font:800 19px var(--serif);color:#fff;display:flex;align-items:baseline;gap:6px}
+.entry h4 i{font:600 12px var(--sans);font-style:normal;color:var(--dim)}
+.entry h4 .mini{margin-left:auto}
+.entry .f{background:none;border:0;padding:0}
+.entry dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12.5px;color:#eadccb}
+.entry dt{color:var(--dim)}
+.entry dd{margin:0}
+.entry.shut .f,.entry.shut dl{filter:blur(0);color:var(--dim)}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap}
+.sumrow div{flex:1;min-width:120px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--dim)}
+.sumrow b{display:block;font:800 22px var(--serif);color:var(--gold)}
+
+@media (max-width:820px){
+  #scrGame{padding:5px 8px 6px;gap:5px}
+  #hud{gap:6px 8px;font-size:12px}
+  #hud .long{display:none}
+  #hud .mini{padding:3px 8px;font-size:12px}
+  #hud kbd{display:none}
+  #hudFuel .pips i{width:5px;height:12px}
+  #main{display:flex;flex-direction:column;gap:5px}
+  .col{padding:6px 8px;gap:5px;border-radius:11px}
+  .col h3{font-size:12px}
+  #orders{flex:none}
+  #orderList{flex-direction:row;overflow-x:auto;gap:8px;padding:4px 4px 5px}
+  .order{flex:none;width:auto;min-width:138px;max-width:210px;padding:6px 8px 6px 9px}
+  .order b{font-size:17px}.order .toks{font-size:14px}
+  .order .pay{position:static;display:block;margin-top:2px}
+  .order kbd{display:none}
+  #body{flex:1.2}
+  #furs{grid-template-columns:16px 1fr 1fr 1fr 48px;gap:5px;min-height:150px}
+  .fur{padding:3px 2px 6px;border-radius:10px 10px 16px 16px}
+  .fur b{font-size:18px}.fur i{font-size:10px}
+  .fur kbd,.mat kbd{display:none}
+  #shelf{flex:1}
+  .mat{min-width:56px;padding:5px 7px 4px}
+  .mat b{font-size:16px}
+  #msg{font-size:13px;line-height:19px;min-height:38px}
+  .panel{padding:16px 14px}
+  .next{bottom:-16px;margin:14px -14px -16px;padding:10px 14px 14px}
+  .book{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <div class="pot" aria-hidden="true"><span></span></div>
+    <p class="over">精神氣血津液 짓기</p>
+    <h1>단로<small>丹爐</small></h1>
+    <p class="lead">몸 안에는 화로가 여덟 있어. <b>재료</b>를 골라 <b>맞는 화로</b>에 넣고 불을 때면 元氣 · 宗氣 · 營氣 · 衛氣 · 血 · 津液이 나와. 주문서를 <b>장작이 떨어지기 전에</b> 채워 닷새를 버텨 봐.</p>
+    <button class="big" data-act="start">불 지피기<kbd>Enter</kbd></button>
+    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button></div>
+    <p class="fine" id="best"></p>
+    <div class="row plat"><a class="pill" href="../" style="color:inherit;text-decoration:none">다른 게임</a></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud"><span id="hudDay"></span><span id="hudFuel"></span><span class="sp"></span><span id="hudHearts"></span><span id="hudCoins"></span><button class="mini" data-act="book">도감<kbd>B</kbd></button><button class="mini" id="btnEnd" data-act="endday">오늘 끝내기</button><button class="mini" data-act="quit">그만</button></header>
+    <div id="main">
+      <div id="orders" class="col"><h3>주문서 <span class="fine">산물을 골라 주문서를 누르면 내줘</span></h3><div id="orderList"></div></div>
+      <div id="body" class="col"><h3>화로 <span id="tongs" class="fine"></span></h3><div id="furs"></div></div>
+      <div id="shelf" class="col"><h3>선반 <span class="fine">재료는 둘까지</span></h3><div id="mats"></div></div>
+    </div>
+    <p id="msg" aria-live="polite"><span id="msgRes"></span><span id="msgAsk"></span></p>
+  </section>
+
+  <div id="ov" hidden><div id="ovBody" class="panel"></div></div>
+</div>
+<script>
+const DATA = {"items":[{"h":"父母","k":"부모","kind":"raw","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"飮食物","k":"음식물","kind":"raw","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"天陽之氣","k":"천양지기","kind":"raw","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"先天之精","k":"선천지정","kind":"base","funcs":[],"alias":[{"h":"先天精氣","k":"선천정기"}],"attrs":[],"where":[],"also":[]},{"h":"水穀精氣","k":"수곡정기","kind":"base","funcs":[],"alias":[{"h":"水穀之氣","k":"수곡지기"},{"h":"水穀精微","k":"수곡정미"}],"attrs":[],"where":[],"also":[]},{"h":"淸氣","k":"청기","kind":"base","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"後天之精","k":"후천지정","kind":"made","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"腎中精氣","k":"신중정기","kind":"made","funcs":[],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"天癸","k":"천계","kind":"made","funcs":[{"h":"月經來潮","k":"월경내조","u":1}],"alias":[],"attrs":[],"where":[],"also":[]},{"h":"元氣","k":"원기","kind":"made","funcs":[{"h":"生命原動力","k":"생명원동력","u":1},{"h":"生長發育","k":"생장발육","u":1},{"h":"生殖","k":"생식","u":1}],"alias":[{"h":"眞氣","k":"진기","u":1},{"h":"原氣","k":"원기","u":1},{"h":"生氣","k":"생기","u":1},{"h":"眞元之氣","k":"진원지기","u":1},{"h":"先天之氣","k":"선천지기","u":1}],"attrs":[],"where":[{"h":"腎","k":"신","u":0},{"h":"三焦","k":"삼초","u":1}],"also":[]},{"h":"宗氣","k":"종기","kind":"made","funcs":[{"h":"呼吸","k":"호흡","u":1},{"h":"言語","k":"언어","u":1},{"h":"聲音","k":"성음","u":1},{"h":"貫心脈","k":"관심맥","u":1},{"h":"行氣血","k":"행기혈","u":1},{"h":"經絡循環","k":"경락순환","u":1}],"alias":[],"attrs":[],"where":[{"h":"膻中","k":"전중","u":1},{"h":"氣海","k":"기해","u":1},{"h":"氣街","k":"기가","u":1},{"h":"息道","k":"식도","u":1},{"h":"虛里","k":"허리","u":1}],"also":[]},{"h":"營氣","k":"영기","kind":"made","funcs":[{"h":"化血","k":"화혈","u":1},{"h":"營養","k":"영양","u":0}],"alias":[{"h":"營陰","k":"영음","u":1},{"h":"營血","k":"영혈","u":1}],"attrs":[{"h":"淸","k":"청","u":1},{"h":"五十周","k":"오십주","u":0},{"h":"陰","k":"음","u":1},{"h":"內","k":"내","u":1},{"h":"主靜主守","k":"주정주수","u":1}],"where":[{"h":"脈中","k":"맥중","u":0},{"h":"十二經脈","k":"십이경맥","u":1},{"h":"任督脈","k":"임독맥","u":1}],"also":[]},{"h":"衛氣","k":"위기","kind":"made","funcs":[{"h":"防禦","k":"방어","u":1},{"h":"溫養","k":"온양","u":1},{"h":"腠理開闔","k":"주리개합","u":1},{"h":"汗液","k":"한액","u":1}],"alias":[{"h":"衛陽","k":"위양","u":1},{"h":"浮氣","k":"부기","u":1},{"h":"濁氣","k":"탁기","u":1}],"attrs":[{"h":"濁","k":"탁","u":1},{"h":"慓悍滑利","k":"표한활리","u":1},{"h":"陽","k":"양","u":1},{"h":"外","k":"외","u":1},{"h":"氣","k":"기","u":1},{"h":"五十周","k":"오십주","u":0},{"h":"晝","k":"주","u":1},{"h":"夜","k":"야","u":1}],"where":[{"h":"脈外","k":"맥외","u":1},{"h":"足少陰","k":"족소음","u":1}],"also":[]},{"h":"津液","k":"진액","kind":"made","funcs":[{"h":"載氣","k":"재기","u":0},{"h":"滋潤","k":"자윤","u":0},{"h":"濡養","k":"유양","u":0}],"alias":[],"attrs":[],"where":[],"also":[{"h":"正常水液","k":"정상수액","u":1},{"h":"汗","k":"한","u":1},{"h":"尿","k":"뇨","u":1}]},{"h":"血","k":"혈","kind":"made","funcs":[{"h":"濡養","k":"유양","u":0},{"h":"營養","k":"영양","u":0},{"h":"滋潤","k":"자윤","u":0},{"h":"運動","k":"운동","u":1},{"h":"感覺","k":"감각","u":1},{"h":"精神活動","k":"정신활동","u":1},{"h":"載氣","k":"재기","u":0}],"alias":[],"attrs":[],"where":[],"also":[]}],"fur":[{"h":"肺","k":"폐","zone":"上"},{"h":"胸中","k":"흉중","zone":"上"},{"h":"脾胃","k":"비위","zone":"中"},{"h":"中焦","k":"중초","zone":"中"},{"h":"腎","k":"신","zone":"下"},{"h":"命門","k":"명문","zone":"下"},{"h":"下焦","k":"하초","zone":"下"},{"h":"脈中","k":"맥중","zone":"脈"}],"rec":[{"out":3,"ins":[0],"at":4,"proof":["정·생장: 先天之精 ↔ 父母","정·생장: 先天之精 ↔ 腎"]},{"out":4,"ins":[1],"at":2,"proof":["기·기기: 水穀之氣 ↔ 飮食物","기·기기: 水穀之氣 ↔ 脾胃"]},{"out":5,"ins":[2],"at":0,"proof":["기·기기: 淸氣 ↔ 天陽之氣","기·기기: 淸氣 ↔ 肺"]},{"out":6,"ins":[4],"at":4,"proof":["정·생장: 後天之精 ↔ 水穀精微","정·생장: 後天之精 ↔ 腎"]},{"out":7,"ins":[3,6],"at":4,"proof":["원·종·영·위: 腎中精氣 ↔ 先天之精","원·종·영·위: 腎中精氣 ↔ 後天之精"]},{"out":8,"ins":[7],"at":4,"proof":["정·생장: 天癸 ↔ 腎中精氣"]},{"out":9,"ins":[7,4],"at":5,"proof":["원·종·영·위: 元氣 ↔ 腎中精氣","원·종·영·위: 元氣 ↔ 水穀精氣","원·종·영·위: 元氣 ↔ 命門"]},{"out":10,"ins":[5,4],"at":1,"proof":["원·종·영·위: 宗氣 ↔ 淸氣","원·종·영·위: 宗氣 ↔ 水穀精氣","원·종·영·위: 宗氣 ↔ 胸中"]},{"out":11,"ins":[4],"at":3,"proof":["원·종·영·위: 營氣 ↔ 水穀精氣","원·종·영·위: 營氣 ↔ 中焦"]},{"out":12,"ins":[4],"at":6,"proof":["원·종·영·위: 衛氣 ↔ 下焦","문답: 水穀精氣 · 營氣와 衛氣를 生成"]},{"out":13,"ins":[4],"at":2,"proof":["혈·기혈: 水穀精氣 ↔ 津液","진액·상호: 津液 ↔ 脾胃運化"]},{"out":14,"ins":[11,13],"at":7,"proof":["혈·기혈: 血 ↔ 營氣","혈·기혈: 血 ↔ 津液","혈·기혈: 血 ↔ 脈中"]}]};
+</script>
+<script>
+'use strict';
+// 단로 — 규칙. 화면 없이 돈다(node 검사에서도 그대로 쓴다).
+(function (root) {
+const DR = root.DR = {};
+
+DR.rng = function (seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+DR.hash = function (a, b) { let h = (2166136261 ^ a) >>> 0; h = Math.imul(h ^ b, 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+DR.shuffle = function (arr, rng) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+
+// 숫자는 여기 한 곳에서 바꾼다.
+DR.RULE = {
+  days: 5, hearts: 3,
+  orders: [3, 3, 3, 4, 4],            // 날마다 주문서 수
+  slack: [5, 4, 4, 4, 4],             // 꼭 필요한 불 수에 얹어 주는 장작
+  clue: [0, 0, .5, 1, 1],             // 주문서가 이름 대신 단서로 올 확률
+  peek: 1,                            // 도감 한 쪽을 펴 보는 값(장작) — 첫날은 거저
+  clot: 3                             // 헛불(氣滯)이 이만큼 쌓이면 血瘀가 되어 장작 하나를 더 잃는다
+};
+// 날마다 주문이 나오는 산물(뒤로 갈수록 깊은 것) · must 는 그날 꼭 끼는 것
+DR.POOL = [
+  { from: ['營氣', '衛氣', '津液', '宗氣'], must: [] },
+  { from: ['營氣', '衛氣', '津液', '宗氣', '後天之精', '血'], must: ['血'] },
+  { from: ['宗氣', '血', '腎中精氣', '營氣', '衛氣', '津液'], must: ['腎中精氣'] },
+  { from: ['元氣', '血', '宗氣', '天癸', '衛氣', '營氣', '津液'], must: ['元氣'] },
+  { from: ['元氣', '血', '宗氣', '天癸', '衛氣', '營氣', '津液', '腎中精氣'], must: ['元氣', '血'] }
+];
+
+DR.ix = function (D) { if (!D._ix) { D._ix = {}; D.items.forEach((it, i) => D._ix[it.h] = i); D._rec = {}; D.rec.forEach(r => D._rec[r.out] = r); } return D._ix; };
+DR.recOf = function (D, item) { DR.ix(D); return D._rec[item]; };
+const key = (ins, at) => ins.slice().sort((a, b) => a - b).join('+') + '@' + at;
+
+// 빈 선반에서 wants 를 차례로 다 지어내는 데 드는 불 수(밑재료는 하루에 한 번만 짓는다)
+DR.steps = function (D, want, st) {
+  const out = [];
+  (function get(item) {
+    const it = D.items[item];
+    if (it.kind === 'raw') return;
+    const r = DR.recOf(D, item);
+    if (it.kind === 'base') { if (!st.base[item]) { r.ins.forEach(get); out.push(r); st.base[item] = true; } return; }
+    if (st.stock[item] > 0) { st.stock[item]--; return; }
+    r.ins.forEach(get); out.push(r);
+  })(want);
+  return out;
+};
+DR.need = function (D, wants) { const st = { base: {}, stock: {} }; return wants.reduce((n, w) => n + DR.steps(D, w, st).length, 0); };
+DR.tier = function (D, item) { return DR.need(D, [item]); };
+
+// 주문서 단서: 그 산물에만 이어진 말이 하나는 들어간다
+const CLUE = [['funcs', '하는 일'], ['alias', '다른 이름'], ['attrs', '성질'], ['where', '도는 곳'], ['also', '딸린 말']];
+DR.clue = function (D, item, rng) {
+  const it = D.items[item], kinds = CLUE.filter(c => it[c[0]].some(x => x.u));
+  if (!kinds.length) return null;
+  const [field, label] = kinds[Math.floor(rng() * kinds.length)];
+  const uniq = DR.shuffle(it[field].filter(x => x.u), rng), rest = DR.shuffle(it[field].filter(x => !x.u), rng);
+  const toks = [uniq[0]];
+  if (field !== 'alias') { const more = uniq.slice(1).concat(rest); if (more.length) toks.push(more[0]); }
+  return { field, label, toks };
+};
+
+DR.newRun = function (D, seed, opt) {
+  DR.ix(D);
+  return { D, seed: seed >>> 0, rng: DR.rng(seed), opt: opt || {}, day: -1, hearts: DR.RULE.hearts, coins: 0, over: false, won: false, hist: [], T: null };
+};
+DR.newDay = function (R) {
+  if (R.over) throw new Error('끝난 밤');
+  const D = R.D, ix = DR.ix(D), U = DR.RULE, d = ++R.day, pool = DR.POOL[Math.min(d, DR.POOL.length - 1)];
+  const n = U.orders[Math.min(d, U.orders.length - 1)];
+  const names = pool.must.slice();
+  DR.shuffle(pool.from.filter(h => !names.includes(h)), R.rng).forEach(h => { if (names.length < n) names.push(h); });
+  DR.shuffle(names, R.rng);
+  const orders = names.map((h, i) => {
+    const want = ix[h], c = R.rng() < U.clue[Math.min(d, U.clue.length - 1)] ? DR.clue(D, want, R.rng) : null;
+    return { id: i, want, clue: c, pay: DR.tier(D, want) + 1, done: false };
+  });
+  const min = DR.need(D, orders.map(o => o.want));
+  const fuel = min + U.slack[Math.min(d, U.slack.length - 1)];
+  R.T = { d, free: d === 0, fuel, fuel0: fuel, min, stock: {}, base: {}, orders, stag: 0, clots: 0, slips: [], peeks: {}, fires: 0, ended: false };
+  return R.T;
+};
+DR.have = function (R, item) { const T = R.T, it = R.D.items[item]; return it.kind === 'raw' ? Infinity : it.kind === 'base' ? (T.base[item] ? Infinity : 0) : (T.stock[item] || 0); };
+
+// 재료 ins(하나 또는 둘)를 화로 at 에 넣고 불을 땐다
+DR.fire = function (R, ins, at) {
+  const T = R.T, D = R.D;
+  if (!T || T.ended) throw new Error('장사 중이 아님');
+  if (T.fuel <= 0) throw new Error('장작이 없음');
+  if (!ins.length || ins.length > 2) throw new Error('재료는 하나나 둘');
+  const cnt = {}; ins.forEach(i => cnt[i] = (cnt[i] || 0) + 1);
+  for (const i in cnt) if (DR.have(R, +i) < cnt[i]) throw new Error('선반에 없는 재료');
+  T.fuel--; T.fires++;
+  const r = D.rec.find(x => key(x.ins, x.at) === key(ins, at));
+  if (r) {
+    ins.forEach(i => { if (D.items[i].kind === 'made') T.stock[i]--; });
+    if (D.items[r.out].kind === 'base') T.base[r.out] = true; else T.stock[r.out] = (T.stock[r.out] || 0) + 1;
+    return { ok: true, out: r.out, rec: r };
+  }
+  // 헛불: 무엇이 틀렸는지 한 마디(재료는 맞고 자리가 다름 / 이 화로에서 그 재료 하나는 쓰임 / 아무것도 아님)
+  const k = ins.slice().sort((a, b) => a - b).join('+');
+  const place = D.rec.find(x => x.ins.slice().sort((a, b) => a - b).join('+') === k);
+  const pair = D.rec.find(x => x.at === at && x.ins.some(i => ins.includes(i)));
+  const why = place ? 'place' : pair ? 'pair' : 'none';
+  T.stag++;
+  let clot = false;
+  if (T.stag >= DR.RULE.clot) { T.stag = 0; T.clots++; clot = true; T.fuel = Math.max(0, T.fuel - 1); }
+  T.slips.push({ kind: 'fire', ins: ins.slice(), at, why });
+  return { ok: false, why, clot };
+};
+// 산물 item 을 주문서 oid 에 내준다
+DR.deliver = function (R, item, oid) {
+  const T = R.T, o = T && T.orders.find(x => x.id === oid);
+  if (!T || T.ended || !o || o.done) throw new Error('내줄 수 없음');
+  if (R.D.items[item].kind !== 'made' || !(T.stock[item] > 0)) throw new Error('선반에 없는 산물');
+  if (item !== o.want) { T.slips.push({ kind: 'deliver', item, want: o.want, oid }); return { ok: false }; }
+  T.stock[item]--; o.done = true; R.coins += o.pay;
+  return { ok: true, pay: o.pay };
+};
+// 도감에서 item 의 조합식을 펴 본다
+DR.peek = function (R, item) {
+  const T = R.T;
+  if (T.free || T.peeks[item]) return { cost: 0 };
+  if (T.fuel < DR.RULE.peek) return { cost: -1 };
+  T.fuel -= DR.RULE.peek; T.peeks[item] = true;
+  return { cost: DR.RULE.peek };
+};
+DR.open = (R, item) => R.T.free || !!R.T.peeks[item];
+// 단서로 온 주문서가 무엇을 찾는지 본다
+DR.reveal = function (R, oid) {
+  const T = R.T, o = T.orders.find(x => x.id === oid);
+  if (!o || !o.clue || o.shown) return { cost: 0 };
+  if (T.fuel < DR.RULE.peek) return { cost: -1 };
+  T.fuel -= DR.RULE.peek; o.shown = true;
+  return { cost: DR.RULE.peek };
+};
+DR.allDone = R => R.T.orders.every(o => o.done);
+// 더 할 수 있는 일이 없다: 장작이 없고, 선반의 산물로 내줄 주문도 없다
+DR.stuck = R => R.T.fuel <= 0 && !R.T.orders.some(o => !o.done && R.T.stock[o.want] > 0);
+DR.endDay = function (R) {
+  const T = R.T; if (T.ended) throw new Error('이미 끝남');
+  T.ended = true;
+  const missed = T.orders.filter(o => !o.done).length, bonus = missed ? 0 : T.fuel;
+  R.hearts -= missed; R.coins += bonus;
+  const sum = { d: T.d, missed, bonus, fires: T.fires, min: T.min, slips: T.slips.length, clots: T.clots };
+  R.hist.push(sum);
+  if (R.hearts <= 0) { R.hearts = 0; R.over = true; R.won = false; }
+  else if (T.d >= DR.RULE.days - 1) { R.over = true; R.won = true; }
+  return sum;
+};
+
+// ---------- 검사 · 가늠용 가상 화공 ----------
+// 조합식마다 know 의 확률로 안다(하루 동안은 같다). 모르면 엉뚱한 화로에 한 번 넣어 보고, 도감을 펴고 나서 짓는다.
+DR.botDay = function (R, know) {
+  const T = R.T, D = R.D;
+  const knows = r => DR.hash(R.seed * 131 + T.d * 17 + 5, r.out) < know;
+  for (const o of T.orders) {
+    const plan = DR.steps(D, o.want, { base: Object.assign({}, T.base), stock: Object.assign({}, T.stock) });
+    let fail = false;
+    for (const r of plan) {
+      if (T.fuel <= 0) { fail = true; break; }
+      if (!knows(r) && !DR.open(R, r.out)) {
+        if (R.rng() < .5) {                                       // 절반은 어림으로 한 번 넣어 본다
+          DR.fire(R, r.ins, (r.at + 1 + Math.floor(R.rng() * (D.fur.length - 1))) % D.fur.length);
+          if (T.fuel <= 0) { fail = true; break; }
+        }
+        if (DR.peek(R, r.out).cost < 0 || T.fuel <= 0) { fail = true; break; }
+      }
+      DR.fire(R, r.ins, r.at);
+    }
+    if (!fail && T.stock[o.want] > 0) DR.deliver(R, o.want, o.id);
+    if (T.fuel <= 0 && DR.stuck(R)) break;
+  }
+  return DR.endDay(R);
+};
+DR.botRun = function (D, seed, know) { const R = DR.newRun(D, seed); while (!R.over) { DR.newDay(R); DR.botDay(R, know); } return R; };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+// 단로 — 화면 · 소리 · 하루 진행
+(function () {
+'use strict';
+const D = DATA, DR = globalThis.DR, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FAST = /[?&]fast=1/.test(location.search);                 // 검사할 때는 기다리지 않는다
+const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
+const ix = DR.ix(D), IT = i => D.items[i], FU = f => D.fur[f];
+// 조사: 한글 읽기의 받침을 본다
+const pt = (k, a) => { const ch = k.charCodeAt(k.length - 1), jong = ch >= 0xAC00 && ch <= 0xD7A3 ? (ch - 0xAC00) % 28 : 0; return { '은': jong ? '은' : '는', '이': jong ? '이' : '가', '을': jong ? '을' : '를', '과': jong ? '과' : '와' }[a]; };
+const hk = x => `${esc(x.h)}<i>${esc(x.k)}</i>`, nk = x => `${esc(x.h)}(${esc(x.k)})`;
+const fHtml = (r, cls, tag) => `<div class="f ${cls || ''}">${r.ins.map(i => `<b>${hk(IT(i))}</b>`).join('<span class="ar">+</span>')}<span class="ar">→</span><em>${esc(FU(r.at).h)}</em><span class="ar">→</span><b>${r.out === undefined ? '?' : hk(IT(r.out))}</b>${tag ? `<span class="tag">${tag}</span>` : ''}</div>`;
+const MKEY = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], OKEY = ['F', 'G', 'H', 'J'];
+const FKEY = (() => { const rows = { '上': 'QWE', '中': 'ASD', '下': 'ZXC', '脈': 'V' }, n = {}; return D.fur.map(f => { n[f.zone] = (n[f.zone] || 0) + 1; return rows[f.zone][n[f.zone] - 1] || ''; }); })();
+
+// ---------- 저장 ----------
+const KEY = 'danro.v1';
+let db = { v: 1, runs: 0, wins: 0, best: 0, sound: true, seen: false };
+function load(extra) { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } Object.assign(db, extra && extra.db || {}, s || {}); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 저장이 막힌 곳에서는 이번 방문 동안만 */ } }
+
+// ---------- 소리 ----------
+const AU = { ctx: null, out: null };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .5; AU.out.connect(AU.ctx.destination);
+    const n = AU.ctx.sampleRate * .6, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    AU.noise = b;
+  } catch (e) { AU.ctx = null; }
+}
+function tone(f, dly, dur, type, vol, to) {
+  if (!AU.ctx || !db.sound) return;
+  const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, w); if (to) o.frequency.exponentialRampToValueAtTime(to, w + dur);
+  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol || .3, w + .008); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+  o.connect(g); g.connect(AU.out); o.start(w); o.stop(w + dur + .02);
+}
+function hiss(dly, dur, vol, freq) {
+  if (!AU.ctx || !db.sound) return;
+  const s = AU.ctx.createBufferSource(), f = AU.ctx.createBiquadFilter(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
+  s.buffer = AU.noise; f.type = 'bandpass'; f.frequency.value = freq || 1500; f.Q.value = .7;
+  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol || .4, w + .05); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+  s.connect(f); f.connect(g); g.connect(AU.out); s.start(w); s.stop(w + dur + .02);
+}
+const SFX = {
+  tick: () => tone(660, 0, .05, 'triangle', .15),
+  ok: () => { hiss(0, .45, .5, 700); [523, 659, 784].forEach((f, i) => tone(f, .12 + i * .08, .2, 'triangle', .25)); },
+  bad: () => { hiss(0, .3, .35, 300); tone(160, 0, .35, 'sawtooth', .18, 80); },
+  coin: () => [1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, .12, 'sine', .2)),
+  day: () => [392, 523, 659, 784].forEach((f, i) => tone(f, i * .1, .25, 'triangle', .22)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * .14, .25, 'triangle', .22))
+};
+
+// ---------- 상태 ----------
+const G = { R: null, sel: [], busy: false, run: 0, res: '', flash: { fur: {}, mat: {}, ord: {} }, ovKeys: null, ovKind: '', sure: false };
+const shelf = () => D.items.map((it, i) => i).filter(i => DR.have(G.R, i) > 0);
+
+function orderHtml(o, n, can) {
+  const it = IT(o.want), named = !o.clue || o.shown || o.done;
+  const body = named ? `<b>${hk(it)}</b>` : `<small>${esc(o.clue.label)}</small><span class="toks">${o.clue.toks.map(hk).join(' · ')}</span>`;
+  const sub = named && o.clue ? `<small>${esc(o.clue.label)}: ${o.clue.toks.map(t => esc(t.h)).join(' · ')}</small>` : '';
+  const who = !named ? `<button class="who" data-who="${o.id}">무엇인지 보기 · 장작 ${DR.RULE.peek}</button>` : '';
+  return `<div class="order${o.done ? ' done' : ''}${!o.done && can ? ' can' : ''} ${G.flash.ord[o.id] || ''}"><button class="obtn" data-o="${o.id}"${o.done ? ' disabled' : ''}><span class="pay">엽전 ${o.pay}냥</span>${body}${sub}</button>${who}${o.done ? '' : `<kbd>${OKEY[n] || ''}</kbd>`}</div>`;
+}
+function ask() {
+  const T = G.R.T;
+  if (G.busy) return '';
+  if (!G.sel.length) return T.fuel > 0 ? '선반에서 재료를 고르고 화로를 눌러.' : '장작이 떨어졌어. 지어 둔 산물을 내주거나 오늘을 끝내.';
+  const one = G.sel.length === 1 && IT(G.sel[0]).kind === 'made';
+  return `화로를 누르면 불을 때${one ? ' · 주문서를 누르면 내줘' : ''}.`;
+}
+function render() {
+  const R = G.R, T = R && R.T; if (!T) return;
+  $('hudDay').innerHTML = `<b>${T.d + 1}일째</b><span class="long"> / ${DR.RULE.days}일</span>${T.free ? ' · 도감 거저' : ''}`;
+  $('hudFuel').innerHTML = `장작 ${T.fuel}<span class="pips">${Array.from({ length: T.fuel0 }, (_, i) => `<i class="${i < T.fuel ? '' : 'off'}"></i>`).join('')}</span>`;
+  $('hudHearts').innerHTML = Array.from({ length: DR.RULE.hearts }, (_, i) => `<span class="${i < R.hearts ? '' : 'off'}">♥</span>`).join('');
+  $('hudCoins').textContent = `엽전 ${R.coins}냥`;
+  const can = G.sel.length === 1 && IT(G.sel[0]).kind === 'made';
+  $('orderList').innerHTML = T.orders.map((o, n) => orderHtml(o, n, can)).join('');
+  const col = {}, ready = G.sel.length > 0 && T.fuel > 0 && !G.busy, ROW = { '上': 1, '中': 2, '下': 3 };
+  $('furs').innerHTML = ['上', '中', '下'].map((z, r) => `<span class="zone" style="grid-row:${r + 1};grid-column:1">${z}</span>`).join('') + D.fur.map((f, i) => {
+    const cls = `fur${f.zone === '脈' ? ' vein' : ''}${ready ? ' ready' : ''} ${G.flash.fur[i] || ''}`;
+    let pos = '';
+    if (f.zone !== '脈') { col[f.zone] = (col[f.zone] || 1) + 1; pos = ` style="grid-row:${ROW[f.zone]};grid-column:${col[f.zone]}"`; }
+    return `<button class="${cls}"${pos} data-f="${i}"><kbd>${FKEY[i]}</kbd><b>${f.zone === '脈' ? f.h.split('').map(esc).join('<br>') : esc(f.h)}</b><i>${esc(f.k)}</i></button>`;
+  }).join('');
+  $('mats').innerHTML = shelf().map((i, n) => {
+    const it = IT(i), have = DR.have(R, i);
+    return `<button class="mat ${it.kind}${G.sel.includes(i) ? ' sel' : ''} ${G.flash.mat[i] || ''}" data-m="${i}"><kbd>${MKEY[n] || ''}</kbd><b>${esc(it.h)}</b><i>${esc(it.k)}</i>${it.kind === 'made' ? `<u>${have}</u>` : it.kind === 'base' ? '<u>밑</u>' : ''}</button>`;
+  }).join('');
+  $('tongs').innerHTML = G.sel.length ? `넣을 재료: <b>${G.sel.map(i => esc(IT(i).h)).join(' + ')}</b>` : '아래 여덟 곳 가운데 하나에 넣어';
+  const end = $('btnEnd'); end.textContent = G.sure ? '정말? 한 번 더' : '오늘 끝내기'; end.classList.toggle('sure', G.sure);
+  $('msgRes').innerHTML = G.res || ''; $('msgAsk').innerHTML = ask();
+  G.flash = { fur: {}, mat: {}, ord: {} };
+}
+
+// ---------- 하루 ----------
+function startRun() {
+  auInit(); closeOv();
+  G.run++;
+  const seed = FAST && window.__seed ? window.__seed : (Date.now() ^ (db.runs * 2654435761)) >>> 0;
+  G.R = DR.newRun(D, seed);
+  $('scrTitle').hidden = true; $('scrGame').hidden = false;
+  if (!db.seen) { db.seen = true; save(); }
+  startDay();
+}
+function startDay() {
+  closeOv();
+  const T = DR.newDay(G.R);
+  G.sel = []; G.busy = false; G.sure = false;
+  G.res = T.free ? '첫날이야. 오늘은 <b>도감</b>이 거저니까 마음껏 펴 보고 지어.'
+    : `${T.d + 1}일째 아침. 주문서 ${T.orders.length}장 · 장작 ${T.fuel}개.${T.orders.some(o => o.clue) ? ' 이름 대신 단서로 온 주문서가 있어.' : ''} 도감은 한 쪽에 장작 ${DR.RULE.peek}개야.`;
+  SFX.day(); render();
+}
+async function settle() {                       // 한 수 뒤: 주문을 다 냈거나 더 할 일이 없으면 하루를 닫는다
+  const R = G.R, run = G.run;
+  if (!(DR.allDone(R) || DR.stuck(R))) return;
+  G.busy = true; $('msgAsk').innerHTML = '';
+  await wait(1100);
+  if (run === G.run && !R.T.ended) endDay();
+}
+function pickMat(i) {
+  if (G.busy) return;
+  const k = G.sel.indexOf(i);
+  if (k >= 0) G.sel.splice(k, 1); else { if (G.sel.length >= 2) G.sel.shift(); G.sel.push(i); }
+  G.res = ''; G.sure = false; SFX.tick(); render();
+}
+function fireAt(f) {
+  const R = G.R, T = R.T; if (G.busy) return;
+  G.sure = false;
+  if (!G.sel.length) { G.res = '<span class="bad">먼저 선반에서 재료를 골라.</span>'; return render(); }
+  if (T.fuel <= 0) { G.res = '<span class="bad">장작이 없어.</span>'; return render(); }
+  const ins = G.sel.slice(), F = FU(f); G.sel = [];
+  const r = DR.fire(R, ins, f), mix = ins.map(i => esc(IT(i).h)).join(' + ');
+  if (r.ok) {
+    const it = IT(r.out); G.flash.fur[f] = 'hit'; G.flash.mat[r.out] = 'new';
+    const more = it.kind === 'base' ? ' · 밑재료라 오늘은 써도 줄지 않아' : it.funcs.length ? ` · 하는 일: ${it.funcs.slice(0, 3).map(x => esc(x.h)).join(' · ')}` : '';
+    G.res = `<span class="good">됐다!</span> <b>${esc(F.h)}</b>에서 ${mix} → <b>${nk(it)}</b>${more}`;
+    SFX.ok();
+  } else {
+    G.flash.fur[f] = 'miss';
+    const why = r.why === 'place' ? '재료는 맞아. 자리가 달라.' : r.why === 'pair' ? `${esc(F.h)}에서 그 재료 하나는 쓰여. 짝이 다르거나 모자라.` : `${esc(F.h)}에서는 그 재료로 아무것도 안 돼.`;
+    G.res = `<span class="bad">헛불.</span> ${mix} → ${esc(F.h)}: ${why} ` + (r.clot ? '<span class="bad">氣滯가 쌓여 血瘀가 됐어. 장작 하나를 더 잃었어.</span>' : `<span class="bad">氣滯 ${T.stag}/${DR.RULE.clot}</span>`);
+    SFX.bad();
+  }
+  render(); settle();
+}
+function deliverTo(oid) {
+  const R = G.R, T = R.T; if (G.busy) return;
+  const o = T.orders.find(x => x.id === oid); if (!o || o.done) return;
+  G.sure = false;
+  if (G.sel.length !== 1 || IT(G.sel[0]).kind !== 'made') { G.res = '<span class="bad">내줄 산물 하나를 선반에서 먼저 골라.</span>'; return render(); }
+  const item = G.sel[0]; G.sel = [];
+  const r = DR.deliver(R, item, oid);
+  if (r.ok) { G.res = `<span class="good">내줬다!</span> ${nk(IT(item))} · 엽전 +${r.pay}냥`; SFX.coin(); }
+  else { G.flash.ord[oid] = 'miss'; G.res = `<span class="bad">퇴짜.</span> 이 주문서가 찾는 것은 ${esc(IT(item).h)}${pt(IT(item).k, '이')} 아니야.`; SFX.bad(); }
+  render(); settle();
+}
+function reveal(oid) {
+  if (G.busy) return;
+  const r = DR.reveal(G.R, oid);
+  G.res = r.cost < 0 ? '<span class="bad">장작이 없어서 볼 수 없어.</span>' : '주문서가 찾는 것을 확인했어.';
+  render(); settle();
+}
+function endDayAsk() {
+  if (G.busy || !G.R || !G.R.T || G.R.T.ended) return;
+  if (!G.sure && !DR.allDone(G.R)) { G.sure = true; G.res = '<span class="bad">못 낸 주문서마다 신용(♥)이 하나씩 깎여.</span> 끝내려면 한 번 더 눌러.'; return render(); }
+  endDay();
+}
+function endDay() {
+  const R = G.R, sum = DR.endDay(R);
+  G.busy = true; G.sure = false;
+  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.coins > db.best) db.best = R.coins; save(); }
+  G.res = ''; render();                           // 창 뒤의 엽전 · 신용도 맞춰 둔다
+  ovDay(sum);
+}
+
+// ---------- 겹쳐 뜨는 창 ----------
+function openOv(html, keys, kind) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovKind = kind || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; }
+function closeOv() { const was = G.ovKind; $('ov').hidden = true; G.ovKeys = null; G.ovKind = ''; $('scrTitle').inert = $('scrGame').inert = false; if (was === 'book' && G.R && G.R.T && !G.R.T.ended) { render(); settle(); } }
+function ovDay(sum) {
+  const R = G.R, T = R.T, recs = [];
+  T.orders.forEach(o => DR.steps(D, o.want, { base: {}, stock: {} }).forEach(r => { if (!recs.includes(r)) recs.push(r); }));
+  const tag = { place: '재료는 맞고 자리가 다름', pair: '짝이 다르거나 모자람', none: '쓰이지 않는 재료' };
+  const slips = T.slips.map(s => s.kind === 'fire'
+    ? fHtml({ ins: s.ins, at: s.at }, 'x', tag[s.why])
+    : `<div class="f x"><b>${hk(IT(s.item))}</b><span class="ar">을(를)</span><b>${hk(IT(s.want))}</b><span class="ar">주문서에 냄</span><span class="tag">퇴짜</span></div>`).join('');
+  const done = T.orders.filter(o => o.done).length;
+  const head = R.over ? (R.won ? `닷새를 버텼어 · <span class="em">단로를 물려받았다</span>` : `신용이 바닥났어 · <span class="em">단로의 불이 꺼졌다</span>`) : `${T.d + 1}일째 끝 · <span class="em">${sum.missed ? '못 낸 주문 ' + sum.missed + '장' : '주문을 다 냈어'}</span>`;
+  const next = () => (R.over ? startRun() : startDay());
+  if (R.over) (R.won ? SFX.coin : SFX.lose)(); else SFX.day();
+  openOv(`<h2>${head}</h2>
+    <div class="sumrow"><div><b>${done} / ${T.orders.length}</b>낸 주문서</div><div><b>${sum.fires}</b>땐 불 (꼭 필요한 불 ${sum.min})</div><div><b>${sum.slips}</b>헛불 · 퇴짜</div><div><b>+${sum.bonus}</b>남은 장작 값</div><div><b>${R.coins}냥</b>모은 엽전${R.over && R.coins >= db.best && R.coins > 0 ? ' · 최고' : ''}</div></div>
+    ${sum.missed ? `<p>못 낸 주문서 ${sum.missed}장만큼 신용이 깎였어. 남은 신용 ${'♥'.repeat(R.hearts) || '없음'}.</p>` : ''}
+    ${slips ? `<h3>오늘 틀린 것</h3><div class="flist">${slips}</div>` : ''}
+    <h3>오늘 주문에 든 조합식 (재료 → 화로 → 산물)</h3><div class="flist">${recs.map(r => fHtml(r)).join('')}</div>
+    <div class="next">${R.over ? '<button class="pill" data-act="title">처음으로</button>' : '<span></span>'}<button class="big" data-act="next">${R.over ? '다시 닷새' : '다음 날'}<kbd>Enter</kbd></button></div>`, { Enter: next, Space: next }, 'day');
+  G.next = next;
+}
+function infoHtml(it) {
+  const row = (label, xs) => xs.length ? `<dt>${label}</dt><dd>${xs.map(x => nk(x)).join(' · ')}</dd>` : '';
+  const h = row('하는 일', it.funcs) + row('다른 이름', it.alias) + row('성질', it.attrs) + row('도는 곳', it.where) + row('딸린 말', it.also);
+  return h ? `<dl>${h}</dl>` : '';
+}
+function ovBook(note) {
+  const R = G.R; if (!R || !R.T || R.T.ended) return;
+  const T = R.T;
+  const list = D.items.map((it, i) => i).filter(i => IT(i).kind !== 'raw').map(i => {
+    const it = IT(i), open = DR.open(R, i), r = DR.recOf(D, i);
+    return `<div class="entry${open ? '' : ' shut'}"><h4>${esc(it.h)}<i>${esc(it.k)}</i>${open ? '' : `<button class="mini" data-peek="${i}">펴 보기 · 장작 ${DR.RULE.peek}</button>`}</h4>${open ? fHtml(r) + infoHtml(it) : '<div class="f"><span class="ar">덮여 있어</span></div>'}</div>`;
+  }).join('');
+  openOv(`<h2>도감 · <span class="em">${T.free ? '오늘은 거저' : '한 쪽에 장작 ' + DR.RULE.peek + '개'}</span></h2>
+    <p>${T.free ? '첫날이라 모두 펴져 있어. 재료 → 화로 → 산물 차례로 읽어.' : '펴 본 쪽은 오늘 하루 열려 있어. 남은 장작 ' + T.fuel + '개.'}${note ? ' <span style="color:var(--bad)">' + note + '</span>' : ''}</p>
+    <div class="book">${list}</div>
+    <div class="next"><span></span><button class="big" data-act="close">닫기<kbd>Enter</kbd></button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv, KeyB: closeOv }, 'book');
+}
+function ovHow(first) {
+  const go = first ? startRun : closeOv;
+  openOv(`<h2>놀이법 · <span class="em">재료 → 화로 → 산물</span></h2>
+    <ol><li><b>선반</b>에서 재료를 하나나 둘 고르고, 몸 안의 <b>화로</b> 여덟 곳 가운데 하나를 누르면 불을 때. 맞으면 산물이 선반에 생겨.</li>
+    <li>불 한 번에 <b>장작</b> 하나가 들어. 틀리면 헛불이라 장작만 날아가고, 헛불 셋이면 氣滯가 血瘀가 되어 하나를 더 잃어.</li>
+    <li>날것(父母 · 飮食物 · 天陽之氣)은 늘 있어. 날것으로 지은 <b>밑재료</b>는 그날은 써도 줄지 않아. 나머지 산물은 쓰면 없어져.</li>
+    <li>산물 하나를 고르고 <b>주문서</b>를 누르면 내줘. 주문서를 다 내면 남은 장작이 엽전이 돼.</li>
+    <li>못 낸 주문서마다 신용(♥)이 하나 깎여. 신용 셋으로 <b>닷새</b>를 버티면 돼.</li>
+    <li><b>도감</b>에는 조합식이 있어. 첫날은 거저고, 둘째 날부터는 한 쪽에 장작 하나야. 셋째 날부터는 이름 대신 하는 일 · 다른 이름 같은 단서로 주문이 와.</li></ol>
+    <div class="next"><span></span><button class="big" data-act="${first ? 'go' : 'close'}">${first ? '시작' : '알았어'}<kbd>Enter</kbd></button></div>`, { Enter: go, Space: go, Escape: closeOv }, 'how');
+}
+function title() {
+  G.run++; G.R = null; closeOv();
+  $('scrGame').hidden = true; $('scrTitle').hidden = false;
+  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔';
+  $('best').textContent = db.runs ? `${db.runs}번 해서 ${db.wins}번 닷새를 버팀 · 최고 엽전 ${db.best}냥` : '기록은 이 브라우저에만 남아.';
+}
+
+// ---------- 입력 ----------
+document.addEventListener('click', e => {
+  const t = e.target;
+  const peek = t.closest('[data-peek]');
+  if (peek) { auInit(); const r = DR.peek(G.R, +peek.dataset.peek); return ovBook(r.cost < 0 ? '장작이 없어서 펴 볼 수 없어.' : ''); }
+  if (G.R && $('ov').hidden) {
+    const who = t.closest('[data-who]'); if (who) { auInit(); return reveal(+who.dataset.who); }
+    const m = t.closest('[data-m]'); if (m) { auInit(); return pickMat(+m.dataset.m); }
+    const f = t.closest('[data-f]'); if (f) { auInit(); return fireAt(+f.dataset.f); }
+    const o = t.closest('[data-o]'); if (o) { auInit(); return deliverTo(+o.dataset.o); }
+  }
+  const b = t.closest('[data-act]'); if (!b) return;
+  auInit();
+  const a = b.dataset.act;
+  if (a === 'start') { if (!db.seen) ovHow(true); else startRun(); }
+  else if (a === 'go') startRun();
+  else if (a === 'how') ovHow(false);
+  else if (a === 'close') closeOv();
+  else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.coin(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
+  else if (a === 'book') ovBook();
+  else if (a === 'endday') endDayAsk();
+  else if (a === 'next') G.next && G.next();
+  else if (a === 'title' || a === 'quit') title();
+});
+let tabbed = false;
+document.addEventListener('pointerdown', () => { tabbed = false; });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Tab') { tabbed = true; return; }
+  if (tabbed && (e.code === 'Enter' || e.code === 'Space') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys[e.code]; if (f) { e.preventDefault(); auInit(); f(); } return; }
+  if (!G.R) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); } return; }
+  const k = e.code.replace(/^Key|^Digit|^Numpad/, '');
+  let i;
+  if (k === 'B') { e.preventDefault(); auInit(); return ovBook(); }
+  if ((i = MKEY.indexOf(k)) >= 0) { const m = shelf()[i]; if (m !== undefined) { e.preventDefault(); auInit(); pickMat(m); } return; }
+  if (k && (i = FKEY.indexOf(k)) >= 0) { e.preventDefault(); auInit(); return fireAt(i); }
+  if ((i = OKEY.indexOf(k)) >= 0) { const o = G.R.T.orders[i]; if (o) { e.preventDefault(); auInit(); deliverTo(o.id); } }
+});
+
+// ---------- 시작 ----------
+function boot(d) { load(d); title(); }
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+window.__dr = { G, DR, D, db: () => db };              // 검사용 창구
+})();
+
+</script>
+</body>
+</html>
