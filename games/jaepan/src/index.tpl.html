@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>원님 재판</title>
+<meta name="claude:search" content="病因病機를 외우는 재판 놀이. 원님이 되어 고변 한두 마디를 듣고 마당에 꿇어앉은 피고 가운데 범인인 邪氣나 병기를 지목한다. 맞히면 피고가 닮은 병기에게 죄를 떠넘기고, 증언을 하나씩 갈라 물리친다. 六淫, 七情, 虛實, 陰陽, 氣血, 津液, 內生五邪, 病機十九條 여덟 날로 된 한의학 암기 게임이며 북 박자에 맞춰 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">病因 病機</p>
+      <h1>원님 재판</h1>
+      <p class="lead">고변을 듣고 마당에 꿇어앉은 피고 가운데 <b class="red">범인</b>을 지목한다. 피고가 닮은 놈에게 죄를 떠넘기면, 증언을 하나씩 갈라 <b class="jade">물리친다</b>.</p>
+    </header>
+    <ol id="days" aria-label="날 고르기"></ol>
+    <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudDay"></span><span id="hudCase"></span><span class="sp"></span>
+      <span class="stat" id="hudRun" aria-label="연승"></span>
+      <span class="stat" id="hudAnger" aria-label="오판"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b>냥</span>
+      <button class="mini" id="btnBook" data-act="book">족보<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <main id="court">
+      <section id="plaint" aria-live="polite">
+        <div id="plHead"><b class="go">告</b><span id="plNo"></span></div>
+        <div id="clues"></div>
+        <button class="more" id="btnMore" data-act="more">더 듣는다<kbd class="keyonly">D</kbd><kbd class="padonly">Y</kbd></button>
+      </section>
+      <section id="yard" aria-label="마당의 피고"></section>
+      <section id="duel" hidden>
+        <button class="side" id="btnL" data-act="left"></button>
+        <div id="mid"><div id="stmt"></div><div id="beats" aria-hidden="true"></div></div>
+        <button class="side" id="btnR" data-act="right"></button>
+      </section>
+      <div id="say" aria-live="polite"></div>
+    </main>
+    <footer id="foot"><p id="msg"></p></footer>
+    <div id="cry" aria-hidden="true"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
