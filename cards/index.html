@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.4.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
+<title>한의학 카드게임 2.5.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -154,6 +154,19 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 @media(max-width:480px){#logView .jtop h1{width:calc(100% - 78px)}#logView .jtop #logClose{order:-1;position:absolute;right:12px;top:8px}#logView .jtop select{flex:1;max-width:49%}#logView .jtop{padding-top:14px}#logView .jtop h1{margin-bottom:5px}#logView nav button{font-size:12px}}
 @media(max-height:460px){#logOpen small,#logView footer small:not(.warn){display:none}#logOpen{font-size:12px;top:3%;padding:4px 8px}#logView .jtop{padding:5px 10px}#logView footer{padding:5px 10px}}
 
+#logContent .jrecHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px}
+#logContent .jrecHead h2{margin:0}#logContent .jrecHead span{color:var(--jm);font-size:.9em}
+#logContent .jrec{grid-template-columns:repeat(3,minmax(0,1fr))}
+#logContent .jbar{background:#83a8cc2b;border-radius:6px;height:7px;margin:.65em 0}
+#logContent .jbar i{display:block;background:var(--jl);border-radius:6px;height:100%}
+#logContent .jpanel p{margin-top:.5em}
+@media(max-width:600px){
+ #logContent .jrec{grid-template-columns:1fr}
+ #logContent .jrec section{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+ #logContent .jrec strong{grid-row:1/4;grid-column:2}
+ #logView nav{gap:3px}#logView nav button{padding-inline:2px;flex:1 1 auto}
+ #logView footer{gap:3px}#logView footer button{font-size:12px;padding:6px 4px}
+}
 #mahjongLink{display:inline-block;white-space:nowrap;padding:5px 11px;font-weight:750;line-height:1.2;margin-left:10px;text-decoration:none;border-radius:8px;background:#14483f;border:1px solid #dab878;color:#ffe3aa}
 #mahjongLink:hover,#mahjongLink:focus-visible{background:#267361;color:white}
 #app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}
@@ -188,7 +201,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
  <button id="logClose">닫기</button></div>
  <nav id="logTabs" aria-label="통계 종류"></nav>
  <div tabindex="0" id="logContent"></div>
- <footer><small id="logNotice" role="status"></small><button data-file="json">전체 JSON</button><button data-file="runs">원정 CSV</button><button data-file="gates">관문 CSV</button><button data-file="links">연결 CSV</button></footer>
+ <footer><small id="logNotice" role="status"></small><button data-file="json">전체 JSON</button><button data-file="runs">원정 CSV</button><button data-file="gates">관문 CSV</button><button data-file="links">연결 CSV</button><button data-file="recall">회상 CSV</button></footer>
 </dialog>
 
 <section id="app" hidden><header>
@@ -298,7 +311,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('기록판  2.4.0',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.5.0',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -585,15 +598,18 @@ function wireChild(source,i) {
   link("function start(seed=0,teach=false,intro=teach&&!daily&&school===0){","{run:g,live:['game','shop'].includes(scene),can:scene==='game'&&!layer,save,swap:db.swap,sound:db.audio,rumble:db.pad,still:db.reduced||db.fast}");
   insert('function start(seed=0,teach=false,intro=teach&&!daily&&school===0){','if(!daily&&raidUI.draft(()=>start(seed,teach,intro)))return;');
   insert('function newGate(){','raidUI.enter(g);');
-  before('train(e,ok);modal();','raidUI.cast(g,e.id,ok,!!g.aided);');
+  // Use the same decision for the raid, the collection and the play journal.
+  before('function train(e,ok){','function assistedAnswer(e){return !!g.aided||!!e&&wasGuided(e)}\n');
+  before('train(e,ok);modal();','raidUI.cast(g,e.id,ok,assistedAnswer(e));');
   before('g.nb++;g.left--;g.points+=v.n;',`
    if(g.raid){
     const summoned=g.raid.casts.filter(x=>v.hits.some(h=>h.e.id===x));
-    const direct=v.ok||summoned.length>0;
-    raidUI.resolve(g,{gain:v.n,goal:target(),end:g.points+v.n>=target()||g.left===1,clean:!g.aided&&!(v.bet>=0&&!v.ok),
-     direct,mark:v.ok,spell:summoned.length>0,path:v.path,short:v.ids.length<=3&&v.hits.length>0,
+    const marked=v.ok&&v.actual.find(q=>q.t===v.bet),mark=!!marked&&!assistedAnswer(marked);
+    const direct=mark||summoned.length>0;
+    raidUI.resolve(g,{gain:v.n,goal:target(),end:g.points+v.n>=target()||g.left===1,clean:!g.aided&&!(v.bet>=0&&!v.ok)&&(!v.ok||direct),
+     direct,mark,spell:summoned.length>0,path:v.path,short:v.ids.length<=3&&v.hits.length>0,
      failed:v.bet>=0&&!v.ok,stock:g.redraw,equipped:[6,22,7,21].map(has),rival:v.rival?v.rival.cut:1,
-     keys:[...(v.ok?[v.actual.find(q=>q.t===v.bet).id]:[]),...summoned]},true)
+     keys:[...(mark?[marked.id]:[]),...summoned]},true)
    }
   `);
   before('let won=g.points>=target(),seqPlayed=',"raidUI.showHit();");
@@ -1066,11 +1082,16 @@ function recallRules(source,i){
   " txt((v.path?'한붓 ×1.5     ·     ':'')+'지금 내면  '+fmt(evaluate(v.ids,-1).n)+'점',800,498,31,gold,840);");
  swap('g.bet=solution.bet;','g.bet=-1;');
  swap('function wasGuided(e){return g.aided&&(!g.guided||g.guided.includes(e.id))}',
-  'function wasGuided(e){return (g.shown||[]).includes(e.id)||g.aided&&(!g.guided||g.guided.includes(e.id))}');
- before('Object.assign(g,{hints:3,points:0,','g.shown=[];');
+  'function wasGuided(e){return (g.shown||[]).includes(e.id)||(g.rvPrev||[]).includes(e.id)||g.aided&&(!g.guided||g.guided.includes(e.id))}');
+ // A known link on the previous rival panel stays known. Copying it is not a new success.
+ before('function train(e,ok){','function justRepeated(e){return (g.rvPrev||[]).includes(e.id)&&!(g.shown||[]).includes(e.id)}\n');
+ before(" reviewSignal(deckRotation(),e.id,!ok?'miss':wasGuided(e)?'hint':'right');"," if(!ok||!justRepeated(e))");
+ swap('if(ok&&g.aided){b.assisted=', 'if(ok&&(g.aided||wasGuided(e))){b.assisted=');
+ before("   if(wasGuided(e)){reviewSignal(mem,e.id,'hint');continue}",'   if(justRepeated(e))continue;\n');
+ before('Object.assign(g,{hints:3,points:0,','g.shown=[];g.rvPrev=[];g.rvTargets=[];');
 
  // 2. Memory summon: once per hand.
- after('function resetHints(){\n',' g.magic=1+Number(has(12));g.called=[];g.past=g.told||[];g.told=[];\n');
+ after('function resetHints(){\n',' g.magic=1+Number(has(12));g.called=[];g.past=g.told||[];g.told=[];g.rvPrev=g.rvNext||[];g.rvNext=[];\n');
  swap("'이 관문의 소환을 다 썼어'","'이번 수의 소환은 이미 썼어'");
  swap("'관문마다 기억 소환 1회 추가'","'손마다 기억 소환 1회 추가'");
  swap("dialog('기억 소환    ·    '+g.magic+'회',","dialog('기억 소환    ·    맞히면 이번 수 ×'+RC.call,");
@@ -1090,7 +1111,7 @@ function recallRules(source,i){
 
  // Every miss or hint starts the wait. Showing the answer and then playing the pair is one hint, not two.
  after('function reviewSignal(mem,key,kind){\n const v=mem.items[key]??={};\n',
-  " if(kind==='miss'||kind==='hint'){rcTell(+key);if(kind==='hint'&&v.mode===2&&v.at===mem.tick&&v.day===Math.floor(Date.now()/86400000))return}\n");
+  " if(kind!=='hint'||g?.guided?.includes(+key))delete v.rivalOnly;\n if(kind==='miss'||kind==='hint'){rcTell(+key);if(kind==='hint'&&v.mode===2&&v.at===mem.tick&&v.day===Math.floor(Date.now()/86400000))return}\n");
  before('let z=db.seen[markId(e)];left(kinds[e.t],158,y+33,19,kcols[e.t]);','rcSeen(e);');
  swap("직접 맞힌 관계는 복습에서 빠져.',1420,809);","직접 맞힌 관계는 복습에서 빠져.'+(scene==='game'?'   여기서 본 관계는 다음 수까지 두 배가 안 붙어.':''),1420,809);");
 
@@ -1107,7 +1128,7 @@ function recallRules(source,i){
 // Applied on top of the 2.3.0 rules (recallRules) when the 2.4.0 rule set is chosen.
 //  1. After a hand is submitted, the rival plays the best combination of the cards still in the hand,
 //     scored by the same evaluator without the player's recall bonuses. Gate points are untouched.
-//  2. In an awakened run the hand's damage keeps 1 - rival / own score, never less than RV.floor.
+//  2. In an awakened run the hand's damage keeps 1 - rival / own score, bounded by RV.floors[rank].
 //  3. A relation the rival showed that the player has not linked alone yet counts as a shown answer:
 //     half for the rest of the gate, double later when it is linked unaided. A known one only waits
 //     out this hand and the next, so holding cards for the next hand is never punished.
@@ -1119,20 +1140,44 @@ function rivalRules(source,i){
  };
  const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
  function kit(){
-  // floor: the least a hand's damage keeps when the rival scores as much as the player or more.
-  const RV={floor:.4};
+  const RV={floors:[.8,.6,.4],adaptive:false};
   let rvPlain=false;
-  // The rival's best play with the cards left in the hand.
+  // Only the named rows of the panel are disclosures. The overflow count carries no information.
+  function rvVisible(r){return r.hits.slice(0,r.hits.length>6?5:6)}
+  function rvNeeds(hand){
+   const needs=new Map();
+   if(!RV.adaptive||g.daily)return needs;
+   const mem=deckRotation();
+   for(const id of inHandLinks(hand)){
+    if(g.rvTargets?.includes(id)||g.shown?.includes(id))continue;
+    const e=edges[id],a=mem.items[id];
+    if(g.study[id]?.miss||db.bad[markId(e)]||a?.mode===1)needs.set(id,2);
+    else if(a?.mode===2&&!a.rivalOnly)needs.set(id,1)
+   }
+   return needs
+  }
   function rvBest(v){
    const left=g.hand.filter(c=>!v.ids.includes(c));
    if(left.length<2)return null;
-   const aura=g.aura;let best=null;
+   const needs=rvNeeds(left),aura=g.aura;let best=null;
    rvPlain=true;g.aura=0;
    try{
     (function walk(ids){
      if(ids.length>=2){
       const b=bonds[ids[0]][ids[1]],r=evaluate(ids,b.length?b[0].t:-1);
-      if(r.hits.length&&r.used===ids.length&&(!best||r.n>best.n))best={ids:ids.slice(),n:r.n,hits:[...new Set(r.hits.map(h=>h.e.id))]}
+      if(r.hits.length&&r.used===ids.length){
+       // In focus mode prefer an unresolved mistake, then a hint, then score.
+       let target=null,priority=0;
+       if(needs.size)for(const h of r.hits){
+        const weight=needs.get(h.e.id)||0;
+        if(weight>priority){target=h.e.id;priority=weight}
+       }
+       if(!best||priority>best.priority||priority===best.priority&&r.n>best.n){
+        const hits=[...new Set(r.hits.map(h=>h.e.id))];
+        if(target!==null)hits.unshift(...hits.splice(hits.indexOf(target),1));
+        best={ids:ids.slice(),n:r.n,hits,priority,target}
+       }
+      }
      }
      if(ids.length<maxHand())for(const c of left)if(!ids.includes(c))walk(ids.concat(c))
     })([])
@@ -1146,8 +1191,10 @@ function rivalRules(source,i){
    if(!r)return;
    const mem=deckRotation();
    r.lines=r.hits.map(id=>fact(edges[id]));
-   r.fresh=r.hits.filter(id=>{const a=mem.items[id];return !(a&&a.mode===0&&a.level>0)});
-   r.cut=v.n>0?Math.max(RV.floor,1-r.n/v.n):1;
+   r.visible=rvVisible(r);
+   r.fresh=r.visible.filter(id=>{const a=mem.items[id];return !(a&&a.mode===0&&a.level>0)});
+   const floor=RV.floors[g.rank]??.6;
+   r.cut=v.n>0?Math.max(floor,1-r.n/v.n):1;
    v.rival=r
   }
   // Runs after the player's own links are recorded.
@@ -1155,24 +1202,30 @@ function rivalRules(source,i){
    const r=v.rival;
    if(!r)return;
    const mem=deckRotation();
-   for(const id of r.hits){
-    if(r.fresh.includes(id)){g.shown=[...new Set([...(g.shown||[]),id])];reviewSignal(mem,id,'hint')}
-    else rcTell(id)
+   g.rvNext=r.visible.slice();
+   if(r.target!=null)(g.rvTargets??=[]).push(r.target);
+   for(const id of r.visible){
+    if(r.fresh.includes(id)){
+     const prev=mem.items[id],passive=!prev?.mode||!!prev.rivalOnly;
+     g.shown=[...new Set([...(g.shown||[]),id])];reviewSignal(mem,id,'hint');
+     if(passive)mem.items[id].rivalOnly=true
+    }else rcTell(id)
    }
    v.events.push({label:'상대   남긴 패로  +'+fmt(r.n),p:0,q:0,z:1,i:-1,j:-1,kind:'rival',chips:v.chips,m:v.m,x:v.x,n:v.n})
   }
   function rvPanel(v,final,ix){
    const r=v.rival;
    if(!r||!final&&v.events[ix]?.kind!=='rival')return;
-   const x=1316,y=104,w=268,more=r.lines.length>6?1:0,n=more?5:r.lines.length,fresh=r.fresh.length>0,hurt=!!g.raid&&r.cut<1;
+   const rows=r.visible||rvVisible(r),n=rows.length,more=Number(n<r.lines.length);
+   const x=1316,y=104,w=268,fresh=rows.some(id=>r.fresh.includes(id)),hurt=!!g.raid&&r.cut<1;
    box(x,y,w,82+(n+more)*32+(fresh?52:0)+(hurt?38:0),'#17133aee',lilac,12,1.6);
-   left('상대',x+16,y+29,23,lilac,850);right('+'+fmt(r.n),x+w-16,y+29,22,ivory);
-   left('남긴 패 '+r.ids.length+'장을 이었어',x+16,y+58,16,fog,650,w-32);
-   for(let k=0;k<n;k++)left(r.lines[k],x+16,y+92+k*32,17,r.fresh.includes(r.hits[k])?gold:ivory,700,w-32);
-   if(more)left('그 밖에 '+(r.lines.length-n)+'개',x+16,y+92+n*32,16,fog,650,w-32);
+   left(r.priority?'약점 공략':'상대',x+16,y+29,23,lilac,850);right('+'+fmt(r.n),x+w-16,y+29,22,ivory);
+   left(r.priority?'첫 줄 · '+(r.priority===2?'이전에 틀린 연결':'힌트를 본 연결'):'남긴 패 '+r.ids.length+'장을 이었어',x+16,y+58,16,fog,650,w-32);
+   for(let k=0;k<n;k++)left(r.lines[k],x+16,y+92+k*32,17,r.fresh.includes(rows[k])?gold:ivory,700,w-32);
+   if(more)left('그 밖에 '+(r.lines.length-n)+'개 · 감점 제외',x+16,y+92+n*32,16,fog,650,w-32);
    let yy=y+92+(n+more)*32;
-   if(fresh){left('노란 줄은 혼자 이은 적 없는 관계',x+16,yy,15,gold,650,w-32);left('이 관문 절반, 나중에 혼자 이으면 두 배',x+16,yy+22,15,fog,600,w-32);yy+=52}
-   if(hurt)left('내 피해  ×'+Number(r.cut.toFixed(2)),x+16,yy+4,19,coral,820)
+   if(fresh){left('노란 줄은 이 관문 절반 · 도움으로 기록',x+16,yy,15,gold,650,w-32);left('나중에 혼자 떠올려 이으면 두 배',x+16,yy+22,15,fog,600,w-32);yy+=52}
+   if(hurt)left('내 피해 ×'+Number(r.cut.toFixed(2))+'  ·  최대 −'+[20,40,60][g.rank]+'%',x+16,yy+4,18,coral,820,w-32)
   }
  }
  before('function handHint(){\n',kit.toString().split('\n').slice(1,-1).join('\n')+'\n');
@@ -1192,8 +1245,15 @@ function rivalRules(source,i){
  before(' let found=v.hits.filter((h,j)=>j<=ix).map(h=>fact(h.e));',' rvPanel(v,final,ix);\n');
 
  // In-game guide.
- before('function guide(learn){',"tutorials[3][4]='보상은 기본 6냥, 수문장 +2냥, 저축 이자 최대 3냥. 장터에서 부적 4개와 관계 강화를 사. 9관을 깨면 완주야.';\ntutorials[3][5]='수를 내면 상대가 내가 남긴 패로 받아쳐. 그만큼 각성 원정의 피해가 줄어. 상대가 보여 준 관계는 혼자 이은 적이 없으면 이 관문에서 절반이야.';\n");
+ before('function guide(learn){',"tutorials[3][4]='보상은 기본 6냥, 수문장 +2냥, 저축 이자 최대 3냥. 장터에서 부적 4개와 관계 강화를 사. 9관을 깨면 완주야.';\ntutorials[3][5]='상대는 남긴 패로 받아쳐. 각성 피해 감소 상한은 산책 20% · 순행 40% · 천문 60%. 노란 연결은 이 관문에서 절반이야.';\n");
  return source
+}
+
+// 2.5.0 keeps the score and the damage cap of 2.4.0 and changes only how the rival chooses.
+function focusRules(source,i){
+ const key='adaptive:false',guide='상대는 남긴 패로 받아쳐.';
+ if(source.split(key).length!==2||source.split(guide).length!==2)throw Error('Unrecognized focus rule '+i);
+ return source.replace(key,'adaptive:true').replace(guide,'남긴 패로 오답과 힌트부터 공략해.')
 }
 
 // HanuiCards 2.2.0 | append-only play log. Game saves carry only the run and gate handles.
@@ -1333,8 +1393,38 @@ function makeJournal(i,store,clock=()=>performance.now(),date=()=>Date.now(),vis
  }
  return {open,log,end,input,suspend,pulse,save,peek:()=>seg}
 }
+// Anchor a retest at the last logged encounter, including a revealed answer.
+// Only an explicit, unassisted probe can enter a denominator. One gap belongs to one band.
+function recallHistory(rows,since=0,select=()=>true){
+ const day=86400000,previous=new Map(),items=new Map(),events=[];
+ for(const s of rows){
+  const include=select(s),legacy=s.rules==='2.4.0'&&!s.recallV;
+  for(const e of s.events){
+   if(Number.isFinite(e.at)&&(e.direct?.length||e.errors?.length||e.help?.length||e.exposed?.length||e.rivalLinks?.length))
+    events.push({s,e,eligible:include&&!legacy&&e.at>=since})
+  }
+ }
+ events.sort((a,b)=>a.e.at-b.e.at);
+ for(const {s,e,eligible} of events){
+  const right=new Set(e.direct||[]),wrong=new Set(e.errors||[]),help=new Set(e.help||[]);
+  const touched=new Set([...right,...wrong,...help,...(e.exposed||[]),...(e.rivalLinks||[])]);
+  for(const k of touched){
+   const id=s.i+'|'+k,prev=previous.get(id);
+   previous.set(id,e.at);
+   if(!eligible||e.hint||e.reveal||help.has(k)||(!right.has(k)&&!wrong.has(k))||prev===undefined)continue;
+   const gap=e.at-prev;
+   if(gap<day)continue;
+   if(!items.has(id))items.set(id,{i:s.i,k,label:s.dict?.[k]||k,bands:Array.from({length:3},()=>({tried:0,correct:0})),delayed:0,kept:0});
+   const x=items.get(id),band=x.bands[gap>=30*day?2:gap>=7*day?1:0];
+   x.delayed++;band.tried++;
+   if(right.has(k)&&!wrong.has(k)){band.correct++;x.kept++}
+  }
+ }
+ return [...items.values()]
+}
+
 // Reduce segments from resumed sessions without counting a hand twice.
-function summarizePlay(rows){
+function summarizePlay(rows,history=recallHistory(rows)){
  const by=new Map(),gates=new Map(),edges=new Map(),hands=[],slots=new Map();
  const link=(s,k)=>{
   let key=s.i+'|'+k;
@@ -1362,14 +1452,7 @@ function summarizePlay(rows){
   for(let k of Object.keys(s.dict))link(s,k);
   for(let e of s.events){
    const a={...e,ms:e.ms+Math.round(offset)};g.events.push(a);
-   if(!e.hint&&!e.reveal)for(let k of new Set([...(e.direct||[]),...(e.errors||[])])){
-    let item=link(s,k);
-    if(item.lastProbe&&e.at-item.lastProbe>=86400000){
-     item.delayed++;if(e.direct?.includes(k))item.kept++
-    }
-    item.lastProbe=e.at
-   }
-   if(e.hint||e.reveal)for(let k of new Set([...(e.help||[]),...(e.errors||[])]))link(s,k).lastProbe=e.at;
+
    if(e.kind==='hint')g.hints++;
    if(e.kind==='swap'){g.swaps++;for(let k of e.lost||[])link(s,k).discard++}
    if(e.kind==='cast')g.casts++;
@@ -1399,7 +1482,11 @@ function summarizePlay(rows){
   }
   if(!r.finish&&s.retry&&!s.outcome)r.status='진행 중'
  }
- return {runs:[...by.values()].reverse(),gates:[...gates.values()],edges:[...edges.values()],hands}
+ for(const row of history){
+  const v=edges.get(row.i+'|'+row.k);
+  if(v){v.delayed=row.delayed;v.kept=row.kept}
+ }
+ return {runs:[...by.values()].reverse(),gates:[...gates.values()],edges:[...edges.values()],hands,history}
 }
 
 function wireStats(source,i){
@@ -1424,18 +1511,23 @@ function wireStats(source,i){
     const run=g;
     playJournal.open(g,{n:g.stage+1,name:room(),slot:key,mode:packNames[activePack]+(g.daily?' · 일일':''),level:difficulty[g.rank],rank:g.rank,
      last:g.stage===8,goal:target(),limit:turns(),seed:g.origin,clan:clans[g.clan],role:g.raid?.role??-1,daily:g.daily,
-     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||''},
+     intro:g.intro,items:g.items.map(k=>charms[k][0]),cash:g.cash,startingScore:g.points,rules:window.frameElement.rules||'',recallV:1},
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
    function coreHand(v){
     const ok=v.ok?v.actual.find(e=>e.t===v.bet):null,used=v.hits.map(h=>statsKey(h.e)),wrong=v.bet>=0&&!v.ok;
-    const direct=ok&&!g.aided?[statsKey(ok)]:[];
+     const helped=assistedAnswer(ok)||(wrong&&v.actual.some(wasGuided));
+     const direct=ok&&!helped?[statsKey(ok)]:[];
+     const help=v.hits.filter(h=>wasGuided(h.e)||helped&&h.e===ok).map(h=>statsKey(h.e));
+     const rivalLinks=(v.rival?.visible||[]).map(n=>statsKey(edges[n]));
     trace('hand',{cards:liveHand().map(name),chosen:v.ids.map(name),gift:g.gift.map(name),possible:optionsNow(),used,
      natural:edges.filter(e=>g.hand.includes(e.a)&&g.hand.includes(e.b)).map(statsKey),
-     adjacent:v.hits.filter(x=>x.j===x.i+1).map(x=>statsKey(x.e)),direct,help:g.aided?used.filter(k=>!g.guided?.length||g.guided.some(n=>k.endsWith('/'+n))):[],
+      adjacent:v.hits.filter(x=>x.j===x.i+1).map(x=>statsKey(x.e)),direct,help,
+      exposed:v.hits.slice(0,8).map(h=>statsKey(h.e)),rivalLinks,rivalCut:v.rival?.cut??1,
+      rivalTarget:v.rival?.target!=null?statsKey(edges[v.rival.target]):null,rivalPriority:v.rival?.priority||0,
      errors:wrong?v.actual.map(statsKey):[],wrong,bet:v.bet>=0?kinds[v.bet]:null,betOK:!!v.ok,
-     hint:!!g.aided,path:!!v.path,gain:v.n,left:g.left-1,rival:v.rival?v.rival.n:0,goal:target(),stock:g.redraw,magic:g.magic,combo:v.ok?g.streak+1:0,
+     hint:helped||v.bet<0&&help.length>0,path:!!v.path,gain:v.n,left:g.left-1,rival:v.rival?v.rival.n:0,goal:target(),stock:g.redraw,magic:g.magic,combo:v.ok?g.streak+1:0,
      balance:g.cash,items:g.items.map(k=>charms[k][0]),boosts:v.events.filter(x=>x.kind!=='link').map(x=>x.label)},g,
      g.points+v.n>=target()?'clear':g.left===1?'loss':'')
    }
@@ -1445,13 +1537,24 @@ function wireStats(source,i){
   before("g.cash-=cost;g.shop.rerolls++;",'observe(()=>trace("reroll",{cost}));');
   before('g.nb++;g.left--;g.points+=v.n;', 'observe(()=>coreHand(v));');
   before('train(e,ok);modal();',code(()=>{
-   let k=statsKey(e);trace('cast',{target:k,from:name(a),answer:name(i),expected:name(right),wrong:!ok,direct:ok&&!g.aided?[k]:[],help:ok&&g.aided?[k]:[],errors:ok?[]:[k],hint:!!g.aided})
+   const k=statsKey(e),aided=assistedAnswer(e);
+   trace('cast',{target:k,from:name(a),answer:name(i),expected:name(right),wrong:!ok,direct:ok&&!aided?[k]:[],help:ok&&aided?[k]:[],errors:ok?[]:[k],hint:aided})
   }));
   after('g.redraw--;let gone=g.sel.slice();', 'let wasAvailable=[];observe(()=>{wasAvailable=optionsNow()});');
   after('refill(false,gone);',code(()=>{let next=optionsNow();trace('swap',{removed:gone.map(name),cards:liveHand().map(name),lost:wasAvailable.filter(k=>!next.includes(k)),offered:next})}));
   after("g.hints--;g.aided=true;",'observe(()=>trace("hint",{source:layer||"hand"}));');
+  after("function markGuided(ids){",code(()=>trace("expose",{exposed:ids.map(n=>statsKey(edges[n]))})));
+  if(source.includes("function rcSeen(e){"))after("function rcSeen(e){",code(()=>{
+   if(scene==='game'&&!g.told?.includes(e.id))trace('expose',{exposed:[statsKey(e)]})
+  }));
   before("g.hints--;a.cut=", 'observe(()=>{trace("hint",{source:"lesson"})});');
-  before("recordStudy(id,ok,a.cut>=0);",code(()=>{if(!standalone)trace('quiz',{question:bank[id][1],expected:bank[id][2],answer:bank[a.choices[c]][2],hint:a.cut>=0,wrong:!ok})}));
+  before("recordStudy(id,ok,a.cut>=0);",code(()=>{
+   if(!standalone){
+    const k=key+'/study/'+id,hint=a.cut>=0;
+    trace('quiz',{dict:{[k]:bank[id][1]+' → '+bank[id][2]},question:bank[id][1],expected:bank[id][2],answer:bank[a.choices[c]][2],hint,wrong:!ok,
+     direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k]})
+   }
+  }));
   after('function toggle(i){','observe(()=>trace("pick",{item:name(i),undo:g.sel.includes(i)}));');
   before('g.bet=g.bet===t?-1:t;', 'observe(()=>trace("bet",{choice:kinds[t],undo:g.bet===t}));');
   after('g.shop.books=shuffle(R(6)).slice(0,2);',code(()=>trace('offer',{items:g.shop.stock.map(k=>charms[k][0]),books:g.shop.books.map(k=>kinds[k]),balance:g.cash})));
@@ -1607,7 +1710,7 @@ function wireStats(source,i){
 // User-facing statistics. Render only outside the game. Never suggest a move mid-hand.
 function playDesk(store){
  const openButton=get('logOpen'),dialog=get('logView'),area=get('logContent'),game=get('logGame'),period=get('logPeriod'),mode=get('logMode'),notice=get('logNotice');
- const pages=['요약','관문','연결','원정 기록','재미 분석'],roles=['승부사','소환술사','수집가','연금술사','광전사','점성가'],role=k=>roles[k]||'기본';
+ const pages=['요약','관문','연결','원정 기록','재미 분석','회상률'],roles=['승부사','소환술사','수집가','연금술사','광전사','점성가'],role=k=>roles[k]||'기본';
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=v=>Math.round(v).toLocaleString('ko-KR'),ratio=(v,n)=>n?Math.round(v/n*100)+'%':'—',seconds=v=>+(v/1000).toFixed(2);
  const duration=v=>{if(!Number.isFinite(v))return '—';let t=Math.round(v/1000);return (t>=3600?Math.floor(t/3600)+'시간 ':'')+(t>=60?Math.floor(t/60)%60+'분 ':'')+(t%60)+'초'};
@@ -1626,8 +1729,9 @@ function playDesk(store){
  let raw=[],shown=[],view,page=0,search='',sort='used',offset=0,held=false,next=0,loaded=false,token=0,filterMode='',listSize=20;
  function subset(){
   const since=+period.value?Date.now()-Number(period.value)*86400000:0;
-  shown=raw.filter(s=>(game.value==='*'||s.i===+game.value)&&(!mode.value||s.mode===mode.value)&&s.since>=since);
-  view=summarizePlay(shown)
+  const match=s=>(game.value==='*'||s.i===+game.value)&&(!mode.value||s.mode===mode.value);
+  shown=raw.filter(s=>match(s)&&s.since>=since);
+  view=summarizePlay(shown,recallHistory(raw,since,match))
  }
  function modes(){
   let list=raw.filter(s=>game.value==='*'||s.i===+game.value);
@@ -1714,9 +1818,36 @@ function playDesk(store){
      '<div class="jhand"><b>'+esc(a.chosen.join(' → '))+'　'+(a.flip?'반전':'그대로')+'　'+duration(a.think)+'</b><p>불꽃 −'+num(a.pay)+(a.add?' ＋'+num(a.add):'')+'　남은 불꽃 '+num(a.fuel)+'　구슬 '+num(a.progress)+(a.blind?'　안개 속 점프':'')+'</p><p>다른 길　'+labels(a.unused)+'</p></div>':'').join('')+'</section></details>':
    '<details><summary>'+g.n+'관　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　'+duration(g.play+g.study+g.show)+'　예상 '+g.rating+'/10　'+g.turns+'수　힌트 '+g.hints+'회'+(g.retry?'　재도전':'')+'</summary><section><p>장터 '+duration(g.shop)+'　교환 '+g.swaps+'　소환 '+g.casts+'　오답 '+g.miss+'　누적 피해 '+num(g.damage)+'　다시 접속 '+g.resumes+'회</p>'+
    g.hands.map((a,j)=>'<div class="jhand"><b>'+(j+1)+'수　'+num(a.gain)+'점　'+duration(a.think)+'</b>　'+(a.wrong?'오답 포함　':'')+(a.hint?'도움 사용':'')+
+     (a.rival?'<p>상대 '+num(a.rival)+'점'+(a.rivalTarget?'　<strong>약점 공략 · '+(a.rivalPriority===2?'오답':'힌트')+'</strong> '+labels([a.rivalTarget]):'')+
+      (a.battle&&a.rivalCut!=null?'　피해 감소 '+ratio(1-a.rivalCut,1):'')+'</p>':'')+
     '<p>손패　'+esc(a.cards.join(' · '))+'</p><p>선택　'+esc(a.chosen.join(' → '))+'</p><p><strong>사용 '+a.used.length+'</strong>　'+labels(a.used)+'</p><p>가능했지만 남긴 연결 '+a.unused.length+'　'+labels(a.unused)+'</p></div>').join('')+'</section></details>').join('')
  }
 
+ const spans=['24시간 이상 · 7일 미만','7일 이상 · 30일 미만','30일 이상'];
+ function recallPage(){
+  const data=view.history;
+  const aggregate=(list,i)=>[sum(list,e=>e.bands[i].correct),sum(list,e=>e.bands[i].tried)];
+  const cell=([yes,n])=>n?'<strong>'+ratio(yes,n)+'</strong>　'+num(yes)+' / '+num(n):'—';
+  let body='<div class="jrecHead"><h2>무힌트 회상률</h2><span>정답 / 시도　·　연결별 집계</span></div>';
+  body+='<div class="jcards jrec">'+spans.map((label,i)=>{
+   const [yes,n]=aggregate(data,i);
+   return '<section><span>'+label+'</span><strong>'+ratio(yes,n)+'</strong><div class="jbar"><i style="width:'+(n?100*yes/n:0)+'%"></i></div><small>'+
+    (n?num(yes)+' / '+num(n)+'회 정답　·　오답 '+num(n-yes)+'회':'아직 재시험 기록이 없어')+'</small></section>'
+  }).join('')+'</div>';
+  if(data.length){
+   body+='<h2>게임별 회상률</h2>'+table(['게임','24시간~','7일~','30일~'],books.flatMap((b,i)=>{
+    const list=data.filter(e=>e.i===i);
+    return list.length?[[b.title,...spans.map((_,j)=>cell(aggregate(list,j)))]]:[]
+   }));
+   const missed=data.filter(e=>e.delayed>e.kept).sort((a,b)=>(b.delayed-b.kept)-(a.delayed-a.kept)||a.kept-b.kept);
+   if(missed.length)body+='<h2>다시 볼 연결</h2><p>시간을 두고 다시 틀린 횟수가 많은 순서야. 전체 내역은 회상 CSV에서 볼 수 있어.</p>'+
+     table(['연결','오답','24시간~','7일~','30일~'],missed.slice(0,12).map(e=>['<span class="jname"><small>'+title(e.i)+'</small>　'+esc(e.label)+'</span>',num(e.delayed-e.kept),...e.bands.map(b=>cell([b.correct,b.tried]))]));
+  }else body+='<div class="jpanel"><strong>같은 연결을 하루 뒤에 다시 풀어 봐.</strong><p>처음 본 연결은 기준 시각만 기록해. 24시간이 지나 도움 없이 다시 답하면 여기에 결과가 쌓여.</p></div>';
+  body+='<div class="jpanel"><strong>어떻게 세나요?</strong><p>같은 연결을 마지막으로 확인한 뒤 얼마나 지났는지에 따라 한 구간에만 세어. 예를 들어 9일 뒤에 답하면 7일 이상 구간에 들어가. 조회 기간은 다시 답한 날 기준이야.</p>'+
+   '<p>정답과 오답을 구분할 수 있는 지목·소환·문제 풀이만 채점해. 힌트, 답 보기, 상대가 보여 준 연결과 자동 득점은 정답으로 세지 않고 다음 간격의 기준만 갱신해.</p>'+
+   '<p>이 브라우저의 한의카드 기록을 사용해. 이전 2.4.0에서 상대의 도움 여부를 구분할 수 없는 시도와 별도 저장되는 사암마작은 집계에서 제외해.</p></div>';
+  return body
+ }
  function pace(){
   const {runs,gates,hands}=view;
   if(!runs.length)return empty('기록이 쌓이면 비교할 수 있어');
@@ -1767,8 +1898,8 @@ function playDesk(store){
    }
   }
   body+='<h2>원정이 길어지면 달라지는 것</h2>'+table(['누적 고민 시간','제출','한 수 중앙값','무힌트 정답','정답률','힌트'],buckets.map(v=>[v.label,v.n,duration(med(v.t)),v.ok+' / '+v.tries,ratio(v.ok,v.tries),v.hints]));
-  const delayed=sum(view.edges,e=>e.delayed),kept=sum(view.edges,e=>e.kept);
-  body+='<p>원정 하나에서 손패와 문장을 푸는 데 쓴 시간으로 나눴어. 무힌트 정답률은 지목·소환·문제처럼 정오를 판단할 수 있는 시도만 포함해.</p><div class="jpanel"><strong>24시간 뒤 다시 맞힌 연결　'+ratio(kept,delayed)+'</strong>　'+kept+' / '+delayed+'회<p>같은 관계를 앞서 확인한 뒤 24시간 이상 지나 다시 직접 답한 기록이야. 단순 득점 연결과 힌트를 쓴 재시도는 제외해.</p></div>';
+  const delayed=sum(view.history,e=>e.delayed),kept=sum(view.history,e=>e.kept);
+  body+='<p>무힌트 정답률은 지목·소환·문제처럼 정오를 판단할 수 있는 시도만 포함해.</p><div class="jpanel"><strong>24시간 이상 지난 뒤 무힌트 회상률　'+ratio(kept,delayed)+'</strong>　'+kept+' / '+delayed+'회<p>기간별 정답 수와 틀린 연결은 회상률 탭에서 확인해.</p></div>';
   let issues=[...hands].filter(h=>h.think>0).sort((a,b)=>b.think-a.think).slice(0,4);
   if(issues.length)body+='<h2>오래 고민한 손패</h2>'+table(['선택한 순서','고민 시간','가능','사용','도움'],issues.map(h=>['<span class="jname">'+esc(h.chosen.join(' → ')||'제출 없음')+'</span>',duration(h.think),h.possible.length,h.used.length,h.hint?'사용':'—']));
   return body+'<p>같은 게임·모드의 연속 제출에서 카드 순서를 무시하고 비교해. 새 원정 비율은 필터에 포함된 일반·일일 원정의 종료와 다음 시작을 비교해. 다시 시작하거나 오래 고민했다고 해서 재미나 암기 수준이 확정되는 건 아니야.</p>'
@@ -1777,12 +1908,12 @@ function playDesk(store){
   if(!loaded)return;
   subset();
   [...dialog.querySelectorAll('[data-page]')].forEach((b,j)=>b.setAttribute('aria-pressed',String(page===j)));
-  area.innerHTML=[summary,gatesPage,linksPage,history,pace][page]();
+  area.innerHTML=[summary,gatesPage,linksPage,history,pace,recallPage][page]();
   if(page===2){get('jSort').value=sort;linkList()}
   area.scrollTop=0;
   notice.textContent=store.status()+' · JSON은 전체 기록, CSV는 현재 필터 기준';
   notice.classList.toggle('warn',store.warn());
-  for(let b of dialog.querySelectorAll('[data-file]'))b.disabled=b.dataset.file==='json'?!raw.length:!shown.length
+  for(let b of dialog.querySelectorAll('[data-file]'))b.disabled=b.dataset.file==='json'?!raw.length:b.dataset.file==='recall'?!view.history.length:!shown.length
  }
  async function open(){
   if(active||dialog.open)return;
@@ -1798,11 +1929,14 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.4.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
-    definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.5.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+    definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',exposed:'단서·도감·결과에 표시된 연결',rivalLinks:'상대가 표시한 연결',rivalTarget:'상대의 공략 대상',rivalCut:'상대 감점 후 남는 피해 비율',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
-   const tab=type==='links'?[
+   const tab=type==='recall'?[
+    ['게임','연결 ID','연결',...spans.flatMap(t=>[t+' 정답',t+' 시도',t+' 회상률'])],
+    ...view.history.map(e=>[title(e.i),e.k,e.label,...e.bands.flatMap(b=>[b.correct,b.tried,ratio(b.correct,b.tried)])])
+   ]:type==='links'?[
     ['게임','연결 ID','연결','가능','사용','미사용','사용률','직접 정답','도움','오답','오답 뒤 직접 성공','교환으로 사라짐','소환 전부터 가능','24시간 이상 재시도','그중 직접 성공'],
     ...edges.map(e=>[title(e.i),e.k,e.label,e.chances,e.used,e.skipped,ratio(e.used,e.chances),e.direct,e.help,e.miss,e.recover,e.discard,e.natural,e.delayed,e.kept])
    ]:type==='runs'?[
@@ -1884,7 +2018,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend(
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 // Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
 // The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
-const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules]];
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules]];
 const rulesKey='hanui.rules.v1';
 function rulesLevel(){
  let v='';try{v=localStorage.getItem(rulesKey)||''}catch{}

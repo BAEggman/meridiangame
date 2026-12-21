@@ -128,6 +128,31 @@ console.log('Unique relations, assisted summons, failed recall, saved charge and
  console.log('Gate clocks, 9th clear, pause, background, idle, partial legacy runs, resume and recovery OK');
 }
 
+// Check each boundary, unsorted segments, earlier anchors outside the period, and isolation by game.
+{
+ const measure=vm.runInNewContext(html.slice(html.indexOf('function recallHistory('),html.indexOf('function summarizePlay('))+';recallHistory');
+ const d=86400000,at=1700000000000;
+ const probe=(gap,keys,extra={})=>({at:at+gap,kind:'hand',direct:keys,...extra});
+ const row=(events,i=0,rest={})=>({events,i,dict:{a:'폐경'},...rest});
+ const base=row([probe(0,['a','b','c','d','e','f','h','i','j','k','m','n','p','q'])]);
+ const tests=row([
+  probe(d-1,['a']),probe(d,['b','b']),probe(7*d-1,['c']),probe(7*d,[],{errors:['d','d']}),
+  probe(30*d-1,['e']),probe(30*d,['f']),probe(30*d+100,['f']),
+  probe(2*d,['h'],{hint:true}),probe(2*d+1,['h']),probe(3*d,[],{errors:['i'],hint:true}),
+  probe(d,[],{rivalLinks:['j']}),probe(d+1,['j']),probe(4*d,[],{exposed:['k']}),probe(4*d+300,['k']),
+  probe(4*d,[],{help:['m']}),probe(4*d+1,['m']),probe(9*d,['n'],{reveal:true})
+ ]);
+ const got=measure([tests,base,row([probe(d,['p'])],1),row([probe(d,['q'])],0,{rules:'2.4.0'})],at+d);
+ assert.equal(got.map(v=>v.k).sort().join(),'b,c,d,e,f');
+ const band=k=>got.find(v=>v.k===k).bands.findIndex(v=>v.tried);
+ assert.deepEqual(['b','c','d','e','f'].map(band),[0,0,1,1,2]);
+ assert.equal(got.find(v=>v.k==='d').kept,0);
+ assert.equal(got.find(v=>v.k==='b').delayed,1);assert.equal(got.find(v=>v.k==='f').kept,1);
+ const filtered=measure([base,row([probe(31*d,['a'])],0,{mode:'test'})],at+30*d,s=>s.mode==='test');
+ assert.equal(filtered[0].bands[2].correct,1);
+ console.log('Recall windows OK · 24h / 7d / 30d, no duplicates, no assisted or legacy rival answers, earlier anchors')
+}
+
 // Exercise rendering functions with synthetic records and in-memory export targets.
 (async()=>{
  const all=html.slice(html.indexOf('function journalStore('),html.indexOf('const playStore=journalStore('));
@@ -144,10 +169,14 @@ console.log('Unique relations, assisted summons, failed recall, saved charge and
  let rows=await store.all(),sum=scope.summarizePlay(rows);
  assert.equal(sum.edges[0].delayed,1);assert.equal(sum.edges[0].kept,1);
  const desk=scope.playDesk(store);get('logGame').value='*';get('logPeriod').value='0';await desk.open();
- for(let j=0;j<5;j++){desk.change(j);assert(!get('logContent').innerHTML.includes('NaN'));assert(get('logContent').innerHTML.length>70)}
+ for(let j=0;j<6;j++){desk.change(j);assert(!get('logContent').innerHTML.includes('NaN'));assert(get('logContent').innerHTML.length>70)}
+ assert(get('logContent').innerHTML.includes('무힌트 회상률'));assert(get('logContent').innerHTML.includes('100%'));
  desk.inspect(0,get('row'));assert(get('row').innerHTML.includes('가능했지만 남긴 연결 1'));assert(get('row').innerHTML.includes('&lt;test&gt;'));
- for(let type of ['json','runs','gates','links'])desk.file(type);
- assert.equal(output.length,4);assert.equal(JSON.parse(await output[0].text()).segments.length,2);
- for(let f of output.slice(1))assert((await f.text()).split('\n').length>=3);
- console.log('5 dashboard pages, hand detail, 24h recheck, JSON and 3 CSV exports OK');
+ for(let type of ['json','runs','gates','links','recall'])desk.file(type);
+ assert.equal(output.length,5);assert.equal(JSON.parse(await output[0].text()).segments.length,2);
+ for(let f of output.slice(1,4))assert((await f.text()).split('\n').length>=3);
+ const csv=await output[4].text();assert.equal(csv.split('\n').length,2);assert(csv.includes('30일 이상 회상률'));assert(csv.includes('"1","1","100%"'));
+ get('logGame').value='1';desk.change(5);
+ assert(get('logContent').innerHTML.includes('아직 재시험 기록이 없어'));assert(!get('logContent').innerHTML.includes('NaN'));
+ console.log('6 dashboard pages, empty state, detail, recall history, JSON and 4 CSV exports OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

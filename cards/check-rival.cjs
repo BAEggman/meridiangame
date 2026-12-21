@@ -10,10 +10,10 @@ const {balanceMeridian,recallRules,rivalRules,ruleSets,rulesLevel}=vm.runInNewCo
 const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buffer.from(v[2],'base64').toString());
 assert.equal(raw.length,8);
 
-// The chooser: three versions, each applied on top of the one before it. The newest is the default.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0');
+// The chooser: four versions, each applied on top of the one before it. The newest is the default.
+assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0');
 assert.equal(ruleSets[1][2],recallRules);assert.equal(ruleSets[2][2],rivalRules);
-for(const [value,level] of [[null,2],['',2],['9.9.9',2],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,3],['',3],['9.9.9',3],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 assert(html.includes("if(i<6)try{for(const [name,,rule] of ruleSets.slice(1,rulesLevel()+1)){html=rule(html,i);level=name}}"));
 assert(html.includes("frame.rules=i<6&&!isClassic?level:'';"));
 // The rival needs the 2.3.0 rules under it.
@@ -69,9 +69,9 @@ const RIVAL=[
 " played++;assert(r.ids.length>=2&&r.ids.every(c=>left.includes(c)),'only the cards left');",
 " const again=plain(r.ids);assert.equal(again.n,r.n,'plain score');assert.equal([...new Set(again.hits.map(h=>h.e.id))].join(),r.hits.join());",
 " assert.equal(r.n,best(left,plain).n,'best of the left cards');assert(again.scale.every(k=>k===1));",
-" assert.equal(r.cut,v.n>0?Math.max(RV.floor,1-r.n/v.n):1);assert(r.cut>=RV.floor&&r.cut<=1);",
+" assert.equal(r.cut,v.n>0?Math.max([.8,.6,.4][g.rank],1-r.n/v.n):1);assert(r.cut>=[.8,.6,.4][g.rank]&&r.cut<=1);",
 " assert.equal(v.events.at(-1).kind,'rival');assert.equal(v.events.at(-1).n,v.n);assert.equal(r.lines.length,r.hits.length);",
-" for(const id of r.hits){",
+" for(const id of r.visible){",
 "  if(was[id]){assert(!r.fresh.includes(id));assert(!g.shown.includes(id));assert(g.told.includes(id));assert.equal(memo().items[id].mode,0)}",
 "  else{assert(r.fresh.includes(id));assert(g.shown.includes(id));assert.equal(memo().items[id].mode,2)}",
 " }",
@@ -105,7 +105,7 @@ const KNOWN=[
 const STRONG=[
 "start(29009,false,false);const top=best(g.hand,own),b=bonds[top.ids[0]][top.ids[1]];",
 "g.sel=top.ids.slice();g.bet=b.length?b[0].t:-1;submit();const v=g.report,r=v.rival;assert.equal(v.n,top.n);",
-"if(r){assert(r.n<=v.n);assert.equal(r.cut,Math.max(RV.floor,1-r.n/v.n))}log.push(r?r.cut:1)"
+"if(r){assert(r.n<=v.n);assert.equal(r.cut,Math.max([.8,.6,.4][g.rank],1-r.n/v.n))}log.push(r?r.cut:1)"
 ].join('\n');
 
 // 3. A relation the rival showed for the first time comes back doubled once the gate is over and it is linked alone.
@@ -151,14 +151,104 @@ for(let i=0;i<6;i++){
  const known=play(i,KNOWN),later=play(i,LATER),intro=play(i,INTRO),strong=play(i,STRONG).log[0];
  assert(strong>=.4&&strong<=1);
  assert.equal(known.log.join(),'known');assert.equal(later.log.join(),'later');assert.equal(intro.log.join(),'intro');
- const daily=[2,1,0].map(level=>JSON.stringify(play(i,DAILY,level).log));
- assert.equal(daily[0],daily[1],'daily stream '+i);assert.equal(daily[0],daily[2],'daily stream '+i);
- // 2.4.0 -> 2.3.0 -> 2.2.0 -> 2.4.0 -> 2.2.0 on one saved run.
- const mem={};play(i,LEAVE,2,mem,true);
- for(const level of [1,0,2,0])assert(['resumed','over'].includes(play(i,BACK(level),level,mem,true).log[0]));
+ const daily=[2,1,0,3].map(level=>JSON.stringify(play(i,DAILY,level).log));
+ assert.equal(daily[0],daily[1],'daily stream '+i);assert.equal(daily[0],daily[2],'daily stream '+i);assert.equal(daily[0],daily[3],'daily focus '+i);
+ // Switch across all four versions on one saved run.
+ // A gate has only four turns. Open a second run for the new round trip.
+ for(const [first,...back] of [[2,1,0,2,0],[3,2,1,0,3],[0,3,2,1]]){
+  const mem={};play(i,LEAVE,first,mem,true);
+  for(const level of back){
+   const result=play(i,BACK(level),level,mem,true).log[0];
+   if(result==='over')break; // Entering a shop or ending the run finishes the tally.
+   assert.equal(result,'resumed');
+  }
+ }
  assert.equal(play(i,LEAVE,1,{},true,2).hits.join(),'1','2.3.0 sends no rival share');
- console.log(i+1,'rival plays the left cards ['+shares.map(x=>x.mine+' vs '+x.rival+' x'+Number(x.cut.toFixed(2))).join(', ')+'], best hand keeps x'+Number(strong.toFixed(2))+', first-seen halves'+(rival.log.includes('copy halved')?' (copied)':'')+', known waits, doubles later, no rival in the first tutorial gate, daily stream, saves across three versions, raid and journal OK')
+ console.log(i+1,'rival plays the left cards ['+shares.map(x=>x.mine+' vs '+x.rival+' x'+Number(x.cut.toFixed(2))).join(', ')+'], best hand keeps x'+Number(strong.toFixed(2))+', first-seen halves'+(rival.log.includes('copy halved')?' (copied)':'')+', known waits, doubles later, no rival in the first tutorial gate, daily stream, saves across four versions, raid and journal OK')
 }
+
+// The same copied link must be assisted in the codex, training, combat and the journal.
+const COPY=`
+start(29009,false,false);
+g.sel=pairOf(g.hand);g.bet=-1;submit();
+const r=g.report.rival, pair=r.ids.slice(0,2), e=bonds[pair[0]][pair[1]][0];
+assert(r.visible.includes(e.id));assert(r.fresh.includes(e.id));assert.equal(g.raid.charge,0);
+now=seqStart+countTime()+.1;countUpdate();paint();advance();
+assert(wasGuided(e));
+g.sel=pair;g.bet=e.t;submit();paint();
+assert.equal(g.report.scale[0],.5);assert.equal(db.seen[markId(e)].ok,0);
+assert.equal(db.seen[markId(e)].assisted,1);assert.equal(memo().items[e.id].mode,2);
+assert.equal(g.raid.charge,0);assert.equal(g.raid.combo,0);assert(!g.raid.unique.includes(e.id));
+log.push(statsKey(e))`;
+const COPY_CAST=`
+start(29009,false,false);
+g.sel=pairOf(g.hand);g.bet=-1;submit();const r=g.report.rival;
+now=seqStart+countTime()+.1;countUpdate();paint();advance();
+g.sel=[r.ids[0]];summon();choose=prompts().findIndex(e=>r.visible.includes(e.id));
+assert(choose>=0);const e=prompts()[choose];assert(wasGuided(e));answer(other(e,g.sel[0]));
+assert(!g.raid.casts.includes(e.id));assert(!g.called?.some(c=>c.e===e.id));
+assert.equal(db.seen[markId(e)].ok,0);assert.equal(db.seen[markId(e)].assisted,1);
+g.bet=-1;submit();assert.equal(g.raid.charge,0);log.push(statsKey(e))`;
+for(const level of [2,3]){
+ const copy=play(0,COPY_CAST,level,{},true,2),cast=copy.segments.flatMap(s=>s.events).find(e=>e.kind==='cast');
+ assert(cast.hint&&cast.help.includes(copy.log[0])&&!cast.direct.length)
+}
+const CAPS=`
+for(let k=0;k<3;k++){
+ rank=k;start(29009,false,false);g.sel=pairOf(g.hand);g.bet=-1;submit();
+ const r=g.report.rival;assert(r.n>=g.report.n);
+ assert.equal(r.cut,[.8,.6,.4][k]);assert.equal(g.points,g.report.n);
+}`;
+const TARGET=`
+start(29009,false,false);
+const move={ids:pairOf(g.hand)},original=rvBest(move);
+assert.equal(original.priority,0);
+const ids=[...new Set(inHandLinks(g.hand.filter(x=>!move.ids.includes(x))))];
+const id=ids.find(x=>!original.hits.includes(x))??ids[0];
+memo().items[id]={mode:2,level:0,at:-3};
+assert.equal(rvBest(move).target,id);assert.equal(rvBest(move).priority,1);
+memo().items[id].rivalOnly=true;assert.equal(rvBest(move).target,null);
+g.guided=[id];reviewSignal(memo(),id,'hint');g.guided=[];
+assert.equal(rvBest(move).target,id);assert(!memo().items[id].rivalOnly);
+db.bad[markId(edges[id])]=1;
+const otherId=ids.find(x=>x!==id);
+if(otherId!=null)memo().items[otherId]={mode:2,level:0,at:-3};
+const strong=rvBest(move);assert.equal(strong.target,id);assert.equal(strong.hits[0],id);assert.equal(strong.priority,2);
+assert(strong.ids.every(c=>g.hand.includes(c)&&!move.ids.includes(c)));
+g.daily=true;assert.equal(rvBest(move).target,null);assert.equal(rvBest(move).n,original.n);g.daily=false;
+g.sel=move.ids;g.bet=-1;submit();paint();
+assert.equal(g.report.rival.visible[0],id);assert(g.rvTargets.includes(id));assert.notEqual(rvBest(move).target,id);
+log.push(statsKey(edges[id]),!original.hits.includes(id))`;
+let changed=0;
+for(let i=0;i<6;i++){
+ for(const level of [2,3]){
+  const copy=play(i,COPY,level,{},true,2),hand=copy.segments.flatMap(s=>s.events).filter(e=>e.kind==='hand').at(-1);
+  assert(hand.hint&&hand.help.includes(copy.log[0])&&!hand.direct.length);
+  assert.equal(play(i,CAPS,level,{},false,2).hits.join(),'0.8,0.6,0.4');
+ }
+ const target=play(i,TARGET,3,{},true);
+ assert.equal(target.segments.flatMap(s=>s.events).find(e=>e.kind==='hand').rivalTarget,target.log[0]);
+ if(target.log[1])changed++;
+ play(i,INTRO,3);
+}
+assert(changed>0,'a real choice changed');
+const HIDDEN=`
+school=0;rank=1;start(1401181316,false,false);
+g.sel=['황련','청열조습약'].map(t=>g.hand.find(x=>name(x)===t));g.bet=bonds[g.sel[0]][g.sel[1]][0].t;
+submit();const r=g.report.rival;assert.equal(r.hits.length,7);assert.equal(r.visible.length,5);
+now=seqStart+countTime()+.2;paint();
+const hidden=r.hits.slice(5);assert(hidden.every(id=>!g.shown.includes(id)&&!g.told.includes(id)&&!memo().items[id]));
+advance();const e=edges[hidden[1]];
+assert.equal(fact(e).replace(/\\s+/g,''),'대분류청열약·서각');
+g.sel=[e.a,e.b];g.bet=e.t;assert(!wasGuided(e));submit();assert.equal(g.report.scale[0],1);
+log.push(statsKey(e))`;
+for(const level of [2,3]){
+ const result=play(2,HIDDEN,level,{},true,2);
+ const hands=result.segments.flatMap(s=>s.events).filter(e=>e.kind==='hand');
+ assert.equal(hands[0].rivalLinks.length,5);assert(!hands[0].rivalLinks.includes(result.log[0]));
+ assert(hands[1].direct.includes(result.log[0])&&!hands[1].hint)
+}
+console.log('Copied answers, hidden rows, all three difficulty caps, adaptive targeting and daily exclusions OK');
 
 // Awakened run: a hand keeps the share of its damage that the rival left.
 {
