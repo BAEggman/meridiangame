@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>약령시 화투 · 본초 맞고</title>
+<meta name="claude:search" content="본초 약재로 치는 화투 놀이. 패에는 약재 이름만 적혀 있고, 같은 약군끼리 짝을 맞춰 먹는다. 포제법은 띠(홍단 炒法, 청단 炙法, 초단 其他), 그 판의 六經 引經藥은 光, 七情과 十八反, 十九畏는 좋은 짝과 나쁜 짝으로 점수가 붙는다. 너구리 거간과 맞고로 겨루며 약재 387가지의 분류와 포제, 引經, 配伍를 외우는 암기 게임이다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <div class="deco" aria-hidden="true"><span class="cardback"></span><span class="cardback"></span><span class="cardback"></span></div>
+    <p class="over">본초 맞고</p>
+    <h1>약령시 화투</h1>
+    <p class="lead">패에는 <b>약재 이름만</b> 적혀 있어. 손패를 내서 바닥의 <b>같은 약군</b> 패를 먹는 거야. 약군이 곧 화투의 달이지. 여기에 족보가 붙어. <b>띠는 포제</b>, <b>光은 引經藥</b>, <b>짝은 七情</b>과 十八反 · 十九畏야.</p>
+    <button class="big" data-act="start">한 판 치기<kbd class="keyonly">Enter</kbd><kbd class="padonly">A</kbd></button>
+    <div class="row" id="tastes"></div>
+    <p class="fine" id="tasteNote"></p>
+    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" data-act="book">족보 표</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill padonly" data-act="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="best"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud"><span id="hudRound"></span><span id="hudStake"></span><span class="sp"></span><span id="hudMoney"></span><button class="mini" id="btnJok" data-act="groups">이번 판 족보</button><button class="mini" data-act="quit">그만</button></header>
+    <div id="opp" class="side">
+      <div class="who"><span class="face">🦝</span><div><b>너구리 거간</b><span id="oppHand" class="nt"></span></div><span class="pts" id="pts1">0점</span></div>
+      <div class="pile" id="pile1"></div>
+    </div>
+    <div id="table">
+      <div id="left"><div id="stockBox"><div id="stock" class="cardback"></div><span id="stockN"></span></div><div id="flipBox"></div></div>
+      <div id="floor"></div>
+    </div>
+    <p id="msg" aria-live="polite"><span id="msgRes"></span><span id="msgNews"></span><span id="msgAsk"></span></p>
+    <div id="mine" class="side">
+      <div class="who"><span class="face">🙂</span><div><b>나</b><span id="myNote" class="nt"></span></div><span class="pts" id="pts0">0점</span></div>
+      <div class="pile" id="pile0"></div>
+    </div>
+    <div id="hand"></div>
+    <div id="acts"><button class="pill" id="btnPut" data-act="put">짝 없음 · 내려놓기</button><button class="pill" id="btnHelp" data-act="help">이름표 잠깐 보기</button></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBody" class="panel"></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

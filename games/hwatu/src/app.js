@@ -1,0 +1,552 @@
+// 약령시 화투 — 화면 · 소리 · 차례 진행
+(function () {
+'use strict';
+const D = DATA, YK = globalThis.YK, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FAST = /[?&]fast=1/.test(location.search);                 // 검사할 때는 기다리지 않는다
+const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
+const nm = c => D.herbs[c].h, grp = c => D.groups[G.S.gOf[c]];
+const J = (w, a) => { const ch = w.charCodeAt(w.length - 1); const jong = ch >= 0xAC00 && ch <= 0xD7A3 ? (ch - 0xAC00) % 28 : 0; return w + ({ '은': jong ? '은' : '는', '이': jong ? '이' : '가', '을': jong ? '을' : '를', '과': jong ? '과' : '와', '으로': jong && jong !== 8 ? '으로' : '로' }[a]); };
+const hk = c => `${esc(nm(c))}(${esc(D.herbs[c].k)})`;
+const same = s => s.replace(/蔘/g, '參');                          // 표마다 글자만 다른 이름은 같은 것으로 본다
+const badSay = b => esc(b.say) + (same(b.say).includes(same(nm(b.a))) && same(b.say).includes(same(nm(b.b))) ? '' : ` (여기서는 ${esc(nm(b.a))} · ${esc(nm(b.b))})`);   // 교재의 말 그대로 + 패 이름이 다르면 덧붙임
+const pt = (c, a) => J(D.herbs[c].k, a).slice(D.herbs[c].k.length);      // 약재 이름 뒤에 붙는 조사(한글 읽기의 받침을 본다)
+
+// ---------- 족보 표시 ----------
+// 띠 = 포제(빛깔은 갈래: 0 홍단 炒法 · 1 청단 炙法 · 2 초단 其他) · 光 = 이번 판 六經의 引經藥 · 짝 = 七情과 十八反 · 十九畏
+const ribOf = c => D.herbs[c].p || [];
+const catsOf = c => ribOf(c).map(m => D.methods[m].c).filter((x, i, a) => a.indexOf(x) === i);
+const ribText = (c, ct) => ribOf(c).filter(m => D.methods[m].c === ct).map(m => D.methods[m].h).join('·');
+const ribTags = c => catsOf(c).map(ct => `<i class="c${ct}">${esc(ribText(c, ct))}</i>`).join('');
+const danName = ct => `${YK.DAN[ct]} ${D.cats[ct].h}`;
+const dots = d => d.map((n, ct) => `<span class="dn c${ct}">${n}</span>`).join('');
+const kindsOf = (c, pairs) => (pairs || []).filter(b => b.a === c || b.b === c).map(b => b.kind).filter((x, i, a) => a.indexOf(x) === i);
+// 먹은 패 · 끝 화면의 작은 패: 금테 = 光 · 빛깔 꼬리표 = 띠 · 풀빛 / 붉은 꼬리표 = 좋은 짝 / 나쁜 짝
+function chipHtml(c, o) {
+  o = o || {};
+  return `<span class="m${o.own || ''}${G.S.light[c] ? ' j' : ''}">${esc(nm(c))}${o.small ? `<small>${esc(D.herbs[c].k)}</small>` : ''}${ribTags(c)}${kindsOf(c, o.good).map(k => `<i class="pg">${esc(k)}</i>`).join('')}${kindsOf(c, o.bad).map(k => `<i class="pb">${esc(k)}</i>`).join('')}</span>`;
+}
+
+// ---------- 저장 ----------
+const KEY = 'yakhwatu.v1', PURSE = 50;
+let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: false, seen2: false, it: {}, six: [], last6: -1, padSwap: false };
+function load(extra) {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
+  Object.assign(db, extra && extra.db || {}, s || {});
+  if (!db.it) db.it = {};
+  if (!Array.isArray(db.six)) db.six = [];
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 저장이 막힌 곳에서는 이번 방문 동안만 */ } }
+const mark = (c, okay) => { const k = nm(c), r = db.it[k] || (db.it[k] = [0, 0]); r[okay ? 0 : 1]++; };
+const need = () => { const o = {}; for (const k in db.it) { const d = db.it[k][1] - db.it[k][0] * .5; if (d > 0) o[k] = d; } return o; };
+// 이번 판의 光이 될 六經: 여섯을 섞어 차례로 쓴다(여섯 판 안에 모두 한 번씩)
+function nextSix() {
+  if (FAST && window.__six !== undefined) return window.__six;
+  db.six = db.six.filter(x => Number.isInteger(x) && x >= 0 && x < D.six.length);
+  if (!db.six.length) { db.six = YK.shuffle(D.six.map((x, i) => i), Math.random); if (db.six[0] === db.last6) db.six.push(db.six.shift()); }
+  db.last6 = db.six.shift(); save();
+  return db.last6;
+}
+
+// ---------- 소리 ----------
+const AU = { ctx: null, out: null };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .5; AU.out.connect(AU.ctx.destination);
+    const n = AU.ctx.sampleRate * .3, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    AU.noise = b;
+  } catch (e) { AU.ctx = null; }
+}
+const auOk = () => { if (!AU.ctx || !db.sound) return false; if (AU.ctx.state === 'running') return true; AU.ctx.resume().catch(() => {}); return false; };   // 컨트롤러만 쓰면 소리 장치가 잠든 채일 수 있다. 그때는 쌓아 두지 않는다
+function tone(f, dly, dur, type, vol, to) {
+  if (!auOk()) return;
+  const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, w); if (to) o.frequency.exponentialRampToValueAtTime(to, w + dur);
+  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol || .3, w + .008); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+  o.connect(g); g.connect(AU.out); o.start(w); o.stop(w + dur + .02);
+}
+function hiss(dly, dur, vol, freq) {
+  if (!auOk()) return;
+  const s = AU.ctx.createBufferSource(), f = AU.ctx.createBiquadFilter(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
+  s.buffer = AU.noise; f.type = 'bandpass'; f.frequency.value = freq || 1500; f.Q.value = .8;
+  g.gain.setValueAtTime(vol || .4, w); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+  s.connect(f); f.connect(g); g.connect(AU.out); s.start(w); s.stop(w + dur + .02);
+}
+const SFX = {
+  slap: () => { hiss(0, .05, .7, 900); tone(140, 0, .09, 'sine', .5, 60); },
+  take: () => { hiss(0, .05, .6, 1100); tone(784, .05, .1, 'triangle', .25); tone(1175, .13, .16, 'triangle', .25); },
+  full: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .28)),
+  wrong: () => tone(196, 0, .35, 'sawtooth', .2, 98),
+  bad: () => { tone(233, 0, .5, 'sawtooth', .22, 87); tone(247, 0, .5, 'square', .08, 92); },
+  go: () => { tone(523, 0, .1, 'square', .2); tone(784, .1, .25, 'square', .2); },
+  coin: () => [1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, .12, 'sine', .2)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * .14, .25, 'triangle', .22))
+};
+
+// ---------- 상태 ----------
+const G = { S: null, sel: null, known: new Set(), peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, ovKeys: null, ovId: '', ovTab: 0 };
+const myTurn = () => G.S && !G.S.over && G.S.turn === 0 && !G.busy;
+
+// 패 한 장. 이름표가 보일 때만 약군 · 띠 · 光이 함께 보인다.
+function cardHtml(c, o) {
+  o = o || {};
+  const h = D.herbs[c], show = o.show || G.known.has(c) || (o.hand && G.peek), cats = show ? catsOf(c) : [], lit = show && G.S.light[c];
+  const cls = ['card', 'l' + Math.min(5, h.h.length), show ? 'show' : '', cats.length ? 'hasrb' : '', lit ? 'lit' : '', o.cls || '', G.flash[c] || ''].filter(Boolean).join(' ');
+  const tag = o.btn === false ? 'div' : 'button';
+  const rb = cats.length ? `<span class="rb">${cats.map(ct => { const t = ribText(c, ct); return `<u class="c${ct}${t.length > 3 || cats.length > 1 ? ' lg' : ''}">${esc(t)}</u>`; }).join('')}</span>` : '';
+  return `<${tag} class="${cls}" data-c="${c}"${o.dis && tag === 'button' ? ' disabled' : ''}>${rb}${lit ? '<span class="lt">光</span>' : ''}<b>${esc(h.h)}</b><i>${esc(h.k)}</i><em${grp(c).h.length >= 6 ? ' class="lg"' : ''}>${esc(grp(c).h)}</em></${tag}>`;
+}
+function pileHtml(who) {
+  const S = G.S, pile = S.piles[who], sc = YK.score(S, who);
+  const sets = S.sets.map(s => ({ s, mine: s.cards.filter(c => pile.includes(c)) })).filter(x => x.mine.length);
+  if (!sets.length) return '<span class="none">아직 먹은 패가 없어</span>';
+  return sets.map(x => `<span class="set${x.mine.length === x.s.cards.length ? ' full' : ''}"><span class="gl">${esc(D.groups[x.s.g].h)}<u>${x.mine.length}/${x.s.cards.length}</u></span>${x.mine.map(c => chipHtml(c, { good: sc.goods, bad: sc.bads })).join('')}</span>`).join('');
+}
+const WAYS = YK.RULE.cross ? '같은 약군 · 같은 빛깔 띠 · 光끼리' : '같은 약군';
+function prompt() {
+  const S = G.S;
+  if (S.over) return '';
+  if (S.turn !== 0) return '너구리 거간의 차례야.';
+  if (S.phase === 'flip') return `더미에서 <b>${hk(S.flip)}</b>${pt(S.flip, '이')} 나왔어. 짝이 되는 바닥 패를 짚어 <span class="ways">(${WAYS})</span>. 없으면 「짝 없음」.`;
+  if (S.phase === 'play') return G.sel === null ? '네 차례야. 손패 한 장을 골라.' : `<b>${hk(G.sel)}</b>${pt(G.sel, '과')} 짝이 되는 바닥 패를 짚어 <span class="ways">(${WAYS})</span>. 없으면 「짝 없음 · 내려놓기」.`;
+  return '';
+}
+function render() {
+  const S = G.S; if (!S) return;
+  const me = myTurn(), label = S.taste.label, sc = [YK.score(S, 0), YK.score(S, 1)];
+  $('hudRound').innerHTML = `<b>${db.rounds + 1}번째 판</b><span class="wide"> · ${esc(S.taste.name)}</span>`;
+  $('hudStake').textContent = S.stake > 1 ? `판돈 ×${S.stake}` : '';
+  $('hudMoney').textContent = `엽전 ${db.money}냥`;
+  $('btnJok').innerHTML = `<span class="lt">光</span> ${esc(D.six[S.six].h)} · 족보<kbd class="padonly">+</kbd>`;
+  $('oppHand').innerHTML = `<span>손패 ${S.hands[1].length} · 먹은 패 ${S.piles[1].length}</span><span>光 ${sc[1].lights} · 띠 ${dots(sc[1].dan)}</span>`;
+  $('myNote').innerHTML = `<span>먹은 패 ${S.piles[0].length}</span><span>光 ${sc[0].lights} · 띠 ${dots(sc[0].dan)}</span>`;
+  $('pts0').textContent = sc[0].total + '점'; $('pts1').textContent = sc[1].total + '점';
+  $('pile0').innerHTML = pileHtml(0); $('pile1').innerHTML = pileHtml(1);
+  $('stockN').textContent = `더미 ${S.stock.length}장`; $('stock').style.visibility = S.stock.length ? 'visible' : 'hidden';
+  $('flipBox').innerHTML = S.flip !== null ? cardHtml(S.flip, { btn: false, hand: true }) + '<span>뒤집은 패</span>' : '';
+  const canFloor = me && (S.phase === 'flip' || (S.phase === 'play' && G.sel !== null));
+  $('floor').innerHTML = S.floor.map(c => cardHtml(c, { show: label, dis: !canFloor })).join('');
+  $('hand').innerHTML = S.hands[0].map(c => cardHtml(c, { hand: true, cls: c === G.sel ? 'sel' : '', dis: !(me && S.phase === 'play') })).join('');
+  const put = $('btnPut'); put.disabled = !canFloor; put.innerHTML = (S.phase === 'flip' ? '짝 없음' : '짝 없음 · 내려놓기') + '<kbd class="padonly">X</kbd>'; put.classList.toggle('go', canFloor);
+  const help = $('btnHelp'); help.disabled = !me || G.helps <= 0 || G.peek; help.innerHTML = `이름표 잠깐 보기 (${G.helps})<kbd class="padonly">Y</kbd>`;
+  $('msgRes').innerHTML = G.res || ''; $('msgNews').innerHTML = G.news || ''; $('msgAsk').innerHTML = G.busy && S.turn === 0 ? '' : prompt();
+  G.flash = {};
+  padSync();
+}
+
+// 이 짝을 먹으면 나쁜 짝이 새로 생기는가(일부러 피한 것을 「놓쳤다」고 하지 않으려고)
+const poison = (who, a, b) => { const S = G.S, have = new Set(S.piles[who].concat([a, b])); return D.bad.some(x => have.has(x.a) && have.has(x.b) && [a, b].some(c => c === x.a || c === x.b)); };
+const marksTxt = c => { const t = catsOf(c).map(ct => ribText(c, ct)).join('·'); return (t ? ` · 띠 ${esc(t)}` : '') + (G.S.light[c] ? ' · 光' : ''); };
+// 먹은 패에 붙은 족보와 이번 수로 달라진 점수를 작은 쪽지로
+function newsHtml(r) {
+  const S = G.S, out = [];
+  r.took.forEach(c => {
+    catsOf(c).forEach(ct => out.push(`<span class="nw c${ct}">${esc(nm(c))} ${ribOf(c).filter(m => D.methods[m].c === ct).map(m => `${esc(D.methods[m].h)} ${esc(D.methods[m].trait)}`).join(' · ')}</span>`));
+    if (S.light[c]) out.push(`<span class="nw au">光 ${esc(nm(c))} = ${YK.marks(S, c).chans.map(i => esc(D.chans[i].h)).join(' · ')} <b>+${YK.RULE.light}</b></span>`);
+  });
+  r.news.forEach(i => {
+    if (i.kind === 'light') return;
+    const d = `<b>${i.d > 0 ? '+' : '−'}${Math.abs(i.d)}</b>`;
+    if (i.kind === 'chan') { const ch = D.chans[+i.key.slice(4)]; out.push(`<span class="nw au">${esc(i.label)} ${d} · ${esc(ch.say)}</span>`); }
+    else if (i.kind === 'good') { const b = D.good[+i.key.slice(4)]; out.push(`<span class="nw pl">좋은 짝 · ${esc(i.label)} ${d} · ${esc(b.mean)}</span>`); }
+    else if (i.kind === 'bad') { const b = D.bad[+i.key.slice(3)]; out.push(`<span class="nw mn">${b.kind === '相惡' ? '효능이 깎였어' : '독이 들었어'} · ${esc(b.kind)} ${badSay(b)} ${d}${b.mean ? ' · ' + esc(b.mean) : ''}</span>`); }
+    else out.push(`<span class="nw${i.kind === 'dan' ? ' c' + i.key.slice(3) : ''}">${esc(i.label)} ${d}</span>`);
+  });
+  return out.join('');
+}
+// 한 수의 결과를 글과 소리로
+function note(who, r) {
+  const S = G.S, mine = who === 0, sub = mine ? '' : '너구리가 ';
+  G.news = '';
+  if (r.took.length) {
+    r.took.forEach(c => { G.known.add(c); });
+    const t = r.took[1], six = D.six[S.six];
+    let why;
+    if (r.why.g) { const g = D.groups[r.g]; why = `= <b>${esc(g.h)}</b>(${esc(g.k)})` + (r.full ? ' · 다 모았어!' : r.sweep ? ' · 한꺼번에!' : ''); }
+    else why = '· ' + r.why.dan.map(ct => `<b>띠끼리</b> (${esc(ribText(r.card, ct))} · ${esc(ribText(t, ct))} = ${esc(danName(ct))})`).concat(r.why.light ? [`<b>光끼리</b> (둘 다 ${esc(six.h)} 引經藥)`] : []).join(' · ');
+    G.res = `<span class="${mine ? 'good' : ''}">${mine ? '먹었다!' : '너구리가 먹었어.'}</span> ${r.took.map(c => esc(nm(c))).join(' · ')} ${why}`;
+    G.news = newsHtml(r);
+    const big = r.full || r.news.some(i => i.kind === 'dan' || i.kind === 'chan' || i.kind === 'good');
+    if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); if (mine) buzz(260, .3, 1); }
+    else if (big) { SFX.full(); if (mine) buzz(180, .7, .7); } else { SFX.take(); if (mine) buzz(70, .6, .3); }
+    if (mine) r.took.slice(0, 2).forEach(c => mark(c, true));
+  } else if (r.wrong) {
+    const [a, b] = r.wrong; G.known.add(a); G.known.add(b); G.flash[a] = 'miss'; G.flash[b] = 'miss';
+    G.res = `<span class="bad">${sub}헛손질.</span> ${esc(nm(a))}${pt(a, '은')} <b>${esc(grp(a).h)}</b>${marksTxt(a)}, ${esc(nm(b))}${pt(b, '은')} <b>${esc(grp(b).h)}</b>${marksTxt(b)}.`;
+    SFX.wrong(); if (mine) { buzz(200, .2, .8); mark(a, false); mark(b, false); S.slips.push({ kind: 'wrong', a, b }); }
+  } else {
+    G.flash[r.card] = 'new';
+    const c = r.card, could = r.could.filter(x => !poison(0, c, x)), also = r.also.filter(x => !poison(0, c, x));
+    if (!mine) { G.res = `너구리가 ${esc(nm(c))}${pt(c, '을')} 내려놓았어.`; SFX.slap(); }
+    else if (could.length) {
+      G.known.add(c); could.forEach(x => { G.known.add(x); G.flash[x] = 'miss'; });
+      G.res = `내려놓았어. <span class="bad">바닥에 짝이 있었어:</span> ${could.map(x => esc(nm(x))).join(' · ')} = <b>${esc(grp(c).h)}</b>.`;
+      SFX.wrong(); mark(c, false); S.slips.push({ kind: 'missed', a: c, b: could[0] });
+    } else if (also.length) {
+      const x = also[0], w = YK.link(S, c, x); G.known.add(c); G.known.add(x); G.flash[x] = 'miss';
+      G.res = w.dan.length ? `내려놓았어. <span class="bad">바닥에 띠 짝이 있었어:</span> ${esc(nm(c))} ${esc(ribText(c, w.dan[0]))} · ${esc(nm(x))} ${esc(ribText(x, w.dan[0]))} = <b>${esc(danName(w.dan[0]))}</b>.`
+        : `내려놓았어. <span class="bad">바닥에 光 짝이 있었어:</span> ${esc(nm(c))} · ${esc(nm(x))} = <b>${esc(D.six[S.six].h)} 引經藥</b>.`;
+      SFX.wrong(); mark(c, false); S.slips.push(w.dan.length ? { kind: 'dan', a: c, b: x, ct: w.dan[0] } : { kind: 'light', a: c, b: x });
+    } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); }
+  }
+}
+
+// ---------- 차례 진행 ----------
+async function advance() {
+  const S = G.S, run = G.run;
+  render();
+  if (S.over) { await wait(1000); if (run === G.run) ovEnd(); return; }
+  if (S.turn === 0) {
+    if (S.phase === 'go') { await wait(500); if (run === G.run) ovGo(); return; }
+    G.busy = false; render(); return;
+  }
+  G.busy = true; render();
+  await wait(G.news ? 1800 : S.phase === 'play' ? 1100 : 900); if (run !== G.run) return;      // 읽을 쪽지가 있으면 조금 더 기다린다
+  if (S.phase === 'play') { const m = YK.aiPlay(S, 1); note(1, YK.play(S, 1, m.card, m.target)); }
+  else if (S.phase === 'flip') { note(1, YK.resolve(S, 1, YK.aiFlip(S, 1))); }
+  else if (S.phase === 'go') { const go = YK.aiGo(S, 1); YK.decide(S, 1, go); G.news = ''; G.res = go ? '<span class="bad">너구리: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.' : '<span class="bad">너구리: 스톱!</span>'; if (go) SFX.go(); }
+  return advance();
+}
+function pickHand(c) {
+  if (!myTurn() || G.S.phase !== 'play') return;
+  G.sel = G.sel === c ? null : c; G.res = ''; G.news = ''; SFX.slap(); render();
+}
+function pickFloor(t) {
+  const S = G.S; if (!myTurn()) return;
+  if (S.phase === 'play' && G.sel !== null) { const c = G.sel; G.sel = null; G.busy = true; note(0, YK.play(S, 0, c, t)); advance(); }
+  else if (S.phase === 'flip') { G.busy = true; note(0, YK.resolve(S, 0, t)); advance(); }
+}
+function useHelp() {
+  if (!myTurn() || G.helps <= 0 || G.peek) return;
+  G.helps--; G.peek = true; render();
+  const run = G.run; setTimeout(() => { if (run === G.run) { G.peek = false; render(); } }, 4000);
+}
+function startRound() {
+  auInit(); closeOv();
+  G.run++; G.sel = null; G.known = new Set(); G.peek = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
+  const seed = (Date.now() ^ (db.rounds * 2654435761)) >>> 0;
+  const S = G.S = YK.newRound(D, FAST && window.__seed ? window.__seed : seed, { taste: db.taste, first: G.first, stake: G.stake, need: need(), six: nextSix() });
+  const six = D.six[S.six];
+  G.res = `이번 판의 <b>光</b>은 <b>${esc(six.h)}</b> 引經藥 ${S.lights.length}장이야 (${six.ch.map(i => esc(D.chans[i].h)).join(' · ')}).`; G.news = '';
+  $('scrTitle').hidden = true; $('scrGame').hidden = false;
+  if (!db.seen || !db.seen2) { db.seen = db.seen2 = true; save(); }
+  advance();
+}
+
+// ---------- 겹쳐 뜨는 창 ----------
+function openOv(html, keys, id) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovId = id || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; padSync(); }
+function closeOv() { $('ov').hidden = true; G.ovKeys = null; G.ovId = ''; $('scrTitle').inert = $('scrGame').inert = false; padSync(); }
+const KA = '<kbd class="keyonly">Enter</kbd><kbd class="padonly">A</kbd>';          // 글쇠 이름. 컨트롤러를 쓰는 동안은 컨트롤러 단추 이름
+const PADV = '<span class="fine padonly">▲▼ 글 넘기기 · B 닫기</span>';
+const tallyHtml = (who, title) => { const sc = YK.score(G.S, who); return `<div><h4>${title}</h4><ul>${sc.items.map(i => `<li class="${i.pts < 0 ? 'minus' : ''}"><span>${esc(i.label)}</span><span>${i.pts > 0 ? '+' : ''}${i.pts}</span></li>`).join('') || '<li><span>아직 점수 없음</span><span></span></li>'}<li class="sum"><span>합계</span><span>${sc.total}점</span></li></ul></div>`; };
+function ovGo() {
+  const S = G.S, sc = YK.score(S, 0).total, left = S.hands[0].length;
+  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; SFX.go(); buzz(140, .6, .6); advance(); };
+  const stop = () => { closeOv(); YK.decide(S, 0, false); advance(); };
+  openOv(`<h2>${sc}점이 났어 · <span class="em">고? 스톱?</span></h2>
+    <p><b>스톱</b>하면 지금 점수대로 이겨. <b>고</b>하면 판을 이어 가서 더 크게 먹을 수 있지만(고 한 번에 +1냥), 그 사이 너구리가 먼저 나면 두 배로 물어 줘야 해. 남은 손패 ${left}장.</p>
+    <div class="tally">${tallyHtml(0, '내 점수')}${tallyHtml(1, '너구리 점수')}</div>
+    <p class="fine padonly">방향 단추 ◀ ▶ 로 고르고 A 로 정해.</p>
+    <div class="next"><button class="big gold" data-act="go">고<kbd class="keyonly">G</kbd><kbd class="padonly">◀</kbd></button><button class="big" data-act="stop">스톱<kbd class="keyonly">S</kbd><kbd class="padonly">▶</kbd></button></div>`, { KeyG: go, KeyS: stop }, 'go');
+  G.go = go; G.stop = stop;
+}
+const ownOf = c => G.S.piles[0].includes(c) ? ' me' : G.S.piles[1].includes(c) ? ' op' : '';
+function boardHtml(info) {
+  const S = G.S;
+  return S.sets.map(s => { const g = D.groups[s.g]; return `<span class="set"><span class="gl">${esc(g.h)} ${esc(g.k)}</span>${s.cards.map(c => chipHtml(c, { own: ownOf(c), small: true, good: info.good, bad: info.bad })).join('')}</span>`; }).join('');
+}
+// 판이 끝난 뒤: 이번 판의 光 · 띠 · 짝을 모두 펼쳐 보인다
+function reviewHtml(info) {
+  const S = G.S, six = D.six[S.six], sc = [YK.score(S, 0), YK.score(S, 1)];
+  const who = key => { const w = [0, 1].find(x => sc[x].items.some(i => i.key === key)); return w === undefined ? '' : ` <i class="got">${w ? '너구리가' : '내가'} 먹음</i>`; };
+  const lights = six.ch.map(i => { const ch = D.chans[i]; return `<li><b>${esc(ch.h)}</b> <span class="k">${esc(ch.k)}</span> ${ch.herbs.map(c => chipHtml(c, { own: ownOf(c) })).join('')}${who('chan' + i).replace('먹음', '다 모음')}<span class="say">${esc(ch.say)}${ch.parts ? ' · ' + ch.parts.map(p => esc(p[0]) + ' ' + esc(p[1])).join(' · ') : ''}</span></li>`; }).join('');
+  const dan = info.dan.map((cs, ct) => cs.length ? `<li><span class="dn c${ct}">${esc(danName(ct))}</span> ${cs.map(c => `<span class="m${ownOf(c)}">${esc(nm(c))}<i class="c${ct}">${esc(ribText(c, ct))}</i></span>`).join('')}</li>` : '').join('');
+  const pairs = info.good.map(b => `<li><span class="nw pl">좋은 짝 +${YK.RULE.good}</span> <b>${esc(b.kind)}</b> ${esc(b.say)}${who('good' + D.good.indexOf(b))}<span class="say">${esc(b.mean)}</span></li>`)
+    .concat(info.bad.map(b => `<li><span class="nw mn">나쁜 짝 −${YK.RULE.bad}</span> <b>${esc(b.kind)}</b> ${badSay(b)}${who('bad' + D.bad.indexOf(b))}${b.mean ? `<span class="say">${esc(b.mean)}</span>` : ''}</li>`)).join('');
+  return `<h3>이번 판의 光 · ${esc(six.h)} 引經藥</h3><ul class="rev">${lights}</ul>
+    <h3>이번 판의 띠</h3><ul class="rev">${dan}</ul>
+    <h3>이번 판의 짝</h3><ul class="rev">${pairs}</ul>`;
+}
+function ovEnd() {
+  const S = G.S, w = S.winner, pay = YK.payout(S), info = YK.roundInfo(S);
+  db.rounds++;
+  if (w === 0) { db.wins++; db.money += pay.pts; SFX.coin(); } else if (w === 1) { db.money -= pay.pts; SFX.lose(); }
+  let loan = '';
+  if (db.money <= 0) { db.loans++; db.money = PURSE; loan = `<p>밑천이 떨어져서 너구리가 ${PURSE}냥을 꿔 줬어.</p>`; }
+  G.stake = w < 0 ? Math.min(4, S.stake * 2) : 1; if (w >= 0) G.first = w;
+  save();
+  const slips = S.slips.slice(-8).map(x => x.kind === 'wrong' ? `<li>${esc(nm(x.a))} <b>${esc(grp(x.a).h)}</b> ≠ ${esc(nm(x.b))} <b>${esc(grp(x.b).h)}</b></li>`
+    : x.kind === 'missed' ? `<li>${esc(nm(x.a))} = ${esc(nm(x.b))} <b>${esc(grp(x.a).h)}</b> (놓친 짝)</li>`
+    : x.kind === 'dan' ? `<li>${esc(nm(x.a))} ${esc(ribText(x.a, x.ct))} · ${esc(nm(x.b))} ${esc(ribText(x.b, x.ct))} = <b>${esc(danName(x.ct))}</b> (놓친 띠 짝)</li>`
+    : `<li>${esc(nm(x.a))} · ${esc(nm(x.b))} = <b>${esc(D.six[S.six].h)} 引經藥</b> (놓친 光 짝)</li>`).join('');
+  const next = () => startRound();
+  openOv(`<h2>${w === 0 ? `네가 났어 · <span class="em">+${pay.pts}냥</span>` : w === 1 ? `너구리가 났어 · <span class="em">−${pay.pts}냥</span>` : '아무도 못 났어 · <span class="em">나가리</span>'}</h2>
+    <p>${pay.lines.map(esc).join(' · ')} · 지금 엽전 <b>${db.money}냥</b></p>${loan}
+    <p class="fine padonly">▲▼ 로 아래의 복기를 넘겨 봐.</p>
+    <div class="tally">${tallyHtml(0, '내 점수')}${tallyHtml(1, '너구리 점수')}</div>
+    ${slips ? `<h3>이번 판에 헷갈린 것</h3><ul class="slips">${slips}</ul>` : ''}
+    <p class="legend"><span style="background:#cfeed3">내가 먹음</span><span style="background:#f1cfc8">너구리가 먹음</span><span style="background:var(--paper)">남음</span> · 금테 = 光 · 빛깔 꼬리표 = 띠(포제) · 풀빛 / 붉은 꼬리표 = 좋은 짝 / 나쁜 짝</p>
+    ${reviewHtml(info)}
+    <h3>이번 판의 약군과 패</h3>
+    <div class="board">${boardHtml(info)}</div>
+    <div class="next"><button class="pill" data-act="title">처음으로</button><button class="big" data-act="start">다음 판${KA}</button></div>`, { Enter: next, Space: next }, 'end');
+}
+// 판 도중에 보는 창: 이번 판에 무엇이 몇 장 섞였는지만(어느 약재인지는 알려 주지 않는다)
+function ovGroups() {
+  const S = G.S; if (!S) return;
+  const info = YK.roundInfo(S), six = D.six[S.six], sc = [YK.score(S, 0), YK.score(S, 1)], R = YK.RULE;
+  const rows = S.sets.map(s => { const g = D.groups[s.g], a = YK.count(S, 0, s.g), b = YK.count(S, 1, s.g); return `<div><b>${esc(g.h)}</b><span>${esc(g.k)}${g.top ? ' · ' + esc(g.top) : ''}</span><i>${s.cards.length}장 가운데 나 ${a} · 너구리 ${b}</i></div>`; }).join('');
+  openOv(`<h2>이번 판 족보 · <span class="em">光 ${esc(six.h)}</span></h2>
+    <p>이 판에 무엇이 몇 장 섞였는지만 알려 줘. 어느 약재가 띠 · 光 · 짝인지는 떠올려야 해.</p>
+    <div class="jok">
+      <div><h4><span class="lt">光</span> ${esc(six.h)} 引經藥 ${info.lights.length}장</h4><p>${six.ch.map(i => `${esc(D.chans[i].h)}(${esc(D.chans[i].k)}) ${D.chans[i].herbs.length}장`).join(' · ')}</p><p class="fine">光 한 장에 ${R.light}점 · 한 經의 光을 다 모으면 덤 ${R.chan}점${R.cross ? ' · 光끼리도 먹을 수 있어' : ''}.</p><i>나 ${sc[0].lights} · 너구리 ${sc[1].lights}</i></div>
+      <div><h4>띠 = 포제</h4><p>${info.dan.map((cs, ct) => `<span class="dn c${ct}">${esc(danName(ct))} ${cs.length}장</span>`).join(' ')}</p><p class="fine">같은 빛깔 ${R.danN}장에 ${R.dan}점, 그 뒤 한 장에 1점${R.cross ? ' · 같은 빛깔 띠끼리도 먹을 수 있어' : ''}.</p><i>나 ${dots(sc[0].dan)} · 너구리 ${dots(sc[1].dan)}</i></div>
+      <div><h4>짝 = 七情</h4><p>좋은 짝 ${info.good.length}쌍 · 나쁜 짝 ${info.bad.length}쌍</p><p class="fine">둘을 함께 먹으면 좋은 짝(相須 · 相使 · 相畏 · 相殺) +${R.good}점, 나쁜 짝(十八反 · 十九畏 · 相惡) −${R.bad}점.</p><i>나 ${sc[0].goods.length ? '+' + sc[0].goods.length * R.good : 0}${sc[0].bads.length ? ' −' + sc[0].bads.length * R.bad : ''} · 너구리 ${sc[1].goods.length ? '+' + sc[1].goods.length * R.good : 0}${sc[1].bads.length ? ' −' + sc[1].bads.length * R.bad : ''}</i></div>
+    </div>
+    <h3>이번 판의 약군 ${S.sets.length}가지</h3>
+    <div class="glist">${rows}</div>
+    <div class="next">${PADV}<span class="keyonly"></span><button class="big" data-act="close">닫기${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv }, 'groups');
+}
+function ovHow(again) {
+  const R = YK.RULE;
+  openOv(`<h2>${again ? '족보가 늘었어' : '놀이법'} · <span class="em">${again ? '띠 · 光 · 짝' : '약군이 화투의 달'}</span></h2>
+    ${again ? `<p>${R.cross ? '먹는 길이 둘 늘었고(띠끼리 · 光끼리) ' : ''}점수 족보가 셋 생겼어. 고 · 스톱은 이제 ${R.goMin}점부터야.</p>` : ''}
+    <ol><li>패에는 약재 이름만 적혀 있어. <b>같은 약군</b>이면 같은 달이야. 한 판에는 약군 열두어 개가 나오고, 약군마다 넉 장(작은 약군은 두 장)이야.</li>
+    <li>네 차례에 <b>손패 한 장</b>을 고르고 짝이 되는 <b>바닥 패</b>를 짚으면 둘 다 먹어. 짝이 아니면 헛손질이라 손패만 바닥에 남아. 짝이 없으면 「짝 없음 · 내려놓기」. 그다음 <b>더미에서 한 장</b>이 뒤집히고, 이것도 똑같이 짚어.</li>
+    ${R.cross ? '<li>짝이 되는 길은 셋이야. <b>같은 약군</b>이거나, <b>같은 빛깔 띠</b>끼리거나, <b>光</b>끼리.</li>' : '<li>짝은 <b>같은 약군</b>끼리만 돼. 띠 · 光 · 짝은 먹은 뒤의 점수야.</li>'}
+    <li><b>띠 = 포제.</b> 포제 표에 실린 약재에는 제법 이름이 적힌 띠가 붙어. <span class="dn c0">홍단 炒法</span> <span class="dn c1">청단 炙法</span> <span class="dn c2">초단 其他</span> 같은 빛깔 ${R.danN}장에 ${R.dan}점, 그 뒤 한 장에 1점.</li>
+    <li><b>光 = 引經藥.</b> 판마다 六經 하나(이를테면 陽明 = 手陽明大腸 · 足陽明胃)가 정해지고, 그 經의 引經藥이 그 판의 光이야. 光 한 장에 ${R.light}점, 한 經의 光을 다 모으면 덤 ${R.chan}점.</li>
+    <li><b>짝 = 七情.</b> 相須 · 相使 · 相畏 · 相殺 짝을 함께 먹으면 +${R.good}점. <b>十八反 · 十九畏 · 相惡</b> 짝을 함께 먹으면 독이 들거나 효능이 깎여서 −${R.bad}점. 甘草를 먹었으면 甘遂는 피해.</li>
+    <li>그 밖의 점수: 한 약군 넉 장 ${R.full4}점(석 장 ${R.three}점 · 두 장짜리 약군 ${R.full2}점) · 먹은 패 ${R.countFrom}장부터 한 장에 1점. <b>${R.goMin}점</b>이 넘으면 <b>고</b>(이어 가기)와 <b>스톱</b>(이기고 끝)을 골라. 고를 부르고 지면 두 배로 물어.</li></ol>
+    <p class="fine">띠와 光은 이름표가 보이는 패(이름표 판의 바닥 패 · 먹은 패 · 헛손질한 패)에만 보여. 어느 약재끼리 짝인지는 함께 먹었을 때 알려 줘. 처음 화면의 「족보 표」에서 포제 · 引經 · 七情 표를 통째로 볼 수 있고, 판이 끝나면 그 판의 光 · 띠 · 짝을 모두 펼쳐 보여 줘.</p>
+    <p class="fine">컨트롤러로도 칠 수 있어. 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 이번 판 족보 · <b>−</b> 놀이법.</p>
+    <div class="next">${PADV}<span class="keyonly"></span><button class="big" data-act="close">알았어${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv }, 'how');
+}
+// 처음 화면의 족보 표: 덱에 실린 포제 · 引經 · 七情 표를 그대로
+const hchip = c => `<span class="m">${esc(nm(c))}<small>${esc(D.herbs[c].k)}</small></span>`;
+function ovBook(tab) {
+  tab = tab || 0; G.ovTab = tab;
+  const R = YK.RULE;
+  const tabs = ['띠 · 포제', '光 · 引經', '짝 · 七情'].map((t, i) => `<button class="pill${i === tab ? ' on' : ''}" data-book="${i}">${t}</button>`).join('');
+  let body;
+  if (tab === 0) {
+    body = `<p>포제 표에 실린 약재에는 그 제법 이름이 적힌 띠가 붙어. 갈래가 띠의 빛깔이야. 같은 빛깔 ${R.danN}장에 ${R.dan}점, 그 뒤 한 장에 1점.</p>` + D.cats.map((ct, c) => {
+      const ms = D.methods.filter(m => m.c === c);
+      return `<h3 class="bt"><span class="dn c${c}">${esc(danName(c))}</span> <span class="k">${esc(ct.k)} · 제법 ${ms.length}가지</span></h3><div class="bk">${ms.map(m => `<div><div class="bh"><b>${esc(m.h)}</b><span class="k">${esc(m.k)}</span><i class="c${c}">${esc(m.trait)}</i></div><div class="bd"><span class="say">${esc(m.note)}</span>${m.herbs.map(hchip).join('')}${m.rest.map(x => `<span class="m off">${esc(x)}</span>`).join('')}</div></div>`).join('')}</div>`;
+    }).join('') + '<p class="fine">흐린 이름은 포제 표에는 있지만 약군 표에 없어 패로는 안 나오는 것이야.</p>';
+  } else if (tab === 1) {
+    body = `<p>판마다 六經 하나가 정해지고, 그 두 經의 引經藥이 그 판의 光이야. 光 한 장에 ${R.light}점, 한 經의 光을 다 모으면 덤 ${R.chan}점.</p>` + D.six.map(s => `<h3 class="bt"><span class="lt">光</span> ${esc(s.h)} <span class="k">${esc(s.k)}</span></h3><div class="bk">${s.ch.map(i => { const ch = D.chans[i]; return `<div><div class="bh"><b>${esc(ch.h)}</b><span class="k">${esc(ch.k)}</span></div><div class="bd">${ch.herbs.map(hchip).join('')}<span class="say">${esc(ch.say)}${ch.parts ? ' · ' + ch.parts.map(p => esc(p[0]) + ' ' + esc(p[1])).join(' · ') : ''}</span></div></div>`; }).join('')}</div>`).join('');
+  } else {
+    const plus = ['相須', '相使', '相畏', '相殺'], minus = ['相惡', '相反'];
+    body = `<p>두 약재를 함께 먹으면 점수가 붙거나 깎여. 좋은 짝 +${R.good}점, 나쁜 짝 −${R.bad}점.</p><h3 class="bt">七情</h3><div class="bk">${D.seven.map(s => `<div><div class="bh"><b>${esc(s.h)}</b><span class="k">${esc(s.k)}</span><i class="${plus.includes(s.h) ? 'pg' : minus.includes(s.h) ? 'pb' : 'pn'}">${esc(s.label)}</i></div><div class="bd"><span class="say">${esc(s.mean)}</span><span class="ex">${esc(s.say || s.ex.join(' · '))}</span><span class="k">${plus.includes(s.h) ? '좋은 짝 +' + R.good : minus.includes(s.h) ? '나쁜 짝 −' + R.bad : '점수 없음'}</span></div></div>`).join('')}</div>`
+      + ['十八反', '十九畏'].map(kind => `<h3 class="bt">${kind} <span class="k">나쁜 짝 −${R.bad}</span></h3><ul class="rev">${D.ban.filter(x => x.kind === kind).map(x => `<li><b>${esc(x.a)}</b> <span class="k">${esc(x.ak)}</span> ${kind === '十八反' ? '反' : '畏'} ${x.bs.map(b => `<span class="m${b[2] ? '' : ' off'}">${esc(b[0])}<small>${esc(b[1])}</small></span>`).join('')}</li>`).join('')}</ul>`).join('')
+      + '<p class="fine">흐린 짝은 한쪽 약재가 약군 표에 없어 패로는 안 나와. 烏頭는 川烏頭 · 草烏, 貝母는 川貝母 · 浙貝母, 官桂는 肉桂 패로 쳐. 相畏와 相殺는 같은 짝(半夏 · 生薑)을 두 쪽에서 본 것이라 한 번만 치고, 相反은 十八反의 甘草 反 甘遂야.</p>';
+  }
+  openOv(`<h2>족보 표 · <span class="em">${['띠', '光', '짝'][tab]}</span></h2><div class="row tabs">${tabs}</div>${body}
+    <div class="next"><span class="fine padonly">◀ ▶ 쪽 넘기기 · ▲▼ 글 넘기기 · B 닫기</span><span class="keyonly"></span><button class="big" data-act="close">닫기${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv, Digit1: () => ovBook(0), Digit2: () => ovBook(1), Digit3: () => ovBook(2) }, 'book');
+}
+function title() {
+  G.run++; G.S = null; closeOv();
+  $('scrGame').hidden = true; $('scrTitle').hidden = false;
+  $('tastes').innerHTML = '<span class="fine">판</span>' + YK.TASTE.map((t, i) => `<button class="pill${db.taste === i ? ' on' : ''}" data-taste="${i}">${esc(t.name)}</button>`).join('');
+  $('tasteNote').textContent = YK.TASTE[db.taste].note;
+  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔';
+  $('best').textContent = db.rounds ? `엽전 ${db.money}냥 · ${db.rounds}판 ${db.wins}승${db.loans ? ' · 꾼 돈 ' + db.loans + '번' : ''}` : `밑천 ${PURSE}냥으로 시작해. 기록은 이 브라우저에만 남아.`;
+  padNote(); padSync();
+}
+
+// ---------- 입력 ----------
+document.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card && !card.disabled && G.S && $('ov').hidden) {
+    const c = +card.dataset.c; auInit();
+    if (card.parentNode.id === 'hand') return pickHand(c);
+    if (card.parentNode.id === 'floor') return pickFloor(c);
+  }
+  const b = e.target.closest('[data-act],[data-taste],[data-book]'); if (!b) return;
+  auInit();
+  if (b.dataset.taste !== undefined) { db.taste = +b.dataset.taste; save(); return title(); }
+  if (b.dataset.book !== undefined) return ovBook(+b.dataset.book);
+  const a = b.dataset.act;
+  if (a === 'start') {
+    if ((!db.seen || !db.seen2) && $('ov').hidden) {                      // 처음이거나 족보가 늘어난 뒤 처음이면 놀이법을 먼저 보여 준다
+      ovHow(db.seen); G.ovKeys = { Enter: startRound, Space: startRound, Escape: closeOv }; $('ovBody').querySelector('[data-act="close"]').dataset.act = 'start'; db.seen = db.seen2 = true; save(); padSync();
+    } else startRound();
+  }
+  else if (a === 'how') ovHow();
+  else if (a === 'book') ovBook(0);
+  else if (a === 'groups') ovGroups();
+  else if (a === 'close') closeOv();
+  else if (a === 'swap') { db.padSwap = !db.padSwap; save(); }
+  else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.take(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
+  else if (a === 'put') { if (myTurn() && (G.S.phase === 'flip' || G.sel !== null)) pickFloor(null); }
+  else if (a === 'help') useHelp();
+  else if (a === 'go') G.go && G.go();
+  else if (a === 'stop') G.stop && G.stop();
+  else if (a === 'title') title();
+  else if (a === 'quit') title();
+});
+let tabbed = false;
+document.addEventListener('pointerdown', () => { tabbed = false; });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Tab') { tabbed = true; return; }
+  if (tabbed && (e.code === 'Enter' || e.code === 'Space') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys[e.code]; if (f) { e.preventDefault(); auInit(); f(); } return; }
+  if (!G.S) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); } return; }
+  const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+  if (m && myTurn() && G.S.phase === 'play') { const i = (+m[1] + 9) % 10, c = G.S.hands[0][i]; if (c !== undefined) { e.preventDefault(); auInit(); pickHand(c); } }
+});
+
+// ---------- 컨트롤러 ----------
+// 브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
+// 닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y 다. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, 처음 화면의 「A · B 바꾸기」(db.padSwap)가 그것을 손으로 뒤집는다.
+// 짚은 자리는 줄 단위로 옮긴다(지금 누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 겹쳐 뜨는 창에서는 위아래가 글 넘기기다.
+const PAD = { on: false, name: '', flip: false, blocked: !navigator.getGamepads, old: {}, dir: 0, at: 0, t: 0, key: '', ctx: '', hi: 0, cx: 0, pt: null };
+const padKey = el => el.classList.contains('card') ? (el.parentNode.id === 'hand' ? 'h' : 'f') + el.dataset.c : el.id ? '#' + el.id : el.dataset.act ? 'a' + el.dataset.act : el.dataset.taste !== undefined ? 't' + el.dataset.taste : el.dataset.book !== undefined ? 'k' + el.dataset.book : '';
+const padNice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
+const padMid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
+function padList() {                                  // 지금 누를 수 있는 단추들(창이 떠 있으면 창 안의 것만)
+  const root = !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle');
+  return Array.from(root.querySelectorAll('button')).filter(b => !b.disabled && b.offsetParent !== null);
+}
+function padRows(list) {
+  const rows = [];
+  list.map(e => Object.assign(padMid(e), { e })).sort((a, b) => a.y - b.y).forEach(o => {
+    const row = rows[rows.length - 1];
+    if (row && Math.abs(o.y - row.y) < Math.min(o.h, row.h) * .5) row.it.push(o); else rows.push({ y: o.y, h: o.h, it: [o] });
+  });
+  rows.forEach(r => r.it.sort((a, b) => a.x - b.x));
+  return rows;
+}
+const padNear = (list, pt) => list.reduce((a, b) => { const p = padMid(a), q = padMid(b); return Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(p.x - pt.x, p.y - pt.y) ? b : a; });
+// 상황이 바뀌었을 때 짚을 자리: 손패를 고를 때는 손패, 바닥 패를 짚을 때는 방금 있던 자리에서 가장 가까운 바닥 패
+function padDefault(list) {
+  const q = sel => list.find(e => e.matches(sel)) || null;
+  if (!$('ov').hidden) return G.ovId === 'go' ? null : q('.big') || list[0] || null;      // 고 · 스톱은 미리 짚어 두지 않는다(잘못 눌러 정해지지 않게)
+  if (!G.S) return q('[data-act="start"]');
+  if (PAD.ctx[0] === 'f') { const fl = list.filter(e => e.parentNode.id === 'floor'); return fl.length ? (PAD.pt ? padNear(fl, PAD.pt) : fl[0]) : q('#btnPut'); }
+  if (PAD.ctx[0] === 'h') { const hd = list.filter(e => e.parentNode.id === 'hand'); return hd[Math.min(PAD.hi, hd.length - 1)] || null; }
+  return null;                                        // 너구리 차례에는 짚을 패가 없다
+}
+function padShow() {
+  document.querySelectorAll('.padc').forEach(e => e.classList.remove('padc'));
+  if (!PAD.on || !PAD.key) return null;
+  const el = padList().find(e => padKey(e) === PAD.key) || null;
+  if (el) el.classList.add('padc');
+  return el;
+}
+function padSet(el, keepX) {
+  PAD.key = el ? padKey(el) : '';
+  const on = padShow(); if (!on) return;
+  const m = padMid(on); PAD.pt = { x: m.x, y: m.y }; if (!keepX) PAD.cx = m.x;
+  if (on.parentNode.id === 'hand') PAD.hi = Array.prototype.indexOf.call(on.parentNode.children, on);
+  const box = on.closest('#floor,#scrTitle');           // 가려진 자리에 있으면 그 칸만 굴려서 보이게 한다
+  if (box) { const a = on.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top) box.scrollTop -= b.top - a.top + 8; else if (a.bottom > b.bottom) box.scrollTop += a.bottom - b.bottom + 8; }
+}
+// 다시 그린 뒤 · 창을 여닫은 뒤에 부른다
+function padSync() {
+  if (!PAD.on) return;
+  const S = G.S, list = padList();
+  const ctx = !$('ov').hidden ? 'o' + G.ovId : !S ? 't' : !myTurn() ? 'w' : S.phase === 'flip' ? 'fx' + S.flip : G.sel !== null ? 'f' + G.sel : 'h';
+  let el = list.find(e => padKey(e) === PAD.key) || null;
+  const moved = ctx !== PAD.ctx; PAD.ctx = ctx;
+  if (moved || !el) el = padDefault(list);
+  padSet(el);
+}
+function padMove(d) {                                 // 1 왼쪽 · 2 오른쪽 · 3 위 · 4 아래
+  const list = padList(); if (!list.length) return;
+  const cur = list.find(e => padKey(e) === PAD.key);
+  if (!cur) return padSet(padDefault(list) || (d === 2 ? list[list.length - 1] : list[0]));
+  const rows = padRows(list), ri = rows.findIndex(r => r.it.some(o => o.e === cur)), row = rows[ri], ci = row.it.findIndex(o => o.e === cur);
+  if (d < 3) {                                        // 패의 줄은 끝에서 반대쪽 끝으로 넘어간다(손패 열 장을 덜 누르고 다니게). 단추 줄은 끝에서 멈춘다
+    const k = ci + (d === 1 ? -1 : 1), to = row.it[k] || (cur.classList.contains('card') ? row.it[(k + row.it.length) % row.it.length] : null);
+    if (to && to.e !== cur) padSet(to.e);
+    return;
+  }
+  const nr = rows[ri + (d === 3 ? -1 : 1)]; if (!nr) return;
+  padSet(nr.it.reduce((a, b) => Math.abs(b.x - PAD.cx) < Math.abs(a.x - PAD.cx) ? b : a).e, true);      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+}
+function padRead() {
+  let list;
+  try { list = navigator.getGamepads(); } catch (e) { PAD.blocked = true; padNote(); return null; }
+  const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false };
+  for (const p of Array.from(list || [])) {
+    if (!p || p.connected === false || !p.buttons) continue;
+    const flip = /xbox|xinput|045e/i.test(p.id) !== !!db.padSwap;
+    const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
+    const set = (k, v) => { if (v) o.b[k] = true; };
+    set('ok', dn(flip ? 0 : 1)); set('back', dn(flip ? 1 : 0)); set('put', dn(flip ? 2 : 3)); set('help', dn(flip ? 3 : 2));
+    set('l', dn(4)); set('r', dn(5)); set('minus', dn(8)); set('plus', dn(9)); set('up', dn(12)); set('down', dn(13)); set('left', dn(14)); set('right', dn(15));
+    const ax = p.axes || [], big = (v, w) => Math.abs(v || 0) > Math.abs(w) ? v : w;
+    o.x = big(ax[0], o.x); o.y = big(ax[1], o.y); o.ry = big(ax[3], o.ry);
+    if (!o.n++) { o.name = p.id; o.flip = flip; }
+  }
+  return o.n ? o : null;
+}
+function padNote() {
+  const el = $('padNote'); if (!el) return;
+  if (PAD.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없어.';
+  else if (!PAD.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 눌러.';
+  else el.innerHTML = `컨트롤러 <b>${esc(padNice(PAD.name))}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 족보 · <b>−</b> 놀이법<br>A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 눌러. 지금은 <b>${PAD.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+}
+function padPress() { const el = padShow(); if (el) el.click(); }
+function padEsc() { const f = G.ovKeys && G.ovKeys.Escape; if (f) { auInit(); f(); } }
+// 손맛: 패를 먹거나 헛손질했을 때 짧게 떤다(소리를 끄면 함께 꺼진다)
+function buzz(ms, weak, strong) {
+  if (!PAD.on || !db.sound) return;
+  try {
+    Array.from(navigator.getGamepads()).forEach(p => {
+      const m = p && p.vibrationActuator; if (!m || !m.playEffect) return;
+      const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {});
+    });
+  } catch (e) { /* 떨지 못하는 패드 */ }
+}
+// 한 번 읽고 움직인다. t 는 지금 시각(ms)
+function padStep(t) {
+  const o = padRead();
+  if (!o) { if (PAD.on) { PAD.on = false; PAD.name = ''; document.body.classList.remove('padon'); padShow(); padNote(); } PAD.old = {}; PAD.dir = 0; return; }
+  const dt = Math.min(50, Math.max(0, t - PAD.t)); PAD.t = t;
+  const dir = o.b.left ? 1 : o.b.right ? 2 : o.b.up ? 3 : o.b.down ? 4 : Math.max(Math.abs(o.x), Math.abs(o.y)) < .5 ? 0 : Math.abs(o.x) > Math.abs(o.y) ? (o.x < 0 ? 1 : 2) : (o.y < 0 ? 3 : 4);
+  if (!PAD.on || o.name !== PAD.name || o.flip !== PAD.flip) {
+    const first = !PAD.on;
+    PAD.on = true; PAD.name = o.name; PAD.flip = o.flip; document.body.classList.add('padon'); padNote();
+    if (first) { PAD.ctx = ''; padSync(); PAD.old = o.b; PAD.dir = dir; PAD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
+  }
+  const prev = PAD.old, just = k => !!o.b[k] && !prev[k];
+  const step = !!dir && (dir !== PAD.dir || t >= PAD.at);
+  if (step) PAD.at = t + (dir === PAD.dir ? 170 : 380);
+  PAD.old = o.b; PAD.dir = dir;
+  if (!$('ov').hidden) {
+    const vy = dir === 3 ? -1 : dir === 4 ? 1 : Math.abs(o.ry) > .3 ? o.ry : 0;
+    if (vy) $('ovBody').scrollTop += vy * (dt * .9 + (step ? 60 : 0));
+    const turn = step && dir < 3 ? dir : just('l') ? 1 : just('r') ? 2 : 0;
+    if (turn && G.ovId === 'book') ovBook((G.ovTab + (turn === 1 ? 2 : 1)) % 3);
+    else if (step && dir < 3) padMove(dir);
+    if (just('ok')) padPress();
+    else if (just('back') || just('minus') || (just('plus') && (G.ovId === 'groups' || G.ovId === 'book'))) padEsc();
+    return;
+  }
+  if (step) padMove(dir);
+  if (just('ok')) padPress();
+  else if (!G.S) { if (just('plus')) ovBook(0); else if (just('minus')) ovHow(); }
+  else if (just('back')) { if (G.sel !== null && myTurn()) pickHand(G.sel); }
+  else if (just('put')) { if (!$('btnPut').disabled) $('btnPut').click(); }
+  else if (just('help')) { if (!$('btnHelp').disabled) $('btnHelp').click(); }
+  else if (just('plus')) ovGroups();
+  else if (just('minus')) ovHow();
+}
+function padLoop(t) { if (PAD.blocked) return; try { padStep(t); } catch (e) { console.error(e); } requestAnimationFrame(padLoop); }
+
+// ---------- 시작 ----------
+function boot(d) { load(d); title(); }
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+if (!PAD.blocked && !FAST) requestAnimationFrame(padLoop);       // 검사할 때는 검사가 한 걸음씩 부른다
+window.__yk = { G, YK, D, db: () => db, PAD, padStep };          // 검사용 창구
+})();

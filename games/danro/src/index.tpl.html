@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단로 · 精神氣血津液 짓기</title>
+<meta name="claude:search" content="몸 안의 화로에서 氣와 血과 津液을 지어내는 암기 게임. 재료를 고르고 肺, 胸中, 脾胃, 中焦, 腎, 命門, 下焦, 脈中 여덟 화로 가운데 맞는 곳에 넣어 불을 때면 元氣, 宗氣, 營氣, 衛氣, 血, 津液이 나온다. 주문서를 장작 안에 채우며 닷새를 버틴다. 한의학 精神氣血津液 단원의 생성 과정을 외우는 데 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <div class="pot" aria-hidden="true"><span></span></div>
+    <p class="over">精神氣血津液 짓기</p>
+    <h1>단로<small>丹爐</small></h1>
+    <p class="lead">몸 안에는 화로가 여덟 있어. <b>재료</b>를 골라 <b>맞는 화로</b>에 넣고 불을 때면 元氣 · 宗氣 · 營氣 · 衛氣 · 血 · 津液이 나와. 주문서를 <b>장작이 떨어지기 전에</b> 채워 닷새를 버텨 봐.</p>
+    <button class="big" data-act="start">불 지피기<kbd>Enter</kbd></button>
+    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button></div>
+    <p class="fine" id="best"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud"><span id="hudDay"></span><span id="hudFuel"></span><span class="sp"></span><span id="hudHearts"></span><span id="hudCoins"></span><button class="mini" data-act="book">도감<kbd>B</kbd></button><button class="mini" id="btnEnd" data-act="endday">오늘 끝내기</button><button class="mini" data-act="quit">그만</button></header>
+    <div id="main">
+      <div id="orders" class="col"><h3>주문서 <span class="fine">산물을 골라 주문서를 누르면 내줘</span></h3><div id="orderList"></div></div>
+      <div id="body" class="col"><h3>화로 <span id="tongs" class="fine"></span></h3><div id="furs"></div></div>
+      <div id="shelf" class="col"><h3>선반 <span class="fine">재료는 둘까지</span></h3><div id="mats"></div></div>
+    </div>
+    <p id="msg" aria-live="polite"><span id="msgRes"></span><span id="msgAsk"></span></p>
+  </section>
+
+  <div id="ov" hidden><div id="ovBody" class="panel"></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>천기 물레 · 五運六氣 세우기</title>
+<meta name="claude:search" content="도는 물레 둘을 제때 세워 五運六氣를 외우는 게임. 해 이름(干支)이 뜨면 五運 물레를 그해 大運에, 六氣 물레를 그해 司天에 맞춰 세우고, 太過인지 不及인지와 天符, 歲會, 同天符, 同歲會를 외친다. 열 해를 자으면 한 판이 끝난다. 한의학 운기 단원의 天干과 大運, 地支와 司天 在泉, 運氣同化를 익히는 데 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <div class="logo" aria-hidden="true"><i></i><i></i></div>
+    <p class="over">五運六氣 세우기</p>
+    <h1>천기 물레</h1>
+    <p class="lead">하늘에는 물레가 둘 돌아. 하나는 <b>五運</b>, 하나는 <b>六氣</b>. 해 이름이 뜨면 두 물레를 <b>그해의 자리</b>에 딱 세우고, 太過인지 不及인지, 天符인지 歲會인지 외쳐. 열 해를 자으면 돼.</p>
+    <button class="big" data-act="start">물레 돌리기<kbd>Enter</kbd></button>
+    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button></div>
+    <p class="fine" id="best"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud"><span id="hudYear"></span><span id="hudLives"></span><span class="sp"></span><span id="hudCombo"></span><span id="hudThread"></span><button class="mini" data-act="table">표<kbd>H</kbd></button><button class="mini" data-act="quit">그만</button></header>
+    <div id="main">
+      <div id="plate"></div>
+      <div class="wbox" id="boxA"><button class="wheel" id="wheelA" data-w="A" aria-label="五運 물레 세우기"></button><p class="cap" id="capA"></p></div>
+      <div class="wbox" id="boxB"><button class="wheel" id="wheelB" data-w="B" aria-label="六氣 물레 세우기"></button><p class="cap" id="capB"></p></div>
+      <div id="panel"></div>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+  </section>
+
+  <div id="ov" hidden><div id="ovBody" class="panelbox"></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
