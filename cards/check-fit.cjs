@@ -11,10 +11,11 @@ const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buff
 assert.equal(raw.length,8);
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 
-// The chooser: five versions, each applied on top of the one before it. The newest is the default.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0');
+// The chooser: the five versions up to this one, each applied on top of the one before it. The newest is the default
+// (check-touch.cjs has 2.7.0).
+assert.equal(ruleSets.slice(0,5).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0');
 assert.equal(ruleSets[3][2],focusRules);assert.equal(ruleSets[4][2],fitRules);
-for(const [value,level] of [[null,4],['',4],['9.9.9',4],['2.6.0',4],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,ruleSets.length-1],['',ruleSets.length-1],['9.9.9',ruleSets.length-1],['2.6.0',4],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 // The fitted difficulty needs the rival of 2.4.0 under it. It is written for the rival as 2.5.0 leaves it.
 assert.throws(()=>fitRules(recallRules(raw[0],0),0),/Unrecognized fit rule/);
 // The hub: the play log keeps the pack and the multiplier of every gate, and seeds the decks when it opens.

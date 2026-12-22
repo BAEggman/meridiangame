@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 카드게임 2.6.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
+<title>한의학 카드게임 2.7.0 · 성맥패 · 풍뢰패 · 백초패 · 영천패 · 설한패 · 방제패 · 천기패 · 사암패(사암야행)</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -311,7 +311,7 @@ function artwork(c,art,books,index,t,portrait,pad,notice,hover) {
  }
 
  const by=portrait?1422:832;
- if(!portrait&&!isClassic)text('기록판  2.6.0',W-111,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.7.0',W-111,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,by,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else{
@@ -1390,6 +1390,351 @@ function fitRules(source,i){
  return source
 }
 
+// HanuiCards 2.7.0 | fingertip clues: the pad's left trigger is read by how far it is pressed.
+// Applied on top of the 2.6.0 rules when the 2.7.0 rule set is chosen. The trigger (button 6) is read as a value once
+// it has reported one between its ends. A trigger that only reports its ends, and the F key, work as before.
+//  1. Light: while the cursor rests on a hand card that is linked to a placed card, the pad trembles (twice a cycle
+//     when two or more placed cards are linked). It spends no hint, but a hand has three sweeps: each new set of
+//     placed cards that makes the pad tremble takes one, and a set that was swept stays open. A link that was felt
+//     is not counted as recalled in that hand: no double, the review keeps it as hinted, the fit of 2.6.0 does not
+//     count it as made alone, and the play log notes it as "feel".
+//  2. Further: the clue of 2.3.0, at the same price. To the end and held there: the shown answer of 2.3.0.
+//  3. Pulse cards (decks 2 and 5): a press that starts on a card that names a pulse plays that pulse instead, by
+//     depth (浮, 中, 沈 and deeper), with the values of the 28-pulse trainer. With a pad that can play them,
+//     the pulse cards among the recall candidates and every pulse card at a gate-keeper are dealt with the pulse
+//     covered: it has to be taken to be known. Triggers without depth and the F key hold and step with up and down.
+//  The setting 손끝 단서 turns all of it off. Without a rumble motor the parts sound as two tones.
+function touchRules(source,i){
+ const swap=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized touch rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
+ const body=fn=>fn.toString().split('\n').slice(1,-1).join('\n')+'\n';
+ function kit(){
+  // cuts: where the light, clue and answer bands of the trigger begin. hold: seconds at the end before the answer opens.
+  // sweeps: how many sets of placed cards a hand may be swept with (the help page and the flash name it: 세 번).
+  // lead: ms the cursor rests on a card before it trembles. hum: ms from one tremble to the next.
+  // one, twin, edge, clue: parts [ms, strong, weak, rest] of a tremble, of a tremble for two links, and of the notches.
+  const TC={cuts:[.12,.45,.85],hold:.45,sweeps:3,lead:90,hum:240,one:[[46,.1,.42]],twin:[[40,.1,.42,58],[40,.12,.46]],edge:[[18,0,.5]],clue:[[26,.32,.5]]};
+  db.touch??=true;
+  const tc={id:'',v:0,band:-1,analog:false,raw:false,lock:false,mode:'',dig:false,key:false,depth:-1,hold:0,said:false,took:new Set(),at:'',veil:0};
+  let tcSpec=()=>null,tcTakes=()=>null,tcPulse=()=>{},tcGauge=null;
+  // The hysteresis of the pulse trainer: a band is left a little below where it was entered.
+  function tcBand(v,prev,cuts){
+   if(v<.08)return -1;
+   if(prev>=0&&v>=cuts[prev]-(prev===0?.04:.022)&&v<(cuts[prev+1]??2)+.012)return prev;
+   return cuts.reduce((i,t,j)=>v>=t?j:i,-1)
+  }
+  // Continuous output beside rum's accents, stepped by the frame loop: one part at a time, never over a queued accent.
+  // A part is [ms, strong, weak, rest]. Without a motor a part sounds as two tones, 132 Hz strong and 352 Hz weak.
+  const feel=(()=>{
+   let key='',make=null,n=0,parts=[],due=0,next=0,live=0,shots=[],waited=false;
+   const clock=()=>performance.now();
+   function out([ms,lo,hi]){
+    lo=clip(lo,0,1);hi=clip(hi,0,1);
+    const h=rum.devices()[0];
+    if(h){
+     try{(h.playEffect?h.playEffect('dual-rumble',{duration:ms,startDelay:0,strongMagnitude:lo,weakMagnitude:hi}):h.pulse(max(lo,hi),ms))?.catch?.(()=>{})}catch{}
+     live=clock()+ms
+    }else if(db.audio){
+     if(lo>.02)tone(132,ms/1000+.03,lo*.5,0,'triangle');
+     if(hi>.02)tone(352,ms/1000+.03,hi*.3,0,'triangle')
+    }
+    api.at=clock();api.part=[ms,lo,hi]
+   }
+   function hush(){
+    if(clock()<live&&!rum.busy()){const h=rum.devices()[0];try{(h?.reset?h.reset():h?.pulse?.(0,0))?.catch?.(()=>{})}catch{}}
+    live=0
+   }
+   const api={at:0,part:null,
+    get key(){return key},
+    // Beats of the running loop that were made.
+    get beats(){return make?n:0},
+    // Repeats until the key changes: fn(n) gives beat n as {parts, wait, mark}. lead delays the first beat.
+    loop(k,fn,lead=0){if(k===key)return;hush();key=k;make=fn;n=0;parts=[];next=clock()+lead},
+    // A notch. It is dropped when a game accent holds it up.
+    once(list){shots.push({list:list.slice(),by:clock()+150})},
+    rest(k=''){if(!key||!key.startsWith(k))return;key='';make=null;parts=[];hush()},
+    tick(){
+     const t=clock();
+     if(rum.busy()){waited=true;return}
+     if(waited){waited=false;parts=[];next=max(next,t+60);due=t+30}
+     while(shots.length&&!shots[0].on&&t>shots[0].by)shots.shift();
+     if(shots.length){
+      if(t>=due){const s=shots[0],p=s.list.shift();s.on=true;out(p);due=t+p[0]+(p[3]||0);if(!s.list.length)shots.shift();parts=[];next=max(next,due+40)}
+      return
+     }
+     if(!make)return;
+     if(!parts.length){
+      if(t<next)return;
+      const b=make(n++);
+      if(!b){key='';make=null;return}
+      parts=b.parts.slice();next=(t-next>60?t:next)+b.wait;due=t;b.mark?.()
+     }
+     if(parts.length&&t>=due){const p=parts.shift();out(p);due=t+p[0]+(p[3]||0)}
+    }
+   };
+   return api
+  })();
+  const tcItem=()=>mode==='pad'?items[nav]:items.find(q=>inside(mouse,q));
+  // The card under the cursor: a hand or placed card in play, a candidate in the recall dialog.
+  function tcCard(){
+   const b=tcItem();if(!b||scene!=='game')return null;
+   if(!layer)return heldCard(b.id)??null;
+   return layer==='call'&&b.id.startsWith('answer')?+b.id.slice(6):null
+  }
+  const tcLinks=x=>g.sel.flatMap(s=>bonds[s][x].map(e=>e.id));
+  // A sweep is one set of placed cards, in any order. A set that was swept in this hand can be swept again.
+  const tcSet=()=>g.sel.slice().sort((a,b)=>a-b).join('.');
+  const tcLeft=()=>max(0,TC.sweeps-(g.swept||[]).length);
+  const tcOpen=()=>(g.swept||[]).includes(tcSet())||tcLeft()>0;
+  // Links that were felt are not recalled: wasGuided answers for them until the hand is played.
+  // opened says that this tremble took a sweep.
+  function tcFelt(ids,opened){
+   g.felt??=[];
+   for(const id of ids){g.felt.push(id);rcTell(id)}
+   save()
+  }
+  // The first tremble that plays on a card takes a sweep when the set is new, and marks the links it tells.
+  function tcTold(ids){
+   const k=tcSet(),opened=!(g.swept??=[]).includes(k),fresh=ids.filter(id=>!g.felt?.includes(id));
+   if(opened)g.swept.push(k);
+   if(opened||fresh.length)tcFelt(fresh,opened)
+  }
+  function tcDrop(){tc.band=-1;tc.mode='';tc.dig=tc.key=tc.lock=tc.said=false;tc.depth=-1;tc.hold=0;feel.rest()}
+  // Called by poll with the pad and its pressed buttons. It rewrites button 6: a trigger with depth presses it by
+  // crossing into the clue band, and a press that takes a pulse never presses it.
+  function tcRead(p,b){
+   const v=clip(+p.buttons[6]?.value||0,0,1),id=p.index+'/'+p.id,raw=!!b[6];
+   if(tc.id!==id){tc.id=id;tc.analog=tc.raw=false;tcDrop()}
+   tc.v=v;
+   // Away from the window, or with the setting off, nothing is read. A trigger that is held on the way back waits to be let go.
+   if(!db.touch||!document.hasFocus()){if(tc.mode||tc.dig)tcDrop();tc.band=-1;tc.lock=true;tc.raw=raw;return}
+   // A press that was already taken as a plain press stays one until the trigger is let go.
+   if(!tc.analog&&v>.03&&v<.97){tc.analog=true;tc.lock=tc.raw&&!tc.dig;if(!tc.key)tc.dig=false}
+   if(tc.analog){
+    const was=tc.band;tc.band=tcBand(v,was,TC.cuts);
+    if(tc.band<0){if(was>=0&&!tc.key)tcDrop();tc.lock=false}
+    else if(was<0&&!tc.key){
+     tc.mode=tcTakes(tcCard())?'pulse':'hint';tc.depth=-1;tc.hold=0;tc.said=false;awake();
+     if(tc.mode==='hint'&&!tc.lock)feel.once(TC.edge)
+    }
+    b[6]=!tc.lock&&!tc.key&&tc.mode==='hint'&&was<1&&tc.band>=1;
+    if(b[6])feel.once(TC.clue)
+   }else{
+    if(raw&&!tc.raw&&!tc.key&&tcTakes(tcCard())){tc.dig=true;tc.mode='pulse';tc.depth=0}
+    if(!raw&&tc.dig&&!tc.key)tcDrop();
+    if(tc.dig)b[6]=false
+   }
+   tc.raw=raw
+  }
+  // Up and down set the depth while a trigger without depth, or the F key, holds a pulse.
+  function tcNudge(step){if(!tc.dig)return false;tc.depth=clip(tc.depth+step,0,3);dirty=true;return true}
+  // Every frame, after poll.
+  function tcStep(dt){
+   if(tc.at!==layer){tc.at=layer;tc.took.clear()}
+   const on=db.touch&&document.hasFocus()&&(tc.key||!!pad&&(tc.analog?tc.band>=0:tc.dig));
+   if(!on){if(tc.mode||tc.dig||feel.key){tcDrop();dirty=true}feel.tick();return}
+   dirty=true;
+   if(tc.mode==='pulse')tcPulse();
+   else{
+    // The hand card under the cursor, while the trigger is in the light band.
+    const x=!layer&&scene==='game'&&tc.band===0?tcCard():null,loose=x!=null&&!g.sel.includes(x),ids=loose&&tcOpen()?tcLinks(x):[];
+    if(ids.length){
+     const twin=g.sel.filter(s=>bonds[s][x].length).length>1;
+     feel.loop('hum'+x+'/'+tcSet(),n=>({parts:twin?TC.twin:TC.one,wait:TC.hum,mark:n?null:()=>tcTold(ids)}),TC.lead)
+    }else{
+     feel.rest('hum');
+     // Said for any hand card, linked or not, so that the words give nothing away.
+     if(loose&&!tc.said){
+      if(!g.sel.length){tc.said=true;flash('먼저 한 장을 골라. 그 패와 이어지는 패 위에서 손이 떨려.',3)}
+      else if(!tcOpen()){tc.said=true;flash('손으로 훑는 건 한 수에 세 번까지야. 더 누르면 단서가 열려.',3)}
+     }
+    }
+    if(layer==='hint'&&tc.band===2&&!tc.lock&&solution&&solution.step!==1){
+     if(!g.hints){if(!tc.said){tc.said=true;flash('이 관문의 힌트 세 번을 다 썼어')}}
+     else{
+      tc.hold+=dt;
+      feel.loop('rise',()=>{const u=clip(tc.hold/TC.hold,0,1);return {parts:[[56,.2+.6*u,.25+.45*u]],wait:74}});
+      if(tc.hold>=TC.hold){tc.hold=0;tc.lock=true;feel.rest('rise');rcReveal()}
+     }
+    }else if(tc.hold){tc.hold=0;feel.rest('rise')}
+   }
+   feel.tick()
+  }
+  // A strip under the card under the cursor: the bands, and how far the trigger is in.
+  const tcSpot=b=>({w:max(156,b.w),x:clip(b.x+b.w/2-max(156,b.w)/2,8,W-max(156,b.w)-8),y:b.y+b.h+36<H?b.y+b.h+6:b.y-30});
+  function tcBar(b,cuts,names,at,v,fill,tail=''){
+   const {w,x,y}=tcSpot(b),h=24,ends=[...cuts,1];
+   box(x,y,w,h,'#09172bf5',gold,7,1.4);
+   for(let j=0;j<cuts.length;j++){
+    const a=x+w*ends[j],z=x+w*ends[j+1];
+    line(a,y+3,a,y+h-3,'#fff1cf66',1.2);
+    if(names[j])txt(names[j],(a+z)/2,y+10,14,j===at?fill:fog,j===at?900:700,'center',z-a-3)
+   }
+   if(v>0)box(x+3,y+h-6,max(3,(w-6)*v),3.5,fill,null,2);
+   if(tail)left(tail,x+w+9,y+h/2+.5,14,fog)
+  }
+  function tcPaint(){
+   if(!db.touch)return;
+   const b=tcItem();
+   if(b&&feel.key.startsWith('hum')&&feel.beats){
+    const u=db.reduced?.5:.5+.5*Math.sin(performance.now()/40);
+    hold();c.globalAlpha=.5+.45*u;box(b.x-8-3*u,b.y-8-3*u,b.w+16+6*u,b.h+16+6*u,null,mint,16,3.2);pop()
+   }
+   if(tc.hold>0){const r=items.find(q=>q.id==='reveal');if(r)box(r.x+3,r.y+r.h-10,(r.w-6)*clip(tc.hold/TC.hold,0,1),7,gold,null,3)}
+   if(!b||!tc.mode)return;
+   if(tc.mode==='pulse')tcGauge?.(b);
+   else if(!layer&&scene==='game'){
+    tcBar(b,TC.cuts,['살짝','단서','답'],tc.band,tc.v,[mint,gold,coral][max(0,tc.band)]);
+    // The sweeps that are left in this hand, beside the strip.
+    const {x,y,w}=tcSpot(b),far=x+w+13+13*TC.sweeps>W;
+    for(let k=0;k<TC.sweeps;k++)circle(far?x-13-13*k:x+w+13+13*k,y+12,k<tcLeft()?4.5:2.5,k<tcLeft()?mint:'#fff1cf66')
+   }
+  }
+  const tcTip=()=>db.touch&&pad&&tc.analog?'  ZL을 끝까지 꾹 누르고 있어도 열려.':'';
+ }
+ function pulses(){
+  // The 28 pulses of the pulse trainer: four depth letters (浮, 中, 沈 and deeper), beats a minute and rhythm.
+  // A letter names a shape, a list of parts [ms, strong, weak, rest]. - is no pulse at that depth.
+  const TP={cuts:[.12,.35,.70,.95],names:['浮','中','沈',''],
+   table:{浮:['Llss',75,0],洪:['HHbd',75,0],濡:['ts--',75,0],散:['ls--',75,1],芤:['Oc--',75,0],革:['Kk--',75,0],沈:['-sDD',75,0],伏:['---R',75,0],弱:['--ts',75,0],牢:['--RR',75,0],
+    遲:['mMmM',49,0],緩:['lBbL',65,0],澀:['qQqq',59,2],結:['mMmm',54,3],數:['mMmm',102,0],疾:['mMmm',138,0],促:['mMmm',106,3],動:['lPpl',110,0],
+    虛:['vVvs',75,0],細:['FFFF',75,0],微:['uui-',75,0],代:['mMmm',72,4],短:['lMlL',75,0],實:['DDDD',75,0],滑:['gGGg',78,0],弦:['xXXX',75,0],緊:['jJJj',78,0],長:['lMlL',75,0]},
+   repeat:[[1],[.74,1.26,.89,1.51,.7,1.12,.78,1.32,.84],[1.1,.91,1,.95,1.04],[1,1,2.05,1,1,1,1,2,1,2.1,1,1,1,2.05],[1,1,2.65]],
+   shapes:{L:[[140,.12,.72]],l:[[104,.12,.53]],s:[[77,.12,.38]],t:[[68,.12,.72]],u:[[51,.075,.31]],i:[[44,.05,.23]],F:[[83,.11,.46]],
+    H:[[111,.82,.36,24],[82,.12,.63]],b:[[163,.42,.41]],d:[[128,.42,.20]],O:[[62,.13,.66,112],[62,.13,.66]],c:[[60,.08,.45,112],[60,.08,.45]],
+    K:[[72,.79,.21,112],[72,.79,.21]],k:[[61,.61,.2,112],[61,.61,.2]],D:[[140,.72,.12]],R:[[208,.84,.14]],m:[[115,.36,.34]],M:[[140,.48,.43]],B:[[185,.32,.53]],
+    q:[[51,.18,.52,77],[64,.39,.11,57],[48,.12,.47]],Q:[[68,.16,.71,82],[55,.54,.11,59],[48,.12,.64]],P:[[86,.75,.39]],p:[[78,.55,.32]],
+    v:[[82,.1,.43,35],[62,.13,.27]],V:[[88,.11,.50,42],[62,.15,.33]],G:[[64,.12,.56,7],[90,.47,.37,7],[64,.56,.13]],g:[[67,.12,.48,10],[91,.45,.17]],
+    X:[[218,.16,.73]],x:[[180,.15,.60]],J:[[62,.72,.12,112],[62,.12,.72]],j:[[62,.59,.1,112],[62,.1,.62]]},
+   thin:{弱:.65,微:.6,細:.8,虛:.7,實:1.2}};
+  const tpForce=ch=>(TP.shapes[ch]||[]).reduce((a,[ms,lo,hi])=>a+ms*max(lo,hi),0);
+  // A written pulse of several characters. Where it is felt comes from 浮 沈 伏, how it feels from the first other
+  // character, how fast from 遲 數 疾, where it pauses from 結 代 促. 有力 無力 大 scale it and 欲絶 lets it die away.
+  function tpCompose(text){
+   let s=text.replace('澁','澀'),mul=1,fade=false;
+   for(const [w,k] of [['有力',1.25],['無力',.6],['大',1.2]])if(s.includes(w)){mul*=k;s=s.replace(w,'')}
+   if(s.includes('欲絶')){fade=true;s=s.replace('欲絶','')}
+   const t=[...s].filter(ch=>TP.table[ch]),deep=t.find(ch=>'浮沈伏'.includes(ch)),rate=t.find(ch=>'遲數疾'.includes(ch)),
+    stop=t.filter(ch=>'結代促'.includes(ch)),grain=t.filter(ch=>!'浮沈伏遲數疾結代促'.includes(ch)),base=grain[0]||stop[0]||rate||deep;
+   if(!base)return null;
+   for(const ch of grain.slice(1))mul*=TP.thin[ch]||1;
+   let code=[...TP.table[base][0]],level=[1,1,1,1];
+   if(deep&&deep!==base){
+    // The other character's own shape (its middle depth, or its strongest) at the depths of 浮 沈 伏.
+    const e=[...TP.table[deep][0]].map(tpForce),top=max(...e),sign=code[1]!=='-'?code[1]:code.slice().sort((a,b)=>tpForce(b)-tpForce(a))[0];
+    level=e.map(x=>x/top);code=level.map(x=>x>0?sign:'-')
+   }
+   return {code,level:level.map(x=>x*mul),bpm:TP.table[rate||stop[0]||base][1],
+    pat:stop.length>1?[1,1,2.05,1,1,2.65]:TP.repeat[TP.table[stop[0]||base][2]],amp:fade?[1,.7,.45,.22,0,0]:[1]}
+  }
+  // A card names a pulse when its name ends in 脈 and pulse words (脈浮緊, 乏力脈弱), not when 脈 is a vessel (任脈虛).
+  // 壯熱滑數 is the one card that writes a pulse without 脈.
+  const tpSeen=new Map(),tpName=/(?:^|[^生任督衝帶經絡血筋百通])脈([浮沈伏遲數疾滑澁澀弦緊緩洪大細微弱實虛結代促長短動散芤革牢濡]+(?:有力|無力|欲絶)?)$/;
+  tcSpec=i=>{
+   if(i==null||!cards[i])return null;
+   const h=han(i);let p=tpSeen.get(h);
+   if(p===undefined){
+    const m=h.match(tpName)||h.match(/^壯熱(滑數)$/);
+    p=m?tpCompose(m[1]):null;
+    if(p)p.keep=h.length-m[1].length;
+    tpSeen.set(h,p)
+   }
+   return p
+  };
+  const tpOut=()=>rum.devices().length>0||!!db.audio;
+  tcTakes=i=>tpOut()?tcSpec(i):null;
+  tcPulse=()=>{
+   const x=tcCard(),p=tcSpec(x);
+   if(tc.analog&&!tc.key)tc.depth=tcBand(tc.v,tc.depth,TP.cuts);
+   if(!p||tc.depth<0){feel.rest('pulse');return}
+   const d=tc.depth;
+   feel.loop('pulse'+x+'/'+d,n=>{
+    const a=p.amp[n%p.amp.length]*p.level[d],shape=p.code[d]==='-'||!a?[]:TP.shapes[p.code[d]];
+    return {parts:shape.map(([ms,lo,hi,rest=0])=>[ms,lo*a,hi*a,rest]),wait:60000/p.bpm*p.pat[n%p.pat.length],mark:shape.length?()=>tc.took.add(x):null}
+   })
+  };
+  tcGauge=b=>{
+   const d=tc.depth,ends=[...TP.cuts,1],v=tc.analog&&!tc.key?tc.v:d<0?0:(ends[d]+ends[d+1])/2;
+   tcBar(b,TP.cuts,TP.names,d,v,mint,tc.analog&&!tc.key?'':'↑ ↓ 깊이');
+   const p=feel.part;
+   if(p&&performance.now()-feel.at<p[0]+60){
+    const {x,y}=tcSpot(b);
+    circle(x-13,y+12,2.5+7*p[2],mint);circle(x-33,y+12,2.5+7*p[1],coral)
+   }
+  };
+  // The pulse is covered when the pad can play it: on the board at a gate-keeper, and among the recall candidates.
+  // The drawing sites say which they are through tc.veil (1 board, 2 candidates). Clues, answers and the tally show it.
+  const tpCan=()=>db.touch&&!!pad&&tpOut();
+  const tpGate=i=>!!tcSpec(i)&&tpCan()&&boss()&&!g.intro;
+  const tpVeiled=i=>tc.veil===2?!!tcSpec(i)&&tpCan():tc.veil===1&&tpGate(i);
+  const tpMask=(i,s)=>s.length===han(i).length?s.slice(0,tcSpec(i).keep)+'？':'？';
+  // Drawn in the card's own 166 by 236 frame, over its name.
+  function tpCover(i){
+   if(!tpVeiled(i))return;
+   box(13,139,140,84,'#14263f',gold,9,1.6);
+   txt(tpMask(i,han(i)),83,163,30,gold,900,'center',128);txt(tpMask(i,name(i)),83,203,21,mint,800,'center',128)
+  }
+  const tpRead=i=>tpGate(i)?tpMask(i,name(i)):name(i);
+  const tpLabel=a=>layer==='call'&&tpGate(a)?tpMask(a,han(a))+'  ·  '+tpMask(a,name(a)):han(a)+'  ·  '+name(a);
+  // A covered candidate is chosen after its pulse was taken.
+  function tpAnswer(i){
+   if(tcSpec(i)&&tpCan()&&!tc.took.has(i))return flash('가려진 맥 패는 먼저 짚어 봐. 패 위에서 ZL을 누르면 맥이 뛰어.',3);
+   answer(i)
+  }
+  function tpKey(down){
+   if(!down){if(tc.key){tcDrop();dirty=true}return false}
+   if(!db.touch||tc.key||!tcTakes(tcCard()))return false;
+   tcDrop();tc.key=tc.dig=true;tc.mode='pulse';tc.depth=0;dirty=true;return true
+  }
+  window.addEventListener('keyup',e=>{if(e.code==='KeyF')tpKey(false)});
+ }
+ const taking=i===1||i===4;
+ before('function handHint(){\n',body(kit)+(taking?body(pulses):''));
+ // The engine reaches the motors through rum and waits while rum has accents queued.
+ after('return {stop,','devices:available,busy:()=>!!active||pending.length>0,');
+ after(' let b=p.buttons.map(t=>t.pressed||t.value>.55);','tcRead(p,b);');
+ swap('poll();countUpdate();music();','poll();tcStep(dt);countUpdate();music();');
+ before(" cv.style.cursor=mode==='mouse'&&items.some(q=>inside(mouse,q))?'pointer':'default';dirty=false",' tcPaint();\n');
+ before(' if(j>=0)return move(...[[-1,0],[1,0],[0,-1],[0,1]][j]);',' if(j>=2&&tcNudge(j===2?-1:1))return;\n');
+ // A felt link counts as guided until the hand is played, and the fit of 2.6.0 does not take it as made alone.
+ after('function wasGuided(e){return ','(g.felt||[]).includes(e.id)||');
+ after('g.aided=false;g.guided=[];','g.felt=[];g.swept=[];');
+ swap('if(!(v.scale[k]<1))a.alone++','if(!(v.scale[k]<1)&&!(g.felt||[]).includes(h.e.id))a.alone++');
+ swap("['pad','패드 진동'],['swap','패드 A · B 교체']].entries()){","['pad','패드 진동'],['touch','손끝 단서'],['swap','패드 A · B 교체']].entries()){");
+ swap('let y=214+j*79;left(t,347,y+26,23,ivory);','let y=206+j*69;left(t,347,y+26,23,ivory);');
+ swap("   txt('답 보기는 힌트를 한 번 더 써. 그 연결들은 이 관문에서 점수가 절반이 돼.',800,600,21,fog,600,'center',1180);","   txt('답 보기는 힌트를 한 번 더 써. 그 연결들은 이 관문에서 점수가 절반이 돼.'+tcTip(),800,600,21,fog,600,'center',1180);");
+ // The help gains a page, and a second one where pulses are taken. The six pages of 2.6.0 stay as they are.
+ const help=["tutorials.push(['손끝 단서','세기를 읽는 ZL은 누르는 깊이가 힌트의 깊이야. 칸을 넘을 때마다 손에 턱이 걸려.','살짝  떨림     ›     더  단서     ›     끝까지  답',"+
+  "'ZL을 살짝 누른 채 손패를 훑으면, 놓은 패와 이어지는 패 위에서 손이 떨려.',"+
+  "'떨림은 힌트 횟수를 안 써. 놓은 패를 바꿔 가며 한 수에 세 번까지고, 떨린 연결은 혼자 이은 것으로 치지 않아.',"+
+  "'더 누르면 단서, 끝까지 꾹 누르고 있으면 답이야. 세기를 못 읽는 ZL과 자판 F는 전처럼 한 번에 단서야. 설정에서 끌 수 있어.']);"];
+ if(taking){
+  after('c.drawImage(cardFace(i),0,0,166,236);','tpCover(i);');
+  swap("let hot=(!show||g.half.ids.includes(i))&&tap('answer'+i,x,y,172,239,()=>answer(i));","let hot=(!show||g.half.ids.includes(i))&&tap('answer'+i,x,y,172,239,()=>tpAnswer(i));");
+  for(const [draw,veil] of [['drawCard(i,x,y-(hot?5:0),172,239,show&&g.half.ids.includes(i),hot,show&&!g.half.ids.includes(i))',2],
+   ["drawCard(z,x,153,152,216,false,f,false,g.gift.includes(z)?'召':'')",1],["drawCard(id,x,y,w,h,j>=0,hot,j>=0,j>=0?'✓':g.gift.includes(id)?'召':i<9?i+1:'')",1],
+   ['drawCard(source,mouse.x-68,mouse.y-95,137,193,true)',1]])swap(draw,'tc.veil='+veil+';'+draw+';tc.veil=0');
+  if(i===4)swap("explain='공명   ·   '+g.lit.filter(i=>g.hand.includes(i)).map(name).join('  /  ')","explain='공명   ·   '+g.lit.filter(i=>g.hand.includes(i)).map(tpRead).join('  /  ')");
+  swap("function cue(e,a){return han(a)+'  ·  '+name(a)+","function cue(e,a){return tpLabel(a)+");
+  swap(' e.preventDefault();awake();hotkey(e.code)\n});'," e.preventDefault();awake();if(e.code==='KeyF'&&tpKey(true))return;hotkey(e.code)\n});");
+  help.push("tutorials.push(['맥 짚기','맥이 적힌 패 위에서 ZL을 누르면 그 맥이 뛰어. 외우려고 만든 모형이고 실제 맥이나 진단과는 달라.','浮     ·     中     ·     沈     ·     더 깊이',"+
+   "'누르는 깊이마다 손에 닿는 맥이 달라. 맥을 짚는 데는 힌트 횟수를 안 써.',"+
+   "'진동이 되는 패드에서는 기억 소환의 후보와 수문장 판의 맥 글자가 가려져 나와. 가려진 후보는 짚어 봐야 고를 수 있어.',"+
+   "'세기를 못 읽는 ZL이나 자판 F는 맥 패 위에서 누르고 있는 동안 위아래로 깊이를 바꿔.']);",
+   "tutorials[3][3]='수문장이 차례로 제출 장수, 교환 횟수, 제출 횟수를 제한해. 진동이 되는 패드를 쓰면 수문장 앞에서는 맥이 가려져 나와. 짚어서 알아내.';")
+ }
+ before('function guide(learn){',help.join('\n')+'\n');
+ swap("button('이전',430,729,180,61,()=>guideStep=(j+5)%6);","button('이전',430,729,180,61,()=>guideStep=(j+tutorials.length-1)%tutorials.length);");
+ swap("txt((j+1)+' / 6',800,760,23,ivory);","txt((j+1)+' / '+tutorials.length,800,760,23,ivory);");
+ swap("button(j===5?'완료':'다음',991,729,180,61,j===5?exit:()=>guideStep++,gold)","button(j===tutorials.length-1?'완료':'다음',991,729,180,61,j===tutorials.length-1?exit:()=>guideStep++,gold)");
+ if(i===4)swap("for(let k of ['audio','music','swap','pad','fast','reduced','large'])","for(let k of ['audio','music','swap','pad','touch','fast','reduced','large'])");
+ return source
+}
+
 // HanuiCards 2.2.0 | append-only play log. Game saves carry only the run and gate handles.
 function journalStore() {
  const pending=new Map(),fallback=new Map();
@@ -1575,7 +1920,7 @@ function summarizePlay(rows,history=recallHistory(rows)){
   const r=by.get(s.id);
   if(!gates.has(s.gate)){
    let g={id:s.gate,run:s.id,unit:s.unit,incomplete:s.partial&&!r.gates.length,i:s.i,n:s.n,mode:s.mode,name:s.name,level:s.level,rating:s.rating,role:s.role,goal:s.goal,limit:s.limit,retry:s.retry,extra:s.extra,practice:s.practice,
-    start:s.start,play:0,shop:0,study:0,idle:0,show:0,stops:0,resumes:0,turns:0,points:0,hints:0,swaps:0,casts:0,miss:0,direct:0,combo:0,damage:0,kill:false,events:[],hands:[],outcome:''};
+    start:s.start,play:0,shop:0,study:0,idle:0,show:0,stops:0,resumes:0,turns:0,points:0,hints:0,feels:0,swaps:0,casts:0,miss:0,direct:0,combo:0,damage:0,kill:false,events:[],hands:[],outcome:''};
    gates.set(s.gate,g);r.gates.push(g)
   }
   let g=gates.get(s.gate);
@@ -1588,6 +1933,7 @@ function summarizePlay(rows,history=recallHistory(rows)){
    const a={...e,ms:e.ms+Math.round(offset)};g.events.push(a);
 
    if(e.kind==='hint')g.hints++;
+   if(e.kind==='feel'&&e.sweep)g.feels++;
    if(e.kind==='swap'){g.swaps++;for(let k of e.lost||[])link(s,k).discard++}
    if(e.kind==='cast')g.casts++;
    if(e.kind==='hand'){
@@ -1681,6 +2027,7 @@ function wireStats(source,i){
   if(source.includes("function rcSeen(e){"))after("function rcSeen(e){",code(()=>{
    if(scene==='game'&&!g.told?.includes(e.id))trace('expose',{exposed:[statsKey(e)]})
   }));
+  if(source.includes("function tcFelt(ids,opened){"))after("function tcFelt(ids,opened){",code(()=>trace('feel',{exposed:ids.map(n=>statsKey(edges[n])),sweep:!!opened})));
   before("g.hints--;a.cut=", 'observe(()=>{trace("hint",{source:"lesson"})});');
   before("recordStudy(id,ok,a.cut>=0);",code(()=>{
    if(!standalone){
@@ -1950,7 +2297,7 @@ function playDesk(store){
     '<details><summary>'+g.n+'밤　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　구슬 '+g.points+'개　'+duration(g.play)+'</summary><section>'+
     g.events.map(a=>a.kind==='undo'?'<p>되돌리기　·　구슬 '+num(a.progress)+'개</p>':a.kind==='visibility'?'<p>'+(a.mist?'안개 켬':'안개 해제')+'</p>':a.kind==='hand'?
      '<div class="jhand"><b>'+esc(a.chosen.join(' → '))+'　'+(a.flip?'반전':'그대로')+'　'+duration(a.think)+'</b><p>불꽃 −'+num(a.pay)+(a.add?' ＋'+num(a.add):'')+'　남은 불꽃 '+num(a.fuel)+'　구슬 '+num(a.progress)+(a.blind?'　안개 속 점프':'')+'</p><p>다른 길　'+labels(a.unused)+'</p></div>':'').join('')+'</section></details>':
-   '<details><summary>'+g.n+'관　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　'+duration(g.play+g.study+g.show)+'　예상 '+g.rating+'/10　'+g.turns+'수　힌트 '+g.hints+'회'+(g.retry?'　재도전':'')+'</summary><section><p>장터 '+duration(g.shop)+'　교환 '+g.swaps+'　소환 '+g.casts+'　오답 '+g.miss+'　누적 피해 '+num(g.damage)+'　다시 접속 '+g.resumes+'회</p>'+
+   '<details><summary>'+g.n+'관　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　'+duration(g.play+g.study+g.show)+'　예상 '+g.rating+'/10　'+g.turns+'수　힌트 '+g.hints+'회'+(g.feels?'　손 단서 '+g.feels+'회':'')+(g.retry?'　재도전':'')+'</summary><section><p>장터 '+duration(g.shop)+'　교환 '+g.swaps+'　소환 '+g.casts+'　오답 '+g.miss+'　누적 피해 '+num(g.damage)+'　다시 접속 '+g.resumes+'회</p>'+
    g.hands.map((a,j)=>'<div class="jhand"><b>'+(j+1)+'수　'+num(a.gain)+'점　'+duration(a.think)+'</b>　'+(a.wrong?'오답 포함　':'')+(a.hint?'도움 사용':'')+
      (a.rival?'<p>상대 '+num(a.rival)+'점'+(a.rivalTarget?'　<strong>약점 공략 · '+(a.rivalPriority===2?'오답':'힌트')+'</strong> '+labels([a.rivalTarget]):'')+
       (a.battle&&a.rivalCut!=null?'　피해 감소 '+ratio(1-a.rivalCut,1):'')+'</p>':'')+
@@ -2063,7 +2410,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.6.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.7.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',exposed:'단서·도감·결과에 표시된 연결',rivalLinks:'상대가 표시한 연결',rivalTarget:'상대의 공략 대상',rivalCut:'상대 감점 후 남는 피해 비율',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -2154,7 +2501,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend(
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 // Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
 // The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
-const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules]];
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules],['2.7.0','손끝 단서',touchRules]];
 const rulesKey='hanui.rules.v1';
 function rulesLevel(){
  let v='';try{v=localStorage.getItem(rulesKey)||''}catch{}
