@@ -153,7 +153,7 @@ async function padRound(page, wantGo) {
   await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().taste) === 1, 'A 로 덮은 판을 고름');
   r = await ring(page); ok(r && r.taste === '1' && r.n === 1, '고른 뒤에도 짚은 자리가 그대로');
   await tap(page, 'left'); await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().taste) === 0, '다시 이름표 판');
-  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'sound', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
+  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'sound', 'buzz', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
   ok(await goTo(page, '[data-act="how"]') >= 0, '놀이법 단추까지 감');
   await tap(page, 'A'); ok(await page.isVisible('#ov') && /놀이법/.test(await page.textContent('#ovBody h2')), 'A 로 놀이법을 엶');
   ok(/컨트롤러로도 칠 수 있어/.test(await page.textContent('#ovBody')), '놀이법에 컨트롤러 쓰는 법');
@@ -231,10 +231,15 @@ async function padRound(page, wantGo) {
   for (let i = 0; i < 3; i++) { res = await padRound(page, 0); goSeen += res.goSeen; await tap(page, 'A'); await idle(page); }
   ok(goSeen >= 1, '네 판 가운데 고 · 스톱 창이 한 번은 뜸: ' + goSeen);
   ok(await page.evaluate(() => window.__buzz.length) > 5, '패를 먹으면 컨트롤러가 떪: ' + await page.evaluate(() => window.__buzz.length));
-  // 소리를 끄면 떨림도 꺼진다
+  // 진동은 소리와 따로 켜고 끈다: 소리를 꺼도 떨고, 진동을 끄면 안 떤다
   await page.evaluate(() => { window.__yk.db().sound = false; window.__buzz.length = 0; });
   await padTurn(page); await padTurn(page);
-  ok(await page.evaluate(() => window.__buzz.length) === 0, '소리를 끄면 떨지 않음');
+  ok(await page.evaluate(() => window.__buzz.length) > 0, '소리를 꺼도 떪');
+  await page.evaluate(() => { window.__yk.db().buzz = false; }); await page.waitForTimeout(700);      // 이미 걸어 둔 떨림이 지나가기를 기다린다
+  await page.evaluate(() => { window.__buzz.length = 0; });
+  await padTurn(page); await padTurn(page); await page.waitForTimeout(700);
+  ok(await page.evaluate(() => window.__buzz.length) === 0, '진동을 끄면 떨지 않음');
+  await page.evaluate(() => { window.__yk.db().buzz = true; });
   // 9. 「그만」까지 가서 처음 화면으로
   s = await st(page);
   if (!s.ov) {
