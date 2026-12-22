@@ -1088,8 +1088,8 @@ function padPress(name){
 function padLoop(t){
  PAD.raf=requestAnimationFrame(padLoop);
  const g=[...(navigator.getGamepads?.()||[])].find(x=>x&&x.connected);if(!g)return;PAD.idx=g.index;
- const nin=/nintendo|pro controller|joy-?con|057e/i.test(g.id);
- const map=nin?{1:'A',0:'B',3:'X',2:'Y'}:{0:'A',1:'B',2:'X',3:'Y'};Object.assign(map,{4:'L',5:'R',6:'ZL',7:'ZR',8:'minus',9:'plus',12:'up',13:'down',14:'left',15:'right'});
+ /* 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽 A · 아래 B · 위 X · 왼쪽 Y */
+ const map={1:'A',0:'B',3:'X',2:'Y',4:'L',5:'R',6:'ZL',7:'ZR',8:'minus',9:'plus',12:'up',13:'down',14:'left',15:'right'};
  const ax=g.axes[0]||0,ay=g.axes[1]||0;
  const dir={up:ay<-.55,down:ay>.55,left:ax<-.55,right:ax>.55};
  const wake=()=>{if(PAD.on)return false;PAD.on=true;document.body.classList.add('padmode');padMark(padRefind());haptic('move');return true};

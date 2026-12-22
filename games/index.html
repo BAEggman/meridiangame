@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>자료마다 다른 게임 · 한의학 암기</title>
-<meta name="description" content="한의카드의 덱으로 만든, 자료마다 놀이가 다른 암기 게임 모음. 본초는 화투, 精神氣血津液은 화로, 운기는 물레, 상한 · 온병은 스무고개, 방제는 검수대, 병인병기는 재판.">
+<meta name="description" content="한의카드의 덱으로 만든, 자료마다 놀이가 다른 암기 게임 모음. 본초는 화투, 精神氣血津液은 화로, 운기는 물레, 상한 · 온병은 스무고개, 방제는 검수대, 병인병기는 재판, 맥진은 컨트롤러 진동으로 짚는 스물여덟 맥.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1a1c">
 <style>
@@ -31,7 +31,7 @@ a.game:focus-visible,a.game.padc{outline:3px solid #fff;outline-offset:2px}
 <main>
   <p class="over">한의학 암기</p>
   <h1>자료마다 다른 게임</h1>
-  <p class="lead">한의카드의 덱에서 글자를 그대로 가져와, 자료의 꼴에 맞는 놀이로 따로 만든 게임이야. 기록은 이 브라우저에만 남아.</p>
+  <p class="lead">한의카드의 덱에서 글자를 그대로 가져와, 자료의 꼴에 맞는 놀이로 따로 만든 게임이야(二十八脈만은 28맥 연습장을 그대로 옮긴 것). 기록은 이 브라우저에만 남아.</p>
   <ul id="list">
     <li><a class="game" href="hwatu/" style="--c:#e9c46a"><span class="sub">본초</span><span class="name">약령시 화투</span><span class="what">패에는 약재 이름만. 같은 약군끼리 먹고, 포제는 띠, 引經藥은 光, 七情은 짝.</span><span class="how">터치 · 마우스 · 자판 · 컨트롤러</span></a></li>
     <li><a class="game" href="danro/" style="--c:#f4a261"><span class="sub">精神氣血津液</span><span class="name">단로</span><span class="what">재료를 맞는 화로에 넣어 元氣 · 宗氣 · 營氣 · 衛氣 · 血 · 津液을 지어 주문서를 채워.</span><span class="how">터치 · 마우스 · 자판</span></a></li>
@@ -39,12 +39,13 @@ a.game:focus-visible,a.game.padc{outline:3px solid #fff;outline-offset:2px}
     <li><a class="game" href="gogae/" style="--c:#a7c957"><span class="sub">상한 · 온병</span><span class="name">진맥 스무고개</span><span class="what">빈 차트의 칸을 구슬을 써서 물어 증상을 듣고, 약장에서 맞는 처방의 서랍을 열어.</span><span class="how">터치 · 마우스 · 자판 · 컨트롤러</span></a></li>
     <li><a class="game" href="geomsu/" style="--c:#c8b6ff"><span class="sub">방제 총론</span><span class="name">처방전 검수대</span><span class="what">처방전에서 틀린 값 하나를 짚어 退, 없으면 合. 날마다 규정이 한 장씩 늘어.</span><span class="how">터치 · 마우스 · 자판 · 컨트롤러</span></a></li>
     <li><a class="game" href="jaepan/" style="--c:#e76f51"><span class="sub">병인병기</span><span class="name">원님 재판</span><span class="what">고변을 듣고 마당에서 범인을 지목해. 떠넘겨진 상대와 대질시켜 증언을 북 박 안에 갈라.</span><span class="how">터치 · 마우스 · 자판 · 컨트롤러</span></a></li>
+    <li><a class="game" href="maek/" style="--c:#5fc9b0"><span class="sub">맥진</span><span class="name">二十八脈</span><span class="what">컨트롤러 진동으로 스물여덟 맥을 깊이와 자리를 바꿔 가며 짚어 보고, 이름을 가린 채 짝맥을 감별해.</span><span class="how">컨트롤러(진동) · 터치 · 마우스 · 자판</span></a></li>
   </ul>
   <p class="more">카드로 잇는 원래 게임은 <a href="../cards/">한의카드</a>.</p>
   <p id="pad" aria-live="polite"></p>
 </main>
 <script>
-// 컨트롤러: 방향 단추 · 스틱으로 옮기고 A 로 연다. 닌텐도 패드는 오른쪽 단추가 A, 엑스박스 패드는 아래쪽 단추가 A.
+// 컨트롤러: 방향 단추 · 스틱으로 옮기고 A 로 연다. 어느 패드든 자리로 읽는다(닌텐도 자리): 오른쪽 단추가 A.
 (() => {
   if (!navigator.getGamepads) return;
   const links = [...document.querySelectorAll('a.game')], note = document.getElementById('pad');
@@ -57,10 +58,10 @@ a.game:focus-visible,a.game.padc{outline:3px solid #fff;outline-offset:2px}
     const now = { ok: false, d: 0 };
     for (const p of pads) {
       const b = i => !!(p.buttons[i] && p.buttons[i].pressed), x = p.axes[0] || 0, y = p.axes[1] || 0;
-      if (b(/xbox|xinput|045e/i.test(p.id) ? 0 : 1)) now.ok = true;
+      if (b(1)) now.ok = true;
       if (b(12) || b(14) || y < -.5 || x < -.5) now.d = -1; else if (b(13) || b(15) || y > .5 || x > .5) now.d = 1;
     }
-    if (!old) { old = now; dir = now.d; due = t + 380; if (at < 0) { show(0); note.textContent = '컨트롤러: 방향 단추로 고르고 A 로 열어.'; } return; }   // 처음 잡힐 때의 누름은 치지 않는다
+    if (!old) { old = now; dir = now.d; due = t + 380; if (at < 0) { show(0); note.textContent = '컨트롤러: 방향 단추로 고르고 A(오른쪽 단추)로 열어.'; } return; }   // 처음 잡힐 때의 누름은 치지 않는다
     if (now.d && (now.d !== dir || t >= due)) { due = t + (now.d !== dir ? 380 : 170); show((at + now.d + links.length) % links.length); }
     dir = now.d;
     if (now.ok && !old.ok && at >= 0) links[at].click();

@@ -558,7 +558,8 @@ const DATA = {"buckets":[{"id":"hanyeol","han":"寒熱","ko":"한열","ask":"춥
 
 /* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
    브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
-   닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, cfg.swap() 이 그것을 손으로 뒤집는다.
+   어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 패드 이름이나 단추에 찍힌 글자는 보지 않는다.
+   cfg.swap() 이 참이면 손으로 뒤집은 것이다: 아래가 A · 오른쪽이 B · 왼쪽이 X · 위가 Y.
    짚은 자리는 줄 단위로 옮긴다(누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 화면이 여러 구역(차트 · 약장처럼 나란히 놓인 판)이면
    줄은 구역 안에서만 만들고, 구역 끝에서 더 누르면 그 방향에 있는 다른 구역의 가장 가까운 단추로 건너간다(옆에 아무것도 없을 때만 줄 끝에서 반대쪽으로 넘어간다).
 
@@ -571,7 +572,7 @@ const DATA = {"buckets":[{"id":"hanyeol","han":"寒熱","ko":"한열","ask":"춥
      wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
      scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
      on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
-     swap:  () => A · B 를 손으로 뒤집었는가,
+     swap:  () => 「A · B 바꾸기」로 뒤집었는가(아래쪽 단추가 A),
      note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
      move:  () => 자리를 옮겼을 때(소리),
      any:   () => 어느 단추든 새로 눌렸을 때
@@ -662,10 +663,9 @@ const DATA = {"buckets":[{"id":"hanyeol","han":"寒熱","ko":"한열","ask":"춥
   function read() {
     let ls;
     try { ls = nav.getGamepads(); } catch (e) { PD.blocked = true; note(); return null; }
-    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, swap = !!(PD.cfg.swap && PD.cfg.swap());
+    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, flip = !!(PD.cfg.swap && PD.cfg.swap());
     for (const p of Array.from(ls || [])) {
       if (!p || p.connected === false || !p.buttons) continue;
-      const flip = /xbox|xinput|045e/i.test(p.id) !== swap;
       const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
       const put = (k, v) => { if (v) o.b[k] = true; };
       put('ok', dn(flip ? 0 : 1)); put('back', dn(flip ? 1 : 0)); put('x', dn(flip ? 2 : 3)); put('y', dn(flip ? 3 : 2));
@@ -912,7 +912,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets;
 const KEY = 'gogae.v1';
-let db = { sound: true, padSwap: false, ch: {}, rx: {} };
+let db = { sound: true, aBelow: false, ch: {}, rx: {} };
 const G = { S: null, busy: false, mark: false, off: {}, ovId: '', ovDone: null, res: null, pulse: GG.pulse([]), front: 0, pt: 0, shown: 0, say: 0 };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
@@ -920,6 +920,7 @@ const SEAL = '#cf3d2a', BAD = '#2c3d68', BRASS = ['#f6e3a4', '#cfa84f', '#8c6c26
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (d && d.db) db = Object.assign(db, d.db);
   JU.muted = !db.sound;
 }
@@ -945,7 +946,7 @@ function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기 · <b>B</b> 창 닫기 · <b>X</b> 서랍 제쳐 두기 · <b>Y</b> 스승께 여쭙기 · <b>L</b> 차트로 · <b>R</b> 약장으로 · <b>+</b> 의서 · <b>−</b> 놀이법. A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 누른다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기 · <b>B</b> 창 닫기 · <b>X</b> 서랍 제쳐 두기 · <b>Y</b> 스승께 여쭙기 · <b>L</b> 차트로 · <b>R</b> 약장으로 · <b>+</b> 의서 · <b>−</b> 놀이법. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A, <b>${st.flip ? '오른쪽' : '아래쪽'}</b>이 B. ${st.flip ? '닌텐도 자리로 돌아가려면' : '아래쪽 단추로 정하고 싶으면'} 「A · B 바꾸기」를 누른다.`;
 }
 
 // ---------- 하루 시작 ----------
@@ -1257,7 +1258,7 @@ function openQuit() {
 const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.S.phase === 'ask') pulseStart(); },
-  swap() { db.padSwap = !db.padSwap; save(); PD.note(); },
+  swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   mark() { if (!G.S || G.S.phase !== 'ask') return; G.mark = !G.mark; JU.play('tick', { g: .14 }); drawDrawers(); PD.sync(); },
   again() { const ci = G.S.ci; $('ov').hidden = true; G.ovId = ''; start(ci); },
   nextch() { const ci = G.S.ci + 1; $('ov').hidden = true; G.ovId = ''; start(ci); },
@@ -1290,7 +1291,7 @@ PD.init({
   zone: el => el.closest('#hud') ? 'hud' : el.closest('#sheet') ? 'chart' : el.closest('#cab') ? 'cab' : '',
   wrap: el => el.classList.contains('cell') || el.classList.contains('drawer'),
   scroll: () => !$('ov').hidden ? $('ovBody') : G.S && G.S.phase === 'verdict' ? $('slipBody') : null,
-  swap: () => db.padSwap, note: padNote,
+  swap: () => db.aBelow, note: padNote,
   move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
   on: {
