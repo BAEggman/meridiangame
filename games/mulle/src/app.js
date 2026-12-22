@@ -13,47 +13,29 @@ const kOf = h => (D.rules.find(r => r.h === h) || { k: '' }).k;
 
 // ---------- 저장 ----------
 const KEY = 'mulle.v1';
-let db = { v: 1, runs: 0, wins: 0, best: 0, sound: true, seen: false };
-function load(extra) { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } Object.assign(db, extra && extra.db || {}, s || {}); }
+let db = { v: 1, runs: 0, wins: 0, best: 0, sound: true, buzz: true, aBelow: false, seen: false };
+function load(extra) { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } Object.assign(db, extra && extra.db || {}, s || {}); JU.muted = !db.sound; JU.still = db.buzz === false; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 저장이 막힌 곳에서는 이번 방문 동안만 */ } }
 
-// ---------- 소리 ----------
-const AU = { ctx: null, out: null };
-function auInit() {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
-  try {
-    const C = window.AudioContext || window.webkitAudioContext;
-    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .5; AU.out.connect(AU.ctx.destination);
-    const n = AU.ctx.sampleRate * .6, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    AU.noise = b;
-  } catch (e) { AU.ctx = null; }
-}
-function tone(f, dly, dur, type, vol, to) {
-  if (!AU.ctx || !db.sound) return;
-  const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
-  o.type = type || 'sine'; o.frequency.setValueAtTime(f, w); if (to) o.frequency.exponentialRampToValueAtTime(to, w + dur);
-  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol || .3, w + .008); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
-  o.connect(g); g.connect(AU.out); o.start(w); o.stop(w + dur + .02);
-}
-function hiss(dly, dur, vol, freq) {
-  if (!AU.ctx || !db.sound) return;
-  const s = AU.ctx.createBufferSource(), f = AU.ctx.createBiquadFilter(), g = AU.ctx.createGain(), w = AU.ctx.currentTime + (dly || 0);
-  s.buffer = AU.noise; f.type = 'bandpass'; f.frequency.value = freq || 1500; f.Q.value = .7;
-  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol || .4, w + .02); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
-  s.connect(f); f.connect(g); g.connect(AU.out); s.start(w); s.stop(w + dur + .02);
-}
+// ---------- 소리 · 손맛 ----------
+// 소리와 떨림은 손맛 틀(JU · ../kit/juice.js)이 낸다. 물레의 나무 소리 · 실 끊어지는 소리는 녹음이고, 실이 이어질 때의 가락은 줄 뜯는 소리(합성)다.
+// 사건마다 소리와 떨림을 같은 박에 놓았다.
+const auInit = () => JU.unlock();
 const SFX = {
-  tick: k => tone(k === 'A' ? 520 : 780, 0, .035, 'triangle', .07),        // 칸이 바늘을 지날 때(물레마다 높이가 다르다)
-  pick: () => tone(660, 0, .05, 'triangle', .15),
-  stop: () => { hiss(0, .09, .3, 500); tone(190, 0, .14, 'sine', .35, 95); },
-  ok: () => [784, 1047].forEach((f, i) => tone(f, i * .08, .16, 'triangle', .22)),
-  snap: () => { hiss(0, .25, .5, 2600); tone(880, 0, .3, 'sawtooth', .16, 110); },
-  good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .2, 'triangle', .24)),
-  meh: () => tone(233, 0, .28, 'triangle', .22, 196),
-  year: () => [392, 587].forEach((f, i) => tone(f, i * .09, .18, 'sine', .16)),
-  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .1, .3, 'triangle', .24)),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * .14, .25, 'triangle', .22))
+  // 칸 하나가 바늘을 지난다: 딸깍. 왼쪽 물레(五運)는 낮고 길게, 오른쪽 물레(六氣)는 높고 짧게: 눈을 떼도 어느 물레가 넘어갔는지 귀와 손으로 안다
+  tick: k => { JU.play('clack', { g: k === 'A' ? .1 : .08, f: k === 'A' ? 900 : 1350 }); JU.rumble(k === 'A' ? 13 : 8, k === 'A' ? .26 : .17, 0); },
+  pick: () => { JU.play('clack', { g: .16, f: 1150 }); JU.feel('tap'); },
+  stop: () => { JU.play('thud', { g: .3 }); JU.play('clack', { g: .2, f: 700 }); JU.feel('brake'); },                 // 물레를 세운다: 턱
+  // 세우는 「턱」(0초) 뒤에 온다: 0.15초
+  ok: () => { JU.play('pluck', { f: JU.note(7), g: .26, dur: .5, at: .15 }); JU.play('pluck', { f: JU.note(10), g: .24, dur: .7, at: .24 }); JU.feel('good', { at: .15, k: .8 }); },      // 맞게 세웠다: 실이 팽팽하게 울린다
+  snap: () => { JU.play('snap', { g: .34, at: .15 }); JU.play('pluck', { f: JU.note(4, true), g: .2, dur: .5, at: .2 }); JU.play('thud', { g: .3, at: .21 }); JU.feel('snap', { at: .15 }); },   // 실 한 가닥이 끊어진다: 팅 하고 풀린다
+  good: () => { JU.play('run', { notes: [5, 7, 9, 12], inst: 'pluck', gap: .075, g: .2 }); JU.play('chime', { f: JU.note(14), g: .14, at: .3 }); JU.feel('good'); JU.feel('coin', { at: .3 }); },   // 다 맞았다
+  meh: () => { JU.play('thud', { g: .32 }); JU.play('pluck', { f: JU.note(3, true), g: .2, dur: .5, at: .06 }); JU.feel('deny'); },      // 외침이 달랐다
+  nudge: () => { JU.play('rim', { g: .2 }); JU.feel('tap'); },
+  page: () => { JU.play('paper', { g: .24 }); JU.feel('page'); },
+  year: () => { JU.play('drum', { f: 96, g: .4 }); JU.play('whoosh', { up: true, g: .12, at: .04, dur: .3 }); JU.feel('drum', { k: .6 }); },     // 새 해: 둥 하고 물레가 돈다
+  win: () => { JU.play('stamp', { g: .7 }); JU.play('gong', { g: .4, at: .05 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); JU.feel('gong'); },
+  lose: () => { JU.play('thud', { g: .5 }); JU.play('run', { notes: [7, 5, 3], dark: true, inst: 'pluck', gap: .14, at: .14, g: .17 }); JU.feel('lose'); }
 };
 
 // ---------- 물레 ----------
@@ -171,8 +153,8 @@ function panelHtml() {
   if (G.phase === 'spin' || G.phase === 'judge') {
     const li = (k, txt) => `<li class="${W[k].on ? '' : 'set'}">${txt}</li>`;
     return `<h3>물레 세우기</h3><ol class="steps">
-      ${li('A', `天干 <b>${esc(S.h)}</b> → <b>왼쪽 물레</b>를 大運에<kbd>F</kbd>`)}
-      ${li('B', `地支 <b>${esc(B.h)}</b> → <b>오른쪽 물레</b>를 司天에<kbd>J</kbd>`)}</ol>
+      ${li('A', `天干 <b>${esc(S.h)}</b> → <b>왼쪽 물레</b>를 大運에<kbd>F</kbd><kbd class="padonly">ZL</kbd>`)}
+      ${li('B', `地支 <b>${esc(B.h)}</b> → <b>오른쪽 물레</b>를 司天에<kbd>J</kbd><kbd class="padonly">ZR</kbd>`)}</ol>
       <p class="fine">${Y.cloud ? '<b class="cl">구름 낀 해.</b> 위쪽이 안 보여. 아래 바늘에 올 在泉을 보고 세워.' : '맞는 칸이 위 바늘 밑에 왔을 때 물레를 눌러.<span class="kb"> <kbd>Space</kbd> 는 왼쪽부터 차례로 세워.</span>'}</p>`;
   }
   if (G.phase === 'call') {
@@ -182,7 +164,7 @@ function panelHtml() {
       <div class="seg">${opt(1, '太過', '태과', '1')}${opt(0, '不及', '불급', '2')}</div>
       <div class="seg four">${ML.KEYS.map(tog).join('')}</div>
       <p class="fine">${c.tf && c.sh ? '<b class="cl">天符 + 歲會 = 太乙天符</b>' : '맞는 이름을 모두 골라. 아무것도 아니면 고르지 말고 외쳐.'}</p>
-      <button class="big" data-act="shout">외치기<kbd>Enter</kbd></button>`;
+      <button class="big" data-act="shout">외치기<kbd>Enter</kbd><kbd class="padonly">X</kbd></button>`;
   }
   const why = ML.why(D, y).map(l => `<li class="${l.t}">${esc(l.text)}</li>`).join('');
   const gain = `<p class="gain">실 <b>+${Y.gain}자</b>${Y.peek ? ' <span class="cl">표를 봐서 덤 없음</span>' : Y.mult > 1 ? ` <span>이음 ×${Y.mult}</span>` : ''}</p>`;
@@ -190,7 +172,7 @@ function panelHtml() {
 }
 function capHtml(k) {
   const w = W[k], Y = G.R.Y, y = Y.y, name = k === 'A' ? '五運 물레' : '六氣 물레', key = k === 'A' ? 'F' : 'J';
-  if (G.phase === 'spin') return w.on ? `${name} <span class="fine">도는 중</span><kbd>${key}</kbd>` : `${name} <span class="fine">섰어</span>`;
+  if (G.phase === 'spin') return w.on ? `${name} <span class="fine">도는 중</span><kbd>${key}</kbd><kbd class="padonly">${k === 'A' ? 'ZL' : 'ZR'}</kbd>` : `${name} <span class="fine">섰어</span>`;
   if (k === 'A') return `大運 <b>${hk(EL(y.d))}</b>`;
   return `司天 <b>${esc(QI(y.u).h)}</b> · 在泉 <b>${esc(QI(y.v).h)}</b>`;
 }
@@ -209,6 +191,7 @@ function render() {
   for (const k of ['A', 'B']) W[k].box.classList.toggle('spin', W[k].on);
   $('msg').innerHTML = G.msg || '';
   drawBar();
+  PD.sync();
 }
 
 // ---------- 한 해 ----------
@@ -274,7 +257,7 @@ function setTg(v) { if (G.phase !== 'call') return; G.call.tg = v; SFX.pick(); r
 function toggle(k) { if (G.phase !== 'call') return; G.call[k] = !G.call[k]; SFX.pick(); render(); }
 function shout() {
   if (G.phase !== 'call') return;
-  if (G.call.tg === null) { G.msg = '<span class="bad">太過인지 不及인지 먼저 골라.</span>'; return render(); }
+  if (G.call.tg === null) { G.msg = '<span class="bad">太過인지 不及인지 먼저 골라.</span>'; SFX.nudge(); return render(); }
   ML.judgeCall(G.R, G.call);
   closeYear();
 }
@@ -295,8 +278,8 @@ function next() {
 }
 
 // ---------- 겹쳐 뜨는 창 ----------
-function openOv(html, keys, kind) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovKind = kind || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; }
-function closeOv() { $('ov').hidden = true; G.ovKeys = null; G.ovKind = ''; $('scrTitle').inert = $('scrGame').inert = false; lastT = performance.now(); }
+function openOv(html, keys, kind) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovKind = kind || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; PD.sync(); }
+function closeOv() { $('ov').hidden = true; G.ovKeys = null; G.ovKind = ''; $('scrTitle').inert = $('scrGame').inert = false; lastT = performance.now(); PD.sync(); }
 function tableHtml() {
   const S = D.stems, B = D.branches, th = xs => `<tr>${xs.map(x => `<th>${x}</th>`).join('')}</tr>`, td = xs => `<tr>${xs.map(x => `<td>${x}</td>`).join('')}</tr>`;
   const run = [0, 1, 2, 3, 4].map(i => td([`${S[i].h} · ${S[i + 5].h}`, `<b class="c${S[i].d}">${EL(S[i].d).h}運</b>`])).join('');
@@ -353,8 +336,9 @@ function title() {
   G.run++; G.R = null; G.phase = ''; closeOv();
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
   $('scrGame').hidden = true; $('scrTitle').hidden = false;
-  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔';
+  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   $('best').textContent = db.runs ? `${db.runs}판 해서 ${db.wins}판을 열 해까지 감 · 가장 긴 실 ${db.best}자` : '기록은 이 브라우저에만 남아.';
+  PD.note(); PD.sync();
 }
 
 // ---------- 입력 ----------
@@ -379,8 +363,10 @@ document.addEventListener('click', e => {
   else if (a === 'go' || a === 'again') startRun();
   else if (a === 'how') ovHow(false);
   else if (a === 'close') closeOv();
-  else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.ok(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
-  else if (a === 'table') ovTable();
+  else if (a === 'sound') { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) { JU.unlock(); JU.play('wood'); } $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
+  else if (a === 'buzz') { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); }
+  else if (a === 'swap') { db.aBelow = !db.aBelow; save(); PD.note(); }
+  else if (a === 'table') { SFX.page(); ovTable(); }
   else if (a === 'shout') shout();
   else if (a === 'next') next();
   else if (a === 'title' || a === 'quit') title();
@@ -393,7 +379,7 @@ document.addEventListener('keydown', e => {
   if (!G.R) { if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); } return; }
   const k = e.code.replace(/^Key|^Digit|^Numpad/, '');
   if (e.repeat) return;                                              // 누르고 있다고 물레가 둘 다 서지 않게
-  if (k === 'H') { e.preventDefault(); auInit(); return ovTable(); }
+  if (k === 'H') { e.preventDefault(); auInit(); SFX.page(); return ovTable(); }
   if (G.phase === 'spin') {
     if (k === 'F') { e.preventDefault(); auInit(); return stopWheel('A'); }
     if (k === 'J') { e.preventDefault(); auInit(); return stopWheel('B'); }
@@ -410,13 +396,45 @@ document.addEventListener('keydown', e => {
   if (G.phase === 'done' && k === 'Enter') { e.preventDefault(); auInit(); next(); }       // Space 는 세우기에만 쓴다: 넘기다가 새 해의 물레를 세우는 일이 없게
 });
 
+// ---------- 컨트롤러 ----------
+// 물레는 ZL · L(왼쪽 물레)과 ZR · R(오른쪽 물레)로 세운다: 두 손이 두 물레를 하나씩 맡는다. A 는 짚은 것을 누른다(돌 때는 도는 물레를 짚고 있다).
+// 나머지는 방향 단추 · 스틱으로 옮기고 A 로 누른다(손맛 틀의 PD). 단추는 자리로 읽는다(닌텐도 자리: 오른쪽 A · 아래 B · 위 X · 왼쪽 Y).
+function padNote(st) {
+  const el = $('padNote'); if (!el) return;
+  if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없어.';
+  else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 눌러.';
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · <b>ZL</b>(L) 왼쪽 물레 세우기 · <b>ZR</b>(R) 오른쪽 물레 세우기 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 손에 톡 하고 와. 단추는 닌텐도 자리로 읽어. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
+}
+const inGame = () => !!(G.R && $('ov').hidden && !$('scrGame').hidden);
+const padStop = k => { if (inGame() && G.phase === 'spin') stopWheel(k); };
+PD.init({
+  root: () => !$('ov').hidden ? $('ovBody') : G.R ? $('scrGame') : $('scrTitle'),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovKind : !G.R ? 't' : G.phase + (G.phase === 'spin' ? (W.A.on ? 'a' : '') + (W.B.on ? 'b' : '') : '') + (G.R.Y ? G.R.Y.n : ''),
+  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.act === 'start') || null
+    : G.phase === 'spin' ? ls.find(e => e.dataset.w === (W.A.on ? 'A' : 'B')) || null : G.phase === 'call' ? ls.find(e => e.dataset.tg !== undefined) || null : ls.find(e => e.classList.contains('big')) || null,
+  key: el => { const d = el.dataset; return d.w ? 'w' + d.w : d.tg !== undefined ? 'g' + d.tg : d.tog ? 'c' + d.tog : d.act ? 'a' + d.act : ''; },
+  zone: el => el.closest('#hud') ? 'hud' : '',
+  wrap: el => el.classList.contains('opt'),
+  scroll: () => !$('ov').hidden ? $('ovBody') : null,
+  swap: () => db.aBelow, note: padNote,
+  move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
+  any: () => JU.unlock(),
+  on: {
+    zl: () => padStop('A'), l: () => padStop('A'), zr: () => padStop('B'), r: () => padStop('B'),
+    back: () => { if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } },
+    x: () => { if (inGame() && G.phase === 'call') shout(); },
+    plus: () => { if (!$('ov').hidden) { if (G.ovKind === 'table') closeOv(); } else if (inGame()) { SFX.page(); ovTable(); } },
+    minus: () => { if (!$('ov').hidden) { if (G.ovKind === 'how') { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } } else ovHow(false); }
+  }
+});
+
 // ---------- 시작 ----------
 function boot(d) { load(d); buildWheels(); title(); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 window.__ml = {                                                       // 검사용 창구
-  G, W, ML, D, db: () => db, top: k => ML.top(W[k].th, W[k].n),
+  G, W, ML, D, SFX, db: () => db, top: k => ML.top(W[k].th, W[k].n),
   stopAt: (k, i) => { const w = W[k]; w.ease = null; w.th = ML.angleAt(w.th, i, w.n); stopWheel(k); },
   timeUp: () => timeUp(), hold: v => { G.hold = !!v; }
 };

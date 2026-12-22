@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = GS.load(DATA), R = GS.RULE, KO = D.ko, LAB = D.lab, REGS = D.regs;
 const KEY = 'geomsu.v1';
-let db = { sound: true, aBelow: false, pace: 'mid', solo: false, day: {}, f: {} };
+let db = { sound: true, buzz: true, aBelow: false, pace: 'mid', solo: false, day: {}, f: {} };
 const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, shown: 0, lv: 0, mute: 0, last: 0, tabs: [], tab: 0, say: 0, beat: 0 };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
@@ -18,7 +18,7 @@ function load(d) {
   delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (d && d.db) db = Object.assign(db, d.db);
   if (!(db.pace in R.pace)) db.pace = 'mid';
-  JU.muted = !db.sound;
+  JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 
@@ -41,7 +41,7 @@ function title() {
 }
 function setOpts() {
   $('btnPace').textContent = '빠르기 ' + PACE[db.pace]; $('btnSolo').textContent = db.solo ? '그날 규정만' : '지난 규정 섞음';
-  document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; });
+  document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   const g = R.pace[db.pace];
   $('optNote').textContent = (g ? `빠르기 ${PACE[db.pace]}: 손님이 ${g[0]}초에서 ${g[1]}초 간격으로 온다.` : '빠르기 느긋: 시계가 없는 연습이다. 뗀 것으로 치지 않는다.') + (db.solo ? ' 그날 규정만 나온다(첫째 날 말고는 연습으로 친다).' : ' 지난 날의 규정도 섞여 나온다.');
 }
@@ -65,7 +65,7 @@ function start(di) {
 }
 function intro() {
   const S = G.S, r = REGS[S.di], g = R.pace[S.pace], old = S.act.filter(x => x !== S.di);
-  JU.play('paper', { g: .26 });
+  JU.play('paper', { g: .26 }); JU.feel('page');
   ov('intro', `<h2>${NTH[S.di]} 날 · ${esc(r.han)} <small>${esc(r.ko)}</small></h2>
     <p>오늘 새로 드는 규정: <b>${esc(r.sub)}</b>.</p>
     ${old.length ? `<p>지난 규정 ${old.map(x => `<b class="han">${esc(REGS[x].han)}</b>`).join(' · ')}도 섞여 나온다. 같은 처방이 여러 규정에 걸려 있으면 한 장에 함께 적혀 온다.</p>` : ''}
@@ -75,7 +75,7 @@ function intro() {
 function openShop() {
   if (!G.S || G.run) return;
   $('ov').hidden = true; G.ovId = ''; G.run = true; G.last = 0;
-  JU.play('drum', { f: 88, g: .6 }); JU.play('whoosh', { up: true, g: .16 });
+  JU.play('drum', { f: 88, g: .6 }); JU.play('whoosh', { up: true, g: .16 }); JU.feel('drum');
   bedStart(); note(); PD.sync();
 }
 
@@ -157,15 +157,15 @@ function beat() { const p = $('pads'); if (!p || JU.calm) return; p.classList.ad
 function onArrive(sl) {
   const S = G.S, n = S.wait.length, g = JU.bed.grid(), at = g.ms / 1000;
   drawSeats(); drawHud();
-  JU.play('bell', { t: g.t, at, g: S.desk === sl ? .13 : .09 });
+  JU.play('bell', { t: g.t, at, g: S.desk === sl ? .13 : .09 }); JU.feel('bell', { at, k: S.desk === sl ? 1 : .75 });      // 손님이 들어오면 손에도 딸랑
   if (S.desk === sl) return;                                // 곧장 검수대로 온 손님은 문 종소리만
   JU.play('tick', { t: g.t ? g.t + .1 : 0, at: at + .1, f: JU.note(8 + n * 2), g: .14 });
   const tag = $('seats').querySelector(`[data-no="${sl.no}"]`); if (tag) JU.enter(tag, { x: -36, y: 0, ms: 200 });
-  if (clocked(S) && n >= R.seats && S.arrived < S.n) { JU.play('rim', { at: at + .22, g: .2 }); JU.play('rim', { at: at + .34, g: .2 }); note('자리가 찼다. 한 명 더 오면 맨 앞 손님이 그냥 간다', true); }
+  if (clocked(S) && n >= R.seats && S.arrived < S.n) { JU.play('rim', { at: at + .22, g: .2 }); JU.play('rim', { at: at + .34, g: .2 }); JU.feel('rim', { at: at + .22 }); JU.feel('rim', { at: at + .34 }); note('자리가 찼다. 한 명 더 오면 맨 앞 손님이 그냥 간다', true); }
 }
 function onLeave() {
   drawSeats(); drawHud();
-  JU.play('whoosh', { g: .16, dur: .2 }); JU.play('thud', { g: .28, at: .05 }); JU.rumble(60, .3, .2);
+  JU.play('whoosh', { g: .16, dur: .2 }); JU.play('thud', { g: .28, at: .05 }); JU.feel('deny', { at: .05 });
   JU.shake($('queue'), { power: 5, ms: 220 });
   const m = JU.mid($('seats')); JU.float(m.x, m.y, '그냥 감', { rise: 110, ms: 800 });
   note('기다리던 손님 하나가 그냥 갔다', true);
@@ -179,7 +179,7 @@ function showSlip(sl) {
   el.className = (sl.one ? 'one' : 'list') + (G.S.act.length > 1 ? ' multi' : ''); el.innerHTML = slipHTML(sl);
   $('ink').className = ''; $('ink').textContent = ''; $('btnReject').classList.remove('armed');
   say(''); drawSeats(); drawHud(); note();
-  JU.play('paper', { g: .26, dur: .13 }); JU.play('clack', { g: .1, f: 700, at: .12 });
+  JU.play('paper', { g: .26, dur: .13 }); JU.play('clack', { g: .1, f: 700, at: .12 }); JU.feel('page');
   JU.enter(w, { x: -64, y: -6, ms: 190, s: .98 });
   Array.from(el.querySelectorAll('.tok')).forEach((t, i) => JU.enter(t, { y: 6, s: .9, ms: 150, delay: 70 + i * 22 }));
   $('bench').scrollTop = 0;
@@ -202,8 +202,8 @@ function mark(k) {
   const now = S.mark;
   $('slip').querySelectorAll('.tok').forEach(t => t.classList.toggle('marked', t.dataset.tk === now));
   $('btnReject').classList.toggle('armed', !!now);
-  if (now) { const p = now.split('-'); JU.play('brush', { g: .2, dur: .11 }); JU.play('pop', { f: JU.note(6 + (+p[0]) * 2 + (+p[1])), g: .2, at: .03 }); JU.rumble(20, .15, 0); }
-  else JU.play('tick', { f: JU.note(3), g: .12 });
+  if (now) { const p = now.split('-'); JU.play('brush', { g: .2, dur: .11 }); JU.play('pop', { f: JU.note(6 + (+p[0]) * 2 + (+p[1])), g: .2, at: .03 }); JU.feel('tap'); }
+  else { JU.play('tick', { f: JU.note(3), g: .12 }); JU.feel('tick'); }
   note();
 }
 
@@ -212,10 +212,10 @@ function mark(k) {
 async function stamp(kind) {
   const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'check' || !$('ov').hidden) return;
   const pass = kind === 'pass', pad = $(pass ? 'btnPass' : 'btnReject');
-  if (!pass && !S.mark) { JU.play('rim', { g: .22 }); JU.shake(pad, { power: 5 }); note('틀린 값을 먼저 짚고 退를 찍는다', true); return; }
+  if (!pass && !S.mark) { JU.play('rim', { g: .22 }); JU.feel('deny'); JU.shake(pad, { power: 5 }); note('틀린 값을 먼저 짚고 退를 찍는다', true); return; }
   G.busy = true; JU.rush = false;
   const st0 = S.streak, lv0 = G.lv, res = GS.stamp(S, kind), ink = $('ink');
-  pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.rumble(25, .2, .1);
+  pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.feel('tap');
   $('slip').querySelectorAll('.tok').forEach(t => { t.disabled = true; });
   const g = JU.bed.grid(); let lead = g.ms; while (lead < 85) lead += g.step; if (lead > 320) lead = 120;
   await JU.wait(lead - 80);
@@ -225,7 +225,7 @@ async function stamp(kind) {
   await JU.wait(80);
   pad.classList.remove('down');
   JU.play(pass ? 'wood' : 'drum', pass ? { f: JU.note(7), g: .32 } : { f: 84, g: .5 });
-  await JU.bang(ink, { color: pass ? SEAL : TOE, colors: pass ? [SEAL, '#7d1f18', '#e9b9a8'] : [TOE, '#101936', '#9aa7cf'], shake: $('bench'), power: 8, buzz: 120 });
+  await JU.bang(ink, { color: pass ? SEAL : TOE, colors: pass ? [SEAL, '#7d1f18', '#e9b9a8'] : [TOE, '#101936', '#9aa7cf'], shake: $('bench'), power: 8 });
   JU.squash($('slip'), { k: .025, ms: 160 });
   if (res.ok) {
     G.lv = level(S.streak); drawHud();
@@ -245,7 +245,7 @@ async function stamp(kind) {
   // 잘못 찍었다
   await JU.wait(110);
   G.lv = 0; G.mute = 8; drawHud();
-  JU.play('thud', { g: .5 }); JU.play('kkwaeng', { g: .09, at: .02 }); JU.rumble(200, .6, .9);
+  JU.play('thud', { g: .5 }); JU.play('kkwaeng', { g: .09, at: .02 }); JU.feel('wrong');
   JU.shake($('slipWrap'), { power: 7, ms: 260, rot: .7 });
   const pen = $('hudStrikes').querySelectorAll('i')[S.strikes - 1]; if (pen) { JU.slam(pen, { ms: 200, from: 3, rot: -6, rot0: -20 }); JU.play('pop', { f: 260, g: .2, at: .12 }); }
   ink.classList.add('tucked');
@@ -256,7 +256,7 @@ async function stamp(kind) {
 function showFix() {
   const S = G.S, sl = S.desk, ln = sl.lines[sl.bad.l];
   say(`<div class="fixRow"><span class="fixQ"><b>잡았다</b><span><strong>${esc(ln.s)}</strong>의 <strong>${esc(lab(ln.rel))}</strong>, 바른 값은?</span></span><span class="chips">${sl.fix.map((v, i) => `<button class="chip" data-fix="${i}" data-k="fx${i}">${hk(v)}<kbd class="keyonly">${i + 1}</kbd></button>`).join('')}</span></div>`);
-  JU.enter($('say').firstElementChild, { y: 14, ms: 170 }); JU.play('paper', { g: .2, at: .05 });
+  JU.enter($('say').firstElementChild, { y: 14, ms: 170 }); JU.play('paper', { g: .2, at: .05 }); JU.feel('page', { at: .05 });
   note(`바른 값을 고르면 덤 ${R.fix}냥. 틀려도 벌은 없다`);
   $('bench').scrollTop = $('bench').scrollHeight;
   if (!PD.on) { const c = $('say').querySelector('.chip'); if (c && c.focus) c.focus({ preventScroll: true }); }
@@ -268,8 +268,8 @@ async function pickFix(i) {
   const chips = Array.from($('say').querySelectorAll('.chip'));
   chips.forEach((c, j) => { c.disabled = true; if (sl.fix[j] === r.was) c.classList.add('right'); else if (j === i) c.classList.add('nope'); });
   redraw({ frozen: true, caught: S.res.mark, truth: r.was });
-  if (r.ok) { JU.play('chime', { f: JU.note(14), g: .2 }); JU.play('chime', { f: JU.note(17), g: .16, at: .08 }); JU.punch(chips[i], { s: 1.14 }); JU.rumble(40, .3, .2); }
-  else { JU.play('rim', { g: .24 }); JU.play('pluck', { f: JU.note(3, true), g: .2, at: .06, dur: .5 }); JU.shake(chips[i], { power: 4 }); }
+  if (r.ok) { JU.play('chime', { f: JU.note(14), g: .2 }); JU.play('chime', { f: JU.note(17), g: .16, at: .08 }); JU.punch(chips[i], { s: 1.14 }); JU.feel('good'); }
+  else { JU.play('rim', { g: .24 }); JU.feel('deny'); JU.play('pluck', { f: JU.note(3, true), g: .2, at: .06, dur: .5 }); JU.shake(chips[i], { power: 4 }); }
   earn($('ink'), S.res.earn + r.earn);
   note(r.ok ? `바르게 고쳤다. 덤 ${R.fix}냥` : '바른 값은 붉게 적힌 것이다');
   await JU.wait(r.ok ? 480 : 1100);
@@ -289,12 +289,12 @@ function showReview(res) {
       (b.home.length ? ` <b>${esc(b.now)}</b>${pp(b.now, '은', '는')} <b>${b.home.slice(0, 3).map(esc).join(' · ')}</b>${b.home.length > 3 ? ' 들' : ''}의 것이다.` : '');
   }
   say(`<div class="rev"><div><p>${msg}</p><p class="pen">벌점 ${S.strikes} / ${R.strikes}${S.strikes >= R.strikes ? ' · 오늘은 문을 닫는다' : ''}</p></div><button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button></div>`);
-  JU.enter($('say').firstElementChild, { y: 16, ms: 190 }); JU.play('paper', { g: .2, at: .08 });
+  JU.enter($('say').firstElementChild, { y: 16, ms: 190 }); JU.play('paper', { g: .2, at: .08 }); JU.feel('page', { at: .08 });
   note('');
   $('bench').scrollTop = $('bench').scrollHeight;
   if (!PD.on) { const a = $('btnAck'); if (a && a.focus) a.focus({ preventScroll: true }); }
 }
-function ack() { const S = G.S; if (!S || G.busy || !GS.ack(S)) return; JU.play('tick', { g: .14 }); advance(); }
+function ack() { const S = G.S; if (!S || G.busy || !GS.ack(S)) return; JU.play('tick', { g: .14 }); JU.feel('tap'); advance(); }
 // 본 장이 날아가고 다음 손님을 부른다. 통과한 장은 오른쪽으로, 돌려보낸 장은 손님 쪽으로
 async function advance() {
   const S = G.S, pass = S.res && S.res.kind === 'pass', w = $('slipWrap');
@@ -314,7 +314,7 @@ async function advance() {
 // 엽전이 도장에서 날아와 쌓인다. 한 닢 닿을 때마다 소리 하나 · 숫자 하나
 function earn(from, n) {
   const to = $('hudCoins'), S = G.S;
-  const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .18 }); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
+  const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .18 }); JU.feel('coin'); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
   if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
   const a = JU.mid(from), b = JU.mid(to);
   JU.float(a.x, a.y - 30, `+${n}냥`, { rise: 170 });
@@ -347,18 +347,18 @@ async function endDay() {
     ${missed ? `<h3>오늘 잘못 본 것</h3><table class="missed">${missed}</table>` : ''}
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${nextDay ? `<button class="big ghost" data-act="nextday" data-k="nextday">다음 날 · ${esc(nextDay.han)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">날 고르기</button></div>`);
   // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 합계에 쾅
-  JU.play('drum', { f: 80, g: .7 });
+  JU.play('drum', { f: 80, g: .7 }); JU.feel('drum');
   await JU.wait(240);
   await JU.count($('ldFee'), 0, r.fees, { ms: 400, note: 5 });
-  JU.play('rim'); await JU.wait(130);
-  if (r.bonus) { await JU.count($('ldBonus'), 0, r.bonus, { ms: 280, note: 8 }); JU.play('rim'); await JU.wait(130); }
-  if (r.fixes) { await JU.count($('ldFix'), 0, r.fixes, { ms: 220, note: 10 }); JU.play('rim'); await JU.wait(130); }
+  JU.play('rim'); JU.feel('rim'); await JU.wait(130);
+  if (r.bonus) { await JU.count($('ldBonus'), 0, r.bonus, { ms: 280, note: 8 }); JU.play('rim'); JU.feel('rim'); await JU.wait(130); }
+  if (r.fixes) { await JU.count($('ldFix'), 0, r.fixes, { ms: 220, note: 10 }); JU.play('rim'); JU.feel('rim'); await JU.wait(130); }
   await JU.wait(160);
   if (G.S !== S || G.ovId !== 'end') return;
   $('ldFee').textContent = r.fees; $('ldBonus').textContent = r.bonus; $('ldFix').textContent = r.fixes; $('ldSum').textContent = r.profit;
   $('ldVerdict').style.visibility = 'visible';
-  if (r.pass) { JU.bang($('ldSum'), { color: SEAL, shake: $('ovBox'), power: 7 }); JU.play('gong', { at: .05, g: firstPass ? .5 : .3 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); const m = JU.mid($('ldSum')); JU.burst(m.x, m.y, { n: 26, shape: 'coin', colors: BRASS, speed: 460, size: 6, life: 1000, spread: Math.PI * 1.2 }); }
-  else { JU.play('thud', { g: .5 }); JU.punch($('ldSum'), { s: 1.12 }); }
+  if (r.pass) { JU.bang($('ldSum'), { color: SEAL, shake: $('ovBox'), power: 7, feel: 'gong' }); JU.play('gong', { at: .05, g: firstPass ? .5 : .3 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], at: .12, gap: .085 }); const m = JU.mid($('ldSum')); JU.burst(m.x, m.y, { n: 26, shape: 'coin', colors: BRASS, speed: 460, size: 6, life: 1000, spread: Math.PI * 1.2 }); }
+  else { JU.play('thud', { g: .5 }); JU.feel('lose'); JU.punch($('ldSum'), { s: 1.12 }); }
   G.busy = false; PD.sync();
 }
 
@@ -395,19 +395,19 @@ function openBook(reg, only) {
     reg = S.desk.lines[+k.split('-')[0]].reg;
   }
   G.tab = Math.max(0, G.tabs.indexOf(reg === undefined ? (S ? S.di : 0) : reg));
-  JU.play('paper', { g: .3, dur: .16 });
+  JU.play('paper', { g: .3, dur: .16 }); JU.feel('page');
   ov('book', bookBody(), back);
   drawDue();
 }
 function tab(i) {
   if (G.ovId !== 'book' || $('ov').hidden || G.tabs.length < 2) return;
   G.tab = ((i % G.tabs.length) + G.tabs.length) % G.tabs.length;
-  $('ovBody').innerHTML = bookBody(); $('ovBody').scrollTop = 0; JU.play('paper', { g: .2, dur: .09 }); JU.play('tick', { f: JU.note(8 + G.tab), g: .1 });
+  $('ovBody').innerHTML = bookBody(); $('ovBody').scrollTop = 0; JU.play('paper', { g: .2, dur: .09 }); JU.play('tick', { f: JU.note(8 + G.tab), g: .1 }); JU.feel('tap');
   drawDue(); PD.sync();
 }
 function openHow() {
   if (!$('ov').hidden && G.ovId !== '') return;
-  JU.play('paper', { g: .3 });
+  JU.play('paper', { g: .3 }); JU.feel('page');
   const m = R.pace.mid, f = R.pace.fast;
   ov('how', `<h2>놀이법</h2>
     <ol>
@@ -436,9 +436,10 @@ const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, open: openShop, ack,
   pass: () => stamp('pass'), reject: () => stamp('reject'),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
+  buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
-  pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); },
-  solo() { db.solo = !db.solo; save(); setOpts(); JU.play('tick', { g: .14 }); },
+  pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); JU.feel('tap'); },
+  solo() { db.solo = !db.solo; save(); setOpts(); JU.play('tick', { g: .14 }); JU.feel('tap'); },
   again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
   nextday() { const di = G.S.di + 1; $('ov').hidden = true; G.ovId = ''; start(di); },
   home() { title(); },
@@ -470,7 +471,7 @@ function arrow(key) {
     else if (sel === '.chip') to = cur;
     else { const p = ls[cur].dataset.tk.split('-').map(Number), li = p[0] + (key === 'ArrowUp' ? -1 : 1), row = ls.filter(b => +b.dataset.tk.split('-')[0] === li); to = row.length ? ls.indexOf(row[Math.min(p[1], row.length - 1)]) : cur; }
   }
-  ls[to].focus({ preventScroll: false }); if (to !== cur) JU.play('tick', { g: .05, f: JU.note(8) });
+  ls[to].focus({ preventScroll: false }); if (to !== cur) { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); }
   return true;
 }
 document.addEventListener('keydown', e => {
@@ -503,7 +504,7 @@ PD.init({
   wrap: el => el.classList.contains('tok') || el.classList.contains('chip'),
   scroll: () => !$('ov').hidden ? $('ovBody') : null,
   swap: () => db.aBelow, note: padNote,
-  move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
+  move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
   on: {
     back: () => { if (!$('ov').hidden) ovClose(); else if (G.S && G.S.mark) mark(G.S.mark); },

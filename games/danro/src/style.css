@@ -11,6 +11,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #app{height:100%;display:flex;flex-direction:column;max-width:1180px;margin:0 auto}
 kbd{font:600 10.5px var(--sans);background:rgba(0,0,0,.3);border-radius:5px;padding:1px 5px;margin-left:6px;color:var(--dim)}
 [hidden]{display:none !important}
+button:focus-visible,.padc{outline:3px solid var(--gold);outline-offset:2px}
+.padonly{display:none}
+body.padon .padonly{display:inline-block}
+body.padon kbd:not(.padonly){display:none}      /* 컨트롤러를 쥐면 글쇠 표시 대신 단추 표시 */
 
 /* 처음 화면 */
 #scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
@@ -135,6 +139,7 @@ p.fine{max-width:580px}
   #hud .long{display:none}
   #hud .mini{padding:3px 8px;font-size:12px}
   #hud kbd{display:none}
+  body.padon kbd.padonly{display:inline-block!important}      /* 좁은 화면에서도 컨트롤러를 쥐면 단추 표시는 보인다 */
   #hudFuel .pips i{width:5px;height:12px}
   #main{display:flex;flex-direction:column;gap:5px}
   .col{padding:6px 8px;gap:5px;border-radius:11px}

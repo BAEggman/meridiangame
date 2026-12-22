@@ -2,6 +2,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
+const KEY = 'geomsu.v1', WANT = ['tap', 'page', 'drum', 'bell', 'deny', 'tick', 'stamp', 'wrong', 'good', 'rim', 'gong', 'lose'];      // WANT: 한 판을 돌면 꼭 나가야 하는 떨림 무늬
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -9,6 +10,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 async function run(browser, kind) {
   const ctx = await browser.newContext(kind === 'phone' ? { ...devices['iPhone 14'] } : { viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage(), errs = [];
+  // 떨림: 어떤 무늬가 나갔는지 이름을 모은다(쪽을 다시 열어도 남게 sessionStorage 에)
+  await page.addInitScript(() => { window.__feelLog = { push(nm) { const a = JSON.parse(sessionStorage.getItem('fl') || '[]'); if (!a.includes(nm)) { a.push(nm); sessionStorage.setItem('fl', JSON.stringify(a)); } } }; });
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   // 연출을 끈 채로는 기다림이 없어 중간 화면이 곧바로 지워진다 → 기다림이 시작될 때의 화면을 적어 두고 그것을 본다
@@ -256,6 +259,19 @@ async function run(browser, kind) {
   await open('&day=1&seed=5'); s = await st();
   ok(s && s.di === 1 && s.ov === 'intro', P('주소에 날을 적으면 그날의 안내 창부터'));
   ok((await db()).day.r6.pass === true, P('다시 열어도 기록이 남아 있다'));
+  // ---------- 떨림 ----------
+  const felt = await page.evaluate(() => JSON.parse(sessionStorage.getItem('fl') || '[]'));
+  if (process.env.FEEL) console.log(kind, felt.join(' '));
+  ok(felt.length >= WANT.length && await page.evaluate(a => a.every(nm => !!JU.FEEL[nm]), felt), P('나간 떨림은 모두 표에 있는 무늬: ' + felt.join(' ')));
+  for (const nm of WANT) ok(felt.includes(nm), P('떨림 ' + nm + ' 이 나갔다'));
+  await open(''); await page.evaluate(() => sessionStorage.removeItem('fl'));
+  ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 켬' && await page.evaluate(() => JU.still === false), P('진동은 켜진 채로 시작'));
+  await page.click('#btnBuzz');
+  ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 끔' && await page.evaluate(k => JU.still === true && JSON.parse(localStorage.getItem(k)).buzz === false, KEY), P('진동 끄기가 저장된다'));
+  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.feel('stamp'); JU.rumble(50, .5, .5); JU.fast = true; return got.length; }) === 0, P('진동을 끄면 떨지 않는다'));
+  await open(''); ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 끔' && await page.evaluate(() => JU.still === true), P('다시 열어도 꺼져 있다'));
+  await page.click('#btnBuzz');
+  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.muted = true; JU.feel('press'); JU.fast = true; JU.muted = false; return got.length; }) === 1 && (await page.$eval('#btnBuzz', e => e.textContent)) === '진동 켬', P('다시 켜면 소리를 꺼도 떤다'));
   ok(errs.length === 0, P('콘솔 오류 없음 ' + errs.join(' | ')));
   await ctx.close();
 }

@@ -2,7 +2,7 @@
 """처방전 검수대 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
-src/index.tpl.html 의 다섯 자리에 style.css · data.json · ../kit/juice.js + ../kit/pad.js · core.js · app.js 를 그대로 넣는다(줄이지 않음)."""
+src/index.tpl.html 의 다섯 자리에 style.css · data.json · ../kit/sounds.js(녹음) + ../kit/juice.js + ../kit/pad.js · core.js · app.js 를 그대로 넣는다(줄이지 않음)."""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ rd = lambda p: open(os.path.join(HERE, p), encoding='utf-8').read()
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('data.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-kit = rd('../kit/juice.js') + '\n' + rd('../kit/pad.js')
+kit = rd('../kit/sounds.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js')
 parts = {'/*{{CSS}}*/': rd('src/style.css'), '/*{{DATA}}*/': data, '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:

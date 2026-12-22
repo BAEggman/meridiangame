@@ -13,6 +13,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 #app{height:100%;display:flex;flex-direction:column;max-width:1180px;margin:0 auto}
 kbd{font:600 10.5px var(--sans);background:rgba(0,0,0,.35);border-radius:5px;padding:1px 5px;margin-left:6px;color:var(--dim)}
 [hidden]{display:none !important}
+button:focus-visible,.padc{outline:3px solid var(--gold,#f2c15a);outline-offset:3px}
+.padonly{display:none}
+body.padon .padonly{display:inline-block}
+body.padon kbd:not(.padonly),body.padon .kb{display:none}      /* 컨트롤러를 쥐면 글쇠 표시 대신 단추 표시 */
 .cl{color:var(--cloud)}
 
 /* 처음 화면 */
@@ -179,6 +183,7 @@ p.fine{max-width:600px}
   #hud{gap:6px 9px;font-size:12px}
   #hud .mini{padding:3px 8px;font-size:12px}
   #hud kbd,.cap kbd,.opt kbd,.steps kbd,.fine kbd,.kb,.big kbd{display:none}
+  body.padon kbd.padonly{display:inline-block!important}      /* 좁은 화면에서도 컨트롤러를 쥐면 단추 표시는 보인다 */
   #main{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"plate plate" "A B" "panel panel";gap:5px 6px}
   #plate{padding:5px 12px 7px;gap:3px;flex-direction:row;flex-wrap:wrap;align-items:center}
   .gz{gap:10px;flex:1}
