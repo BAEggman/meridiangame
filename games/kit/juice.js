@@ -1,9 +1,9 @@
-/* 손맛 틀(JU) — 소리(모두 합성) · 멈칫 · 흔들림 · 튐 · 조각 · 숫자 올리기 · 박자 맞춰 차례로 울리기.
-   games/ 의 게임이 함께 쓴다. build.py 가 이 파일을 게임 페이지에 그대로 넣는다.
+/* 손맛 틀(JU) — 소리(물건 소리는 녹음 · 가락은 합성) · 손에 오는 떨림 · 멈칫 · 흔들림 · 튐 · 조각 · 숫자 올리기 · 박자 맞춰 차례로 울리기.
+   games/ 의 게임이 함께 쓴다. build.py 가 이 파일과 녹음(sounds.js)을 게임 페이지에 그대로 넣는다. 녹음이 없으면 모두 합성으로 친다.
    소리는 하나하나가 「(A, t, o) → 소리 마디들을 A.out 에 잇는 함수」라서, 같은 함수를 OfflineAudioContext 에 돌려 파형을 잴 수 있다(kit/test/sound.cjs). */
 (function (root) {
   'use strict';
-  const JU = root.JU = { muted: false, fast: false, rush: false, calm: false, A: null };
+  const JU = root.JU = { muted: false, still: false, synth: false, fast: false, rush: false, calm: false, A: null };   // muted 소리 끔 · still 진동 끔 · synth 녹음을 안 쓴다(검사)
   const doc = root.document;
   JU.fast = !!(root.location && /[?&]fast=1/.test(root.location.search));
   JU.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -61,16 +61,62 @@
   }
   JU.osc = osc; JU.nz = nz;
 
+  // ---------- 녹음 ----------
+  // sounds.js 의 WAV(16비트 · 한 채널)를 직접 풀어 쓴다. 풀어 둔 값은 소리 장치와 상관이 없어서 재는 장치(OfflineAudioContext)에서도 같은 소리가 난다.
+  const RECD = root.JU_REC || (typeof JU_REC !== 'undefined' ? JU_REC : null) || { ref: {}, wav: {} }, REF = RECD.ref || {}, pcm = {};
+  function pcmOf(name) {
+    if (name in pcm) return pcm[name];
+    let r = null;
+    try {
+      const b64 = RECD.wav[name];
+      if (b64) {
+        const bin = root.atob(b64), n = bin.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+        const v = new DataView(u.buffer); let p = 12, sr = 0, d = null;
+        while (p + 8 <= n) {
+          const id = bin.substr(p, 4), len = v.getUint32(p + 4, true);
+          if (id === 'fmt ') sr = v.getUint32(p + 12, true);
+          else if (id === 'data') { const m = Math.min(len, n - p - 8) >> 1; d = new Float32Array(m); for (let k = 0; k < m; k++) d[k] = v.getInt16(p + 8 + k * 2, true) / 32768; }
+          p += 8 + len + (len & 1);
+        }
+        if (sr && d && d.length) r = { sr, d };
+      }
+    } catch (e) { r = null; }
+    return (pcm[name] = r);
+  }
+  function bufOf(A, name) {
+    const m = A.bufs || (A.bufs = {}); if (name in m) return m[name];
+    const p = pcmOf(name); let b = null;
+    if (p) { try { b = A.ctx.createBuffer(1, p.d.length, p.sr); b.getChannelData(0).set(p.d); } catch (e) { b = null; } }
+    return (m[name] = b);
+  }
+  // 녹음 하나를 튼다. names 를 차례로 돌려 가며(같은 녹음이 잇달아 나오지 않는다) 칠 때마다 높이를 아주 조금 흔든다. o.i 를 주면 그 번호의 녹음을 흔들지 않고 튼다.
+  // o.g 크기 · o.rate 빠르기(높이) · o.dur 이만큼만 틀고 줄인다. 녹음이 없으면 false 를 돌려주고, 부른 쪽이 합성으로 친다.
+  function rec(A, t, names, o = {}) {
+    if (JU.synth) return false;
+    const list = names.filter(n => bufOf(A, n)); if (!list.length) return false;
+    const turn = A.turn || (A.turn = {}), fixed = o.i !== undefined, k = fixed ? o.i : (turn[names[0]] = (turn[names[0]] || 0) + 1);
+    const b = bufOf(A, list[k % list.length]), c = A.ctx, src = c.createBufferSource(), g = c.createGain();
+    const rate = Math.max(.25, Math.min(4, (o.rate || 1) * (fixed ? 1 : 1 + (((k * .618034) % 1) - .5) * .05)));
+    const lv = Math.max(.0002, o.g === undefined ? 1 : o.g), len = b.duration / rate, dur = o.dur ? Math.min(len, o.dur) : len;
+    src.buffer = b; src.playbackRate.value = rate;
+    g.gain.setValueAtTime(lv, t);
+    if (dur < len) { g.gain.setValueAtTime(lv, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+    src.connect(g); g.connect(o.to || A.out); src.start(t); src.stop(t + dur + .02);
+    return true;
+  }
+  JU.rec = rec; JU.recs = () => Object.keys(RECD.wav || {}).filter(n => pcmOf(n)); JU.REF = REF;
+
   // ---------- 악기 ----------
   const S = JU.SFX = {};
   // 목탁: 속 빈 나무. 단추를 누를 때
-  S.wood = (A, t, o = {}) => { const f = o.f || 830, g = o.g || .5; osc(A, t, { f, dur: .085, g: g * .9, a: .001 }); osc(A, t, { f: f * 1.51, dur: .05, g: g * .45, a: .001 }); nz(A, t, { f: f * 2.4, dur: .014, g: g * .7, q: 1.2 }); };
+  S.wood = (A, t, o = {}) => { const f = o.f || 830, g = o.g || .5; if (rec(A, t, ['wood1', 'wood2'], { g: g * 1.2, rate: f / (REF.wood || 830) })) { osc(A, t, { f, dur: .07, g: g * .3, a: .001 }); return; }      // 녹음(나무를 친 소리)에 제 음의 울림을 얹어, 높이가 달라도 음이 또렷하다
+    osc(A, t, { f, dur: .085, g: g * .9, a: .001 }); osc(A, t, { f: f * 1.51, dur: .05, g: g * .45, a: .001 }); nz(A, t, { f: f * 2.4, dur: .014, g: g * .7, q: 1.2 }); };
   // 딱: 얇고 마른 나무(죽비 · 서랍 닿는 소리)
-  S.clack = (A, t, o = {}) => { const g = o.g || .5; nz(A, t, { f: 2600, dur: .02, g: g, q: .8 }); osc(A, t, { f: o.f || 1250, dur: .035, g: g * .5, a: .001, type: 'triangle' }); };
+  S.clack = (A, t, o = {}) => { const g = o.g || .5; if (rec(A, t, ['clack'], { g: g * .85, rate: (o.f || 1250) / (REF.clack || 1250) })) return; nz(A, t, { f: 2600, dur: .02, g: g, q: .8 }); osc(A, t, { f: o.f || 1250, dur: .035, g: g * .5, a: .001, type: 'triangle' }); };
   // 북: 낮고 둥근 가죽. f 가 낮을수록 크고 무겁다
   S.drum = (A, t, o = {}) => { const f = o.f || 96, g = o.g || .85, dur = o.dur || .34; osc(A, t, { f: f * 1.75, f2: f, glide: .045, dur, g: g * .8, a: .002, drive: 2.6 }); osc(A, t, { f: f * 3.1, f2: f * 2.1, glide: .03, dur: dur * .4, g: g * .3, a: .002 }); nz(A, t, { f: 620, f2: 260, dur: .055, g: g * .6, q: .7 }); nz(A, t, { f: 2200, dur: .01, g: g * .3, q: .8 }); };
   // 북 테: 따닥
-  S.rim = (A, t, o = {}) => { const g = o.g || .45; nz(A, t, { f: 1800, dur: .018, g, q: 2 }); osc(A, t, { f: 620, dur: .04, g: g * .6, a: .001, type: 'triangle' }); };
+  S.rim = (A, t, o = {}) => { const g = o.g || .45; if (rec(A, t, ['rim'], { g: g * .68 })) return; nz(A, t, { f: 1800, dur: .018, g, q: 2 }); osc(A, t, { f: 620, dur: .04, g: g * .6, a: .001, type: 'triangle' }); };
   // 징: 여러 쇠 떨림이 서로 조금 어긋나 울렁인다. 큰 마무리에만
   S.gong = (A, t, o = {}) => {
     const f = o.f || 147, g = o.g || .5, dur = o.dur || 2.4;
@@ -78,29 +124,30 @@
     nz(A, t, { type: 'bandpass', f: 520, dur: .09, g: g * .5, q: .6 });
   };
   // 꽹: 얇은 쇠. 아주 짧게, 경고에만
-  S.kkwaeng = (A, t, o = {}) => { const g = o.g || .25; [1180, 1890, 2930, 4120].forEach((f, i) => osc(A, t, { f, dur: .16 - i * .02, g: g * (1 - i * .18), a: .001, type: 'triangle' })); nz(A, t, { type: 'highpass', f: 5000, dur: .05, g: g * .5 }); };
+  S.kkwaeng = (A, t, o = {}) => { const g = o.g || .25; if (rec(A, t, ['kkwaeng'], { g: g * 2.3, dur: .2 })) return; [1180, 1890, 2930, 4120].forEach((f, i) => osc(A, t, { f, dur: .16 - i * .02, g: g * (1 - i * .18), a: .001, type: 'triangle' })); nz(A, t, { type: 'highpass', f: 5000, dur: .05, g: g * .5 }); };
   // 맑은 종(편경처럼): 맞혔을 때의 가락
   S.chime = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .24, dur = o.dur || .9; osc(A, t, { f, dur, g, a: .003 }); osc(A, t, { f: f * 2.76, dur: dur * .5, g: g * .3, a: .002 }); osc(A, t, { f: f * 5.4, dur: dur * .22, g: g * .1, a: .001 }); };
   // 줄 뜯기(가야금처럼): 뜯는 순간 살짝 높았다가 내려앉고, 끝에 떤다
   S.pluck = (A, t, o = {}) => { const f = o.f || JU.note(5), g = o.g || .32, dur = o.dur || .6; osc(A, t, { f: f * 1.03, f2: f, glide: .03, dur, g, a: .002, type: 'triangle', vib: o.vib || 0, vibAmt: .014 }); osc(A, t, { f: f * 2, dur: dur * .35, g: g * .25, a: .002, type: 'sawtooth', lp: 3200, lp2: 700 }); nz(A, t, { f: 2400, dur: .012, g: g * .35 }); };
   // 엽전: 얇은 구리가 부딪치는 소리. i 를 주면 조금씩 다른 높이
-  S.coin = (A, t, o = {}) => { const k = 1 + ((o.i || 0) % 5) * .035, g = o.g || .22; osc(A, t, { f: 2680 * k, dur: .11, g, a: .001 }); osc(A, t, { f: 4010 * k, dur: .08, g: g * .6, a: .001 }); osc(A, t, { f: 5370 * k, dur: .05, g: g * .3, a: .001 }); nz(A, t, { type: 'highpass', f: 6000, dur: .012, g: g * .5 }); };
+  S.coin = (A, t, o = {}) => { const k = 1 + ((o.i || 0) % 5) * .035, g = o.g || .22; if (rec(A, t, ['coin1', 'coin2', 'coin3'], { g: g * 1.5, i: o.i === undefined ? undefined : o.i, rate: o.i === undefined ? 1 : k })) return; osc(A, t, { f: 2680 * k, dur: .11, g, a: .001 }); osc(A, t, { f: 4010 * k, dur: .08, g: g * .6, a: .001 }); osc(A, t, { f: 5370 * k, dur: .05, g: g * .3, a: .001 }); nz(A, t, { type: 'highpass', f: 6000, dur: .012, g: g * .5 }); };
   // 붓: 종이를 쓸고 지나간다
-  S.brush = (A, t, o = {}) => nz(A, t, { f: 700, f2: 2600, dur: o.dur || .2, g: o.g || .34, q: .7, a: .03, off: o.off || .1 });
+  S.brush = (A, t, o = {}) => rec(A, t, ['brush1', 'brush2'], { g: (o.g || .34) * .45, dur: (o.dur || .2) + .03 }) || nz(A, t, { f: 700, f2: 2600, dur: o.dur || .2, g: o.g || .34, q: .7, a: .03, off: o.off || .1 });
   // 종이: 넘기거나 밀 때
-  S.paper = (A, t, o = {}) => { nz(A, t, { f: 4200, f2: 3000, dur: o.dur || .11, g: o.g || .3, q: .6, a: .012, off: o.off || .3 }); nz(A, t, { f: 900, dur: .05, g: (o.g || .3) * .4, q: .5, off: .5 }); };
+  S.paper = (A, t, o = {}) => { if (rec(A, t, ['paper1', 'paper2'], { g: (o.g || .3) * 1.3, dur: (o.dur || .11) + .07 })) return; nz(A, t, { f: 4200, f2: 3000, dur: o.dur || .11, g: o.g || .3, q: .6, a: .012, off: o.off || .3 }); nz(A, t, { f: 900, dur: .05, g: (o.g || .3) * .4, q: .5, off: .5 }); };
   // 서랍: 나무가 밀려 나오다 턱에 걸린다
-  S.slide = (A, t, o = {}) => { const g = o.g || .3; nz(A, t, { type: 'lowpass', f: 260, f2: 620, dur: .15, g, q: .6, a: .02, off: .7 }); S.clack(A, t + .14, { g: g * .9, f: 760 }); };
+  S.slide = (A, t, o = {}) => { const g = o.g || .3; if (rec(A, t, ['slide'], { g: g * .85, i: 0 })) return; nz(A, t, { type: 'lowpass', f: 260, f2: 620, dur: .15, g, q: .6, a: .02, off: .7 }); S.clack(A, t + .14, { g: g * .9, f: 760 }); };
   // 도장: 쾅. 맨 앞의 딱(높은 소리) + 몸통(낮게 떨어지는 소리) + 책상이 울리는 꼬리. 세 겹이 한 점에서 같이 난다
   S.stamp = (A, t, o = {}) => {
     const g = o.g || 1;
+    if (rec(A, t, ['stamp1', 'stamp2', 'stamp3'], { g: g * 1.05 })) { osc(A, t, { f: 84, f2: 41, glide: .1, dur: .3, g: g * .3, a: .002, drive: 2 }); return; }   // 녹음(책상을 내리찍는 소리)에 책상이 울리는 낮은 꼬리만 얹는다
     nz(A, t, { f: 3200, dur: .012, g: g * .8, q: .7 }); nz(A, t, { type: 'lowpass', f: 1400, f2: 240, dur: .07, g: g * .7, q: .5 });
     osc(A, t, { f: 420, f2: 150, glide: .05, dur: .09, g: g * .7, a: .001, type: 'triangle' });                 // 나무 책상을 친 「탁」(작은 스피커에서도 남는 가운데 소리)
     osc(A, t, { f: 168, f2: 58, glide: .07, dur: .26, g: g * .8, a: .001, drive: 3 }); osc(A, t, { f: 84, f2: 41, glide: .1, dur: .34, g: g * .5, a: .002, drive: 2 });
     nz(A, t + .012, { type: 'lowpass', f: 520, f2: 140, dur: .2, g: g * .32, q: .4, off: .9 });
   };
   // 둑: 틀렸을 때. 낮고 막힌 소리(귀를 찌르지 않게 높은 쪽을 깎았다)
-  S.thud = (A, t, o = {}) => { const g = o.g || .7; osc(A, t, { f: 118, f2: 62, glide: .12, dur: .3, g: g * .8, a: .002, drive: 2.2 }); osc(A, t, { f: 110, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); osc(A, t, { f: 116.5, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); nz(A, t, { type: 'lowpass', f: 500, dur: .05, g: g * .5 }); };
+  S.thud = (A, t, o = {}) => { const g = o.g || .7; if (rec(A, t, ['thud1', 'thud2'], { g: g * 1.05 })) return; osc(A, t, { f: 118, f2: 62, glide: .12, dur: .3, g: g * .8, a: .002, drive: 2.2 }); osc(A, t, { f: 110, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); osc(A, t, { f: 116.5, dur: .22, g: g * .35, type: 'sawtooth', lp: 520, lp2: 180 }); nz(A, t, { type: 'lowpass', f: 500, dur: .05, g: g * .5 }); };
   // 맥: 한 번 뛴다. depth 0(얕게 뜸) ~ 1(깊이 가라앉음) · tight 0(느슨) ~ 1(팽팽) · g 크기
   S.beat = (A, t, o = {}) => {
     const d = o.depth === undefined ? .5 : o.depth, tight = o.tight || 0, g = o.g || .5, f = 150 - d * 62, dur = .2 - tight * .1 + d * .06;
@@ -118,7 +165,13 @@
   // 방울: 딸랑(다음 사람이 들어올 때)
   S.bell = (A, t, o = {}) => { const g = o.g || .16; [0, .09].forEach((d, i) => { osc(A, t + d, { f: 2093 * (i ? 1.19 : 1), dur: .22, g, a: .001 }); osc(A, t + d, { f: 2093 * 2.7 * (i ? 1.19 : 1), dur: .08, g: g * .3, a: .001 }); }); };
   // 부채: 촤락 펴지는 소리(세 번 빠르게 스친다)
-  S.fan = (A, t, o = {}) => [0, .035, .07].forEach((d, i) => nz(A, t + d, { f: 1800 + i * 900, dur: .045, g: (o.g || .3) * (1 - i * .15), q: 1.1, a: .004, off: .13 * i }));
+  S.fan = (A, t, o = {}) => rec(A, t, ['fan1', 'fan2'], { g: (o.g || .3) * .6 }) || [0, .035, .07].forEach((d, i) => nz(A, t + d, { f: 1800 + i * 900, dur: .045, g: (o.g || .3) * (1 - i * .15), q: 1.1, a: .004, off: .13 * i }));
+  // 솥: 쇠솥 뚜껑이 닿는다(단로의 화로). 녹음이 없으면 얇은 쇠 소리로
+  S.pot = (A, t, o = {}) => { const g = o.g || .3; if (rec(A, t, ['pot'], { g: g * 1.2, rate: o.rate || 1, dur: o.dur, i: 0 })) return; [640, 1010, 1730].forEach((f, i) => osc(A, t, { f, dur: .4 - i * .1, g: g * (.5 - i * .12), a: .002, type: 'triangle' })); };
+  // 불: 화르륵 붙는다
+  S.fire = (A, t, o = {}) => { const g = o.g || .3; if (rec(A, t, ['ignite'], { g: g * 1.0, rate: o.rate || 1, dur: o.dur, i: 0 })) return; nz(A, t, { type: 'lowpass', f: 300, f2: 1400, dur: o.dur || .5, g, q: .5, a: .12, off: .4 }); };
+  // 실이 끊어진다: 팅
+  S.snap = (A, t, o = {}) => { const g = o.g || .3; if (rec(A, t, ['snap'], { g: g * 1.2, i: 0 })) return; nz(A, t, { type: 'bandpass', f: 3200, dur: .12, g, a: .001, q: .6 }); osc(A, t, { f: 1800, f2: 300, glide: .1, dur: .12, g: g * .4, type: 'triangle' }); };
   // 가락: 음계의 음 번호들을 gap 초 간격으로. inst 는 위의 악기 이름
   S.run = (A, t, o = {}) => (o.notes || [5, 6, 7, 9]).forEach((n, i) => S[o.inst || 'chime'](A, t + i * (o.gap || .075), { f: JU.note(n, o.dark), g: (o.g || .14) * (i === (o.notes || [0, 0, 0, 0]).length - 1 ? 1.15 : 1), dur: o.dur }));
 
@@ -241,24 +294,64 @@
     for (let i = 1; i <= n; i++) {
       if (JU.rush) break;
       el.textContent = fmt(Math.round(a + (b - a) * i / n));
-      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i });
+      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i }); JU.feel('tick');
       await JU.wait(gap);
     }
     el.textContent = fmt(b);
   };
-  // 손에 오는 떨림: 컨트롤러 · (되는 기기에서는) 휴대폰
-  JU.rumble = (ms, weak, strong) => {
-    if (JU.muted || JU.fast) return;
-    try { Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); }); } catch (e) { /* 떨지 못하는 패드 */ }
-    try { if (root.navigator.vibrate && JU.touch) root.navigator.vibrate(Math.min(60, ms)); } catch (e) { /* 떨지 못하는 기기 */ }
+  // ---------- 손에 오는 떨림 ----------
+  // 컨트롤러의 두 모터를 따로 쓴다: 가벼운 결(빠른 모터 · 톡 · 사락 · 짤랑)과 묵직한 결(느린 모터 · 쿵 · 둑 · 징).
+  // 걸음 하나 = [언제(ms), 길이(ms), 가벼운 결 0~1, 묵직한 결 0~1]. 소리와 같은 박자로 짰다(걸음의 「언제」가 소리의 박과 같다).
+  // 맞은 것은 가벼운 결이 섞이고 틀린 것은 묵직한 결뿐이라, 화면을 안 봐도 손으로 가려진다.
+  JU.FEEL = {
+    tap: [[0, 12, .2, 0]],                                              // 고르기 · 표시하기: 톡
+    press: [[0, 26, .35, .18]],                                          // 목탁: 단추를 눌러 묻는다
+    bell: [[0, 18, .3, 0], [90, 18, .24, 0]],                             // 방울: 딸랑(다음 사람이 들어온다)
+    page: [[0, 28, .2, 0], [44, 20, .12, 0]],                            // 종이: 사락
+    brush: [[0, 70, .16, 0]],                                            // 붓이 지나간다
+    slide: [[0, 130, .2, 0], [140, 40, .3, .5]],                         // 서랍: 밀려 나오다 턱에 탁
+    deny: [[0, 45, 0, .5], [90, 45, 0, .38]],                            // 안 되는 일: 묵직하게 둘
+    stamp: [[0, 70, .7, 1], [80, 170, 0, .42]],                          // 도장: 쾅 + 책상이 울리는 꼬리
+    stampBad: [[0, 90, .25, 1], [100, 240, 0, .6], [380, 90, 0, .3]],     // 틀린 도장: 더 무겁고 오래 남는다
+    wrong: [[0, 120, 0, .8], [150, 220, 0, .5]],                         // 둑 + 꽹: 크게 틀렸다
+    coin: [[0, 16, .32, 0]],                                             // 엽전 한 닢이 닿는다
+    tick: [[0, 9, .15, 0]],                                              // 숫자가 한 칸 올라간다
+    rim: [[0, 20, .3, .12]],                                             // 북 테: 딱
+    drum: [[0, 60, .15, .7]],                                            // 북: 둥
+    gong: [[0, 120, .4, 1], [130, 300, .15, .6], [450, 500, 0, .3], [960, 500, 0, .14]],   // 징: 길게 잦아든다
+    good: [[0, 30, .4, .2], [70, 30, .45, .2], [140, 40, .55, .3]],      // 맞혔다: 밝게 셋(가락과 같은 박)
+    fan: [[0, 30, .2, 0], [38, 30, .28, 0], [76, 50, .4, .15]],          // 부채: 촤락
+    forge: [[0, 90, .15, .2], [90, 250, .3, .5], [360, 40, .6, .5], [410, 200, .25, 0]],   // 지었다: 불이 화르륵 오르고(0.36초 뒤) 솥이 땡
+    fizz: [[0, 150, .25, 0], [160, 80, 0, .6]],                          // 헛불: 푸식 하고 꺼지며 둑
+    snap: [[0, 30, 1, .3], [60, 140, 0, .6]],                            // 실이 끊어진다: 팅 하고 풀린다
+    brake: [[0, 60, .3, .85], [70, 90, 0, .3]],                          // 물레를 세운다: 턱
+    lose: [[0, 200, 0, .6], [260, 260, 0, .4], [580, 420, 0, .22]]       // 졌다: 힘이 빠진다
   };
-  if (doc) doc.addEventListener('touchstart', () => { JU.touch = true; }, { passive: true, once: true });
+  const hasPad = () => { try { return Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).some(p => p && p.connected !== false && p.vibrationActuator && p.vibrationActuator.playEffect); } catch (e) { return false; } };
+  // 한 번 떤다. 컨트롤러가 있으면 컨트롤러가, 없으면 (되는 기기에서는) 휴대폰이 떤다. 휴대폰은 세기가 없어서 길이로 옮기고 아주 여린 것은 뺀다.
+  // 소리를 꺼도 떨림은 남는다(JU.still 이 떨림의 스위치다).
+  JU.rumble = (ms, weak, strong) => {
+    if (JU.still || JU.fast || !(ms > 0)) return;
+    weak = Math.max(0, Math.min(1, weak || 0)); strong = Math.max(0, Math.min(1, strong || 0)); if (!weak && !strong) return;
+    if (root.__feel) root.__feel.push([Math.round(ms), +weak.toFixed(2), +strong.toFixed(2)]);
+    try {
+      if (hasPad()) Array.from(root.navigator.getGamepads()).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); });
+      else if (root.navigator.vibrate && Math.max(weak, strong) >= .3) root.navigator.vibrate(Math.max(12, Math.round(ms * (.5 + .5 * Math.max(weak, strong)))));
+    } catch (e) { /* 떨지 못하는 기기 */ }
+  };
+  // 이름으로 떤다. o.at 몇 초 뒤(소리의 at 과 같은 값을 주면 박이 맞는다) · o.k 세기 배수
+  JU.feel = (name, o = {}) => {
+    const steps = JU.FEEL[name]; if (root.__feelLog) root.__feelLog.push(name);
+    if (!steps || JU.still || JU.fast) return;
+    const k = o.k === undefined ? 1 : o.k, t0 = (o.at || 0) * 1000;
+    steps.forEach(([at, ms, weak, strong]) => { const fire = () => JU.rumble(ms, weak * k, strong * k); if (at + t0 > 0) root.setTimeout(fire, at + t0); else fire(); });
+  };
 
   // ---------- 묶음: 자주 쓰는 한 방 ----------
-  // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 세 겹 + 멈칫 + 흔들림 + 물결 + 조각 + 손 떨림이 한 점에서 같이 난다
+  // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 + 손 떨림(o.feel · 기본 stamp) + 멈칫 + 흔들림 + 물결 + 조각이 한 점에서 같이 난다
   JU.bang = async (el, o = {}) => {
     const m = el ? JU.mid(el) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-    JU.play('stamp', { g: o.g || 1 }); JU.rumble(o.buzz || 140, .5, 1);
+    JU.play('stamp', { g: o.g || 1 }); JU.feel(o.feel || 'stamp');
     JU.ring(m.x, m.y, { color: o.color || '#c8372d', r: o.r || 120 });
     JU.burst(m.x, m.y, { n: o.n || 18, colors: o.colors || [o.color || '#c8372d', '#7d1f18', '#e9b9a8'], speed: 420, life: 520, size: 4, grav: 1100 });
     if (o.flash !== false) JU.flash(o.color || '#c8372d', { a: .16 });

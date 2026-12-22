@@ -7,15 +7,16 @@
 ## 파일
 - `gen_data.py` : 영천패 덱(`../decks.py` 가 한의카드에서 꺼내 `../.decks/deck_영천패_정신기혈진액.json` 에 둔다)에서 재료 · 산물 15 · 화로 8 · 조합식 12를 뽑아 `data.json` 을 만든다. 조합식마다 근거가 되는 덱의 연결을 확인하고, 없으면 멈춘다. 다른 곳의 자료는 `DR_DECK=<경로>`.
 - `src/core.js` : 규칙(불 때기 · 내주기 · 도감 · 하루 · 가상 화공). 숫자는 `DR.RULE` · 날마다 나오는 주문은 `DR.POOL`.
-- `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리.
+- `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리 · 떨림 · 컨트롤러.
+- `../kit/` : 녹음한 소리(`sounds.js`) · 소리와 떨림(`juice.js`) · 컨트롤러 틀(`pad.js`). `build.py` 가 함께 묶는다(`../kit/README.md`).
 - `build.py --site` : 한 파일(`index.html`)로 묶는다.
-- `test/core.test.cjs` : 규칙 검사 + 가상 화공. `test/ui.cjs` : 화면을 눌러 보는 검사(Playwright). `test/look.cjs` : 화면 사진.
+- `test/core.test.cjs` : 규칙 검사 + 가상 화공. `test/ui.cjs` : 화면을 눌러 보는 검사(Playwright). `test/pad.cjs` : 가짜 컨트롤러만으로 첫날을 치르며 사건마다 어떤 떨림이 나갔는지 본다. `test/look.cjs` : 화면 사진.
 
 ## 다시 만들기
 ```
 python3 -I ../decks.py                      # 한의카드에서 덱 꺼내기
 python3 -I gen_data.py && python3 -I build.py --site
-node test/core.test.cjs 300 && node test/ui.cjs   # 화면 검사는 Playwright 가 있어야 돈다
+node test/core.test.cjs 300 && node test/ui.cjs && node test/pad.cjs   # 화면 · 컨트롤러 검사는 Playwright 가 있어야 돈다
 ```
 
 ## 조합식 (재료 → 화로 → 산물)
@@ -36,5 +37,14 @@ node test/core.test.cjs 300 && node test/ui.cjs   # 화면 검사는 Playwright 
 - 덱에 痰飮 · 瘀血 패가 없어서, 틀렸을 때 나오는 것은 덱에 있는 氣滯 · 血瘀로 했다.
 - 本神의 차례(精 → 神 → 魂 → 魄 …) · 女七男八은 이 시제품에 넣지 않았다.
 
+## 소리 · 떨림
+- 맞게 지으면 불이 화르륵 오르고 0.36초 뒤 솥이 땡 울리며 가락이 올라간다. 손에는 불이 오르는 떨림 뒤에 솥의 한 번.
+- 헛불은 푸식 꺼지며 둑. 셋째 헛불(血瘀)은 꽹과리와 묵직한 떨림이 더 온다.
+- 주문을 내주면 종이 소리와 엽전이 받은 만큼(여섯 닢까지) 한 닢씩. 아침은 북과 방울, 저녁은 북 테, 닷새를 버티면 도장과 징.
+- 소리와 진동은 처음 화면에서 따로 끈다.
+
+## 컨트롤러 (어느 패드든 닌텐도 자리: 오른쪽 A · 아래 B · 위 X · 왼쪽 Y · 처음 화면의 「A · B 바꾸기」로 뒤집음)
+방향 단추 · 스틱으로 옮기고 A 로 재료를 집거나 화로 · 주문서를 누른다. B 집은 재료 내려놓기 · 창 닫기 · X 하루 마치기 · Y 주문서로 · L 재료 선반으로 · R 화로로 · + 도감 · − 놀이법.
+
 ## 못 본 것
-소리 · 실제 손맛은 사람이 해 봐야 안다.
+소리를 귀로 듣기 · 손에 오는 떨림 · 진짜 컨트롤러 · 진짜 휴대폰. 소리와 떨림은 숫자로만 맞췄다.
