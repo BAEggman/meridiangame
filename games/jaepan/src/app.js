@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = JP.load(DATA), R = JP.RULE, LAB = D.lab, DAYS = D.days;
 const KEY = 'jaepan.v1';
-let db = { sound: true, padSwap: false, pace: 'mid', day: {}, f: {} };
+let db = { sound: true, aBelow: false, pace: 'mid', day: {}, f: {} };
 const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, shown: 0, lv: 0, mute: 0, cd: false, cdFrom: 0, type: 0, say: 0, beat: 0, beatAt: 0 };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
@@ -13,6 +13,7 @@ const NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (d && d.db) db = Object.assign(db, d.db);
   if (!(db.pace in R.beats)) db.pace = 'mid';
   JU.muted = !db.sound;
@@ -53,7 +54,7 @@ function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 피고를 옮기고 <b>A</b> 지목 · <b>Y</b> 더 듣는다 · 대질은 <b>L</b> 왼쪽 · <b>R</b> 오른쪽(ZL · ZR 도 같다) · <b>B</b> 창 닫기 · <b>+</b> 족보 · <b>−</b> 놀이법. A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 누른다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 피고를 옮기고 <b>A</b> 지목 · <b>Y</b> 더 듣는다 · 대질은 <b>L</b> 왼쪽 · <b>R</b> 오른쪽(ZL · ZR 도 같다) · <b>B</b> 창 닫기 · <b>+</b> 족보 · <b>−</b> 놀이법. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A, <b>${st.flip ? '오른쪽' : '아래쪽'}</b>이 B. ${st.flip ? '닌텐도 자리로 돌아가려면' : '아래쪽 단추로 정하고 싶으면'} 「A · B 바꾸기」를 누른다.`;
 }
 
 // ---------- 하루 시작 ----------
@@ -543,7 +544,7 @@ const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, open: openCourt, ack, more,
   left: () => sort('l'), right: () => sort('r'),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
-  swap() { db.padSwap = !db.padSwap; save(); PD.note(); },
+  swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); },
   again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
   nextday() { const di = G.S.di + 1; $('ov').hidden = true; G.ovId = ''; start(di); },
@@ -609,7 +610,7 @@ PD.init({
   zone: el => el.closest('#hud') ? 'hud' : el.closest('#plaint') ? 'plaint' : el.closest('#yard') ? 'yard' : el.closest('#duel') ? 'duel' : el.closest('#say') ? 'say' : '',
   wrap: el => el.classList.contains('sus') || el.classList.contains('side'),
   scroll: () => !$('ov').hidden ? $('ovBody') : null,
-  swap: () => db.padSwap, note: padNote,
+  swap: () => db.aBelow, note: padNote,
   move: () => JU.play('tick', { g: .05, f: JU.note(8) }),
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; else if (G.S && G.run) stopType(); },
   on: {

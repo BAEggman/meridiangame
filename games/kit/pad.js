@@ -1,6 +1,7 @@
 /* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
    브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
-   닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, cfg.swap() 이 그것을 손으로 뒤집는다.
+   어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 패드 이름이나 단추에 찍힌 글자는 보지 않는다.
+   cfg.swap() 이 참이면 손으로 뒤집은 것이다: 아래가 A · 오른쪽이 B · 왼쪽이 X · 위가 Y.
    짚은 자리는 줄 단위로 옮긴다(누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 화면이 여러 구역(차트 · 약장처럼 나란히 놓인 판)이면
    줄은 구역 안에서만 만들고, 구역 끝에서 더 누르면 그 방향에 있는 다른 구역의 가장 가까운 단추로 건너간다(옆에 아무것도 없을 때만 줄 끝에서 반대쪽으로 넘어간다).
 
@@ -13,7 +14,7 @@
      wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
      scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
      on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
-     swap:  () => A · B 를 손으로 뒤집었는가,
+     swap:  () => 「A · B 바꾸기」로 뒤집었는가(아래쪽 단추가 A),
      note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
      move:  () => 자리를 옮겼을 때(소리),
      any:   () => 어느 단추든 새로 눌렸을 때
@@ -104,10 +105,9 @@
   function read() {
     let ls;
     try { ls = nav.getGamepads(); } catch (e) { PD.blocked = true; note(); return null; }
-    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, swap = !!(PD.cfg.swap && PD.cfg.swap());
+    const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, flip = !!(PD.cfg.swap && PD.cfg.swap());
     for (const p of Array.from(ls || [])) {
       if (!p || p.connected === false || !p.buttons) continue;
-      const flip = /xbox|xinput|045e/i.test(p.id) !== swap;
       const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
       const put = (k, v) => { if (v) o.b[k] = true; };
       put('ok', dn(flip ? 0 : 1)); put('back', dn(flip ? 1 : 0)); put('x', dn(flip ? 2 : 3)); put('y', dn(flip ? 3 : 2));

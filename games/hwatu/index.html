@@ -573,11 +573,12 @@ function chipHtml(c, o) {
 
 // ---------- 저장 ----------
 const KEY = 'yakhwatu.v1', PURSE = 50;
-let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: false, seen2: false, it: {}, six: [], last6: -1, padSwap: false };
+let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: false, seen2: false, it: {}, six: [], last6: -1, aBelow: false };
 function load(extra) {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
   Object.assign(db, extra && extra.db || {}, s || {});
+  delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (!db.it) db.it = {};
   if (!Array.isArray(db.six)) db.six = [];
 }
@@ -925,7 +926,7 @@ document.addEventListener('click', e => {
   else if (a === 'book') ovBook(0);
   else if (a === 'groups') ovGroups();
   else if (a === 'close') closeOv();
-  else if (a === 'swap') { db.padSwap = !db.padSwap; save(); }
+  else if (a === 'swap') { db.aBelow = !db.aBelow; save(); }
   else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.take(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
   else if (a === 'put') { if (myTurn() && (G.S.phase === 'flip' || G.sel !== null)) pickFloor(null); }
   else if (a === 'help') useHelp();
@@ -948,7 +949,8 @@ document.addEventListener('keydown', e => {
 
 // ---------- 컨트롤러 ----------
 // 브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
-// 닌텐도 패드는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y 다. 엑스박스 패드는 글자가 반대 자리에 있어서 뒤바꿔 읽고, 처음 화면의 「A · B 바꾸기」(db.padSwap)가 그것을 손으로 뒤집는다.
+// 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 패드 이름이나 단추에 찍힌 글자는 보지 않는다.
+// 처음 화면의 「A · B 바꾸기」(db.aBelow)를 누르면 뒤집는다: 아래가 A · 오른쪽이 B · 왼쪽이 X · 위가 Y.
 // 짚은 자리는 줄 단위로 옮긴다(지금 누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 겹쳐 뜨는 창에서는 위아래가 글 넘기기다.
 const PAD = { on: false, name: '', flip: false, blocked: !navigator.getGamepads, old: {}, dir: 0, at: 0, t: 0, key: '', ctx: '', hi: 0, cx: 0, pt: null };
 const padKey = el => el.classList.contains('card') ? (el.parentNode.id === 'hand' ? 'h' : 'f') + el.dataset.c : el.id ? '#' + el.id : el.dataset.act ? 'a' + el.dataset.act : el.dataset.taste !== undefined ? 't' + el.dataset.taste : el.dataset.book !== undefined ? 'k' + el.dataset.book : '';
@@ -1018,10 +1020,9 @@ function padMove(d) {                                 // 1 왼쪽 · 2 오른쪽
 function padRead() {
   let list;
   try { list = navigator.getGamepads(); } catch (e) { PAD.blocked = true; padNote(); return null; }
-  const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false };
+  const o = { n: 0, b: {}, x: 0, y: 0, ry: 0, name: '', flip: false }, flip = !!db.aBelow;
   for (const p of Array.from(list || [])) {
     if (!p || p.connected === false || !p.buttons) continue;
-    const flip = /xbox|xinput|045e/i.test(p.id) !== !!db.padSwap;
     const dn = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .55));
     const set = (k, v) => { if (v) o.b[k] = true; };
     set('ok', dn(flip ? 0 : 1)); set('back', dn(flip ? 1 : 0)); set('put', dn(flip ? 2 : 3)); set('help', dn(flip ? 3 : 2));
@@ -1036,7 +1037,7 @@ function padNote() {
   const el = $('padNote'); if (!el) return;
   if (PAD.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없어.';
   else if (!PAD.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 눌러.';
-  else el.innerHTML = `컨트롤러 <b>${esc(padNice(PAD.name))}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 족보 · <b>−</b> 놀이법<br>A와 B가 뒤바뀌어 있으면 「A · B 바꾸기」를 눌러. 지금은 <b>${PAD.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(padNice(PAD.name))}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 족보 · <b>−</b> 놀이법<br>단추는 닌텐도 자리로 읽어. 지금은 <b>${PAD.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A, <b>${PAD.flip ? '오른쪽' : '아래쪽'}</b>이 B. ${PAD.flip ? '닌텐도 자리로 돌아가려면' : '아래쪽 단추로 정하고 싶으면'} 「A · B 바꾸기」를 눌러.`;
 }
 function padPress() { const el = padShow(); if (el) el.click(); }
 function padEsc() { const f = G.ovKeys && G.ovKeys.Escape; if (f) { auInit(); f(); } }

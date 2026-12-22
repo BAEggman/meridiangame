@@ -14,6 +14,7 @@
 - 사이트: `games/`(목록) · `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/`. 게임마다 `index.html` 한 파일이고 설치가 없다.
 - 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1`). 한의카드의 기록(`hanui.*`)은 읽지도 쓰지도 않는다.
 - 규칙 · 숫자 · 검사 결과는 게임 폴더의 `README.md`.
+- 컨트롤러는 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽 A · 아래 B · 위 X · 왼쪽 Y · 어깨 L · R · ZL · ZR · 가운데 − · +. 패드 이름이나 단추에 찍힌 글자는 보지 않는다. 아래쪽 단추로 정하고 싶으면 게임 처음 화면의 「A · B 바꾸기」를 누른다(게임마다 따로 남는다). 목록 화면은 늘 오른쪽 단추가 A 다.
 
 ## 짜임
 

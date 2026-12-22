@@ -264,28 +264,30 @@ async function padRound(page, wantGo) {
   ok(page.errs.length === 0, '오류 없음(스틱): ' + page.errs.join(' | '));
   await page.context().close();
 
-  // 11. A · B 바꾸기 · 엑스박스 패드 · 두 대
-  page = await open(browser, desk, 555, FRESH, 3);
+  // 11. A · B 바꾸기 · 엑스박스 이름의 패드 · 두 대. 어느 패드든 자리로 읽는다(닌텐도 자리)
+  //     예전 판이 남긴 padSwap(패드 이름을 보고 뒤집어 읽던 때의 값)으로 시작한다: 그 값은 버려져야 한다
+  page = await open(browser, desk, 555, { ...FRESH, padSwap: true }, 3);
   await plug(page, PRO); await step(page);
+  ok(await page.evaluate(() => window.__yk.db().aBelow === false && !('padSwap' in window.__yk.db())) && /오른쪽<\/b> 단추가 A/.test(await page.innerHTML('#padNote')), '예전 기록의 padSwap 은 버려지고 오른쪽 단추가 A');
   ok(await goTo(page, '[data-act="swap"]') >= 0, '「A · B 바꾸기」까지 감'); await tap(page, 'A');
-  ok(await page.evaluate(() => window.__yk.db().padSwap) === true, 'A 로 「A · B 바꾸기」를 누름');
+  ok(await page.evaluate(() => window.__yk.db().aBelow) === true, 'A 로 「A · B 바꾸기」를 누름');
   await step(page); ok(/아래쪽<\/b> 단추가 A/.test(await page.innerHTML('#padNote')), '바꾼 뒤 안내가 달라짐');
-  ok(JSON.parse(await page.evaluate(() => localStorage.getItem('yakhwatu.v1'))).padSwap === true, '바꾼 것이 저장됨');
-  await tap(page, 1); ok(await page.evaluate(() => window.__yk.db().padSwap) === true, '바꾼 뒤: 오른쪽 단추는 더는 정하기가 아님');
-  await tap(page, 0); ok(await page.evaluate(() => window.__yk.db().padSwap) === false, '바꾼 뒤: 아래쪽 단추가 정하기(다시 눌러 되돌림)');
+  ok(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('yakhwatu.v1')); return r.aBelow === true && !('padSwap' in r); }), '바꾼 것이 저장됨 · 예전 값은 남지 않음');
+  await tap(page, 1); ok(await page.evaluate(() => window.__yk.db().aBelow) === true, '바꾼 뒤: 오른쪽 단추는 더는 정하기가 아님');
+  await tap(page, 0); ok(await page.evaluate(() => window.__yk.db().aBelow) === false, '바꾼 뒤: 아래쪽 단추가 정하기(다시 눌러 되돌림)');
   await step(page); ok(/오른쪽<\/b> 단추가 A/.test(await page.innerHTML('#padNote')), '되돌리면 안내도 돌아옴');
   await page.evaluate(() => { window.__pads[0] = null; }); await step(page);
   ok(!(await page.evaluate(() => document.body.classList.contains('padon'))) && await ring(page) === null, '컨트롤러가 끊기면 표시가 사라짐');
   ok(/연결한 뒤 아무 단추나/.test(await page.textContent('#padNote')), '끊기면 안내도 처음으로');
   await plug(page, XBOX); await step(page);
-  ok(/Xbox Wireless Controller/.test(await page.textContent('#padNote')) && /아래쪽<\/b> 단추가 A/.test(await page.innerHTML('#padNote')), '엑스박스 패드는 아래쪽이 A');
+  ok(/Xbox Wireless Controller/.test(await page.textContent('#padNote')) && /오른쪽<\/b> 단추가 A/.test(await page.innerHTML('#padNote')) && await page.evaluate(() => window.__yk.PAD.flip) === false, '엑스박스 이름의 패드도 자리로 읽는다: 오른쪽이 A');
   r = await ring(page); ok(r && r.act === 'start', '다시 잡히면 짚은 자리가 생김');
-  await tap(page, 1); ok((await st(page)) === null, '엑스박스: 오른쪽(B)으로는 시작되지 않음');
-  await tap(page, 0); await idle(page); s = await st(page); ok(s && s.hand.length === 10, '엑스박스: 아래쪽(A)으로 시작');
-  await tap(page, 0); s = await st(page); ok(s.sel === s.hand[0], '엑스박스: A 로 손패를 고름');
-  await tap(page, 3); s = await st(page); ok(s.sel === s.hand[0], '엑스박스: 위쪽(Y)은 짝 없음이 아님(이름표 보기)'); ok(s.helps === 2, '엑스박스: Y = 이름표 보기');
-  await tap(page, 2); await idle(page); s = await st(page); ok(s.hand.length === 9, '엑스박스: 왼쪽(X) = 짝 없음 · 내려놓기');
-  // 플레이스테이션 꼴로 잡히는 패드(스위치 2 조이콘을 이어 주는 도우미 앱이 이렇게 보임)는 닌텐도처럼 오른쪽이 정하기
+  await tap(page, 0); ok((await st(page)) === null, '엑스박스 이름의 패드: 아래쪽(B)으로는 시작되지 않음');
+  await tap(page, 1); await idle(page); s = await st(page); ok(s && s.hand.length === 10, '엑스박스 이름의 패드: 오른쪽(A)으로 시작');
+  await tap(page, 1); s = await st(page); ok(s.sel === s.hand[0], '엑스박스 이름의 패드: A 로 손패를 고름');
+  await tap(page, 2); s = await st(page); ok(s.sel === s.hand[0], '엑스박스 이름의 패드: 왼쪽(Y)은 짝 없음이 아님(이름표 보기)'); ok(s.helps === 2, '엑스박스 이름의 패드: Y = 이름표 보기');
+  await tap(page, 3); await idle(page); s = await st(page); ok(s.hand.length === 9, '엑스박스 이름의 패드: 위쪽(X) = 짝 없음 · 내려놓기');
+  // 플레이스테이션 꼴로 잡히는 패드(스위치 2 조이콘을 이어 주는 도우미 앱이 이렇게 보임)도 오른쪽이 정하기
   await page.evaluate(() => { window.__pads[0] = null; }); await step(page); await plug(page, DUAL, 1); await step(page);
   ok(/DualSense/.test(await page.evaluate(() => window.__yk.PAD.name)) && await page.evaluate(() => window.__yk.PAD.flip) === false, '듀얼센스 꼴 패드: 오른쪽이 A');
   // 두 대가 함께 있으면 어느 쪽으로 눌러도 된다

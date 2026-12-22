@@ -12,11 +12,14 @@ async function run(browser, kind, id) {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   await page.addInitScript(() => { window.__pads = []; window.__t = 1000; navigator.getGamepads = () => window.__pads; });
+  // 어느 패드든 자리로 읽는다(닌텐도 자리). 엑스박스 이름의 패드로 도는 판은 예전 판이 남긴 기록으로 시작한다:
+  // 패드 이름을 보고 뒤집어 읽던 때의 padSwap 은 버려지고, 오른쪽 단추가 그대로 A 여야 한다.
+  const xbox = /xbox/i.test(id);
+  if (xbox) await page.addInitScript(() => { if (!localStorage.getItem('gogae.v1')) localStorage.setItem('gogae.v1', JSON.stringify({ padSwap: true })); });
   await page.goto('file://' + PAGE + '?fast=1&seed=29');
   const P = m => `[${kind}] ${m}`;
-  // 단추에 찍힌 글자 → 표준 배열 번호. 닌텐도는 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y, 엑스박스는 아래가 A · 오른쪽이 B · 왼쪽이 X · 위가 Y
-  const xbox = /xbox/i.test(id);
-  const BTN = Object.assign({ L: 4, R: 5, minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15 }, xbox ? { A: 0, B: 1, X: 2, Y: 3 } : { A: 1, B: 0, X: 3, Y: 2 });
+  // 단추 이름 → 표준 배열 번호(자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y
+  const BTN = Object.assign({ L: 4, R: 5, minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15 }, { A: 1, B: 0, X: 3, Y: 2 });
   let presses = 0;
   const step = ms => page.evaluate(ms => { window.__t += ms; PD.step(window.__t); }, ms || 20);
   const plug = name => page.evaluate(name => { window.__pads = [{ id: name, connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }]; }, name);
@@ -61,7 +64,7 @@ async function run(browser, kind, id) {
   ok(await page.$eval('body', e => e.classList.contains('padon')) && await cur() === 'ch0' && await page.evaluate(() => window.GOGAE.G.S === null), P('처음 잡힐 때 눌려 있던 A 는 누른 것으로 안 친다 · 첫 장을 짚는다'));
   await hold(BTN.A, false); await step(20);
   ok(/A<\/b> 묻기/.test(await page.$eval('#padNote', e => e.innerHTML)) && (await page.$$('.padc')).length === 1, P('안내가 바뀌고 짚은 자리가 하나 보인다'));
-  ok(new RegExp(xbox ? '아래쪽' : '오른쪽').test(await page.$eval('#padNote', e => e.textContent)), P('어느 단추가 A 인지 알려 준다'));
+  ok(/지금은 오른쪽 단추가 A, 아래쪽이 B/.test(await page.$eval('#padNote', e => e.textContent)), P('어느 단추가 A 인지 알려 준다: 패드 이름과 상관없이 오른쪽'));
   // 처음 화면에서 옮기기
   await reach('처음 화면');
   await press('right'); ok(await cur() === 'bk0', P('오른쪽: 그 장의 의서 단추'));
@@ -75,9 +78,9 @@ async function run(browser, kind, id) {
   await press('B'); ok(await ovId() === '' && await cur() === under, P('B 로 창을 닫으면 짚던 장으로 돌아온다'));
   ok(await go('bk0') > 0, P('첫 장의 의서 단추까지 간다')); await press('A'); ok(await ovId() === 'book', P('A 로 의서를 편다')); await reach('의서 창'); await press('B');
   ok(await ovId() === '' && await cur() === 'bk0', P('B 로 의서를 덮으면 짚던 자리 그대로'));
-  // 물리기 단추(B)로는 시작되지 않는다. 엑스박스 패드는 아래 단추가 A, 닌텐도 패드는 오른쪽 단추가 A
+  // 물리기 단추(B · 아래)로는 시작되지 않는다. 어느 패드든 오른쪽 단추가 A
   await go('ch0');
-  await press('B'); ok(await page.evaluate(() => window.GOGAE.G.S === null), P(xbox ? '엑스박스 패드: 오른쪽 단추는 A 가 아니다' : '닌텐도 패드: 아래 단추는 A 가 아니다'));
+  await press('B'); ok(await page.evaluate(() => window.GOGAE.G.S === null), P(xbox ? '엑스박스 이름의 패드도 자리로 읽는다: 아래 단추는 A 가 아니다' : '아래 단추는 A 가 아니다'));
   await press('A');
   let s = await st();
   ok(s && s.phase === 'ask' && await cur() === 'c-hanyeol', P('A 로 하루를 시작 · 첫 칸을 짚는다'));
@@ -141,8 +144,9 @@ async function run(browser, kind, id) {
   ok(await page.evaluate(() => window.GOGAE.G.S === null) && !(await page.$eval('#scrTitle', e => e.hidden)) && /^ch/.test(await cur()), P('A 로 처음 화면 · 장을 짚는다'));
   // A · B 바꾸기
   ok(await go('swap') >= 0, P('A · B 바꾸기 단추까지 간다')); await press('A');
-  ok(await page.evaluate(() => JSON.parse(localStorage.getItem('gogae.v1')).padSwap === true) && new RegExp(xbox ? '오른쪽' : '아래쪽').test(await page.$eval('#padNote', e => e.textContent)), P('A · B 를 뒤집으면 저장되고 안내가 바뀐다'));
-  await press('B'); ok(await page.evaluate(() => JSON.parse(localStorage.getItem('gogae.v1')).padSwap === false), P('뒤집은 뒤에는 B 자리 단추가 A: 다시 누르면 원래대로'));
+  ok(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('gogae.v1')); return r.aBelow === true && !('padSwap' in r); }) && /지금은 아래쪽 단추가 A, 오른쪽이 B/.test(await page.$eval('#padNote', e => e.textContent)), P('A · B 를 뒤집으면 저장되고 안내가 바뀐다 · 예전 기록의 padSwap 은 남지 않는다'));
+  await press('A'); ok(await page.evaluate(() => JSON.parse(localStorage.getItem('gogae.v1')).aBelow === true), P('뒤집은 뒤에는 오른쪽 단추가 A 가 아니다'));
+  await press('B'); ok(await page.evaluate(() => JSON.parse(localStorage.getItem('gogae.v1')).aBelow === false) && /지금은 오른쪽 단추가 A, 아래쪽이 B/.test(await page.$eval('#padNote', e => e.textContent)), P('뒤집은 뒤에는 아래쪽 단추가 A: 다시 누르면 닌텐도 자리로 돌아온다'));
   // 뽑으면 표시가 사라진다
   await page.evaluate(() => { window.__pads = []; }); await step(20);
   ok(!(await page.$eval('body', e => e.classList.contains('padon'))) && (await page.$$('.padc')).length === 0, P('컨트롤러를 뽑으면 짚은 자리 표시가 사라진다'));

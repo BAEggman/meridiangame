@@ -44,7 +44,7 @@ a.game:focus-visible,a.game.padc{outline:3px solid #fff;outline-offset:2px}
   <p id="pad" aria-live="polite"></p>
 </main>
 <script>
-// 컨트롤러: 방향 단추 · 스틱으로 옮기고 A 로 연다. 닌텐도 패드는 오른쪽 단추가 A, 엑스박스 패드는 아래쪽 단추가 A.
+// 컨트롤러: 방향 단추 · 스틱으로 옮기고 A 로 연다. 어느 패드든 자리로 읽는다(닌텐도 자리): 오른쪽 단추가 A.
 (() => {
   if (!navigator.getGamepads) return;
   const links = [...document.querySelectorAll('a.game')], note = document.getElementById('pad');
@@ -57,10 +57,10 @@ a.game:focus-visible,a.game.padc{outline:3px solid #fff;outline-offset:2px}
     const now = { ok: false, d: 0 };
     for (const p of pads) {
       const b = i => !!(p.buttons[i] && p.buttons[i].pressed), x = p.axes[0] || 0, y = p.axes[1] || 0;
-      if (b(/xbox|xinput|045e/i.test(p.id) ? 0 : 1)) now.ok = true;
+      if (b(1)) now.ok = true;
       if (b(12) || b(14) || y < -.5 || x < -.5) now.d = -1; else if (b(13) || b(15) || y > .5 || x > .5) now.d = 1;
     }
-    if (!old) { old = now; dir = now.d; due = t + 380; if (at < 0) { show(0); note.textContent = '컨트롤러: 방향 단추로 고르고 A 로 열어.'; } return; }   // 처음 잡힐 때의 누름은 치지 않는다
+    if (!old) { old = now; dir = now.d; due = t + 380; if (at < 0) { show(0); note.textContent = '컨트롤러: 방향 단추로 고르고 A(오른쪽 단추)로 열어.'; } return; }   // 처음 잡힐 때의 누름은 치지 않는다
     if (now.d && (now.d !== dir || t >= due)) { due = t + (now.d !== dir ? 380 : 170); show((at + now.d + links.length) % links.length); }
     dir = now.d;
     if (now.ok && !old.ok && at >= 0) links[at].click();
