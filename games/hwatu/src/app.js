@@ -263,10 +263,18 @@ function newsHtml(r) {
   });
   return out.join('');
 }
+// ---------- 한의카드 플레이 통계에 남기는 기록(../kit/stats.js) ----------
+// 열쇠: g/약 = 그 약의 약군 · d/약/띠 = 그 약의 포제 띠 · l/六經/약 = 그 六經의 引經藥
+const stG = c => ['g/' + nm(c), `${nm(c)} = ${grp(c).h}`];
+const stD = (c, ct) => ['d/' + nm(c) + '/' + ct, `${nm(c)} ${ribText(c, ct)} = ${danName(ct)}`];
+const stL = c => { const six = D.six[G.S.six]; return ['l/' + six.h + '/' + nm(c), `${nm(c)} = ${six.h} 引經藥`]; };
+const stWhy = (r, cs) => r.why.g ? cs.map(stG) : r.why.dan.length ? cs.map(c => stD(c, r.why.dan[0])) : cs.map(stL);
+
 // 한 수의 결과를 글 · 소리 · 진동으로
 const FLIP_AT = .34;                                              // 내려친 뒤 이만큼(초) 있다가 더미의 패가 뒤집힌다(style.css 의 .card.turn 과 같은 값)
 function note(who, r) {
   const S = G.S, mine = who === 0, sub = mine ? '' : '너구리가 ';
+  const read = G.peeked || (r.took.length > 1 && r.took.slice(0, 2).every(c => G.known.has(c)));      // 이름표를 보고 낸 수는 통계에 도움으로 남는다
   G.news = '';
   if (r.took.length) {
     r.took.forEach(c => { G.known.add(c); });
@@ -280,10 +288,12 @@ function note(who, r) {
     if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); feel(mine ? 'bad' : 'oppTake'); }
     else if (big) { SFX.full(); feel(mine ? 'big' : 'oppTake'); } else { SFX.take(); feel(mine ? 'take' : 'oppTake'); }
     if (mine) r.took.slice(0, 2).forEach(c => mark(c, true));
+    const pair = stWhy(r, r.took.slice(0, 2));
+    if (mine) ST.ask({ right: pair, hint: read, q: nm(r.took[0]), a: nm(r.took[1]) }); else ST.show(pair);
   } else if (r.wrong) {
     const [a, b] = r.wrong; G.known.add(a); G.known.add(b); G.flash[a] = 'miss'; G.flash[b] = 'miss';
     G.res = `<span class="bad">${sub}헛손질.</span> ${esc(nm(a))}${pt(a, '은')} <b>${esc(grp(a).h)}</b>${marksTxt(a)}, ${esc(nm(b))}${pt(b, '은')} <b>${esc(grp(b).h)}</b>${marksTxt(b)}.`;
-    SFX.wrong(); feel(mine ? 'wrong' : 'opp'); if (mine) { mark(a, false); mark(b, false); S.slips.push({ kind: 'wrong', a, b }); }
+    SFX.wrong(); feel(mine ? 'wrong' : 'opp'); if (mine) { mark(a, false); mark(b, false); S.slips.push({ kind: 'wrong', a, b }); ST.ask({ wrong: [stG(a), stG(b)], hint: G.peeked, q: nm(a), a: nm(b) }); }
   } else {
     G.flash[r.card] = 'new';
     const c = r.card, could = r.could.filter(x => !poison(0, c, x)), also = r.also.filter(x => !poison(0, c, x));
@@ -292,14 +302,17 @@ function note(who, r) {
       G.known.add(c); could.forEach(x => { G.known.add(x); G.flash[x] = 'miss'; });
       G.res = `내려놓았어. <span class="bad">바닥에 짝이 있었어:</span> ${could.map(x => esc(nm(x))).join(' · ')} = <b>${esc(grp(c).h)}</b>.`;
       SFX.missed(); feel('missed'); mark(c, false); S.slips.push({ kind: 'missed', a: c, b: could[0] });
+      ST.ask({ wrong: [stG(c)], shown: [stG(could[0])], hint: G.peeked, q: nm(c), a: '내려놓음' });
     } else if (also.length) {
       const x = also[0], w = YK.link(S, c, x); G.known.add(c); G.known.add(x); G.flash[x] = 'miss';
       G.res = w.dan.length ? `내려놓았어. <span class="bad">바닥에 띠 짝이 있었어:</span> ${esc(nm(c))} ${esc(ribText(c, w.dan[0]))} · ${esc(nm(x))} ${esc(ribText(x, w.dan[0]))} = <b>${esc(danName(w.dan[0]))}</b>.`
         : `내려놓았어. <span class="bad">바닥에 光 짝이 있었어:</span> ${esc(nm(c))} · ${esc(nm(x))} = <b>${esc(D.six[S.six].h)} 引經藥</b>.`;
       SFX.missed(); feel('missed'); mark(c, false); S.slips.push(w.dan.length ? { kind: 'dan', a: c, b: x, ct: w.dan[0] } : { kind: 'light', a: c, b: x });
+      ST.ask(w.dan.length ? { wrong: [stD(c, w.dan[0])], shown: [stD(x, w.dan[0])], hint: G.peeked, q: nm(c), a: '내려놓음' } : { wrong: [stL(c)], shown: [stL(x)], hint: G.peeked, q: nm(c), a: '내려놓음' });
     } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); feel('slap'); }
   }
   if (S.phase === 'flip') { SFX.flip(FLIP_AT); if (mine) feel('flip', FLIP_AT * 1000); }      // 낸 다음에는 더미에서 한 장이 뒤집힌다
+  if (mine && S.phase !== 'flip') G.peeked = false;                                          // 도움(패 엿보기)은 그 차례의 기록에만 남는다
 }
 
 // ---------- 차례 진행 ----------
@@ -329,18 +342,19 @@ function pickFloor(t) {
 }
 function useHelp() {
   if (!myTurn() || G.helps <= 0 || G.peek) return;
-  G.helps--; G.peek = true; render();
+  G.helps--; G.peek = true; G.peeked = true; ST.hint('이름표 보기'); render();
   const run = G.run; setTimeout(() => { if (run === G.run) { G.peek = false; render(); } }, 4000);
 }
 function startRound() {
   auInit(); closeOv();
-  G.run++; G.sel = null; G.known = new Set(); G.peek = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
+  G.run++; G.sel = null; G.known = new Set(); G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
   const seed = (Date.now() ^ (db.rounds * 2654435761)) >>> 0;
   const S = G.S = YK.newRound(D, FAST && window.__seed ? window.__seed : seed, { taste: db.taste, first: G.first, stake: G.stake, need: need(), six: nextSix() });
   const six = D.six[S.six];
   G.res = `이번 판의 <b>光</b>은 <b>${esc(six.h)}</b> 引經藥 ${S.lights.length}장이야 (${six.ch.map(i => esc(D.chans[i].h)).join(' · ')}).`; G.news = '';
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!db.seen || !db.seen2) { db.seen = db.seen2 = true; save(); }
+  ST.begin('hwatu', { mode: '맞고', name: `${six.h} 引經藥 판`, n: db.rounds + 1 });
   SFX.deal(); feel('deal');
   advance();
 }
@@ -383,6 +397,7 @@ function reviewHtml(info) {
 function ovEnd() {
   const S = G.S, w = S.winner, pay = YK.payout(S), info = YK.roundInfo(S);
   db.rounds++;
+  ST.end(w === 0 ? 'clear' : w === 1 ? 'loss' : 'draw', { points: pay.pts });
   if (w === 0) { db.wins++; db.money += pay.pts; SFX.coin(); feel('win'); } else if (w === 1) { db.money -= pay.pts; SFX.lose(); feel('lose'); }
   let loan = '';
   if (db.money <= 0) { db.loans++; db.money = PURSE; loan = `<p>밑천이 떨어져서 너구리가 ${PURSE}냥을 꿔 줬어.</p>`; }
@@ -459,6 +474,7 @@ function ovBook(tab) {
     <div class="next"><span class="fine padonly">◀ ▶ 쪽 넘기기 · ▲▼ 글 넘기기 · B 닫기</span><span class="keyonly"></span><button class="big" data-act="close">닫기${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv, Digit1: () => ovBook(0), Digit2: () => ovBook(1), Digit3: () => ovBook(2) }, 'book');
 }
 function title() {
+  ST.end('quit');                                          // 판 도중에 나오면 그만둔 판으로 남는다(끝난 판은 이미 닫혔다)
   G.run++; G.S = null; closeOv();
   $('scrGame').hidden = true; $('scrTitle').hidden = false;
   $('tastes').innerHTML = '<span class="fine">판</span>' + YK.TASTE.map((t, i) => `<button class="pill${db.taste === i ? ' on' : ''}" data-taste="${i}">${esc(t.name)}</button>`).join('');

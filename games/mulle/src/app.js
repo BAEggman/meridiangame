@@ -195,11 +195,19 @@ function render() {
 }
 
 // ---------- 한 해 ----------
+// ---------- 한의카드 플레이 통계에 남기는 기록(../kit/stats.js) ----------
+// 열쇠: un/天干 = 그 干의 大運 · qi/地支 = 그 支의 司天 · tg/天干 = 太過 不及 · sm/干支 = 그해의 同化
+const stUn = y => ['un/' + D.stems[y.s].h, `${D.stems[y.s].h} → ${EL(y.d).h}運`];
+const stQi = y => ['qi/' + D.branches[y.b].h, `${D.branches[y.b].h} → 司天 ${QI(y.u).h}`];
+const stTg = y => ['tg/' + D.stems[y.s].h, `${D.stems[y.s].h} → ${y.yang ? '太過' : '不及'}`];
+const stSm = y => ['sm/' + y.id, `${y.id} → ${ML.verdict(y).join(' · ') || '同化 없음'}`];
+
 function startRun() {
   auInit(); closeOv();
   G.run++;
   const seed = FAST && window.__seed ? window.__seed : (Date.now() ^ (db.runs * 2654435761)) >>> 0;
   G.R = ML.newRun(D, seed);
+  ST.begin('mulle', { mode: '열 해', name: '물레 둘' });
   for (const k of ['A', 'B']) { const w = W[k]; w.th = -G.R.rnd() * 360; w.ease = null; w.last = -1; }
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!db.seen) { db.seen = true; save(); }
@@ -209,7 +217,7 @@ function startRun() {
 function startYear() {
   closeOv();
   const R = G.R, Y = ML.newYear(R);
-  G.phase = 'spin'; G.t = 0; G.frac = 1; G.call = null; G.timeout = false;
+  G.phase = 'spin'; G.t = 0; G.frac = 1; G.call = null; G.timeout = false; G.peeked = false; G.auto = {};
   for (const k of ['A', 'B']) { const w = W[k]; w.on = true; w.idx = null; w.w = (360 / w.n) / Y.dwell; mark(w, null); ring(w, null); }
   G.msg = Y.free ? '첫 해야. 막히면 <b>표</b>를 봐. 첫 해는 거저야.' : Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레는 아래 바늘의 在泉을 보고 세워.' : `${Y.n + 1}번째 해. 물레가 조금 더 빨라졌어.`;
   SFX.year(); render();
@@ -226,6 +234,7 @@ function stopWheel(k) {
 }
 function timeUp() {
   if (G.phase !== 'spin') return;
+  G.auto = { A: W.A.on, B: W.B.on };                       // 시간이 다 돼 저절로 선 물레는 통계에 틀림으로 남기지 않는다(답만 본 것으로)
   for (const k of ['A', 'B']) { const w = W[k]; if (w.on) { w.on = false; w.idx = ML.top(w.th, w.n); easeTo(w, ML.angleAt(w.th, w.idx, w.n), 170, true); mark(w, w.idx); } }
   G.timeout = true; judge();
 }
@@ -235,6 +244,9 @@ async function judge() {
   G.frac = G.timeout ? 0 : Math.max(0, 1 - G.t / Y.limit);
   const r = ML.judgeWheels(R, W.A.idx, W.B.idx, G.frac), both = r.okA && r.okB;
   ring(W.A, r.okA); ring(W.B, r.okB);
+  { const right = [], wrong = [], shown = [];
+    (G.auto.A ? shown : r.okA ? right : wrong).push(stUn(y)); (G.auto.B ? shown : r.okB ? right : wrong).push(stQi(y));
+    ST.ask({ right, wrong, shown, hint: G.peeked, miss: G.timeout, q: y.id + '年 물레', a: `${EL(W.A.idx).h}運 · ${QI(W.B.idx).h}` }); }
   if (both) { SFX.ok(); G.msg = `<span class="good">둘 다 맞게 세웠어.</span> 실 +${r.pts}자${r.speed ? ` (빨라서 +${r.speed})` : ''}`; }
   else {
     SFX.snap();
@@ -258,14 +270,15 @@ function toggle(k) { if (G.phase !== 'call') return; G.call[k] = !G.call[k]; SFX
 function shout() {
   if (G.phase !== 'call') return;
   if (G.call.tg === null) { G.msg = '<span class="bad">太過인지 不及인지 먼저 골라.</span>'; SFX.nudge(); return render(); }
-  ML.judgeCall(G.R, G.call);
+  const C = ML.judgeCall(G.R, G.call), y = G.R.Y.y;
+  ST.ask({ right: [C.okTg && stTg(y), C.okSame && stSm(y)], wrong: [!C.okTg && stTg(y), !C.okSame && stSm(y)], hint: G.peeked, q: y.id + '年 외침', a: (C.said.tg ? '太過' : '不及') + (callNames(C.said).length ? ' · ' + callNames(C.said).join(' · ') : '') });
   closeYear();
 }
 function closeYear() {
   const R = G.R, Y = R.Y, C = Y.call;
   ML.endYear(R);
   G.phase = 'done';
-  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.thread > db.best) db.best = R.thread; save(); }
+  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.thread > db.best) db.best = R.thread; save(); ST.end(R.won ? 'clear' : 'loss', { points: R.thread }); }
   if (!C) { G.msg = '<span class="bad">가닥이 다 끊어졌어.</span> 풀이를 읽고 결과를 봐.'; SFX.lose(); }
   else if (Y.perfect) { G.msg = `<span class="good">다 맞았어!</span> 실 +${Y.gain}자${Y.mult > 1 ? ` (이음 ×${Y.mult})` : ''}`; SFX.good(); }
   else if (C.okTg && C.okSame) { G.msg = `<span class="good">외침은 맞았어.</span> 실 +${Y.gain}자`; SFX.ok(); }
@@ -298,7 +311,7 @@ function tableHtml() {
 function ovTable() {
   const R = G.R, live = R && R.Y && !R.Y.closed;
   let note = '';
-  if (live) { const p = ML.peek(R); note = p.free ? '첫 해라 거저야.' : '표를 봤으니 이번 해에는 덤(빠르기 · 이음 곱)이 없어.'; render(); }
+  if (live) { G.peeked = true; ST.hint('표'); const p = ML.peek(R); note = p.free ? '첫 해라 거저야.' : '표를 봤으니 이번 해에는 덤(빠르기 · 이음 곱)이 없어.'; render(); }
   openOv(`<h2>표 · <span class="em">${live ? note : '운기 한눈에'}</span></h2>${tableHtml()}
     <div class="next"><span class="fine">${live && G.phase === 'spin' ? '표를 보는 동안 물레와 시간은 멈춰 있어.' : ''}</span><button class="big" data-act="close">닫기<kbd>Enter</kbd></button></div>`, { Enter: closeOv, Escape: closeOv, KeyH: closeOv }, 'table');
 }
@@ -333,6 +346,7 @@ function ovEnd() {
     <div class="next"><button class="pill" data-act="title">처음으로</button><button class="big" data-act="again">다시 열 해<kbd>Enter</kbd></button></div>`, { Enter: startRun }, 'end');
 }
 function title() {
+  ST.end('quit');                                          // 열 해를 다 가기 전에 나오면 그만둔 판으로 남는다
   G.run++; G.R = null; G.phase = ''; closeOv();
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
   $('scrGame').hidden = true; $('scrTitle').hidden = false;

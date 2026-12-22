@@ -722,6 +722,85 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
   };
 })(window);
 
+// games/ 의 게임이 한의카드 「플레이 통계」에 판을 적는 장치.
+// 한의카드(cards/index.html 의 journalStore)와 같은 저장 자리(IndexedDB hanui.play.v1 · segments)에 같은 꼴로 쓴다.
+// 그래서 한의카드의 통계 화면 · 회상률 · 내보내기가 이 기록을 함께 읽는다. 서버로 보내는 것은 없다.
+// 저장 자리를 못 여는 곳(claude.ai 미리 보기 · 저장이 막힌 브라우저)에서는 아무 일도 하지 않는다.
+//
+//   ST.begin('hwatu', { mode: '맞고', name: '첫째 판' })     판을 연다(첫 기록이 생길 때 저장된다)
+//   ST.ask({ right: [[열쇠, 글]], wrong: [[열쇠, 글]], shown: [[열쇠, 글]], hint: 도움을 받았나, q: 물음, a: 낸 답 })
+//   ST.show([[열쇠, 글]])                                     답을 보여 줬다(회상률의 기준 시각만 옮긴다)
+//   ST.hint('무엇을 봤나')                                    도움을 썼다
+//   ST.end('clear' | 'loss' | 'draw' | 'quit', { points })    판을 닫는다
+const ST = (() => {
+  const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
+  let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, dirty = false;
+  const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const uid = () => { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + '-' + Math.round(clock() * 1000) + '-' + (++order) + '-' + Math.random().toString(36).slice(2); } };
+  const ready = new Promise(res => {
+    try {
+      const rq = indexedDB.open(DB, VER);
+      rq.onupgradeneeded = () => rq.result.createObjectStore(STORE, { keyPath: 'key' });
+      rq.onsuccess = () => { chan = rq.result; chan.onversionchange = () => { chan.close(); chan = null; }; res(chan); };
+      rq.onerror = rq.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+  const put = row => ready.then(() => { if (!chan) return; try { chan.transaction(STORE, 'readwrite').objectStore(STORE).put(row); } catch (e) { /* 못 쓰면 이번 기록은 버린다 */ } });
+  const save = () => { if (!seg || !seg.events.length) return; seg.updated = Date.now(); dirty = false; put(JSON.parse(JSON.stringify(seg))); };
+  const seen = () => typeof document === 'undefined' || !document.hidden;
+  let vis = true;                                               // 지난번에 잴 때 화면이 보였나(가려지는 순간까지는 센다)
+  function tick() {
+    const t = clock();
+    if (seg && vis) {
+      const till = lastIn + IDLE, counted = Math.max(0, Math.min(t, till) - lastT);
+      if (counted > 0) { seg.play += counted; dirty = true; }
+      if (t > till) seg.idle += t - Math.max(lastT, till);
+    }
+    lastT = t; vis = seen();
+  }
+  function input() { tick(); lastIn = lastT; }
+  function begin(game, meta) {
+    if (seg) end('quit');
+    const i = GAMES[game]; if (i === undefined) return;
+    const t = Date.now(), m = meta || {};
+    seg = { key: uid(), order: ++order, version: 1, i, side: game, id: uid(), since: t, partial: false, gate: uid(), retry: false, start: t,
+      play: 0, shop: 0, study: 0, show: 0, idle: 0, stops: 0, starts: 1, events: [], dict: {}, outcome: '',
+      unit: '판', extra: true, last: true, rating: 0, mode: String(m.mode || ''), name: String(m.name || ''), n: m.n || 1, level: String(m.level || ''), goal: m.goal };
+    lastT = lastIn = clock(); dirty = false;
+  }
+  function log(kind, p) {
+    if (!seg) return;
+    input();
+    const e = Object.assign({ kind, at: Date.now(), ms: Math.round(seg.play) }, p || {});
+    if (e.dict) { Object.assign(seg.dict, e.dict); delete e.dict; }
+    seg.events.push(e); save();
+  }
+  const keys = (list, dict) => (list || []).filter(x => x && x[0]).map(x => { dict[x[0]] = String(x[1] === undefined ? x[0] : x[1]); return String(x[0]); });
+  function ask(o) {
+    if (!seg) return;
+    const dict = {}, right = keys(o.right, dict), wrong = keys(o.wrong, dict), shown = keys(o.shown, dict), hint = !!o.hint;
+    log('quiz', { dict, direct: hint ? [] : right, help: hint ? right : [], errors: wrong, exposed: shown, hint, wrong: wrong.length > 0 || !!o.miss, question: String(o.q || ''), answer: String(o.a || '') });
+  }
+  function show(list) { if (!seg) return; const dict = {}, shown = keys(list, dict); if (shown.length) log('show', { dict, exposed: shown }); }
+  function hint(source) { log('hint', { source: String(source || '') }); }
+  function end(outcome, extra) {
+    if (!seg) return;
+    tick();
+    if (seg.events.length) { Object.assign(seg, extra || {}); seg.outcome = outcome || 'quit'; seg.finish = Date.now(); save(); }
+    seg = null;
+  }
+  const all = () => ready.then(() => new Promise(res => { if (!chan) return res([]); try { const q = chan.transaction(STORE).objectStore(STORE).getAll(); q.onsuccess = () => res(q.result); q.onerror = () => res([]); } catch (e) { res([]); } }));
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    for (const ev of ['pointerdown', 'keydown', 'click']) window.addEventListener(ev, input, { capture: true, passive: true });
+    const park = () => { tick(); if (dirty) save(); };
+    document.addEventListener('visibilitychange', park); window.addEventListener('pagehide', park);
+    setInterval(() => { if (seg) park(); }, 5000);
+  }
+  return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, GAMES, DB, VER, STORE };
+})();
+
 </script>
 <script>
 'use strict';
@@ -947,7 +1026,7 @@ function spark(f, ok) {
 }
 
 // ---------- 상태 ----------
-const G = { R: null, sel: [], busy: false, run: 0, res: '', flash: { fur: {}, mat: {}, ord: {} }, ovKeys: null, ovKind: '', sure: false };
+const G = { R: null, sel: [], busy: false, run: 0, res: '', flash: { fur: {}, mat: {}, ord: {} }, ovKeys: null, ovKind: '', sure: false, read: new Set() };
 const shelf = () => D.items.map((it, i) => i).filter(i => DR.have(G.R, i) > 0);
 
 function orderHtml(o, n, can) {
@@ -990,12 +1069,18 @@ function render() {
   PD.sync();
 }
 
+// ---------- 한의카드 플레이 통계에 남기는 기록(../kit/stats.js) ----------
+// 열쇠: r/산물 = 그 산물의 조합식(재료 → 화로) · c/산물/단서 = 단서로 온 주문이 찾는 산물
+const stRec = r => ['r/' + IT(r.out).h, `${r.ins.map(i => IT(i).h).join(' + ')} → ${FU(r.at).h} → ${IT(r.out).h}`];
+const stClue = o => ['c/' + IT(o.want).h + '/' + o.clue.label, `${o.clue.label} ${o.clue.toks.map(t => t.h).join(' · ')} = ${IT(o.want).h}`];
+
 // ---------- 하루 ----------
 function startRun() {
   auInit(); closeOv();
   G.run++;
   const seed = FAST && window.__seed ? window.__seed : (Date.now() ^ (db.runs * 2654435761)) >>> 0;
   G.R = DR.newRun(D, seed);
+  ST.begin('danro', { mode: '닷새 장사', name: '화로 여덟' });
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!db.seen) { db.seen = true; save(); }
   startDay();
@@ -1003,7 +1088,7 @@ function startRun() {
 function startDay() {
   closeOv();
   const T = DR.newDay(G.R);
-  G.sel = []; G.busy = false; G.sure = false;
+  G.sel = []; G.busy = false; G.sure = false; G.read = new Set();
   G.res = T.free ? '첫날이야. 오늘은 <b>도감</b>이 거저니까 마음껏 펴 보고 지어.'
     : `${T.d + 1}일째 아침. 주문서 ${T.orders.length}장 · 장작 ${T.fuel}개.${T.orders.some(o => o.clue) ? ' 이름 대신 단서로 온 주문서가 있어.' : ''} 도감은 한 쪽에 장작 ${DR.RULE.peek}개야.`;
   SFX.day(); render();
@@ -1028,6 +1113,9 @@ function fireAt(f) {
   if (T.fuel <= 0) { G.res = '<span class="bad">장작이 없어.</span>'; SFX.deny(); return render(); }
   const ins = G.sel.slice(), F = FU(f); G.sel = [];
   const r = DR.fire(R, ins, f), mix = ins.map(i => esc(IT(i).h)).join(' + ');
+  const said = ins.map(i => IT(i).h).join(' + ') + ' → ' + F.h, near = r.ok ? null : D.rec.find(x => x.ins.slice().sort((a, b) => a - b).join('+') === ins.slice().sort((a, b) => a - b).join('+'));
+  if (r.ok) ST.ask({ right: [stRec(r.rec)], hint: G.read.has(r.out), q: said, a: IT(r.out).h });
+  else ST.ask(near ? { wrong: [stRec(near)], hint: G.read.has(near.out), q: said, a: '헛불' } : { miss: true, q: said, a: '헛불' });      // 재료는 맞고 자리가 틀린 헛불만 어느 조합식을 틀렸는지 안다
   if (r.ok) {
     const it = IT(r.out); G.flash.fur[f] = 'hit'; G.flash.mat[r.out] = 'new';
     const more = it.kind === 'base' ? ' · 밑재료라 오늘은 써도 줄지 않아' : it.funcs.length ? ` · 하는 일: ${it.funcs.slice(0, 3).map(x => esc(x.h)).join(' · ')}` : '';
@@ -1048,6 +1136,7 @@ function deliverTo(oid) {
   if (G.sel.length !== 1 || IT(G.sel[0]).kind !== 'made') { G.res = '<span class="bad">내줄 산물 하나를 선반에서 먼저 골라.</span>'; SFX.nudge(); return render(); }
   const item = G.sel[0]; G.sel = [];
   const r = DR.deliver(R, item, oid);
+  if (o.clue && !o.shown) ST.ask(r.ok ? { right: [stClue(o)], q: o.clue.label, a: IT(item).h } : { wrong: [stClue(o)], q: o.clue.label, a: IT(item).h });      // 단서만 보고 내준 주문
   if (r.ok) { G.res = `<span class="good">내줬다!</span> ${nk(IT(item))} · 엽전 +${r.pay}냥`; SFX.coin(r.pay); }
   else { G.flash.ord[oid] = 'miss'; G.res = `<span class="bad">퇴짜.</span> 이 주문서가 찾는 것은 ${esc(IT(item).h)}${pt(IT(item).k, '이')} 아니야.`; SFX.deny(); }
   render(); settle();
@@ -1055,6 +1144,7 @@ function deliverTo(oid) {
 function reveal(oid) {
   if (G.busy) return;
   const r = DR.reveal(G.R, oid);
+  if (r.cost >= 0) { const o = G.R.T.orders.find(x => x.id === oid); ST.hint('주문서 확인'); if (o && o.clue) ST.show([stClue(o)]); }
   G.res = r.cost < 0 ? '<span class="bad">장작이 없어서 볼 수 없어.</span>' : '주문서가 찾는 것을 확인했어.';
   if (r.cost < 0) SFX.deny(); else SFX.page();
   render(); settle();
@@ -1067,7 +1157,7 @@ function endDayAsk() {
 function endDay() {
   const R = G.R, sum = DR.endDay(R);
   G.busy = true; G.sure = false;
-  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.coins > db.best) db.best = R.coins; save(); }
+  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.coins > db.best) db.best = R.coins; save(); ST.end(R.won ? 'clear' : 'loss', { points: R.coins }); }
   G.res = ''; render();                           // 창 뒤의 엽전 · 신용도 맞춰 둔다
   ovDay(sum);
 }
@@ -1102,8 +1192,10 @@ function infoHtml(it) {
 function ovBook(note) {
   const R = G.R; if (!R || !R.T || R.T.ended) return;
   const T = R.T;
+  if ($('ov').hidden || G.ovKind !== 'book') ST.hint('도감');
   const list = D.items.map((it, i) => i).filter(i => IT(i).kind !== 'raw').map(i => {
     const it = IT(i), open = DR.open(R, i), r = DR.recOf(D, i);
+    if (open) G.read.add(i);                               // 오늘 도감에서 읽은 조합식: 그 산물을 지으면 통계에 도움으로 남는다
     return `<div class="entry${open ? '' : ' shut'}"><h4>${esc(it.h)}<i>${esc(it.k)}</i>${open ? '' : `<button class="mini" data-peek="${i}">펴 보기 · 장작 ${DR.RULE.peek}</button>`}</h4>${open ? fHtml(r) + infoHtml(it) : '<div class="f"><span class="ar">덮여 있어</span></div>'}</div>`;
   }).join('');
   openOv(`<h2>도감 · <span class="em">${T.free ? '오늘은 거저' : '한 쪽에 장작 ' + DR.RULE.peek + '개'}</span></h2>
@@ -1123,6 +1215,7 @@ function ovHow(first) {
     <div class="next"><span></span><button class="big" data-act="${first ? 'go' : 'close'}">${first ? '시작' : '알았어'}<kbd>Enter</kbd></button></div>`, { Enter: go, Space: go, Escape: closeOv }, 'how');
 }
 function title() {
+  ST.end('quit');                                          // 닷새를 다 치르기 전에 나오면 그만둔 판으로 남는다
   G.run++; G.R = null; closeOv();
   $('scrGame').hidden = true; $('scrTitle').hidden = false;
   $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';

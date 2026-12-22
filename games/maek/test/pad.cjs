@@ -104,6 +104,7 @@ async function run(browser, kind, id) {
   s = await st(); ok(!s.active && !s.physical, P('A 와 ZL 을 누른 채 패드가 잡혀도 짚기가 시작되지 않는다'));
   await set(BTN.A, 0); await set(BTN.ZL, 0); await frames(4); s = await st(); ok(!s.active, P('떼어도 그대로 멈춰 있다'));
   await tap('A'); ok(await until(() => active), P('뗀 뒤에 A 를 누르면 짚는다')); await tap('B');
+  await require('../../kit/test/rec.cjs')(page, 'maek', (c, m) => ok(c, P(m)), { quiz: 1 });
   ok(errs.length === 0, P('콘솔 오류 없음: ' + errs.slice(0, 3).join(' | ')));
   await ctx.close();
 }

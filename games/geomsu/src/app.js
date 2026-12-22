@@ -31,6 +31,7 @@ const level = n => n >= 9 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;      /
 
 // ---------- 처음 화면 ----------
 function title() {
+  ST.end('quit');                                          // 하루를 마감하기 전에 나오면 그만둔 판으로 남는다
   bedStop(); G.S = null; G.run = false; G.busy = false; JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
   $('days').innerHTML = REGS.map((r, i) => {
@@ -53,10 +54,16 @@ function padNote(st) {
 }
 
 // ---------- 하루 시작 ----------
+// ---------- 한의카드 플레이 통계에 남기는 기록(../kit/stats.js) ----------
+// 열쇠: v/규정|대상|항목 = 그 줄의 맞는 값(검수) · fix/… = 잡아낸 값의 바른 값 고르기. 규정집을 펴 본 처방전은 도움으로 남는다
+const stRow = (row, fix) => [(fix ? 'fix/' : 'v/') + row.key, `${row.s} ${GS.D.lab[row.rel][0]} = ${row.v.join(' · ')}` + (fix ? ' (바른 값 고르기)' : '')];
+const ST_SAID = { 'pass-ok': '合', missed: '合 (틀린 값을 놓침)', caught: '退', wrongspot: '退 (다른 값을 짚음)', 'clean-rejected': '退 (틀린 값이 없었음)' };
+
 function start(di) {
   JU.unlock();
   const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   G.S = GS.day(di, seed, db.f, { pace: db.pace, solo: db.solo });
+  ST.begin('geomsu', { mode: db.solo ? '그날 규정만' : '검수', name: REGS[di].han, n: di + 1 });
   G.shown = 0; G.run = false; G.busy = false; G.ended = false; G.lv = 0; G.mute = 0; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   $('slip').innerHTML = ''; $('ink').className = ''; say('');
@@ -215,6 +222,11 @@ async function stamp(kind) {
   if (!pass && !S.mark) { JU.play('rim', { g: .22 }); JU.feel('deny'); JU.shake(pad, { power: 5 }); note('틀린 값을 먼저 짚고 退를 찍는다', true); return; }
   G.busy = true; JU.rush = false;
   const st0 = S.streak, lv0 = G.lv, res = GS.stamp(S, kind), ink = $('ink');
+  { // 통계: 게임 안의 기록(GS.note)과 같은 셈. 맞게 찍으면 그 처방전의 줄 모두가 맞음, 틀리면 틀린 줄과 짚은 줄이 틀림
+    const sl = res.slip, uniq = a => Array.from(new Set(a));
+    const lines = res.ok ? sl.lines.map((l, i) => i) : uniq([sl.bad ? sl.bad.l : -1, res.mark ? +res.mark.split('-')[0] : -1]).filter(i => i >= 0);
+    const ks = uniq(lines.map(i => sl.lines[i].row)).map(i => stRow(GS.D.rows[i]));
+    ST.ask({ right: res.ok ? ks : [], wrong: res.ok ? [] : ks, hint: !!sl.book, q: GS.D.rows[sl.lines[0].row].s + ' 처방전', a: ST_SAID[res.type] || '' }); }
   pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.feel('tap');
   $('slip').querySelectorAll('.tok').forEach(t => { t.disabled = true; });
   const g = JU.bed.grid(); let lead = g.ms; while (lead < 85) lead += g.step; if (lead > 320) lead = 120;
@@ -264,6 +276,7 @@ function showFix() {
 async function pickFix(i) {
   const S = G.S; if (!S || G.busy || S.phase !== 'fix') return;
   const sl = S.desk, r = GS.fix(S, i); if (!r) return;
+  { const k = stRow(GS.D.rows[sl.lines[sl.bad.l].row], true); ST.ask({ right: r.ok ? [k] : [], wrong: r.ok ? [] : [k], hint: !!sl.book, q: '바른 값 고르기', a: r.pick }); }
   G.busy = true; JU.rush = false;
   const chips = Array.from($('say').querySelectorAll('.chip'));
   chips.forEach((c, j) => { c.disabled = true; if (sl.fix[j] === r.was) c.classList.add('right'); else if (j === i) c.classList.add('nope'); });
@@ -331,7 +344,7 @@ async function endDay() {
   const S = G.S; if (!S || G.ended) return;
   G.ended = true; G.run = false; G.busy = true; JU.rush = false; bedStop();
   const r = GS.result(S), reg = REGS[S.di];
-  GS.note(db, S);
+  GS.note(db, S); ST.end(r.closed ? 'loss' : r.pass || r.practice ? 'clear' : 'loss', { points: r.profit });      // 연습 날은 끝까지 가면 마친 것으로
   const rec = db.day[reg.id] || (db.day[reg.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
   rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
   $('slip').innerHTML = ''; say(''); note('');
@@ -389,6 +402,7 @@ function bookBody() {
 function openBook(reg, only) {
   const S = G.S, back = G.ovId === 'intro' ? intro : null;
   if (!$('ov').hidden && G.ovId !== 'intro') return;
+  if (S && S.desk && S.phase === 'check') { S.desk.book = true; ST.hint('규정집'); }      // 처방전을 앞에 두고 규정집을 폈다
   G.tabs = only !== undefined ? [only] : S ? S.act.slice() : REGS.map((_, i) => i);
   if (reg === undefined && S && S.desk && S.phase === 'check') {
     const cur = PD.cur() || document.activeElement, k = S.mark || (cur && cur.dataset && cur.dataset.tk) || '0-0';

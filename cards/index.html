@@ -1981,6 +1981,10 @@ function recallHistory(rows,since=0,select=()=>true){
  return [...items.values()]
 }
 
+// The games under games/ write to the same store (games/kit/stats.js). Their numbers start at 100 and one play is one run:
+// unit '판', one gate, every answer a 'quiz' event. Keep this list equal to GAMES in games/kit/stats.js.
+const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진맥 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈'};
+const sideSay=(i,o)=>o==='clear'?(i===100?'이김':'마침'):o==='loss'?(i===100?'짐':'실패'):o==='draw'?'비김':o==='quit'?'그만둠':'진행 중';
 // Reduce segments from resumed sessions without counting a hand twice.
 function summarizePlay(rows,history=recallHistory(rows)){
  const by=new Map(),gates=new Map(),edges=new Map(),hands=[],slots=new Map();
@@ -2012,6 +2016,12 @@ function summarizePlay(rows,history=recallHistory(rows)){
    const a={...e,ms:e.ms+Math.round(offset)};g.events.push(a);
 
    if(e.kind==='hint')g.hints++;
+   if(s.unit==='판'&&e.kind==='quiz'){
+    // One question is one chance: used when answered right (alone or helped), left when answered wrong.
+    const right=new Set([...(e.direct||[]),...(e.help||[])]),bad=new Set(e.errors||[]);
+    g.turns++;g.points+=right.size;
+    for(let k of new Set([...right,...bad])){let v=link(s,k);v.chances++;if(right.has(k)&&!bad.has(k)){v.used++;v.last=e.at}else v.skipped++}
+   }
    if(e.kind==='feel'&&e.sweep)g.feels++;
    if(e.kind==='swap'){g.swaps++;for(let k of e.lost||[])link(s,k).discard++}
    if(e.kind==='cast')g.casts++;
@@ -2033,7 +2043,8 @@ function summarizePlay(rows,history=recallHistory(rows)){
   if(s.outcome)g.outcome=s.outcome;
   if(s.finish){
    g.finish=s.finish;
-   if(s.outcome==='clear'&&s.last&&!r.finish){
+   if(s.unit==='판'){r.status=sideSay(s.i,s.outcome);r.finish=s.finish;r.elapsed=r.total}
+   else if(s.outcome==='clear'&&s.last&&!r.finish){
     r.status=s.unit==='구슬'?'탈출':s.extra?'수련 완료':'완주';r.finish=s.finish;r.elapsed=r.partial?null:r.total;r.toWinPlay=r.partial?null:r.play+r.study
    }else if(!r.finish&&s.outcome==='quit')r.status='포기';
    else if(!r.finish&&s.outcome==='loss')r.status='실패';
@@ -2277,7 +2288,7 @@ function playDesk(store){
  const date=v=>new Date(v).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
  const sum=(a,f)=>a.reduce((v,o)=>v+(f(o)||0),0),avg=a=>a.length?sum(a,x=>x)/a.length:null;
  const med=a=>{let s=a.filter(Number.isFinite).sort((a,b)=>a-b);return s.length?(s[(s.length-1)>>1]+s[s.length>>1])/2:null};
- const title=i=>books[i]?.title||'';
+ const title=i=>books[i]?.title||sideGames[i]||'',sides=Object.keys(sideGames).map(Number),everyGame=[...books.keys(),...sides],unit=g=>g.unit==='구슬'?'밤':g.unit==='판'?'판':'관';
  const options=a=>a.map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join('');
  const cards=a=>'<div class="jcards">'+a.map(([k,v,d])=>'<section><span>'+k+'</span><strong>'+v+'</strong><small>'+d+'</small></section>').join('')+'</div>';
  const table=(columns,rs)=>'<div class="jscroll"><table><thead><tr>'+columns.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rs.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -2305,12 +2316,12 @@ function playDesk(store){
   if(!runs.length)return s+empty('아직 기록한 원정이 없어')+'<p>상단 관문 탭에서 게임별 예상 난이도를 먼저 확인할 수 있어. 게임 선택 화면에서 I 또는 오른쪽 스틱을 클릭하면 통계가 열려.</p>';
   let recent=runs[0],last=recent.gates.at(-1),most=edges.filter(e=>e.skipped).sort((a,b)=>b.skipped-a.skipped||b.chances-a.chances)[0];
   const bottleneck=gates.filter(g=>g.hands.length).sort((a,b)=>b.play-a.play)[0];
-  s+='<div class="jpanel"><div><strong>최근 플레이</strong>　'+title(recent.i)+' · '+esc(recent.mode)+' · '+last.n+(last.unit==='구슬'?'밤 · ':'관 · ')+recent.status+' · '+duration(recent.total)+'</div>'+
+  s+='<div class="jpanel"><div><strong>최근 플레이</strong>　'+title(recent.i)+' · '+esc(recent.mode)+' · '+(last.unit==='판'?'':last.n+unit(last)+' · ')+recent.status+' · '+duration(recent.total)+'</div>'+
     (bottleneck?'<div><strong>가장 오래 고민한 관문</strong>　'+title(bottleneck.i)+' '+bottleneck.n+(bottleneck.unit==='구슬'?'밤 ':'관 ')+esc(bottleneck.name)+' · '+duration(bottleneck.play)+'</div>':'')+
     (most?'<div><strong>자주 남긴 연결</strong>　'+esc(most.label)+' · '+most.chances+'번 중 '+most.skipped+'번 미사용</div>':'')+'</div>';
-  s+='<h2>게임별 플레이</h2>'+table(['게임','플레이','활동 시간','제출','한 수 중앙값','힌트','9관 완주'],books.flatMap((b,i)=>{
+  s+='<h2>게임별 플레이</h2>'+table(['게임','플레이','활동 시간','제출','한 수 중앙값','힌트','9관 완주'],everyGame.flatMap(i=>{
     let a=runs.filter(r=>r.i===i),q=a.flatMap(r=>r.gates),h=q.flatMap(g=>g.hands);
-    return a.length?[[b.title,a.length,duration(sum(a,r=>r.total)),h.length,duration(med(h.map(x=>x.think))),sum(q,g=>g.hints),won.filter(r=>r.i===i).length]]:[]
+    return a.length?[[title(i),a.length,duration(sum(a,r=>r.total)),h.length||sum(q,g=>g.turns),duration(med(h.map(x=>x.think))),sum(q,g=>g.hints),i<100?won.filter(r=>r.i===i).length:'—']]:[]
    }));
   return s+'<p>활동 시간은 손패 고민·문장 풀이·점수 확인·장터 이용을 합쳐. 일시정지·도감·백그라운드와 조작이 없는 90초 이후는 제외해. 기존 원정에서 이어 시작한 경우 이전 시간은 추정하지 않아. 기간은 원정을 기록하기 시작한 날 기준이야.</p>'
  }
@@ -2326,8 +2337,17 @@ function playDesk(store){
     return [(i+1)+'밤　'+esc(a.at(-1)?.name||''),a.length,ok.length,perfect.length,duration(med(times)),sum(a,g=>g.turns),sum(a,g=>g.events.filter(e=>e.kind==='undo').length),sum(a,g=>g.hints)]
    });
    nightReport='<h2>사암야행 · 열두 밤</h2>'+table(['지붕길','진입','탈출','전부 수집','탈출 중앙값','점프','되돌리기','도움'],nightRows)+'<p>각 밤은 독립된 판이야. 되돌린 점프는 이동 횟수에 남고 구슬은 반환해. 9관 원정 완주와 별도로 집계해.</p>';
-   if(nights.length===view.gates.length)return nightReport
   }
+  // The games under games/: one row a game. A play has no nine gates, so it stays out of the table below.
+  const plays=view.gates.filter(g=>g.unit==='판');
+  if(plays.length){
+   nightReport+='<h2>다른 게임 · 한 판씩</h2>'+table(['게임','판','마침','실패 · 그만둠','물음','혼자 맞힘','도움','틀림','한 판 중앙값'],sides.flatMap(i=>{
+    const a=plays.filter(g=>g.i===i),over=a.filter(g=>g.outcome);
+    return a.length?[[sideGames[i],a.length,a.filter(g=>g.outcome==='clear').length,a.filter(g=>['loss','quit'].includes(g.outcome)).length,sum(a,g=>g.turns),sum(a,g=>g.events.filter(e=>e.kind==='quiz'&&!e.hint&&!e.wrong).length),sum(a,g=>g.events.filter(e=>e.kind==='quiz'&&e.hint).length),sum(a,g=>g.miss),duration(med(over.map(g=>g.play)))]]:[]
+   }))+'<p>목록의 게임은 한 판이 한 원정이야. 물음은 정오를 가릴 수 있는 한 수, 도움은 책 · 표 · 이름표를 보고 낸 수야. 9관 원정 완주와 별도로 집계해.</p>'
+  }
+  if(+game.value>=100)return nightReport||empty('아직 기록한 판이 없어');
+  if(nights.length&&nights.length===view.gates.length)return nightReport;
   let gs=view.gates.filter(g=>!g.extra&&g.n<=9);
   let detail=include.length===1?include[0]:null;
   let rows=Array.from({length:9},(_,j)=>{
@@ -2346,7 +2366,7 @@ function playDesk(store){
   const offered=e.filter(x=>x.chances),unused=offered.filter(x=>!x.used);
   return cards([['기회가 있던 연결',num(offered.length),'종류 기준'],['한 번 이상 사용',num(offered.length-unused.length),'제출에 포함된 연결'],['아직 안 쓴 연결',num(unused.length),'기회가 1회 이상'],['오답 뒤 직접 성공',num(sum(e,x=>x.recover)),'같은 관계를 다시 맞힌 횟수']])+
    '<div class="jrow"><input id="jFind" type="search" placeholder="한자·한글·관계 검색" aria-label="연결 검색" value="'+esc(search)+'"><select id="jSort" aria-label="연결 정렬">'+options([['used','자주 사용'],['rare','드물게 사용'],['skip','미사용 횟수'],['rate','낮은 사용률 · 기회 3회 이상'],['never','한 번도 안 쓴 연결'],['wrong','오답 많은 순'],['discard','교환으로 잃은 연결'],['unseen','기회가 없던 연결']])+'</select></div><div id="jList"></div>'+
-   '<p>가능은 제출 시 손패로 만들 수 있던 관계를 한 수에 한 번씩 센 값이야. 다른 선택과 동시에 전부 만들 수 있다는 뜻은 아니야. 사암야행은 점프 직전 선택한 보사 방향과 남은 불꽃으로 갈 수 있었던 길만 세어. 미사용은 오답과 구분해. 직접은 지목·소환·정답 칸을 도움 없이 맞힌 횟수여서 사용 횟수와 다를 수 있어. 교환은 패를 바꾸면서 사라진 관계야. 기회가 없던 연결은 열어 본 패의 등록 자료 기준이야.</p>'
+   '<p>가능은 제출 시 손패로 만들 수 있던 관계를 한 수에 한 번씩 센 값이야. 다른 선택과 동시에 전부 만들 수 있다는 뜻은 아니야. 사암야행은 점프 직전 선택한 보사 방향과 남은 불꽃으로 갈 수 있었던 길만 세어. 미사용은 오답과 구분해. 직접은 지목·소환·정답 칸을 도움 없이 맞힌 횟수여서 사용 횟수와 다를 수 있어. 「다른 게임」 일곱은 물음을 받은 횟수가 가능, 맞힌 횟수가 사용이야. 교환은 패를 바꾸면서 사라진 관계야. 기회가 없던 연결은 열어 본 패의 등록 자료 기준이야.</p>'
  }
  function linkList(){
   let match=search.toLowerCase().replace(/\s/g,''),rows=view.edges.filter(e=>(e.label+title(e.i)).toLowerCase().replace(/\s/g,'').includes(match));
@@ -2362,7 +2382,7 @@ function playDesk(store){
   let list=view.runs.slice(0,listSize);
   return '<p>원정을 펼치면 관문별 시간과 각 수의 선택지를 볼 수 있어. 직접 남긴 재미 평가도 이 브라우저에 저장돼.</p>'+list.map((r,index)=>{
    let h=r.gates.at(-1);
-   return '<details data-run="'+index+'"><summary>'+date(r.since)+'　<strong>'+title(r.i)+' · '+esc(r.mode)+'</strong> '+r.status+'　'+h.n+(h.unit==='구슬'?'밤 · ':'관 · ')+duration(r.total)+(r.partial?'　이어서 측정':'')+'</summary><section></section></details>'
+   return '<details data-run="'+index+'"><summary>'+date(r.since)+'　<strong>'+title(r.i)+' · '+esc(r.mode)+'</strong> '+r.status+'　'+(h.unit==='판'?esc(h.name)+' · ':h.n+unit(h)+' · ')+duration(r.total)+(r.partial?'　이어서 측정':'')+'</summary><section></section></details>'
   }).join('')+(list.length<view.runs.length?button('more','이전 기록 더 보기'):'')
  }
  function inspect(index,el){
@@ -2370,9 +2390,12 @@ function playDesk(store){
   for(let s of shown)if(s.id===r.id)Object.assign(dict,s.dict);
   const labels=keys=>(keys||[]).map(k=>esc(dict[k]||k)).join('　/　')||'없음';
   const vote=(k,list)=>'<div class="jrow"><small>'+list[0]+'</small>'+list.slice(1).map((label,j)=>'<button data-vote="'+k+'" data-v="'+(j+1)+'" aria-pressed="'+(ref[k]===j+1)+'">'+label+'</button>').join('')+'</div>';
-  el.innerHTML='<p>'+esc(r.level)+' · '+role(r.role)+'　고민 '+duration(r.play)+'　문장 '+duration(r.study)+'　점수 확인 '+duration(r.show)+'　장터 '+duration(r.shop)+
-   (r.finish&&!r.extra?'　<strong>9관 완주 '+duration(r.elapsed)+'</strong>':'')+'</p>'+vote('fun',['한 판 더?','그만할래','보통','또 할래'])+vote('feel',['체감 난이도','쉬움','적당함','어려움'])+
-   r.gates.map(g=>g.unit==='구슬'?
+  el.innerHTML=(r.gates[0]?.unit==='판'?'<p>활동 '+duration(r.play)+'　'+esc(r.mode)+'</p>':'<p>'+esc(r.level)+' · '+role(r.role)+'　고민 '+duration(r.play)+'　문장 '+duration(r.study)+'　점수 확인 '+duration(r.show)+'　장터 '+duration(r.shop)+
+   (r.finish&&!r.extra?'　<strong>9관 완주 '+duration(r.elapsed)+'</strong>':'')+'</p>')+vote('fun',['한 판 더?','그만할래','보통','또 할래'])+vote('feel',['체감 난이도','쉬움','적당함','어려움'])+
+   r.gates.map(g=>g.unit==='판'?
+    '<details open><summary>'+esc(g.name)+'　'+sideSay(g.i,g.outcome)+'　'+duration(g.play)+'　물음 '+g.turns+'　혼자 맞힘 '+g.direct+'　틀림 '+g.miss+'　도움 '+g.hints+'회</summary><section>'+
+    (g.events.filter(a=>a.kind==='quiz').map(a=>'<div class="jhand"><b>'+(a.wrong?'틀림':a.hint?'도움':'맞힘')+'　'+esc(a.question)+(a.answer?' → '+esc(a.answer):'')+'</b>'+
+     ([...(a.direct||[]),...(a.help||[]),...(a.errors||[])].length?'<p>'+labels([...(a.direct||[]),...(a.help||[]),...(a.errors||[])])+'</p>':'')+(a.exposed?.length?'<p>답을 본 것　'+labels(a.exposed)+'</p>':'')+'</div>').join('')||'<p>정오를 가린 수가 없어.</p>')+'</section></details>':g.unit==='구슬'?
     '<details><summary>'+g.n+'밤　'+esc(g.name)+'　'+(results[g.outcome]||'기록 중')+'　구슬 '+g.points+'개　'+duration(g.play)+'</summary><section>'+
     g.events.map(a=>a.kind==='undo'?'<p>되돌리기　·　구슬 '+num(a.progress)+'개</p>':a.kind==='visibility'?'<p>'+(a.mist?'안개 켬':'안개 해제')+'</p>':a.kind==='hand'?
      '<div class="jhand"><b>'+esc(a.chosen.join(' → '))+'　'+(a.flip?'반전':'그대로')+'　'+duration(a.think)+'</b><p>불꽃 −'+num(a.pay)+(a.add?' ＋'+num(a.add):'')+'　남은 불꽃 '+num(a.fuel)+'　구슬 '+num(a.progress)+(a.blind?'　안개 속 점프':'')+'</p><p>다른 길　'+labels(a.unused)+'</p></div>':'').join('')+'</section></details>':
@@ -2395,9 +2418,9 @@ function playDesk(store){
     (n?num(yes)+' / '+num(n)+'회 정답　·　오답 '+num(n-yes)+'회':'아직 재시험 기록이 없어')+'</small></section>'
   }).join('')+'</div>';
   if(data.length){
-   body+='<h2>게임별 회상률</h2>'+table(['게임','24시간~','7일~','30일~'],books.flatMap((b,i)=>{
+   body+='<h2>게임별 회상률</h2>'+table(['게임','24시간~','7일~','30일~'],everyGame.flatMap(i=>{
     const list=data.filter(e=>e.i===i);
-    return list.length?[[b.title,...spans.map((_,j)=>cell(aggregate(list,j)))]]:[]
+    return list.length?[[title(i),...spans.map((_,j)=>cell(aggregate(list,j)))]]:[]
    }));
    const missed=data.filter(e=>e.delayed>e.kept).sort((a,b)=>(b.delayed-b.kept)-(a.delayed-a.kept)||a.kept-b.kept);
    if(missed.length)body+='<h2>다시 볼 연결</h2><p>시간을 두고 다시 틀린 횟수가 많은 순서야. 전체 내역은 회상 CSV에서 볼 수 있어.</p>'+
@@ -2405,7 +2428,7 @@ function playDesk(store){
   }else body+='<div class="jpanel"><strong>같은 연결을 하루 뒤에 다시 풀어 봐.</strong><p>처음 본 연결은 기준 시각만 기록해. 24시간이 지나 도움 없이 다시 답하면 여기에 결과가 쌓여.</p></div>';
   body+='<div class="jpanel"><strong>어떻게 세나요?</strong><p>같은 연결을 마지막으로 확인한 뒤 얼마나 지났는지에 따라 한 구간에만 세어. 예를 들어 9일 뒤에 답하면 7일 이상 구간에 들어가. 조회 기간은 다시 답한 날 기준이야.</p>'+
    '<p>정답과 오답을 구분할 수 있는 지목·소환·문제 풀이만 채점해. 힌트, 답 보기, 상대가 보여 준 연결과 자동 득점은 정답으로 세지 않고 다음 간격의 기준만 갱신해.</p>'+
-   '<p>이 브라우저의 한의카드 기록을 사용해. 이전 2.4.0에서 상대의 도움 여부를 구분할 수 없는 시도와 별도 저장되는 사암마작은 집계에서 제외해.</p></div>';
+   '<p>이 브라우저의 한의카드 기록과, 같은 사이트의 「다른 게임」 일곱이 남긴 기록을 사용해. 이전 2.4.0에서 상대의 도움 여부를 구분할 수 없는 시도와 별도 저장되는 사암마작은 집계에서 제외해.</p></div>';
   return body
  }
  function pace(){
@@ -2489,7 +2512,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.8.0',exported:new Date().toISOString(),games:books.map(b=>b.title),roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.8.0',exported:new Date().toISOString(),games:books.map(b=>b.title),sideGames,roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',exposed:'단서·도감·결과에 표시된 연결',rivalLinks:'상대가 표시한 연결',rivalTarget:'상대의 공략 대상',rivalCut:'상대 감점 후 남는 피해 비율',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -2515,7 +2538,7 @@ function playDesk(store){
   dialog.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function change(j){page=(j+pages.length)%pages.length;offset=0;render()}
- game.innerHTML=options([['*','게임 전체'],...books.map((v,j)=>[j,v.title])]);
+ game.innerHTML=options([['*','게임 전체'],...everyGame.map(j=>[j,title(j)])]);
  get('logTabs').innerHTML=pages.map((v,j)=>'<button data-page="'+j+'">'+v+'</button>').join('')+'<small class="jextra">← → 탭 이동　·　B / Esc 닫기</small>';
  openButton.onclick=open;get('logClose').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};
  game.onchange=()=>{filterMode='';modes();offset=0;render()};
