@@ -29,7 +29,7 @@ function chipHtml(c, o) {
 
 // ---------- 저장 ----------
 const KEY = 'yakhwatu.v1', PURSE = 50;
-let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: false, seen2: false, it: {}, six: [], last6: -1, aBelow: false };
+let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, buzz: true, seen: false, seen2: false, it: {}, six: [], last6: -1, aBelow: false };
 function load(extra) {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
@@ -51,16 +51,30 @@ function nextSix() {
 }
 
 // ---------- 소리 ----------
-const AU = { ctx: null, out: null };
+// 패 소리는 녹음이다(src/sounds.js · Kenney 의 CC0 녹음을 gen_sounds.py 가 다듬은 것). 신호음만 전자음으로 작게 얹는다.
+// 녹음을 풀지 못하는 브라우저에서는 예전 전자음(OLD)으로 친다.
+const REC = typeof SND === 'object' && SND ? SND : {};
+const AU = { ctx: null, out: null, noise: null, buf: {}, last: {} };
+function auLoad(ctx, into) {
+  Object.keys(REC).forEach(k => {
+    try {
+      const bin = atob(REC[k]), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const p = ctx.decodeAudioData(u.buffer, b => { into[k] = b; }, () => {});
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* 이 소리만 전자음으로 */ }
+  });
+}
 function auInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
   try {
     const C = window.AudioContext || window.webkitAudioContext;
-    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .5; AU.out.connect(AU.ctx.destination);
+    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .6; AU.out.connect(AU.ctx.destination);
     const n = AU.ctx.sampleRate * .3, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     AU.noise = b;
-  } catch (e) { AU.ctx = null; }
+  } catch (e) { AU.ctx = null; return; }
+  auLoad(AU.ctx, AU.buf);
 }
 const auOk = () => { if (!AU.ctx || !db.sound) return false; if (AU.ctx.state === 'running') return true; AU.ctx.resume().catch(() => {}); return false; };   // 컨트롤러만 쓰면 소리 장치가 잠든 채일 수 있다. 그때는 쌓아 두지 않는다
 function tone(f, dly, dur, type, vol, to) {
@@ -77,7 +91,21 @@ function hiss(dly, dur, vol, freq) {
   g.gain.setValueAtTime(vol || .4, w); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
   s.connect(f); f.connect(g); g.connect(AU.out); s.start(w); s.stop(w + dur + .02);
 }
-const SFX = {
+// 녹음 하나를 튼다. 같은 소리의 여러 벌(names) 가운데 바로 앞에 튼 것을 빼고 고르고, 빠르기와 세기를 조금씩 흔들어 같은 소리가 되풀이되지 않게 한다.
+// 녹음이 없으면 false(부른 쪽이 전자음으로 대신한다).
+function rec(names, o) {
+  const have = names.filter(n => AU.buf[n]); if (!have.length) return false;
+  if (!auOk()) return true;
+  o = o || {};
+  const pool = have.length > 1 ? have.filter(n => n !== AU.last[names[0]]) : have, n = pool[Math.floor(Math.random() * pool.length)];
+  AU.last[names[0]] = n;
+  const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain();
+  s.buffer = AU.buf[n]; s.playbackRate.value = (o.rate || 1) * (1 + (Math.random() - .5) * .07);
+  g.gain.value = (o.vol === undefined ? 1 : o.vol) * (1 + (Math.random() - .5) * .16);
+  s.connect(g); g.connect(AU.out); s.start(AU.ctx.currentTime + (o.dly || 0));
+  return true;
+}
+const OLD = {
   slap: () => { hiss(0, .05, .7, 900); tone(140, 0, .09, 'sine', .5, 60); },
   take: () => { hiss(0, .05, .6, 1100); tone(784, .05, .1, 'triangle', .25); tone(1175, .13, .16, 'triangle', .25); },
   full: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .28)),
@@ -87,6 +115,79 @@ const SFX = {
   coin: () => [1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, .12, 'sine', .2)),
   lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * .14, .25, 'triangle', .22))
 };
+const SLAP = ['slap1', 'slap2', 'slap3', 'slap4'], TAP = ['tap1', 'tap2', 'tap3'], FLIP = ['flip1', 'flip2'], SWEEP = ['sweep1', 'sweep2'];
+// 사건마다의 소리. 숫자는 초(언제) · 세기 · 빠르기. 진동(FEEL)과 같은 박자다.
+const SFX = {
+  pick: () => { rec(['pick'], { vol: .45 }) || OLD.slap(); },                                  // 손패 집기
+  slap: () => { rec(SLAP, { vol: .8 }) || OLD.slap(); },                                       // 내려놓기
+  flip: dly => { rec(FLIP, { dly, vol: .6 }); },                                               // 더미에서 한 장 뒤집기
+  take: () => { if (!rec(SLAP, { vol: .9 })) return OLD.take(); rec(SWEEP, { dly: .2, vol: .45 }); },   // 먹기: 착, 쓸어 가기
+  full: () => {                                                                                // 크게 먹기: 따닥, 쓸어 가기, 엽전
+    if (!rec(SLAP, { vol: 1, rate: .9 })) return OLD.full();
+    rec(SLAP, { dly: .1, vol: .5, rate: 1.14 }); rec(SWEEP, { dly: .24, vol: .45 }); rec(['coin2'], { dly: .36, vol: .55 });
+    [659, 784, 988, 1319].forEach((f, i) => tone(f, .3 + i * .08, .22, 'sine', .11));
+  },
+  missed: () => { if (!rec(SLAP, { vol: .7 })) return OLD.wrong(); tone(196, .13, .28, 'triangle', .13, 110); },   // 짝을 두고 그냥 내려놓음
+  wrong: () => { if (!rec(['thud'], { vol: .6 })) return OLD.wrong(); tone(196, .03, .28, 'triangle', .13, 110); },   // 헛손질
+  bad: () => {                                                                                 // 나쁜 짝을 먹음
+    if (!rec(SLAP, { vol: .95, rate: .86 })) return OLD.bad();
+    rec(['thud'], { dly: .07, vol: .7, rate: .85 }); tone(233, .1, .5, 'triangle', .15, 87); tone(247, .1, .5, 'sine', .08, 92);
+  },
+  ask: () => { rec(TAP, { vol: .55 }); rec(TAP, { dly: .17, vol: .45 }); },                    // 고? 스톱? (똑똑)
+  go: () => {
+    if (!rec(SLAP, { vol: 1, rate: .86 })) return OLD.go();
+    rec(['coin2'], { dly: .13, vol: .6 }); tone(523, .06, .1, 'triangle', .13); tone(784, .16, .25, 'triangle', .13);
+  },
+  coin: () => {                                                                                // 이겨서 엽전을 쓸어 옴
+    if (!rec(['coin1'], { vol: .9 })) return OLD.coin();
+    rec(SWEEP, { dly: .08, vol: .35 }); rec(['coin2'], { dly: .4, vol: .6 }); [1319, 1568, 2093].forEach((f, i) => tone(f, .1 + i * .07, .14, 'sine', .09));
+  },
+  lose: () => {
+    if (!rec(SWEEP, { vol: .65, rate: .9 })) return OLD.lose();
+    rec(['coin2'], { dly: .22, vol: .35, rate: .82 }); [392, 330, 262].forEach((f, i) => tone(f, .1 + i * .14, .25, 'triangle', .12));
+  },
+  deal: () => { if (!rec(['shuf'], { vol: .9 })) return; for (let i = 0; i < 4; i++) rec(TAP, { dly: .66 + i * .075, vol: .35 + i * .05 }); }   // 판 시작: 섞고 돌린다
+};
+
+// ---------- 손맛(진동) ----------
+// 사건 하나 = [언제 ms, 길이 ms, 가벼운 결(빠른 모터), 묵직한 결(느린 모터)] 여러 줄. 소리와 같은 박자다.
+// 내 수는 또렷하게, 상대 수는 판이 울리는 만큼만. 틀렸을 때는 묵직한 결만 두 번(가벼운 결 없음)이라 맞았을 때와 손으로 가려진다.
+const FEEL = {
+  pick: [[0, 16, .3, 0]],                                                    // 톡
+  slap: [[0, 46, .5, .75]],                                                  // 착
+  take: [[0, 52, .6, .9], [200, 130, .28, 0]],                               // 착, 쓰윽
+  big: [[0, 70, .8, 1], [100, 40, .6, .55], [240, 110, .3, 0], [360, 20, .55, 0], [440, 20, .5, 0], [520, 20, .45, 0]],   // 따닥, 쓰윽, 짤랑 짤랑 짤랑
+  missed: [[0, 46, .5, .7], [170, 60, 0, .45]],                              // 착, 그리고 둔하게 한 번
+  wrong: [[0, 60, 0, .5], [130, 60, 0, .4]],                                 // 둔하게 두 번
+  bad: [[0, 80, .4, 1], [90, 260, 0, .55]],                                  // 쿵, 길게 가라앉음
+  flip: [[120, 22, .4, .15]],                                                // 뒤집은 패가 놓이는 순간
+  ask: [[0, 60, 0, .55], [170, 60, 0, .38]],                                 // 고? 스톱? 두근
+  go: [[0, 64, .7, 1], [130, 28, .6, 0]],                                    // 쾅, 짤랑
+  oppGo: [[0, 40, .5, 0], [120, 40, .5, 0], [240, 90, .3, .6]],              // 상대의 고: 따 따 쿵
+  win: [[0, 26, .6, 0], [90, 24, .55, 0], [170, 24, .55, 0], [240, 22, .5, 0], [300, 22, .5, 0], [400, 70, .4, .7]],   // 엽전이 쏟아지고 묵직하게 끝
+  lose: [[0, 120, 0, .7], [120, 120, 0, .4], [240, 140, 0, .2]],             // 힘이 빠져나감
+  deal: [[0, 90, .3, 0], [210, 90, .3, 0], [420, 90, .3, 0], [660, 14, .4, 0], [735, 14, .4, 0], [810, 14, .45, 0], [885, 16, .5, .2]],   // 섞기 셋, 돌리기 넷
+  opp: [[0, 20, .22, 0]],                                                    // 상대가 내려놓음
+  oppTake: [[0, 40, .25, .32]]                                               // 상대가 먹음
+};
+function buzz(ms, weak, strong) {
+  try {
+    if (window.__feel) window.__feel.push([ms, weak, strong]);                 // 검사가 읽는 기록
+    if (PAD.on) Array.from(navigator.getGamepads()).forEach(p => {
+      const m = p && p.vibrationActuator; if (!m || !m.playEffect) return;
+      const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {});
+    });
+    else if (navigator.vibrate && Math.max(weak, strong) >= .3) navigator.vibrate(Math.max(12, Math.round(ms * (.5 + .5 * Math.max(weak, strong)))));   // 휴대폰: 세기가 없으니 길이로 옮기고, 아주 여린 것은 뺀다
+  } catch (e) { /* 떨지 못하는 기기 */ }
+}
+function feel(name, dly) {
+  if (!db.buzz) return;
+  const run = G.run;
+  FEEL[name].forEach(([at, ms, weak, strong]) => {
+    const fire = () => { if (run === G.run && db.buzz) buzz(ms, weak, strong); }, t = at + (dly || 0);
+    if (t <= 0) fire(); else setTimeout(fire, t);
+  });
+}
 
 // ---------- 상태 ----------
 const G = { S: null, sel: null, known: new Set(), peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, ovKeys: null, ovId: '', ovTab: 0 };
@@ -129,6 +230,9 @@ function render() {
   $('pile0').innerHTML = pileHtml(0); $('pile1').innerHTML = pileHtml(1);
   $('stockN').textContent = `더미 ${S.stock.length}장`; $('stock').style.visibility = S.stock.length ? 'visible' : 'hidden';
   $('flipBox').innerHTML = S.flip !== null ? cardHtml(S.flip, { btn: false, hand: true }) + '<span>뒤집은 패</span>' : '';
+  if (S.flip !== G.turned) { G.turned = S.flip; G.turnT = performance.now(); }
+  const fl = $('flipBox').firstElementChild, gone = performance.now() - G.turnT;      // 뒤집은 패는 소리와 같은 때에 넘어가며 나타난다. 그사이 화면을 다시 그려도 이어서 돈다
+  if (fl && !FAST && gone < FLIP_AT * 1000 + 160) { fl.classList.add('turn'); fl.style.animationDelay = Math.round(FLIP_AT * 1000 - gone) + 'ms'; }
   const canFloor = me && (S.phase === 'flip' || (S.phase === 'play' && G.sel !== null));
   $('floor').innerHTML = S.floor.map(c => cardHtml(c, { show: label, dis: !canFloor })).join('');
   $('hand').innerHTML = S.hands[0].map(c => cardHtml(c, { hand: true, cls: c === G.sel ? 'sel' : '', dis: !(me && S.phase === 'play') })).join('');
@@ -159,7 +263,8 @@ function newsHtml(r) {
   });
   return out.join('');
 }
-// 한 수의 결과를 글과 소리로
+// 한 수의 결과를 글 · 소리 · 진동으로
+const FLIP_AT = .34;                                              // 내려친 뒤 이만큼(초) 있다가 더미의 패가 뒤집힌다(style.css 의 .card.turn 과 같은 값)
 function note(who, r) {
   const S = G.S, mine = who === 0, sub = mine ? '' : '너구리가 ';
   G.news = '';
@@ -172,28 +277,29 @@ function note(who, r) {
     G.res = `<span class="${mine ? 'good' : ''}">${mine ? '먹었다!' : '너구리가 먹었어.'}</span> ${r.took.map(c => esc(nm(c))).join(' · ')} ${why}`;
     G.news = newsHtml(r);
     const big = r.full || r.news.some(i => i.kind === 'dan' || i.kind === 'chan' || i.kind === 'good');
-    if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); if (mine) buzz(260, .3, 1); }
-    else if (big) { SFX.full(); if (mine) buzz(180, .7, .7); } else { SFX.take(); if (mine) buzz(70, .6, .3); }
+    if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); feel(mine ? 'bad' : 'oppTake'); }
+    else if (big) { SFX.full(); feel(mine ? 'big' : 'oppTake'); } else { SFX.take(); feel(mine ? 'take' : 'oppTake'); }
     if (mine) r.took.slice(0, 2).forEach(c => mark(c, true));
   } else if (r.wrong) {
     const [a, b] = r.wrong; G.known.add(a); G.known.add(b); G.flash[a] = 'miss'; G.flash[b] = 'miss';
     G.res = `<span class="bad">${sub}헛손질.</span> ${esc(nm(a))}${pt(a, '은')} <b>${esc(grp(a).h)}</b>${marksTxt(a)}, ${esc(nm(b))}${pt(b, '은')} <b>${esc(grp(b).h)}</b>${marksTxt(b)}.`;
-    SFX.wrong(); if (mine) { buzz(200, .2, .8); mark(a, false); mark(b, false); S.slips.push({ kind: 'wrong', a, b }); }
+    SFX.wrong(); feel(mine ? 'wrong' : 'opp'); if (mine) { mark(a, false); mark(b, false); S.slips.push({ kind: 'wrong', a, b }); }
   } else {
     G.flash[r.card] = 'new';
     const c = r.card, could = r.could.filter(x => !poison(0, c, x)), also = r.also.filter(x => !poison(0, c, x));
-    if (!mine) { G.res = `너구리가 ${esc(nm(c))}${pt(c, '을')} 내려놓았어.`; SFX.slap(); }
+    if (!mine) { G.res = `너구리가 ${esc(nm(c))}${pt(c, '을')} 내려놓았어.`; SFX.slap(); feel('opp'); }
     else if (could.length) {
       G.known.add(c); could.forEach(x => { G.known.add(x); G.flash[x] = 'miss'; });
       G.res = `내려놓았어. <span class="bad">바닥에 짝이 있었어:</span> ${could.map(x => esc(nm(x))).join(' · ')} = <b>${esc(grp(c).h)}</b>.`;
-      SFX.wrong(); mark(c, false); S.slips.push({ kind: 'missed', a: c, b: could[0] });
+      SFX.missed(); feel('missed'); mark(c, false); S.slips.push({ kind: 'missed', a: c, b: could[0] });
     } else if (also.length) {
       const x = also[0], w = YK.link(S, c, x); G.known.add(c); G.known.add(x); G.flash[x] = 'miss';
       G.res = w.dan.length ? `내려놓았어. <span class="bad">바닥에 띠 짝이 있었어:</span> ${esc(nm(c))} ${esc(ribText(c, w.dan[0]))} · ${esc(nm(x))} ${esc(ribText(x, w.dan[0]))} = <b>${esc(danName(w.dan[0]))}</b>.`
         : `내려놓았어. <span class="bad">바닥에 光 짝이 있었어:</span> ${esc(nm(c))} · ${esc(nm(x))} = <b>${esc(D.six[S.six].h)} 引經藥</b>.`;
-      SFX.wrong(); mark(c, false); S.slips.push(w.dan.length ? { kind: 'dan', a: c, b: x, ct: w.dan[0] } : { kind: 'light', a: c, b: x });
-    } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); }
+      SFX.missed(); feel('missed'); mark(c, false); S.slips.push(w.dan.length ? { kind: 'dan', a: c, b: x, ct: w.dan[0] } : { kind: 'light', a: c, b: x });
+    } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); feel('slap'); }
   }
+  if (S.phase === 'flip') { SFX.flip(FLIP_AT); if (mine) feel('flip', FLIP_AT * 1000); }      // 낸 다음에는 더미에서 한 장이 뒤집힌다
 }
 
 // ---------- 차례 진행 ----------
@@ -209,12 +315,12 @@ async function advance() {
   await wait(G.news ? 1800 : S.phase === 'play' ? 1100 : 900); if (run !== G.run) return;      // 읽을 쪽지가 있으면 조금 더 기다린다
   if (S.phase === 'play') { const m = YK.aiPlay(S, 1); note(1, YK.play(S, 1, m.card, m.target)); }
   else if (S.phase === 'flip') { note(1, YK.resolve(S, 1, YK.aiFlip(S, 1))); }
-  else if (S.phase === 'go') { const go = YK.aiGo(S, 1); YK.decide(S, 1, go); G.news = ''; G.res = go ? '<span class="bad">너구리: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.' : '<span class="bad">너구리: 스톱!</span>'; if (go) SFX.go(); }
+  else if (S.phase === 'go') { const go = YK.aiGo(S, 1); YK.decide(S, 1, go); G.news = ''; G.res = go ? '<span class="bad">너구리: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.' : '<span class="bad">너구리: 스톱!</span>'; if (go) { SFX.go(); feel('oppGo'); } }
   return advance();
 }
 function pickHand(c) {
   if (!myTurn() || G.S.phase !== 'play') return;
-  G.sel = G.sel === c ? null : c; G.res = ''; G.news = ''; SFX.slap(); render();
+  G.sel = G.sel === c ? null : c; G.res = ''; G.news = ''; SFX.pick(); feel('pick'); render();
 }
 function pickFloor(t) {
   const S = G.S; if (!myTurn()) return;
@@ -235,6 +341,7 @@ function startRound() {
   G.res = `이번 판의 <b>光</b>은 <b>${esc(six.h)}</b> 引經藥 ${S.lights.length}장이야 (${six.ch.map(i => esc(D.chans[i].h)).join(' · ')}).`; G.news = '';
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!db.seen || !db.seen2) { db.seen = db.seen2 = true; save(); }
+  SFX.deal(); feel('deal');
   advance();
 }
 
@@ -246,7 +353,7 @@ const PADV = '<span class="fine padonly">▲▼ 글 넘기기 · B 닫기</span>
 const tallyHtml = (who, title) => { const sc = YK.score(G.S, who); return `<div><h4>${title}</h4><ul>${sc.items.map(i => `<li class="${i.pts < 0 ? 'minus' : ''}"><span>${esc(i.label)}</span><span>${i.pts > 0 ? '+' : ''}${i.pts}</span></li>`).join('') || '<li><span>아직 점수 없음</span><span></span></li>'}<li class="sum"><span>합계</span><span>${sc.total}점</span></li></ul></div>`; };
 function ovGo() {
   const S = G.S, sc = YK.score(S, 0).total, left = S.hands[0].length;
-  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; SFX.go(); buzz(140, .6, .6); advance(); };
+  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; SFX.go(); feel('go'); advance(); };
   const stop = () => { closeOv(); YK.decide(S, 0, false); advance(); };
   openOv(`<h2>${sc}점이 났어 · <span class="em">고? 스톱?</span></h2>
     <p><b>스톱</b>하면 지금 점수대로 이겨. <b>고</b>하면 판을 이어 가서 더 크게 먹을 수 있지만(고 한 번에 +1냥), 그 사이 너구리가 먼저 나면 두 배로 물어 줘야 해. 남은 손패 ${left}장.</p>
@@ -254,6 +361,7 @@ function ovGo() {
     <p class="fine padonly">방향 단추 ◀ ▶ 로 고르고 A 로 정해.</p>
     <div class="next"><button class="big gold" data-act="go">고<kbd class="keyonly">G</kbd><kbd class="padonly">◀</kbd></button><button class="big" data-act="stop">스톱<kbd class="keyonly">S</kbd><kbd class="padonly">▶</kbd></button></div>`, { KeyG: go, KeyS: stop }, 'go');
   G.go = go; G.stop = stop;
+  SFX.ask(); feel('ask');
 }
 const ownOf = c => G.S.piles[0].includes(c) ? ' me' : G.S.piles[1].includes(c) ? ' op' : '';
 function boardHtml(info) {
@@ -275,7 +383,7 @@ function reviewHtml(info) {
 function ovEnd() {
   const S = G.S, w = S.winner, pay = YK.payout(S), info = YK.roundInfo(S);
   db.rounds++;
-  if (w === 0) { db.wins++; db.money += pay.pts; SFX.coin(); } else if (w === 1) { db.money -= pay.pts; SFX.lose(); }
+  if (w === 0) { db.wins++; db.money += pay.pts; SFX.coin(); feel('win'); } else if (w === 1) { db.money -= pay.pts; SFX.lose(); feel('lose'); }
   let loan = '';
   if (db.money <= 0) { db.loans++; db.money = PURSE; loan = `<p>밑천이 떨어져서 너구리가 ${PURSE}냥을 꿔 줬어.</p>`; }
   G.stake = w < 0 ? Math.min(4, S.stake * 2) : 1; if (w >= 0) G.first = w;
@@ -355,7 +463,7 @@ function title() {
   $('scrGame').hidden = true; $('scrTitle').hidden = false;
   $('tastes').innerHTML = '<span class="fine">판</span>' + YK.TASTE.map((t, i) => `<button class="pill${db.taste === i ? ' on' : ''}" data-taste="${i}">${esc(t.name)}</button>`).join('');
   $('tasteNote').textContent = YK.TASTE[db.taste].note;
-  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔';
+  $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   $('best').textContent = db.rounds ? `엽전 ${db.money}냥 · ${db.rounds}판 ${db.wins}승${db.loans ? ' · 꾼 돈 ' + db.loans + '번' : ''}` : `밑천 ${PURSE}냥으로 시작해. 기록은 이 브라우저에만 남아.`;
   padNote(); padSync();
 }
@@ -383,7 +491,8 @@ document.addEventListener('click', e => {
   else if (a === 'groups') ovGroups();
   else if (a === 'close') closeOv();
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); }
-  else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.take(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
+  else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.slap(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
+  else if (a === 'buzz') { db.buzz = !db.buzz; save(); feel('slap'); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; }
   else if (a === 'put') { if (myTurn() && (G.S.phase === 'flip' || G.sel !== null)) pickFloor(null); }
   else if (a === 'help') useHelp();
   else if (a === 'go') G.go && G.go();
@@ -497,16 +606,6 @@ function padNote() {
 }
 function padPress() { const el = padShow(); if (el) el.click(); }
 function padEsc() { const f = G.ovKeys && G.ovKeys.Escape; if (f) { auInit(); f(); } }
-// 손맛: 패를 먹거나 헛손질했을 때 짧게 떤다(소리를 끄면 함께 꺼진다)
-function buzz(ms, weak, strong) {
-  if (!PAD.on || !db.sound) return;
-  try {
-    Array.from(navigator.getGamepads()).forEach(p => {
-      const m = p && p.vibrationActuator; if (!m || !m.playEffect) return;
-      const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {});
-    });
-  } catch (e) { /* 떨지 못하는 패드 */ }
-}
 // 한 번 읽고 움직인다. t 는 지금 시각(ms)
 function padStep(t) {
   const o = padRead();
@@ -549,5 +648,5 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 if (!PAD.blocked && !FAST) requestAnimationFrame(padLoop);       // 검사할 때는 검사가 한 걸음씩 부른다
-window.__yk = { G, YK, D, db: () => db, PAD, padStep };          // 검사용 창구
+window.__yk = { G, YK, D, db: () => db, PAD, padStep, AU, SFX, FEEL, FLIP_AT, auLoad };          // 검사용 창구
 })();
