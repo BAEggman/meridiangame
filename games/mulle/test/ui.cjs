@@ -248,6 +248,7 @@ async function playYear(page, o) {
     await page.waitForFunction(u => window.__ml.top('B') === u, s.u, { timeout: 9000 }); await page.keyboard.press('KeyJ');
     await phase(page, 'call'); await page.waitForTimeout(900); t = await st(page);
     ok(t.lives === 2 && t.A.top === s.d && t.A.th % 72 === 0 && t.A.shown === s.d, '진짜 빠르기: 틀린 물레가 맞는 칸까지 돌아가서 섬');
+    await require('../../kit/test/rec.cjs')(page, 'mulle', ok, { right: true, wrong: true, quiz: 3 });
     ok(page.errs.length === 0, '오류 없음(6) ' + page.errs.join(' | '));
     await ctx.close();
   }

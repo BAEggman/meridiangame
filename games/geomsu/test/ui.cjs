@@ -272,6 +272,7 @@ async function run(browser, kind) {
   await open(''); ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 끔' && await page.evaluate(() => JU.still === true), P('다시 열어도 꺼져 있다'));
   await page.click('#btnBuzz');
   ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.muted = true; JU.feel('press'); JU.fast = true; JU.muted = false; return got.length; }) === 1 && (await page.$eval('#btnBuzz', e => e.textContent)) === '진동 켬', P('다시 켜면 소리를 꺼도 떤다'));
+  await require('../../kit/test/rec.cjs')(page, 'geomsu', (c, m) => ok(c, P(m)), { done: true, right: true, wrong: /처방전$/, hint: '규정집' });
   ok(errs.length === 0, P('콘솔 오류 없음 ' + errs.join(' | ')));
   await ctx.close();
 }

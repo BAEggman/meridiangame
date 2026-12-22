@@ -25,6 +25,7 @@ const cellNote = b => JU.note(5 + D.bi[b]);            // 칸마다 제 음이 �
 
 // ---------- 처음 화면 ----------
 function title() {
+  ST.end('quit');                                          // 하루를 마감하기 전에 나오면 그만둔 판으로 남는다
   pulseStop(); G.S = null; G.busy = false; JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
   $('chapters').innerHTML = D.chapters.map(ch => {
@@ -46,6 +47,7 @@ function start(ci) {
   JU.unlock();
   const ch = D.chapters[ci], rec = db.ch[ch.id], seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   G.S = GG.day(ci, seed, db, { freeBook: !(rec && rec.days) });
+  ST.begin('gogae', { mode: ch.sub || '진료', name: ch.title, n: ci + 1 });      // 한의카드 플레이 통계(../kit/stats.js): 하루가 한 판
   G.shown = 0; G.busy = false; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   $('beads').innerHTML = Array.from({ length: R.beads }, () => '<span class="bead"></span>').join('');
@@ -176,7 +178,7 @@ function ask(b) {
 function askWhy() {
   const S = G.S; if (!S || S.phase !== 'ask' || S.cur.why) return;
   if (!GG.canWhy(S)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${R.why}알은 있어야 여쭐 수 있다`); return; }
-  GG.why(S);
+  GG.why(S); ST.hint('스승');
   JU.play('wood', { f: JU.note(3), g: .4 }); JU.play('brush', { at: .05, g: .22, dur: .3 }); JU.feel('press'); JU.feel('brush', { at: .06 }); JU.play('pluck', { at: .12, f: JU.note(2), g: .26, dur: .9, vib: 5 }); JU.play('pluck', { at: .3, f: JU.note(5), g: .22, dur: .9, vib: 5 });
   drawWhy(); drawHud(); note();
   JU.enter($('whyOut'), { x: -10, y: 0, ms: 260 });
@@ -195,6 +197,9 @@ async function pick(di) {
   G.busy = true; JU.rush = false;
   const st0 = S.streak, res = GG.pick(S, di), ok = res.ok, el = $('drawers').querySelector(`[data-d="${di}"]`), stamp = $('stamp');
   G.res = res;
+  { // 통계의 열쇠: rx/처방 = 이 증상 묶음의 처방. 스승 · 의서를 썼거나 덧나서 다시 온 환자는 도움으로 남는다
+    const t = res.truth, k = ['rx/' + t.main, `${(t.why.length ? t.why : t.signs.slice(0, 3)).join(' · ')} → ${t.main}`];
+    ST.ask({ right: ok ? [k] : [], wrong: ok ? [] : [k], hint: !!S.cur.helped, q: t.signs.join(' · '), a: res.picked.main }); }
   pulseStop();
   JU.play('slide', { g: .34 }); JU.feel('slide');
   Array.from($('drawers').children).forEach(d => d.classList.add(d === el ? 'pulled' : 'dim'));
@@ -270,7 +275,7 @@ function next() {
 async function endDay() {
   pulseStop();
   const S = G.S, r = GG.result(S), ch = GG.chapter(S);
-  GG.note(db, S);
+  GG.note(db, S); ST.end(r.pass ? 'clear' : 'loss', { points: r.profit });
   const rec = db.ch[ch.id] || (db.ch[ch.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
   rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
   $('slip').hidden = true; G.busy = true; JU.rush = false;
@@ -326,7 +331,7 @@ function openBook(ci) {
     if (S.phase === 'ask') {                                 // 진료 중에 펴면 구슬이 든다(그 장의 첫날 · 그 환자에게 이미 폈으면 거저)
       const cost = GG.bookCost(S);
       if (!GG.canBook(S)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${cost}알은 있어야 의서를 편다`); return; }
-      GG.book(S); paid = cost;
+      GG.book(S); paid = cost; ST.hint('의서');
       if (cost) { JU.play('clack', { g: .22 }); JU.play('clack', { g: .2, at: .07, f: 1400 }); JU.feel('tap'); JU.feel('tap', { at: .07 }); }
       drawHud(); drawWhy(); note();
     }

@@ -146,6 +146,7 @@ async function playDay(page, key) { const s = await st(page); for (const o of s.
   await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-phone-dayend.png') });
   await page.tap('#ovBody [data-act="next"]'); await page.tap('[data-act="book"]');
   await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-phone-book.png') });
+  await require('../../kit/test/rec.cjs')(page, 'danro', ok, { right: true, hint: '도감' });
   ok(page.errs.length === 0, '휴대폰: 콘솔 오류 없음: ' + page.errs.join(' | '));
   await page.context().close();
 

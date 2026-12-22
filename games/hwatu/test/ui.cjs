@@ -337,6 +337,7 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   const fits = await page.evaluate(() => { const b = document.getElementById('ovBody').getBoundingClientRect(), body = document.getElementById('ovBody'); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight + 0.5 && body.scrollWidth <= body.clientWidth; });
   ok(fits, '휴대폰: 끝 창이 화면 안');
   await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-phone-end.png') });
+  await require('../../kit/test/rec.cjs')(page, 'hwatu', ok, { done: true, right: true, shown: true, hint: '이름표 보기' });
   ok(page.errs.length === 0, '휴대폰: 콘솔 오류 없음: ' + page.errs.join(' | '));
   await page.context().close();
 

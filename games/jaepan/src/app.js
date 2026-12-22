@@ -36,6 +36,7 @@ const still = el => { if (el && el.getAnimations) el.getAnimations().forEach(a =
 
 // ---------- 처음 화면 ----------
 function title() {
+  ST.end('quit');                                          // 하루를 마감하기 전에 나오면 그만둔 판으로 남는다
   bedStop(); G.S = null; G.run = false; G.busy = false; G.cd = false; G.type++; JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
   $('days').innerHTML = DAYS.map((d, i) => {
@@ -58,10 +59,15 @@ function padNote(st) {
 }
 
 // ---------- 하루 시작 ----------
+// ---------- 한의카드 플레이 통계에 남기는 기록(../kit/stats.js) ----------
+// 열쇠: is/날/피고/증언 = 그 증언(성질 · 증상)이 누구의 것인가. 지목은 들은 고변마다, 대질은 가른 증언마다 남는다. 족보를 편 사건은 도움으로 남는다
+const stIs = (day, who, st) => ['is/' + day.id + '/' + who.s + '/' + st.t, `${st.t} → ${who.s}`];
+
 function start(di) {
   JU.unlock();
   const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   G.S = JP.day(di, seed, db.f, { pace: db.pace });
+  ST.begin('jaepan', { mode: '재판', name: DAYS[di].han, n: di + 1 });
   G.shown = 0; G.run = false; G.busy = false; G.ended = false; G.lv = 0; G.mute = 0; G.cd = false; G.type++; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   drawYard(); $('duel').hidden = true; $('yard').hidden = false; $('plaint').hidden = false;
@@ -224,6 +230,7 @@ async function accuse(i) {
   const day = DAYS[S.di], c = S.cur, el = sus(i); if (!el || !day.yard[i]) return;
   G.busy = true; JU.rush = false; stopType();
   const st0 = S.streak, res = JP.accuse(S, i), x = day.yard[c.x], all = Array.from($('yard').querySelectorAll('.sus'));
+  { const ks = c.clues.slice(0, c.shown).map(q => stIs(day, x, q)); ST.ask({ right: res.ok ? ks : [], wrong: res.ok ? [] : ks, hint: !!c.helped, q: c.clues.slice(0, c.shown).map(q => q.t).join(' · '), a: day.yard[i].s }); }
   all.forEach(b => { b.disabled = true; }); $('btnMore').disabled = true; drawHud();
   el.classList.add('aim'); JU.play('fan', { g: .32 }); JU.feel('fan');
   cry(el, '네 이놈!', 'red'); note('');
@@ -300,6 +307,7 @@ function tickDuel(force) {
   const r = JP.beat(S); if (!r) return null;
   $('beats').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < r.left));
   if (r.left > 0) { if (r.left <= 3) { $('beats').classList.add('hurry'); JU.punch($('stmt').firstElementChild, { s: 1.035, ms: 130 }); } return r; }
+  { const day = DAYS[S.di], c = S.cur; if (c && r.st) ST.ask({ shown: [stIs(day, day.yard[r.own === 'x' ? c.x : c.rival], r.st)], miss: true, hint: !!c.helped, q: r.st.t, a: '못 가름' }); }      // 북이 다 울릴 때까지 못 가른 증언은 답만 본 것으로
   duelMiss(r); return r;
 }
 // 증언을 한쪽으로 쳐 보낸다. dir = 'l' · 'r'
@@ -309,6 +317,7 @@ async function sort(dir) {
   const side = (dir === 'l') !== c.flip ? 'x' : 'y', btn = $(dir === 'l' ? 'btnL' : 'btnR'), st = c.duel[c.at];
   G.busy = true; G.cd = false; JU.rush = false;
   const res = JP.sort(S, side);
+  if (res) { const day = DAYS[S.di], k = stIs(day, day.yard[res.own === 'x' ? c.x : c.rival], res.st); ST.ask({ right: res.ok ? [k] : [], wrong: res.ok ? [] : [k], hint: !!c.helped, q: res.st.t, a: day.yard[side === 'x' ? c.x : c.rival].s }); }
   note(''); btn.classList.add('down'); JU.play('fan', { g: .26 }); JU.feel('tap');
   const a = JU.mid(card), b = JU.mid(btn);
   const fly = anim(card, [{ transform: 'translate(0,0) scale(1) rotate(0deg)' }, { transform: `translate(${((b.x - a.x) * .86).toFixed(0)}px,${((b.y - a.y) * .7).toFixed(0)}px) scale(.5) rotate(${dir === 'l' ? -9 : 9}deg)` }], { duration: 110, easing: 'cubic-bezier(.5,0,.95,.6)', fill: 'forwards' });
@@ -434,7 +443,7 @@ async function endDay() {
   const S = G.S; if (!S || G.ended) return;
   G.ended = true; G.run = false; G.busy = true; G.cd = false; JU.rush = false; bedStop();
   const r = JP.result(S), day = DAYS[S.di];
-  JP.note(db, S);
+  JP.note(db, S); ST.end(r.closed ? 'loss' : r.pass ? 'clear' : 'loss', { points: r.profit });
   const rec = db.day[day.id] || (db.day[day.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
   rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
   say(''); note('');
@@ -508,7 +517,7 @@ function openBook(di) {
   let used = false;
   if (S && G.run) {
     if (S.phase === 'duel') { JU.play('rim', { g: .2 }); JU.feel('deny'); note('대질 중에는 족보를 못 편다', true); return; }
-    if (S.phase === 'hear') { JP.book(S); used = true; $('plaint').classList.add('helped'); }
+    if (S.phase === 'hear') { JP.book(S); ST.hint('족보'); used = true; $('plaint').classList.add('helped'); }
   }
   JU.play('paper', { g: .3, dur: .16 }); JU.feel('page');
   ov('book', bookBody(di === undefined ? S.di : di, used), back);
