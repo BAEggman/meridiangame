@@ -13,14 +13,14 @@ const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buff
 assert.equal(raw.length,8);
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 
-// The chooser: six versions, each applied on top of the one before it. The newest is the default.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0');
+// The chooser: the six versions up to this one, each applied on top of the one before it. The newest is the default
+// (check-maek.cjs has 2.8.0).
+assert.equal(ruleSets.slice(0,6).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0');
 assert.equal(ruleSets[5][1],'손끝 단서');assert.equal(ruleSets[5][2],touchRules);
-for(const [value,level] of [[null,5],['',5],['9.9.9',5],['2.7.0',5],['2.6.0',4],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,ruleSets.length-1],['',ruleSets.length-1],['9.9.9',ruleSets.length-1],['2.7.0',5],['2.6.0',4],['2.5.0',3],['2.4.0',2],['on',1],['2.3.0',1],['off',0],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 // It is written for the clue and the shown answer of 2.3.0.
 assert.throws(()=>touchRules(raw[0],0),/Unrecognized touch rule/);
 // The hub: the play log keeps a tremble that tells links as its own event, and the stats desk counts the sweeps by gate.
-assert(html.includes('<title>한의학 카드게임 2.7.0 '));
 assert(html.includes("after(\"function tcFelt(ids,opened){\",code(()=>trace('feel',{exposed:ids.map(n=>statsKey(edges[n])),sweep:!!opened})));"));
 assert(html.includes("if(e.kind==='feel'&&e.sweep)g.feels++;"));assert(html.includes("(g.feels?'　손 단서 '+g.feels+'회':'')"));
 

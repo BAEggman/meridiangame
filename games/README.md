@@ -19,7 +19,7 @@
 
 ## 짜임
 
-게임 폴더는 `maek/` 을 빼고 모두 같은 꼴이다(`maek/` 은 `index.html` 이 곧 원본이고 직접 고친다 · 그 폴더의 `README.md`).
+게임 폴더는 `maek/` 을 빼고 모두 같은 꼴이다(`maek/` 은 `index.html` 이 곧 원본이고 직접 고친다 · 그 폴더의 `README.md`). `maek/` 의 표는 한의카드 2.8.0 에서 풍뢰패의 일곱째 묶음 「二十八脈」이 되므로, 표를 고치면 그 README 에 적힌 두 명령을 돌린다.
 
 - `gen_data.py` : 덱에서 그 게임이 쓰는 글자만 뽑아 `data.json` 을 만든다.
 - `src/core.js` : 규칙(화면 없이 node 로도 돈다) · `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면.
