@@ -27,6 +27,7 @@
 - `src/core.js` : 규칙(화면 없이 node 로도 돈다) · `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면.
 - `build.py --site` : 위의 것을 줄이지 않고 그대로 `index.html` 한 파일로 묶는다. **`index.html` 을 직접 고치지 말고 `src/` 를 고친 뒤 다시 묶는다.**
 - `kit/` : `danro` · `mulle` · `gogae` · `geomsu` · `jaepan` 이 함께 쓰는 틀. `sounds.js` = 녹음한 물건 소리 23개(Kenney · CC0 · `gen_sounds.py` 가 만듦), `juice.js` = 소리 · 박자 · 멈칫 · 흔들림 · 떨림 무늬 22가지(`JU.FEEL`), `pad.js` = 컨트롤러로 단추 사이를 옮겨 다니기. 이 다섯의 `build.py` 가 `../kit/` 을 함께 묶는다. `node kit/test/sound.cjs` 로 소리와 떨림 표를 검사한다. 자세한 것은 `kit/README.md`. `stats.js` = 한의카드 플레이 통계에 판을 적는 장치(일곱 게임 모두 · `hwatu` 는 이것만 함께 묶고 `maek` 은 `<script src>` 로 읽는다).
+- 화면 크기: `gogae` · `geomsu` · `jaepan` 은 창이 커지면 글자 · 칸 · 여백이 같은 비율로 커진다(`kit/fit.py` 가 묶을 때 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다 · 원본 `src/style.css` 는 px 그대로 · 얼마나 커질지는 게임마다 `build.py` 의 `BASE` · `kit/README.md`).
 - 소리와 진동: 여섯 게임 모두 물건 소리는 녹음이고, 진동은 소리와 같은 박에 온다. 처음 화면의 「진동 켬」으로 소리와 따로 끈다. 컨트롤러가 없으면 되는 휴대폰이 떤다. 귀와 손으로는 확인하지 못했다(숫자로만 맞춤).
 - `test/core.test.cjs` : 규칙 검사와 가상 대국 · `test/ui.cjs` : 화면을 눌러 보는 검사(Playwright) · `test/look*.cjs` : 화면 사진(`shots/` · 저장소에는 안 넣음).
 

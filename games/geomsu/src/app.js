@@ -244,7 +244,7 @@ async function stamp(kind) {
     const up = Math.min(6, S.streak);
     JU.play('run', { notes: [5, 7, 9].map(n => n + up).concat(up > 2 ? [12 + up] : []), at: .05, gap: .065 });
     if (S.streak > st0) JU.punch($('runN'), { s: 1.5 });
-    if (G.lv > lv0) { JU.play('chime', { f: JU.note(12 + G.lv * 2), g: .16, at: .28 }); const m = JU.mid($('hudRun')); JU.float(m.x, m.y + 26, '가락이 한 겹 붙는다', { rise: 60, ms: 900 }); }
+    if (G.lv > lv0) { JU.play('chime', { f: JU.note(12 + G.lv * 2), g: .16, at: .28 }); const m = JU.mid($('hudRun')); JU.float(m.x, m.y + 26 * JU.unit(), '가락이 한 겹 붙는다', { rise: 60, ms: 900 }); }
     if (res.type === 'caught') {
       ink.classList.add('tucked');
       if (S.phase === 'fix') { redraw({ frozen: true, caught: res.mark }); showFix(); G.busy = false; PD.sync(); return; }      // 고쳐 적기를 기다린다
@@ -330,11 +330,11 @@ function earn(from, n) {
   const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .18 }); JU.feel('coin'); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
   if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
   const a = JU.mid(from), b = JU.mid(to);
-  JU.float(a.x, a.y - 30, `+${n}냥`, { rise: 170 });
+  JU.float(a.x, a.y - 30 * JU.unit(), `+${n}냥`, { rise: 170 });
   for (let i = 0; i < n; i++) {
     const c = document.createElement('i'); c.className = 'flycoin'; document.body.appendChild(c);
-    const dx = (Math.random() - .5) * 90, dy = -30 - Math.random() * 60;
-    const an = c.animate([{ transform: `translate(${a.x - 7}px,${a.y - 7}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - 7 + dx}px,${a.y - 7 + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - 7}px,${b.y - 7}px) scale(.7)`, opacity: 1 }], { duration: 400, delay: 40 + i * Math.max(30, 56 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
+    const u = JU.unit(), h = 7 * u, dx = (Math.random() - .5) * 90 * u, dy = (-30 - Math.random() * 60) * u;      // 엽전의 반 너비 · 튀는 거리도 화면 배율만큼
+    const an = c.animate([{ transform: `translate(${a.x - h}px,${a.y - h}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - h + dx}px,${a.y - h + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - h}px,${b.y - h}px) scale(.7)`, opacity: 1 }], { duration: 400, delay: 40 + i * Math.max(30, 56 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
     an.onfinish = () => { c.remove(); land(i); };
   }
 }
