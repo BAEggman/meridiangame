@@ -116,7 +116,7 @@ function drawAll() { drawHud(); drawWho(); drawChart(); drawWhy(); drawDrawers()
 // 맥 칸을 묻기 전에는 보통 맥이 뛴다. 물으면 그 환자의 맥으로 바뀌고 네 번은 크게 들린다.
 function dot() {
   const p = $('pulse'); if (!p || JU.fast || !p.animate) return;
-  p.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,.55)' }, { transform: `scale(${1 + .3 * Math.min(1.6, G.pulse.g)})`, boxShadow: '0 0 0 9px rgba(207,61,42,0)', offset: .28 }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,0)' }], { duration: 300 });
+  p.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,.55)' }, { transform: `scale(${1 + .3 * Math.min(1.6, G.pulse.g)})`, boxShadow: `0 0 0 ${9 * JU.unit()}px rgba(207,61,42,0)`, offset: .28 }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,0)' }], { duration: 300 });
 }
 // 맥이 손에 뛴다(맥 칸을 물은 뒤 크게 들리는 네 번). 깊은 맥(沈)은 묵직한 결로, 뜬 맥(浮)은 가벼운 결로 · 팽팽한 맥은 짧게 · 弦은 끝에 가는 떨림 · 滑은 한 번 더 민다
 function throb(p) {
@@ -235,11 +235,11 @@ function earn(from, n) {
   const land = i => { if (G.S !== S) return; if (G.shown < S.coins) G.shown++; $('coinN').textContent = G.shown; JU.play('coin', { i, g: .2 }); JU.feel('coin'); JU.punch($('coinN'), { s: 1.3, ms: 140 }); };
   if (JU.fast || JU.calm || !from.animate) { G.shown = S.coins; $('coinN').textContent = G.shown; JU.play('coin'); return; }
   const a = JU.mid(from), b = JU.mid(to);
-  JU.float(a.x, a.y - 30, `+${n}냥`, { rise: 190 });
+  JU.float(a.x, a.y - 30 * JU.unit(), `+${n}냥`, { rise: 190 });
   for (let i = 0; i < n; i++) {
     const c = document.createElement('i'); c.className = 'flycoin'; document.body.appendChild(c);
-    const dx = (Math.random() - .5) * 90, dy = -30 - Math.random() * 60;
-    const an = c.animate([{ transform: `translate(${a.x - 7}px,${a.y - 7}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - 7 + dx}px,${a.y - 7 + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - 7}px,${b.y - 7}px) scale(.7)`, opacity: 1 }], { duration: 430, delay: 60 + i * Math.max(34, 62 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
+    const u = JU.unit(), h = 7 * u, dx = (Math.random() - .5) * 90 * u, dy = (-30 - Math.random() * 60) * u;      // 엽전의 반 너비 · 튀는 거리도 화면 배율만큼
+    const an = c.animate([{ transform: `translate(${a.x - h}px,${a.y - h}px) scale(.3)`, opacity: 0 }, { transform: `translate(${a.x - h + dx}px,${a.y - h + dy}px) scale(1.15)`, opacity: 1, offset: .32 }, { transform: `translate(${b.x - h}px,${b.y - h}px) scale(.7)`, opacity: 1 }], { duration: 430, delay: 60 + i * Math.max(34, 62 - i * 3), easing: 'cubic-bezier(.45,0,.65,1)', fill: 'both' });
     an.onfinish = () => { c.remove(); land(i); };
   }
 }

@@ -428,10 +428,19 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
   JU.cadence = async (items, fn, o = {}) => { let g = o.gap || 150; for (let i = 0; i < items.length; i++) { await fn(items[i], i); await JU.wait(g); g = Math.max(o.min || 60, g * (o.accel || .9)); } };
 
   // ---------- 움직임 ----------
+  // 화면 배율: 스타일이 --u(설계 1px 의 실제 길이 · kit/fit.py)를 정해 둔 게임에서는 흔들림 · 튀는 조각도 같은 배율로 키운다. 안 정한 게임은 1.
+  let unit = 0, probe = null;
+  JU.unit = () => {
+    if (unit) return unit;
+    if (!doc || !doc.body) return 1;
+    if (!probe) { probe = doc.createElement('i'); probe.setAttribute('aria-hidden', 'true'); probe.style.cssText = 'position:fixed;left:0;top:0;width:calc(100 * var(--u, 1px));height:0;visibility:hidden;pointer-events:none'; doc.body.appendChild(probe); root.addEventListener('resize', () => { unit = 0; }); }
+    unit = probe.getBoundingClientRect().width / 100 || 1;
+    return unit;
+  };
   const anim = (el, frames, opt) => { if (!el || !el.animate || JU.fast) return null; try { return el.animate(frames, opt); } catch (e) { return null; } };
   // 흔들림: 세게 맞은 판이 덜덜 떨다 멎는다
   JU.shake = (el, o = {}) => {
-    const p = (o.power || 8) * (JU.calm ? .25 : 1), n = o.n || 7, fr = [{ transform: 'translate(0,0)' }];
+    const p = (o.power || 8) * JU.unit() * (JU.calm ? .25 : 1), n = o.n || 7, fr = [{ transform: 'translate(0,0)' }];
     for (let i = 1; i < n; i++) { const k = 1 - i / n, sx = (i % 2 ? 1 : -1) * p * k, sy = ((i * 7) % 3 - 1) * p * .55 * k; fr.push({ transform: `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) rotate(${((o.rot || 0) * k * (i % 2 ? 1 : -1)).toFixed(2)}deg)` }); }
     fr.push({ transform: 'translate(0,0)' });
     return anim(el, fr, { duration: o.ms || 280, easing: 'linear' });
@@ -443,8 +452,8 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
   // 떨어져 꽂힘: 위에서 크게 내려와 쾅(도장)
   JU.slam = (el, o = {}) => anim(el, [{ transform: `scale(${o.from || 2.6}) rotate(${o.rot0 || -14}deg)`, opacity: 0 }, { transform: `scale(.92) rotate(${o.rot || -6}deg)`, opacity: 1, offset: .55 }, { transform: `scale(1.05) rotate(${o.rot || -6}deg)`, offset: .75 }, { transform: `scale(1) rotate(${o.rot || -6}deg)`, opacity: 1 }], { duration: o.ms || 220, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
   // 들어옴 · 나감
-  JU.enter = (el, o = {}) => anim(el, [{ transform: `translate(${o.x || 0}px,${o.y === undefined ? 14 : o.y}px) scale(${o.s || .96})`, opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,.9,.3,1.2)', delay: o.delay || 0, fill: 'backwards' });
-  JU.leave = (el, o = {}) => anim(el, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${o.x || 0}px,${o.y === undefined ? -18 : o.y}px) rotate(${o.rot || 0}deg)`, opacity: 0 }], { duration: o.ms || 200, easing: 'ease-in', fill: 'forwards' });
+  JU.enter = (el, o = {}) => anim(el, [{ transform: `translate(${(o.x || 0) * JU.unit()}px,${(o.y === undefined ? 14 : o.y) * JU.unit()}px) scale(${o.s || .96})`, opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,.9,.3,1.2)', delay: o.delay || 0, fill: 'backwards' });
+  JU.leave = (el, o = {}) => anim(el, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${(o.x || 0) * JU.unit()}px,${(o.y === undefined ? -18 : o.y) * JU.unit()}px) rotate(${o.rot || 0}deg)`, opacity: 0 }], { duration: o.ms || 200, easing: 'ease-in', fill: 'forwards' });
   JU.mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
   // ---------- 번쩍 · 조각 · 떠오르는 글 ----------
@@ -480,12 +489,12 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
   // 조각이 튄다. shape: dot(먹물 · 불티) · shard(종잇조각) · coin(엽전)
   JU.burst = (x, y, o = {}) => {
     if (JU.fast || !layer()) return;
-    const n = Math.round((o.n || 14) * (JU.calm ? .4 : 1)), cols = o.colors || ['#fff'], now = root.performance.now(), sp = o.speed || 320, a0 = o.angle === undefined ? -Math.PI / 2 : o.angle, spread = o.spread === undefined ? Math.PI * 2 : o.spread;
-    for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * spread, v = sp * (.35 + Math.random() * .65); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: o.grav === undefined ? 900 : o.grav, drag: o.drag || 1.6, size: (o.size || 4) * (.6 + Math.random() * .7), color: cols[i % cols.length], life: (o.life || 600) * (.7 + Math.random() * .5), t0: now, t: now, a: Math.random() * 6.28, spin: (Math.random() - .5) * 14, shape: o.shape || 'dot', shrink: o.shrink !== false }); }
+    const n = Math.round((o.n || 14) * (JU.calm ? .4 : 1)), cols = o.colors || ['#fff'], now = root.performance.now(), u = JU.unit(), sp = (o.speed || 320) * u, a0 = o.angle === undefined ? -Math.PI / 2 : o.angle, spread = o.spread === undefined ? Math.PI * 2 : o.spread;
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.random() - .5) * spread, v = sp * (.35 + Math.random() * .65); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, grav: (o.grav === undefined ? 900 : o.grav) * u, drag: o.drag || 1.6, size: (o.size || 4) * u * (.6 + Math.random() * .7), color: cols[i % cols.length], life: (o.life || 600) * (.7 + Math.random() * .5), t0: now, t: now, a: Math.random() * 6.28, spin: (Math.random() - .5) * 14, shape: o.shape || 'dot', shrink: o.shrink !== false }); }
     if (!raf) raf = root.requestAnimationFrame(draw);
   };
   // 둥근 물결이 퍼진다(친 자리)
-  JU.ring = (x, y, o = {}) => { if (JU.fast || JU.calm || !layer()) return; const now = root.performance.now(); parts.push({ ring: true, x, y, r0: o.r0 || 8, r1: o.r || 90, size: o.size || 6, color: o.color || '#fff', life: o.life || 380, t0: now, t: now }); if (!raf) raf = root.requestAnimationFrame(draw); };
+  JU.ring = (x, y, o = {}) => { if (JU.fast || JU.calm || !layer()) return; const now = root.performance.now(), u = JU.unit(); parts.push({ ring: true, x, y, r0: (o.r0 || 8) * u, r1: (o.r || 90) * u, size: (o.size || 6) * u, color: o.color || '#fff', life: o.life || 380, t0: now, t: now }); if (!raf) raf = root.requestAnimationFrame(draw); };
   // 번쩍
   JU.flash = (color, o = {}) => { if (JU.fast || !layer()) return; flashEl.style.background = color || '#fff'; anim(flashEl, [{ opacity: (o.a || .35) * (JU.calm ? .4 : 1) }, { opacity: 0 }], { duration: o.ms || 180, easing: 'ease-out' }); };
   // 글이 떠올랐다 사라진다(+3냥 같은 것)

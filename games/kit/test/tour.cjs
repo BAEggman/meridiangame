@@ -1,0 +1,100 @@
+// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 세 게임(스무고개 · 검수대 · 재판)의 가장 꽉 차는 화면들을 같은 차례로 돈다.
+//   const { TOURS, open, rects, over } = require('./tour.cjs');
+//   for await (const name of TOURS.gogae(page)) { … }      화면 하나에 이를 때마다 이름을 준다(씨앗이 같으면 늘 같은 화면)
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '../..');
+const file = g => process.env.FIT_ROOT ? path.join(process.env.FIT_ROOT, g + '.html') : ['dist/index.html', 'index.html'].map(p => path.join(ROOT, g, p)).find(p => fs.existsSync(p));
+
+async function open(browser, g, opt, at) {
+  const ctx = await browser.newContext(opt), page = await ctx.newPage(); page.errs = [];
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) page.errs.push(m.text()); });
+  page.on('pageerror', e => page.errs.push('uncaught: ' + (e.stack || e)));
+  await page.goto('file://' + (at || file(g)) + '?seed=4242&fast=1');
+  return page;
+}
+
+const TOURS = {
+  async *gogae(page) {
+    yield 'title';
+    await page.click('[data-bookch="8"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const ci of [0, 8]) {
+      await page.click(`[data-ch="${ci}"]`); await page.waitForFunction(() => window.GOGAE.G.S && !window.GOGAE.G.busy);
+      for (const b of ['han', 'maek', 'dusin', 'hyung']) await page.click(`[data-b="${b}"]`);
+      await page.click('#btnWhy'); yield `c${ci}-asked`;
+      const s = await page.evaluate(() => { const S = window.GOGAE.G.S; return { c: S.cur.c, n: GG.chapter(S).cases.length }; });
+      await page.click(`[data-d="${(s.c + 1) % s.n}"]`); await page.waitForFunction(() => !window.GOGAE.G.busy); yield `c${ci}-wrong`;
+      await page.click('#btnNext'); await page.click('#btnQuit'); if (await page.$('#ovBody [data-act="home"]')) await page.click('#ovBody [data-act="home"]');
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
+  async *geomsu(page) {
+    const st = () => page.evaluate(() => { const G = window.GEOMSU.G, S = G.S; return S ? { phase: S.phase, bad: S.desk && S.desk.bad, fix: S.desk && S.desk.fix, lines: S.desk ? S.desk.lines.map(l => l.vals.length) : [] } : null; });
+    const idle = () => page.waitForFunction(() => !window.GEOMSU.G.busy, null, { timeout: 8000 });
+    const desk = async () => { for (let i = 0; i < 300; i++) { const s = await st(); if (!s || s.phase !== 'idle') return s; await page.evaluate(() => window.GEOMSU.step(.2)); } return st(); };
+    const other = s => { for (let i = 0; i < s.lines.length; i++) for (let j = 0; j < s.lines[i]; j++) if (!s.bad || s.bad.k !== i + '-' + j) return i + '-' + j; };
+    yield 'title';
+    await page.click('[data-bookday="5"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const di of [0, 5]) {
+      await page.click(`[data-day="${di}"]`); yield `d${di}-intro`; await page.click('[data-act="open"]');
+      let s = await desk(); yield `d${di}-slip`;
+      if (s.bad) await page.click('#btnPass'); else { await page.click(`[data-tk="${other(s)}"]`); await page.click('#btnReject'); } await idle(); yield `d${di}-review`;
+      await page.click('#btnAck'); await idle();
+      for (let g = 0; g < 12; g++) {
+        s = await desk(); if (!s || s.phase !== 'check') break;
+        if (s.bad) { await page.click(`[data-tk="${s.bad.k}"]`); await page.click('#btnReject'); } else await page.click('#btnPass'); await idle();
+        if (s.bad && s.fix) { yield `d${di}-fix`; break; }
+      }
+      await page.evaluate(() => window.GEOMSU.step(40)); yield `d${di}-queue`;
+      await page.click('#btnQuit'); if (await page.$('#ovBody [data-act="home"]')) await page.click('#ovBody [data-act="home"]');
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
+  async *jaepan(page) {
+    const st = () => page.evaluate(() => { const G = window.WONNIM.G, S = G.S, c = S && S.cur; return S ? { phase: S.phase, x: c && c.x, flip: c && c.flip, own: c && c.duel[c.at] && c.duel[c.at].own, shown: c && c.shown, clues: c && c.clues.length } : null; });
+    const idle = () => page.waitForFunction(() => !window.WONNIM.G.busy, null, { timeout: 9000 });
+    const side = (s, right) => ((s.own === 'x') !== s.flip) === right ? '#btnL' : '#btnR';
+    yield 'title';
+    await page.click('[data-bookday="7"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const di of [0, 4, 7]) {
+      await page.click(`[data-day="${di}"]`); yield `d${di}-intro`; await page.click('[data-act="open"]'); await idle();
+      let s = await st(); if (s.shown < s.clues) await page.click('#btnMore'); yield `d${di}-hear`;
+      await page.click(`[data-s="${s.x}"]`); await idle(); yield `d${di}-duel`;
+      s = await st(); if (s.phase === 'duel') { await page.click(side(s, true)); await idle(); }      // 한 장은 바르게 보내 호패가 붙은 채로
+      s = await st(); if (s.phase === 'duel') { await page.click(side(s, false)); await idle(); yield `d${di}-miss`; }      // 다음 장은 헛짚어 되짚기 창을 띄운다
+      await page.click('#btnQuit'); if (await page.$('#ovBody [data-act="home"]')) await page.click('#ovBody [data-act="home"]');
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  }
+};
+
+// 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
+// 자리는 offset 값으로 읽는다: 도장 · 처방전은 판마다 다른 각도로 살짝 돌아가 있어, 돌린 뒤의 네모(getBoundingClientRect)는 견줄 수 없다.
+const rects = page => page.evaluate(() => {
+  const out = [], skip = new Set(['B', 'I', 'SPAN', 'KBD', 'SMALL', 'EM', 'STRONG', 'U', 'BR', 'SCRIPT', 'STYLE', 'CLAUDE-SHARE', 'CLAUDE-COMMENT', 'A']);
+  const walk = (el, at) => {
+    if (el.hidden || skip.has(el.tagName)) return;
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    const r = { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight }, id = at + '>' + el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '');
+    if (r.width > 0 && r.height > 0) out.push([id, r.left, r.top, r.width, r.height]);
+    let n = 0; for (const c of el.children) walk(c, id + ':' + n++);
+  };
+  walk(document.getElementById('app'), '');
+  return out;
+});
+
+// 넘친 곳: 문서가 창보다 넓거나, 굴리지 않아야 할 칸이 넘쳤다(책 · 처음 화면은 길면 굴리는 곳이라 뺀다)
+const over = page => page.evaluate(() => {
+  const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
+  if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads']) {
+    const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
+    if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
+  }
+  for (const s of ['#ovBox', '#slip', '#stamp', '#ink']) {      // 창 밖으로 나간 것
+    const e = document.querySelector(s); if (!e || e.offsetParent === null) continue; const r = e.getBoundingClientRect();
+    if (r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) o[s + ' 밖'] = [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
+  }
+  return o;
+});
+
+module.exports = { TOURS, open, rects, over, file, ROOT };

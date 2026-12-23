@@ -7,7 +7,7 @@
 - `src/core.js` : 규칙(하루 짜기 · 묻기 · 스승 · 의서 · 판정 · 장부 · 맥 소리 값 · 가상 의원). 숫자는 `GG.RULE`.
 - `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리 · 컨트롤러.
 - `../kit/sounds.js` : 녹음한 물건 소리(목탁 · 도장 · 엽전 · 붓 · 종이 · 서랍 · 부채 등 · Kenney · CC0). `../kit/juice.js` : 소리 · 박자 · 멈칫 · 흔들림 · 먹 튐 · 떨림 무늬(`JU.FEEL`). 자세한 것은 `../kit/README.md`. `../kit/pad.js` : 컨트롤러로 단추 사이를 옮겨 다니는 틀. 다섯 게임이 함께 쓴다.
-- `build.py` : 한 파일로 묶는다. 옵션 없이 = claude.ai 미리 보기용 `dist/index.html` · `--site` = 사이트용 `index.html`.
+- `build.py` : 한 파일로 묶는다. 옵션 없이 = claude.ai 미리 보기용 `dist/index.html` · `--site` = 사이트용 `index.html`. 묶을 때 `../kit/fit.py` 가 스타일의 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다(설계 크기 `BASE` = 1024 × 640 · 이보다 큰 창에서는 화면이 통째로 커지고, 작은 창과 휴대폰은 예전 그대로 · 검사 `node ../kit/test/fit.cjs gogae`).
 - `test/core.test.cjs` 규칙 검사 + 가상 의원 · `test/ui.cjs` 화면 검사 · `test/pad.cjs` 가짜 컨트롤러 검사 · `test/look.cjs` 화면 사진(`FAST=0` 이면 연출을 켠 채).
 
 ## 다시 만들기
