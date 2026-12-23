@@ -199,7 +199,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 <button type="button" class="pick" aria-label="풍뢰패 병인 병기"></button>
 <button type="button" class="pick" aria-label="백초패 본초"></button>
 <button type="button" class="pick" aria-label="영천패 정기신혈진액"></button>
-<button type="button" class="pick" aria-label="설한패 상한·온병"></button><button type="button" class="pick" aria-label="방제패 처방"></button><button type="button" class="pick" aria-label="천기패 오운육기"></button><button type="button" class="pick" aria-label="사암패 사암침법"></button><button id="logOpen" type="button" aria-label="플레이 통계" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="10" width="4" height="8" rx="1"/><rect x="8" y="3" width="4" height="15" rx="1"/><rect x="15" y="7" width="4" height="11" rx="1"/></svg>플레이 통계 <small>I · R스틱</small></button><a id="otherGames" href="../games/" draggable="false" aria-label="다른 게임" title="약령시 화투 · 단로 · 천기 물레 · 진맥 스무고개 · 처방전 검수대 · 원님 재판 · 二十八脈"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="1.6"/><circle cx="14.7" cy="5.3" r="3.9"/><path d="M5.3 10.7 9.4 14.8 5.3 18.9 1.2 14.8Z"/><path d="M14.7 11 19 18.5H10.4Z"/></svg>다른 게임 <small>G · Y</small></a></div></main>
+<button type="button" class="pick" aria-label="설한패 상한·온병"></button><button type="button" class="pick" aria-label="방제패 처방"></button><button type="button" class="pick" aria-label="천기패 오운육기"></button><button type="button" class="pick" aria-label="사암패 사암침법"></button><button id="logOpen" type="button" aria-label="플레이 통계" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="10" width="4" height="8" rx="1"/><rect x="8" y="3" width="4" height="15" rx="1"/><rect x="15" y="7" width="4" height="11" rx="1"/></svg>플레이 통계 <small>I · R스틱</small></button><a id="otherGames" href="../games/" draggable="false" aria-label="다른 게임" title="약령시 화투 · 단로 · 천기 물레 · 진맥 스무고개 · 처방전 검수대 · 원님 재판 · 二十八脈 · 문과 문지기"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1.5" y="1.5" width="7.5" height="7.5" rx="1.6"/><circle cx="14.7" cy="5.3" r="3.9"/><path d="M5.3 10.7 9.4 14.8 5.3 18.9 1.2 14.8Z"/><path d="M14.7 11 19 18.5H10.4Z"/></svg>다른 게임 <small>G · Y</small></a></div></main>
 <dialog id="logView" aria-labelledby="logHeading">
  <div class="jtop"><h1 id="logHeading">플레이 통계</h1>
  <select id="logGame" aria-label="게임"></select><select id="logMode" aria-label="모드"></select>
@@ -1983,7 +1983,7 @@ function recallHistory(rows,since=0,select=()=>true){
 
 // The games under games/ write to the same store (games/kit/stats.js). Their numbers start at 100 and one play is one run:
 // unit '판', one gate, every answer a 'quiz' event. Keep this list equal to GAMES in games/kit/stats.js.
-const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진맥 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈'};
+const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진맥 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기'};
 const sideSay=(i,o)=>o==='clear'?(i===100?'이김':'마침'):o==='loss'?(i===100?'짐':'실패'):o==='draw'?'비김':o==='quit'?'그만둠':'진행 중';
 // Reduce segments from resumed sessions without counting a hand twice.
 function summarizePlay(rows,history=recallHistory(rows)){

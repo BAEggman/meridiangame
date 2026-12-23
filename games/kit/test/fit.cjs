@@ -1,4 +1,4 @@
-// 화면 크기 검사: 진맥 스무고개 · 처방전 검수대 · 원님 재판이 창 크기에 맞춰 통째로 커지는가.   node test/fit.cjs [게임…]
+// 화면 크기 검사: 진맥 스무고개 · 처방전 검수대 · 원님 재판 · 문과 문지기가 창 크기에 맞춰 통째로 커지는가.   node test/fit.cjs [게임…]
 //  1. 묶은 쪽의 스타일에 고정 크기(px)가 남지 않았다(@media 조건과 --u 정의만 px).
 //  2. 설계 크기에서 --u 는 1px, 그보다 작은 창 · 휴대폰에서도 1px(예전 그대로), 큰 창에서는 창에 비례한다.
 //  3. 창이 두 배면 모든 칸의 자리와 크기가 두 배다(하나라도 안 커지는 칸이 있으면 잡힌다).
@@ -11,6 +11,7 @@ const only = process.argv.slice(2);
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const unit = page => page.evaluate(() => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:calc(1000 * var(--u));height:0'; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w / 1000; });
+const SMALL = { munjigi: [860, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 글자]
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {
@@ -36,7 +37,8 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
       const page = await open(browser, g, { viewport: { width: w, height: h } }), u = await unit(page), fs0 = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
       const ju = await page.evaluate(() => JU.unit()), ju2 = await page.evaluate(async ([w2, h2]) => { window.dispatchEvent(new Event('resize')); return JU.unit(); }, [w, h]);
       ok(Math.abs(ju - want) < .01 && ju2 === ju, P(`${w}×${h}: 흔들림 · 튀는 조각도 같은 배율을 쓴다 (${ju.toFixed(3)})`));
-      ok(Math.abs(u - want) < .002 && Math.abs(fs0 - 15 * want) < .05, P(`${w}×${h}: 배율 ${u.toFixed(3)} (바라는 값 ${want.toFixed(3)}) · 본문 글자 ${fs0.toFixed(1)}px`));
+      const px = SMALL[g] && w <= SMALL[g][0] ? SMALL[g][1] : 15;
+      ok(Math.abs(u - want) < .002 && Math.abs(fs0 - px * want) < .05, P(`${w}×${h}: 배율 ${u.toFixed(3)} (바라는 값 ${want.toFixed(3)}) · 본문 글자 ${fs0.toFixed(1)}px`));
       await page.context().close();
     }
     { const page = await open(browser, g, { ...devices['iPhone 14'] }), u = await unit(page); ok(Math.abs(u - 1) < .002, P('휴대폰: 배율 1 그대로 (' + u.toFixed(3) + ')')); await page.context().close(); }
@@ -68,8 +70,8 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
       const page = await open(browser, g, { viewport: { width: w, height: h } }), u = await unit(page), spill = [];
       for await (const name of TOURS[g](page)) {
         const o = await over(page); if (Object.keys(o).length) spill.push(name + ' ' + JSON.stringify(o));
-        if (name === 'c0-asked' || name === 'd0-slip' || name === 'd0-hear') {      // 놀이 화면이 창을 채운다
-          const m = await page.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), a = (document.querySelector('#desk') || document.querySelector('#court')).getBoundingClientRect(), main = document.querySelector('#sheet') ? q('#sheet') : document.querySelector('#slip') ? q('#slip') : q('#plaint'); return { desk: a.width / innerWidth, main: main.width, btn: Math.min(...[...document.querySelectorAll('#hud button')].map(b => b.getBoundingClientRect().height)) }; });
+        if (['c0-asked', 'd0-slip', 'd0-hear', 'mm-g1-face'].includes(name)) {      // 놀이 화면이 창을 채운다
+          const m = await page.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), gate = document.querySelector('#gate'), a = (!gate && document.querySelector('#desk') || document.querySelector('#court')).getBoundingClientRect(), main = gate ? q('#gate') : document.querySelector('#sheet') ? q('#sheet') : document.querySelector('#slip') ? q('#slip') : q('#plaint'); return { desk: a.width / innerWidth, main: main.width, btn: Math.min(...[...document.querySelectorAll('#hud button')].map(b => b.getBoundingClientRect().height)) }; });
           ok(m.desk > .97 && m.main >= .5 * BW * u, P(`${w}×${h}: 놀이 화면이 창 너비를 쓰고 가운데 종이가 배율만큼 넓다 (판 ${(m.desk * 100).toFixed(0)}% · 종이 ${m.main.toFixed(0)}px)`));
           ok(m.btn >= 24 * u - 1, P(`${w}×${h}: 단추가 배율만큼 크다 (${m.btn.toFixed(0)}px · 배율 ${u.toFixed(2)})`));
         }

@@ -1,4 +1,4 @@
-// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 세 게임(스무고개 · 검수대 · 재판)의 가장 꽉 차는 화면들을 같은 차례로 돈다.
+// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 네 게임(스무고개 · 검수대 · 재판 · 문지기)의 가장 꽉 차는 화면들을 같은 차례로 돈다.
 //   const { TOURS, open, rects, over } = require('./tour.cjs');
 //   for await (const name of TOURS.gogae(page)) { … }      화면 하나에 이를 때마다 이름을 준다(씨앗이 같으면 늘 같은 화면)
 const path = require('path'), fs = require('fs');
@@ -64,12 +64,32 @@ const TOURS = {
       await page.click('#btnQuit'); if (await page.$('#ovBody [data-act="home"]')) await page.click('#ovBody [data-act="home"]');
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
+  },
+  async *munjigi(page) {
+    const st = () => page.evaluate(() => { const S = window.MUNJIGI.G.S, c = S && S.cur, q = c && c.slots[c.at]; return S ? { phase: S.phase, side: c && c.side, name: c && c.names.indexOf(c.z.w), key: q ? q.picks.indexOf(q.right) : -1 } : null; });
+    const idle = () => page.waitForFunction(() => !window.MUNJIGI.G.busy, null, { timeout: 9000 }), SHOW = [1, 4, 7];
+    yield 'title';
+    await page.click('[data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('[data-bookof="sc"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const id of ['mm', 'sc']) {
+      await page.click(`[data-pal="${id}"]`); yield id + '-intro'; await page.click('[data-act="enter"]');
+      for (let g = 1; g <= 7; g++) {
+        let s = await st(); if (SHOW.includes(g)) yield `${id}-g${g}-face`;
+        if (g === 4) { await page.click('[data-act="pulse"]'); await idle(); await page.click('#desk [data-act="mean"]'); yield id + '-help'; }      // 맥과 뜻을 다 편 문
+        await page.click(s.side === 'l' ? '#gL' : '#gR'); await idle(); if (SHOW.includes(g)) yield `${id}-g${g}-mask`;
+        await page.click(`[data-tile="${s.name}"]`); await idle(); if (SHOW.includes(g)) yield `${id}-g${g}-lock`;
+        for (let i = 0; i < 6; i++) { s = await st(); if (s.phase !== 'lock') break; await page.click(`[data-tile="${s.key}"]`); await idle(); }
+        if (SHOW.includes(g)) yield `${id}-g${g}-open`; await page.click('#btnGo'); await idle();
+      }
+      await page.click('#btnQuit'); await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
+    }
   }
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
 // 자리는 offset 값으로 읽는다: 도장 · 처방전은 판마다 다른 각도로 살짝 돌아가 있어, 돌린 뒤의 네모(getBoundingClientRect)는 견줄 수 없다.
-const rects = page => page.evaluate(() => {
+const rects = page => page.evaluate(async () => {
+  await document.fonts.ready;                              // 웹 글꼴이 오는 동안에는 글자 폭이 달라 견줄 수 없다
   const out = [], skip = new Set(['B', 'I', 'SPAN', 'KBD', 'SMALL', 'EM', 'STRONG', 'U', 'BR', 'SCRIPT', 'STYLE', 'CLAUDE-SHARE', 'CLAUDE-COMMENT', 'A']);
   const walk = (el, at) => {
     if (el.hidden || skip.has(el.tagName)) return;
@@ -83,10 +103,11 @@ const rects = page => page.evaluate(() => {
 });
 
 // 넘친 곳: 문서가 창보다 넓거나, 굴리지 않아야 할 칸이 넘쳤다(책 · 처음 화면은 길면 굴리는 곳이라 뺀다)
-const over = page => page.evaluate(() => {
+const over = page => page.evaluate(async () => {
+  await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }

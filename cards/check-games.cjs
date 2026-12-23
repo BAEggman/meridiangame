@@ -1,5 +1,5 @@
 // Run with: node cards/check-games.cjs
-// The seven games under games/ write their plays into the hub's play log (games/kit/stats.js).
+// The eight games under games/ write their plays into the hub's play log (games/kit/stats.js).
 // This runs that writer against an in-memory store and reads the result back through the hub's own statistics code.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
