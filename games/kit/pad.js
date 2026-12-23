@@ -16,6 +16,7 @@
      on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
      swap:  () => 「A · B 바꾸기」로 뒤집었는가(아래쪽 단추가 A),
      note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
+     dir:   (방향, 지금 짚은 단추) => 그 방향이면 바로 갈 단추(없으면 null: 보통대로 옮긴다). 네 칸이 단추 자리와 같은 마름모일 때 쓴다,
      move:  () => 자리를 옮겼을 때(소리),
      any:   () => 어느 단추든 새로 눌렸을 때
    })
@@ -136,7 +137,7 @@
     if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
     PD.old = o.b; PD.dir = dir;
     const box = cfg.scroll && cfg.scroll();
-    if (step) { const went = move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
+    if (step) { const to = cfg.dir ? cfg.dir(dir, show()) : null; if (to) set(to); const went = to ? true : move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
     if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
     if (just('ok')) { const el = show(); if (el) el.click(); return; }
     for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }

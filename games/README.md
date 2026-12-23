@@ -1,6 +1,6 @@
 # 자료마다 다른 게임 (`games/`)
 
-한의카드(`cards/`)는 여덟 자료를 한 가지 놀이(카드 잇기)로 다룬다. 여기는 자료의 꼴에 맞춰 놀이를 따로 만든 게임들이다. 글자는 손으로 다시 치지 않고 한의카드의 덱에서 프로그램으로 가져온다. 덱에 없는 내용은 더하지 않는다. `maek/` 하나만 덱에서 온 것이 아니다: 따로 만들어 둔 28맥 연습장 한 파일을 그대로 옮긴 것이다.
+한의카드(`cards/`)는 여덟 자료를 한 가지 놀이(카드 잇기)로 다룬다. 여기는 자료의 꼴에 맞춰 놀이를 따로 만든 게임들이다. 글자는 손으로 다시 치지 않고 한의카드의 덱에서 프로그램으로 가져온다. 덱에 없는 내용은 더하지 않는다. 덱에서 오지 않은 것은 둘이다: `maek/` 은 따로 만들어 둔 28맥 연습장 한 파일을 그대로 옮긴 것이고, `munjigi/` 는 고전 원문과 사용자가 노랫말로 써 둔 암기 문장을 짝지은 것이다(무엇을 어디서 옮겼는지는 그 폴더의 `README.md`).
 
 | 폴더 | 게임 | 자료(덱) | 놀이 | 조작 |
 |---|---|---|---|---|
@@ -11,11 +11,12 @@
 | `geomsu/` | 처방전 검수대 | 방제 총론(방제패) | 처방전에서 틀린 값 하나를 짚어 退 · 없으면 合 | 터치 · 마우스 · 자판 · 컨트롤러 |
 | `jaepan/` | 원님 재판 | 병인병기(풍뢰패) | 고변을 듣고 범인을 지목 · 떠넘겨진 상대와 대질시켜 증언을 가름 | 터치 · 마우스 · 자판 · 컨트롤러 |
 | `maek/` | 二十八脈 | 맥진(28맥 연습장 · 덱이 아님) | 컨트롤러 진동으로 맥을 깊이 · 자리를 바꿔 가며 짚고, 이름을 가린 채 짝맥을 감별 | 컨트롤러(진동) · 터치 · 마우스 · 자판 |
+| `munjigi/` | 문과 문지기 | 命門 · 心包 · 三焦 학설(고전 원문 + 써 둔 암기 문장 · 덱이 아님) | 이름을 빌린 가짜 문지기를 가려내고, 그 원문이 누구의 말인지 대고, 빈 글자를 채워 문을 엶 | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 
-- 사이트: `games/`(목록) · `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/` · `games/maek/`. 게임마다 `index.html` 한 파일이고 설치가 없다.
+- 사이트: `games/`(목록) · `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/` · `games/maek/` · `games/munjigi/`. 게임마다 `index.html` 한 파일이고 설치가 없다.
 - 한의카드에서 오는 길: 한의카드 첫 화면 오른쪽 위(세로 화면은 오른쪽 아래)의 「다른 게임」이 이 목록을 연다. 자판은 G, 컨트롤러는 Y(네 단추 중 왼쪽). 목록에서는 아래의 「한의카드」 링크나 컨트롤러 B(아래쪽 단추)로 돌아간다. B 는 뗄 때 넘어간다(누른 채 넘어가면 한의카드가 그 누름을 제 단추로 읽는다). `node cards/check-home.cjs` 가 두 화면의 이 길을 검사하고, 한의카드의 그 칸에 마우스를 올리면 뜨는 게임 이름들이 목록과 같은지도 본다. **게임을 더하거나 이름을 바꾸면 `cards/index.html` 의 `otherGames` 칸 `title` 도 같이 고친다.**
-- 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1`). 한의카드의 저장(`hanui.*` 의 `localStorage`)은 읽지도 쓰지도 않는다. `maek/` 은 여기에 아무것도 남기지 않는다(창을 닫으면 사라지고, 「연습 기록 저장」으로 파일을 받는다).
-- 플레이 통계: 일곱 게임 모두 한 판과 수마다의 맞힘 · 틀림 · 도움을 한의카드의 「플레이 통계」(브라우저 IndexedDB `hanui.play.v1`)에 함께 적는다. 한의카드 첫 화면의 「플레이 통계」에서 게임을 골라 보고, 회상률도 거기서 함께 센다. 무엇을 적는지는 [`cards/PLAY-STATS.md`](../cards/PLAY-STATS.md)의 「다른 게임의 기록」. 서버로 보내는 것은 없고, 저장 자리를 못 여는 곳에서는 기록만 빠진다. **게임을 더하거나 이름을 바꾸면** `kit/stats.js` 의 `GAMES` 와 `cards/index.html` 의 `sideGames` 를 함께 고친다(`node cards/check-games.cjs` 가 맞대 본다).
+- 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1` · `munjigi.v1`). 한의카드의 저장(`hanui.*` 의 `localStorage`)은 읽지도 쓰지도 않는다. `maek/` 은 여기에 아무것도 남기지 않는다(창을 닫으면 사라지고, 「연습 기록 저장」으로 파일을 받는다).
+- 플레이 통계: 여덟 게임 모두 한 판과 수마다의 맞힘 · 틀림 · 도움을 한의카드의 「플레이 통계」(브라우저 IndexedDB `hanui.play.v1`)에 함께 적는다. 한의카드 첫 화면의 「플레이 통계」에서 게임을 골라 보고, 회상률도 거기서 함께 센다. 무엇을 적는지는 [`cards/PLAY-STATS.md`](../cards/PLAY-STATS.md)의 「다른 게임의 기록」. 서버로 보내는 것은 없고, 저장 자리를 못 여는 곳에서는 기록만 빠진다. **게임을 더하거나 이름을 바꾸면** `kit/stats.js` 의 `GAMES` 와 `cards/index.html` 의 `sideGames` 를 함께 고친다(`node cards/check-games.cjs` 가 맞대 본다).
 - 규칙 · 숫자 · 검사 결과는 게임 폴더의 `README.md`.
 - 컨트롤러는 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽 A · 아래 B · 위 X · 왼쪽 Y · 어깨 L · R · ZL · ZR · 가운데 − · +. 패드 이름이나 단추에 찍힌 글자는 보지 않는다. 아래쪽 단추로 정하고 싶으면 게임 처음 화면의 「A · B 바꾸기」를 누른다(게임마다 따로 남는다). 목록 화면과 `maek/` 은 늘 오른쪽 단추가 A 다.
 
@@ -23,19 +24,19 @@
 
 게임 폴더는 `maek/` 을 빼고 모두 같은 꼴이다(`maek/` 은 `index.html` 이 곧 원본이고 직접 고친다 · 그 폴더의 `README.md`). `maek/` 의 표는 한의카드 2.8.0 에서 풍뢰패의 일곱째 묶음 「二十八脈」이 되므로, 표를 고치면 그 README 에 적힌 두 명령을 돌린다.
 
-- `gen_data.py` : 덱에서 그 게임이 쓰는 글자만 뽑아 `data.json` 을 만든다.
+- `gen_data.py` : 덱에서 그 게임이 쓰는 글자만 뽑아 `data.json` 을 만든다(`munjigi` 는 덱이 아니라 그 파일에 적어 둔 원문 표에서 만든다).
 - `src/core.js` : 규칙(화면 없이 node 로도 돈다) · `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면.
 - `build.py --site` : 위의 것을 줄이지 않고 그대로 `index.html` 한 파일로 묶는다. **`index.html` 을 직접 고치지 말고 `src/` 를 고친 뒤 다시 묶는다.**
-- `kit/` : `danro` · `mulle` · `gogae` · `geomsu` · `jaepan` 이 함께 쓰는 틀. `sounds.js` = 녹음한 물건 소리 23개(Kenney · CC0 · `gen_sounds.py` 가 만듦), `juice.js` = 소리 · 박자 · 멈칫 · 흔들림 · 떨림 무늬 22가지(`JU.FEEL`), `pad.js` = 컨트롤러로 단추 사이를 옮겨 다니기. 이 다섯의 `build.py` 가 `../kit/` 을 함께 묶는다. `node kit/test/sound.cjs` 로 소리와 떨림 표를 검사한다. 자세한 것은 `kit/README.md`. `stats.js` = 한의카드 플레이 통계에 판을 적는 장치(일곱 게임 모두 · `hwatu` 는 이것만 함께 묶고 `maek` 은 `<script src>` 로 읽는다).
-- 화면 크기: `gogae` · `geomsu` · `jaepan` 은 창이 커지면 글자 · 칸 · 여백이 같은 비율로 커진다(`kit/fit.py` 가 묶을 때 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다 · 원본 `src/style.css` 는 px 그대로 · 얼마나 커질지는 게임마다 `build.py` 의 `BASE` · `kit/README.md`).
-- 소리와 진동: 여섯 게임 모두 물건 소리는 녹음이고, 진동은 소리와 같은 박에 온다. 처음 화면의 「진동 켬」으로 소리와 따로 끈다. 컨트롤러가 없으면 되는 휴대폰이 떤다. 귀와 손으로는 확인하지 못했다(숫자로만 맞춤).
+- `kit/` : `danro` · `mulle` · `gogae` · `geomsu` · `jaepan` · `munjigi` 가 함께 쓰는 틀. `sounds.js` = 녹음한 물건 소리 23개(Kenney · CC0 · `gen_sounds.py` 가 만듦), `juice.js` = 소리 · 박자 · 멈칫 · 흔들림 · 떨림 무늬 22가지(`JU.FEEL`), `pad.js` = 컨트롤러로 단추 사이를 옮겨 다니기. 이 여섯의 `build.py` 가 `../kit/` 을 함께 묶는다. `node kit/test/sound.cjs` 로 소리와 떨림 표를 검사한다. 자세한 것은 `kit/README.md`. `stats.js` = 한의카드 플레이 통계에 판을 적는 장치(여덟 게임 모두 · `hwatu` 는 이것만 함께 묶고 `maek` 은 `<script src>` 로 읽는다).
+- 화면 크기: `gogae` · `geomsu` · `jaepan` · `munjigi` 는 창이 커지면 글자 · 칸 · 여백이 같은 비율로 커진다(`kit/fit.py` 가 묶을 때 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다 · 원본 `src/style.css` 는 px 그대로 · 얼마나 커질지는 게임마다 `build.py` 의 `BASE` · `kit/README.md`).
+- 소리와 진동: `maek/` 을 뺀 일곱 게임 모두 물건 소리는 녹음이고, 진동은 소리와 같은 박에 온다. 처음 화면의 「진동 켬」으로 소리와 따로 끈다. 컨트롤러가 없으면 되는 휴대폰이 떤다. 귀와 손으로는 확인하지 못했다(숫자로만 맞춤).
 - `test/core.test.cjs` : 규칙 검사와 가상 대국 · `test/ui.cjs` : 화면을 눌러 보는 검사(Playwright) · `test/look*.cjs` : 화면 사진(`shots/` · 저장소에는 안 넣음).
 
 ## 다시 만들기
 
 ```
 python3 -I games/decks.py                 # cards/index.html 에서 덱을 꺼내 games/.decks/ 에 둔다
-cd games/hwatu                            # danro · mulle · gogae · geomsu · jaepan 도 같다
+cd games/hwatu                            # danro · mulle · gogae · geomsu · jaepan · munjigi 도 같다
 python3 -I gen_data.py && python3 -I build.py --site
 node test/core.test.cjs && node test/ui.cjs
 ```
