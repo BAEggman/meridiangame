@@ -356,8 +356,8 @@ body.padon:not(.padmoved) .tile.padc { outline: none; }
 
 @keyframes flick { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 
-/* ---------- 좁은 화면 ---------- */
-@media (max-width: 860px) {
+/* ---------- 좁은 화면 · 눕힌 휴대폰 ---------- */
+@media (max-width: 860px), (max-height: 559px) {
   body { font-size: 14px; }
   #gung { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .mast { grid-template-columns: minmax(0, 1fr); }
@@ -437,6 +437,33 @@ body.padon:not(.padmoved) .tile.padc { outline: none; }
   .ent > .ic { width: 40px; height: 40px; }
   .ent .ln { font-size: 20px; }
 }
-@media (max-width: 860px) and (hover: none) { body:not(.padon) #desk kbd { display: none; } }
+/* 눕힌 휴대폰: 문을 가운데 두고 두 문지기가 나란히 선다. 아래 판도 옆으로 편다 */
+@media (min-width: 600px) and (max-height: 559px) {
+  #gung { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #hud { padding: 4px 10px 3px; }
+  #hudWay { order: 0; width: auto; }
+  #hudWay i { width: 20px; }
+  #gate { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); grid-template-rows: auto; gap: 8px; }
+  #door { grid-row: auto; flex-direction: column; justify-content: flex-start; height: auto; gap: 6px; }
+  #plq { flex-direction: column; gap: 4px; }
+  #plq .plate { padding: 2px 7px 3px; }
+  #leaves { width: 78px; height: 74px; }
+  .guard.r { flex-direction: row-reverse; }
+  .guard.r .st { left: auto; right: 40px; }
+  #desk, #desk.face { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 6px 12px; align-items: center; text-align: left; }
+  #desk.face .dq { align-items: flex-start; }
+  .big3 .help { flex: 0 1 auto; padding: 9px 12px; }
+  #desk.mask .dq, #desk.lock .dq { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; }      /* 도움 단추는 제목 옆으로 */
+  #desk.mask .dq > *, #desk.lock .dq > * { grid-column: 1 / -1; }
+  #desk.mask .dq h2, #desk.lock .dq h2 { grid-area: 1 / 1; }
+  #desk.mask .dq .helps, #desk.lock .dq .helps { grid-area: 1 / 2; }
+  .dia.names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dia.names .tile:nth-child(n) { min-height: 44px; }
+  .dia.chars { grid-template-columns: repeat(4, 62px); }
+  #desk .ln, #desk .ln.s1, #desk .ln.s2, #desk .ln.s3 { font-size: 20px; }
+  #desk .ln.s4 { font-size: 19px; }
+  #foot { padding: 1px 10px 3px; min-height: 21px; }
+}
+@media (max-width: 860px) and (hover: none), (max-height: 559px) and (hover: none) { body:not(.padon) #desk kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { .leaf, #leaves .glow, #scrGame::before { transition: none; } }
 .fast *, .fast *::before, .fast *::after { transition: none !important; animation: none !important; }

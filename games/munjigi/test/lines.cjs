@@ -7,7 +7,7 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 30) console.log('  ✗ ' + msg); } };
 (async () => {
   const b = await chromium.launch();
-  await Promise.all([['1024×700', { viewport: { width: 1024, height: 700 } }], ['1512×860', { viewport: { width: 1512, height: 860 } }], ['1180×820', { viewport: { width: 1180, height: 820 } }], ['휴대폰', { ...devices['iPhone 14'] }], ['작은 휴대폰', { ...devices['iPhone SE'] }]].map(async ([label, opt]) => {
+  await Promise.all([['1024×700', { viewport: { width: 1024, height: 700 } }], ['1512×860', { viewport: { width: 1512, height: 860 } }], ['1180×820', { viewport: { width: 1180, height: 820 } }], ['낮은 창 1200×609', { viewport: { width: 1200, height: 609 } }], ['좁은 창 861×900', { viewport: { width: 861, height: 900 } }], ['휴대폰', { ...devices['iPhone 14'] }], ['작은 휴대폰', { ...devices['iPhone SE'] }], ['눕힌 휴대폰', { ...devices['iPhone 14 landscape'] }]].map(async ([label, opt]) => {
     const p = await (await b.newContext(opt)).newPage(), errs = []; p.on('pageerror', e => errs.push(String(e))); const phone = /휴대폰/.test(label);
     await p.goto('file://' + PAGE + '?fast=1&seed=5&deep=1&go=sb'); await p.click('[data-act="enter"]');
     const rows = await p.evaluate(async () => {
@@ -32,7 +32,7 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 30) cons
     for (const r of rows) {
       for (const [k, name] of [['face', '고르기 전 두루마리'], ['full', '다 드러난 두루마리'], ['lock', '빈 글자가 있는 아래 판'], ['open', '다 풀린 아래 판']]) ok(r[k][0] <= 1 && r[k][1] <= 1 && r[k][2] <= 1, `[${label}] ${r.id}: ${name}에서 안 넘친다 (아래로 ${r[k][0]} · 옆으로 ${r[k][1]} · 상자 밖 ${r[k][2]})`);
       ok(r.page[0] <= 1 && r.page[1] <= 1, `[${label}] ${r.id}: 창 전체가 안 넘친다 (${r.page})`);
-      if (phone) ok(Math.min(r.gateL, r.gateO) >= (label === '휴대폰' ? 250 : 100), `[${label}] ${r.id}: 아래 판이 길어도 두루마리 볼 자리가 남는다 (${Math.min(r.gateL, r.gateO)}px)`); else ok(r.rows === 1, `[${label}] ${r.id}: 아래 판의 원문이 한 줄에 든다`);
+      if (phone) ok(Math.min(r.gateL, r.gateO) >= ({ '휴대폰': 250, '눕힌 휴대폰': 65 }[label] || 100), `[${label}] ${r.id}: 아래 판이 길어도 두루마리 볼 자리가 남는다 (${Math.min(r.gateL, r.gateO)}px)`); else ok(r.rows === 1, `[${label}] ${r.id}: 아래 판의 원문이 한 줄에 든다`);
     }
     ok(errs.length === 0, `[${label}] 오류 없음 ` + errs.slice(0, 2).join(' | '));
     if (phone) console.log(`  ${label}: 두루마리 자리 가장 좁을 때 ${Math.min(...rows.map(r => Math.min(r.gateL, r.gateO)))}px`);

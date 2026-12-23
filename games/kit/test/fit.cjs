@@ -1,6 +1,6 @@
 // 화면 크기 검사: 진맥 스무고개 · 처방전 검수대 · 원님 재판 · 문과 문지기가 창 크기에 맞춰 통째로 커지는가.   node test/fit.cjs [게임…]
 //  1. 묶은 쪽의 스타일에 고정 크기(px)가 남지 않았다(@media 조건과 --u 정의만 px).
-//  2. 설계 크기에서 --u 는 1px, 그보다 작은 창 · 휴대폰에서도 1px(예전 그대로), 큰 창에서는 창에 비례한다.
+//  2. 설계 크기에서 --u 는 1px, 그보다 작은 창 · 휴대폰에서도 1px(예전 그대로), 큰 창에서는 창에 비례한다. 문지기는 조금 작은 창에서도 비례해 줄어든다(LOW).
 //  3. 창이 두 배면 모든 칸의 자리와 크기가 두 배다(하나라도 안 커지는 칸이 있으면 잡힌다).
 //  4. 여러 창 크기에서 가장 꽉 차는 화면들이 넘치지 않는다.
 //  5. 설계 크기와 휴대폰에서는 px 로 쓴 원본 스타일을 그대로 넣은 쪽과 칸 자리가 같다(바꿔 넣다가 뜻이 달라진 곳이 없다).
@@ -11,7 +11,8 @@ const only = process.argv.slice(2);
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const unit = page => page.evaluate(() => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:calc(1000 * var(--u));height:0'; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w / 1000; });
-const SMALL = { munjigi: [860, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 글자]
+const SMALL = { munjigi: [860, 559, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 높이 아래로, 글자]
+const LOW = { munjigi: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {
@@ -33,11 +34,12 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
     ok(media.some(m => /\(max-width: \d+px\)/.test(m)) && media.every(m => !m.includes('var(')), P('@media 조건은 진짜 창 크기(px)를 그대로 본다: ' + media.join(' ').slice(0, 120)));
 
     // ---------- 2. --u ----------
-    for (const [w, h, want] of [[BW, BH, 1], [BW - 40, BH + 200, 1], [BW + 300, BH - 30, 1], [800, 600, 1], [2 * BW, 2 * BH, 2], [1920, 1080, Math.min(1920 / BW, 1080 / BH)], [3840, 2160, Math.min(3840 / BW, 2160 / BH)]]) {
+    const low = (w, h) => LOW[g] && w >= LOW[g][0] && h >= LOW[g][1] ? Math.min(w / BW, h / BH) : 1;
+    for (const [w, h, want] of [[BW, BH, 1], [BW - 40, BH + 200, low(BW - 40, BH + 200)], [BW + 300, BH - 30, low(BW + 300, BH - 30)], [BW + 300, 540, 1], [800, 600, 1], [2 * BW, 2 * BH, 2], [1920, 1080, Math.min(1920 / BW, 1080 / BH)], [3840, 2160, Math.min(3840 / BW, 2160 / BH)]]) {
       const page = await open(browser, g, { viewport: { width: w, height: h } }), u = await unit(page), fs0 = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
       const ju = await page.evaluate(() => JU.unit()), ju2 = await page.evaluate(async ([w2, h2]) => { window.dispatchEvent(new Event('resize')); return JU.unit(); }, [w, h]);
       ok(Math.abs(ju - want) < .01 && ju2 === ju, P(`${w}×${h}: 흔들림 · 튀는 조각도 같은 배율을 쓴다 (${ju.toFixed(3)})`));
-      const px = SMALL[g] && w <= SMALL[g][0] ? SMALL[g][1] : 15;
+      const px = SMALL[g] && (w <= SMALL[g][0] || h <= SMALL[g][1]) ? SMALL[g][2] : 15;
       ok(Math.abs(u - want) < .002 && Math.abs(fs0 - px * want) < .05, P(`${w}×${h}: 배율 ${u.toFixed(3)} (바라는 값 ${want.toFixed(3)}) · 본문 글자 ${fs0.toFixed(1)}px`));
       await page.context().close();
     }
@@ -66,7 +68,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
     }
 
     // ---------- 4. 여러 창 크기에서 넘치지 않는다 ----------
-    for (const [w, h] of SIZES) {
+    for (const [w, h] of SIZES.concat(LOW[g] ? [LOW[g], [LOW[g][0], 900], [1200, 609], [1440, 640]] : [])) {
       const page = await open(browser, g, { viewport: { width: w, height: h } }), u = await unit(page), spill = [];
       for await (const name of TOURS[g](page)) {
         const o = await over(page); if (Object.keys(o).length) spill.push(name + ' ' + JSON.stringify(o));

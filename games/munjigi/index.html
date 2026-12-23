@@ -12,6 +12,7 @@
 <style>
 /* 설계 크기 1024 × 700. 창이 이보다 크면 --u 가 1px 보다 커져 화면이 통째로 커진다(kit/fit.py 가 px 를 바꿔 넣었다). */
 :root { --u: max(1px, min(100vw / 1024, 100vh / 700)); }
+@media (min-width: 861px) and (min-height: 560px) { :root { --u: min(100vw / 1024, 100vh / 700); } }
 :root {
   /* 밤의 구중궁궐. 문 앞은 어둡고, 문지기의 말은 한지에 적혀 있고, 문이 열리면 안쪽의 불빛이 새어 나온다. 옥빛 도장은 眞, 붉은 도장은 假. */
   --night: #0d1020;     /* 밤 */
@@ -370,8 +371,8 @@ body.padon:not(.padmoved) .tile.padc { outline: none; }
 
 @keyframes flick { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 
-/* ---------- 좁은 화면 ---------- */
-@media (max-width: 860px) {
+/* ---------- 좁은 화면 · 눕힌 휴대폰 ---------- */
+@media (max-width: 860px), (max-height: 559px) {
   body { font-size: calc(14 * var(--u)); }
   #gung { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
   .mast { grid-template-columns: minmax(0, 1fr); }
@@ -451,7 +452,34 @@ body.padon:not(.padmoved) .tile.padc { outline: none; }
   .ent > .ic { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
   .ent .ln { font-size: calc(20 * var(--u)); }
 }
-@media (max-width: 860px) and (hover: none) { body:not(.padon) #desk kbd { display: none; } }
+/* 눕힌 휴대폰: 문을 가운데 두고 두 문지기가 나란히 선다. 아래 판도 옆으로 편다 */
+@media (min-width: 600px) and (max-height: 559px) {
+  #gung { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #hud { padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)); }
+  #hudWay { order: 0; width: auto; }
+  #hudWay i { width: calc(20 * var(--u)); }
+  #gate { grid-template-columns: minmax(0, 1fr) calc(84 * var(--u)) minmax(0, 1fr); grid-template-rows: auto; gap: calc(8 * var(--u)); }
+  #door { grid-row: auto; flex-direction: column; justify-content: flex-start; height: auto; gap: calc(6 * var(--u)); }
+  #plq { flex-direction: column; gap: calc(4 * var(--u)); }
+  #plq .plate { padding: calc(2 * var(--u)) calc(7 * var(--u)) calc(3 * var(--u)); }
+  #leaves { width: calc(78 * var(--u)); height: calc(74 * var(--u)); }
+  .guard.r { flex-direction: row-reverse; }
+  .guard.r .st { left: auto; right: calc(40 * var(--u)); }
+  #desk, #desk.face { grid-template-columns: minmax(0, 1fr) auto; gap: calc(14 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); align-items: center; text-align: left; }
+  #desk.face .dq { align-items: flex-start; }
+  .big3 .help { flex: 0 1 auto; padding: calc(9 * var(--u)) calc(12 * var(--u)); }
+  #desk.mask .dq, #desk.lock .dq { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(3 * var(--u)) calc(10 * var(--u)); align-items: center; }      /* 도움 단추는 제목 옆으로 */
+  #desk.mask .dq > *, #desk.lock .dq > * { grid-column: 1 / -1; }
+  #desk.mask .dq h2, #desk.lock .dq h2 { grid-area: 1 / 1; }
+  #desk.mask .dq .helps, #desk.lock .dq .helps { grid-area: 1 / 2; }
+  .dia.names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dia.names .tile:nth-child(n) { min-height: calc(44 * var(--u)); }
+  .dia.chars { grid-template-columns: repeat(4, calc(62 * var(--u))); }
+  #desk .ln, #desk .ln.s1, #desk .ln.s2, #desk .ln.s3 { font-size: calc(20 * var(--u)); }
+  #desk .ln.s4 { font-size: calc(19 * var(--u)); }
+  #foot { padding: calc(1 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)); min-height: calc(21 * var(--u)); }
+}
+@media (max-width: 860px) and (hover: none), (max-height: 559px) and (hover: none) { body:not(.padon) #desk kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { .leaf, #leaves .glow, #scrGame::before { transition: none; } }
 .fast *, .fast *::before, .fast *::after { transition: none !important; animation: none !important; }
 

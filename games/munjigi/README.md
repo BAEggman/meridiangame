@@ -9,7 +9,7 @@
 - `src/icons.js` : 물건 그림 22가지와 문지기(직접 그린 SVG).
 - `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리 · 컨트롤러.
 - `../kit/` : 다른 게임과 함께 쓰는 소리 · 떨림 · 컨트롤러 · 플레이 통계 · 화면 키우기(`../kit/README.md`).
-- `build.py` : 한 파일로 묶는다. 옵션 없이 = claude.ai 미리 보기용 `dist/index.html` · `--site` = 사이트용 `index.html`. 설계 크기 `BASE` = 1024 × 700(이보다 큰 창에서는 화면이 통째로 커진다).
+- `build.py` : 한 파일로 묶는다. 옵션 없이 = claude.ai 미리 보기용 `dist/index.html` · `--site` = 사이트용 `index.html`. 설계 크기 `BASE` = 1024 × 700(창이 크면 화면이 통째로 커지고, 861 × 560 까지는 통째로 줄어든다). 그보다 좁거나 낮은 창에서는 휴대폰 꼴, 눕힌 휴대폰에서는 두 문지기가 나란히 서는 꼴이 된다.
 
 ## 다시 만들기
 ```
@@ -63,7 +63,7 @@ node test/core.test.cjs && node test/ui.cjs && node test/pad.cjs && node test/li
 | 다 앎 | 100% · 등불 27 |
 
 ## 검사
-- `core.test.cjs` 규칙과 자료(문 1만 4천 개) · `ui.cjs` 화면(책상 · 휴대폰, 독음 · 등불 · 기록 · 플레이 통계) · `pad.cjs` 가짜 컨트롤러 셋 · `lines.cjs` 원문 38줄을 다섯 크기의 화면에 하나씩 앉혀 보기 · `sound.cjs` 소리와 떨림 재기 · `../kit/test/fit.cjs munjigi` 창 크기.
+- `core.test.cjs` 규칙과 자료(문 1만 4천 개) · `ui.cjs` 화면(책상 · 휴대폰, 독음 · 등불 · 기록 · 플레이 통계) · `pad.cjs` 가짜 컨트롤러 셋 · `lines.cjs` 원문 38줄을 여덟 크기의 화면에 하나씩 앉혀 보기 · `sound.cjs` 소리와 떨림 재기 · `../kit/test/fit.cjs munjigi` 창 크기.
 - 규칙 · 화면 · 소리를 40가지로 망가뜨려 보았다. 처음에는 여섯을 놓쳐서(쫓겨난 판이 마친 판으로 적힘 · 도움 받은 답이 혼자 맞힌 답으로 적힘 · 틀렸을 때 엉뚱한 이름을 알려 줌 · 없는 녹음 이름 · 빈 글자 수 · 긴 원문이 작은 창을 넘침) 확인을 더했고, 지금은 다 잡힌다.
 
 ## 주소에 붙이는 것 (검사 · 확인용)
