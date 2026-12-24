@@ -12,8 +12,8 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const unit = page => page.evaluate(() => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:calc(1000 * var(--u));height:0'; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w / 1000; });
 const SMALL = { munjigi: [860, 559, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 높이 아래로, 글자]
-const TEXT = { jinbeop: 14, guri: 14 };      // 본문 글자(적지 않은 게임은 15px)
-const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
+const TEXT = { jinbeop: 14, guri: 14, mulgil: 14 };      // 본문 글자(적지 않은 게임은 15px)
+const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560], mulgil: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {

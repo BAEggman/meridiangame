@@ -14,7 +14,7 @@ LOW = (861, 560)        # 설계 크기보다 작아도 이만큼은 되는 창�
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('../kit/saam.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-kit = rd('../kit/sounds.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/stats.js') + '\n' + rd('../kit/hanja.js')
+kit = rd('../kit/sounds.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/stats.js') + '\n' + rd('../kit/hanja.js') + '\n' + rd('../kit/water.js')
 parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{DATA}}*/': data, '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/icons.js') + '\n' + rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:

@@ -117,6 +117,23 @@ const TOURS = {
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
+  async *mulgil(page) {
+    const idle = () => page.waitForFunction(() => { const G = MULGIL.G; return !G.busy && (G.turn === 'A' || G.ended || !G.run); }, null, { timeout: 9000 });
+    // 가장 많이 놓는 수를 둔다. 놓을 것이 없으면 패를 뜬다
+    const lay = () => page.evaluate(() => { const { G, T, MG, put, drawOne } = MULGIL, b = MG.best(G.S.loc, 'A', G.map, false); if (!b) { drawOne(); return false; } b.moves.forEach(m => put(m.i, m.to, m.to === 'R' ? { r: T[m.i].r, c: T[m.i].c } : { e: T[m.i].e })); return true; });
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('[data-tab="rx"]'); yield 'table-rx'; await page.click('#ovBody [data-act="close"]');
+    for (const map of ['yang', 'mun']) {
+      await page.click(`[data-map="${map}"]`); yield map + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield map + '-turn';
+      await page.evaluate(() => MULGIL.pick(MULGIL.G.order[0])); yield map + '-aim'; await page.evaluate(() => MULGIL.undo());
+      for (let t = 0; t < 5; t++) { const own = await lay(); if (own) { if (t < 3) yield `${map}-laid${t}`; await page.evaluate(() => MULGIL.endTurn()); } await idle(); }
+      await page.evaluate(() => MULGIL.advise()); yield map + '-late';
+      if (map === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { for (let t = 0; t < 60 && !(await page.evaluate(() => MULGIL.G.ended)); t++) { if (await lay()) await page.evaluate(() => MULGIL.endTurn()); await idle(); } await page.waitForFunction(() => MULGIL.G.ovId === 'end' && !MULGIL.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
@@ -140,7 +157,7 @@ const over = page => page.evaluate(async () => {
   await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#map', '#low', '#bar', '#tray', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }

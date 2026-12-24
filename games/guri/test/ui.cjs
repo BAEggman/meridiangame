@@ -14,7 +14,7 @@ async function run(browser, kind) {
   await page.addInitScript(() => { window.__feelLog = { push(nm) { const a = JSON.parse(sessionStorage.getItem('fl') || '[]'); if (!a.includes(nm)) { a.push(nm); sessionStorage.setItem('fl', JSON.stringify(a)); } } }; });
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   const P = m => `[${kind}] ${m}`;
-  const open = async q => { await page.goto('file://' + PAGE + '?fast=1' + (q || '')); await page.evaluate(() => { const p = JU.play; window.__none = window.__none || []; JU.play = function (nm) { if (!JU.SFX[nm]) window.__none.push(nm); return p.apply(this, arguments); }; }); };
+  const open = async q => { await page.goto('file://' + PAGE + '?fast=1' + (q || '')); await page.evaluate(() => { const p = JU.play; JU.play = function (nm) { if (!JU.SFX[nm]) sessionStorage.setItem('none', (sessionStorage.getItem('none') || '') + ' ' + nm); return p.apply(this, arguments); }; }); };
   const T = sel => page.$eval(sel, e => e.textContent), H = sel => page.$eval(sel, e => Array.from(e.querySelectorAll('.c:not(.p) > b')).map(b => b.textContent).join(''));
   const db = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
   const st = () => page.evaluate(() => { const { G, D } = GURI, c = G.cur; if (!G.P) return null; return { exam: G.exam, t: G.t, phase: G.phase, run: G.run, busy: G.busy, ended: G.ended, tries: G.tries, miss: G.miss, helps: G.helps, foe: G.foe, secret: G.P.secret, pool: G.P.pool, n: G.P.tubes.length, log: G.log, rows: G.rows.map(r => r.f), out: Object.keys(G.out).map(Number).sort((a, b) => a - b), rv: G.rv, ov: document.getElementById('ov').hidden ? '' : G.ovId, cur: c && { f: c.f, key: c.key, taps: c.taps, guide: c.guide, help: c.help, peek: c.peek, hit: c.hit, tray: c.tray, left: c.left, opened: c.opened, p: D.F[c.f].p } }; });
@@ -123,7 +123,7 @@ async function run(browser, kind) {
 
   // ---------- 떨림 · 소리 · 통계 ----------
   const felt = await page.evaluate(() => JSON.parse(sessionStorage.getItem('fl') || '[]')), miss = WANT.filter(x => !felt.includes(x)); ok(miss.length === 0, P('떨림 무늬가 다 나갔다 ' + miss.join(' ')));
-  ok(await page.evaluate(() => window.__none.length === 0), P('부른 소리가 모두 있는 악기다 ' + JSON.stringify(await page.evaluate(() => window.__none))));
+  { const none = await page.evaluate(() => sessionStorage.getItem('none') || ''); ok(!none, P('부른 소리가 모두 있는 악기다' + none)); }
   await require('../../kit/test/rec.cjs')(page, 'guri', (c, m) => ok(c, P(m)), { done: true, right: true, wrong: true, hint: '훈수', shown: true, quiz: 4 });
   const keys = await page.evaluate(() => ST.all().then(r => r.filter(s => s.side === 'guri').flatMap(s => s.events.filter(e => e.kind === 'quiz').flatMap(e => e.direct.concat(e.help, e.errors))))); ok(keys.length >= 8 && keys.every(k => /^sj\/[A-Z]{2}[+-]\/[\u3400-\u9fff\uf900-\ufaff]+$/.test(k)), P('통계 열쇠의 꼴(사암진법과 같다) ' + keys.slice(0, 2).join(' ')));
   ok(errs.length === 0, P('콘솔 오류 없음: ' + errs.slice(0, 3).join(' | ')));

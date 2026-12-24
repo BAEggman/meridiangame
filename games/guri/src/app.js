@@ -266,18 +266,8 @@ Object.assign(JU.FEEL, {
   jets: [[0, 150, .5, .9], [170, 220, .38, .18], [390, 280, .42, .14], [670, 340, .34, .1], [1010, 420, .24, .04]],      // 네 구멍에서 쏟아진다
   nope: [[0, 140, 0, 1], [170, 220, 0, .42]],                          // 답이 아니다
 });
-// ---------- 이 놀이에만 있는 소리(모두 합성) ----------
-// 물방울 소리는 공기 방울이 떨리며 높아지는 소리다: 짧은 사인파가 빠르게 위로 미끄러진다. 여러 개가 겹치면 흐르는 물이 된다
-const roll = seed => { let a = seed >>> 0 || 1; return () => (a = (a * 16807) % 2147483647) / 2147483647; };
+// ---------- 이 놀이에만 있는 소리(모두 합성. 물방울 · 쏟아지는 물 · 꾸르륵 · 빈 관은 kit/water.js) ----------
 Object.assign(JU.SFX, {
-  drip(A, t, o = {}) { const f = o.f || 900, g = o.g || .3; JU.osc(A, t, { f, f2: f * 1.9, glide: .05, dur: .1, g, a: .002 }); JU.osc(A, t + .05, { f: f * 1.35, f2: f * 2.3, glide: .04, dur: .07, g: g * .35, a: .002 }); },
-  pour(A, t, o = {}) {
-    const dur = o.dur || .9, g = o.g || .3, r = roll(o.seed || 77), n = Math.round(dur * 34);
-    JU.nz(A, t, { type: 'bandpass', f: 520, f2: 1250, dur, g: g * .3, q: .7, a: .08 }); JU.nz(A, t + .05, { type: 'bandpass', f: 2600, f2: 3400, dur: dur * .9, g: g * .07, q: .6, a: .1 });
-    for (let i = 0; i < n; i++) { const at = t + .03 + r() * dur * .86, f = 300 + r() * r() * 1300; JU.osc(A, at, { f, f2: f * (1.25 + r() * .5), glide: .04, dur: .05 + r() * .06, g: g * (.16 + r() * .34), a: .003 }); }
-  },
-  gurgle(A, t, o = {}) { const g = o.g || .24, r = roll(o.seed || 9); for (let i = 0; i < 6; i++) { const f = 120 + r() * 130; JU.osc(A, t + i * .06 + r() * .03, { f, f2: f * 1.5, glide: .06, dur: .1, g: g * (.5 + r() * .5), a: .006, drive: 1.6 }); } },
-  hollow(A, t, o = {}) { const g = o.g || .5, f = o.f || 212; [[1, .8, .3], [2.32, .5, .2], [4.25, .28, .12], [6.63, .12, .07]].forEach(([m, v, d]) => JU.osc(A, t, { f: f * m, dur: d, g: g * v, a: .001 })); JU.nz(A, t, { f: 900, dur: .03, g: g * .5, q: .8 }); },
   ting(A, t, o = {}) { const g = o.g || .2, f = o.f || 1760; [[1, 1, .42], [2.76, .45, .26], [5.4, .2, .12]].forEach(([m, v, d]) => JU.osc(A, t, { f: f * m, dur: d, g: g * v, a: .001 })); JU.nz(A, t, { type: 'highpass', f: 5200, dur: .012, g: g * .8 }); },
 });
 // 오음: 木 角(미) · 火 徵(솔) · 土 宮(도) · 金 商(레) · 水 羽(라)
