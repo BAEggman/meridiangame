@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>진동 시연판</title>
+<meta name="claude:search" content="한의학 암기 게임 열두 개의 컨트롤러 진동을 손으로 견줘 보는 시연판. 우산에 떨어지는 비, 오행 다섯, 육기 여섯, 맥 스물여덟, 게임의 사건 아흔네 가지를 지금 것과 새것으로 번갈아 느끼고, 가리고 맞히기로 손이 가려내는지 재고, 좋음과 별로를 적어 복사한다. 보통 컨트롤러, 듀얼센스 USB, 휴대폰을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<!-- Noto Serif KR 에 없는 한자(芤颭澀)만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%8A%A4%E9%A2%AD%E6%BE%80">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app" data-tab="rain">
+  <header data-z="top">
+    <h1>진동 시연판</h1>
+    <nav id="tabs"><kbd class="padonly">L</kbd><button data-tab="rain" data-k="t-rain">우산</button><button data-tab="qi" data-k="t-qi">오행 · 육기</button><button data-tab="maek" data-k="t-maek">맥</button><button data-tab="games" data-k="t-games">게임 열두 개</button><kbd class="padonly">R</kbd></nav>
+    <button id="btnDev" data-act="dev" data-k="dev"><i></i><span id="devSay"></span><kbd class="padonly">−</kbd></button>
+  </header>
+  <main>
+    <section id="tab-rain">
+      <canvas id="sky" aria-label="우산 속에서 올려다본 비 오는 밤"></canvas>
+      <div id="handL" class="hand" aria-hidden="true"><i></i><span>왼손</span></div><div id="handR" class="hand" aria-hidden="true"><i></i><span>오른손</span></div>
+      <div id="rainBox"><p id="rainSay"></p><div id="rains" data-z="rains"></div><div id="rainLv" data-z="lv"><button data-act="lv-" data-k="lv-" aria-label="비를 약하게">−<kbd class="padonly">ZL</kbd></button><span id="lvDots"></span><button data-act="lv+" data-k="lv+" aria-label="비를 세게">＋<kbd class="padonly">ZR</kbd></button></div></div>
+    </section>
+    <section id="tab-qi" hidden></section>
+    <section id="tab-maek" hidden></section>
+    <section id="tab-games" hidden></section>
+  </main>
+  <footer data-z="foot">
+    <div id="acts"><button data-act="new" data-k="f-new"><kbd>A</kbd><span>새것</span></button><button data-act="old" data-k="f-old"><kbd>B</kbd><span id="oldSay">지금 것</span></button><button data-act="good" data-k="f-good"><kbd>X</kbd><span>좋음</span></button><button data-act="bad" data-k="f-bad"><kbd>Y</kbd><span>별로</span></button></div>
+    <p id="now" aria-live="polite"></p>
+    <div id="sets"><span class="lab">떨림 세기</span><button data-act="gain-" data-k="gain-" aria-label="떨림을 약하게">−</button><b id="gainSay"></b><button data-act="gain+" data-k="gain+" aria-label="떨림을 세게">＋</button><button data-act="sound" data-k="sound" id="btnSnd"></button><button data-act="result" data-k="result" id="btnRes">결과 복사<kbd class="padonly">+</kbd></button></div>
+  </footer>
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{OLD}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

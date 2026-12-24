@@ -17,6 +17,7 @@
 | `mulgil/` | 열두 물길 | 오수혈(사암 표) | 혈 패를 제 경의 강에 잇거나 제 오행의 못에 모으고, 놓인 패를 다시 짜 손을 먼저 비움 | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 | `hwalja/` | 살아 있는 활자 | 精神氣血津液의 관계 문장 | 나무 활자를 밀어 교재의 문장을 맞추면 몸이 그 문장대로 움직이는 퍼즐 열여섯 | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 
+- `feel/` 은 게임이 아니라 **진동 시연판**이다. 열두 게임의 떨림을 지금 것과 새것으로 번갈아 느껴 보고 고르는 데 쓴다. 목록과 플레이 통계에는 없고, 표시한 것은 `localStorage` 의 `feel.v1` 에 남는다. 게임들의 떨림은 아직 예전 그대로다(`feel/README.md`).
 - 사이트: `games/`(목록) · `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/` · `games/maek/` · `games/munjigi/` · `games/jinbeop/` · `games/guri/` · `games/mulgil/` · `games/hwalja/`. 게임마다 `index.html` 한 파일이고 설치가 없다.
 - 한의카드에서 오는 길: 한의카드 첫 화면 오른쪽 위(세로 화면은 오른쪽 아래)의 「다른 게임」이 이 목록을 연다. 자판은 G, 컨트롤러는 Y(네 단추 중 왼쪽). 목록에서는 아래의 「한의카드」 링크나 컨트롤러 B(아래쪽 단추)로 돌아간다. B 는 뗄 때 넘어간다(누른 채 넘어가면 한의카드가 그 누름을 제 단추로 읽는다). `node cards/check-home.cjs` 가 두 화면의 이 길을 검사하고, 한의카드의 그 칸에 마우스를 올리면 뜨는 게임 이름들이 목록과 같은지도 본다. **게임을 더하거나 이름을 바꾸면 `cards/index.html` 의 `otherGames` 칸 `title` 도 같이 고친다.**
 - 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1` · `munjigi.v1` · `jinbeop.v1` · `guri.v1` · `mulgil.v1` · `hwalja.v1`). 한의카드의 저장(`hanui.*` 의 `localStorage`)은 읽지도 쓰지도 않는다. `maek/` 은 여기에 아무것도 남기지 않는다(창을 닫으면 사라지고, 「연습 기록 저장」으로 파일을 받는다).
