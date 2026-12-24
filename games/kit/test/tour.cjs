@@ -134,6 +134,18 @@ const TOURS = {
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
+  async *hwalja(page) {
+    const card = () => page.waitForFunction(() => HWALJA.G.ovId === 'win' && !document.getElementById('ov').hidden && !document.querySelector('.dp.in,.dp.out')), walk = (id, a, b) => page.evaluate(([id, a, b]) => { const w = HWALJA.LV.find(L => L.id === id).sol; for (const d of w.slice(Math.floor(w.length * a), Math.floor(w.length * b))) HWALJA.act(d); }, [id, a, b]);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="book"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7']) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥
+      await page.evaluate(id => HWALJA.open(HWALJA.LV.findIndex(L => L.id === id)), id); yield id; await walk(id, 0, .7); yield id + '-mid';
+      if (id === 'a8') { await page.click('#btns [data-act="hint"]'); await page.click('#btns [data-act="hint"]'); yield 'hint'; await page.click('#btns [data-act="hint"]'); yield 'show'; await page.click('#ovBody [data-act="close"]'); await page.click('#btns [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="close"]'); }
+      await walk(id, .7, 1); await card(); yield id + '-win'; const q = await page.evaluate(() => HWALJA.G.quiz && HWALJA.G.quiz.opts[0]); if (q) { await page.click(`[data-q="${q}"]`); yield id + '-quiz'; }
+    }
+    await page.evaluate(() => { const db = HWALJA.db(); HWALJA.LV.forEach((L, k) => { db.done[L.id] = { n: 9, pale: k % 5 === 0, runs: 1 }; }); }); await page.click('[data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); yield 'title-full';
+  },
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
@@ -157,7 +169,7 @@ const over = page => page.evaluate(async () => {
   await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#map', '#low', '#bar', '#tray', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#leaf', '#side', '#lines', '#map', '#low', '#bar', '#tray', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }

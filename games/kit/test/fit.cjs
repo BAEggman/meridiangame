@@ -12,8 +12,9 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const unit = page => page.evaluate(() => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:calc(1000 * var(--u));height:0'; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w / 1000; });
 const SMALL = { munjigi: [860, 559, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 높이 아래로, 글자]
-const TEXT = { jinbeop: 14, guri: 14, mulgil: 14 };      // 본문 글자(적지 않은 게임은 15px)
-const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560], mulgil: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
+const TEXT = { jinbeop: 14, guri: 14, mulgil: 14, hwalja: 14 };      // 본문 글자(적지 않은 게임은 15px)
+const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560], mulgil: [861, 560], hwalja: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
+const SLACK = { hwalja: 6 };      // 두 배 창에서 봐줄 어긋남(px, 적지 않은 게임은 4): 활자판은 칸을 정수로 맞춰 판의 자리가 칸 수의 반쯤 어긋날 수 있다
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {
@@ -59,7 +60,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
         for (let i = 0; i < Math.min(ra.length, rb.length); i++) {
           const p = ra[i], q = rb[i]; boxes++;
           if (p[0] !== q[0]) { off.push('다른 칸 ' + p[0].split('>').pop() + ' / ' + q[0].split('>').pop()); continue; }
-          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
+          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(SLACK[g] || 4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
         }
         ok(off.length === 0, P(`${x.value}: 칸마다 자리 · 크기가 두 배 (어긋난 칸 ${off.length}개: ${off.slice(0, 4).join(' | ')})`));
       }

@@ -1027,7 +1027,7 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.end('clear' | 'loss' | 'draw' | 'quit', { points })    판을 닫는다
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1120,12 +1120,12 @@ const ST = (() => {
   function classic(q, o = {}) {
     const ks = Array.from(q.k.replace(/ /g, '')), out = []; let i = 0;
     Array.from(q.h.replace(/ /g, '')).forEach(ch => { if (HANJA.test(ch)) out.push(cell(ch, ks[i++])); else out[out.length - 1] += `<span class="c p"><b>${ch}</b><i></i></span>`; });
-    return `<span class="qt"><span class="ln">${out.map(w => `<span class="w">${w}</span>`).join('')}</span><span class="src">${rb(q.book, q.bko)}</span>${o.bare ? '' : `<span class="mean">${esc(q.mean)}</span>`}</span>`;
+    return `<span class="qt"><span class="ln">${out.map(w => `<span class="w">${w}</span>`).join('')}</span><span class="src">${rb(q.book, q.bko)}</span>${o.bare ? '' : `<span class="mean">${annot(q.mean)}</span>`}</span>`;
   }
   root.HN = { HANJA, RD, esc, pp, cell, rb, learn, annot, classic };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-/* 물소리 — 물방울(drip) · 쏟아지는 물(pour) · 관 속의 꾸르륵(gurgle) · 빈 관을 두드린 소리(hollow). 모두 합성이다. juice.js 뒤에 넣으면 JU.play 로 부른다. 구리 사람 · 열두 물길이 함께 쓴다.
+/* 물소리 — 물방울(drip) · 쏟아지는 물(pour) · 관 속의 꾸르륵(gurgle) · 빈 관을 두드린 소리(hollow). 모두 합성이다. juice.js 뒤에 넣으면 JU.play 로 부른다. 구리 사람 · 열두 물길 · 살아 있는 활자가 함께 쓴다.
    물방울 소리는 공기 방울이 떨리며 높아지는 소리다: 짧은 사인파가 빠르게 위로 미끄러진다. 여러 개가 겹치면 흐르는 물이 된다 */
 (function (root) {
   'use strict';

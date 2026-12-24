@@ -24,7 +24,7 @@
   function classic(q, o = {}) {
     const ks = Array.from(q.k.replace(/ /g, '')), out = []; let i = 0;
     Array.from(q.h.replace(/ /g, '')).forEach(ch => { if (HANJA.test(ch)) out.push(cell(ch, ks[i++])); else out[out.length - 1] += `<span class="c p"><b>${ch}</b><i></i></span>`; });
-    return `<span class="qt"><span class="ln">${out.map(w => `<span class="w">${w}</span>`).join('')}</span><span class="src">${rb(q.book, q.bko)}</span>${o.bare ? '' : `<span class="mean">${esc(q.mean)}</span>`}</span>`;
+    return `<span class="qt"><span class="ln">${out.map(w => `<span class="w">${w}</span>`).join('')}</span><span class="src">${rb(q.book, q.bko)}</span>${o.bare ? '' : `<span class="mean">${annot(q.mean)}</span>`}</span>`;
   }
   root.HN = { HANJA, RD, esc, pp, cell, rb, learn, annot, classic };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
