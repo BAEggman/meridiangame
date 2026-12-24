@@ -98,6 +98,25 @@ const TOURS = {
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
+  async *guri(page) {
+    const idle = () => page.waitForFunction(() => !GURI.G.busy, null, { timeout: 9000 }), put = (i, wrong) => page.evaluate(([i, wrong]) => { const { G, D, choose, stab } = GURI; if (!G.cur) choose(i); const p = D.F[i].p, off = G.cur.tray.find(q => !p.includes(q)); for (let k = G.cur.taps; k < 4; k++) stab(k === wrong ? off : p[k]); }, [i, wrong]);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
+    for (const exam of ['yang', 'chwi']) {
+      await page.click(`[data-exam="${exam}"]`); yield exam + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield exam + '-turn';
+      const [pool, secret] = await page.evaluate(() => [GURI.G.P.pool.filter(i => i !== GURI.G.P.secret), GURI.G.P.secret]);
+      for (let t = 0; t < (exam === 'chwi' ? 7 : 2); t++) {
+        await page.click(`[data-f="${pool[t * 2 + 1]}"]`); if (!t) yield exam + '-aim'; await put(pool[t * 2 + 1], t % 3 === 1 ? 2 : -1); await idle(); if (t < 2) yield `${exam}-open${t}`;
+        for (let q = 0; q < 2; q++) { const k = await page.evaluate(() => { const e = document.querySelector('.tube.can'); return e ? +e.dataset.tube : -1; }); if (k < 0) break; await page.evaluate(k => GURI.openTube(k), k); await idle(); if (t < 2) yield `${exam}-tube${t}${q}`; }
+        await page.evaluate(() => GURI.next()); await idle();
+      }
+      await page.evaluate(() => GURI.advise()); yield exam + '-late';
+      if (exam === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { await put(secret, -1); await idle(); yield 'last'; await page.click('[data-act="answer"]'); await page.waitForFunction(() => GURI.G.ovId === 'end' && !GURI.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
@@ -121,7 +140,7 @@ const over = page => page.evaluate(async () => {
   await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }
