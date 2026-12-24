@@ -193,6 +193,9 @@ function feel(name, dly) {
 const G = { S: null, sel: null, known: new Set(), peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, ovKeys: null, ovId: '', ovTab: 0 };
 const myTurn = () => G.S && !G.S.over && G.S.turn === 0 && !G.busy;
 
+// 약군 이름표: 뜻으로 끊어 두 줄. 세 글자는 한 줄, 다섯 글자는 둘 + 셋(發散 / 風寒藥), 일곱 글자는 셋 + 넷(澁精縮尿 / 止帶藥만 넷 + 셋)
+const cutGroup = h => h.length < 4 ? [h] : h.length < 6 ? [h.slice(0, 2), h.slice(2)] : h[3] === '尿' ? [h.slice(0, 4), h.slice(4)] : [h.slice(0, 3), h.slice(3)];
+const emHtml = h => `<em${h.length >= 6 ? ' class="lg"' : ''}>${cutGroup(h).map(t => `<span>${esc(t)}</span>`).join('')}</em>`;
 // 패 한 장. 이름표가 보일 때만 약군 · 띠 · 光이 함께 보인다.
 function cardHtml(c, o) {
   o = o || {};
@@ -200,7 +203,7 @@ function cardHtml(c, o) {
   const cls = ['card', 'l' + Math.min(5, h.h.length), show ? 'show' : '', cats.length ? 'hasrb' : '', lit ? 'lit' : '', o.cls || '', G.flash[c] || ''].filter(Boolean).join(' ');
   const tag = o.btn === false ? 'div' : 'button';
   const rb = cats.length ? `<span class="rb">${cats.map(ct => { const t = ribText(c, ct); return `<u class="c${ct}${t.length > 3 || cats.length > 1 ? ' lg' : ''}">${esc(t)}</u>`; }).join('')}</span>` : '';
-  return `<${tag} class="${cls}" data-c="${c}"${o.dis && tag === 'button' ? ' disabled' : ''}>${rb}${lit ? '<span class="lt">光</span>' : ''}<b>${esc(h.h)}</b><i>${esc(h.k)}</i><em${grp(c).h.length >= 6 ? ' class="lg"' : ''}>${esc(grp(c).h)}</em></${tag}>`;
+  return `<${tag} class="${cls}" data-c="${c}"${o.dis && tag === 'button' ? ' disabled' : ''}>${rb}${lit ? '<span class="lt">光</span>' : ''}<b>${esc(h.h)}</b><i>${esc(h.k)}</i>${emHtml(grp(c).h)}</${tag}>`;
 }
 function pileHtml(who) {
   const S = G.S, pile = S.piles[who], sc = YK.score(S, who);
@@ -239,9 +242,26 @@ function render() {
   const put = $('btnPut'); put.disabled = !canFloor; put.innerHTML = (S.phase === 'flip' ? '짝 없음' : '짝 없음 · 내려놓기') + '<kbd class="padonly">X</kbd>'; put.classList.toggle('go', canFloor);
   const help = $('btnHelp'); help.disabled = !me || G.helps <= 0 || G.peek; help.innerHTML = `이름표 잠깐 보기 (${G.helps})<kbd class="padonly">Y</kbd>`;
   $('msgRes').innerHTML = G.res || ''; $('msgNews').innerHTML = G.news || ''; $('msgAsk').innerHTML = G.busy && S.turn === 0 ? '' : prompt();
+  fitFloor();
   G.flash = {};
   padSync();
 }
+
+// 바닥 패를 자리가 허락하는 만큼 크게. 줄 수를 바꿔 가며 가장 커지는 칸 수를 고른다.
+// 패가 몇 장 늘고 주는 것 · 쪽지가 뜨고 지는 것으로는 크기가 바뀌지 않게, 열네 장(휴대폰은 열 장)까지는 같은 크기로 두고 글 칸은 가장 낮을 때의 높이로 셈한다.
+function fitFloor() {
+  const fl = $('floor'), tb = $('table'), px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0;
+  fl.style.removeProperty('--cw');
+  const hand = $('btnPut').offsetWidth ? px($('stock'), 'width') : 0; if (!hand) return;
+  const phone = innerWidth <= 760, base = phone ? $('flipBox').offsetWidth - 4 : hand, gap = px(fl, 'columnGap');
+  const W = tb.clientWidth - px(tb, 'paddingLeft') * 2 - $('left').offsetWidth - px(tb, 'columnGap') - px(fl, 'paddingLeft') * 2 - 1;
+  const H = tb.clientHeight + ($('msg').offsetHeight - px($('msg'), 'minHeight')) - px(tb, 'paddingTop') * 2 - px(fl, 'paddingTop') - px(fl, 'paddingBottom') - 1;
+  const n = Math.max(G.S.floor.length, phone ? 10 : 14);
+  let best = 0, cols = 0;
+  for (let c = 3; c <= 12; c++) { const rows = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, (H - gap * (rows - 1)) / rows / 1.5, base * 1.4); if (w > best + .5) { best = w; cols = c; } }
+  fl.style.setProperty('--cw', Math.max(best, Math.min(base, 46)).toFixed(1) + 'px'); fl.style.setProperty('--ch', 'calc(var(--cw) * 1.5)'); fl.style.setProperty('--cols', cols || 7);
+}
+addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) fitFloor(); });
 
 // 이 짝을 먹으면 나쁜 짝이 새로 생기는가(일부러 피한 것을 「놓쳤다」고 하지 않으려고)
 const poison = (who, a, b) => { const S = G.S, have = new Set(S.piles[who].concat([a, b])); return D.bad.some(x => have.has(x.a) && have.has(x.b) && [a, b].some(c => c === x.a || c === x.b)); };
@@ -664,5 +684,5 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 if (!PAD.blocked && !FAST) requestAnimationFrame(padLoop);       // 검사할 때는 검사가 한 걸음씩 부른다
-window.__yk = { G, YK, D, db: () => db, PAD, padStep, AU, SFX, FEEL, FLIP_AT, auLoad };          // 검사용 창구
+window.__yk = { G, YK, D, cardHtml, db: () => db, PAD, padStep, AU, SFX, FEEL, FLIP_AT, auLoad };          // 검사용 창구
 })();
