@@ -82,7 +82,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
       }
       ok(spill.length === 0, P(`${w}×${h} (배율 ${u.toFixed(2)}): 넘친 화면 없음 ${spill.slice(0, 3).join(' | ')}`));
       ok(page.errs.length === 0, P(`${w}×${h}: 콘솔 오류 없음 ${page.errs.slice(0, 2).join(' | ')}`));
-      if (w === 1920) { await page.setViewportSize({ width: BW, height: BH }); ok(Math.abs(await unit(page) - 1) < .002 && Math.abs(await page.evaluate(() => JU.unit()) - 1) < .01, P('창을 줄이면 그 자리에서 배율이 1 로 돌아온다')); }
+      if (w === 1920) { await page.setViewportSize({ width: BW, height: BH }); await page.waitForFunction(() => innerWidth && Math.abs(JU.unit() - 1) < .01, null, { timeout: 4000 }).catch(() => {}); ok(Math.abs(await unit(page) - 1) < .002 && Math.abs(await page.evaluate(() => JU.unit()) - 1) < .01, P('창을 줄이면 그 자리에서 배율이 1 로 돌아온다')); }
       await page.context().close();
     }
 
