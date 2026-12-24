@@ -346,7 +346,8 @@ async function padRound(page, wantGo) {
   page = await open(browser, desk, 2024, FRESH, 1, 'real');
   const hold = async (i, ms) => { await page.evaluate(i => { const b = window.__pads[0].buttons[i]; b.pressed = true; b.value = 1; }, i); await page.waitForTimeout(ms); await page.evaluate(i => { const b = window.__pads[0].buttons[i]; b.pressed = false; b.value = 0; }, i); await page.waitForTimeout(80); };
   await page.waitForTimeout(150);
-  await plug(page, PRO); await hold(1, 120);
+  // 꽂기와 누름을 한꺼번에: 진짜 브라우저는 누른 순간에야 컨트롤러를 알려 준다(따로 하면 그 사이에 한 프레임이 끼어 결과가 오락가락했다)
+  await page.evaluate(id => { const p = window.__mkpad(id, 0); p.buttons[1].pressed = true; p.buttons[1].value = 1; window.__pads[0] = p; }, PRO); await hold(1, 120);
   ok(await page.evaluate(() => document.body.classList.contains('padon')) && (await st(page)) === null, '제 속도: 단추를 누르면 잡히고, 그 누름으로는 시작되지 않음');
   await hold(1, 80); await page.waitForFunction(() => window.__yk.G.S && !window.__yk.G.busy, null, { timeout: 5000 });
   s = await st(page); ok(s && s.hand.length === 10, '제 속도: A 로 판이 시작됨');
