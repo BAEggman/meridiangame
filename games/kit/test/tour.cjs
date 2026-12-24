@@ -1,4 +1,4 @@
-// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 네 게임(스무고개 · 검수대 · 재판 · 문지기)의 가장 꽉 차는 화면들을 같은 차례로 돈다.
+// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 게임마다 가장 꽉 차는 화면들을 같은 차례로 돈다.
 //   const { TOURS, open, rects, over } = require('./tour.cjs');
 //   for await (const name of TOURS.gogae(page)) { … }      화면 하나에 이를 때마다 이름을 준다(씨앗이 같으면 늘 같은 화면)
 const path = require('path'), fs = require('fs');
@@ -83,7 +83,21 @@ const TOURS = {
       }
       await page.click('#btnQuit'); await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     }
-  }
+  },
+  async *jinbeop(page) {
+    const idle = () => page.waitForFunction(() => !window.JINBEOP.G.busy, null, { timeout: 9000 }), stab = k => page.evaluate(k => { const { G, stab } = window.JINBEOP; stab(k < 0 ? G.aim.tray.find(i => !G.aim.cs.some(c => c.pt === i)) : G.aim.cs[k].pt); }, k);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
+    for (const [night, dan] of [['yin', 1], ['te', 2]]) {
+      await page.click(`[data-night="${night}"][data-dan="${dan}"]`); yield night + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield night + '-turn';
+      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } await idle(); yield night + '-done';
+      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); await idle(); yield night + '-two-done';
+      if (night === 'yin') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { for (let i = 0; i < 6; i++) { await idle(); if (await page.evaluate(() => window.JINBEOP.G.ended)) break; await page.click('#btnEnd'); await page.waitForTimeout(30); } await page.waitForFunction(() => window.JINBEOP.G.ovId === 'end' && !window.JINBEOP.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
@@ -107,7 +121,7 @@ const over = page => page.evaluate(async () => {
   await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }
