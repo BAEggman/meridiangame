@@ -4,14 +4,16 @@
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
 src/index.tpl.html 의 다섯 자리에 style.css · data.json · sounds.js · core.js · app.js 를 그대로 넣는다(줄이지 않음).
 sounds.js 는 gen_sounds.py 가 만든 것(녹음을 다듬은 소리)이다. 소리 자리에 ../kit/stats.js(한의카드 플레이 통계에 판을 적는 장치)도 함께 넣는다."""
-import json, os, sys
+import json, os, runpy, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+fit_css = runpy.run_path(os.path.join(HERE, '../kit/fit.py'))['fit_css']      # 창 크기에 맞춰 화면을 통째로 키운다
+BASE = (1280, 760)      # 설계 크기
 rd = lambda p: open(os.path.join(HERE, p), encoding='utf-8').read()
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('data.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-parts = {'/*{{CSS}}*/': rd('src/style.css'), '/*{{DATA}}*/': data, '/*{{SND}}*/': rd('src/sounds.js') + '\n' + rd('../kit/stats.js'), '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/app.js')}
+parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE), '/*{{DATA}}*/': data, '/*{{SND}}*/': rd('src/sounds.js') + '\n' + rd('../kit/stats.js'), '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:
         sys.exit('자리 표시가 하나가 아님: ' + k)
