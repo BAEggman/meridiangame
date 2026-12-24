@@ -341,6 +341,34 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   ok(page.errs.length === 0, '휴대폰: 콘솔 오류 없음: ' + page.errs.join(' | '));
   await page.context().close();
 
+  // 12. 약군 이름표의 크기: 창 크기마다 글자가 이만큼은 크고, 45 약군 모두 패 안에 들어가며, 약재 이름 · 독음이 띠 · 이름표에 안 가림
+  for (const [w, h, em] of [[1920, 1080, 27], [1512, 860, 21], [1280, 640, 16], [1024, 768, 18], [844, 390, 10], [390, 844, 18], [390, 664, 13]]) {
+    page = await open(browser, { viewport: { width: w, height: h } }, 4242, FRESH, YANG);
+    await page.click('[data-act="start"]'); await idle(page);
+    const px = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#floor .card.show em:not(.lg)')).fontSize));
+    ok(px >= em, `${w}×${h}: 약군 이름표 ${px.toFixed(1)}px (적어도 ${em})`);
+    ok(await page.evaluate(() => { const b = document.getElementById('table').getBoundingClientRect(); return [...document.querySelectorAll('#floor .card')].every(e => { const r = e.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.right <= innerWidth; }) && document.getElementById('acts').getBoundingClientRect().bottom <= innerHeight + .5; }), `${w}×${h}: 바닥 패와 단추가 모두 보임`);
+    const bad = await page.evaluate(() => {
+      const { G, D, cardHtml } = window.__yk, fl = document.getElementById('floor'), out = [], g0 = G.S.gOf, l0 = G.S.light;
+      const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      G.S.gOf = Object.fromEntries(D.herbs.map((x, c) => [c, x.g[0]]));
+      fl.innerHTML = D.herbs.map((x, c) => cardHtml(c, { show: true })).join('');
+      fl.querySelectorAll('.card').forEach(card => {
+        const cb = card.getBoundingClientRect(), em = card.querySelector('em'), eb = em.getBoundingClientRect(), rb = card.querySelector('.rb'), b = card.querySelector('b').getBoundingClientRect(), i = card.querySelector('i').getBoundingClientRect(), fs = parseFloat(getComputedStyle(card.querySelector('b')).fontSize);
+        const say = m => out.push(card.textContent + ': ' + m);
+        em.querySelectorAll('span').forEach(s => { const r = box(s); if (r.left < cb.left || r.right > cb.right) say('이름표가 옆으로 넘침'); });
+        if ([...em.children].reduce((a, s) => a + s.offsetHeight, 0) > em.clientHeight + 1) say('이름표가 위아래로 넘침');
+        const nb = box(card.querySelector('b')); if (nb.left < cb.left || nb.right > cb.right) say('약재 이름이 옆으로 넘침');
+        if (b.top < (rb ? rb.getBoundingClientRect().bottom : cb.top) - fs * .1) say('약재 이름이 띠에 가림');
+        if (i.bottom > eb.top + 1.5) say('독음이 이름표에 가림 ' + (i.bottom - eb.top).toFixed(1));
+      });
+      G.S.gOf = g0; G.S.light = l0; return { n: fl.children.length, out };
+    });
+    ok(bad.n === D.herbs.length && bad.out.length === 0, `${w}×${h}: 패 ${bad.n}장의 글자가 서로 안 가림 ${bad.out.length} ` + bad.out.slice(0, 4).join(' | '));
+    ok(page.errs.length === 0, `${w}×${h}: 콘솔 오류 없음: ` + page.errs.join(' | '));
+    await page.context().close();
+  }
+
   await browser.close();
   console.log(fails.length ? `ui 실패 ${fails.length} / ${n}` : `ui ok · 확인 ${n}개`);
   process.exit(fails.length ? 1 : 0);
