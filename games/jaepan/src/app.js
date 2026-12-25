@@ -82,7 +82,7 @@ function intro() {
     <p>오늘 마당에 끌려온 피고는 <b>${d.yard.length}명</b>이다: ${esc(d.sub)}.</p>
     <p>사건은 ${S.n}건. 고변을 듣고 <b>범인을 지목</b>하면, 피고가 닮은 놈에게 죄를 떠넘긴다. 둘을 <b>대질</b>시켜 증언 ${R.duel}개가 누구의 것인지 가른다.</p>
     <p class="fine">${n ? `빠르기 ${PACE[S.pace]}: 대질에서 증언 하나를 북 ${n}박 안에 갈라야 한다.` : '빠르기 느긋: 대질에서 북이 박을 세지 않는다.'} 피고의 자리는 늘 같다.</p>
-    <div class="row"><button class="big" data-act="open" data-k="open">재판을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">족보 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="open" data-k="open">재판을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">족보 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function openCourt() {
   if (!G.S || G.run) return;
@@ -181,8 +181,8 @@ function bedStart() {
   }, tempo(G.S) * 2, i => { if (i % 2 === 0) { G.beatAt = performance.now(); beat(); } });
 }
 function bedStop() { JU.bed.stop(); }
-// 대질의 북이 세고 있는가: 증언이 놓여 있고, 창이 안 떠 있을 때만
-const counting = () => { const S = G.S; return !!(S && G.run && G.cd && !G.busy && S.phase === 'duel' && $('ov').hidden); };
+// 대질의 북이 세고 있는가: 증언이 놓여 있고, 창이 안 떠 있을 때만(첫 화면이 그만둘지 묻는 동안도 안 센다)
+const counting = () => { const S = G.S; return !!(S && G.run && G.cd && !G.busy && S.phase === 'duel' && $('ov').hidden && !PD.held()); };
 // 한 박. 등불이 한 번 밝아지고, 대질 중이면 남은 박이 하나 준다
 function beat() {
   const el = $('scrGame');
@@ -624,8 +624,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; else if (G.S && G.run) stopType(); },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && $('clues').querySelector('.ch:not(.on)') ? PD.wait : null,      // 고변이 적히는 동안의 B 는 글을 마저 적는다
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); },
     y: () => { if ($('ov').hidden) more(); },
     l: padL, zl: padL, r: padR, zr: padR,
     plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); else if (G.ovId === 'intro') openBook(); } else if (G.S) openBook(); },

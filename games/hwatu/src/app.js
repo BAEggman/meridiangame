@@ -715,6 +715,11 @@ function padNote() {
   else el.innerHTML = `컨트롤러 <b>${esc(padNice(PAD.name))}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 족보 · <b>−</b> 놀이법<br>단추는 닌텐도 자리로 읽어. 지금은 <b>${PAD.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A, <b>${PAD.flip ? '오른쪽' : '아래쪽'}</b>이 B. ${PAD.flip ? '닌텐도 자리로 돌아가려면' : '아래쪽 단추로 정하고 싶으면'} 「A · B 바꾸기」를 눌러.`;
 }
 function padPress() { const el = padShow(); if (el) el.click(); }
+// 첫 화면(cards/)이 이 게임을 제 머리줄 아래에 띄우면 그 틀로 말을 주고받는다(../kit/pad.js 의 stepBack · asking 과 같은 약속).
+// padBack: 지금 B 로 되돌릴 일(창 닫기 · 고른 패 물리기). 없으면 null 이고, 그때 B 는 첫 화면으로 나가는 단추다
+const padFrame = window.frameElement;
+const padBack = () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : G.sel !== null && myTurn() ? () => pickHand(G.sel) : null;
+if (padFrame) padFrame.stepBack = () => !!padBack();
 function padEsc() { const f = G.ovKeys && G.ovKeys.Escape; if (f) { auInit(); f(); } }
 // 한 번 읽고 움직인다. t 는 지금 시각(ms)
 function padStep(t) {
@@ -727,6 +732,7 @@ function padStep(t) {
     PAD.on = true; PAD.name = o.name; PAD.flip = o.flip; document.body.classList.add('padon'); padNote();
     if (first) { PAD.ctx = ''; padSync(); PAD.old = o.b; PAD.dir = dir; PAD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
   }
+  if (padFrame && padFrame.asking) { PAD.old = o.b; PAD.dir = dir; PAD.at = t + 380; return; }      // 첫 화면이 그만둘지 묻는 동안의 단추는 그 창의 것이다
   const prev = PAD.old, just = k => !!o.b[k] && !prev[k];
   const step = !!dir && (dir !== PAD.dir || t >= PAD.at);
   if (step) PAD.at = t + (dir === PAD.dir ? 170 : 380);
@@ -744,7 +750,7 @@ function padStep(t) {
   if (step) padMove(dir);
   if (just('ok')) padPress();
   else if (!G.S) { if (just('plus')) ovBook(0); else if (just('minus')) ovHow(); }
-  else if (just('back')) { if (G.sel !== null && myTurn()) pickHand(G.sel); }
+  else if (just('back')) { const f = padBack(); if (f) f(); }
   else if (just('put')) { if (!$('btnPut').disabled) $('btnPut').click(); }
   else if (just('help')) { if (!$('btnHelp').disabled) $('btnHelp').click(); }
   else if (just('plus')) ovGroups();

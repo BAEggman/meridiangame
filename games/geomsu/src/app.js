@@ -77,7 +77,7 @@ function intro() {
     <p>오늘 새로 드는 규정: <b>${esc(r.sub)}</b>.</p>
     ${old.length ? `<p>지난 규정 ${old.map(x => `<b class="han">${esc(REGS[x].han)}</b>`).join(' · ')}도 섞여 나온다. 같은 처방이 여러 규정에 걸려 있으면 한 장에 함께 적혀 온다.</p>` : ''}
     <p class="fine">${g ? `빠르기 ${PACE[S.pace]}: 손님 ${S.n}명이 ${g[0]}초에서 ${g[1]}초 간격으로 온다. 기다리는 자리는 ${R.seats}개. 규정집을 펴 보는 동안에도 손님은 온다.` : `빠르기 느긋: 시계가 없는 연습이다. 손님 ${S.n}명이 기다려 준다. 뗀 것으로 치지는 않는다.`}${S.solo && S.di ? ' 그날 규정만 나오는 연습이다.' : ''}</p>
-    <div class="row"><button class="big" data-act="open" data-k="open">문을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">규정집 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="open" data-k="open">문을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">규정집 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function openShop() {
   if (!G.S || G.run) return;
@@ -193,10 +193,10 @@ function showSlip(sl) {
   PD.sync();
 }
 function handle(evs) { for (const e of evs) { if (e.type === 'arrive') onArrive(e.slip); else if (e.type === 'leave') onLeave(e.slip); else if (e.type === 'desk') showSlip(e.slip); else if (e.type === 'end') endDay(); } }
-// 시계를 dt 초 돌린다. 놀이법 · 그만두기 창이 떠 있는 동안은 선다. 규정집은 펴 놓아도 간다
+// 시계를 dt 초 돌린다. 놀이법 · 그만두기 창이 떠 있는 동안과 첫 화면이 그만둘지 묻는 동안은 선다. 규정집은 펴 놓아도 간다
 function step(dt) {
   const S = G.S; if (!S || !G.run || S.phase === 'end') return;
-  if (!$('ov').hidden && G.ovId !== 'book') return;
+  if (PD.held() || (!$('ov').hidden && G.ovId !== 'book')) return;
   handle(GS.tick(S, dt));
   drawDue();
 }
@@ -521,8 +521,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && G.S.mark ? () => mark(G.S.mark) : null,
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else if (G.S && G.S.mark) mark(G.S.mark); },
     l: padL, zl: padL, r: padR, zr: padR,
     plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); else if (G.ovId === 'intro') openBook(); } else if (G.S) openBook(); },
     minus: () => { if (!$('ov').hidden) { if (G.ovId === 'how') ovClose(); } else openHow(); },

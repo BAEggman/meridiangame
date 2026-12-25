@@ -126,7 +126,7 @@ function intro() {
   ];
   const more = id === 'pc' ? `<p>심장으로 건너갈 사기는 심포가 대신 받는다. <b>자식</b>이라고 적힌 사기는 이기는 장부가 아니라 자식 장부로 건너간다.</p>${classic('simpo')}` : id === 'te' ? `<p>삼초 줄에는 건너오는 사기가 없고 솟기만 한다. <b>자식</b>이라고 적힌 사기는 자식 장부로 건너간다.</p>${classic('jeon')}` : id === 'yang' ? `<p>양경은 정혈이 금에서 시작한다. 표의 칸은 오행 차례라서 음경과 정형수경합의 자리가 다르다.</p>${classic('silsil')}` : classic('bosa');
   ov('intro', `<h2>${NIGHT[id].name} <small>${d2 ? '판의 혈 이름을 가린다' : '판에 혈 이름이 적혀 있다'}</small></h2><div class="orgs">${rows.map(m => `<span class="o e${D.mer[m].el}">${FLAG(D.mer[m].el)}${rb(D.mer[m].han, D.mer[m].ko)}</span>`).join('')}</div><ol>${li.map(x => `<li>${x}</li>`).join('')}</ol>${more}
-    <div class="row"><button class="big" data-act="enter" data-k="enter">초경을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">처방 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="enter" data-k="enter">초경을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">처방 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function enter() {
   if (!G.S || G.run) return;
@@ -654,8 +654,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); peekRx(document.querySelector('.padc[data-rx]')); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : inGame() && G.aim && !G.aim.taps ? drop : null,
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else drop(); },
     x: () => { if (inGame()) endTurn(); }, y: () => { if (inGame()) undo(); },
     l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') turnTab('yin'); } else if (inGame()) choose(padRow(), 1); },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') turnTab('yang'); } else if (inGame()) choose(padRow(), -1); },

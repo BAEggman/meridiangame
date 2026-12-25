@@ -424,8 +424,9 @@ PD.init({
   swap: () => db.aBelow, note: st => padNote(st),
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => JU.unlock(),
+  back: () => !$('ov').hidden ? (G.ovId === 'win' ? null : ovClose) : G.demo ? stopDemo : G.won ? PD.wait : G.S && G.hist.length ? undo : null,      // 더 무를 것이 없으면 나간다
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else if (G.S) undo(); }, x: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.redo(); else if (inPlay()) again(); },
+    x: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.redo(); else if (inPlay()) again(); },
     y: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.home(); else if (inPlay()) openQuit(); }, zl: () => { if (inPlay()) hint(); },
     plus: openBook, minus: openHow,
   },

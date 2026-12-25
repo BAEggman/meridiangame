@@ -402,8 +402,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && G.mark ? ACT.mark : null,      // 하루 마감 창은 제 단추로만 닫힌다
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else if (G.S && G.mark) ACT.mark(); },
     x: () => { const el = PD.cur(); if (G.S && $('ov').hidden && el && el.classList.contains('drawer')) toggleOff(+el.dataset.d); },
     y: () => { if (G.S && $('ov').hidden) askWhy(); },
     plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); } else if (G.S) openBook(); },

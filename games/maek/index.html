@@ -77,7 +77,7 @@
  <ol><li>浮·沈은 같은 자리에서 깊이만 바꿉니다. 패드가 없어도 1~4 키나 화면의 깊이 버튼을 누르면 짚을 수 있어요.</li><li>濡·弱은 가늘고 부드러운 신호가 나타나는 깊이, 芤·革은 속이 빈 신호의 바깥 결을 비교하세요.</li><li>結·促은 불규칙하게 멈추기 전 기본 속도를 비교합니다. 代는 비교적 일정한 박 수마다 길게 쉽니다. 쉼이 두 번 이상 올 때까지 기다리세요.</li><li>長·短은 한 박의 길이를 똑같이 했습니다. 關을 중심으로 좌우를 옮겨 어디까지 짚히는지 보세요. 양끝 버튼은 범위 감별을 위해 추가한 가상 지점입니다.</li></ol>
  <h3>제노 플러스 조작법</h3>
  <p>패드 버튼을 한 번 누른 뒤 설정에서 ZL 입력을 확인하세요. 트리거는 리니어 모드가 편리합니다. 12%부터 浮, 35%부터 中, 70%부터 沈, 95%부터 沈의 가장 깊은 구간으로 구분합니다. 경계에서 신호가 흔들리지 않게 작은 여유를 두었습니다. 이 값들은 조작 기준입니다.</p>
- <p>단추는 어느 패드든 닌텐도 자리로 읽습니다. 오른쪽이 A, 아래쪽이 B, 왼쪽이 Y입니다. ZL을 당긴 동안 진동이 이어지고 놓으면 멈춥니다. 화면의 맥 짚기나 A를 누르면 선택한 깊이로 최대 15초간 재생합니다. L과 R은 자리 이동, 방향키 위아래는 깊이 이동, 좌우는 이전·다음 맥입니다. Y로 짝맥을 오갑니다. B는 정지합니다.</p>
+ <p>단추는 어느 패드든 닌텐도 자리로 읽습니다. 오른쪽이 A, 아래쪽이 B, 왼쪽이 Y입니다. ZL을 당긴 동안 진동이 이어지고 놓으면 멈춥니다. 화면의 맥 짚기나 A를 누르면 선택한 깊이로 최대 15초간 재생합니다. L과 R은 자리 이동, 방향키 위아래는 깊이 이동, 좌우는 이전·다음 맥입니다. Y로 짝맥을 오갑니다. B는 정지합니다. 멈춰 있을 때 B를 누르면 게임 선택으로 돌아갑니다.</p>
  <p>감별 연습에서 패드 좌우로 보기를 고르고 A로 답을 확정하세요. 보기를 고르지 않은 상태에서 A는 재생입니다. 키보드는 Space로 재생, Esc로 정지, Q와 E로 자리 이동, X로 짝맥 비교, 감별 중에는 ← →로 보기를 고르고 Enter로 확정합니다(A와 B 글쇠로 왼쪽 · 오른쪽 보기를 바로 골라도 됩니다). ZL 값이 0과 100만 오가면 방향키나 깊이 버튼을 쓰세요.</p>
  <p>진동이 전달되지 않으면 소리를 켜고 악보를 확인하세요. 소리는 두 진동 채널을 다른 높낮이로 바꾼 보조 신호입니다. 시험 기록은 이 창의 메모리에만 남고 직접 내보낼 수 있습니다. 한의카드 성적에는 반영되지 않습니다.</p>
  <h3>듀얼센스의 결</h3>
@@ -204,7 +204,7 @@ function fire(seq,id){
 function tick(id){
  if(!active||id!==serial)return;
  if(!touchable()){stop();return}
- const time=now();if(time-phase>=15000&&!held){stop('15초 체험 종료');return}
+ const time=now();if(time-phase>=15000&&!held){stop('15초 체험 종료');ended=now();return}
  const p=current(),seq=pulse(p,depth,pos);
  if(hidden()){
   const step=bands[depth]+' · '+places[pos];if(question.probe.at(-1)!==step)question.probe.push(step)
@@ -396,6 +396,12 @@ async function sound(){
  text('audio',audioOn?'소리 켜짐':'소리 꺼짐');pressed($('audio'),audioOn);msg(audioOn?'다음 박부터 보조음을 함께 재생합니다.':'')
  }catch{audioOn=false;msg('이 환경에서 소리를 켤 수 없습니다.',true)}
 }
+// The first screen (cards/index.html) shows this page under its bar and talks with it through the frame, the way
+// ../kit/pad.js describes. B stops a pulse. With none to stop it is the way out, which the first screen reads itself, but
+// not right after a pulse that ended on its own: that press was meant for the pulse.
+let ended=-9999;
+const shelf=window.frameElement;
+if(shelf)shelf.stepBack=()=>active||now()-ended<1200||!$('settings').hidden||!$('padkeys').checked||$('binding').value==='b0';
 // Buttons are read by position, the Nintendo way, whatever the pad is called: 0 bottom is B (stop), 1 right is A
 // (play, confirm), 2 left is Y (the paired pulse), 4 and 5 are L and R (place), 12 to 15 are the directions.
 function padAction(i){

@@ -8,11 +8,12 @@
 //   ST.show([[열쇠, 글]])                                     답을 보여 줬다(회상률의 기준 시각만 옮긴다)
 //   ST.hint('무엇을 봤나')                                    도움을 썼다
 //   ST.end('clear' | 'loss' | 'draw' | 'quit', { points })    판을 닫는다
+//   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
   const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
-  let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, dirty = false;
+  let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const uid = () => { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + '-' + Math.round(clock() * 1000) + '-' + (++order) + '-' + Math.random().toString(36).slice(2); } };
   const ready = new Promise(res => {
@@ -36,7 +37,7 @@ const ST = (() => {
     }
     lastT = t; vis = seen();
   }
-  function input() { tick(); lastIn = lastT; }
+  function input() { tick(); lastIn = lastT; hands++; }
   function begin(game, meta) {
     if (seg) end('quit');
     const i = GAMES[game]; if (i === undefined) return;
@@ -44,7 +45,7 @@ const ST = (() => {
     seg = { key: uid(), order: ++order, version: 1, i, side: game, id: uid(), since: t, partial: false, gate: uid(), retry: false, start: t,
       play: 0, shop: 0, study: 0, show: 0, idle: 0, stops: 0, starts: 1, events: [], dict: {}, outcome: '',
       unit: '판', extra: true, last: true, rating: 0, mode: String(m.mode || ''), name: String(m.name || ''), n: m.n || 1, level: String(m.level || ''), goal: m.goal };
-    lastT = lastIn = clock(); dirty = false;
+    lastT = lastIn = clock(); hands = 0; dirty = false;
   }
   function log(kind, p) {
     if (!seg) return;
@@ -74,5 +75,5 @@ const ST = (() => {
     document.addEventListener('visibilitychange', park); window.addEventListener('pagehide', park);
     setInterval(() => { if (seg) park(); }, 5000);
   }
-  return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, GAMES, DB, VER, STORE };
+  return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, open: () => !!seg && !seg.outcome && hands > 0, GAMES, DB, VER, STORE };
 })();

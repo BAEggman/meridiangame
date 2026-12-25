@@ -113,7 +113,7 @@ async function run(browser, kind, id, di) {
   await press('A');
   ok(await ovId() === 'intro' && await cur() === 'open' && !(await st()).run && (await st()).di === di, P('A 로 날을 고르면 시작 창 · 「재판을 연다」를 짚는다'));
   await reach('시작 창');
-  await press('B'); ok(await ovId() === 'intro', P('B 로는 시작 창이 안 닫힌다'));
+  await press('B'); ok(await ovId() === '' && await st() === null && await cur() === 'day' + di, P('B 로 돌아가면 처음 화면의 짚던 자리로')); await press('A'); ok(await ovId() === 'intro' && await cur() === 'open', P('다시 고르면 시작 창'));
   await press('plus'); ok(await ovId() === 'book' && await cur() === 'close', P('+ 로 족보 먼저 보기'));
   await press('plus'); ok(await ovId() === 'intro' && await cur() === 'open', P('+ 를 다시 누르면 덮고 시작 창으로 · 「재판을 연다」를 짚는다'));
   await press('A'); await idle();

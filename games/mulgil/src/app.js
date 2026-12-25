@@ -130,7 +130,7 @@ function intro() {
     <li>이미 놓인 패도 강과 못 사이로 옮길 수 있다. 차례가 끝날 때 <b>모든 강과 못에 물이 들어 있으면</b> 된다.</li>
     <li>놓을 것이 없으면 패를 하나 뜬다. 엉뚱한 자리에 놓아 보면 그 차례 끝에 하나 더 뜬다.</li>
     ${m.gate ? `<li><b>수문</b>: 정격이나 승격의 네 혈을 모아 넣으면 넷이 한꺼번에 나가고 상대가 패를 ${num(R.gate)} 더 뜬다. 지도에 놓인 패를 써도 된다.</li>` : ''}</ol>${classic(x.cl)}
-    <div class="row"><button class="big" data-act="enter" data-k="enter">시작한다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">오수혈 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="enter" data-k="enter">시작한다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">오수혈 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function enter() {
   if (!G.S || G.run) return;
@@ -579,8 +579,8 @@ PD.init({
   swap: () => db.aBelow, note: st => { padNote(st); if (inGame() && !G.busy) paintBar(chk()); },
   move: () => { const e = PD.cur(); remember(e); if (inGame() && e) look(e); JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : mine() && (G.sel >= 0 || G.hist.length) ? undo : null,
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else undo(); },
     x: () => { if (inGame()) endTurn(); }, y: () => { if (inGame()) drawOne(); },
     l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(-1); } else if (inGame()) { const z = zoneNow() === 'desk' ? 'map' : 'tray'; if (PD.jump(z)) { remember(PD.cur()); JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(1); } else if (inGame()) sort(); },
