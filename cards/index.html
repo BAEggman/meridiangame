@@ -2690,13 +2690,22 @@ frame.titleChanged=isTitle=>{
  });
  frame.srcdoc=html;enter(frame,i)
 }
+// The browser's Back leads to 「게임 선택」 like the bar does: from the first game on, this page is two steps of history and
+// the first screen lies under the upper one.
+function deeper(){try{if(!history.state)history.pushState({game:true},'')}catch{}}
+window.addEventListener('popstate',()=>{
+ if(history.state)return;
+ if(!active){history.back();return}      // the bar had brought us home already: this press means to leave the page
+ toMenu();
+ if(active)deeper()                      // a play the player would not give up goes on
+});
 // Put a game under the bar in place of the first screen.
 function enter(frame,i){
  frame.id='collectionGame';
  try{localStorage.setItem(slot,JSON.stringify(i))}catch{}
  active=frame;get('where').textContent=frame.title;document.title=frame.title;
  get('wait').hidden=false;get('wait').textContent='게임 여는 중…';players.hidden=false;menu.hidden=true;
- dock.appendChild(frame);
+ dock.appendChild(frame);deeper()
 }
 // Our other games open here as they are, under the same bar. M and − are keys of their own in all but one, so the way
 // back is the bar and, on the game's first screen, Esc or B, which do nothing there.
@@ -2707,9 +2716,11 @@ function openSide(i){
   if(active!==frame)return;
   get('wait').hidden=true;
   try{
-   const view=frame.contentWindow,page=view.document,home='a[href="../"]';
+   const view=frame.contentWindow,page=view.document,home='a[href="../"]',title=page.getElementById('scrTitle');
    // The page's own link home would open a second first screen inside the frame.
    page.head.appendChild(page.createElement('style')).textContent='.plat{display:none!important}';
+   // On a phone held sideways a centred title would go over the upper edge, where no scrolling reaches it.
+   if(title&&view.getComputedStyle(title).justifyContent==='center')title.style.justifyContent='safe center';
    page.addEventListener('click',e=>{if(e.target.closest?.(home)){e.preventDefault();toMenu()}},true);
    view.addEventListener('keydown',sideKey,true);
    view.focus();
