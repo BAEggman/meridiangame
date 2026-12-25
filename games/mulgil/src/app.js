@@ -233,20 +233,6 @@ function look(el) {
   const by = a.top < top ? a.top - top : a.bottom > bottom ? Math.min(a.top - top, a.bottom - bottom) : 0; if (Math.abs(by) > 4) s.scrollBy({ top: by, behavior: JU.fast || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-// ---------- 이 놀이에만 있는 떨림 ----------
-// 사기 패는 가볍고 딱딱하게, 물은 길고 부드럽게, 둑이 무너질 때는 묵직하게 허물어진다. 보 · 사의 결은 사암진법 · 구리 사람과 같다
-Object.assign(JU.FEEL, {
-  lift: [[0, 14, .22, 0]],                                              // 패를 집는다
-  set: [[0, 20, .3, .24], [38, 16, .14, 0]],                             // 패를 놓는다: 짤깍
-  spread: [[0, 14, .2, .06], [54, 14, .22, .06], [108, 14, .24, .06], [162, 18, .28, .1]],      // 패를 늘어놓는다
-  flow: [[0, 90, .22, .05], [90, 110, .36, .08], [200, 120, .28, .04], [320, 140, .38, .08], [460, 160, .26, .03], [620, 190, .15, 0]],      // 물이 든다
-  sea: [[0, 120, .2, .06], [120, 160, .3, .14], [280, 200, .42, .3], [480, 260, .5, .5], [740, 320, .36, .24], [1060, 380, .2, .06]],      // 강 하나가 바다까지 이어진다
-  dam: [[0, 70, .1, .85], [84, 60, .06, .5], [160, 52, 0, .3], [232, 44, 0, .16]],      // 둑이 허물어진다: 틀린 자리
-  bu: [[0, 34, .14, 0], [36, 34, .3, .12], [72, 52, .55, .36]],          // 보: 차오른다
-  xi: [[0, 52, .55, .36], [54, 34, .3, .12], [90, 34, .14, 0]],          // 사: 빠진다
-  gate: [[0, 34, .14, 0], [36, 34, .3, .12], [72, 52, .55, .36], [190, 52, .55, .36], [244, 34, .3, .12], [280, 34, .14, 0], [380, 300, .3, .6]],      // 보가 차오르고 사가 빠지고 문이 열린다
-  take: [[0, 26, .1, .12], [34, 16, .16, 0]],                            // 패를 뜬다
-});
 // ---------- 이 놀이에만 있는 소리(모두 합성. 물소리는 kit/water.js) ----------
 // 사기 패: 얇은 사기가 맞닿는 짧고 맑은 소리. f 로 높낮이를 바꾼다
 Object.assign(JU.SFX, {
@@ -279,7 +265,7 @@ function pick(i) {
   if (!mine()) return;
   const w = loc(i); tell('');
   if (G.sel === i) { if (w === 'R' || w === 'P') return send(i); if (w === 'K') return unhook(i); G.sel = -1; JU.play('jagi', { g: .1, f: 1200 }); JU.feel('tap'); paint(); focusGo(); sync(); return; }
-  G.sel = i; G.fresh = -1; JU.play('jagi', { g: .16, f: 1900 }); JU.feel('lift'); paint();
+  G.sel = i; G.fresh = -1; JU.play('jagi', { g: .16, f: 1900 }); JU.feel('lift', { on: document.querySelector(`#field .tile[data-i="${i}"]`) }); paint();
   if (w !== 'A' || lit(i)) { const t = w === 'R' ? $('low').querySelector(`.pond[data-pond="${T[i].e}"]`) : cellEl(T[i].r, T[i].c); if (t) { JU.punch(t, { s: 1.05, ms: 200 }); look(t); } }
   focusGo(); sync();
 }
@@ -297,7 +283,7 @@ function put(i, to, at = {}) {
   if (!ok) return own ? slip(i, to, at) : refuse(i, to, at);
   const C0 = chk(); mem(); takeOut(i); G.S.loc[i] = to; G.sel = -1; if (own) learn(i, to); if (G.tip) delete G.tip.on[i];
   const q = clause(i, to); tell(`<span class="cq">${lineHTML(q)}</span><span class="cm"><b>${t.ko}</b> ${q.mean}</span>`, 'q');
-  const C = slide(paint); clink(i); JU.feel('set'); splash(C0, C); look(to === 'R' ? cellEl(t.r, t.c) : $('low')); focusGo(); sync();
+  const C = slide(paint), el = to === 'R' ? cellEl(t.r, t.c) : $('low'), on = to === 'R' ? el : $('low').querySelector(`.pond[data-pond="${t.e}"]`); clink(i); JU.feel('set', { on }); if (!splash(C0, C)) stream(to === 'R' ? SHU[t.c] : PHASE[t.e], on, 50 + i); look(el); focusGo(); sync();
 }
 const takeOut = i => { G.order = G.order.filter(j => j !== i); ['bo', 'sa'].forEach(k => { G.gate[k] = G.gate[k].filter(j => j !== i); }); };
 // 다섯이 다 이어진 강: 돛배가 산에서 바다까지 떠내려간다
@@ -306,12 +292,15 @@ function sail(r, delay = 0) {
   const dx = JU.mid(s.closest('.half').querySelector('.ridge')).x - JU.mid(s).x, at = (k, y, opacity, offset) => ({ transform: `translate(${dx * k}px, ${y * JU.unit()}px)`, opacity, offset });
   anim(b, [at(1, 0, 0, 0), at(.88, -3, 1, .1), at(.6, 3, 1, .36), at(.3, -3, 1, .64), at(0, 0, 1, .92), at(0, 0, 0, 1)], { duration: 1900, delay, easing: 'linear', fill: 'backwards' });
 }
-// 새로 물이 든 강과 못: 소리와 떨림, 다섯이 다 이어지면 바다까지
+// 놓은 자리의 물(강 · SHU)이나 오행(못 · PHASE)이 소리와 떨림으로 온다(feel.js). 떨림의 알갱이와 소리의 알갱이는 같은 씨로 푼다
+function stream(q, on, seed) { const at = .13; q.snd.forEach(([n, x]) => JU.play(n, Object.assign({}, x, { at: (x.at || 0) + at }))); if (q.tone) JU.play('grain', { score: q.score, tone: q.tone, seed, g: q.g, at }); JU.touch(q.score, { at, on, seed }, 'stream'); }
+// 새로 물이 든 강과 못: 다섯이 다 이어지면 바다까지(그때는 참을 돌려준다). soft 는 상대가 놓은 것: 물이 드는 소리와 떨림만
 function splash(a, b, soft) {
   let full = -1, wet = 0, dry = 0; b.rivers.forEach((v, r) => { const u = a.rivers[r], on = v.ok && v.on.length, was = u.ok && u.on.length; if (on && v.on.length === 5 && u.on.length < 5) full = r; else if (on && (!was || v.on.length > u.on.length)) wet++; if (was && !v.ok) dry++; }); b.ponds.forEach((p, e) => { const q = a.ponds[e]; if (p.ok && p.on.length && !(q.ok && q.on.length)) wet++; if (q.ok && q.on.length && !p.ok) dry++; });
   if (full >= 0) { JU.play('pour', { g: .36, dur: 1.7, seed: 21 + full, at: .06 }); JU.play('run', { notes: [2, 4, 5, 7, 9], gap: .08, g: .14, at: .1 }); JU.feel('sea'); sail(full, 200); const e = $('map').querySelector(`[data-sea="${full}"]`), m = JU.mid(e); JU.burst(m.x, m.y, { n: 18, colors: SPARK, speed: 240, grav: 300, life: 620, size: 3.5 }); if (!soft) { tell(seaSay(full), 'q'); paintBar(b); } }
-  else if (wet) { JU.play('pour', { g: .24, dur: .8, seed: 40 + wet, at: .05 }); JU.feel('flow'); }
+  else if (wet && soft) { JU.play('pour', { g: .24, dur: .8, seed: 40 + wet, at: .05 }); JU.feel('flow'); }
   else if (dry) JU.play('gurgle', { g: .16, seed: 9 });
+  return full >= 0;
 }
 // 맞게 놓은 것을 적는다. 한 판에 혈마다 강 · 못 한 번씩만 센다
 function learn(i, to) {
@@ -323,7 +312,7 @@ function learn(i, to) {
 function slip(i, to, at) {
   const t = T[i], el = to === 'R' ? cellEl(at.r, at.c) : $('low').querySelector(`.pond[data-pond="${at.e}"]`), p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 });
   G.miss++; G.slip = true; G.bad[i] = 1; G.flip[i] = 1; p.n++; p.miss++; p.g = 1; save(); ST.ask({ wrong: [stKey(i, to)], q: t.ko, a: to === 'R' ? `${merKo(at.r)} ${posKo(at.c)}` : D.elko[at.e] });
-  JU.play('crumble', { g: .5 }); JU.play('hollow', { f: 180, g: .2 }); JU.feel('dam'); if (el) { JU.shake(el, { power: 5, ms: 260 }); const m = JU.mid(el); JU.burst(m.x, m.y, { n: 10, colors: ['#b9a37c', '#8f7a55', '#d8c9a5'], speed: 130, grav: 500, life: 460, size: 3 }); }
+  JU.play('crumble', { g: .5 }); JU.play('hollow', { f: 180, g: .2 }); JU.feel('dam', { on: el }); if (el) { JU.shake(el, { power: 5, ms: 260 }); const m = JU.mid(el); JU.burst(m.x, m.y, { n: 10, colors: ['#b9a37c', '#8f7a55', '#d8c9a5'], speed: 130, grav: 500, life: 460, size: 3 }); }
   tell(whyNot(i, to, at), 'warn'); paint(); focusGo(); sync();
 }
 function whyNot(i, to, at) {
@@ -494,6 +483,7 @@ const ACT = {
   how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, sort, tip: advise, peek: () => peek(),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('jagi', { g: .3 }); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   guide() { db.guide = GUIDES[(GUIDES.indexOf(db.guide) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + GUIDES.indexOf(db.guide) * 2), g: .16 }); JU.feel('tap'); },
   again() { $('ov').hidden = true; G.ovId = ''; start(G.map, Q.has('seed') ? (G.seed * 31 + 7) >>> 0 : undefined); },
@@ -603,6 +593,7 @@ const tabStep = d => { const ls = ['eum', 'yang', 'rx'], k = ls.indexOf(G.tab) +
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('go') && MAPX[Q.get('go')]) start(Q.get('go'));
 }

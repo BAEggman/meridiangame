@@ -253,19 +253,6 @@ function pins(list) {
 const pinList = c => c.put.filter(Boolean).map(p => ({ pt: p.pt, bu: p.bu, bad: !p.ok }));
 const holeAt = pt => { const s = $('fig').querySelector('svg').getBoundingClientRect(), [x, y] = holeOf(pt); return { x: s.left + x / 340 * s.width, y: s.top + y / 600 * s.height }; };
 
-// ---------- 이 놀이에만 있는 떨림 ----------
-// 보 · 사는 사암진법과 같은 결이다. 물은 길고 부드럽게 흐르고, 마른 대롱은 딱 한 번 친다. 눈을 감아도 갈린다
-Object.assign(JU.FEEL, {
-  bu: [[0, 34, .14, 0], [36, 34, .3, .12], [72, 52, .55, .36]],
-  xi: [[0, 52, .55, .36], [54, 34, .3, .12], [90, 34, .14, 0]],
-  bent: [[0, 60, 0, .75], [80, 90, 0, .3]],                            // 헛침: 침이 휜다
-  valve: [[0, 24, .14, .12], [64, 24, .16, .14], [128, 30, .2, .2]],   // 꼭지가 돌아간다
-  flow: [[0, 90, .22, .05], [90, 110, .36, .08], [200, 120, .28, .04], [320, 140, .38, .08], [460, 160, .26, .03], [620, 190, .15, 0]],      // 물이 흐른다
-  dry: [[0, 46, 0, .85], [70, 34, .1, .22]],                           // 빈 관을 친다
-  scratch: [[0, 18, .18, 0], [26, 20, .24, .04]],                      // 공책에 긋는다
-  jets: [[0, 150, .5, .9], [170, 220, .38, .18], [390, 280, .42, .14], [670, 340, .34, .1], [1010, 420, .24, .04]],      // 네 구멍에서 쏟아진다
-  nope: [[0, 140, 0, 1], [170, 220, 0, .42]],                          // 답이 아니다
-});
 // ---------- 이 놀이에만 있는 소리(모두 합성. 물방울 · 쏟아지는 물 · 꾸르륵 · 빈 관은 kit/water.js) ----------
 Object.assign(JU.SFX, {
   ting(A, t, o = {}) { const g = o.g || .2, f = o.f || 1760; [[1, 1, .42], [2.76, .45, .26], [5.4, .2, .12]].forEach(([m, v, d]) => JU.osc(A, t, { f: f * m, dur: d, g: g * v, a: .001 })); JU.nz(A, t, { type: 'highpass', f: 5200, dur: .012, g: g * .8 }); },
@@ -325,10 +312,10 @@ function stab(pt) {
   const bu = c.taps < 2, p4 = F[c.f].p, k = (bu ? [0, 1] : [2, 3]).find(q => p4[q] === pt && !c.hit[q]), ok = k !== undefined, x = D.pts[pt], h = holeAt(pt);
   c.put[c.taps++] = { pt, ok, bu };
   if (ok) {
-    c.hit[k] = 1; tone(x.el, x.el === D.mer[x.m].el, bu ? {} : { dur: .5 }); JU.feel(bu ? 'bu' : 'xi');
+    c.hit[k] = 1; tone(x.el, x.el === D.mer[x.m].el, bu ? {} : { dur: .5 }); JU.feel(bu ? 'bu' : 'xi', { on: h.x });
     JU.ring(h.x, h.y, bu ? { color: BU, r0: 4, r: 40, life: 320 } : { color: XI, r0: 40, r: 4, life: 320 });
   } else {
-    G.miss++; JU.play('hollow', { f: 330, g: .3 }); JU.play('snap', { g: .12 }); JU.feel('bent');
+    G.miss++; JU.play('hollow', { f: 330, g: .3 }); JU.play('snap', { g: .12 }); JU.feel('bent', { on: h.x });
     JU.shake($('fig'), { power: 4, ms: 240 }); tell(whyNot(pt), 'warn');
   }
   pins(pinList(c)); const last = $('pins').lastElementChild; if (last) anim(last, [{ transform: 'translate(0,-46px)', opacity: 0 }, { transform: 'translate(0,2px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'cubic-bezier(.6,0,.9,.5)' });
@@ -368,17 +355,17 @@ async function openTube(k) {
   if (!ready() || !canOpen(k)) return;
   const P = G.P, c = G.cur, el = tubeEl(k), wet = GU.water(P, c.f, k), was = lefts()[k].length, b = P.tubes[k];
   G.busy = true; tell(''); desk(); rack();
-  el.classList.add('turn'); JU.play('slide', { g: .16 }); JU.play('clack', { g: .2, at: .08, f: 900 }); JU.play('clack', { g: .16, at: .16, f: 1000 }); JU.feel('valve');
+  el.classList.add('turn'); JU.play('slide', { g: .16 }); JU.play('clack', { g: .2, at: .08, f: 900 }); JU.play('clack', { g: .16, at: .16, f: 1000 }); JU.feel('valve', { on: el });
   await JU.wait(240); if (G.P !== P) return;
   JU.play('gurgle', { g: .2, seed: 9 + k }); JU.shake(el.querySelector('.spout'), { power: 2, ms: 300 });
   await JU.wait(c.left === 1 ? 460 : 340); if (G.P !== P) return;
   G.log.push({ f: c.f, k, wet }); c.opened.push(k); c.res[k] = wet; c.left--;
   const m = JU.mid(el.querySelector('.spout')), L = lefts()[k], got = L.length === 1;
   if (wet) {
-    el.classList.add('wet'); JU.play('pour', { g: .34, dur: 1, seed: 40 + k }); JU.play('chime', { f: JU.note(7), g: .1, at: .06 }); JU.feel('flow');
+    el.classList.add('wet'); JU.play('pour', { g: .34, dur: 1, seed: 40 + k }); JU.play('chime', { f: JU.note(7), g: .1, at: .06 }); JU.feel('flow', { on: el });
     anim(el.querySelector('.stream'), [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 150, easing: 'ease-in' }); JU.burst(m.x, m.y + 14, { n: 12, colors: ['#bfe6f5', WATER, '#fff'], speed: 170, grav: 700, life: 460, size: 3 });
   } else {
-    el.classList.add('dry'); JU.play('hollow', { g: .5 }); JU.feel('dry'); JU.shake(el.querySelector('.spout'), { power: 5, ms: 220 }); JU.burst(m.x, m.y + 6, { n: 7, colors: ['#b9a37c', '#8f7a55', '#d8c9a5'], speed: 90, grav: 120, life: 420, size: 3 });
+    el.classList.add('dry'); JU.play('hollow', { g: .5 }); JU.feel('dry', { on: el }); JU.shake(el.querySelector('.spout'), { power: 5, ms: 220 }); JU.burst(m.x, m.y + 6, { n: 7, colors: ['#b9a37c', '#8f7a55', '#d8c9a5'], speed: 90, grav: 120, life: 420, size: 3 });
   }
   await JU.wait(wet ? 520 : 300); if (G.P !== P) return;
   if (!wet && !G.out[c.f]) { G.out[c.f] = 1; }                          // 마른 대롱이 하나라도 있으면 이 처방은 답이 아니다
@@ -538,6 +525,7 @@ const ACT = {
   how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, next, answer, tip: advise, shape, drop,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('drip', { g: .4 }); } if (G.P && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   guide() { db.guide = GUIDES[(GUIDES.indexOf(db.guide) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + GUIDES.indexOf(db.guide) * 2), g: .16 }); JU.feel('tap'); },
   again() { $('ov').hidden = true; G.ovId = ''; start(G.exam, Q.has('seed') ? (G.seed * 31 + 7) >>> 0 : undefined); },
@@ -635,6 +623,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('go') && EXAM[Q.get('go')]) start(Q.get('go'));
 }

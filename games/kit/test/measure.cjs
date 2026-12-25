@@ -1,7 +1,8 @@
 // 소리 재기가 함께 쓰는 셈(kit/test/sound.cjs · 게임마다의 test/sound.cjs).
 //   measure(쪽, 이름들, CASES)  악기마다 소리 장치 없이 그려 낸 파형에서 크기 · 길이 · 치는 데 걸리는 시간 · 무게 중심을 잰다. 쪽에는 JU 와 <canvas id="c"> 가 있어야 한다(그림을 거기에 그린다)
-//   judge(잰 값, 이름들, CASES)  바라는 범위와 견준다 → { bad, rows }          feels(JU.FEEL, 가장 긴 길이)  떨림 무늬의 걸음을 본다 → 틀린 곳들
+//   judge(잰 값, 이름들, CASES)  바라는 범위와 견준다 → { bad, rows }          feels(JU.FEEL, 가장 긴 길이)  떨림의 악보를 본다 → 틀린 곳들 · felt(악보)  두 모터와 두 손에 가는 힘을 숫자로
 //   CASES = { 이름: [악기, 옵션, { peak, len, cen, small, onset }, 참이면 녹음 없이 합성으로] }      악기가 '_mix' 이면 옵션은 [[악기, 언제, 옵션] …] 을 겹친 것
+const vm = require('vm'), fs = require('fs'), path = require('path');
 const measure = (page, names, CASES) => page.evaluate(async ({ names, CASES }) => {
   const SR = 44100, res = {};
   const fft = (re, im) => {                       // 길이가 2의 거듭제곱인 배열을 제자리에서
@@ -37,19 +38,23 @@ const measure = (page, names, CASES) => page.evaluate(async ({ names, CASES }) =
   }
   return res;
 }, { names, CASES });
+// ---------- 떨림의 악보 ----------
+// 악보(kit/feel.js 와 게임마다의 src/feel.js)를 두 모터와 두 손의 물결로 풀어 숫자로 본다. grain.js 는 브라우저 밖에서도 돈다
+const box = { Math, performance, setTimeout, clearTimeout }; box.globalThis = box; vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(__dirname, '../grain.js'), 'utf8'), box); const GR = box.GR;
+// w h 가벼운 · 묵직한 모터의 가장 센 값 · sum 준 힘 모두 · low 그 가운데 묵직한 쪽의 몫(0~1) · len 멎을 때까지 ms · mid 힘의 무게 중심이 어디쯤인가(0 처음 ~ 1 끝) · L R 왼손 · 오른손이 받은 힘 · cross 왼손에서 시작해 오른손에서 끝나나(첫 셋째와 마지막 셋째) · beats 또렷이 갈라지는 번 수 · snap 「딱」이 있나
+const felt = (score, seed = 7) => {
+  const m = GR.motor(score, seed), v = GR.wave(score, 3000, seed), top = a => a.reduce((x, y) => Math.max(x, y), 0), pow = a => a.reduce((x, y) => x + y * y, 0), both = Array.from(m.w, (x, i) => Math.max(x, m.h[i])), all = Array.from(m.w, (x, i) => x + m.h[i]), sum = all.reduce((x, y) => x + y, 0);
+  let last = 0, on = false, beats = 0; const peak = top(both); both.forEach((x, i) => { if (x > .05) last = i + 1; if (!on && x > peak * .3) { on = true; beats++; } else if (on && x < peak * .12) on = false; });
+  return { w: top(m.w), h: top(m.h), sum: sum * GR.S, low: sum ? m.h.reduce((x, y) => x + y, 0) / sum : 0, len: last * GR.S, mid: sum ? all.reduce((x, y, i) => x + y * i, 0) / sum / Math.max(1, last) : 0, L: pow(v.L), R: pow(v.R), cross: (n => pow(v.L.slice(0, n)) > pow(v.R.slice(0, n)) * 1.3 && pow(v.R.slice(-n)) > pow(v.L.slice(-n)) * 1.3)(Math.floor(v.L.length / 3)), beats, snap: score.some(s => s.snap > 0), bad: [...v.L, ...v.R, ...all].some(x => !Number.isFinite(x)), end: Math.max(top(v.L.slice(-9).map(Math.abs)), top(v.R.slice(-9).map(Math.abs))) };
+};
 const feels = (all, max = 1500) => {
   const more = [];
-  for (const [name, steps] of Object.entries(all)) {
-    let end = -1, prev = -1;
-    if (!steps.length || steps.length > 8) more.push(`떨림 ${name}: 걸음 수 ${steps.length}`);
-    for (const [at, ms, weak, strong] of steps) {
-      if (!(at >= 0 && at > prev)) more.push(`떨림 ${name}: 걸음의 때가 차례가 아님`);
-      if (!(ms >= 8 && ms <= 520)) more.push(`떨림 ${name}: 길이 ${ms}`);
-      if (!(weak >= 0 && weak <= 1 && strong >= 0 && strong <= 1 && weak + strong > 0)) more.push(`떨림 ${name}: 세기 ${weak} ${strong}`);
-      if (at < end - 12) more.push(`떨림 ${name}: 앞 걸음이 끝나기 전에 다음 걸음(${at} < ${end})`);
-      prev = at; end = at + ms;
-    }
-    if (end > max) more.push(`떨림 ${name}: 너무 김(${end}ms)`);
+  for (const [name, score] of Object.entries(all)) {
+    if (!Array.isArray(score) || !score.length || score.some(s => !['hit', 'grains', 'hum'].includes(s.k))) { more.push(`떨림 ${name}: 악보가 아님`); continue; }
+    const f = felt(score); if (f.bad) more.push(`떨림 ${name}: 숫자가 아닌 값`);
+    if (!(Math.max(f.w, f.h) >= .12)) more.push(`떨림 ${name}: 거의 안 느껴짐(${Math.max(f.w, f.h).toFixed(2)})`);
+    if (f.len > max) more.push(`떨림 ${name}: 너무 김(${f.len}ms)`); if (f.end > .05) more.push(`떨림 ${name}: 끝이 뚝 끊김(${f.end.toFixed(2)})`);
+    if (score.some(s => !(s.t >= 0) || !(s.a > 0 && s.a <= 1) || [].concat(s.lo).some(v => !(v >= 0 && v <= 1)))) more.push(`떨림 ${name}: 때 · 세기 · 무게가 범위 밖`);
   }
   return more;
 };
@@ -70,4 +75,4 @@ const judge = (out, names, CASES) => {
   }
   return { bad, rows };
 };
-module.exports = { measure, judge, feels };
+module.exports = { measure, judge, feels, felt, GR };

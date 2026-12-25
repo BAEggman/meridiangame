@@ -249,21 +249,6 @@ function desk() {
 // 책상 위 한 줄 말(잠깐 떠 있다 사라진다)
 function toast(html, cls) { const old = document.querySelector('.toast'); if (old) old.remove(); if (!html) return; const e = document.createElement('div'); e.className = 'toast ' + (cls || '') + (G.aim ? ' in' : ''); e.innerHTML = html; $('field').appendChild(e); JU.enter(e, { y: 10, ms: 160 }); clearTimeout(G.say); G.say = setTimeout(() => e.remove(), 3000); }
 
-// ---------- 이 놀이에만 있는 떨림 ----------
-// 보는 차오르고(약 → 강) 사는 빠진다(강 → 약). 허깨비는 가볍게 스치고 실뭉치는 묵직하게 친다. 눈을 감아도 갈린다
-Object.assign(JU.FEEL, {
-  bu: [[0, 34, .14, 0], [36, 34, .3, .12], [72, 52, .55, .36]],
-  xi: [[0, 52, .55, .36], [54, 34, .3, .12], [90, 34, .14, 0]],
-  bent: [[0, 60, 0, .75], [80, 90, 0, .3]],                            // 헛침: 침이 휜다
-  form: [[0, 60, .6, .9], [70, 40, .3, .4], [120, 40, .4, .3], [170, 60, .55, .4]],      // 진이 선다
-  push: [[0, 40, .35, .3], [50, 60, .2, .1]],
-  bump: [[0, 60, .4, .95], [70, 60, 0, .35]],
-  heoHit: [[0, 60, .3, 0], [80, 70, .18, 0]],                          // 허깨비가 스친다
-  silHit: [[0, 110, .1, .85], [120, 60, 0, .3]],                       // 실뭉치가 들이받는다
-  dark: [[0, 160, 0, 1], [190, 260, 0, .45]],                          // 원기가 꺼진다
-  gauge: [[0, 26, .3, .16]],
-  dawn: [[0, 130, .4, .9], [420, 130, .4, .8], [840, 130, .4, .7], [1260, 400, .3, .5]],   // 파루: 징이 잇달아 운다
-});
 // 오음: 木 角(미) · 火 徵(솔) · 土 宮(도) · 金 商(레) · 水 羽(라). 침이 꽂힌 칸의 소리가 난다
 const TONE = [4, 5, 2, 3, 6];
 const tone = (el, own, o = {}) => { const f = JU.note(TONE[el] + (own ? 0 : 5)); JU.play('pluck', Object.assign({ f, g: .3, dur: .7 }, o)); JU.play('chime', Object.assign({ f, g: .05, dur: .5 }, o)); };
@@ -320,10 +305,10 @@ function stab(pt) {
   const bu = A.taps < 2, k = (bu ? [0, 1] : [2, 3]).find(q => A.cs[q].pt === pt && !A.hit[q]), ok = k !== undefined, [r, c] = S.at[pt], el = cellEl(r, c);
   A.put[A.taps++] = { pt, ok, bu };
   if (ok) {
-    A.hit[k] = 1; tone(c, S.main[c] === r, bu ? {} : { dur: .5 }); JU.play(bu ? 'pop' : 'tick', { f: bu ? 300 : 900, g: .12 }); JU.feel(bu ? 'bu' : 'xi');
+    A.hit[k] = 1; tone(c, S.main[c] === r, bu ? {} : { dur: .5 }); JU.play(bu ? 'pop' : 'tick', { f: bu ? 300 : 900, g: .12 }); JU.feel(bu ? 'bu' : 'xi', { on: el });
     needle(el, bu); const m = JU.mid(el); JU.ring(m.x, m.y, bu ? { color: EC[c] === '#f6f1e4' ? GOLD : EC[c], r0: 6, r: 56, life: 340 } : { color: EC[c] === '#f6f1e4' ? GOLD : EC[c], r0: 56, r: 6, life: 340 });
   } else {
-    G.miss++; JU.play('thud', { g: .6 }); JU.play('snap', { g: .1 }); JU.feel('bent');
+    G.miss++; JU.play('thud', { g: .6 }); JU.play('snap', { g: .1 }); JU.feel('bent', { on: el });
     needle(el, bu, true); JU.shake(el, { power: 5, ms: 260 }); toast(whyNot(pt), 'warn');
   }
   if (A.taps === 2 && ok) JU.play('rim', { g: .16, at: .14 });
@@ -400,28 +385,28 @@ async function play(ev, S) {
   for (let i = 0; i < ev.length; i++) {
     const x = ev[i], e = x.id !== undefined ? tokEl(x.id) : null; if (G.S !== S) return;
     if (x.t === 'block') {
-      const m = at(x.r, x.c); JU.play('wood', { f: 420, g: .4 }); JU.play('stamp', { g: .3 }); JU.feel('rim'); JU.ring(m.x, m.y, { color: GOLD, r: 46 }); JU.float(m.x, m.y - 10, '못 솟는다');
+      const m = at(x.r, x.c); JU.play('wood', { f: 420, g: .4 }); JU.play('stamp', { g: .3 }); JU.feel('rim', { on: m.x }); JU.ring(m.x, m.y, { color: GOLD, r: 46 }); JU.float(m.x, m.y - 10, '못 솟는다');
       const a = JU.leave(e, { y: 16, ms: 200 }); if (a) a.onfinish = () => e.remove(); else if (e) e.remove(); await rest();
     } else if (x.t === 'push') {
-      JU.play('whoosh', { g: .32, dur: .18, up: true }); JU.play('slide', { g: .28 }); JU.feel('push'); glide(e, () => seat(e, x.to, x.c), { ms: 240 }); const nx = e && e.querySelector('.nx'); if (nx) nx.outerHTML = nextHTML(x.to, x.go); gauges(); await rest();
+      JU.play('whoosh', { g: .32, dur: .18, up: true }); JU.play('slide', { g: .28 }); JU.feel('push', { on: e }); glide(e, () => seat(e, x.to, x.c), { ms: 240 }); const nx = e && e.querySelector('.nx'); if (nx) nx.outerHTML = nextHTML(x.to, x.go); gauges(); await rest();
     } else if (x.t === 'bump') {
       const o = tokEl(x.other), a = JU.mid(e), b = o ? JU.mid(o) : a;
       anim(e, [{ transform: 'translate(0,0)' }, { transform: `translate(${(b.x - a.x) * .6}px,${(b.y - a.y) * .6}px)`, offset: .45, easing: 'ease-in' }, { transform: 'translate(0,0)' }], { duration: 260 });
-      await JU.wait(110); JU.play('thud', { g: .55 }); JU.play('clack', { g: .3, f: 700 }); JU.feel('bump'); JU.shake(o, { power: 7, ms: 240 }); JU.burst((a.x + b.x) / 2, (a.y + b.y) / 2, { n: 10, colors: [GOLD, '#fff', INK], speed: 260, life: 360, size: 3 }); await rest(.6);
+      await JU.wait(110); JU.play('thud', { g: .55 }); JU.play('clack', { g: .3, f: 700 }); JU.feel('bump', { on: (a.x + b.x) / 2 }); JU.shake(o, { power: 7, ms: 240 }); JU.burst((a.x + b.x) / 2, (a.y + b.y) / 2, { n: 10, colors: [GOLD, '#fff', INK], speed: 260, life: 360, size: 3 }); await rest(.6);
     } else if (x.t === 'hurt') {
       const ghost = e && e.classList.contains('heo'), m = e ? JU.mid(e) : at(x.r, x.c); pips(e, x.hp);
       if (x.by === 'xie') { JU.ring(m.x, m.y, { color: ghost ? HEO : SIL, r0: 50, r: 8, life: 300 }); }
       if (x.dead) {
-        streak++; JU.play(ghost ? 'fan' : 'snap', { g: .34 }); JU.play('chime', { f: JU.note(6 + streak * 2), g: .14, dur: .5 }); JU.feel(ghost ? 'fan' : 'snap', { k: .8 });
+        streak++; JU.play(ghost ? 'fan' : 'snap', { g: .34 }); JU.play('chime', { f: JU.note(6 + streak * 2), g: .14, dur: .5 }); JU.feel(ghost ? 'fan' : 'snap', { k: .8, on: m.x });
         JU.burst(m.x, m.y, ghost ? { n: 12, colors: ['#dfe7f5', '#a9bbdc', '#fff'], speed: 190, grav: -260, life: 620, size: 4 } : { n: 18, colors: [SIL, '#c14b73', '#5b132d'], speed: 340, life: 560, size: 4, shape: 'shard' });
         const a = e && JU.leave(e, { y: ghost ? -34 : 6, rot: ghost ? 0 : 40, ms: 220 }); if (a) a.onfinish = () => e.remove(); else if (e) e.remove(); gauges(); await rest();
-      } else { JU.play('tick', { f: JU.note(3), g: .16 }); JU.feel('tap'); if (e) JU.punch(e, { s: .8, ms: 220 }); await rest(.7); }
+      } else { JU.play('tick', { f: JU.note(3), g: .16 }); JU.feel('tap', { on: m.x }); if (e) JU.punch(e, { s: .8, ms: 220 }); await rest(.7); }
     } else if (x.t === 'tilt') await tilt(x, S);
     else if (x.t === 'hit') {
       const heavy = x.ids.some(id => { const q = tokEl(id); return q && q.classList.contains('sil'); });
       x.ids.forEach(id => { const q = tokEl(id); if (!q) return; const a = JU.mid(q), b = JU.mid(orgEl(x.r)); anim(q, [{ transform: 'translate(0,0)' }, { transform: 'translate(14%,0) scale(.96)', offset: .25 }, { transform: `translate(${(b.x - a.x) * .8}px,0) scale(1.1)`, offset: .6, easing: 'ease-in' }, { transform: 'translate(0,0)' }], { duration: 420 }); });
       JU.play('whoosh', { g: .16, dur: .2 }); await JU.wait(240); if (G.S !== S) return;
-      if (heavy) { JU.play('drum', { f: 92, g: .62, dur: .3 }); JU.feel('silHit'); } else { JU.play('fan', { g: .5 }); JU.play('whoosh', { g: .36, dur: .24 }); JU.feel('heoHit'); }
+      if (heavy) { JU.play('drum', { f: 92, g: .62, dur: .3 }); JU.feel('silHit', { on: orgEl(x.r) }); } else { JU.play('fan', { g: .5 }); JU.play('whoosh', { g: .36, dur: .24 }); JU.feel('heoHit', { on: orgEl(x.r) }); }
       JU.shake(orgEl(x.r), { power: heavy ? 7 : 4, ms: 240 });
       if (!x.net) JU.float(JU.mid(orgEl(x.r)).x, JU.mid(orgEl(x.r)).y, '허와 실이 맞비긴다');
     } else if (x.t === 'move' || x.t === 'stay') {
@@ -432,7 +417,7 @@ async function play(ev, S) {
     } else if (x.t === 'rise' || x.t === 'merge') {
       const all = []; while (i < ev.length && (ev[i].t === 'rise' || ev[i].t === 'merge')) all.push(ev[i++]); i--;
       if (G.S !== S) return; tokens(); gauges();
-      all.forEach((y, n) => { const q = tokEl(y.id); JU.play('pop', { f: 210 + n * 40, g: .26, at: n * .07 }); JU.feel('tap', { at: n * .07 }); JU.enter(q, { y: 22, ms: 240, s: .6, delay: n * 70 }); });
+      all.forEach((y, n) => { const q = tokEl(y.id); JU.play('pop', { f: 210 + n * 40, g: .26, at: n * .07 }); JU.feel('tap', { at: n * .07, on: q }); JU.enter(q, { y: 22, ms: 240, s: .6, delay: n * 70 }); });
       await JU.wait(300 + all.length * 60);
     }
   }
@@ -441,7 +426,7 @@ async function play(ev, S) {
 async function tilt(x, S) {
   const el = orgEl(x.r), gz = el.querySelector('.gz'), m = JU.mid(gz); if (G.shown) G.shown[x.r] = x.to;
   gz.querySelectorAll('.nt').forEach(n => { n.classList.toggle('on', n.classList.contains('v' + x.to)); n.classList.remove('to', 'over'); const m = n.querySelector('em'); if (m) m.remove(); }); const ar = gz.querySelector('.ar'); if (ar) ar.remove();
-  if (x.to !== x.from) { JU.play('run', { notes: x.to > x.from ? [3, 5] : [5, 3], inst: 'pluck', gap: .08, g: .2 }); JU.feel('gauge'); JU.punch(gz.querySelector('.on'), { s: 1.25, ms: 240 }); }
+  if (x.to !== x.from) { JU.play('run', { notes: x.to > x.from ? [3, 5] : [5, 3], inst: 'pluck', gap: .08, g: .2 }); JU.feel('gauge', { on: gz }); JU.punch(gz.querySelector('.on'), { s: 1.25, ms: 240 }); }
   if (x.loss) {
     const w = x.d > 0 ? ['實實', '실실'] : ['虛虛', '허허'];
     await JU.wait(120); if (G.S !== S) return;
@@ -577,6 +562,7 @@ const ACT = {
   how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, undo, tip: () => advise(false), shape, drop,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   guide() { db.guide = GUIDES[(GUIDES.indexOf(db.guide) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + GUIDES.indexOf(db.guide) * 2), g: .16 }); JU.feel('tap'); },
   again() { $('ov').hidden = true; G.ovId = ''; start(G.night, G.dan, (G.seed * 31 + 7) >>> 0); },
@@ -682,6 +668,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('go') && NIGHT[Q.get('go')]) start(Q.get('go'), Q.get('dan') === '2' ? 2 : 1);
 }

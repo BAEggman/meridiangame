@@ -1,7 +1,7 @@
 // 열두 물길의 소리와 떨림을 잰다: 사기 패가 맞닿는 소리 · 둑이 허물어지는 소리 · 수문이 올라가는 소리 · 물 · 오음.   node test/sound.cjs [이름 …]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { measure, judge, feels } = require('../../kit/test/measure.cjs');
+const { measure, judge, feels, felt, GR } = require('../../kit/test/measure.cjs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 const F0 = i => 196 * Math.pow(2, [0, 2, 5, 7, 9][((i % 5) + 5) % 5] / 12 + Math.floor(i / 5)), TONE = [4, 5, 2, 3, 6], NAME = ['목 · 각', '화 · 치', '토 · 궁', '금 · 상', '수 · 우'];
 // 이름: [악기, 옵션(놀이에서 부르는 크기 그대로), 기대]
@@ -25,13 +25,13 @@ const CASES = {
   mixLose: ['_mix', [['crumble', 0, { g: .4 }], ['drum', 0, { f: 52, g: .6, dur: .9 }]], { peak: [.25, .99], len: [.4, 2.4], cen: [40, 900] }],
 };
 NAME.forEach((nm, e) => { CASES['set' + e] = ['_mix', [['jagi', 0, { g: .3, f: 1500 + 180 }], ['pluck', 0, { f: F0(TONE[e] + 5), g: .165, dur: .5 }]], { peak: [.08, .9], len: [.15, 1.4], cen: [500, 5000] }]; });
-const OWN = ['lift', 'set', 'spread', 'flow', 'sea', 'dam', 'bu', 'xi', 'gate', 'take'];
+const OWN = ['lift', 'set', 'spread', 'flow', 'sea', 'dam', 'bu', 'xi', 'gate', 'take', 'nope'];
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(CASES).filter(k => !want.length || want.includes(k));
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1500, height: 900 } }), errs = [];
   page.on('pageerror', e => errs.push(String(e.stack || e))); await page.goto('file://' + PAGE + '?fast=1');
   await page.evaluate(() => { document.getElementById('app').hidden = true; const c = document.createElement('canvas'); c.id = 'c'; document.body.appendChild(c); });
-  const out = await measure(page, names, CASES), meta = await page.evaluate(() => ({ recs: JU.recs(), wav: Object.keys(JU_REC.wav), feel: JU.FEEL, notes: [7, 8, 9, 10, 11].map(i => JU.note(i)) }));
+  const out = await measure(page, names, CASES), meta = await page.evaluate(() => ({ recs: JU.recs(), wav: Object.keys(JU_REC.wav), feel: JU.FEEL, shu: SHU.map(q => q.score), phase: PHASE.map(q => q.score), notes: [7, 8, 9, 10, 11].map(i => JU.note(i)) }));
   fs.mkdirSync(path.resolve(__dirname, '../shots'), { recursive: true }); await page.locator('#c').screenshot({ path: path.resolve(__dirname, '../shots/sound.png') }); await b.close();
   let { bad, rows } = judge(out, names, CASES); console.log(rows.join('\n'));
   const more = errs.slice(), own = {}; OWN.forEach(k => { if (meta.feel[k]) own[k] = meta.feel[k]; else more.push('떨림 ' + k + ' 이 없음'); });
@@ -41,13 +41,16 @@ const OWN = ['lift', 'set', 'spread', 'flow', 'sea', 'dam', 'bu', 'xi', 'gate', 
   const src = fs.readFileSync(path.resolve(__dirname, '../src/app.js'), 'utf8'), tone = (src.match(/TONE = \[([\d, ]+)\]/) || [])[1]; if (tone !== '4, 5, 2, 3, 6') more.push('패의 소리가 바뀜: ' + tone);
   more.push(...feels(own, 1700));
   // 손으로 갈리는가: 물은 길고 부드럽게, 둑은 묵직하게 허물어진다. 집는 것보다 놓는 것이 또렷하다
-  const F = meta.feel, pow = s => s[2] + s[3], total = a => a.reduce((s, x) => s + x[1] * pow(x), 0), low = a => Math.max(...a.map(s => s[3])), end = a => Math.max(...a.map(s => s[0] + s[1]));
-  if (!(low(F.flow) < .1 && end(F.flow) > 600)) more.push('물이 드는 떨림은 길고 부드러워야 한다'); if (!(low(F.dam) > .8 && end(F.dam) < 320 && F.dam.every((s, i, a) => !i || s[3] < a[i - 1][3]))) more.push('둑이 허물어지는 떨림은 묵직하게 시작해 잦아든다'); if (!(total(F.set) > total(F.lift) * 2)) more.push('놓는 떨림이 집는 떨림보다 또렷해야 한다');
-  if (!(end(F.sea) > end(F.flow) && low(F.sea) > low(F.flow) * 3)) more.push('바다까지 이어지면 물이 들 때보다 더 길고 크게'); if (!(pow(F.bu[0]) < pow(F.bu[1]) && pow(F.bu[1]) < pow(F.bu[2]) && pow(F.xi[0]) > pow(F.xi[1]) && pow(F.xi[1]) > pow(F.xi[2]))) more.push('보는 차오르고 사는 빠진다');
-  // 수문의 떨림 = 보의 결 다음에 사의 결, 그다음에 물
-  const g = F.gate, sh = (a, d) => a.map(s => [s[0] + d, s[1], s[2], s[3]]); if (JSON.stringify(g.slice(0, 3)) !== JSON.stringify(F.bu) || JSON.stringify(g.slice(3, 6)) !== JSON.stringify(sh(F.xi, g[3][0]))) more.push('수문의 떨림은 보의 결과 사의 결로 되어 있다');
+  const F = Object.fromEntries(OWN.filter(k => own[k]).map(k => [k, felt(own[k])])), all = Object.values(F), must = (c, m) => { if (!c) more.push('떨림 ' + m); }, top = (k, f) => all.every(x => f(x) <= f(F[k]));
+  must(F.flow.len > 600 && F.flow.low < .5, '물이 드는 떨림은 길고 부드러워야 한다'); must(F.dam.h > .8 && F.dam.low > .6 && F.dam.mid < .35 && !F.dam.snap, '둑이 허물어지는 떨림은 묵직하게 시작해 잦아든다. 「딱」은 없다'); must(!F.nope.snap && F.nope.low > .8, '갈 수 없는 자리는 둔하게');
+  must(F.set.sum > F.lift.sum * 2, '놓는 떨림이 집는 떨림보다 또렷해야 한다'); must(F.sea.len > F.flow.len && F.sea.sum > F.flow.sum * 2, '바다까지 이어지면 물이 들 때보다 더 길고 크게'); must(F.bu.mid > .6 && F.xi.mid < .4, '보는 차오르고 사는 빠진다'); must(F.spread.beats === 4, '늘어놓기는 넷');
+  // 수문: 차오르고, 빠지고, 열린다
+  { const m = GR.motor(meta.feel.gate, 7), at = (a, z) => { let s = 0, n = 0; for (let i = Math.floor(a / 16); i < z / 16; i++) { s += m.w[i] + m.h[i]; n++; } return s / n; }; must(at(110, 160) > at(0, 60) * 2 && at(200, 250) > at(310, 350) * 1.5 && at(400, 560) > at(110, 160), '수문은 보처럼 차오르고 사처럼 빠진 다음 열린다'); }
+  // 井 滎 輸 經 合: 물이 솟아 졸졸 흐르고 쏟아져 들고 지나가서 바다로 든다. 뒤로 갈수록 크다. 못 다섯은 서로 다르고, 土 는 둑이 허물어지는 것과 안 헷갈린다
+  const W = meta.shu.map(q => felt(q)), Q = meta.phase.map(q => felt(q)); more.push(...feels(Object.fromEntries([...meta.shu.map((q, i) => ['물 ' + '井滎輸經合'[i], q]), ...meta.phase.map((q, i) => ['못 ' + '木火土金水'[i], q])]), 1200)); must(W.length === 5 && Q.length === 5 && W.every((f, i) => !i || (f.sum > W[i - 1].sum && f.L + f.R > W[i - 1].L + W[i - 1].R)), '다섯 물은 뒤로 갈수록 크다 ' + W.map(f => Math.round(f.sum))); must(W[2].mid > .55 && W[3].cross && W[4].low > .65, '輸 는 점점 몰리고 經 은 왼손에서 오른손으로 지나가고 合 은 깊다');
+  must(Q[0].snap && Q[0].mid > .55 && Q[1].low < .1 && Q[2].low > .7 && !Q[2].snap && Q[3].snap && Q[3].beats > 2 && Q[4].mid > .5, '木 은 휘었다 트고 火 는 가볍게 튀고 土 는 뭉툭하고 金 은 울고 水 는 흘러내린다');
   // 보 · 사의 떨림과 오음은 사암진법 · 구리 사람과 같다: 손이 배운 것이 이어진다
-  const pick = (t, k) => (t.match(new RegExp(`\\n  ${k}: (\\[\\[.*?\\]\\]),`)) || [])[1]; for (const id of ['jinbeop', 'guri']) { const o = fs.readFileSync(path.resolve(__dirname, `../../${id}/src/app.js`), 'utf8'); for (const k of ['bu', 'xi']) if (!pick(o, k) || pick(o, k) !== pick(src, k)) more.push(`${k} 떨림이 ${id} 와 다름`); if (!o.includes('TONE = [4, 5, 2, 3, 6]')) more.push(id + ' 의 오음이 바뀜'); }
+  for (const id of ['jinbeop', 'guri', 'mulgil']) { const o = fs.readFileSync(path.resolve(__dirname, `../../${id}/src/app.js`), 'utf8'); must(fs.readFileSync(path.resolve(__dirname, `../../${id}/src/feel.js`), 'utf8').includes('bu: BU, xi: XI'), `보 · 사가 ${id} 와 다름`); if (!o.includes('TONE = [4, 5, 2, 3, 6]')) more.push(id + ' 의 오음이 바뀜'); }
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }
   console.log(bad ? `sound 실패 · ${bad}개` : `sound ok · 소리 ${names.length}개 · 녹음 ${meta.recs.length}개 · 떨림 ${OWN.length}가지`);

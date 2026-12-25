@@ -151,6 +151,8 @@ p.fine{max-width:600px}
 #msg b.cl{color:var(--cloud)}
 #msg .bad{color:var(--bad);font-weight:700}
 #msg .good{color:var(--jade);font-weight:700}
+#msg .sky{color:var(--cloud)}
+#msg .sky i{font:600 11px var(--sans);font-style:normal;color:var(--dim);margin:0 3px 0 2px}
 
 /* 겹쳐 뜨는 창 */
 #ov{position:fixed;inset:0;background:rgba(4,7,18,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}

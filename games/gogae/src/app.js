@@ -118,12 +118,13 @@ function dot() {
   const p = $('pulse'); if (!p || JU.fast || !p.animate) return;
   p.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,.55)' }, { transform: `scale(${1 + .3 * Math.min(1.6, G.pulse.g)})`, boxShadow: `0 0 0 ${9 * JU.unit()}px rgba(207,61,42,0)`, offset: .28 }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(207,61,42,0)' }], { duration: 300 });
 }
-// 맥이 손에 뛴다(맥 칸을 물은 뒤 크게 들리는 네 번). 깊은 맥(沈)은 묵직한 결로, 뜬 맥(浮)은 가벼운 결로 · 팽팽한 맥은 짧게 · 弦은 끝에 가는 떨림 · 滑은 한 번 더 민다
+// 맥이 손에 뛴다(맥 칸을 물은 뒤 크게 들리는 네 번). 二十八脈 게임과 같은 결이다: 弦은 시위처럼 곧고 팽팽하게 · 緊은 꼰 밧줄이 왼손 오른손을 번갈아 튕기고 · 滑은 구슬이 또르르 구른다. 뜬 맥(浮)은 가벼운 결로, 깊은 맥(沈)은 묵직한 결로
 function throb(p) {
-  const d = p.depth === undefined ? .5 : p.depth, tight = p.tight || 0, k = Math.min(1.3, p.g || 1), ms = Math.round(70 - tight * 35 + d * 40);
-  JU.rumble(ms, Math.min(1, (.12 + (1 - d) * .45) * k), Math.min(1, (.2 + d * .6) * k));
-  if (p.string) setTimeout(() => JU.rumble(40, .3, 0), ms + 10);
-  if (p.roll) setTimeout(() => JU.rumble(45, .15, Math.min(1, (.12 + d * .3) * k)), 70);
+  const { H, G: seeds, U, WAVE } = GR.bits, d = p.depth === undefined ? .5 : p.depth, lo = .06 + d * .9, k = Math.min(1.3, p.g || 1), a = v => Math.min(1, v * k);
+  JU.touch(p.string ? [H(0, a(.55), { d: 4, lo: lo * .3, snap: .9 }), U(4, 300, { a: a(.62), lo: lo * .8, env: [[0, 1], [.85, .8], [1, 0]] })]
+    : p.tight >= 1 ? [0, 42, 84, 126, 168].map((t, i) => H(t, a(.74 - i * .06), { d: 11, lo, snap: .5, pan: i % 2 ? 1 : -1 }))
+    : p.roll ? [seeds(0, 270, { n: 12, a: a(.56), d: 8, lo: [lo * .4, Math.min(1, lo * 1.3)], wild: 0, jit: 0, pace: .8, env: 'bell', pan: [-1, 1] })]
+    : [U(0, 170 + d * 60, { a: a(.68), lo, env: WAVE })], {}, 'throb');
 }
 const audible = () => !!(JU.A && !JU.muted && JU.A.ctx.state === 'running');
 function pulseStart() {
@@ -201,7 +202,7 @@ async function pick(di) {
     const t = res.truth, k = ['rx/' + t.main, `${(t.why.length ? t.why : t.signs.slice(0, 3)).join(' · ')} → ${t.main}`];
     ST.ask({ right: ok ? [k] : [], wrong: ok ? [] : [k], hint: !!S.cur.helped, q: t.signs.join(' · '), a: res.picked.main }); }
   pulseStop();
-  JU.play('slide', { g: .34 }); JU.feel('slide');
+  JU.play('slide', { g: .34 }); JU.feel('slide', { on: document.querySelector('.padc') });
   Array.from($('drawers').children).forEach(d => d.classList.add(d === el ? 'pulled' : 'dim'));
   await JU.wait(250);
   stamp.textContent = ok ? '效' : '誤'; stamp.className = 'on' + (ok ? '' : ' bad');
@@ -364,6 +365,7 @@ const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.S.phase === 'ask') pulseStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   mark() { if (!G.S || G.S.phase !== 'ask') return; G.mark = !G.mark; JU.play('tick', { g: .14 }); JU.feel('tap'); drawDrawers(); PD.sync(); },
   again() { const ci = G.S.ci; $('ov').hidden = true; G.ovId = ''; start(ci); },
@@ -412,7 +414,7 @@ PD.init({
 });
 
 // ---------- 시작 ----------
-function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); title(); if (Q.has('ch')) start(Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
+function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('ch')) start(Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
 window.GOGAE = { G, D, R };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

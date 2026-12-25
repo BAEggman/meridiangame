@@ -3,8 +3,8 @@
 // 가장 큰 값(찢어지지 않는지) · 길이 · 처음 치는 데 걸리는 시간 · 소리의 무게 중심(밝기)을 재고, 파형과 주파수 그림을 shots/ 에 남긴다.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { measure, judge, feels } = require('./measure.cjs');
-const KIT = fs.readFileSync(path.resolve(__dirname, '../sounds.js'), 'utf8') + '\n' + fs.readFileSync(path.resolve(__dirname, '../juice.js'), 'utf8');
+const { measure, judge, feels, felt } = require('./measure.cjs');
+const KIT = ['sounds', 'grain', 'feel', 'juice', 'weather'].map(k => fs.readFileSync(path.resolve(__dirname, `../${k}.js`), 'utf8')).join('\n');
 // 이름: [악기, 옵션, 기대(가장 큰 값 범위 · 길이 범위(초) · 무게 중심 범위(Hz)), 참이면 녹음 없이 합성으로]
 const CASES = {
   wood: ['wood', {}, { peak: [.15, .75], len: [.03, .2], cen: [700, 3200], onset: 12 }],
@@ -68,10 +68,14 @@ const CASES = {
   const more = [];
   if (meta.recs.length !== meta.wav.length || meta.recs.length < 20) more.push(`녹음 ${meta.wav.length}개 가운데 ${meta.recs.length}개만 풀림`);
   if (meta.ref.wood !== 830 || meta.ref.clack !== 1250 || meta.ref.rim !== 620) more.push('기준 높이가 악기의 기본 높이와 다름');
-  more.push(...feels(meta.feel));
-  // 맞은 것은 가벼운 결이 섞이고 틀린 것은 묵직한 결뿐이다
-  for (const n of ['deny', 'wrong', 'lose']) if (meta.feel[n].some(s => s[2] > 0)) more.push(`떨림 ${n}: 틀린 떨림에 가벼운 결이 섞임`);
-  for (const n of ['good', 'coin', 'press', 'stamp']) if (!meta.feel[n].some(s => s[2] > 0)) more.push(`떨림 ${n}: 가벼운 결이 없음`);
+  more.push(...feels(meta.feel, 2000)); const F = Object.fromEntries(Object.entries(meta.feel).map(([k, v]) => [k, felt(v)])), must = (c, m) => { if (!c) more.push('떨림 ' + m); };
+  // 맞은 것은 「딱」이 있고 가벼운 쪽으로 온다. 틀린 것은 「딱」 없이 묵직한 쪽으로만 온다
+  for (const n of ['deny', 'wrong', 'stampBad', 'lose']) must(!F[n].snap && F[n].low > .8, `${n}: 틀린 떨림에 가벼운 결이 섞임(${F[n].low.toFixed(2)})`);
+  for (const n of ['good', 'coin', 'press', 'stamp', 'rim', 'fan']) must(F[n].snap, `${n}: 「딱」이 없음`); must(F.good.low < .3 && F.coin.low < .1, '맞은 것과 엽전은 가볍다');
+  // 크기의 차례: 숫자 한 칸 < 짚기 < 누르기 < 도장 < 징. 종이와 부채는 왼손에서 오른손으로 넘어간다
+  must(F.tick.sum < F.tap.sum && F.tap.sum < F.press.sum && F.press.sum < F.stamp.sum && F.stamp.sum < F.gong.sum, '크기의 차례 ' + ['tick', 'tap', 'press', 'stamp', 'gong'].map(k => Math.round(F[k].sum)));
+  for (const k of ['page', 'brush', 'fan']) must(F[k].cross, `${k}: 왼손에서 오른손으로 넘어가지 않음`);
+  must(F.slide.beats === 4, `slide: 드 르 륵 턱 넷이어야 하는데 ${F.slide.beats}`); must(F.coin.mid < .5 && F.gong.len > 1300, '엽전은 튀며 잦아들고 징은 길게 운다');
   await page.locator('#c').screenshot({ path: path.resolve(__dirname, '../shots/sound.png') });
   await b.close();
   let { bad, rows } = judge(out, names, CASES);

@@ -227,7 +227,7 @@ async function stamp(kind) {
     const lines = res.ok ? sl.lines.map((l, i) => i) : uniq([sl.bad ? sl.bad.l : -1, res.mark ? +res.mark.split('-')[0] : -1]).filter(i => i >= 0);
     const ks = uniq(lines.map(i => sl.lines[i].row)).map(i => stRow(GS.D.rows[i]));
     ST.ask({ right: res.ok ? ks : [], wrong: res.ok ? [] : ks, hint: !!sl.book, q: GS.D.rows[sl.lines[0].row].s + ' 처방전', a: ST_SAID[res.type] || '' }); }
-  pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.feel('tap');
+  pad.classList.add('down'); JU.play('clack', { g: .22, f: pass ? 1350 : 980 }); JU.play('whoosh', { g: .12, dur: .1 }); JU.feel('tap', { on: pad });
   $('slip').querySelectorAll('.tok').forEach(t => { t.disabled = true; });
   const g = JU.bed.grid(); let lead = g.ms; while (lead < 85) lead += g.step; if (lead > 320) lead = 120;
   await JU.wait(lead - 80);
@@ -281,8 +281,8 @@ async function pickFix(i) {
   const chips = Array.from($('say').querySelectorAll('.chip'));
   chips.forEach((c, j) => { c.disabled = true; if (sl.fix[j] === r.was) c.classList.add('right'); else if (j === i) c.classList.add('nope'); });
   redraw({ frozen: true, caught: S.res.mark, truth: r.was });
-  if (r.ok) { JU.play('chime', { f: JU.note(14), g: .2 }); JU.play('chime', { f: JU.note(17), g: .16, at: .08 }); JU.punch(chips[i], { s: 1.14 }); JU.feel('good'); }
-  else { JU.play('rim', { g: .24 }); JU.feel('deny'); JU.play('pluck', { f: JU.note(3, true), g: .2, at: .06, dur: .5 }); JU.shake(chips[i], { power: 4 }); }
+  if (r.ok) { JU.play('chime', { f: JU.note(14), g: .2 }); JU.play('chime', { f: JU.note(17), g: .16, at: .08 }); JU.punch(chips[i], { s: 1.14 }); JU.feel('good', { on: chips[i] }); }
+  else { JU.play('rim', { g: .24 }); JU.feel('deny', { on: chips[i] }); JU.play('pluck', { f: JU.note(3, true), g: .2, at: .06, dur: .5 }); JU.shake(chips[i], { power: 4 }); }
   earn($('ink'), S.res.earn + r.earn);
   note(r.ok ? `바르게 고쳤다. 덤 ${R.fix}냥` : '바른 값은 붉게 적힌 것이다');
   await JU.wait(r.ok ? 480 : 1100);
@@ -451,6 +451,7 @@ const ACT = {
   pass: () => stamp('pass'), reject: () => stamp('reject'),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); JU.feel('tap'); },
   solo() { db.solo = !db.solo; save(); setOpts(); JU.play('tick', { g: .14 }); JU.feel('tap'); },
@@ -531,6 +532,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('day')) start(Math.max(0, Math.min(REGS.length - 1, +Q.get('day'))));
   if (!JU.fast) requestAnimationFrame(frame);

@@ -1,7 +1,7 @@
 // 사암진법의 소리와 떨림을 잰다: 침이 꽂힌 칸의 오음 · 진이 설 때 · 사기가 칠 때 · 경을 알리는 북 · 날이 샐 때.   node test/sound.cjs [이름 …]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { measure, judge, feels } = require('../../kit/test/measure.cjs');
+const { measure, judge, feels, felt } = require('../../kit/test/measure.cjs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 const F0 = i => 196 * Math.pow(2, [0, 2, 5, 7, 9][((i % 5) + 5) % 5] / 12 + Math.floor(i / 5)), TONE = [4, 5, 2, 3, 6], NAME = ['목 · 각', '화 · 치', '토 · 궁', '금 · 상', '수 · 우'];
 // 이름: [악기, 옵션(놀이에서 부르는 크기 그대로), 기대, 참이면 녹음 없이 합성으로]
@@ -36,13 +36,14 @@ const OWN = ['bu', 'xi', 'bent', 'form', 'push', 'bump', 'heoHit', 'silHit', 'da
   // 오음: 궁 상 각 치 우가 낮은 데서 높은 데로, 온음 · 온음 · 단삼도 · 온음(도 레 미 솔 라)으로 벌어진다
   const st = meta.notes.map(f => Math.round(12 * Math.log2(f / meta.notes[0]))); if (st.join() !== '0,2,4,7,9') more.push('오음 사이가 어긋남 ' + st.join());
   const src = fs.readFileSync(path.resolve(__dirname, '../src/app.js'), 'utf8'), tone = (src.match(/TONE = \[([\d, ]+)\]/) || [])[1]; if (tone !== '4, 5, 2, 3, 6') more.push('칸의 소리가 바뀜: ' + tone);
-  more.push(...feels(own, 1700));
+  more.push(...feels(own, 2000));
   // 손으로 갈리는가: 보는 차오르고 사는 빠진다 · 허깨비는 가볍고 실뭉치는 묵직하다
-  const F = meta.feel, pow = s => s[2] + s[3], total = a => a.reduce((s, x) => s + x[1] * pow(x), 0), low = a => Math.max(...a.map(s => s[3])), end = a => Math.max(...a.map(s => s[0] + s[1]));
-  if (!(pow(F.bu[0]) < pow(F.bu[1]) && pow(F.bu[1]) < pow(F.bu[2]))) more.push('떨림 bu 는 약 → 강이어야 한다'); if (!(pow(F.xi[0]) > pow(F.xi[1]) && pow(F.xi[1]) > pow(F.xi[2]))) more.push('떨림 xi 는 강 → 약이어야 한다');
-  if (Math.abs(total(F.bu) - total(F.xi)) > 6 || Math.abs(end(F.bu) - end(F.xi)) > 6) more.push('보와 사의 떨림은 차례만 달라야 한다(세기와 길이는 같다)');
-  if (low(F.heoHit) > 0 || low(F.silHit) < .8) more.push('허깨비는 묵직한 떨림이 없고, 실뭉치는 묵직해야 한다'); if (F.bent.some(s => s[2] > 0)) more.push('헛침에는 가벼운 결이 섞이지 않는다');
-  if (!OWN.every(k => k === 'dark' || low(F[k]) <= low(F.dark))) more.push('가장 묵직한 것은 원기가 꺼질 때'); if (!(end(F.gauge) < 60 && end(F.dawn) > 1200)) more.push('가장 짧은 것은 장부가 움직일 때, 가장 긴 것은 날이 샐 때');
+  const F = Object.fromEntries(OWN.filter(k => own[k]).map(k => [k, felt(own[k])])), all = Object.values(F), must = (c, m) => { if (!c) more.push('떨림 ' + m); }, top = (k, f) => all.every(x => f(x) <= f(F[k]));
+  // 補 는 천천히 밀어 넣고 재빨리 뺀다(徐而疾). 瀉 는 재빨리 넣고 천천히 뺀다(疾而徐)
+  must(F.bu.mid > .6 && !F.bu.snap && F.xi.mid < .4 && F.xi.snap, `보는 뒤가 무겁고 사는 앞이 무겁다 ${F.bu.mid.toFixed(2)} ${F.xi.mid.toFixed(2)}`);
+  must(F.heoHit.low < .2 && F.heoHit.h < .2 && F.heoHit.cross && F.silHit.low > .65 && F.silHit.h > .8, '허깨비는 이 손에서 저 손으로 가볍게 스치고, 실뭉치는 묵직해야 한다'); must(!F.bent.snap, '헛침에는 「딱」이 없다');
+  must(F.dark.low === 1 && F.dark.mid < .35 && !F.dark.snap && all.every(x => x === F.dark || x.low < 1), '원기가 꺼질 때만 끝까지 묵직하고, 점점 여려진다'); must(all.every(x => x.sum >= F.gauge.sum) && F.gauge.beats === 3, '가장 작은 것은 눈금이 세 칸 오를 때'); must(top('dawn', x => x.len) && F.dawn.beats === 3, '가장 긴 것은 날이 샐 때, 징 세 번');
+  must(F.bump.beats === 2 && F.push.mid > .5, '밀면 뒤가 무겁고, 들이받으면 둘');
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }
   console.log(bad ? `sound 실패 · ${bad}개` : `sound ok · 소리 ${names.length}개 · 녹음 ${meta.recs.length}개 · 떨림 ${OWN.length}가지`);

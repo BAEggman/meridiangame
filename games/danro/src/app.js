@@ -261,6 +261,7 @@ document.addEventListener('click', e => {
   else if (a === 'close') closeOv();
   else if (a === 'sound') { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) { JU.unlock(); JU.play('wood'); } $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
   else if (a === 'buzz') { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); }
+  else if (a === 'dual') DS.go();
   else if (a === 'book') { SFX.page(); ovBook(); }
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); PD.note(); }
   else if (a === 'endday') endDayAsk();
@@ -315,7 +316,7 @@ PD.init({
 });
 
 // ---------- 시작 ----------
-function boot(d) { load(d); title(); }
+function boot(d) { load(d); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

@@ -230,19 +230,7 @@ function note(msg, cls) {
   // 심장: 쿵 쿵. 문이 깊어질수록 무겁고 크다
   F.heart = (A, t, o = {}) => { const g = o.g || .2; F.beat(A, t, { depth: .8, g }); F.beat(A, t + (o.gap || .28), { depth: .95, g: g * .62 }); };
 }
-const CALM = [0, 760, 1520], RACE = [0, 340, 680, 1020, 1360, 1700], ONE = 2100;       // 느긋한 맥 셋 · 빠른 맥 여섯(ms). 두 손이 짚는 시간은 같다
-Object.assign(JU.FEEL, {
-  clash: [[0, 22, .55, .2]],                                           // 창이 부딪친다: 챙
-  heart: [[0, 46, 0, .34], [230, 36, 0, .2]],                          // 안쪽 문의 심장 소리: 쿵 쿵
-  calm: CALM.map(t => [t, 90, .08, .5]),                               // 緩: 느긋하게 셋
-  race: RACE.map(t => [t, 46, .32, .46]),                              // 數: 빠르게 여섯
-  unmask: [[0, 26, .3, 0], [60, 26, .4, .05], [130, 70, .6, .35]],     // 탈이 벗겨진다: 촤락 톡
-  pin: [[0, 13, .5, .1]],                                              // 빗장 속 쇠가 하나 올라간다: 찰칵
-  unlock: [[0, 40, .45, .7], [100, 34, .4, .25]],                      // 빗장이 풀린다: 덜컥
-  door: [[0, 80, .2, .5], [110, 420, .12, .3], [540, 320, .06, .15]],  // 무거운 문이 삐걱 열린다
-  slam: [[0, 120, 0, 1], [140, 210, 0, .5]],                           // 문이 코앞에서 닫힌다: 쾅
-  foot: [[0, 34, .08, .3], [300, 34, .08, .3]],                        // 두 걸음
-});
+const CALM = [0, 760, 1520], RACE = [0, 340, 680, 1020, 1360, 1700], ONE = 2100;       // 느긋한 맥 셋 · 빠른 맥 여섯(ms). 두 손이 짚는 시간은 같다. 떨림(src/feel.js 의 calm · race)도 같은 때에 뛴다
 
 // ---------- 깔린 가락(심장 소리) ----------
 // 한 칸이 심장 한 번. 문이 깊어질수록 빠르고 크며, 넷째 문 · 일곱째 문에서 한 겹씩 붙는다. 가려내기에서 오래 머뭇거리면 차츰 빨라지고, 고르는 순간 멎는다
@@ -310,7 +298,7 @@ async function pick(side) {
     if (G.S !== S) return;
     JU.play('run', { notes: [5, 7, 9], at: .03, gap: .07, g: .13 });
     if (res.lamp) lamp(real.querySelector('.st'));
-    JU.play('pop', { f: 300, g: .22, at: .2 }); JU.feel('press', { at: .2 }); JU.slam(fake.querySelector('.st'), { ms: 260, from: 1.8, rot: -8 }); JU.shake(fake, { power: 6, ms: 320 });
+    JU.play('pop', { f: 300, g: .22, at: .2 }); JU.feel('press', { at: .2, on: fake }); JU.slam(fake.querySelector('.st'), { ms: 260, from: 1.8, rot: -8 }); JU.shake(fake, { power: 6, ms: 320 });
     note(res.lamp ? '맞다. 등불 하나' : '맞다', 'good');
   } else {
     JU.play('shut', { g: .7 }); JU.play('thud', { g: .5, at: .03 }); JU.feel('slam');
@@ -335,7 +323,7 @@ async function nameIt(i) {
   ST.ask({ right: res.ok ? [stWho(c.z, c.li.z)] : [], wrong: res.ok ? [] : [stWho(c.z, c.li.z)], hint: c.help[1], q: han(MJ.line(c, 'z')), a: D.who[w].han });
   const side = c.side === 'l' ? 'r' : 'l', el = $(side === 'l' ? 'gL' : 'gR');
   $('desk').querySelectorAll('.tile').forEach((b, j) => { b.disabled = true; if (c.names[j] === res.w) b.classList.add('yes'); else if (j === i) b.classList.add('no'); });
-  if (res.ok) { JU.play('wood', { f: JU.note(7), g: .34 }); JU.feel('press'); JU.punch(tile, { s: 1.12 }); } else { JU.play('thud', { g: .5 }); JU.feel('deny'); JU.shake(tile, { power: 6, ms: 240 }); }
+  if (res.ok) { JU.play('wood', { f: JU.note(7), g: .34 }); JU.feel('press', { on: tile }); JU.punch(tile, { s: 1.12 }); } else { JU.play('thud', { g: .5 }); JU.feel('deny', { on: tile }); JU.shake(tile, { power: 6, ms: 240 }); }
   // 탈이 벗겨진다: 문지기가 옆으로 돌아서며 제 모습이 된다
   const a = anim(el, [{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(88deg)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
   await JU.wait(130);
@@ -411,7 +399,7 @@ async function goIn() {
 }
 
 // ---------- 도움 ----------
-// 맥 짚기: 왼쪽부터 차례로 손에 맥이 뛴다. 거짓말하는 쪽은 같은 동안 두 배로 뛴다. 소리 · 진동이 없어도 물결과 글로 보인다
+// 맥 짚기: 왼쪽부터 차례로 맥이 뛴다. 왼쪽 문지기의 맥은 왼손에, 오른쪽 문지기의 맥은 오른손에 온다. 거짓말하는 쪽은 같은 동안 두 배로 뛴다. 소리 · 진동이 없어도 물결과 글로 보인다
 async function pulse() {
   const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'face' || !$('ov').hidden) return;
   const c = S.cur;
@@ -423,7 +411,7 @@ async function pulse() {
     box.innerHTML = `<span class="pw ${lie ? 'race' : 'calm'}">${wave(at)}</span>`;
     const path = box.querySelector('path'), len = path.getTotalLength ? path.getTotalLength() : 0;
     if (len) anim(path, [{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: ONE, easing: 'linear' });
-    JU.feel(lie ? 'race' : 'calm'); at.forEach(ms => JU.play('beat', { depth: lie ? .35 : .7, tight: lie ? .6 : .1, g: .42, at: ms / 1000 }));
+    JU.feel(lie ? 'race' : 'calm', { side: side === 'l' ? -.9 : .9 }); at.forEach(ms => JU.play('beat', { depth: lie ? .35 : .7, tight: lie ? .6 : .1, g: .42, at: ms / 1000 }));
     await JU.wait(ONE);
     if (G.S !== S) return;
     box.insertAdjacentHTML('beforeend', `<span class="pwt ${lie ? 'race' : 'calm'}">${lie ? '맥이 빠르다' : '맥이 느긋하다'}</span>`);
@@ -548,6 +536,7 @@ const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, enter, go: goIn, pulse, mean: peek,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   fade() { db.fade = FADES[(FADES.indexOf(db.fade) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + FADES.indexOf(db.fade) * 2), g: .16 }); JU.feel('tap'); },
   again() { const id = G.S.topic; $('ov').hidden = true; G.ovId = ''; start(id); },
@@ -631,6 +620,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('go') && PAL.indexOf(Q.get('go')) >= 0) start(Q.get('go'));
   if (!JU.fast) requestAnimationFrame(frame);

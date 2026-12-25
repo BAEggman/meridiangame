@@ -2,7 +2,7 @@
 """처방전 검수대 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
-src/index.tpl.html 의 다섯 자리에 style.css · data.json · ../kit/sounds.js(녹음) + ../kit/juice.js + ../kit/pad.js + ../kit/stats.js(플레이 통계) · core.js · app.js 를 그대로 넣는다(줄이지 않음).
+src/index.tpl.html 의 다섯 자리에 style.css · data.json · ../kit/sounds.js(녹음) + ../kit/grain.js + feel.js(떨림) + juice.js(소리 · 손맛) + pad.js(컨트롤러) + dual.js(듀얼센스 잇기) + stats.js(플레이 통계) · core.js · app.js 를 그대로 넣는다(줄이지 않음).
 style.css 의 px 는 ../kit/fit.py 가 창 크기에 비례하는 길이로 바꿔 넣는다(설계 크기 BASE 보다 큰 창에서 화면이 통째로 커진다)."""
 import json, os, runpy, sys
 
@@ -13,7 +13,7 @@ BASE = (1024, 680)      # 설계 크기: 이 게임의 가장 꽉 찬 화면이 
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('data.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-kit = rd('../kit/sounds.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/stats.js')
+kit = rd('../kit/sounds.js') + '\n' + rd('../kit/grain.js') + '\n' + rd('../kit/feel.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/dual.js') + '\n' + rd('../kit/stats.js')
 parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE), '/*{{DATA}}*/': data, '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:

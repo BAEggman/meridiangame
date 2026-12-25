@@ -156,26 +156,6 @@ function flowDrops(ev) {
   return n;
 }
 
-// ---------- 이 놀이에만 있는 떨림 ----------
-// 걸을 때마다 피가 가면 맥이 뛴다(쿵 · 콩). 활자는 마른 나무, 새는 것은 낮게 떨어지고, 문장이 켜지면 글자마다 하나씩 짚고 징이 온다
-Object.assign(JU.FEEL, {
-  step: [[0, 9, .1, 0]],                                                   // 구름이 걷는다: 거의 안 느껴진다
-  push: [[0, 26, .26, .12], [34, 14, .4, .2]],                             // 활자가 밀리다 칸에 탁 앉는다
-  heavy: [[0, 60, .1, .55], [66, 34, .3, .7]],                             // 어혈 덩이: 무겁게 밀린다
-  pulse: [[0, 34, .1, .62], [96, 28, .05, .34]],                           // 피가 한 칸 간다: 쿵 콩
-  ripple: [[0, 60, .2, .05], [70, 50, .12, 0]],                            // 물이 한 칸 간다
-  gulp: [[0, 60, .2, .9], [74, 60, .1, .45]],                              // 심장이 받는다
-  leak: [[0, 30, 0, .5], [90, 26, 0, .34], [170, 22, 0, .2]],              // 샌다: 뚝 뚝 뚝, 잦아든다
-  boil: [[0, 26, .22, .06], [44, 22, .28, .08], [92, 30, .34, .12]],       // 솥이 끓는다
-  back: [[0, 14, .16, 0], [26, 10, .1, 0]],                                // 되돌린다
-  bump: [[0, 18, .05, .3]],                                                // 막혔다
-  hop: [[0, 40, .24, .1], [50, 60, .1, .3]],                               // 피에 올라탄다: 출렁
-  dim: [[0, 70, 0, .34]],                                                  // 문장이 꺼진다
-  odd: [[0, 45, 0, .5], [90, 45, 0, .38]],                                 // 교재에 없는 문장
-  dark: [[0, 120, 0, .7], [170, 160, 0, .45], [380, 200, 0, .25]],         // 병이 된 문장이 켜진다
-  fall: [[0, 160, 0, .7], [200, 200, 0, .42], [440, 260, 0, .2]],          // 피와 함께 빠져나간다
-  print: [[0, 40, .5, .9], [60, 260, .24, .18], [340, 60, .4, .5]],        // 책장에 찍는다: 누르고, 문지르고, 떼어 낸다
-});
 // 문장이 켜질 때: 글자 수만큼 짚고 마지막에 크게
 const litFeel = n => { for (let i = 0; i < n; i++) JU.feel('tap', { at: i * .085, k: 1 + i * .25 }); JU.feel('gulp', { at: n * .085 }); };
 
@@ -226,13 +206,13 @@ function bump(d) {
   const E = G.R.E; if (!E['我氣'] && !E['我血']) tell('내가 누구인지 적힌 문장이 없다. 되돌린다.', 'warn');
   else if (G.S.gone) tell('이미 빠져나갔다. 되돌린다.', 'warn');
   const k = 7 * JU.unit(), e = G.els.me.firstChild; if (e.animate && !JU.fast) e.animate([{ transform: 'none' }, { transform: `translate(${HW.DX[d] * k}px,${HW.DY[d] * k}px)`, offset: .4 }, { transform: 'none' }], { duration: 110 });
-  JU.play('thud', { g: .09 }); JU.feel('bump');
+  JU.play('thud', { g: .09 }); JU.feel('bump', { on: G.els.me });
 }
 function stir(d, r, old) {
-  const L = G.L, ev = r.ev, S = G.S; let said = false;
+  const L = G.L, ev = r.ev, S = G.S, on = G.els.me; let said = false;      // on: 내가 선 쪽 손에 온다
   // 걸음과 밀기
   if (ev.push.length || ev.clot.length) {
-    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy'); } if (ev.push.length) { JU.play('type', { f: 480 + (TONE[L.w[ev.push[0]]] || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push'); }
+    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (TONE[L.w[ev.push[0]]] || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
     ev.push.forEach(i => JU.squash(G.els.t[i].firstChild, { k: .07, ms: 150 }));
   } else if (!ev.ride) JU.play('fluff', { g: .08 });
   JU.squash(G.els.me.firstChild, { k: .1, ms: 150 });
@@ -240,17 +220,17 @@ function stir(d, r, old) {
   if (ev.flow.length || ev.got.length || ev.into.length) {
     const blood = ev.log.some(g => (g[0] === 'flow' || g[0] === 'got') && L.tubes[g[1]].k !== '津');
     if (ev.got.length) { const k = ev.got[0][0]; JU.play(L.tubes[k].k === '血' ? 'gulp' : 'drip', { i: S.got[k] - 1, g: .5 }); JU.feel('gulp'); }
-    else if (blood) { JU.play('beat', { depth: .55, g: .3 }); JU.play('beat', { depth: .85, g: .16, at: .1 }); JU.feel('pulse'); } else { JU.play('drip', { f: 520 + (S.n % 3) * 90, g: .14 }); JU.feel('ripple'); }
-  } else if (!ev.push.length && !ev.clot.length) JU.feel('step');
+    else if (blood) { JU.play('beat', { depth: .55, g: .3 }); JU.play('beat', { depth: .85, g: .16, at: .1 }); JU.feel('pulse', { on }); } else { JU.play('drip', { f: 520 + (S.n % 3) * 90, g: .14 }); JU.feel('ripple', { on }); }
+  } else if (!ev.push.length && !ev.clot.length) JU.feel('step', { on });
   if (ev.into.length) { JU.play('drip', { f: 700, g: .2 }); JU.play('chime', { f: JU.note(8), g: .1, dur: .5, at: .06 }); }
-  if (ev.made.length) { JU.play('gurgle', { g: .1, seed: 3 + S.n % 5 }); if (!ev.flow.length) JU.feel('boil'); }
+  if (ev.made.length) { JU.play('gurgle', { g: .1, seed: 3 + S.n % 5 }); if (!ev.flow.length) JU.feel('boil', { on }); }
   if (ev.dry.length) { JU.play('drip', { f: 760, g: .2 }); JU.feel('ripple'); }
-  if (ev.leak.length) { JU.play('drip', { f: 330, g: .26, at: .06 }); JU.play('drip', { f: 240, g: .16, at: .2 }); JU.feel('leak'); }
+  if (ev.leak.length) { JU.play('drip', { f: 330, g: .26, at: .06 }); JU.play('drip', { f: 240, g: .16, at: .2 }); JU.feel('leak', { on }); }
   // 내가 올라탔나
-  const was = L.tube[G.hist[G.hist.length - 1].me], now = L.tube[S.me]; if (now >= 0 && was < 0 && !S.gone) { JU.play('drip', { f: 430, g: .24 }); JU.feel('hop'); }
+  const was = L.tube[G.hist[G.hist.length - 1].me], now = L.tube[S.me]; if (now >= 0 && was < 0 && !S.gone) { JU.play('drip', { f: 430, g: .24 }); JU.feel('hop', { on }); }
   // 문장이 켜지고 꺼진다
   if (ev.push.length) said = lines(old);
-  if (S.gone) { const s = S.gone === '津' ? '氣隨津脫' : '氣隨血脫'; tell(`<b class="ls">${sen(s)}</b> ${annot(HW.INFO[s][1] + '. 되돌린다.')}`, 'warn'); JU.play('gulp', { g: .3 }); JU.play('run', { notes: [4, 2, 0], dark: true, inst: 'pluck', gap: .13, g: .2 }); JU.feel('fall'); flash(); said = true; }
+  if (S.gone) { const s = S.gone === '津' ? '氣隨津脫' : '氣隨血脫'; tell(`<b class="ls">${sen(s)}</b> ${annot(HW.INFO[s][1] + '. 되돌린다.')}`, 'warn'); JU.play('gulp', { g: .3 }); JU.play('run', { notes: [4, 2, 0], dark: true, inst: 'pluck', gap: .13, g: .2 }); JU.feel('fall', { on }); flash(); said = true; }
   if (!said && $('say').className && !ev.win) tell();
   if (ev.win) win();
 }
@@ -379,6 +359,7 @@ const ACT = {
   next: () => { ST.end('clear'); open(G.i + 1); }, redo: () => { ST.end('clear'); open(G.i); }, home: () => { if (G.won) ST.end('clear'); title(); },
   sound(t) { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (t && t.closest('#ov')) t.textContent = db.sound ? '소리 켬' : '소리 끔'; if (db.sound) { JU.unlock(); JU.play('type', { g: .4 }); } if (G.S && !G.won) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
 };
 document.addEventListener('click', e => {
@@ -453,6 +434,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); if (Q.has('go')) { const k = LV.findIndex(L => L.id === Q.get('go')); if (k >= 0) open(k); }
 }
 window.HWALJA = { G, LV, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, paint, fit, live };

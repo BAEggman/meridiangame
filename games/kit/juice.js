@@ -303,64 +303,34 @@
     for (let i = 1; i <= n; i++) {
       if (JU.rush) break;
       el.textContent = fmt(Math.round(a + (b - a) * i / n));
-      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i }); JU.feel('tick');
+      JU.play(o.sfx || 'tick', { f: JU.note((o.note || 5) + Math.floor(i * (o.climb || 8) / n), b < a), g: o.g || .14, i }); JU.feel('tick', { on: el });
       await JU.wait(gap);
     }
     el.textContent = fmt(b);
   };
   // ---------- 손에 오는 떨림 ----------
-  // 컨트롤러의 두 모터를 따로 쓴다: 가벼운 결(빠른 모터 · 톡 · 사락 · 짤랑)과 묵직한 결(느린 모터 · 쿵 · 둑 · 징).
-  // 걸음 하나 = [언제(ms), 길이(ms), 가벼운 결 0~1, 묵직한 결 0~1]. 소리와 같은 박자로 짰다(걸음의 「언제」가 소리의 박과 같다).
-  // 맞은 것은 가벼운 결이 섞이고 틀린 것은 묵직한 결뿐이라, 화면을 안 봐도 손으로 가려진다.
-  JU.FEEL = {
-    tap: [[0, 12, .2, 0]],                                              // 고르기 · 표시하기: 톡
-    press: [[0, 26, .35, .18]],                                          // 목탁: 단추를 눌러 묻는다
-    bell: [[0, 18, .3, 0], [90, 18, .24, 0]],                             // 방울: 딸랑(다음 사람이 들어온다)
-    page: [[0, 28, .2, 0], [44, 20, .12, 0]],                            // 종이: 사락
-    brush: [[0, 70, .16, 0]],                                            // 붓이 지나간다
-    slide: [[0, 130, .2, 0], [140, 40, .3, .5]],                         // 서랍: 밀려 나오다 턱에 탁
-    deny: [[0, 45, 0, .5], [90, 45, 0, .38]],                            // 안 되는 일: 묵직하게 둘
-    stamp: [[0, 70, .7, 1], [80, 170, 0, .42]],                          // 도장: 쾅 + 책상이 울리는 꼬리
-    stampBad: [[0, 90, .25, 1], [100, 240, 0, .6], [380, 90, 0, .3]],     // 틀린 도장: 더 무겁고 오래 남는다
-    wrong: [[0, 120, 0, .8], [150, 220, 0, .5]],                         // 둑 + 꽹: 크게 틀렸다
-    coin: [[0, 16, .32, 0]],                                             // 엽전 한 닢이 닿는다
-    tick: [[0, 9, .15, 0]],                                              // 숫자가 한 칸 올라간다
-    rim: [[0, 20, .3, .12]],                                             // 북 테: 딱
-    drum: [[0, 60, .15, .7]],                                            // 북: 둥
-    gong: [[0, 120, .4, 1], [130, 300, .15, .6], [450, 500, 0, .3], [960, 500, 0, .14]],   // 징: 길게 잦아든다
-    good: [[0, 30, .4, .2], [70, 30, .45, .2], [140, 40, .55, .3]],      // 맞혔다: 밝게 셋(가락과 같은 박)
-    fan: [[0, 30, .2, 0], [38, 30, .28, 0], [76, 50, .4, .15]],          // 부채: 촤락
-    forge: [[0, 90, .15, .2], [90, 250, .3, .5], [360, 40, .6, .5], [410, 200, .25, 0]],   // 지었다: 불이 화르륵 오르고(0.36초 뒤) 솥이 땡
-    fizz: [[0, 150, .25, 0], [160, 80, 0, .6]],                          // 헛불: 푸식 하고 꺼지며 둑
-    snap: [[0, 30, 1, .3], [60, 140, 0, .6]],                            // 실이 끊어진다: 팅 하고 풀린다
-    brake: [[0, 60, .3, .85], [70, 90, 0, .3]],                          // 물레를 세운다: 턱
-    lose: [[0, 200, 0, .6], [260, 260, 0, .4], [580, 420, 0, .22]]       // 졌다: 힘이 빠진다
-  };
-  const hasPad = () => { try { return Array.from((root.navigator.getGamepads && root.navigator.getGamepads()) || []).some(p => p && p.connected !== false && p.vibrationActuator && p.vibrationActuator.playEffect); } catch (e) { return false; } };
-  // 한 번 떤다. 컨트롤러가 있으면 컨트롤러가, 없으면 (되는 기기에서는) 휴대폰이 떤다. 휴대폰은 세기가 없어서 길이로 옮기고 아주 여린 것은 뺀다.
+  // 떨림의 악보는 feel.js(함께 쓰는 것)와 게임마다의 src/feel.js 에 있고, 기기에 맞게 떠는 일은 grain.js(GR)가 한다. 보통 컨트롤러는 두 모터의 세기를 16ms 마다 바꾸고, 듀얼센스는 결을 그대로 떤다.
+  // 소리와 같은 박자로 짰다. 틀린 일에는 「딱」이 없고 묵직한 결뿐이라, 화면을 안 봐도 손으로 가려진다.
   // 소리를 꺼도 떨림은 남는다(JU.still 이 떨림의 스위치다).
-  JU.rumble = (ms, weak, strong) => {
-    if (JU.still || JU.fast || !(ms > 0)) return;
-    weak = Math.max(0, Math.min(1, weak || 0)); strong = Math.max(0, Math.min(1, strong || 0)); if (!weak && !strong) return;
-    if (root.__feel) root.__feel.push([Math.round(ms), +weak.toFixed(2), +strong.toFixed(2)]);
-    try {
-      if (hasPad()) Array.from(root.navigator.getGamepads()).forEach(p => { const m = p && p.vibrationActuator; if (!m || !m.playEffect) return; const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {}); });
-      else if (root.navigator.vibrate && Math.max(weak, strong) >= .3) root.navigator.vibrate(Math.max(12, Math.round(ms * (.5 + .5 * Math.max(weak, strong)))));
-    } catch (e) { /* 떨지 못하는 기기 */ }
+  const GR = root.GR;
+  JU.FEEL = GR ? Object.assign({}, GR.FEEL) : {};
+  let felt = 0;
+  const HAND = { tap: 1, press: 1, tick: 1 };                             // 옮기고 고르고 누르는 떨림은 컨트롤러가 짚고 있는 단추(PD 의 .padc)가 있는 쪽 손에 온다
+  // 악보를 바로 튼다. o.at 몇 초 뒤(소리의 at 과 같은 값을 주면 박이 맞는다) · o.k 세기 배수 · o.on 그 일이 난 곳(요소 또는 가로 자리 px). 화면 왼쪽이면 왼손, 오른쪽이면 오른손으로 기운다 · o.seed 알갱이의 씨(소리의 grain 과 맞출 때)
+  JU.touch = (score, o = {}, name = '') => {
+    if (!GR || !score || JU.still || JU.fast) return;
+    const at = o.at || 0, k = o.k === undefined ? 1 : o.k, el = o.on || (HAND[name] && doc.querySelector('.padc')), side = el ? GR.sideOf(el, HAND[name] ? .9 : .6) : o.side || 0;      // 잔 것은 그쪽 손에만, 큰일은 두 손에 오되 그쪽이 더 세다
+    if (root.__feel) root.__feel.push([name, Math.round(at * 1000), +k.toFixed(2), +side.toFixed(2)]);
+    felt = felt % 97 + 1; GR.play(GR.toward(score, side), { at: at * 1000, k, seed: o.seed || felt });      // 씨를 바꿔 가며: 알갱이가 늘 똑같은 자리에 떨어지지 않게
   };
-  // 이름으로 떤다. o.at 몇 초 뒤(소리의 at 과 같은 값을 주면 박이 맞는다) · o.k 세기 배수
-  JU.feel = (name, o = {}) => {
-    const steps = JU.FEEL[name]; if (root.__feelLog) root.__feelLog.push(name);
-    if (!steps || JU.still || JU.fast) return;
-    const k = o.k === undefined ? 1 : o.k, t0 = (o.at || 0) * 1000;
-    steps.forEach(([at, ms, weak, strong]) => { const fire = () => JU.rumble(ms, weak * k, strong * k); if (at + t0 > 0) root.setTimeout(fire, at + t0); else fire(); });
-  };
+  // 이름으로 떤다
+  JU.feel = (name, o) => { if (root.__feelLog) root.__feelLog.push(name); JU.touch(JU.FEEL[name], o, name); };
 
   // ---------- 묶음: 자주 쓰는 한 방 ----------
   // 쾅: 도장 · 판결처럼 가장 센 한 방. 소리 + 손 떨림(o.feel · 기본 stamp) + 멈칫 + 흔들림 + 물결 + 조각이 한 점에서 같이 난다
   JU.bang = async (el, o = {}) => {
     const m = el ? JU.mid(el) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-    JU.play('stamp', { g: o.g || 1 }); JU.feel(o.feel || 'stamp');
+    JU.play('stamp', { g: o.g || 1 }); JU.feel(o.feel || 'stamp', { on: el });
     JU.ring(m.x, m.y, { color: o.color || '#c8372d', r: o.r || 120 });
     JU.burst(m.x, m.y, { n: o.n || 18, colors: o.colors || [o.color || '#c8372d', '#7d1f18', '#e9b9a8'], speed: 420, life: 520, size: 4, grav: 1100 });
     if (o.flash !== false) JU.flash(o.color || '#c8372d', { a: .16 });
