@@ -43,7 +43,7 @@ async function tap(page, name, slot) {
   await page.evaluate(([i, slot, t]) => { const b = window.__pads[slot].buttons[i]; b.pressed = true; b.value = 1; window.__yk.padStep(t); b.pressed = false; b.value = 0; window.__yk.padStep(t + 20); }, [typeof name === 'number' ? name : BTN[name], slot || 0, T += 600]);
   T += 20;
 }
-const ring = page => page.evaluate(() => { const all = document.querySelectorAll('.padc'), e = all[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { n: all.length, zone: e.parentNode.id, c: e.dataset.c === undefined ? null : +e.dataset.c, act: e.dataset.act || '', id: e.id, taste: e.dataset.taste, text: e.textContent.trim().slice(0, 24), inView: r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, key: window.__yk.PAD.key }; });
+const ring = page => page.evaluate(() => { const all = document.querySelectorAll('.padc'), e = all[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { n: all.length, zone: e.parentNode.id, c: e.dataset.c === undefined ? null : +e.dataset.c, act: e.dataset.act || '', id: e.id, taste: e.dataset.taste, mode: e.dataset.mode, room: e.dataset.room, text: e.textContent.trim().slice(0, 24), inView: r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, key: window.__yk.PAD.key }; });
 const st = page => page.evaluate(() => { const { G } = window.__yk, S = G.S; if (!S) return null; return { turn: S.turn, phase: S.phase, hand: S.hands[0].slice(), floor: S.floor.slice(), over: S.over, winner: S.winner, busy: G.busy, flip: S.flip, sel: G.sel, ov: !document.getElementById('ov').hidden, ovId: G.ovId, helps: G.helps, peek: G.peek, goes: S.goes.slice() }; });
 const idle = page => page.waitForFunction(() => { const { G } = window.__yk, S = G.S; return !S || !document.getElementById('ov').hidden || (S.turn === 0 && !G.busy && !S.over && S.phase !== 'go'); }, null, { timeout: 5000 });
 const best = page => page.evaluate(() => { const { G, YK } = window.__yk, S = G.S, from = S.phase === 'flip' ? [S.flip] : S.hands[0]; let alt = null; for (const c of from) for (const t of S.floor) { const w = YK.link(S, c, t); if (w && w.g) return { c, t }; if (w && !alt) alt = { c, t }; } return alt || { c: from[0], t: null }; });
@@ -148,12 +148,19 @@ async function padRound(page, wantGo) {
   await step(page);
 
   // 3. 처음 화면에서 옮겨 다니기
+  await tap(page, 'down'); r = await ring(page); ok(r && r.mode === '2', '▼ 사람 고르기 줄로 감: ' + (r && r.text));
+  await tap(page, 'right'); r = await ring(page); ok(r && r.mode === '4', '▶ 넷이');
+  await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().mode) === 4, 'A 로 넷이를 고름');
+  r = await ring(page); ok(r && r.mode === '4' && r.n === 1, '고른 뒤에도 짚은 자리가 그대로(넷이)');
+  await tap(page, 'left'); await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().mode) === 2, '다시 둘이');
   await tap(page, 'down'); r = await ring(page); ok(r && r.taste !== undefined, '▼ 판 고르기 줄로 감: ' + (r && r.text));
   await tap(page, 'right'); r = await ring(page); ok(r && r.taste === '1', '▶ 덮은 판');
   await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().taste) === 1, 'A 로 덮은 판을 고름');
   r = await ring(page); ok(r && r.taste === '1' && r.n === 1, '고른 뒤에도 짚은 자리가 그대로');
   await tap(page, 'left'); await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().taste) === 0, '다시 이름표 판');
-  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'sound', 'buzz', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
+  await tap(page, 'down'); r = await ring(page); ok(r && r.room === '0', '▼ 자리 고르기 줄로 감(밑천으로는 난전만 짚임): ' + (r && r.text));
+  await tap(page, 'right'); r = await ring(page); ok(r && r.room === '0', '닫힌 자리로는 안 넘어감');
+  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'ledger', 'sound', 'buzz', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
   ok(await goTo(page, '[data-act="how"]') >= 0, '놀이법 단추까지 감');
   await tap(page, 'A'); ok(await page.isVisible('#ov') && /놀이법/.test(await page.textContent('#ovBody h2')), 'A 로 놀이법을 엶');
   ok(/컨트롤러로도 칠 수 있어/.test(await page.textContent('#ovBody')), '놀이법에 컨트롤러 쓰는 법');
@@ -358,6 +365,29 @@ async function padRound(page, wantGo) {
   await hold(3, 80); await page.waitForFunction(() => { const { G } = window.__yk; return G.S.turn === 0 && !G.busy; }, null, { timeout: 15000 });
   s = await st(page); ok(s.hand.length === 9, '제 속도: X 로 내려놓음 → 너구리 차례가 지나고 다시 내 차례');
   ok(page.errs.length === 0, '오류 없음(제 속도): ' + page.errs.join(' | '));
+  await page.context().close();
+
+  // 15. 넷이 치는 판: 컨트롤러만으로 끝까지 · 끝 화면에서 새로 열린 자리로 옮기기
+  page = await open(browser, desk, 4242, Object.assign({}, FRESH, { mode: 4, money: 290 }), 1);
+  await plug(page, PRO); await step(page);
+  r = await ring(page); ok(r && r.act === 'start', '넷이: 처음 화면의 짚은 자리가 「한 판 치기」');
+  ok(await goTo(page, '[data-room="0"]') >= 0 && await goTo(page, '[data-room="1"]', 6) === -1 && await page.isDisabled('[data-room="1"]'), '넷이: 290냥으로는 약전 골목이 안 짚임');
+  ok(await goTo(page, '[data-act="start"]') >= 0, '다시 「한 판 치기」로'); await tap(page, 'A'); await idle(page);
+  s = await st(page); ok(s && s.hand.length === 5 && s.floor.length === 8, '넷이: A 로 판이 시작됨(손패 5 · 바닥 8)');
+  ok(await page.locator('#opps .side.op:not([hidden])').count() === 3, '넷이: 거간 칸 셋');
+  r = await ring(page); ok(r && r.zone === 'hand' && r.c === s.hand[0], '넷이: 짚은 자리가 손패 첫 장');
+  const m0 = await page.evaluate(() => window.__yk.db().money);
+  res = await padRound(page, 0);
+  ok(res.s.over && res.s.ov && res.s.ovId === 'end', '넷이: 컨트롤러만으로 끝 창까지');
+  const m1 = await page.evaluate(() => window.__yk.db().money), upBtn = await page.locator('#ovBody [data-act="up"]').count();
+  ok(res.s.winner !== 0 || m1 > m0, '넷이: 내가 나면 엽전이 늚 ' + m0 + ' → ' + m1);
+  ok(upBtn === (m1 >= 300 ? 1 : 0), '넷이: 300냥을 넘겼으면 「약전 골목으로 옮기기」가 보임: ' + m1 + '냥');
+  if (upBtn) {
+    ok(await goTo(page, '#ovBody [data-act="up"]') >= 0, '넷이: 옮기기 단추까지 감'); await tap(page, 'A'); await idle(page);
+    s = await page.evaluate(() => { const { G, db } = window.__yk; return { room: G.S.room, unit: G.S.unit, pick: db().room, n: G.S.n, hand: G.S.hands[0].length }; });
+    ok(s.room === 1 && s.unit === 5 && s.pick === 1 && s.n === 4 && s.hand === 5, '넷이: A 로 약전 골목(점당 5냥)에서 새 판');
+  }
+  ok(page.errs.length === 0, '오류 없음(넷이): ' + page.errs.join(' | '));
   await page.context().close();
 
   await browser.close();
