@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <!-- Noto Serif KR 에 없는 한자만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0%E9%A3%A7">
 <style>
 /*{{CSS}}*/
 </style>
@@ -21,7 +21,7 @@
       <p class="lead"><span>나무 활자를 밀어 교재의 문장을 맞추면, 몸이 그 문장대로 움직인다.</span><span>판 하나를 풀 때마다 책장에 한 줄이 찍힌다.</span></p>
       <button class="big" id="btnGo" data-act="go" data-k="go"></button>
     </header>
-    <div id="leaf"></div>
+    <div id="book"><div id="leaf"></div><nav id="vols" aria-label="책장 고르기" hidden></nav></div>
     <div class="opts">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">문장첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
       <p class="fine" id="padNote"></p>

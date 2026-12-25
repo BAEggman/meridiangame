@@ -2,8 +2,10 @@
 // quick 이면 풀이 찾기(판마다 가장 짧은 풀이 · 문장을 껐을 때 안 풀리는지)를 뺀다. 다 하면 네 갈래로 나눠 삼십 초쯤.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), WT = require('worker_threads');
 const here = p => path.resolve(__dirname, p), rd = p => fs.readFileSync(here(p), 'utf8');
-const box = vm.createContext({ console }); for (const f of ['core', 'levels', 'text']) vm.runInContext(rd(`../src/${f}.js`), box, { filename: f + '.js' });
-const HW = box.HW, LV = HW.LEVELS.map(HW.parse);
+// 묶는 차례(build.py)와 같다: 규칙, 첫 책장의 판과 글, 그 뒤 책장들의 판과 글
+const FILES = require('./src.cjs');
+const box = vm.createContext({ console }); for (const f of FILES) vm.runInContext(rd(`../src/${f}.js`), box, { filename: f + '.js' });
+const HW = box.HW, LV = HW.LEVELS.map(HW.parse), OLD = LV.filter(L => !L.nw), NEW = LV.filter(L => L.nw);
 
 // ---------- 풀이 찾기는 따로 도는 일꾼이 한다 ----------
 if (!WT.isMainThread) {
@@ -17,14 +19,14 @@ async function main() {
   const on = (L, t) => HW.read(L, t || L.t0).on.map(r => r.s), ME = '氣* 爲* 我* . . . .';
 
   // ---------- 문장 ----------
-  eq(Object.keys(HW.SENT).length, 27, '문장 스물일곱(나를 정하는 둘 + 교재의 스물다섯)');
+  eq(Object.keys(HW.SENT).filter(s => !HW.SENT[s].p).length, 27, '첫 책장의 문장 스물일곱(나를 정하는 둘 + 교재의 스물다섯)');
   { const f = s => HW.effect([].concat(s)); eq(f('氣爲血之帥'), f(['氣能生血', '氣能行血', '氣能攝血']), '帥 = 生 · 行 · 攝'); eq(f('血爲氣之母'), f(['血能養氣', '血能載氣']), '母 = 養 · 載'); eq(f('津血同源'), f(['津可化爲血', '血可化爲津']), '津血同源 = 양쪽으로 바뀜'); eq(f('乙癸同源'), f('精血同源'), '乙癸 = 精血'); eq(f('肝腎同源'), f('精血同源'), '肝腎 = 精血'); eq(f('氣行則血行'), f('氣能行血'), '氣行則血行');
     ok(!f(['氣能行血', '氣滯則血瘀'])['行血'] && !f(['氣爲血之帥', '氣滯則血瘀'])['行血'] && f(['氣爲血之帥', '氣滯則血瘀'])['生血'], '滯가 서면 行이 꺼진다'); ok(!f(['氣能攝血', '氣不攝血'])['攝血'], '不攝이 이긴다'); ok(!f(['氣能行津', '水停則氣阻'])['行津'], '물이 고이면 行津이 꺼진다'); }
   { const L = mini(['氣* 爲* 我* . 氣 能* 行*', '. . . . 能 . 血*', '. @ . . 行 . .', '. . . . 血 . .']); eq(on(L), ['氣爲我', '氣能行血'], '가로와 세로로 읽는다'); ok(HW.read(L, L.t0).on[1].side === 'v', '세로 문장'); const t = L.t0.slice(); t[4] = at(L, 4, 1); }
   { const L = mini(['氣* 能* 行* 血* 能* 載* 氣*', '. . . . . . .', '. @ . . . . .']); eq(on(L), ['氣能行血', '血能載氣'], '한 글자를 두 문장이 나눠 쓴다'); eq(HW.read(L, L.t0).bad, [], '이어진 줄에서 헛것을 안 읽는다'); }
   { const L = mini(['氣* 能* 行* .', '血* . . .', '@ . . .']); eq(on(L), [], '줄 끝에서 다음 줄로 이어 읽지 않는다'); }
   for (const [s, form] of [['血能行氣', 1], ['氣爲血之主', 1], ['血津同源', 1], ['氣行則氣行', 1], ['水停則血阻', 1], ['我爲氣', 0], ['能氣行血', 0]]) { ok(!HW.SENT[s], s + '는 교재에 없다'); eq(HW.isForm(s), !!form, s + ': 문장 꼴인가'); if (form) ok(/교재|같은 글자|짝/.test(HW.why(s)), s + '의 까닭'); }
-  Object.keys(HW.SENT).filter(s => !/爲我$/.test(s)).forEach(s => ok(HW.isForm(s) || s === '水停則氣阻', s + '는 문장 꼴'));
+  Object.keys(HW.SENT).filter(s => !/爲我$/.test(s) && !HW.SENT[s].p).forEach(s => ok(HW.isForm(s) || s === '水停則氣阻', s + '는 문장 꼴'));
 
   // ---------- 걷기와 밀기 ----------
   { const L = mini([ME, '. @ 血 血 . . .', '. . 血* . . # .', '. . . . . . .'], [{ k: '血', at: [0, 3], go: 'RRR', drop: [0] }]); let r = HW.step(L, HW.start(L), 'R'); ok(r && r.S.me === at(L, 2, 1) && r.S.t[3] === at(L, 3, 1) && r.S.t[4] === at(L, 4, 1) && r.ev.push.length === 2, '둘을 한 줄로 민다'); eq(HW.start(L).t, L.t0, '원래 상태는 그대로'); ok(!HW.step(L, HW.start(L), 'U'), '박힌 활자는 안 밀린다'); r = HW.step(L, HW.start(L), 'D'); ok(r.S.me === at(L, 1, 2), '빈칸으로 걷는다'); ok(!HW.step(L, r.S, 'R'), '박힌 활자에 막힌다'); ok(!HW.step(L, r.S, 'D'), '관으로는 못 들어간다'); eq(run(L, 'RRRRR').s.t.slice(3, 5), [at(L, 5, 1), at(L, 6, 1)], '벽까지 밀면 거기서 멈춘다'); eq(run(L, 'RRRRRRRR').s.n, 3, '막힌 걸음은 안 센다'); }
@@ -85,38 +87,93 @@ async function main() {
     if (drift && JSON.stringify([o.d, o.me]) === JSON.stringify([s.d, s.me])) return null; return o;
   };
   { let seed = 99, steps = 0, wall = 0, lit = new Set(); const rnd = k => (seed = (seed * 1103515245 + 12345) >>> 0, (seed >>> 8) % k);
-    for (const L of LV) for (let g = 0; g < 26; g++) { let s = HW.start(L); const lead = rnd(3) ? L.sol.slice(0, rnd(L.sol.length + 1)) : ''; for (let i = 0; i < 70; i++) { const d = i < lead.length ? lead[i] : 'LRUD'[rnd(4)], a = HW.step(L, s, d), b = slow(L, s, d), A = a && a.S; n++; if (JSON.stringify(A) !== JSON.stringify(b)) assert.fail(`${L.id} ${g}판 ${i}걸음 ${d}: 두 셈이 다름\n${JSON.stringify(A)}\n${JSON.stringify(b)}`); steps++; if (!a) { wall++; continue; } HW.read(L, a.S.t).on.forEach(r => lit.add(r.s)); eq(a.ev.win, HW.won(L, a.S), '이김'); s = a.S; if (s.gone || a.ev.win) break; } }
+    for (const L of OLD) for (let g = 0; g < 26; g++) { let s = HW.start(L); const lead = rnd(3) ? L.sol.slice(0, rnd(L.sol.length + 1)) : ''; for (let i = 0; i < 70; i++) { const d = i < lead.length ? lead[i] : 'LRUD'[rnd(4)], a = HW.step(L, s, d), b = slow(L, s, d), A = a && a.S; n++; if (JSON.stringify(A) !== JSON.stringify(b)) assert.fail(`${L.id} ${g}판 ${i}걸음 ${d}: 두 셈이 다름\n${JSON.stringify(A)}\n${JSON.stringify(b)}`); steps++; if (!a) { wall++; continue; } HW.read(L, a.S.t).on.forEach(r => lit.add(r.s)); eq(a.ev.win, HW.won(L, a.S), '이김'); s = a.S; if (s.gone || a.ev.win) break; } }
     ok(steps > 15000 && wall > 3000, `견준 걸음 ${steps} · 막힌 걸음 ${wall}`); ok(lit.size >= 19, '견주는 동안 켜진 문장 ' + lit.size); }
 
-  // ---------- 판 열여섯 ----------
-  eq(LV.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '판의 차례'); eq(new Set(LV.map(L => L.tab)).size, 16, '책장의 줄이 다 다르다'); eq(new Set(LV.map(L => L.name)).size, 16, '이름이 다 다르다');
+
+  // ---------- 넓힌 책장의 규칙: 문 · 밸브 · 방 · 찍혀 나오는 활자 · 치밂과 꺼짐 · 한 글자만 다른 줄 ----------
+  {
+    const A = { auto: ['我氣'] }, mk = (map, tubes, o) => mini(map, tubes, Object.assign({}, A, o)), go = (L, p) => { let s = HW.start(L); for (const d of p) { const r = HW.step(L, s, d); if (!r) return null; s = r.S; } return s; };
+    eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].p === 'c').length, 17, '氣 부분의 문장 열일곱');
+    // 늘 서 있는 일
+    { const L = mk(['. @ .']), L0 = mini(['. @ .']); ok(HW.step(L, HW.start(L), 'R') && !HW.step(L0, HW.start(L0), 'R'), 'auto: 문장 없이도 내가 氣'); }
+    // 문: need 는 그 일이 서야, shut 은 그 일이 안 서야 지나간다. 활자는 문 칸에 못 들어간다
+    { const m = (s, d) => mk([s, '@ R . G'], [], { door: { R: d } }), cold = m('氣* 主* 濡* 之*', { need: '煦', han: '寒' }), warm = m('氣* 主* 煦* 之*', { need: '煦', han: '寒' }), inv = m('氣* 主* 煦* 之*', { shut: '煦', han: '寒' }), inv0 = m('氣* 主* 濡* 之*', { shut: '煦', han: '寒' });
+      ok(!HW.step(cold, HW.start(cold), 'R') && HW.step(warm, HW.start(warm), 'R'), '문: 맞는 문장이 서야 열린다'); ok(!HW.step(inv, HW.start(inv), 'R') && HW.step(inv0, HW.start(inv0), 'R'), '문: shut 은 거꾸로'); ok(HW.play(warm, 'RRR').win, '열린 문을 지나 氣海에 닿는다');
+      const push = mk(['氣* 主* 煦* 之*', '@ 血 R .'], [], { door: { R: { need: '煦', han: '寒' } } }); ok(!HW.step(push, HW.start(push), 'R'), '열린 문에도 활자는 못 민다');
+      assert.throws(() => mk(['@ R .'], []), /무엇으로 열리는지/); n++; assert.throws(() => mk(['@ . .', 'R . .'], [{ k: '氣', at: [0, 1], go: 'RR' }], { door: { R: { need: '煦' } } }), /겹침/); n++; }
+    // 문장이 서는 그 걸음에 문이 열린다(민 다음 걸음부터 지나간다)
+    { const L = mk(['氣* 主* . 之* .', '. . 煦 . .', '. . @ R G'], [], { door: { R: { need: '煦', han: '寒' } } }); ok(!HW.step(L, HW.start(L), 'R'), '아직 닫힘'); const s = go(L, 'U'); eq(on(L, s.t), ['氣主煦之'], '밀어 넣으면 선다'); ok(HW.play(L, 'UDRR').win, '문장을 세운 뒤에는 문을 지나 氣海에 닿는다'); }
+    // 관: 이름을 안 적은 갈래는 늘 흐르고 안 샌다. 적으면 그 일이 서야 한다
+    { const L = mk(['. @ .', '= = ='], [{ k: '氣', at: [0, 1], go: 'RR', drop: [0], tear: [1], end: '肺', need: 1 }]); const s = go(L, 'RL'); eq([s.d[0], s.got[0], s.lost], [[0, 0], 1, 0], '氣의 관: 걸으면 흐르고, 터진 칸에서도 안 샌다'); ok(HW.play(L, 'RL').win, '끝의 장부가 받으면 풀린다');
+      const P = (s, f) => mk([s, '. . . @ . .', '= = = = = ='], [{ k: '氣', at: [0, 2], go: 'RRRRR', pot: 1, end: '臟腑', need: 1, f }]), dry = P('人* 受* 氣* 于* 脾* .', { make: '受穀' }), wet = P('人* 受* 氣* 于* 穀* .', { make: '受穀' });
+      eq(go(dry, 'RLRL').d[0], [0, 0, 0, 0], '솥: 적은 일이 안 서면 안 난다'); eq(go(wet, 'RLRL').d[0], [1, 1, 1, 1], '솥: 서면 걸음마다 난다'); eq(go(wet, 'RLRLR').got[0], 1, '다섯 걸음째에 닿는다'); }
+    // 밸브: 그 칸의 어귀를 막는다. 칸 수와 같은 번호는 끝의 장부 앞
+    { const V = (s, lock) => mk([s, '. . @ . .', '= = = = ='], [{ k: '氣', at: [0, 2], go: 'RRRR', drop: [0], end: '肺', need: 1, lock }]), a = V('. . . . .', { 2: '入胃' }), b = V('穀* 入* 于* 胃* .', { 2: '入胃' }), c = V('. . . . .', { 4: '入胃' }), d = V('穀* 入* 于* 胃* .', { 4: '入胃' });
+      eq(go(a, 'RLRLRL').d[0], [0, 1, 0, 0], '밸브 앞에서 멈춘다'); eq(go(b, 'RLRL').got[0], 1, '문장이 서면 지나간다'); eq([go(c, 'RLRLRL').d[0], go(c, 'RLRLRL').got[0]], [[0, 0, 0, 1], 0], '장부 앞의 밸브'); eq(go(d, 'RLRL').got[0], 1, '장부 앞의 밸브가 열린다');
+      assert.throws(() => V('. . . . .', { 5: '入胃' }), /밸브/); n++; assert.throws(() => V('. . . . .', { 0: '入胃' }), /밸브/); n++; }
+    // 한 솥에서 두 관이 나온다
+    { const L = mk(['. @ .', '. . .', '= = =', '. . .'], [{ k: '氣', at: [1, 2], go: 'R', pot: 1 }, { k: '濁', at: [1, 2], go: 'L', pot: 1 }]); eq(go(L, 'RL').d, [[1], [1]], '두 관이 한 솥을 나눠 쓴다'); }
+    // 서 있어야 하는 일
+    { const m = s => mk([s, '@ . . G'], [], { goal: ['煦'] }); ok(!HW.play(m('氣* 主* 濡* 之*'), 'RRR').win && HW.play(m('氣* 主* 煦* 之*'), 'RRR').win, 'goal: 닿아도 그 일이 서 있어야 풀린다'); }
+    // 치밀면 아래로 못 가고, 꺼지면 위로 못 간다. 치법의 문장이 서면 풀린다
+    { const m = rows => mk(rows.concat(['. . . . . .', '. @ . . . .', '. . . . . .'])), up = m(['上* 升* 太* 過* . .']), down = m(['上* 昇* 不* 及* . .']), cure = m(['上* 升* 太* 過* . 氣*', '. . . . . 逆*', '. . . . . ⇓*', '. . . . . 降*', '. . . . . 氣*']), d = L => 'LRUD'.split('').filter(q => HW.step(L, HW.start(L), q)).join('');
+      eq([d(up), d(down)], ['LRU', 'LRD'], '浮는 아래를, 沈은 위를 막는다'); eq(d(cure), 'LRUD', '氣逆⇒降氣가 서면 다시 내려간다'); const E = HW.read(cure, cure.t0).E; eq([E['浮'], E['不浮']], [0, 1], '不이 붙은 일이 그 일을 끈다'); ok(cure.dn[cure.w.indexOf('⇒')] && cure.w.indexOf('⇓') < 0, '⇓ 는 ⇒ 와 같은 글자'); eq(on(cure), ['上升太過', '氣逆⇒降氣'], '세로로 선 치법'); }
+    // 한 글자만 다른 줄: 내가 놓은 활자가 든 줄만 헛문장으로 친다. 첫 책장의 판에서는 안 따진다
+    { const bad = (L, t) => HW.read(L, t || L.t0).bad.map(r => r.s + '>' + (r.near || '')), L = mk(['. 爲* 氣* 之* 主*', '腎 . . . .', '@ . . . .']), s = go(L, 'RU') || go(L, 'U');
+      eq(HW.near('腎爲氣之主') && HW.near('腎爲氣之主').s, '肺爲氣之主', 'near: 한 글자만 다른 교재의 문장'); eq(HW.near('腎爲氣之主').i, 0, 'near: 다른 자리'); eq([HW.near('肺爲氣之主'), HW.near('血能行血'), HW.near('腎爲血之主')], [null, null, null], 'near: 교재의 문장 · 첫 책장의 문장 · 두 글자 다른 줄은 아니다');
+      const M = mk(['腎 爲* 氣* 之* 主*', '. . . . .', '@ . . . .']), I = mk(['腎* 爲* 氣* 之* 主*', '. . . . .', '@ . . . .']), O = mini(['腎 爲* 氣* 之* 主*', '氣* 爲* 我* . .', '@ . . . .'], [], { id: 'a1' });
+      eq([bad(M), bad(I), bad(O)], [['腎爲氣之主>肺爲氣之主'], [], []], '나무 활자가 든 줄만, 넓힌 책장에서만'); ok(HW.isForm('氣逆⇒升提') && !HW.SENT['氣逆⇒升提'] && !HW.isForm('氣逆⇒降氣升'), '병과 치법의 짝이 틀린 줄은 꼴만 문장'); eq(HW.maxLen(), Math.max(...Object.keys(HW.SENT).map(q => Array.from(q).length)), '가장 긴 문장만큼 읽는다'); }
+    // 아직 안 찍힌 활자: 빈 틀은 길을 막고, 그 글자가 드는 문장이 갖춰지면 찍혀 나온다
+    { const L = mk(['@ 氣 . 主* 煦? 之*', '. . . . . .']), s0 = HW.start(L); eq([s0.t[L.w.indexOf('煦')], L.molds], [-1 - 4, 1], '빈 틀의 자리는 음수'); eq(on(L), [], '안 찍힌 활자는 안 읽힌다');
+      const r = HW.step(L, s0, 'R'); eq([r.S.t[L.w.indexOf('煦')], r.ev.cast], [4, [L.w.indexOf('煦')]], '문장이 갖춰지면 찍혀 나온다'); eq(on(L, r.S.t), ['氣主煦之'], '찍힌 활자로 문장이 선다');
+      const B = mk(['. . 煦? @', '. 血 . .']); ok(!HW.step(B, HW.start(B), 'L'), '빈 틀은 못 지나간다'); const C = mk(['@ 血 煦? .']); ok(!HW.step(C, HW.start(C), 'R'), '빈 틀로 활자를 못 민다'); eq(HW.cast(B, B.t0), null, '갖춰지지 않으면 안 찍힌다'); }
+    // 방: 제 활자가 들어야 풀린다
+    { const m = w => mk([`@ ${w} a .`], [], { room: { a: { w: '肺', han: '肺' } } }); ok(HW.play(m('肺'), 'R').win && !HW.play(m('腎'), 'R').win, '방에 제 활자'); assert.throws(() => mk(['@ a .'], []), /들일 글자/); n++; }
+  }
+
+  // ---------- 판: 첫 책장 열여섯, 그 뒤로 부분마다 여덟 ----------
+  eq(OLD.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '첫 책장의 차례'); eq(LV.slice(0, 16), OLD, '첫 책장이 앞에 온다');
+  { const ps = [...new Set(NEW.map(L => L.id[0]))]; eq(ps, 'cdefgh'.slice(0, ps.length).split(''), '부분의 차례'); eq(NEW.map(L => L.id), ps.flatMap(p => [1, 2, 3, 4, 5, 6, 7, 8].map(i => p + i)), '부분마다 여덟 판'); ps.forEach(p => ok(HW.PARTS[p] && HW.SPREADS.some(q => q.parts.includes(p) && HW.CLASSIC[q.kan]), p + ' 부분의 이름과 책장')); eq(HW.SPREADS.flatMap(q => q.parts).join(''), 'abcdefgh', '책장 넷에 부분 여덟'); }
+  eq(new Set(LV.map(L => L.tab)).size, LV.length, '책장의 줄이 다 다르다'); eq(new Set(LV.map(L => L.name)).size, LV.length, '이름이 다 다르다');
   for (const L of LV) {
     const s0 = HW.start(L), first = HW.read(L, s0.t).on.map(r => r.s), p = HW.play(L, L.sol), end = HW.read(L, p.s.t).on.map(r => r.s);
     ok(p.ok && p.win, `${L.id}: 적어 둔 풀이로 풀린다`); eq(p.s.n, L.sol.length, `${L.id}: 풀이에 헛걸음이 없다`); ok(L.ask.every(q => HW.SENT[q] && !first.includes(q) && p.lit.includes(q)), `${L.id}: 맞출 문장은 처음에 안 서 있고 풀이에서 켜진다`);
     // 책장의 줄은 풀이에서 켜진 문장이거나(이어진 줄이면 그 조각들이) 처음에 서 있던 병의 문장이다
     const parts = Object.keys(HW.SENT).filter(q => L.tab.includes(q)); ok(parts.length > 0 && parts.every(q => p.lit.includes(q)), `${L.id}: 책장의 줄 ${L.tab}`);
     ok(!L.ask.some(q => L.say.includes(q) || L.h.includes(q)), `${L.id}: 문제와 첫 훈수가 답을 그대로 말하지 않는다`); ok(HW.CLASSIC[L.cl], `${L.id}: 원문이 있다`); ok(L.W <= 11 && L.H <= 9, `${L.id}: 판의 크기`); ok(!HW.won(L, s0), `${L.id}: 처음부터 풀려 있지 않다`);
-    if (!/爲我/.test(L.tab)) ok(end.includes('氣爲我'), `${L.id}: 끝까지 내가 氣`); L.tubes.forEach((T, k) => { if (T.need) ok(p.s.got[k] >= T.need, `${L.id}: 채운다`); });
+    if (!L.nw && !/爲我/.test(L.tab)) ok(end.includes('氣爲我'), `${L.id}: 끝까지 내가 氣`); L.tubes.forEach((T, k) => { if (T.need) ok(p.s.got[k] >= T.need, `${L.id}: 채운다`); });
+    if (L.nw) {
+      // 넓힌 책장: 氣爲我 없이 내가 氣다 · 맞출 문장이 풀린 뒤에도 서 있다 · 책장의 줄은 맞출 문장 가운데 하나다 · 처음에 헛문장이 없다 · 이름과 문 · 관에 적는 낱말은 독음을 안다
+      ok(L.auto.includes('我氣') && !first.some(q => /爲我$/.test(q)), `${L.id}: 문장 없이 내가 氣`); eq(L.ask.filter(q => !end.includes(q)), [], `${L.id}: 맞출 문장이 끝까지 서 있다`); ok(L.ask.includes(L.tab), `${L.id}: 책장의 줄은 맞출 문장`);
+      eq(HW.read(L, s0.t).bad.map(r => r.s), [], `${L.id}: 처음에 헛문장이 없다`); ok(!/[\u3400-\u9fff]/.test(L.name) && Array.from(L.name.replace(/[ ,]/g, '')).length <= 9, `${L.id}: 이름은 한글로 아홉 자까지(책장의 좁은 줄에 선다)`);
+      L.ask.concat(first).forEach(q => ok(HW.SENT[q].p === L.id[0], `${L.id}: ${q} 는 이 부분의 문장`));
+      L.gates.forEach(g => { ok(g.han && Object.keys(HW.SENT).some(q => HW.SENT[q].f.includes(g.need || g.shut)), `${L.id}: 문 ${g.id} 를 여닫는 문장이 있다`); });
+      L.tubes.forEach(T => { Object.values(T.F).concat(Object.values(T.lock)).forEach(f => ok(f === '*' || f === '' || Object.keys(HW.SENT).some(q => HW.SENT[q].f.includes(f)), `${L.id}: 관의 일 ${f} 을 하는 문장이 있다`)); });
+      (L.goal || []).forEach(f => ok(L.ask.some(q => HW.SENT[q].f.includes(f)), `${L.id}: 서 있어야 하는 일 ${f}`));
+    }
   }
-  eq(new Set(LV.map(L => L.cl)).size, 16, '원문이 다 다르다');
+  eq(new Set(LV.map(L => L.cl)).size, LV.length, '원문이 다 다르다');
   // 판 열다섯(두 샘): 다 뒤지면 너무 오래 걸려서 글자로 따진다. 精을 피로 바꾸는 문장은 이 판의 활자로는 肝腎同源 하나뿐이고, 네 방울을 채우려면 精 두 방울이 다 있어야 한다
   { const L = LV.find(l => l.id === 'b6'), bag = {}; L.w.forEach(w => { bag[w] = (bag[w] || 0) + 1; }); const can = s => { const c = {}; Array.from(s).forEach(w => { c[w] = (c[w] || 0) + 1; }); return Object.keys(c).every(w => (bag[w] || 0) >= c[w]); }; eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].f.includes('精') && can(s)), ['肝腎同源'], '두 샘: 精을 바꾸는 문장은 하나뿐'); const src = L.tubes.map(T => T.d0.reduce((a, b) => a + b, 0)); eq([src[0], src[1] + src[2], L.tubes[0].need], [0, 4, 4], '두 샘: 네 방울이 다 있어야 찬다'); }
 
   // ---------- 글 ----------
   const app = rd('../src/app.js'), HAN = /[\u3400-\u9fff\uf900-\ufaff]/, han = s => Array.from(s).filter(c => HAN.test(c)), kor = s => s.replace(/ /g, ''), know = new Set(Object.keys(HW.RD));
   Object.keys(HW.SENT).forEach(s => { const [k, m, w] = HW.INFO[s] || []; ok(k && m && w, s + '의 뜻'); eq(k, Array.from(s).map(c => HW.RD[c]).join(''), s + '의 독음'); }); eq(Object.keys(HW.INFO).sort(), Object.keys(HW.SENT).sort(), '문장마다 뜻이 하나씩');
-  eq(HW.BOOK.flatMap(b => b.s).sort(), Object.keys(HW.SENT).filter(s => !/爲我$/.test(s)).sort(), '문장첩에 다 있다'); ok(HW.BOOK[4].s.every(s => HW.SENT[s].ill) && HW.BOOK.slice(0, 4).every(b => b.s.every(s => !HW.SENT[s].ill)), '병이 된 문장은 끝 묶음에만');
+  eq(HW.BOOK.flatMap(b => b.s).sort(), Object.keys(HW.SENT).filter(s => !/爲我$/.test(s)).sort(), '문장첩에 다 있다'); HW.BOOK.forEach(b => { ok(b.s.every(s => !!HW.SENT[s].ill === !!b.ill), `문장첩 ${b.t}: 병이 된 문장은 제 묶음에만`); const n = HW.SPREADS.findIndex(q => q.parts.includes(HW.SENT[b.s[0]].p || 'a')); ok(b.pg === n && b.s.every(s => HW.SPREADS[n].parts.includes(HW.SENT[s].p || 'a')), `문장첩 ${b.t}: 제 책장에 있다`); });
   Object.keys(HW.CLASSIC).forEach(k => { const q = HW.CLASSIC[k]; eq(han(q.h).length, kor(q.k).length, `원문 ${k}: 글자 수와 독음 수`); eq(kor(q.book).length, kor(q.bko).length, `원문 ${k}: 책 이름의 독음 수`); eq(q.book.split(' ').length, q.bko.split(' ').length, `원문 ${k}: 띄어쓰기`); ok(q.mean.length > 8, `원문 ${k}: 뜻`); });
   // 원문의 독음이 활자의 독음과 어긋나지 않는다(같은 글자는 같은 소리)
   Object.values(HW.CLASSIC).forEach(q => { const a = han(q.h), b = Array.from(kor(q.k)); a.forEach((c, i) => { if (know.has(c) && !(c === '則' && b[i] === '즉')) eq(b[i], HW.RD[c], `${c} 의 독음(${q.h.slice(0, 6)})`); }); });
-  eq(HW.QUIZ.length, 16, '떠올리기 열여섯'); HW.QUIZ.forEach(([s, i, ask, op], k) => { ok(HW.SENT[s] && Array.from(op).length === 4 && new Set(op).size === 4 && op.includes(Array.from(s)[i]), `떠올리기 ${k}: 답이 보기에 있다`); const made = Array.from(op).filter(c => { const a = Array.from(s); a[i] = c; return HW.SENT[a.join('')]; }); if (s !== '血爲氣之母') { const alt = made.filter(c => c !== Array.from(s)[i]); ok(!alt.length || !ask.includes(alt.join('')), `떠올리기 ${k}`); } ok(!ask.includes(Array.from(s)[i]) || ask.startsWith('X'), `떠올리기 ${k}: 물음에 답이 없다`); });
+  eq(HW.QUIZ.length, LV.length, '떠올리기는 판마다 하나'); NEW.forEach(L => { const q = HW.QUIZ[LV.indexOf(L)]; ok(L.ask.includes(q[0]), `${L.id}: 떠올리기는 그 판에서 맞춘 문장`); }); HW.QUIZ.forEach(([s, i, ask, op], k) => { ok(HW.SENT[s] && Array.from(op).length === 4 && new Set(op).size === 4 && op.includes(Array.from(s)[i]), `떠올리기 ${k}: 답이 보기에 있다`); const made = Array.from(op).filter(c => { const a = Array.from(s); a[i] = c; return HW.SENT[a.join('')]; }); if (s !== '血爲氣之母') { const alt = made.filter(c => c !== Array.from(s)[i]); ok(!alt.length || !ask.includes(alt.join('')), `떠올리기 ${k}`); } ok(!ask.includes(Array.from(s)[i]) || ask.startsWith('X'), `떠올리기 ${k}: 물음에 답이 없다`); });
   // 화면에 나오는 한자는 모두 독음을 안다: 활자의 독음 + 원문에서 배우는 것 + app.js 에서 따로 가르친 낱말
-  { const taught = new Set(know); Array.from(app.matchAll(/\['([^']+)', '([^']+)'\]/g)).forEach(m => { if (HAN.test(m[1])) { eq(m[1].length, m[2].length, '가르친 낱말 ' + m[1]); han(m[1]).forEach(c => taught.add(c)); } }); const say = LV.flatMap(L => [L.say, L.h, L.name]).concat(Object.values(HW.INFO).flatMap(a => a.slice(1)), HW.BOOK.flatMap(b => [b.t, b.c]), HW.QUIZ.map(q => q[2]), Object.values(HW.CLASSIC).map(q => q.mean)); const forms = []; const C = '氣血津精'; for (const a of C) for (const b of C) { for (const v of '生行攝養載') forms.push(a + '能' + v + b); for (const v of '帥母宅主') forms.push(a + '爲' + b + '之' + v); forms.push(a + '可化爲' + b); } for (const a of '津血精汗乙癸肝腎') for (const b of '津血精汗乙癸肝腎') forms.push(a + b + '同源'); forms.filter(s => !HW.SENT[s]).forEach(s => { ok(HW.isForm(s), s + ' 꼴'); const w = HW.why(s); ok(w && !/undefined/.test(w), s + '의 까닭'); say.push(w); });
+  { const taught = new Set(know); Array.from(app.matchAll(/\['([^']+)', '([^']+)'\]/g)).forEach(m => { if (HAN.test(m[1])) { eq(m[1].length, m[2].length, '가르친 낱말 ' + m[1]); han(m[1]).forEach(c => taught.add(c)); } }); const say = LV.flatMap(L => [L.say, L.h, L.name].concat(L.gates.flatMap(g => [g.han, g.say || '']), L.homes.map(h => h.han), L.tubes.flatMap(T => [T.src, T.organ].concat(T.marks.map(m => m.han))))).concat(Object.values(HW.INFO).flatMap(a => a.slice(1)), HW.BOOK.flatMap(b => [b.t, b.c]), HW.QUIZ.map(q => q[2]), Object.values(HW.CLASSIC).map(q => q.mean), Object.values(HW.PARTS).flatMap(q => [q.han, q.sub]), HW.SPREADS.map(q => q.no), Object.values(HW.WHY), NEW.flatMap(L => L.ask.flatMap(q => Array.from(q).map((c, i) => { const a = Array.from(q); a[i] = '濡'; return HW.why(a.join('')); })))); const forms = []; const C = '氣血津精'; for (const a of C) for (const b of C) { for (const v of '生行攝養載') forms.push(a + '能' + v + b); for (const v of '帥母宅主') forms.push(a + '爲' + b + '之' + v); forms.push(a + '可化爲' + b); } for (const a of '津血精汗乙癸肝腎') for (const b of '津血精汗乙癸肝腎') forms.push(a + b + '同源'); forms.filter(s => !HW.SENT[s]).forEach(s => { ok(HW.isForm(s), s + ' 꼴'); const w = HW.why(s); ok(w && !/undefined/.test(w), s + '의 까닭'); say.push(w); });
     const miss = new Set(say.flatMap(han).filter(c => !taught.has(c))); eq([...miss], [], '독음을 모르는 한자'); }
   // Noto Serif KR 은 KS X 1001 의 한자만 있다: 거기에 없는 글자는 Noto Serif TC 를 부르는 줄에 들어 있어야 한다
-  { const src = rd('../src/index.tpl.html'), kr = new TextDecoder('euc-kr'), has = new Set(); for (let a = 0xCA; a <= 0xFD; a++) for (let b = 0xA1; b <= 0xFE; b++) has.add(kr.decode(new Uint8Array([a, b])).normalize('NFC')); const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + rd('../src/text.js') + rd('../src/levels.js') + rd('../src/icons.js')).filter(c => HAN.test(c))), miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); }
+  { const src = rd('../src/index.tpl.html'), kr = new TextDecoder('euc-kr'), has = new Set(); for (let a = 0xCA; a <= 0xFD; a++) for (let b = 0xA1; b <= 0xFE; b++) has.add(kr.decode(new Uint8Array([a, b])).normalize('NFC')); const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + rd('../src/icons.js') + FILES.slice(1).map(f => rd(`../src/${f}.js`)).join('')).filter(c => HAN.test(c))), miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); }
+  // 묶는 차례: build.py 가 이 검사가 읽은 파일을 같은 차례로 다 묶는다(판을 더하고 묶는 줄을 잊으면 여기서 걸린다)
+  { const m = rd('../build.py').match(/\{\{CORE\}\}[^\n]*?for k in \(([^)]*)\)/); eq(m && m[1].split(',').map(x => x.trim().replace(/'/g, '')).filter(Boolean), FILES, 'build.py 가 묶는 파일'); }
   // 글자마다 음이 하나씩
-  { const tone = vm.runInNewContext('(' + app.slice(app.indexOf('const TONE = ') + 13, app.indexOf(';\nObject.assign(JU.SFX')) + ')'); LV.forEach(L => L.w.forEach(w => ok(typeof tone[w] === 'number', w + ' 의 음'))); ok(tone.氣 !== tone.血 && tone.行 !== tone.攝 && tone.生 !== tone.行, '갈려야 하는 글자는 음이 다르다'); }
+  { const tone = vm.runInNewContext('(' + app.slice(app.indexOf('const TONE = ') + 13, app.indexOf(';\nconst tone = ')) + ')'); OLD.forEach(L => L.w.forEach(w => ok(typeof tone[w] === 'number', w + ' 의 음'))); ok(app.includes('const tone = c => TONE[c] === undefined ? c.codePointAt(0) % 11 : TONE[c];'), '뒤에 더한 글자는 글자 번호에서 음을 얻는다'); ok(tone.氣 !== tone.血 && tone.行 !== tone.攝 && tone.生 !== tone.行, '갈려야 하는 글자는 음이 다르다'); }
 
   // ---------- 풀이 찾기: 적어 둔 풀이가 가장 짧은가 · 맞출 문장을 끄면 정말 안 풀리는가 ----------
   let seen = 0; if (process.argv[2] !== 'quick') {

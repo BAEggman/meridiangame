@@ -244,11 +244,71 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
 .col.padc, body.kb .col:focus-visible { outline-offset: -4px; }
 .ju-float { font: 700 18px/1.2 var(--f-han); color: var(--ink); text-shadow: 0 0 5px #fff, 0 0 5px #fff; }
 
+/* ---------- 넓힌 책장: 책 옆의 쪽지 · 권의 이름 · 문 · 방 · 밸브 · 새 관 ---------- */
+#book { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+#vols { display: flex; flex-direction: column; gap: 6px; padding: 14px 0 0; margin: 4px 0 4px 3px; }
+.vol { width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0 7px; background: var(--page2); border: 1px solid var(--line); border-left: 0; border-radius: 0 7px 7px 0; color: var(--ink2); --ro: var(--ink2); }
+.vol:hover { background: #fff; border-color: var(--woodB); }
+.vol.on { background: var(--leaf); border-color: var(--rule); color: var(--ink); --ro: var(--ink2); box-shadow: inset 4px 0 0 var(--seal); }
+.vol u { text-decoration: none; font-size: 18px; } .vol u .c b { font-weight: 900; }
+.vol .c i { font-size: 9.5px; }
+.vol .vn { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 13.5px; }
+.vol small { font: 500 10.5px/1 var(--f-body); font-variant-numeric: tabular-nums; } .vol.full small { color: var(--seal); font-weight: 700; }
+.kwon { flex: 2 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(74, 61, 45, .38); padding: 8px 4px; }
+.kwon .ln { display: flex; flex-direction: column; gap: 9px; font-size: 27px; } .kwon .ln .c b { font-weight: 900; } .kwon .ln .c i { font-size: 10.5px; }
+.soon { margin: auto; writing-mode: vertical-rl; font: 400 12.5px/1.6 var(--f-body); color: var(--ink2); }
+.c.ar b { transform: rotate(90deg); } .c.ar i { min-height: 0; height: 0; }
+.tl.dn .c b { transform: rotate(90deg); }
+/* 아직 안 찍힌 활자: 빈 틀만 보인다 */
+.tl.mold .bk { background: none; border: 2px dashed var(--pale); box-shadow: none; color: rgba(255, 255, 255, .2); --ro: transparent; }
+/* 문: 닫혀 있으면 길을 막는다. 열리면 흐려진다(새는 틈은 그물이 덮인다) */
+.gate { transition: opacity .35s; } .gate .g0 { stroke-width: 2; } .gate .g1, .gate .g2 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.g-ice .g0 { fill: #bfe6f5; stroke: #5fa8c9; } .g-ice .g1 { stroke: #fff; stroke-width: 3.4; } .g-ice .g2 { stroke: #7fc3e3; stroke-width: 2.6; }
+.g-knot .g0 { fill: #3b2a1c; stroke: #8a6a38; } .g-knot .g1 { stroke: #c8a468; stroke-width: 5; }
+.g-bar .g0 { fill: #5b3f22; stroke: #2a1c0e; } .g-bar .g2 { stroke: #2a1c0e; stroke-width: 2.4; } .g-bar .g1b { fill: #8d8b82; stroke: #2f2d28; stroke-width: 2; transition: transform .35s; }
+.g-hole .g0 { fill: #5a2c24; stroke: #7d4336; } .g-hole .g3 { fill: #0c0806; stroke: #1d0d08; stroke-width: 3; transition: fill .35s; } .g-hole .net { fill: none; stroke: var(--hold); stroke-width: 3; opacity: 0; transition: opacity .35s; }
+.g-dry .g0 { fill: #8a6a48; stroke: #4e3a22; } .g-dry .g1 { stroke: #33241a; stroke-width: 3; }
+.g-mist .g0 { fill: #9fb3b4; stroke: #5f7f82; } .g-mist .g1 { stroke: #e8f3f3; stroke-width: 4; }
+.g-stone .g0 { fill: #6c6a63; stroke: #2f2d28; } .g-stone .g1 { stroke: #a5a39a; stroke-width: 3; }
+.gate.open { opacity: .16; } .g-bar.open .g1b { transform: translateX(-44px); }
+.g-hole.open { opacity: 1; } .g-hole.open .net { opacity: 1; } .g-hole.open .g3 { fill: #3a2a22; }
+#mv .lgate { z-index: 2; font-size: calc(var(--c) * .42); transition: opacity .35s; } #mv .lgate.open { opacity: .34; }
+#mv .lgate.g-ice { color: #17506e; --ro: #17506e; } #mv .lgate.g-hole { color: #ffd9cf; --ro: #ffc4b6; } #mv .lgate.g-dry { color: #2a1c0e; --ro: #2a1c0e; } #mv .lgate.g-mist { color: #1f3f42; --ro: #1f3f42; }
+/* 방: 제 활자가 들어갈 자리 */
+.home .h0 { fill: rgba(255, 255, 255, .07); } .home .h1 { fill: none; stroke: var(--hold); stroke-width: 3; stroke-linecap: round; } .home.in .h1 { stroke: var(--lit1); }
+#mv .lhome { z-index: 1; font-size: calc(var(--c) * .46); color: rgba(174, 230, 232, .5); --ro: rgba(174, 230, 232, .7); } #mv .lhome.in { opacity: 0; }
+/* 밸브: 관의 어귀를 가로지른 빗장. 문장이 서면 관과 나란히 돌아가 길이 열린다 */
+.valve .vi { transition: transform .3s cubic-bezier(.3, .7, .4, 1.3); } .valve .v0 { fill: #8d8b82; stroke: #2f2d28; stroke-width: 2; } .valve .v1 { fill: #55534c; stroke: #2f2d28; stroke-width: 2; }
+.valve.open .vi { transform: rotate(90deg); } .valve.open .v0 { fill: var(--lit1); stroke: #a8782a; } .valve.open .v1 { fill: var(--lit0); stroke: #a8782a; }
+/* 氣의 길 · 흐린 것의 길 · 곡식의 길 */
+.tQ .t0 { stroke: #5f8f93; } .tQ .t1 { stroke: #2b4447; } .tQ .t2 { stroke: #bfe3e6; }
+.tZ .t0 { stroke: #7d6a50; } .tZ .t1 { stroke: #3d3226; } .tZ .t2 { stroke: #b09a78; }
+.tG .t0 { stroke: #a58a45; } .tG .t1 { stroke: #4e4426; } .tG .t2 { stroke: #efe2b4; }
+.tF .t0 { stroke: #a8532a; } .tF .t1 { stroke: #4d2413; } .tF .t2 { stroke: #f0a06a; }
+.dr.tQ .b { fill: #e9fbfb; stroke: var(--clS); } .dr.tZ .b { fill: #a58d6c; stroke: #4e3f2a; } .dr.tG .b { fill: #efe2b4; stroke: #a98246; } .dr.tF .b { fill: #f08a4a; stroke: #8a3a12; }
+.dr.tQ .h, .dr.tQ .e { opacity: .0; } .dr.tQ .p { fill: #1f2b2e; }
+.org.any .hb { stroke-width: 3; } .org.any.tQ .hb { fill: #8fc7cc; stroke: #2f6f75; } .org.any.tZ .hb { fill: #9a8468; stroke: #4e3f2a; } .org.any.tA .hb { fill: #c8402f; stroke: #7e1d14; } .org.any.tJ .hb { fill: #3b8dbd; stroke: #16445f; } .org.any.tG .hb { fill: #d9c27a; stroke: #7a6426; } .org.any.tS .hb { fill: var(--ess1); stroke: var(--ess2); } .org.any.tF .hb { fill: #e8662a; stroke: #8a3a12; }
+.vent .s0 { fill: #dff3f3; stroke: var(--clS); stroke-width: 3; } .vent .s1 { fill: #fff; opacity: .75; } .vent .s2 { fill: none; stroke: var(--clS); stroke-width: 3; stroke-linecap: round; }
+.vent.boil .s2 { animation: puff 1.2s ease-in-out infinite alternate; } @keyframes puff { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+#mv .lsrc { font-size: calc(var(--c) * .26); } .lsrc .c i { font-size: max(9.5px, .6em); } #mv .lsrc.vent { color: #1d5358; --ro: #1d5358; } .lsrc.vent .c { text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+#mv .lorg { font-size: calc(var(--c) * .36); } #mv .lorg.two { font-size: calc(var(--c) * .26); } .lorg.two .c i { font-size: max(9.5px, .6em); }
+#mv .lmk { z-index: 1; font-size: calc(var(--c) * .3); color: rgba(255, 255, 255, .82); --ro: rgba(255, 255, 255, .82); }
+.gQ .pips i.on { background: #bfe3e6; border-color: var(--clS); } .gZ .pips i.on { background: #a58d6c; border-color: #4e3f2a; } .gG .pips i.on { background: #efe2b4; border-color: #a98246; } .gF .pips i.on { background: #f08a4a; border-color: #8a3a12; }
+.gH .pips i { border-radius: 3px; transform: none; } .gH .pips i.on { background: var(--lit1); border-color: #a8782a; }
+/* 치민 氣는 떠 있고, 꺼진 氣는 가라앉아 있다 */
+.me.up .in { animation: bobU 1s ease-in-out infinite alternate; } .me.down .in { animation: bobD 1.3s ease-in-out infinite alternate; }
+@keyframes bobU { from { transform: translateY(-5%); } to { transform: translateY(-16%); } } @keyframes bobD { from { transform: translateY(7%) scaleY(.95); } to { transform: translateY(13%) scaleY(.88); } }
+.me.up .cl .b { fill: #f4d2c8; stroke: #b5483a; } .me.down .cl .b { fill: #9fb3b4; stroke: #4f7175; }
+/* 둘째 장부터의 문장첩: 묶음이 여럿이라 세 단으로 흘린다 */
+.bks.flow { display: block; columns: 3; column-gap: 26px; } .bks.flow section { break-inside: avoid; } .bks.flow h3 { margin-top: 4px; }
+#ovBody .bks.flow p { grid-template-columns: minmax(101px, max-content) minmax(0, 1fr); }
+
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */
 @media (max-width: 860px) {
   #scrTitle { display: block; padding: 14px 12px 16px; }
   #scrTitle header { display: block; } .lt { width: 41px; height: 41px; font-size: 26px; } h1 { gap: 9px; } .lc { width: 38px; height: 38px; margin-left: -6px; } .lead { margin: 14px 0 0; font-size: 14px; line-height: 1.5; max-width: none; }
   #leaf { grid-template-columns: minmax(0, 1fr); margin: 16px 3px 18px; }
+  #book { display: flex; flex-direction: column-reverse; margin: 16px 0 18px; } #leaf { margin: 0 3px; } #vols { flex-direction: row; padding: 0 12px; margin: 0 0 4px; gap: 5px; } .vol { flex: 1 1 0; width: auto; flex-direction: row; justify-content: center; gap: 7px; padding: 6px 2px 5px; border: 1px solid var(--line); border-bottom: 0; border-radius: 7px 7px 0 0; } .vol.on { box-shadow: inset 0 4px 0 var(--seal); } .vol .vn { display: none; } .kwon .ln { font-size: 22px; } .bks.flow { columns: 1; }
   .half.r { order: 1; } .spine { order: 2; } .half.l { order: 3; }
   .spine { grid-template-rows: 28px; grid-template-columns: 34px minmax(0, 1fr) auto 34px; align-items: center; border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); } .spine .tail { width: 28px; height: 34px; transform: rotate(-90deg); } .spine b { writing-mode: horizontal-tb; font-size: 14.5px; letter-spacing: .06em; } .spine span { padding: 0 10px 0 0; }
   .col { gap: 5px; padding: 6px 0 8px; } .col .ln { font-size: 22px; gap: 2px; min-height: 200px; } .col .ln .c i { font-size: 9.5px; } .col .ln.lg { font-size: 19px; } .slot { width: 1.1em; height: 1.1em; } .col small { font-size: 12px; min-height: 100px; }
@@ -272,8 +332,9 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
 /* 눕힌 휴대폰: 판은 왼쪽, 글과 단추는 오른쪽에서 스스로 넘긴다 */
 @media (max-height: 559px) and (min-width: 560px) {
   #scrTitle { display: block; padding: 12px 16px 14px; } #scrTitle header { display: flex; gap: 18px; } .lt { width: 38px; height: 38px; font-size: 24px; } .lc { width: 34px; height: 34px; } .lead { margin: 0; font-size: 13px; line-height: 1.45; }
+  #book { display: grid; margin: 0; } #vols { flex-direction: column; padding: 14px 0 0; margin: 16px 0 16px 3px; } .vol { flex: none; width: 60px; flex-direction: column; border: 1px solid var(--line); border-left: 0; border-radius: 0 7px 7px 0; } .vol.on { box-shadow: inset 4px 0 0 var(--seal); } .vol .vn { display: flex; } .bks.flow { columns: 2; }
   #leaf { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); margin: 16px 3px; } .half.r { order: 3; } .spine { order: 2; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: none; border: 0; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); } .half.l { order: 1; } .spine .tail { width: 100%; height: 24px; transform: none; } .spine b { writing-mode: vertical-rl; font-size: 15px; } .spine span { padding: 0 0 8px; font-size: 11.5px; }
-  .kan p { height: 220px; } .col .ln { font-size: 21px; min-height: 0; } .col .ln .c i { font-size: 9.5px; } .col .ln.lg { font-size: 18.5px; } .half .hd small { font-size: 11.5px; }
+  .kan { padding: 8px 1px; gap: 2px; min-width: 65px; } .kan p { height: 220px; } .col .ln { font-size: 21px; min-height: 0; } .col .ln .c i { font-size: 9.5px; } .col .ln.lg { font-size: 18.5px; } .half .hd small { font-size: 11.5px; }
   .opts .plat { position: static; margin-top: 10px; } #btnGo { width: auto; margin: 0 0 0 auto; padding: 7px 16px; font-size: 15px; }
   #scrGame { height: 100vh; height: 100dvh; min-height: 0; grid-template-columns: minmax(0, 1fr) 268px; grid-template-rows: minmax(0, 1fr); } #stage { height: auto; order: 0; padding: 12px 10px 12px 14px; }
   #board { box-shadow: 0 0 0 4px var(--barD), 0 0 0 5px var(--barH); }
@@ -281,4 +342,4 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
   #say { order: 0; margin: 0; padding: 6px 10px; font-size: 13px; line-height: 1.4; min-height: 50px; } #say .ls { font-size: 17px; } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 42px); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: 7px 2px; font-size: 12.5px; } #lines { order: 9; flex: none; padding: 0; margin: 0; }
   #ovBody { padding: 12px 18px 14px; } .bks { gap: 0 16px; } #ovBody .bks p { grid-template-columns: 90px minmax(0, 1fr); font-size: 17px; } #ovBody .end { flex-direction: row; }
 }
-@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2 { animation: none; } }

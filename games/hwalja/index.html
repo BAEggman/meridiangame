@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <!-- Noto Serif KR 에 없는 한자만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0%E9%A3%A7">
 <style>
 /* 설계 크기 1024 × 700. 창이 이보다 크면 --u 가 1px 보다 커져 화면이 통째로 커진다(kit/fit.py 가 px 를 바꿔 넣었다). */
 :root { --u: max(1px, min(100vw / 1024, 100vh / 700)); }
@@ -259,11 +259,71 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
 .col.padc, body.kb .col:focus-visible { outline-offset: calc(-4 * var(--u)); }
 .ju-float { font: 700 calc(18 * var(--u))/1.2 var(--f-han); color: var(--ink); text-shadow: 0 0 calc(5 * var(--u)) #fff, 0 0 calc(5 * var(--u)) #fff; }
 
+/* ---------- 넓힌 책장: 책 옆의 쪽지 · 권의 이름 · 문 · 방 · 밸브 · 새 관 ---------- */
+#book { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+#vols { display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(14 * var(--u)) 0 0; margin: calc(4 * var(--u)) 0 calc(4 * var(--u)) calc(3 * var(--u)); }
+.vol { width: calc(66 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); padding: calc(7 * var(--u)) 0 calc(7 * var(--u)); background: var(--page2); border: calc(1 * var(--u)) solid var(--line); border-left: 0; border-radius: 0 calc(7 * var(--u)) calc(7 * var(--u)) 0; color: var(--ink2); --ro: var(--ink2); }
+.vol:hover { background: #fff; border-color: var(--woodB); }
+.vol.on { background: var(--leaf); border-color: var(--rule); color: var(--ink); --ro: var(--ink2); box-shadow: inset calc(4 * var(--u)) 0 0 var(--seal); }
+.vol u { text-decoration: none; font-size: calc(18 * var(--u)); } .vol u .c b { font-weight: 900; }
+.vol .c i { font-size: calc(9.5 * var(--u)); }
+.vol .vn { display: flex; flex-direction: column; align-items: center; gap: calc(1 * var(--u)); font-size: calc(13.5 * var(--u)); }
+.vol small { font: 500 calc(10.5 * var(--u))/1 var(--f-body); font-variant-numeric: tabular-nums; } .vol.full small { color: var(--seal); font-weight: 700; }
+.kwon { flex: 2 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; border-left: calc(1 * var(--u)) solid rgba(74, 61, 45, .38); padding: calc(8 * var(--u)) calc(4 * var(--u)); }
+.kwon .ln { display: flex; flex-direction: column; gap: calc(9 * var(--u)); font-size: calc(27 * var(--u)); } .kwon .ln .c b { font-weight: 900; } .kwon .ln .c i { font-size: calc(10.5 * var(--u)); }
+.soon { margin: auto; writing-mode: vertical-rl; font: 400 calc(12.5 * var(--u))/1.6 var(--f-body); color: var(--ink2); }
+.c.ar b { transform: rotate(90deg); } .c.ar i { min-height: 0; height: 0; }
+.tl.dn .c b { transform: rotate(90deg); }
+/* 아직 안 찍힌 활자: 빈 틀만 보인다 */
+.tl.mold .bk { background: none; border: calc(2 * var(--u)) dashed var(--pale); box-shadow: none; color: rgba(255, 255, 255, .2); --ro: transparent; }
+/* 문: 닫혀 있으면 길을 막는다. 열리면 흐려진다(새는 틈은 그물이 덮인다) */
+.gate { transition: opacity .35s; } .gate .g0 { stroke-width: 2; } .gate .g1, .gate .g2 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.g-ice .g0 { fill: #bfe6f5; stroke: #5fa8c9; } .g-ice .g1 { stroke: #fff; stroke-width: 3.4; } .g-ice .g2 { stroke: #7fc3e3; stroke-width: 2.6; }
+.g-knot .g0 { fill: #3b2a1c; stroke: #8a6a38; } .g-knot .g1 { stroke: #c8a468; stroke-width: 5; }
+.g-bar .g0 { fill: #5b3f22; stroke: #2a1c0e; } .g-bar .g2 { stroke: #2a1c0e; stroke-width: 2.4; } .g-bar .g1b { fill: #8d8b82; stroke: #2f2d28; stroke-width: 2; transition: transform .35s; }
+.g-hole .g0 { fill: #5a2c24; stroke: #7d4336; } .g-hole .g3 { fill: #0c0806; stroke: #1d0d08; stroke-width: 3; transition: fill .35s; } .g-hole .net { fill: none; stroke: var(--hold); stroke-width: 3; opacity: 0; transition: opacity .35s; }
+.g-dry .g0 { fill: #8a6a48; stroke: #4e3a22; } .g-dry .g1 { stroke: #33241a; stroke-width: 3; }
+.g-mist .g0 { fill: #9fb3b4; stroke: #5f7f82; } .g-mist .g1 { stroke: #e8f3f3; stroke-width: 4; }
+.g-stone .g0 { fill: #6c6a63; stroke: #2f2d28; } .g-stone .g1 { stroke: #a5a39a; stroke-width: 3; }
+.gate.open { opacity: .16; } .g-bar.open .g1b { transform: translateX(calc(-44 * var(--u))); }
+.g-hole.open { opacity: 1; } .g-hole.open .net { opacity: 1; } .g-hole.open .g3 { fill: #3a2a22; }
+#mv .lgate { z-index: 2; font-size: calc(var(--c) * .42); transition: opacity .35s; } #mv .lgate.open { opacity: .34; }
+#mv .lgate.g-ice { color: #17506e; --ro: #17506e; } #mv .lgate.g-hole { color: #ffd9cf; --ro: #ffc4b6; } #mv .lgate.g-dry { color: #2a1c0e; --ro: #2a1c0e; } #mv .lgate.g-mist { color: #1f3f42; --ro: #1f3f42; }
+/* 방: 제 활자가 들어갈 자리 */
+.home .h0 { fill: rgba(255, 255, 255, .07); } .home .h1 { fill: none; stroke: var(--hold); stroke-width: 3; stroke-linecap: round; } .home.in .h1 { stroke: var(--lit1); }
+#mv .lhome { z-index: 1; font-size: calc(var(--c) * .46); color: rgba(174, 230, 232, .5); --ro: rgba(174, 230, 232, .7); } #mv .lhome.in { opacity: 0; }
+/* 밸브: 관의 어귀를 가로지른 빗장. 문장이 서면 관과 나란히 돌아가 길이 열린다 */
+.valve .vi { transition: transform .3s cubic-bezier(.3, .7, .4, 1.3); } .valve .v0 { fill: #8d8b82; stroke: #2f2d28; stroke-width: 2; } .valve .v1 { fill: #55534c; stroke: #2f2d28; stroke-width: 2; }
+.valve.open .vi { transform: rotate(90deg); } .valve.open .v0 { fill: var(--lit1); stroke: #a8782a; } .valve.open .v1 { fill: var(--lit0); stroke: #a8782a; }
+/* 氣의 길 · 흐린 것의 길 · 곡식의 길 */
+.tQ .t0 { stroke: #5f8f93; } .tQ .t1 { stroke: #2b4447; } .tQ .t2 { stroke: #bfe3e6; }
+.tZ .t0 { stroke: #7d6a50; } .tZ .t1 { stroke: #3d3226; } .tZ .t2 { stroke: #b09a78; }
+.tG .t0 { stroke: #a58a45; } .tG .t1 { stroke: #4e4426; } .tG .t2 { stroke: #efe2b4; }
+.tF .t0 { stroke: #a8532a; } .tF .t1 { stroke: #4d2413; } .tF .t2 { stroke: #f0a06a; }
+.dr.tQ .b { fill: #e9fbfb; stroke: var(--clS); } .dr.tZ .b { fill: #a58d6c; stroke: #4e3f2a; } .dr.tG .b { fill: #efe2b4; stroke: #a98246; } .dr.tF .b { fill: #f08a4a; stroke: #8a3a12; }
+.dr.tQ .h, .dr.tQ .e { opacity: .0; } .dr.tQ .p { fill: #1f2b2e; }
+.org.any .hb { stroke-width: 3; } .org.any.tQ .hb { fill: #8fc7cc; stroke: #2f6f75; } .org.any.tZ .hb { fill: #9a8468; stroke: #4e3f2a; } .org.any.tA .hb { fill: #c8402f; stroke: #7e1d14; } .org.any.tJ .hb { fill: #3b8dbd; stroke: #16445f; } .org.any.tG .hb { fill: #d9c27a; stroke: #7a6426; } .org.any.tS .hb { fill: var(--ess1); stroke: var(--ess2); } .org.any.tF .hb { fill: #e8662a; stroke: #8a3a12; }
+.vent .s0 { fill: #dff3f3; stroke: var(--clS); stroke-width: 3; } .vent .s1 { fill: #fff; opacity: .75; } .vent .s2 { fill: none; stroke: var(--clS); stroke-width: 3; stroke-linecap: round; }
+.vent.boil .s2 { animation: puff 1.2s ease-in-out infinite alternate; } @keyframes puff { from { transform: translateX(calc(-3 * var(--u))); } to { transform: translateX(calc(3 * var(--u))); } }
+#mv .lsrc { font-size: calc(var(--c) * .26); } .lsrc .c i { font-size: max(calc(9.5 * var(--u)), .6em); } #mv .lsrc.vent { color: #1d5358; --ro: #1d5358; } .lsrc.vent .c { text-shadow: 0 0 calc(3 * var(--u)) #fff, 0 0 calc(3 * var(--u)) #fff; }
+#mv .lorg { font-size: calc(var(--c) * .36); } #mv .lorg.two { font-size: calc(var(--c) * .26); } .lorg.two .c i { font-size: max(calc(9.5 * var(--u)), .6em); }
+#mv .lmk { z-index: 1; font-size: calc(var(--c) * .3); color: rgba(255, 255, 255, .82); --ro: rgba(255, 255, 255, .82); }
+.gQ .pips i.on { background: #bfe3e6; border-color: var(--clS); } .gZ .pips i.on { background: #a58d6c; border-color: #4e3f2a; } .gG .pips i.on { background: #efe2b4; border-color: #a98246; } .gF .pips i.on { background: #f08a4a; border-color: #8a3a12; }
+.gH .pips i { border-radius: calc(3 * var(--u)); transform: none; } .gH .pips i.on { background: var(--lit1); border-color: #a8782a; }
+/* 치민 氣는 떠 있고, 꺼진 氣는 가라앉아 있다 */
+.me.up .in { animation: bobU 1s ease-in-out infinite alternate; } .me.down .in { animation: bobD 1.3s ease-in-out infinite alternate; }
+@keyframes bobU { from { transform: translateY(-5%); } to { transform: translateY(-16%); } } @keyframes bobD { from { transform: translateY(7%) scaleY(.95); } to { transform: translateY(13%) scaleY(.88); } }
+.me.up .cl .b { fill: #f4d2c8; stroke: #b5483a; } .me.down .cl .b { fill: #9fb3b4; stroke: #4f7175; }
+/* 둘째 장부터의 문장첩: 묶음이 여럿이라 세 단으로 흘린다 */
+.bks.flow { display: block; columns: 3; column-gap: calc(26 * var(--u)); } .bks.flow section { break-inside: avoid; } .bks.flow h3 { margin-top: calc(4 * var(--u)); }
+#ovBody .bks.flow p { grid-template-columns: minmax(calc(101 * var(--u)), max-content) minmax(0, 1fr); }
+
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */
 @media (max-width: 860px) {
   #scrTitle { display: block; padding: calc(14 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u)); }
   #scrTitle header { display: block; } .lt { width: calc(41 * var(--u)); height: calc(41 * var(--u)); font-size: calc(26 * var(--u)); } h1 { gap: calc(9 * var(--u)); } .lc { width: calc(38 * var(--u)); height: calc(38 * var(--u)); margin-left: calc(-6 * var(--u)); } .lead { margin: calc(14 * var(--u)) 0 0; font-size: calc(14 * var(--u)); line-height: 1.5; max-width: none; }
   #leaf { grid-template-columns: minmax(0, 1fr); margin: calc(16 * var(--u)) calc(3 * var(--u)) calc(18 * var(--u)); }
+  #book { display: flex; flex-direction: column-reverse; margin: calc(16 * var(--u)) 0 calc(18 * var(--u)); } #leaf { margin: 0 calc(3 * var(--u)); } #vols { flex-direction: row; padding: 0 calc(12 * var(--u)); margin: 0 0 calc(4 * var(--u)); gap: calc(5 * var(--u)); } .vol { flex: 1 1 0; width: auto; flex-direction: row; justify-content: center; gap: calc(7 * var(--u)); padding: calc(6 * var(--u)) calc(2 * var(--u)) calc(5 * var(--u)); border: calc(1 * var(--u)) solid var(--line); border-bottom: 0; border-radius: calc(7 * var(--u)) calc(7 * var(--u)) 0 0; } .vol.on { box-shadow: inset 0 calc(4 * var(--u)) 0 var(--seal); } .vol .vn { display: none; } .kwon .ln { font-size: calc(22 * var(--u)); } .bks.flow { columns: 1; }
   .half.r { order: 1; } .spine { order: 2; } .half.l { order: 3; }
   .spine { grid-template-rows: calc(28 * var(--u)); grid-template-columns: calc(34 * var(--u)) minmax(0, 1fr) auto calc(34 * var(--u)); align-items: center; border: 0; border-top: calc(1 * var(--u)) solid var(--rule); border-bottom: calc(1 * var(--u)) solid var(--rule); } .spine .tail { width: calc(28 * var(--u)); height: calc(34 * var(--u)); transform: rotate(-90deg); } .spine b { writing-mode: horizontal-tb; font-size: calc(14.5 * var(--u)); letter-spacing: .06em; } .spine span { padding: 0 calc(10 * var(--u)) 0 0; }
   .col { gap: calc(5 * var(--u)); padding: calc(6 * var(--u)) 0 calc(8 * var(--u)); } .col .ln { font-size: calc(22 * var(--u)); gap: calc(2 * var(--u)); min-height: calc(200 * var(--u)); } .col .ln .c i { font-size: calc(9.5 * var(--u)); } .col .ln.lg { font-size: calc(19 * var(--u)); } .slot { width: 1.1em; height: 1.1em; } .col small { font-size: calc(12 * var(--u)); min-height: calc(100 * var(--u)); }
@@ -287,8 +347,9 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
 /* 눕힌 휴대폰: 판은 왼쪽, 글과 단추는 오른쪽에서 스스로 넘긴다 */
 @media (max-height: 559px) and (min-width: 560px) {
   #scrTitle { display: block; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); } #scrTitle header { display: flex; gap: calc(18 * var(--u)); } .lt { width: calc(38 * var(--u)); height: calc(38 * var(--u)); font-size: calc(24 * var(--u)); } .lc { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .lead { margin: 0; font-size: calc(13 * var(--u)); line-height: 1.45; }
+  #book { display: grid; margin: 0; } #vols { flex-direction: column; padding: calc(14 * var(--u)) 0 0; margin: calc(16 * var(--u)) 0 calc(16 * var(--u)) calc(3 * var(--u)); } .vol { flex: none; width: calc(60 * var(--u)); flex-direction: column; border: calc(1 * var(--u)) solid var(--line); border-left: 0; border-radius: 0 calc(7 * var(--u)) calc(7 * var(--u)) 0; } .vol.on { box-shadow: inset calc(4 * var(--u)) 0 0 var(--seal); } .vol .vn { display: flex; } .bks.flow { columns: 2; }
   #leaf { grid-template-columns: minmax(0, 1fr) calc(40 * var(--u)) minmax(0, 1fr); margin: calc(16 * var(--u)) calc(3 * var(--u)); } .half.r { order: 3; } .spine { order: 2; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: none; border: 0; border-left: calc(1 * var(--u)) solid var(--rule); border-right: calc(1 * var(--u)) solid var(--rule); } .half.l { order: 1; } .spine .tail { width: 100%; height: calc(24 * var(--u)); transform: none; } .spine b { writing-mode: vertical-rl; font-size: calc(15 * var(--u)); } .spine span { padding: 0 0 calc(8 * var(--u)); font-size: calc(11.5 * var(--u)); }
-  .kan p { height: calc(220 * var(--u)); } .col .ln { font-size: calc(21 * var(--u)); min-height: 0; } .col .ln .c i { font-size: calc(9.5 * var(--u)); } .col .ln.lg { font-size: calc(18.5 * var(--u)); } .half .hd small { font-size: calc(11.5 * var(--u)); }
+  .kan { padding: calc(8 * var(--u)) calc(1 * var(--u)); gap: calc(2 * var(--u)); min-width: calc(65 * var(--u)); } .kan p { height: calc(220 * var(--u)); } .col .ln { font-size: calc(21 * var(--u)); min-height: 0; } .col .ln .c i { font-size: calc(9.5 * var(--u)); } .col .ln.lg { font-size: calc(18.5 * var(--u)); } .half .hd small { font-size: calc(11.5 * var(--u)); }
   .opts .plat { position: static; margin-top: calc(10 * var(--u)); } #btnGo { width: auto; margin: 0 0 0 auto; padding: calc(7 * var(--u)) calc(16 * var(--u)); font-size: calc(15 * var(--u)); }
   #scrGame { height: 100vh; height: 100dvh; min-height: 0; grid-template-columns: minmax(0, 1fr) calc(268 * var(--u)); grid-template-rows: minmax(0, 1fr); } #stage { height: auto; order: 0; padding: calc(12 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)); }
   #board { box-shadow: 0 0 0 calc(4 * var(--u)) var(--barD), 0 0 0 calc(5 * var(--u)) var(--barH); }
@@ -296,7 +357,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
   #say { order: 0; margin: 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; min-height: calc(50 * var(--u)); } #say .ls { font-size: calc(17 * var(--u)); } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, calc(54 * var(--u))); grid-template-rows: repeat(2, calc(42 * var(--u))); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: calc(7 * var(--u)) calc(2 * var(--u)); font-size: calc(12.5 * var(--u)); } #lines { order: 9; flex: none; padding: 0; margin: 0; }
   #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } .bks { gap: 0 calc(16 * var(--u)); } #ovBody .bks p { grid-template-columns: calc(90 * var(--u)) minmax(0, 1fr); font-size: calc(17 * var(--u)); } #ovBody .end { flex-direction: row; }
 }
-@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2 { animation: none; } }
 
 </style>
 </head>
@@ -308,7 +369,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
       <p class="lead"><span>나무 활자를 밀어 교재의 문장을 맞추면, 몸이 그 문장대로 움직인다.</span><span>판 하나를 풀 때마다 책장에 한 줄이 찍힌다.</span></p>
       <button class="big" id="btnGo" data-act="go" data-k="go"></button>
     </header>
-    <div id="leaf"></div>
+    <div id="book"><div id="leaf"></div><nav id="vols" aria-label="책장 고르기" hidden></nav></div>
     <div class="opts">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">문장첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
       <p class="fine" id="padNote"></p>
@@ -1343,6 +1404,13 @@ const ST = (() => {
     odd: [H(0, .42, { d: 9, lo: .55, snap: .3, pan: -.8 }), H(108, .36, { d: 9, lo: .55, snap: .3, pan: .8 })],
     dark: [U(0, 900, { a: .7, lo: [.75, 1], env: [[0, 1], [.2, .85], [1, 0]] })],
     fall: [H(0, .6, { d: 20, lo: .5 }), ...[0, 1, 2, 3].map(i => U(120 + i * 170, 130, { a: .56 - i * .12, lo: .6 + i * .12, env: THUMP }))],
+    // 넓힌 책장: 氣가 관을 지나는 숨결, 장부에 드는 들숨, 치밀어 뜨는 것과 꺼져 가라앉는 것, 얼음이 녹는 것, 빗장이 풀리는 것
+    breath: [U(0, 150, { a: .22, lo: .1, env: 'bell', rough: .5 })],
+    inhale: [U(0, 260, { a: .5, lo: [.1, .6], env: [[0, 0], [.7, 1], [1, 0]], rough: .4 }), H(272, .3, { d: 10, lo: .7 })],
+    lift: [U(0, 170, { a: .42, lo: [.9, .1], env: 'up' }), H(176, .22, { d: 4, lo: 0 })],
+    sink: [U(0, 190, { a: .45, lo: [.2, 1], env: 'down' }), H(64, .3, { d: 16, lo: 1 })],
+    thaw: [H(0, .6, { d: 5, lo: .1, snap: 1 }), H(60, .3, { d: 4, lo: 0, snap: .8 }), G(110, 260, { n: 9, a: .3, d: 4, lo: .15, wild: .6, jit: .8, pace: 1.3, env: 'down' })],
+    unbar: [U(0, 90, { a: .3, lo: .5, env: 'up', rough: .9 }), H(96, .7, { d: 9, lo: .6, snap: .8 }), H(150, .3, { d: 6, lo: .3 })],
     print: [H(0, .82, { d: 18, lo: .8, snap: .6 }), ...[0, 1, 2, 3].map(i => U(120 + i * 90, 86, { a: .36, lo: .25, env: 'bell', rough: .9, pan: i % 2 ? [.7, -.7] : [-.7, .7] })), G(540, 160, { n: 10, a: .4, d: 3, lo: .05, wild: .4, pace: .7, env: 'up' }), H(704, .34, { d: 4, lo: 0, snap: .6 })],
   });
 })();
@@ -1353,16 +1421,24 @@ const ST = (() => {
    판은 활자를 심는 나무 틀이다. 나(氣)는 활자를 밀어 문장을 맞춘다. 교재에 있는 문장만 빛나고, 빛나는 동안 몸이 그 문장대로 움직인다.
 
    판 한 칸(map 의 낱말 하나): . 빈칸 · # 막대(못 지나감) · @ 나 · O 어혈 덩이(養이 있어야 밀린다) · ~ 고인 물(行津이 있으면 빠진다) · G 氣海(내가 닿을 곳)
-     한자 = 밀 수 있는 나무 활자 · 한자* = 박힌 쇠 활자(안 밀린다)
-   관(tubes): { k:'血'|'津'|'精', at:[x,y], go:'RRD…', pot:참이면 첫 칸이 솥, tear:[터진 칸], drop:[처음 방울], end:'心'|'膀胱'|'' , into:[관, 칸], need:n, stock:n }
+     한자 = 밀 수 있는 나무 활자 · 한자* = 박힌 쇠 활자(안 밀린다) · 한자? = 아직 안 찍힌 활자(그 글자가 들어가는 문장이 갖춰지면 그 자리에 찍혀 나온다)
+     ⇒ 도 활자다(병 이름과 치법을 잇는 표의 화살표). 세로로 선 문장에서는 ⇓ 로 적는다(같은 글자이고 화면에서만 아래를 본다)
+     영문 대문자(O · G 말고) = 문. 판의 door 에 { need:'일' } 이면 그 일이 서 있을 때만, { shut:'일' } 이면 그 일이 서 있지 않을 때만 지나간다. 활자는 문 칸에 못 들어간다
+     영문 소문자 = 방. 판의 room 에 { w:'魂', han:'肝' }. 방마다 제 활자가 들어가 있어야 풀린다
+   관(tubes): { k:'血'|'津'|'精'|…, at:[x,y], go:'RRD…', pot:참이면 첫 칸이 솥, tear:[터진 칸], drop:[처음 방울], end:'心'|'膀胱'|… , into:[관, 칸], need:n, stock:n,
+                f:{ flow, hold, make, turn, ride } 그 관을 움직이는 일의 이름('*' 는 늘, '' 는 없음. 血 · 津 · 精 은 안 적어도 된다), lock:{ 칸:'일' } 그 일이 서야 방울이 그 칸에 든다(칸 수와 같은 번호는 끝의 장부),
+                src:'솥 자리에 적을 이름', look:'vent'(바깥에서 들어오는 어귀) | 'organ'(장부) 솥 자리의 그림, marks:[{ i:칸, han:'거기 적을 이름' }] }
      at 에서 go 를 따라간 칸들이 관이다. pot 이면 첫 칸이 솥, end 가 있으면 끝 칸이 그 장부. into 면 끝 칸이 다른 관의 그 칸에 맞닿는다(同源이라야 넘어간다).
+   판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일]
+   일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감). 나머지는 판의 문 · 관이 이름으로 가리킨다.
 
-   한 걸음의 차례: 내가 움직인다(막히면 아무 일도 없다: 氣滯則血瘀) → 문장을 다시 읽는다 → 관의 방울이 한 칸씩 간다(行) → 솥이 방울을 낸다(生). */
+   한 걸음의 차례: 내가 움직인다(막히면 아무 일도 없다: 氣滯則血瘀) → 문장을 다시 읽는다(안 찍힌 활자가 찍혀 나온다) → 관의 방울이 한 칸씩 간다(行) → 솥이 방울을 낸다(生). */
 (function (root) {
   'use strict';
   const HW = root.HW = {};
   const DX = { L: -1, R: 1, U: 0, D: 0 }, DY = { L: 0, R: 0, U: -1, D: 1 };
   HW.DX = DX; HW.DY = DY;
+  let NEAR = null, MAXL = 0;                             // 아래 near 가 쓰는 찾아보기. 문장이 더해지면 다시 만든다
 
   // ---------- 교재의 문장 ----------
   // f 가 그 문장이 하는 일. 生血 行血 攝血 / 生津 行津 攝津 / 載血(피를 탄다) 載津 / 養 / 化(津→血) 逆(血→津) 精(精→血) / 앞에 不 이 붙으면 그 일을 막는다
@@ -1378,15 +1454,26 @@ const ST = (() => {
     '精血同源': { f: ['精'] }, '乙癸同源': { f: ['精'] }, '肝腎同源': { f: ['精'] }, '汗血同源': { f: [] },
     '氣隨血脫': { f: [], ill: true }, '氣隨津脫': { f: [], ill: true },
   };
-  const LEN = [...new Set(Object.keys(S).map(s => s.length))].sort();
+  // ---------- 넓힌 부분의 문장 ----------
+  // 문장은 판과 함께 levels2.js … 에 적혀 있다(HW.add). p 가 부분: c 氣 · d 元宗營衛 · e 血 · f 津液 · g 精 · h 神. 하는 일의 이름은 그 판의 문 · 관 · 밸브가 가리킨다. 둘째 칸이 1 이면 병이 된 문장
+  HW.add = (p, o) => { Object.keys(o).forEach(s => { const a = [].concat(o[s]); S[s] = { f: a[0] ? a[0].split(' ') : [], p }; if (a[1]) S[s].ill = true; }); NEAR = null; };
   // 꼴은 문장인데 교재에 없는 것(빛나지 않는다. 화면이 까닭을 말해 준다)
   const FORM = [/^[氣血津精]能[生行攝養載][氣血津精]$/, /^[氣血津精]爲[氣血津精]之[帥母宅主]$/, /^[氣血津]不[生行攝養載][氣血津]$/, /^[氣血]行則[氣血]行$/, /^[氣血]滯則[氣血]瘀$/, /^[津血精汗乙癸肝腎]{2}同源$/, /^[氣血津精]可化爲[氣血津精]$/, /^[氣血津]隨[氣血津]脫$/, /^水停則[血津]阻$/];
   HW.isForm = s => FORM.some(r => r.test(s));
+  HW.form = r => { FORM.push(r); };
+  // 넓힌 부분의 문장과 한 글자만 다른 줄(그 글자를 바꿔 내는 것이 시험의 틀린 보기다). 돌려주는 것 { s 교재의 문장, i 다른 자리 }
+  const index = () => { NEAR = new Map(); MAXL = 0; Object.keys(S).forEach(s => { const a = Array.from(s); MAXL = Math.max(MAXL, a.length); if (!S[s].p) return; a.forEach((c, i) => { const k = a.slice(0, i).join('') + '\u0001' + a.slice(i + 1).join(''); if (!NEAR.has(k)) NEAR.set(k, []); NEAR.get(k).push(s); }); }); };
+  HW.near = s => { if (!NEAR) index(); if (S[s]) return null; const a = Array.from(s); for (let i = 0; i < a.length; i++) { const m = NEAR.get(a.slice(0, i).join('') + '\u0001' + a.slice(i + 1).join('')); if (m) return { s: m[0], i, all: m }; } return null; };
+  HW.maxLen = () => { if (!NEAR) index(); return MAXL; };
 
   // ---------- 판 읽기 ----------
+  // 관을 움직이는 일의 이름. 血 · 津 · 精 은 처음 열여섯 판 그대로이고, 그 밖의 관은 적지 않으면 늘 흐르고 안 샌다
+  const KIND = { '血': { flow: '行血', hold: '攝血', make: '生血', turn: '逆', ride: '載血' }, '津': { flow: '行津', hold: '攝津', make: '生津', turn: '化', ride: '載津' }, '精': { flow: '行血', hold: '攝血', make: '生血', turn: '精', ride: '' } }, FREE = { flow: '*', hold: '*', make: '*', turn: '', ride: '' };
+  const lit = (E, f) => f === '*' || !!(f && E[f]);
+  HW.lit = lit;
   HW.parse = L => {
     if (L.W) return L;
-    const rows = L.map.map(r => r.trim().split(/\s+/)), W = rows[0].length, H = rows.length, P = Object.assign({}, L, { W, H, wall: new Uint8Array(W * H), sea: -1, w: [], fix: [], t0: [], o0: [], p0: [], me0: -1, tube: new Int16Array(W * H).fill(-1), tubes: [], solid: new Uint8Array(W * H) });
+    const rows = L.map.map(r => r.trim().split(/\s+/)), W = rows[0].length, H = rows.length, P = Object.assign({}, L, { W, H, wall: new Uint8Array(W * H), sea: -1, w: [], fix: [], t0: [], o0: [], p0: [], me0: -1, tube: new Int16Array(W * H).fill(-1), tubes: [], solid: new Uint8Array(W * H), gate: new Int8Array(W * H).fill(-1), gates: [], homes: [], molds: 0, dn: [], nw: !/^[ab]\d$/.test(L.id) });
     rows.forEach((r, y) => {
       if (r.length !== W) throw new Error(`${L.id}: ${y} 째 줄이 ${r.length}칸(폭은 ${W})`);
       r.forEach((c, x) => {
@@ -1397,58 +1484,94 @@ const ST = (() => {
         if (c === 'O') { P.o0.push(i); return; }
         if (c === '~') { P.p0.push(i); return; }
         if (c === 'G') { P.sea = i; return; }
-        if (!/^[\u3400-\u9fff]\*?$/.test(c)) throw new Error(`${L.id}: 모르는 칸 ${c}`);
-        P.w.push(c[0]); P.fix.push(c.length > 1); P.t0.push(i);
+        if (/^[A-Z]$/.test(c)) { const g = (L.door || {})[c]; if (!g || !(g.need || g.shut)) throw new Error(`${L.id}: 문 ${c} 가 무엇으로 열리는지 없음`); P.gate[i] = P.gates.length; P.gates.push(Object.assign({ c: i, id: c }, g)); return; }
+        if (/^[a-z]$/.test(c)) { const h = (L.room || {})[c]; if (!h || !h.w) throw new Error(`${L.id}: 방 ${c} 에 들일 글자가 없음`); P.homes.push(Object.assign({ c: i, id: c }, h)); return; }
+        if (!/^[\u3400-\u9fff⇒⇓][*?]?$/.test(c)) throw new Error(`${L.id}: 모르는 칸 ${c}`);
+        P.w.push(c[0] === '⇓' ? '⇒' : c[0]); P.dn.push(c[0] === '⇓'); P.fix.push(c[1] === '*'); P.t0.push(c[1] === '?' ? -1 - i : i); if (c[1] === '?') P.molds++;
       });
     });
     (L.tubes || []).forEach((q, k) => {
       const cs = [q.at[1] * W + q.at[0]]; let x = q.at[0], y = q.at[1];
       for (const d of q.go) { x += DX[d]; y += DY[d]; if (x < 0 || y < 0 || x >= W || y >= H) throw new Error(`${L.id}: 관 ${k} 이 판 밖으로 나감`); cs.push(y * W + x); }
-      const T = { k: q.k, pot: -1, end: -1, organ: q.end || '', need: q.need || 0, stock: q.stock === undefined ? 99 : q.stock, tear: [], drop: [], into: q.into || null, cells: cs, go: q.go, from: 0 };
+      const T = { k: q.k, pot: -1, end: -1, organ: q.end || '', need: q.need || 0, stock: q.stock === undefined ? 99 : q.stock, tear: [], drop: [], into: q.into || null, cells: cs, go: q.go, from: 0, F: Object.assign({}, KIND[q.k] || FREE, q.f || {}), lock: q.lock || {}, src: q.src || '', look: q.look || '', marks: q.marks || [] };
       if (q.pot) { T.pot = cs[0]; T.cells = cs.slice(1); T.from = 1; }
       if (q.end) { T.end = T.cells[T.cells.length - 1]; T.cells = T.cells.slice(0, -1); }
       T.tear = T.cells.map((c, i) => (q.tear || []).indexOf(i) >= 0); T.d0 = T.cells.map((c, i) => (q.drop || []).indexOf(i) >= 0 ? 1 : 0);
-      T.cells.forEach((c, i) => { if (P.wall[c] || P.tube[c] >= 0) throw new Error(`${L.id}: 관 ${k} 의 ${i} 째 칸이 겹침`); P.tube[c] = k * 100 + i; });
+      T.cells.forEach((c, i) => { if (P.wall[c] || P.tube[c] >= 0 || P.gate[c] >= 0) throw new Error(`${L.id}: 관 ${k} 의 ${i} 째 칸이 겹침`); P.tube[c] = k * 100 + i; });
       [T.pot, T.end].forEach(c => { if (c >= 0) { if (P.wall[c]) throw new Error(`${L.id}: 관 ${k} 의 솥이나 장부가 막대와 겹침`); P.solid[c] = 1; } });
+      Object.keys(T.lock).forEach(i => { if (!(+i > 0 && +i <= T.cells.length) || (+i === T.cells.length && T.end < 0)) throw new Error(`${L.id}: 관 ${k} 의 밸브 ${i} 가 관 밖`); });
       P.tubes.push(T);
     });
-    const used = P.t0.concat(P.o0, P.p0, P.me0 >= 0 ? [P.me0] : []);
+    const used = P.t0.map(c => c < 0 ? -1 - c : c).concat(P.o0, P.p0, P.me0 >= 0 ? [P.me0] : []);
     if (new Set(used).size !== used.length) throw new Error(L.id + ': 한 칸에 둘');
-    used.forEach(c => { if (P.tube[c] >= 0 || P.solid[c]) throw new Error(`${L.id}: 관 위에 물건(${c % W},${Math.floor(c / W)})`); });
+    used.concat(P.homes.map(h => h.c)).forEach(c => { if (P.tube[c] >= 0 || P.solid[c]) throw new Error(`${L.id}: 관 위에 물건(${c % W},${Math.floor(c / W)})`); });
     return P;
   };
   HW.start = L => ({ me: L.me0, t: L.t0.slice(), o: L.o0.slice(), p: L.p0.slice(), d: L.tubes.map(T => T.d0.slice()), left: L.tubes.map(T => T.pot >= 0 ? T.stock : 0), got: L.tubes.map(() => 0), lost: 0, gone: '', n: 0 });
 
   // ---------- 문장 읽기 ----------
-  // 가로 · 세로로 잇닿은 활자를 읽는다. on 빛나는 문장, bad 꼴만 문장인 것. E 는 지금 서 있는 일들
-  HW.read = (L, t) => {
-    const at = new Map(); t.forEach((c, i) => at.set(c, i));
+  // 가로 · 세로로 잇닿은 활자를 읽는다. on 빛나는 문장, bad 꼴만 문장인 것. E 는 지금 서 있는 일들. 아직 안 찍힌 활자(자리가 음수)는 없는 것으로 친다
+  const scan = (L, t, full) => {
+    if (!NEAR) index();
+    const at = new Map(); t.forEach((c, i) => { if (c >= 0) at.set(c, i); });
     const on = [], bad = [];
-    for (const [step, side] of [[1, 'h'], [L.W, 'v']]) for (const [c, i] of at) {
+    for (const [step, side] of [[1, 'h'], [L.W, 'v']]) for (const [c] of at) {
       const x = c % L.W;
-      let s = '', cells = [], ids = [];
-      for (let k = 0; k < 5; k++) {
+      let s = '', cells = [], ids = [], mov = false;
+      for (let k = 0; k < MAXL; k++) {
         const q = c + step * k; if (step === 1 && x + k >= L.W) break;
         const j = at.get(q); if (j === undefined) break;
-        s += L.w[j]; cells.push(q); ids.push(j);
-        if (s.length < 3) continue;
-        if (S[s]) on.push({ s, side, cells: cells.slice(), ids: ids.slice() }); else if (HW.isForm(s)) bad.push({ s, side, cells: cells.slice(), ids: ids.slice() });
+        s += L.w[j]; cells.push(q); ids.push(j); if (!L.fix[j]) mov = true;
+        if (k < 2) continue;
+        if (S[s]) on.push({ s, side, cells: cells.slice(), ids: ids.slice() });
+        else if (!full) continue;
+        else if (HW.isForm(s)) bad.push({ s, side, cells: cells.slice(), ids: ids.slice() });
+        else if (L.nw && mov) { const m = HW.near(s); if (m) bad.push({ s, side, cells: cells.slice(), ids: ids.slice(), near: m.s }); }      // 내가 놓은 활자가 든 줄만 따진다(쇠 활자끼리 이룬 줄은 판의 바탕이다)
       }
     }
     const key = r => r.cells[0] * 2 + (r.side === 'v' ? 1 : 0); on.sort((a, b) => key(a) - key(b)); bad.sort((a, b) => key(a) - key(b));
-    return { on, bad, E: HW.effect(on.map(r => r.s)) };
+    return { on, bad };
   };
-  HW.effect = (list, ban) => {
+  // 한 글자만 다른 줄이 빛나는 문장 속이나 더 긴 헛문장 속에 들어 있으면 그것은 따로 말하지 않는다
+  const inside = (a, b) => a.side === b.side && b.cells.indexOf(a.cells[0]) >= 0 && b.cells.indexOf(a.cells[a.cells.length - 1]) >= 0;
+  HW.read = (L, t) => {
+    const r = scan(L, t, true);
+    if (r.bad.some(q => q.near)) r.bad = r.bad.filter(q => !q.near || !(r.on.some(o => inside(q, o)) || r.bad.some(o => o !== q && o.cells.length > q.cells.length && inside(q, o))));
+    r.E = HW.effect(r.on.map(q => q.s), null, L.auto); return r;
+  };
+  HW.effect = (list, ban, auto) => {
     const E = {}; list.forEach(s => { if (!ban || ban.indexOf(s) < 0) S[s].f.forEach(f => { E[f] = 1; }); });
-    ['行血', '攝血', '生血', '行津', '攝津', '生津'].forEach(f => { if (E['不' + f]) E[f] = 0; });
+    if (auto) auto.forEach(f => { E[f] = 1; });
+    Object.keys(E).forEach(f => { if (f[0] === '不') E[f.slice(1)] = 0; });
     return E;
+  };
+  // 안 찍힌 활자: 그 글자가 제자리에 있다고 치면 교재의 문장이 서는가. 서면 찍혀 나온다. 돌려주는 것 { t 새 자리들, ids 찍힌 활자 } 또는 null
+  HW.cast = (L, t) => {
+    if (!L.molds) return null; if (!NEAR) index();
+    let out = null; const ids = [];
+    for (let more = true; more;) {
+      more = false; const cur = out || t, at = new Map(); cur.forEach((c, i) => { if (c >= 0) at.set(c, i); });
+      for (let i = 0; i < cur.length; i++) {
+        if (cur[i] >= 0) continue; const c = -1 - cur[i]; at.set(c, i); let hit = false;
+        for (const step of [1, L.W]) {
+          const same = q => step === L.W ? q >= 0 && q < L.W * L.H : Math.floor(q / L.W) === Math.floor(c / L.W);
+          let a = c; while (same(a - step) && at.has(a - step)) a -= step; let line = '', n = 0, me = 0; for (let q = a; same(q) && at.has(q); q += step) { if (q === c) me = n; line += L.w[at.get(q)]; n++; }
+          for (let from = Math.max(0, me - MAXL + 1); from <= me && !hit; from++) for (let len = Math.max(3, me - from + 1); from + len <= n && len <= MAXL; len++) if (S[line.slice(from, from + len)]) { hit = true; break; }
+          if (hit) break;
+        }
+        if (hit) { out = out || t.slice(); out[i] = c; ids.push(i); more = true; } else at.delete(c);
+      }
+    }
+    return out ? { t: out, ids } : null;
   };
 
   // ---------- 한 걸음 ----------
   // 움직였으면 { S 새 상태, ev 일어난 일 }, 막혔으면 null. E 는 지금 서 있는 일(없으면 다시 읽는다). reread(t) 는 활자를 민 뒤 다시 읽는 함수(풀이 찾기는 외워 둔 것을 쓴다)
   const nxt = (L, c, d) => { const x = c % L.W + DX[d], y = Math.floor(c / L.W) + DY[d]; return x < 0 || y < 0 || x >= L.W || y >= L.H ? -1 : y * L.W + x; };
   HW.next = nxt;
-  const RIDE = { '血': '載血', '津': '載津' }, FLOW = { '血': '行血', '津': '行津', '精': '行血' }, HOLD = { '血': '攝血', '津': '攝津', '精': '攝血' }, MAKE = { '血': '生血', '津': '生津', '精': '生血' }, TURN = { '津': '化', '血': '逆', '精': '精' };
+  // 문이 닫혔나
+  const shut = (L, E, c) => { const g = L.gate[c]; if (g < 0) return false; const G = L.gates[g]; return G.need ? !E[G.need] : !!E[G.shut]; };
+  HW.shut = shut;
   HW.step = (L, s, d, E, reread) => {
     E = E || HW.read(L, s.t).E; reread = reread || (t => HW.read(L, t).E);
     if (s.gone) return null;
@@ -1468,16 +1591,17 @@ const ST = (() => {
       if (!any) return null;
       S2.d = D2; S2.got = got;
       leak(L, S2, E, ev);
-      ev.win = HW.won(L, S2); return { S: S2, ev, E };
+      ev.win = HW.won(L, S2, E); return { S: S2, ev, E };
     }
     if (!E['我氣']) return null;                           // 내가 누구인지 적힌 문장이 없으면 아무도 안 움직인다
+    if ((E['浮'] && d === 'D') || (E['沈'] && d === 'U')) return null;      // 氣가 치밀면(浮) 내려가지 못하고, 꺼지면(沈) 올라가지 못한다
     const on = L.tube[s.me], k0 = on >= 0 ? Math.floor(on / 100) : -1, i0 = on >= 0 ? on % 100 : -1, to = nxt(L, s.me, d);
-    const T0 = k0 >= 0 ? L.tubes[k0] : null, riding = T0 && s.d[k0][i0] && E[RIDE[T0.k]];
-    if (riding && E[FLOW[T0.k]] && to >= 0 && to === T0.cells[i0 + 1] && !s.d[k0][i0 + 1]) ev.ride = true;      // 흐르는 쪽으로 가면 탄 채로 떠내려간다
+    const T0 = k0 >= 0 ? L.tubes[k0] : null, riding = T0 && s.d[k0][i0] && lit(E, T0.F.ride);
+    if (riding && lit(E, T0.F.flow) && to >= 0 && to === T0.cells[i0 + 1] && !s.d[k0][i0 + 1]) ev.ride = true;      // 흐르는 쪽으로 가면 탄 채로 떠내려간다
     else {
-      if (to < 0 || L.wall[to] || L.solid[to] || s.p.indexOf(to) >= 0) return null;
+      if (to < 0 || L.wall[to] || L.solid[to] || s.p.indexOf(to) >= 0 || shut(L, E, to) || (L.molds && s.t.indexOf(-1 - to) >= 0)) return null;
       const q = L.tube[to];
-      if (q >= 0) { const k = Math.floor(q / 100); if (!s.d[k][q % 100] || !E[RIDE[L.tubes[k].k]]) return null; }
+      if (q >= 0) { const k = Math.floor(q / 100); if (!s.d[k][q % 100] || !lit(E, L.tubes[k].F.ride)) return null; }
       // 앞에 놓인 활자 · 어혈을 한 줄로 민다
       const line = []; let c = to;
       for (;;) {
@@ -1486,7 +1610,7 @@ const ST = (() => {
         if (ti >= 0 ? L.fix[ti] : !E['養']) return null;
         line.push(ti >= 0 ? ['t', ti] : ['o', oi]);
         c = nxt(L, c, d);
-        if (c < 0 || L.wall[c] || L.solid[c] || L.tube[c] >= 0 || s.p.indexOf(c) >= 0 || c === L.sea) return null;
+        if (c < 0 || L.wall[c] || L.solid[c] || L.tube[c] >= 0 || s.p.indexOf(c) >= 0 || c === L.sea || L.gate[c] >= 0 || (L.molds && s.t.indexOf(-1 - c) >= 0)) return null;
       }
       if (line.length) {
         S2.t = s.t.slice(); S2.o = s.o.slice();
@@ -1494,42 +1618,45 @@ const ST = (() => {
       }
       S2.me = to;
     }
+    // 민 활자로 문장이 갖춰졌으면 안 찍힌 활자가 찍혀 나온다
+    if (ev.push.length && L.molds) { const b = HW.cast(L, S2.t); if (b) { S2.t = b.t; ev.cast = b.ids; } }
     const E2 = ev.push.length ? reread(S2.t) : E;
     // 고인 물은 行津이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
     if (S2.p.length && E2['行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
     // 관이 흐른다: 끝 칸부터 한 칸씩
     S2.d = s.d.map(a => a.slice()); S2.got = s.got.slice(); S2.left = s.left.slice();
-    const my = L.tube[S2.me]; own = my >= 0 && S2.d[Math.floor(my / 100)][my % 100] && E2[RIDE[L.tubes[Math.floor(my / 100)].k]] ? my : -1;
+    const my = L.tube[S2.me]; own = my >= 0 && S2.d[Math.floor(my / 100)][my % 100] && lit(E2, L.tubes[Math.floor(my / 100)].F.ride) ? my : -1;
     L.tubes.forEach((T, k) => {
-      if (!E2[FLOW[T.k]]) return;
-      const a = S2.d[k], n = T.cells.length;
+      if (!lit(E2, T.F.flow)) return;
+      const a = S2.d[k], n = T.cells.length, open = i => !T.lock[i] || !!E2[T.lock[i]];
       for (let i = n - 1; i >= 0; i--) {
         if (!a[i]) continue;
         const mine = own === k * 100 + i;
         if (i === n - 1) {
           if (mine) continue;                              // 내가 타고 있으면 장부로 안 들어간다. 내리면 들어간다
-          if (T.end >= 0) { a[i] = 0; S2.got[k]++; ev.got.push([k, i]); ev.log.push(['got', k, i]); }
-          else if (T.into && E2[TURN[T.k]] && !S2.d[T.into[0]][T.into[1]]) { a[i] = 0; S2.d[T.into[0]][T.into[1]] = 1; ev.into.push([k, i, T.into[0], T.into[1]]); ev.log.push(['into', k, i, T.into[0], T.into[1]]); }
-        } else if (!a[i + 1]) { a[i] = 0; a[i + 1] = 1; ev.flow.push([k, i, i + 1]); ev.log.push(['flow', k, i, k, i + 1]); if (mine) { S2.me = T.cells[i + 1]; own = k * 100 + i + 1; ev.ride = true; } }
+          if (T.end >= 0) { if (!open(n)) continue; a[i] = 0; S2.got[k]++; ev.got.push([k, i]); ev.log.push(['got', k, i]); }
+          else if (T.into && lit(E2, T.F.turn) && !S2.d[T.into[0]][T.into[1]]) { a[i] = 0; S2.d[T.into[0]][T.into[1]] = 1; ev.into.push([k, i, T.into[0], T.into[1]]); ev.log.push(['into', k, i, T.into[0], T.into[1]]); }
+        } else if (!a[i + 1] && open(i + 1)) { a[i] = 0; a[i + 1] = 1; ev.flow.push([k, i, i + 1]); ev.log.push(['flow', k, i, k, i + 1]); if (mine) { S2.me = T.cells[i + 1]; own = k * 100 + i + 1; ev.ride = true; } }
       }
     });
     leak(L, S2, E2, ev, own);
-    L.tubes.forEach((T, k) => { if (T.pot >= 0 && E2[MAKE[T.k]] && S2.left[k] > 0 && !S2.d[k][0]) { S2.d[k][0] = 1; if (T.stock < 99) S2.left[k]--; ev.made.push([k, 0]); ev.log.push(['made', k, 0]); } });
+    L.tubes.forEach((T, k) => { if (T.pot >= 0 && lit(E2, T.F.make) && S2.left[k] > 0 && !S2.d[k][0]) { S2.d[k][0] = 1; if (T.stock < 99) S2.left[k]--; ev.made.push([k, 0]); ev.log.push(['made', k, 0]); } });
     if (ev.ride && S2.me === s.me && !ev.flow.length) return null;
-    ev.win = HW.won(L, S2);
+    ev.win = HW.won(L, S2, E2);
     return { S: S2, ev, E: E2 };
   };
   // 터진 칸에 선 방울은 붙들지 못하면 샌다. 내가 타고 있었으면 함께 나간다(氣隨血脫)
   function leak(L, s, E, ev, own) {
-    L.tubes.forEach((T, k) => { if (E[HOLD[T.k]]) return; T.tear.forEach((x, i) => { if (x && s.d[k][i]) { s.d[k][i] = 0; s.lost++; ev.leak.push([k, i]); ev.log.push(['leak', k, i]); if (own === k * 100 + i) { s.gone = T.k; ev.gone = T.k; } } }); });
+    L.tubes.forEach((T, k) => { if (lit(E, T.F.hold)) return; T.tear.forEach((x, i) => { if (x && s.d[k][i]) { s.d[k][i] = 0; s.lost++; ev.leak.push([k, i]); ev.log.push(['leak', k, i]); if (own === k * 100 + i) { s.gone = T.k; ev.gone = T.k; } } }); });
   }
-  HW.won = (L, s) => !s.gone && L.tubes.every((T, k) => s.got[k] >= T.need) && (L.sea < 0 || s.me === L.sea);
+  // 풀렸나: 장부마다 바라는 만큼 받았고, 氣海가 있으면 거기 닿았고, 방마다 제 활자가 들었고, 서 있어야 하는 일이 다 서 있다(E 를 안 주면 다시 읽는다)
+  HW.won = (L, s, E) => !s.gone && L.tubes.every((T, k) => s.got[k] >= T.need) && (L.sea < 0 || s.me === L.sea) && L.homes.every(h => { const i = s.t.indexOf(h.c); return i >= 0 && L.w[i] === h.w; }) && (!L.goal || (E = E || HW.read(L, s.t).E, L.goal.every(f => E[f])));
 
   // ---------- 풀이 찾기 ----------
   // 너비 우선. ban = 하는 일을 꺼 둘 문장들. 돌려주는 것 { path 걸음(없으면 null), seen 본 상태 수, full 다 뒤졌나 }
   HW.solve = (L, o = {}) => {
     const max = o.max || 2e6, ban = o.ban || null, memo = new Map(), first = o.from || HW.start(L);
-    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(HW.read(L, t).on.map(r => r.s), ban); memo.set(k, e); } return e; };
+    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(scan(L, t, false).on.map(r => r.s), ban, L.auto); memo.set(k, e); } return e; };
     // 같은 글자의 활자는 서로 바꿔 놓아도 같은 판이다
     const groups = {}; L.w.forEach((w, i) => { (groups[w + (L.fix[i] ? '*' : '')] = groups[w + (L.fix[i] ? '*' : '')] || []).push(i); }); const gs = Object.values(groups).filter(g => !L.fix[g[0]]);
     const need = L.tubes.map(T => T.need);
@@ -1538,7 +1665,7 @@ const ST = (() => {
     const lack = s => { const can = L.tubes.map((T, k) => s.d[k].reduce((a, b) => a + b, 0) + s.left[k]); L.tubes.forEach((T, k) => { if (T.into) can[T.into[0]] += can[k]; }); return L.tubes.some((T, k) => T.need && s.got[k] + can[k] < T.need); };
     const seen = new Map(), k0 = key(first); seen.set(k0, null); let cur = [[first, k0]], depth = 0;
     const back = k => { let r = ''; for (;;) { const p = seen.get(k); if (!p) return r; r = p[1] + r; k = p[0]; } };
-    if (HW.won(L, first)) return { path: '', seen: 1, full: false };
+    if (HW.won(L, first, eff(first.t))) return { path: '', seen: 1, full: false };
     while (cur.length) {
       const next = [];
       for (const [s, k] of cur) {
@@ -1829,18 +1956,214 @@ const ST = (() => {
   ];
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+/* 살아 있는 활자 — 둘째 책장(氣 · 元宗營衛)의 문장과 판. 칸의 뜻은 core.js 머리에 적혀 있다.
+   여기서부터는 판에 氣爲我 가 없어도 내가 氣다(auto). 문장이 하는 일의 이름은 그 판의 문(door) · 관(tubes)이 가리킨다. */
+(function (root) {
+  'use strict';
+  const HW = root.HW, ME = ['我氣'];
+  // ---------- 氣: 하는 일 · 생기는 길 · 오르내림 ----------
+  HW.add('c', {
+    '氣主煦之': '煦',
+    '人受氣于穀': '受穀', '穀入于胃': '入胃', '以傳于肺': '傳肺',
+    '肺爲氣之主': '主氣', '腎爲氣之根': '根氣',
+    '脾氣上升': '升淸', '胃氣下降': '降濁',
+    '上升太過': ['浮', 1], '氣逆⇒降氣': '不浮',
+    '上昇不及': ['沈', 1], '氣陷⇒升提': '不沈',
+    '氣滯⇒疏通': '疏通', '氣閉⇒開泄': '開泄', '氣脫⇒固攝': '固攝',
+    '呼出心與肺': '呼', '吸入肝與腎': '吸',
+  });
+  HW.form(/^氣[滯逆陷脫閉]⇒(疏通|降氣|升提|固攝|開泄)$/);
+  HW.LEVELS.push(
+    { id: 'c1', name: '얼어붙은 길', tab: '氣主煦之', ask: ['氣主煦之'], cl: 'c1', auto: ME,
+      say: '氣海로 가는 길이 얼어붙었다. 氣가 제 할 일을 해야 녹는다.', h: '빈칸에 넣을 글자가 둘 있다. 데우는 글자가 氣의 것이다.',
+      door: { R: { need: '煦', han: '寒', look: 'ice' } }, map: [
+      '. . . . . R R G',
+      '氣* 主* . 之* . # # #',
+      '. . 濡 . . 煦 . .',
+      '@ . . . . . . .'], sol: 'RRRRRRULLLDLURRUURRR' },
+    { id: 'c2', name: '곡식에서 온 기운', tab: '人受氣于穀', ask: ['人受氣于穀', '穀入于胃', '以傳于肺'], cl: 'c2', auto: ME,
+      say: '밥그릇에서 난 氣가 五臟六腑에 닿아야 한다. 어디를 거쳐 가는지 세 군데가 비어 있다.', h: '밥이 먼저 들어가는 데, 거기서 올려 보내는 데. 가로줄과 세로줄이 한 글자를 나눠 쓴다.',
+      map: [
+      '人* 受* 氣* 于* . . . .',
+      '# # # # 入* . 穀 .',
+      '# # # # 于* 胃 . .',
+      '脾 . . . . . 肺 .',
+      '以* 傳* 于* . . . @ .',
+      '= = = = = = = ='],
+      tubes: [{ k: '氣', at: [0, 5], go: 'RRRRRRR', pot: 1, src: '水穀', end: '臟腑', need: 1, f: { make: '受穀' }, lock: { 2: '入胃', 4: '傳肺' }, marks: [{ i: 2, han: '胃' }, { i: 4, han: '肺' }] }], sol: 'RULUURULLDDRDLRDLLRL' },
+    { id: 'c3', name: '숨의 임자와 뿌리', tab: '腎爲氣之根', ask: ['肺爲氣之主', '腎爲氣之根'], cl: 'c3', auto: ME,
+      say: '들이쉰 숨이 얕은 데서 멎는다. 숨을 맡은 데와 받아 간직하는 데가 제자리에 없다.', h: '가까운 칸에 그대로 밀어 넣으면 둘이 뒤바뀐다. 아래로 갈 것을 먼저 보낸다.',
+      map: [
+      '. . . . . . . =',
+      '. 腎 . 肺 . . . =',
+      '. . 爲* 氣* 之* 主* . =',
+      '. . . . . . . =',
+      '. . 爲* 氣* 之* 根* @ =',
+      '. . . . . . . ='],
+      tubes: [{ k: '氣', at: [7, 0], go: 'DDDDD', pot: 1, src: '淸氣', look: 'vent', end: '腎', need: 1, lock: { 2: '主氣', 4: '根氣' }, marks: [{ i: 2, han: '肺' }] }], goal: ['主氣', '根氣'], sol: 'UUULLLULLDDDUUURRDLULDLR' },
+    { id: 'c4', name: '맑은 것은 위로', tab: '脾氣上升', ask: ['脾氣上升', '胃氣下降'], cl: 'c4', auto: ME,
+      say: '中焦에서 맑은 것은 위로, 흐린 것은 아래로 가야 한다. 올리는 장부와 내리는 장부가 서로 남의 자리 앞에 서 있다.', h: '세로로 읽는다. 받아들이는 장부가 내리고, 나르는 장부가 올린다. 하나를 윗줄로 비켜 세우면 길이 난다.',
+      map: [
+      '. . . . . . . =',
+      '. . . . . . . =',
+      '. 胃 . . . 脾 . =',
+      '. . 氣* . 氣* . . =',
+      '. . 上* . 下* . @ =',
+      '. . 升* . 降* . . =',
+      '. . . . . . . ='],
+      tubes: [{ k: '氣', at: [7, 3], go: 'UUU', pot: 1, end: '肺', need: 1, f: { flow: '升淸', make: '升淸' } }, { k: '濁', at: [7, 3], go: 'DDD', pot: 1, end: '腸', need: 1, f: { flow: '降濁', make: '降濁' } }], goal: ['升淸', '降濁'], sol: 'LUURULLLULLLDDRRRUULDLL' },
+    { id: 'c5', name: '치밀어 오른 기운', tab: '氣逆⇒降氣', ask: ['氣逆⇒降氣'], cl: 'c5', auto: ME,
+      say: '氣가 위로만 치민다. 아래로는 한 걸음도 못 간다. 氣海는 발밑에 있다.', h: '내려가지 못하니 아래 칸부터 채운다. 치민 것은 내려야 한다.',
+      map: [
+      '. . . 氣* . . .',
+      '. . . 逆* . . .',
+      '. . . ⇓* . . .',
+      '. 升 . . . 降 .',
+      '. 提 . . . 氣 .',
+      '. . . . . . .',
+      '上* 升* 太* 過* . @ .',
+      '# # # # # G #'], sol: 'RUULLRRULLRDDDD' },
+    { id: 'c6', name: '꺼져 내린 기운', tab: '氣陷⇒升提', ask: ['氣陷⇒升提'], cl: 'c6', auto: ME,
+      say: '氣가 밑으로 꺼졌다. 위로는 한 걸음도 못 간다. 氣海는 머리 위에 있다.', h: '올라가지 못하니 위 칸부터 채운다. 꺼진 것은 끌어올려야 한다.',
+      map: [
+      '# G # # # # #',
+      '. @ . 上* 昇* 不* 及*',
+      '. . . 氣* . . .',
+      '. . . 陷* . . .',
+      '. . . ⇓* . . .',
+      '. 升 . . . 降 .',
+      '. 提 . . . 氣 .',
+      '. . . . . . .'], sol: 'LDDDDRRLLDRRLUUUUUU' },
+    { id: 'c7', name: '막히고 닫히고 새고', tab: '氣脫⇒固攝', ask: ['氣滯⇒疏通', '氣閉⇒開泄', '氣脫⇒固攝'], cl: 'c7', auto: ME,
+      say: '氣海로 가는 길에 문이 셋이다. 막힌 문, 닫힌 문, 새는 틈. 병 이름을 제 치법 앞에 세운다.', h: '활자는 아래에서 위로만 들어간다. 맨 위 칸에 갈 것부터 넣는다.',
+      door: { S: { need: '疏通', han: '滯', look: 'knot' }, B: { need: '開泄', han: '閉', look: 'bar' }, T: { need: '固攝', han: '脫', look: 'hole' } }, map: [
+      '# # # # # # G #',
+      '氣* . ⇒* 疏* 通* # S #',
+      '氣* . ⇒* 開* 泄* # B #',
+      '氣* . ⇒* 固* 攝* # T #',
+      '. . . 脫 . . . .',
+      '. 滯 閉 . . . . .',
+      '@ . . . . . . .'], sol: 'RUDRRULDLUURDRRULLDLURRRRRUUUU' },
+    { id: 'c8', name: '내쉬고 들이쉬고', tab: '吸入肝與腎', ask: ['呼出心與肺', '吸入肝與腎'], cl: 'c8', auto: ME,
+      say: '숨이 나가지도 들어오지도 않는다. 내쉴 때 일하는 장부와 들이쉴 때 일하는 장부가 한 칸씩 비어 있다.', h: '나가는 숨은 위의 두 장부, 들어오는 숨은 아래의 두 장부.',
+      map: [
+      '= . . . . . . . =',
+      '= 呼* 出* 心* 與* . 肝 . =',
+      '= . . . . . . . =',
+      '= . . 肺 . . . . =',
+      '= 吸* 入* . 與* 腎* . @ .',
+      '= . . . . . . . .'],
+      tubes: [{ k: '氣', at: [0, 0], go: 'DDDDD', pot: 1, src: '淸氣', look: 'vent', end: '肝腎', need: 1, f: { flow: '吸', make: '吸' } }, { k: '濁', at: [8, 3], go: 'UUU', pot: 1, src: '心肺', look: 'organ', end: '鼻', need: 1, f: { flow: '呼', make: '呼' } }], sol: 'LDLLLUULURRDRURRUULDDRDLLLULDLLRL' },
+  );
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* 살아 있는 활자 — 넓힌 책장들의 글. 책장의 짜임(부분 · 책장 · 간기)과 둘째 책장(氣 · 元宗營衛)의 독음 · 뜻 · 원문 · 까닭 · 떠올리기.
+   뜻풀이는 여기서 지은 우리말이다. 원문은 고전의 글이고 책 이름을 함께 적는다. */
+(function (root) {
+  'use strict';
+  const HW = root.HW, C = (h, k, book, bko, mean) => ({ h, k, book, bko, mean });
+  // ---------- 책의 짜임 ----------
+  // 부분: 판 id 의 첫 글자. 책장 한 장은 부분 둘(오른쪽 반 · 왼쪽 반)이고, 다 찍으면 그 책장의 끝 줄(간기)이 나온다
+  HW.PARTS = {
+    a: { han: '氣血', ko: '기혈', sub: '氣와 피가 서로에게 하는 일' }, b: { han: '津液', ko: '진액', sub: '물의 길과 한 샘에서 난 것들' },
+    c: { han: '氣', ko: '기', sub: '氣가 하는 일과 오르내림' }, d: { han: '元宗營衛', ko: '원종영위', sub: '네 가지 氣가 나는 곳과 가는 길' },
+    e: { han: '血', ko: '혈', sub: '피가 생기고 도는 길' }, f: { han: '水液', ko: '수액', sub: '물이 생기고 퍼지고 나가는 길' },
+    g: { han: '精', ko: '정', sub: '타고난 것과 자라는 차례' }, h: { han: '神', ko: '신', sub: '마음이 생기는 차례와 깃드는 곳' },
+  };
+  HW.SPREADS = [{ no: '一', ko: '일', parts: ['a', 'b'], kan: 'in' }, { no: '二', ko: '이', parts: ['c', 'd'], kan: 'kan2' }, { no: '三', ko: '삼', parts: ['e', 'f'], kan: 'kan3' }, { no: '四', ko: '사', parts: ['g', 'h'], kan: 'kan4' }];
+  HW.BOOK.forEach(b => { b.pg = 0; }); HW.BOOK[4].ill = true;
+
+  // ---------- 독음 ----------
+  Object.assign(HW.RD, { '⇒': '·', 煦: '후', 濡: '유', 人: '인', 受: '수', 于: '우', 穀: '곡', 入: '입', 胃: '위', 以: '이', 傳: '전', 肺: '폐', 根: '근', 脾: '비', 上: '상', 升: '승', 下: '하', 降: '강', 太: '태', 過: '과', 逆: '역', 昇: '승', 及: '급', 陷: '함', 提: '제', 疏: '소', 通: '통', 閉: '폐', 開: '개', 泄: '설', 固: '고', 呼: '호', 出: '출', 心: '심', 與: '여', 吸: '흡',
+    元: '원', 宗: '종', 營: '영', 衛: '위', 神: '신', 膀: '방', 胱: '광', 寒: '한', 臟: '장', 腑: '부', 淸: '청', 濁: '탁', 鼻: '비', 腸: '장', 五: '오', 六: '육', 海: '해', 中: '중', 焦: '초', 邪: '사', 所: '소', 湊: '주', 其: '기', 必: '필', 虛: '허', 陽: '양', 陰: '음' });
+
+  // ---------- 氣 ----------
+  Object.assign(HW.INFO, {
+    '氣主煦之': ['기주후지', '氣는 데우는 일을 맡는다', '얼어붙은 길이 녹는다'],
+    '人受氣于穀': ['인수기우곡', '사람은 氣를 곡식에서 받는다', '밥그릇에서 氣가 난다'],
+    '穀入于胃': ['곡입우위', '곡식은 胃로 들어간다', '氣가 胃를 지나간다'],
+    '以傳于肺': ['이전우폐', '그것을 肺로 올려 보낸다', '氣가 肺를 지나 온몸에 닿는다'],
+    '肺爲氣之主': ['폐위기지주', '肺는 氣의 주인이다', '들이쉰 숨이 肺를 지나간다'],
+    '腎爲氣之根': ['신위기지근', '腎은 氣의 뿌리다', '들이쉰 숨을 腎이 받아 간직한다'],
+    '脾氣上升': ['비기상승', '脾의 氣는 올라간다', '맑은 것이 위로 간다'],
+    '胃氣下降': ['위기하강', '胃의 氣는 내려간다', '흐린 것이 아래로 간다'],
+    '上升太過': ['상승태과', '오르는 것이 지나치다', '아래로는 한 걸음도 못 간다'],
+    '氣逆⇒降氣': ['기역·강기', '氣가 치밀면 내린다', '다시 아래로 갈 수 있다'],
+    '上昇不及': ['상승불급', '오르는 것이 못 미친다', '위로는 한 걸음도 못 간다'],
+    '氣陷⇒升提': ['기함·승제', '氣가 꺼져 내리면 끌어올린다', '다시 위로 갈 수 있다'],
+    '氣滯⇒疏通': ['기체·소통', '氣가 막히면 터서 통하게 한다', '막힌 문이 열린다'],
+    '氣閉⇒開泄': ['기폐·개설', '氣가 안에 갇히면 열어 내보낸다', '닫힌 문이 열린다'],
+    '氣脫⇒固攝': ['기탈·고섭', '氣가 흩어져 나가면 굳게 붙든다', '새는 틈이 메워진다'],
+    '呼出心與肺': ['호출심여폐', '내쉬는 숨은 心과 肺에서 나간다', '내쉬는 숨이 코로 나간다'],
+    '吸入肝與腎': ['흡입간여신', '들이쉬는 숨은 肝과 腎으로 들어간다', '들이쉰 숨이 아래까지 내려간다'],
+  });
+  HW.BOOK.push(
+    { pg: 1, t: '氣가 하는 일, 생기는 길', c: '데우는 것은 氣, 곡식에서 胃로, 胃에서 肺로', s: ['氣主煦之', '人受氣于穀', '穀入于胃', '以傳于肺'] },
+    { pg: 1, t: '숨과 오르내림', c: '主는 肺, 根은 腎. 오르는 것은 脾, 내리는 것은 胃', s: ['肺爲氣之主', '腎爲氣之根', '呼出心與肺', '吸入肝與腎', '脾氣上升', '胃氣下降'] },
+    { pg: 1, t: '氣의 병과 치법', c: '막히면 트고, 치밀면 내리고, 꺼지면 올리고, 흩어지면 붙들고, 갇히면 연다', s: ['氣滯⇒疏通', '氣逆⇒降氣', '氣陷⇒升提', '氣脫⇒固攝', '氣閉⇒開泄'] },
+    { pg: 1, ill: true, t: '병이 된 문장', c: '짙은 붉은빛으로 켜진다', s: ['上升太過', '上昇不及'] },
+  );
+  // 꼴만 문장인 것의 까닭: 따로 적은 것이 먼저, 없으면 한 글자만 다른 교재의 문장을 일러 준다
+  const CURE = { 滯: ['疏通', '막힌 것은 터서 통하게 한다'], 逆: ['降氣', '치민 것은 내린다'], 陷: ['升提', '꺼져 내린 것은 끌어올린다'], 脫: ['固攝', '흩어져 나가는 것은 굳게 붙든다'], 閉: ['開泄', '안에 갇힌 것은 열어 내보낸다'] };
+  HW.WHY = {
+    '氣主濡之': '교재에 없는 문장이다. 적시는 일(濡)은 피가 맡는다. 氣는 데운다.',
+    '腎爲氣之主': '교재에 없는 문장이다. 氣의 주인(主)은 숨을 맡은 肺다. 腎은 氣의 뿌리(根)다.',
+    '肺爲氣之根': '교재에 없는 문장이다. 氣의 뿌리(根)는 숨을 받아 간직하는 腎이다. 肺는 氣의 주인(主)이다.',
+    '胃氣上升': '교재에 없는 문장이다. 胃의 氣는 내려가야 한다. 올리는 것은 脾다.',
+    '脾氣下降': '교재에 없는 문장이다. 脾의 氣는 올라가야 한다. 내리는 것은 胃다.',
+    '呼出心與肝': '교재에 없는 문장이다. 내쉬는 숨은 위에 있는 心과 肺에서 나간다. 肝은 들이쉬는 쪽이다.',
+    '吸入肺與腎': '교재에 없는 문장이다. 들이쉬는 숨은 아래에 있는 肝과 腎으로 들어간다. 肺는 내쉬는 쪽이다.',
+    '穀入于肺': '교재에 없는 문장이다. 곡식이 먼저 들어가는 데는 胃다. 肺는 그다음이다.',
+    '以傳于胃': '교재에 없는 문장이다. 胃에서 올려 보내는 데가 肺다.',
+  };
+  const why0 = HW.why;
+  HW.why = s => {
+    if (HW.WHY[s]) return HW.WHY[s];
+    const m = s.match(/^氣(.)⇒(..)$/); if (m && CURE[m[1]]) return `교재에 없는 짝이다. 氣${m[1]}에는 ${CURE[m[1]][0]}. ${CURE[m[1]][1]}.`;
+    const n = HW.near(s); if (n) return `교재에 없는 문장이다. 교재에는 ${n.s}로 나온다.`;
+    return why0(s);
+  };
+  Object.assign(HW.CLASSIC, {
+    c1: C('夫臟氣虛, 則內生寒也.', '부장기허 즉내생한야', '諸病源候論 冷氣候', '제병원후론 냉기후', '臟의 氣가 허하면 몸 안에서 찬 기운이 생긴다.'),
+    c2: C('人受氣于穀, 穀入于胃, 以傳于肺, 五臟六腑, 皆以受氣.', '인수기우곡 곡입우위 이전우폐 오장육부 개이수기', '靈樞 營衛生會', '영추 영위생회', '사람은 氣를 곡식에서 받는다. 곡식이 胃에 들어가면 그것을 肺로 올려 보내고, 五臟六腑가 모두 거기서 氣를 받는다.'),
+    c3: C('肺爲氣之主, 腎爲氣之根. 肺主出氣, 腎主納氣.', '폐위기지주 신위기지근 폐주출기 신주납기', '類證治裁 喘症', '유증치재 천증', '肺는 氣의 주인이고 腎은 氣의 뿌리다. 肺는 숨을 내보내고 腎은 숨을 받아들인다.'),
+    c4: C('脾宜升則健, 胃宜降則和.', '비의승즉건 위의강즉화', '臨證指南醫案 脾胃', '임증지남의안 비위', '脾는 올라가야 튼튼하고, 胃는 내려가야 편안하다.'),
+    c5: C('怒則氣上, 喜則氣緩, 悲則氣消, 恐則氣下.', '노즉기상 희즉기완 비즉기소 공즉기하', '素問 擧痛論', '소문 거통론', '성내면 氣가 치밀고, 기뻐하면 氣가 느슨해지고, 슬퍼하면 氣가 사그라지고, 두려워하면 氣가 내려간다.'),
+    c6: C('淸氣在下, 則生飧泄.', '청기재하 즉생손설', '素問 陰陽應象大論', '소문 음양응상대론', '맑은 氣가 아래에 처져 있으면 삭지 않은 설사가 난다.'),
+    c7: C('出入廢則神機化滅, 升降息則氣立孤危.', '출입폐즉신기화멸 승강식즉기립고위', '素問 六微旨大論', '소문 육미지대론', '나고 드는 것이 멎으면 안의 변화가 꺼지고, 오르내림이 멎으면 밖과 오가는 氣가 끊겨 위태롭다.'),
+    c8: C('呼出心與肺, 吸入腎與肝.', '호출심여폐 흡입신여간', '難經 四難', '난경 사난', '내쉬는 숨은 心과 肺에서 나가고, 들이쉬는 숨은 腎과 肝으로 들어간다. 교재는 뒤의 둘을 肝과 腎의 차례로 적는다.'),
+    kan2: C('邪之所湊, 其氣必虛.', '사지소주 기기필허', '素問 評熱病論', '소문 평열병론', '邪가 모여드는 곳은 반드시 그곳의 氣가 허하다.'),
+  });
+  HW.QUIZ.push(
+    ['氣主煦之', 2, '피는 적시고, 氣는 이 일을 맡는다', '煦濡攝載'], ['穀入于胃', 3, '곡식이 먼저 들어가는 데', '胃肺脾腎'], ['腎爲氣之根', 0, '숨을 받아 간직하는, 氣의 뿌리', '腎肺脾肝'], ['胃氣下降', 0, '흐린 것을 아래로 내려보내는 장부', '胃脾肺腎'],
+    ['氣逆⇒降氣', 3, '치밀어 오른 氣를 다스리는 법의 첫 글자', '降升固開'], ['氣陷⇒升提', 1, '오르지 못하고 꺼져 내린 氣의 병 이름', '陷逆滯脫'], ['氣脫⇒固攝', 1, '안에 머물지 못하고 흩어져 나가는 氣의 병 이름', '脫閉滯陷'], ['呼出心與肺', 4, '心과 함께 내쉬는 숨을 맡은 장부', '肺腎肝脾'],
+  );
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 </script>
 <script>
 /* 살아 있는 활자 — 그림. 판은 활자를 심는 나무 틀(한 칸 = 60)이고, 그 위에 맥과 물길이 지나간다. 한자는 그림에 넣지 않고 화면이 글자로 얹는다(밑에 독음을 달아야 해서). */
 const U = 60;
-const TUBE = { '血': 'tA', '津': 'tJ', '精': 'tS' };
+const TUBE = { '血': 'tA', '津': 'tJ', '精': 'tS', '氣': 'tQ', '濁': 'tZ', '水': 'tJ', '穀': 'tG', '營': 'tA', '衛': 'tQ', '火': 'tF' };
+const tcls = k => TUBE[k] || 'tQ';
 // 방울: 피 · 물 · 정
-const DROP = k => `<svg viewBox="-30 -30 60 60" aria-hidden="true"><g class="dr ${TUBE[k]}"><path class="b" d="M0 -23 C16 -3 20 8 0 21 C-20 8 -16 -3 0 -23Z"/><path class="h" d="M-7 -2 C-10 4 -9 9 -5 12"/><circle class="e" cx="-5" cy="4" r="2.7"/><circle class="e" cx="5" cy="4" r="2.7"/><circle class="p" cx="-4.6" cy="4.4" r="1.2"/><circle class="p" cx="5.4" cy="4.4" r="1.2"/></g></svg>`;
+const DROP = k => `<svg viewBox="-30 -30 60 60" aria-hidden="true"><g class="dr ${tcls(k)}"><path class="b" d="M0 -23 C16 -3 20 8 0 21 C-20 8 -16 -3 0 -23Z"/><path class="h" d="M-7 -2 C-10 4 -9 9 -5 12"/><circle class="e" cx="-5" cy="4" r="2.7"/><circle class="e" cx="5" cy="4" r="2.7"/><circle class="p" cx="-4.6" cy="4.4" r="1.2"/><circle class="p" cx="5.4" cy="4.4" r="1.2"/></g></svg>`;
 // 나: 氣는 구름. 힘이 붙으면(養) 볼이 붉고 팔을 걷는다
 const CLOUD = () => `<svg viewBox="-30 -30 60 60" aria-hidden="true"><g class="cl"><path class="arm" d="M-21 6 C-29 4 -29 -6 -23 -8 M21 6 C29 4 29 -6 23 -8"/><path class="b" d="M-22 10 C-28 -6 -14 -20 0 -18 C12 -26 28 -10 22 4 C26 18 8 22 0 18 C-10 24 -22 20 -22 10Z"/><g class="face"><g class="eyes"><circle cx="-6" cy="0" r="3.2"/><circle cx="8" cy="0" r="3.2"/></g><path class="nap" d="M-10 0 q4 3.4 8 0 M4 0 q4 3.4 8 0"/><path class="mo" d="M-3 8 Q1 11 5 8"/><path class="mo2" d="M-4 7 Q1 14 6 7Z"/><circle class="ck" cx="-12" cy="6" r="3.2"/><circle class="ck" cx="14" cy="6" r="3.2"/></g></g></svg>`;
 // 어혈 덩이
 const CLOT = () => `<svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="ctb" d="M-23 14 C-29 0 -22 -14 -10 -14 C-8 -25 11 -27 14 -15 C26 -15 29 2 23 12 C22 24 2 21 0 20 C-8 25 -20 23 -23 14Z"/><path class="cth" d="M-14 -4 C-12 -10 -6 -11 -2 -10"/><path class="ctf" d="M-11 -1 l8 3 M11 -1 l-8 3 M-6 11 Q0 6 6 11"/></svg>`;
 const PUD = () => `<svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="pdb" d="M-25 4 C-28 -10 -12 -17 0 -14 C14 -20 29 -8 25 5 C27 18 8 20 -1 17 C-14 21 -25 15 -25 4Z"/><path class="pdw" d="M-14 -3 q5 -4 10 0 t10 0 M-8 7 q4 -3 8 0 t8 0"/></svg>`;
+
+// 문의 그림(한 칸 60 × 60). 글자는 화면이 얹는다. ice 얼음 · knot 엉킨 매듭 · bar 빗장 지른 문 · hole 새는 틈(열리면 그물이 덮인다) · dry 갈라진 흙 · mist 안개 · stone 돌
+const GATE = {
+  ice: '<rect class="g0" x="3" y="3" width="54" height="54" rx="7"/><path class="g1" d="M9 24 L24 9 M34 52 L52 34 M12 46 L20 38"/><path class="g2" d="M40 10 l6 6 M14 14 l4 4"/>',
+  knot: '<rect class="g0" x="3" y="3" width="54" height="54" rx="7"/><path class="g1" d="M8 16 C24 30 36 30 52 16 M8 44 C24 30 36 30 52 44 M16 8 C30 24 30 36 16 52 M44 8 C30 24 30 36 44 52"/>',
+  bar: '<rect class="g0" x="3" y="3" width="54" height="54" rx="4"/><path class="g2" d="M30 4 V56"/><rect class="g1b" x="1" y="23" width="58" height="14" rx="3"/>',
+  hole: '<rect class="g0" x="3" y="3" width="54" height="54" rx="7"/><ellipse class="g3" cx="30" cy="31" rx="21" ry="19"/><path class="net" d="M9 18 H51 M9 30 H51 M9 42 H51 M18 9 V51 M30 9 V51 M42 9 V51"/>',
+  dry: '<rect class="g0" x="3" y="3" width="54" height="54" rx="7"/><path class="g1" d="M30 5 L26 20 L34 30 L24 42 L30 55 M26 20 L10 16 M34 30 L52 26 M24 42 L8 46"/>',
+  mist: '<rect class="g0" x="3" y="3" width="54" height="54" rx="7"/><path class="g1" d="M8 20 q7 -7 14 0 t14 0 t14 0 M10 32 q7 -7 14 0 t14 0 t12 0 M8 44 q7 -7 14 0 t14 0 t14 0"/>',
+  stone: '<rect class="g0" x="3" y="3" width="54" height="54" rx="9"/><path class="g1" d="M12 40 q8 -8 16 -2 t18 -6"/>',
+};
 
 // 관의 칸 가운데들을 잇는 줄
 const mid = (L, c) => [(c % L.W + .5) * U, (Math.floor(c / L.W) + .5) * U];
@@ -1862,6 +2185,9 @@ function BOARD(L) {
     if (!at(x, y - 1)) s += `<rect class="w1" x="${X}" y="${Y}" width="${U + .5}" height="4"/>`;
     if (!at(x, y + 1)) s += `<rect class="w2" x="${X}" y="${Y + U - 5}" width="${U + .5}" height="5"/>`;
   }
+  // 문: 서 있는 문장에 따라 열리고 닫힌다. 방: 제 활자가 들어갈 자리
+  L.gates.forEach((g, i) => { s += `<g class="gate g-${g.look || 'stone'}" data-g="${i}" transform="translate(${(g.c % L.W) * U} ${Math.floor(g.c / L.W) * U})">${GATE[g.look] || GATE.stone}</g>`; });
+  L.homes.forEach((h, i) => { s += `<g class="home" data-h="${i}" transform="translate(${(h.c % L.W) * U} ${Math.floor(h.c / L.W) * U})"><rect class="h0" x="4" y="4" width="52" height="52" rx="8"/><path class="h1" d="M12 20 V12 H20 M40 12 H48 V20 M48 40 V48 H40 M20 48 H12 V40"/></g>`; });
   L.tubes.forEach((T, k) => {
     const pts = T.cells.map(c => mid(L, c)); if (T.pot >= 0) pts.unshift(mid(L, T.pot)); if (T.end >= 0) pts.push(mid(L, T.end)); if (T.into) { const a = mid(L, T.cells[T.cells.length - 1]), b = mid(L, L.tubes[T.into[0]].cells[T.into[1]]); pts.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); }
     // 솥이 없는 관은 첫 칸의 바깥 가장자리에서 시작한다(판 끝이면 밖에서 이어져 들어오는 것처럼 보이고, 안쪽이면 막힌 끝으로 보인다)
@@ -1869,14 +2195,19 @@ function BOARD(L) {
     if (T.pot < 0) { const p = pts[0], q = pts[1], ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), out = p[0] + ux * U < 0 || p[0] + ux * U > w || p[1] + uy * U < 0 || p[1] + uy * U > h, e = n => [p[0] + ux * n, p[1] + uy * n]; in0 = [e(out ? 30 : 21)].concat(pts.slice(1)); pts[0] = e(out ? 30 : 27); }
     // 장부도 이음새도 없는 끝은 마지막 칸을 다 채운다
     if (T.end < 0 && !T.into) { const n = pts.length - 1, p = pts[n], q = mid(L, T.cells[T.cells.length - 2]), ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), z = [p[0] + ux * 30, p[1] + uy * 30]; if (in0 !== pts) in0[n] = z; pts[n] = z; }
-    s += `<g class="tube ${TUBE[T.k]}" data-t="${k}"><path class="t0" d="${pathOf(pts)}"/><path class="t1" d="${pathOf(in0)}"/><path class="t2" d="${pathOf(in0)}"/></g>`;
+    s += `<g class="tube ${tcls(T.k)}" data-t="${k}"><path class="t0" d="${pathOf(pts)}"/><path class="t1" d="${pathOf(in0)}"/><path class="t2" d="${pathOf(in0)}"/></g>`;
   });
   // 큰 관이 이음새를 덮지 않게 이음 고리와 터진 자리는 맨 나중에 그린다
   L.tubes.forEach((T, k) => {
     if (T.into) { const a = mid(L, T.cells[T.cells.length - 1]), b = mid(L, L.tubes[T.into[0]].cells[T.into[1]]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, v = a[0] === b[0]; s += `<g class="joint" data-j="${k}"><rect x="${x - (v ? 25 : 6)}" y="${y - (v ? 6 : 25)}" width="${v ? 50 : 12}" height="${v ? 12 : 50}" rx="4"/></g>`; }
     T.tear.forEach((t, i) => { if (!t) return; const p = mid(L, T.cells[i]), r = tearSide(L, T, i); s += `<g class="tear" data-t="${k}" data-c="${i}" transform="translate(${p[0]} ${p[1]}) rotate(${r})"><path class="hole" d="M-20 28 V15 l8 8 l4 -7 l6 9 l6 -10 l5 9 l11 -10 V28 z"/><path class="rip" d="M-21 14 l9 9 l4 -7 l6 9 l6 -10 l5 9 l12 -11"/><circle class="hold" r="25"/></g>`; });
-    if (T.pot >= 0) { const p = mid(L, T.pot); s += `<g class="pot ${TUBE[T.k]}" data-t="${k}" transform="translate(${p[0]} ${p[1] - 2}) scale(.94)"><g class="fire"><path d="M-19 33 q-9 -9 -3 -19 q3 6 6 5 q0 -9 7 -12 q1 7 6 9 q5 -4 5 -10 q8 5 6 13 q5 0 7 -6 q7 11 -2 20z"/></g><path class="iron" d="M-24 -9 H24 C26 13 15 22 0 22 C-15 22 -26 13 -24 -9Z"/><rect class="rim" x="-27" y="-14" width="54" height="8" rx="4"/><path class="grain" d="M-18 -14 q4 -8 9 -3 q3 -8 9 -4 q5 -6 9 1 q6 -3 9 6z"/><g class="steam"><path d="M-9 -20 q-4 -5 0 -9 M2 -23 q-4 -5 0 -9 M12 -20 q-4 -5 0 -9"/></g></g>`; }
-    if (T.end >= 0) { const p = mid(L, T.end); s += T.organ === '心' ? `<g class="org heart" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in" transform="translate(0 -3) scale(.88)"><path class="ao" d="M1 -20 C-1 -33 11 -39 19 -36"/><path class="hb" d="M0 34 C-44 6 -30 -30 0 -15 C30 -30 44 6 0 34Z"/><path class="hh" d="M-20 -8 C-19 -16 -12 -19 -7 -17"/></g></g>` : `<g class="org sac" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in" transform="translate(0 -3) scale(.9)"><path class="hb" d="M-6 -26 H6 L9 -18 C30 -14 33 20 12 28 L6 34 H-6 L-12 28 C-33 20 -30 -14 -9 -18Z"/><path class="hh" d="M-19 -2 C-19 -9 -14 -12 -10 -13"/></g></g>`; }
+    // 밸브: 그 칸으로 들어가는 어귀를 가로지른 빗장. 문장이 서면 돌아가 열린다
+    Object.keys(T.lock).forEach(i => { const a = mid(L, T.cells[i - 1]), b = +i < T.cells.length ? mid(L, T.cells[i]) : mid(L, T.end), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, v = a[0] === b[0]; s += `<g class="valve" data-t="${k}" data-v="${i}" transform="translate(${x} ${y}) rotate(${v ? 90 : 0})"><g class="vi"><rect class="v0" x="-5" y="-29" width="10" height="58" rx="3"/><circle class="v1" r="7.5"/></g></g>`; });
+    if (T.pot >= 0 && T.look === 'vent') { const p = mid(L, T.pot); s += `<g class="pot src vent ${tcls(T.k)}" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><circle class="s0" r="26"/><circle class="s1" r="17"/><path class="s2" d="M-9 -4 q4.5 -6 9 0 t9 0 M-9 6 q4.5 -6 9 0 t9 0"/></g>`; }
+    else if (T.pot >= 0 && T.look === 'organ') { const p = mid(L, T.pot); s += `<g class="pot src org any ${tcls(T.k)}" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in"><path class="hb" d="M-25 -8 C-25 -29 25 -29 25 -8 V10 C25 31 -25 31 -25 10Z"/><path class="hh" d="M-17 -8 C-17 -15 -11 -18 -6 -18"/></g></g>`; }
+    else if (T.pot >= 0) { const p = mid(L, T.pot); s += `<g class="pot ${tcls(T.k)}" data-t="${k}" transform="translate(${p[0]} ${p[1] - 2}) scale(.94)"><g class="fire"><path d="M-19 33 q-9 -9 -3 -19 q3 6 6 5 q0 -9 7 -12 q1 7 6 9 q5 -4 5 -10 q8 5 6 13 q5 0 7 -6 q7 11 -2 20z"/></g><path class="iron" d="M-24 -9 H24 C26 13 15 22 0 22 C-15 22 -26 13 -24 -9Z"/><rect class="rim" x="-27" y="-14" width="54" height="8" rx="4"/><path class="grain" d="M-18 -14 q4 -8 9 -3 q3 -8 9 -4 q5 -6 9 1 q6 -3 9 6z"/><g class="steam"><path d="M-9 -20 q-4 -5 0 -9 M2 -23 q-4 -5 0 -9 M12 -20 q-4 -5 0 -9"/></g></g>`; }
+    if (T.end >= 0 && T.organ !== '心' && T.organ !== '膀胱') { const p = mid(L, T.end); s += `<g class="org any ${tcls(T.k)}" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in"><path class="hb" d="M-25 -8 C-25 -29 25 -29 25 -8 V10 C25 31 -25 31 -25 10Z"/><path class="hh" d="M-17 -8 C-17 -15 -11 -18 -6 -18"/></g></g>`; }
+    else if (T.end >= 0) { const p = mid(L, T.end); s += T.organ === '心' ? `<g class="org heart" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in" transform="translate(0 -3) scale(.88)"><path class="ao" d="M1 -20 C-1 -33 11 -39 19 -36"/><path class="hb" d="M0 34 C-44 6 -30 -30 0 -15 C30 -30 44 6 0 34Z"/><path class="hh" d="M-20 -8 C-19 -16 -12 -19 -7 -17"/></g></g>` : `<g class="org sac" data-t="${k}" transform="translate(${p[0]} ${p[1]})"><g class="in" transform="translate(0 -3) scale(.9)"><path class="hb" d="M-6 -26 H6 L9 -18 C30 -14 33 20 12 28 L6 34 H-6 L-12 28 C-33 20 -30 -14 -9 -18Z"/><path class="hh" d="M-19 -2 C-19 -9 -14 -12 -10 -13"/></g></g>`; }
   });
   if (L.sea >= 0) { const p = mid(L, L.sea); s += `<g class="sea" transform="translate(${p[0]} ${p[1]})"><circle class="s0" r="27"/><path class="s1" d="M-21 6 C-21 -13 1 -22 13 -11 C23 -2 15 13 4 11 C-5 9 -5 -2 2 -3"/><path class="s1" d="M20 -8 C24 10 6 24 -9 18"/></g>`; }
   return s + '</svg>';
@@ -1888,14 +2219,17 @@ const TAIL = up => `<svg class="tail" viewBox="0 0 40 26" preserveAspectRatio="n
 /* 살아 있는 활자 — 화면 · 소리 · 조작. 규칙은 core.js(HW), 판은 levels.js, 글은 text.js, 그림은 icons.js, 손맛과 소리는 kit/juice.js(JU) + kit/water.js, 컨트롤러는 kit/pad.js(PD), 한자와 독음은 kit/hanja.js(HN). */
 const $ = id => document.getElementById(id);
 const { esc, cell, rb, annot } = HN;
-const LV = HW.LEVELS.map(HW.parse), HALF = 9;                      // 책장 반쪽에 아홉 줄(옛 목판본의 꼴)
+const LV = HW.LEVELS.map(HW.parse);
+// 책장: 한 장에 부분 둘(오른쪽 반 · 왼쪽 반). 판이 하나도 없는 책장은 없는 것으로 친다. pgOf 그 판이 든 책장 · noOf 그 책장에서 몇째 줄
+const SP = HW.SPREADS.map((s, n) => Object.assign({ n, lv: LV.map((L, k) => k).filter(k => s.parts.indexOf(LV[k].id[0]) >= 0) }, s)).filter(s => s.lv.length);
+const pgOf = k => SP.findIndex(s => s.lv.indexOf(k) >= 0), noOf = k => SP[pgOf(k)].lv.indexOf(k) + 1, JANG = ['첫째 장', '둘째 장', '셋째 장', '넷째 장'];
 const KEY = 'hwalja.v1';
-let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {} };
-// i 판 번호 · S 지금 상태 · R 지금 읽히는 문장 · hist 되돌릴 상태들 · hint 이 판에서 받은 훈수(0 ~ 3) · asked 통계에 적은 문장 · demo 풀이를 보여 주는 중 · dm 방울 그림들
-const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40 };
+let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1 };
+// i 판 번호 · S 지금 상태 · R 지금 읽히는 문장 · hist 되돌릴 상태들 · hint 이 판에서 받은 훈수(0 ~ 3) · asked 통계에 적은 문장 · demo 풀이를 보여 주는 중 · dm 방울 그림들 · pg 펴 놓은 책장 · pend 방금 선 헛문장(다음 걸음에도 서 있으면 틀린 것으로 적는다)
+const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40, pg: 0, pend: null };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const WOOD = ['#e9cf9c', '#cda768', '#8a6a38'], GOLD = ['#fff0b8', '#f0bf4d', '#c8372d'], BLOOD = ['#d5372b', '#93170f', '#ff9a8a'], WATER = ['#7fc3e3', '#2f7fb4', '#dff3fb'];
-const KO = { '血': '피', '津': '물', '精': '精' };
+const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여섯 판의 관 세 갈래. 그 밖의 관(氣 · 濁 …)은 숨결 소리를 낸다
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
@@ -1906,66 +2240,86 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 
 // ---------- 글 ----------
 Object.keys(HW.RD).forEach(h => HN.learn(h, HW.RD[h]));
-[['心', '심'], ['膀胱', '방광'], ['氣海', '기해'], ['中焦', '중초'], ['水穀', '수곡'], ['津液', '진액'], ['十干', '십간'], ['天干', '천간']].forEach(a => HN.learn(a[0], a[1]));
+[['心', '심'], ['膀胱', '방광'], ['氣海', '기해'], ['中焦', '중초'], ['水穀', '수곡'], ['津液', '진액'], ['十干', '십간'], ['天干', '천간'], ['卷之', '권지'], ['一二三四', '일이삼사']].forEach(a => HN.learn(a[0], a[1]));
 const sen = (s, cls) => rb(s, HW.INFO[s] ? HW.INFO[s][0] : Array.from(s).map(c => HW.RD[c] || '').join(''), cls);
 const classic = (id, o) => HN.classic(HW.CLASSIC[id], o);
 const ill = s => !!(HW.SENT[s] && HW.SENT[s].ill);
 const stKey = s => [`jq/${s}`, `${s} ${HW.INFO[s][0]}`];
 // 책장에 찍히는 줄의 독음(두 문장이 이어진 줄도 있다)
-const tabKo = s => Array.from(s).map(c => HW.RD[c]).join('');
+const tabKo = s => Array.from(s).map(c => HW.RD[c] || HN.RD[c] || '').join('');
+// 세로로 선 줄의 한 글자. 병과 치법을 잇는 화살표는 아래를 본다
+const vc = c => c === '⇒' ? cell(c, '', 'ar') : cell(c, HW.RD[c]);
 
 // ---------- 처음 화면: 목판 책장 한 장 ----------
-const doneN = () => LV.filter(L => db.done[L.id]).length;
-const nextUp = () => { const k = LV.findIndex(L => !db.done[L.id]); return k < 0 ? 0 : k; };
+const doneN = () => LV.filter(L => db.done[L.id]).length, doneIn = sp => sp.lv.filter(k => db.done[LV[k].id]).length;
+const firstOpen = () => { const k = LV.findIndex(L => !db.done[L.id]); return k < 0 ? 0 : k; };
+// 다음에 찍을 줄: 펴 놓은 책장에 안 찍은 줄이 있으면 그 가운데 첫 줄, 없으면 책 전체에서 첫 줄
+const nextUp = () => { const a = SP[G.pg].lv.find(k => !db.done[LV[k].id]); return a === undefined ? firstOpen() : a; };
+const lvTag = k => `${SP.length > 1 ? JANG[SP[pgOf(k)].n] + ' ' : ''}${noOf(k)}. ${esc(LV[k].name)}`;
 function colHTML(k) {
   const L = LV[k], d = db.done[L.id], cs = Array.from(L.tab), long = cs.length > 5;
-  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${k + 1}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? cell(c, HW.RD[c]) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
+  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${noOf(k)}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? vc(c) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
 }
 function leaf() {
-  const all = doneN() === LV.length, right = [], left = []; LV.forEach((L, k) => (k < HALF ? right : left).push(colHTML(k)));
-  const c = HW.CLASSIC.in;
-  // 간기: 책을 언제 누가 찍었는지 적던 마지막 두 줄. 여기서는 열여섯 줄을 다 찍어야 나온다
-  const kan = all ? `<div class="kan on"><span class="ln">${Array.from('人之所有者').map((h, i) => cell(h, '인지소유자'[i])).join('')}</span><span class="ln">${Array.from('血與氣耳').map((h, i) => cell(h, '혈여기이'[i])).join('')}</span><small>${esc(c.bko)}</small></div>` : '<div class="kan"><p>열여섯 줄을 다 찍으면 이 자리에 마지막 문장이 나온다</p></div>';
-  $('leaf').innerHTML = `<div class="half r"><div class="hd">${rb('氣血', '기혈')}<small>氣와 피가 서로에게 하는 일</small></div><div class="cols">${right.join('')}</div></div><div class="spine">${TAIL(true)}<b>살아 있는 활자</b><span>${doneN()} / ${LV.length}</span>${TAIL(false)}</div><div class="half l"><div class="hd">${rb('津液', '진액')}<small>물의 길과 한 샘에서 난 것들</small></div><div class="cols">${left.join('')}${kan}</div></div>`;
-  $('leaf').querySelectorAll('.hd small').forEach(e => { e.innerHTML = annot(e.textContent); });
+  const sp = SP[G.pg], n = doneIn(sp), half = p => sp.lv.filter(k => LV[k].id[0] === p).map(colHTML), right = half(sp.parts[0]), left = half(sp.parts[1]), whole = right.length && left.length, all = whole && n === sp.lv.length;
+  const c = HW.CLASSIC[sp.kan], ks = c ? c.k.split(' ') : [], hd = p => `<div class="hd">${rb(HW.PARTS[p].han, HW.PARTS[p].ko)}<small>${annot(HW.PARTS[p].sub)}</small></div>`, soon = '<p class="soon">이 반쪽은 아직 새기는 중이다</p>';
+  // 간기: 책을 언제 누가 찍었는지 적던 마지막 두 줄. 여기서는 그 책장의 열여섯 줄을 다 찍어야 나온다
+  const kan = !whole ? '' : all ? `<div class="kan on">${c.h.replace(/\./g, '').split(', ').map((h, j) => `<span class="ln">${Array.from(h).map((x, i) => cell(x, ks[j][i])).join('')}</span>`).join('')}<small>${esc(c.bko)}</small></div>` : '<div class="kan"><p>열여섯 줄을 다 찍으면 이 자리에 마지막 문장이 나온다</p></div>';
+  // 둘째 장부터는 오른쪽 끝에 권의 이름이 선다(옛 책의 권수제)
+  const kwon = sp.n ? `<div class="kwon"><span class="ln">${Array.from('卷之' + sp.no).map((h, i) => cell(h, ('권지' + sp.ko)[i])).join('')}</span></div>` : '';
+  $('leaf').innerHTML = `<div class="half r">${hd(sp.parts[0])}<div class="cols">${kwon}${right.join('') || soon}</div></div><div class="spine">${TAIL(true)}<b>살아 있는 활자</b><span>${n} / ${sp.lv.length}</span>${TAIL(false)}</div><div class="half l">${hd(sp.parts[1])}<div class="cols">${left.join('') || soon}${kan}</div></div>`;
+  // 책 옆에 붙인 쪽지: 책장을 넘긴다
+  const had = document.activeElement && document.activeElement.classList.contains('vol');
+  $('vols').hidden = SP.length < 2;
+  $('vols').innerHTML = SP.map((q, i) => `<button class="vol${i === G.pg ? ' on' : ''}${doneIn(q) === q.lv.length ? ' full' : ''}" data-pg="${i}" data-k="v${i}" aria-label="${JANG[q.n]}"${i === G.pg ? ' aria-current="page"' : ''}><u>${cell(q.no, q.ko)}</u><span class="vn">${q.parts.filter(p => q.lv.some(k => LV[k].id[0] === p)).map(p => rb(HW.PARTS[p].han, HW.PARTS[p].ko)).join('')}</span><small>${doneIn(q)}/${q.lv.length}</small></button>`).join('');
+  if (had) { const e = $('vols').querySelector('.vol.on'); if (e) e.focus({ preventScroll: true }); }
+}
+// 책장 넘기기
+function turn(i) {
+  if (G.S || !$('ov').hidden) return; i = Math.max(0, Math.min(SP.length - 1, i)); if (i === G.pg) { JU.play('thud', { g: .08 }); JU.feel('tick'); return; }
+  const fwd = i > G.pg; G.pg = i; db.pg = i; save(); leaf(); setOpts(); sync();
+  JU.play('paper', { g: .32, dur: .18 }); JU.feel('page'); if (!JU.fast) JU.enter($('leaf'), { x: fwd ? -26 : 26, y: 0, ms: 220, s: 1 });
 }
 function title() {
   ST.end('quit'); if (G.demo) G.demo.on = false;            // 풀기 전에 나오면 그만둔 판으로 남는다
-  bedStop(); Object.assign(G, { i: -1, L: null, S: null, R: null, hist: [], won: false, busy: false, demo: null, ovId: '', quiz: null }); JU.rush = false;
+  if (G.i >= 0) G.pg = pgOf(G.i);                           // 방금 푼 판이 든 책장을 편다
+  bedStop(); Object.assign(G, { i: -1, pend: null, L: null, S: null, R: null, hist: [], won: false, busy: false, demo: null, ovId: '', quiz: null }); JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true;
   if (!$('logo').firstChild) $('logo').innerHTML = '살아 있는 활자'.split(' ').map(w => `<span>${Array.from(w).map(c => `<i class="lt">${c}</i>`).join('')}</span>`).join('') + `<span class="lc">${CLOUD()}</span>`;
   leaf(); setOpts(); PD.note(); sync(); G.fresh = '';
+  if (PD.on) { const e = PD.cur(); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }      // 작은 화면에서도 짚은 줄이 보이게(창이 바뀔 때는 kit 이 안 굴린다)
 }
 function setOpts() {
-  const k = nextUp(), n = doneN(); $('btnGo').innerHTML = `${n === LV.length ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${n === LV.length ? 1 : k + 1}. ${esc(LV[k].name)}</small>`;
+  const n = doneN(), k = n === LV.length ? 0 : nextUp(); $('btnGo').innerHTML = `${n === LV.length ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${lvTag(k)}</small>`;
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
 }
 function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
 }
 
 // ---------- 판 열기 ----------
 const live = () => !!(G.S && !G.won && !G.busy && !G.demo && $('ov').hidden);
 function open(k) {
   JU.unlock(); ST.end('quit'); if (G.demo) G.demo.on = false;
-  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, quiz: null, ovId: '' }); JU.rush = false;
+  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, pg: pgOf(k) }); JU.rush = false;
+  if (db.pg !== G.pg) { db.pg = G.pg; save(); }            // 다음에 열면 하던 책장부터
   G.R = HW.read(L, G.S.t); G.given = new Set(G.R.on.map(r => r.s));
-  ST.begin('hwalja', { mode: k < HALF ? '氣血' : '津液', name: L.name, n: k + 1 });
+  ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1 });
   $('scrTitle').hidden = true; $('scrGame').hidden = false; $('ov').hidden = true;
-  $('lvNo').textContent = k + 1; $('lvName').textContent = L.name;
+  $('lvNo').textContent = noOf(k); $('lvName').textContent = L.name;
   drawBoard(); paint(); tell(); bedStart(); sync();
   JU.play('paper', { g: .3 }); JU.feel('page');
   if (!JU.fast) $('mv').querySelectorAll('.tl').forEach((e, i) => JU.enter(e.firstChild, { y: -14, ms: 220, delay: i * 16, s: .9 }));
 }
-const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
+const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; settle(true); G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
 function reset() { G.S = HW.start(G.L); G.R = HW.read(G.L, G.S.t); G.won = false; paint(); }
 function undo() {
   if (G.demo) return stopDemo(); if (!G.L || G.won || !$('ov').hidden) return;
   if (!G.hist.length) { JU.play('thud', { g: .1 }); JU.feel('tick'); return; }
-  G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
+  settle(true); G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
 }
 
 // ---------- 그리기 ----------
@@ -1973,13 +2327,15 @@ const setAt = (el, c) => { el.style.setProperty('--x', c % G.L.W); el.style.setP
 const node = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
 function drawBoard() {
   const L = G.L, mv = $('mv'); $('bg').innerHTML = BOARD(L); mv.innerHTML = ''; G.dm = new Map(); $('board').style.setProperty('--w', L.W); $('board').style.setProperty('--h', L.H);
-  const lab = (c, h, k, cls) => { const e = node('lab ' + cls, rb(h, k)); setAt(e, c); mv.appendChild(e); };
-  L.tubes.forEach((T, k) => {
-    if (T.pot >= 0) lab(T.pot, '中焦', '중초', 'lpot');
-    if (T.end >= 0) lab(T.end, T.organ, T.organ === '心' ? '심' : '방광', T.organ === '心' ? 'lheart' : 'lsac');
+  const pots = new Set(), lab = (c, h, cls) => { const e = node('lab ' + cls, h ? rb(h, tabKo(h)) : ''); setAt(e, c); return mv.appendChild(e); };
+  L.tubes.forEach(T => {
+    if (T.pot >= 0 && !pots.has(T.pot)) { pots.add(T.pot); lab(T.pot, T.src || '中焦', T.look ? 'lsrc ' + T.look : 'lpot'); }      // 두 관이 한 솥에서 나오기도 한다
+    if (T.end >= 0) lab(T.end, T.organ, T.organ === '心' ? 'lheart' : T.organ === '膀胱' ? 'lsac' : 'lorg' + (Array.from(T.organ).length > 1 ? ' two' : ''));
+    T.marks.forEach(m => lab(T.cells[m.i], m.han, 'lmk'));
   });
-  if (L.sea >= 0) lab(L.sea, '氣海', '기해', 'lsea');
-  G.els = { p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
+  if (L.sea >= 0) lab(L.sea, '氣海', 'lsea');
+  const gates = L.gates.map(g => lab(g.c, g.han, 'lgate g-' + (g.look || 'stone'))), homes = L.homes.map(h => lab(h.c, h.han, 'lhome'));
+  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
   G.els.t.forEach((e, i) => { e.dataset.i = i; }); G.els.me = mv.appendChild(node('me', `<div class="in">${CLOUD()}</div>`));
   fit();
 }
@@ -1995,7 +2351,7 @@ function syncDrops() { G.L.tubes.forEach((T, k) => T.cells.forEach((c, i) => { c
 // 상태를 통째로 그린다. r 은 방금 한 걸음(없으면 자리만 맞춘다)
 function paint(r) {
   const L = G.L, S = G.S, E = G.R.E, els = G.els;
-  els.t.forEach((e, i) => setAt(e, S.t[i])); els.o.forEach((e, i) => setAt(e, S.o[i]));
+  els.t.forEach((e, i) => { const c = S.t[i]; setAt(e, c < 0 ? -1 - c : c); e.classList.toggle('mold', c < 0); }); els.o.forEach((e, i) => setAt(e, S.o[i]));
   const wet = new Set(S.p); els.p.forEach((e, i) => { setAt(e, L.p0[i]); e.classList.toggle('dry', !wet.has(L.p0[i])); });
   if (r) flowDrops(r.ev); else syncDrops();
   // 문장: 빛나는 활자, 병이 된 활자
@@ -2003,18 +2359,22 @@ function paint(r) {
   els.t.forEach((e, i) => { e.classList.toggle('on', on.has(i)); e.classList.toggle('ill', dark.has(i) && !on.has(i)); e.classList.toggle('no', bad.has(i) && !on.has(i) && !dark.has(i)); });
   // 나
   const me = els.me, tq = L.tube[S.me], k = tq >= 0 ? Math.floor(tq / 100) : -1; setAt(me, S.me);
-  me.classList.toggle('strong', !!E['養']); me.classList.toggle('ride', k >= 0); me.classList.toggle('sleep', !E['我氣']); me.classList.toggle('gone', !!S.gone); $('mv').classList.toggle('isblood', !!E['我血']);
-  // 관: 흐르나 · 붙들렸나 · 솥이 끓나 · 이음새가 열렸나
+  me.classList.toggle('strong', !!E['養']); me.classList.toggle('ride', k >= 0); me.classList.toggle('sleep', !E['我氣']); me.classList.toggle('gone', !!S.gone); me.classList.toggle('up', !!E['浮']); me.classList.toggle('down', !!E['沈']); $('mv').classList.toggle('isblood', !!E['我血']);
+  // 관: 흐르나 · 붙들렸나 · 솥이 끓나 · 밸브와 이음새가 열렸나
   L.tubes.forEach((T, q) => {
-    const run = T.k === '津' ? E['行津'] : E['行血'], hold = T.k === '津' ? E['攝津'] : E['攝血'], boil = T.k === '津' ? E['生津'] : E['生血'], open = E[{ '津': '化', '血': '逆', '精': '精' }[T.k]];
-    $('bg').querySelectorAll(`[data-t="${q}"]`).forEach(e => { if (e.classList.contains('tube')) e.classList.toggle('run', !!run); if (e.classList.contains('tear')) e.classList.toggle('held', !!hold); if (e.classList.contains('pot')) e.classList.toggle('boil', !!boil); });
-    const j = $('bg').querySelector(`[data-j="${q}"]`); if (j) j.classList.toggle('open', !!open);
+    const run = HW.lit(E, T.F.flow), hold = HW.lit(E, T.F.hold), boil = HW.lit(E, T.F.make), open = HW.lit(E, T.F.turn);
+    $('bg').querySelectorAll(`[data-t="${q}"]`).forEach(e => { if (e.classList.contains('tube')) e.classList.toggle('run', run); if (e.classList.contains('tear')) e.classList.toggle('held', hold); if (e.classList.contains('pot')) e.classList.toggle('boil', boil); if (e.classList.contains('valve')) e.classList.toggle('open', !!E[T.lock[e.dataset.v]]); });
+    const j = $('bg').querySelector(`[data-j="${q}"]`); if (j) j.classList.toggle('open', open);
   });
+  // 문과 방
+  L.gates.forEach((g, i) => { const open = !HW.shut(L, E, g.c); $('bg').querySelector(`[data-g="${i}"]`).classList.toggle('open', open); els.g[i].classList.toggle('open', open); });
+  L.homes.forEach((h, i) => { const j = S.t.indexOf(h.c), ok = j >= 0 && L.w[j] === h.w; $('bg').querySelector(`[data-h="${i}"]`).classList.toggle('in', ok); els.h[i].classList.toggle('in', ok); });
   paintGoal(); paintLines();
 }
 function paintGoal() {
   const L = G.L, S = G.S, out = [];
-  L.tubes.forEach((T, k) => { if (T.need) out.push(`<span class="gl ${T.k === '血' ? 'gA' : 'gJ'}">${rb(T.organ, T.organ === '心' ? '심' : '방광')}<span class="pips">${Array.from({ length: T.need }, (_, i) => `<i class="${i < S.got[k] ? 'on' : ''}"></i>`).join('')}</span></span>`); });
+  L.tubes.forEach((T, k) => { if (T.need) out.push(`<span class="gl ${T.k === '血' ? 'gA' : T.k === '津' || T.k === '精' ? 'gJ' : 'g' + tcls(T.k).slice(1)}">${rb(T.organ, tabKo(T.organ))}<span class="pips">${Array.from({ length: T.need }, (_, i) => `<i class="${i < S.got[k] ? 'on' : ''}"></i>`).join('')}</span></span>`); });
+  L.homes.forEach(h => { const j = S.t.indexOf(h.c); out.push(`<span class="gl gH">${rb(h.han, tabKo(h.han))}<span class="pips"><i class="${j >= 0 && L.w[j] === h.w ? 'on' : ''}"></i></span></span>`); });
   if (L.sea >= 0) out.push(`<span class="gl gS">${rb('氣海', '기해')}<span class="pips"><i class="${S.me === L.sea ? 'on' : ''}"></i></span></span>`);
   $('goal').innerHTML = out.join('');
 }
@@ -2048,8 +2408,16 @@ const litFeel = n => { for (let i = 0; i < n; i++) JU.feel('tap', { at: i * .085
 
 // ---------- 이 놀이에만 있는 소리(모두 합성. 물소리는 kit/water.js) ----------
 // 글자마다 제 음이 있어서 문장마다 제 가락이 난다. 같은 글자는 늘 같은 음이다
+// 처음 열여섯 판의 글자는 손으로 고른 음이고, 그 뒤에 더한 글자는 글자 번호에서 음을 얻는다
 const TONE = { 氣: 7, 血: 3, 津: 5, 精: 8, 汗: 9, 能: 5, 不: 1, 生: 9, 行: 6, 攝: 4, 養: 8, 載: 10, 爲: 5, 我: 10, 之: 6, 帥: 10, 母: 8, 宅: 7, 主: 2, 則: 5, 滯: 2, 瘀: 0, 水: 5, 停: 2, 阻: 0, 可: 6, 化: 8, 同: 7, 源: 10, 乙: 7, 癸: 4, 肝: 6, 腎: 3, 隨: 4, 脫: 0 };
+const tone = c => TONE[c] === undefined ? c.codePointAt(0) % 11 : TONE[c];
 Object.assign(JU.SFX, {
+  // 숨결: 氣가 관 속을 지나간다
+  air(A, t, o = {}) { const f = o.f || 760, g = o.g || .12; JU.nz(A, t, { type: 'bandpass', f, f2: f * 1.5, dur: o.dur || .17, g, q: 1.3, a: .05 }); JU.osc(A, t + .02, { f: f * .5, f2: f * .62, glide: .12, dur: .14, g: g * .35, a: .04 }); },
+  // 빗장이 풀린다: 나무가 밀리고 쇠가 딸깍
+  unlock(A, t, o = {}) { const g = o.g || .3; JU.nz(A, t, { type: 'bandpass', f: 900, f2: 1700, dur: .1, g: g * .5, q: .9, a: .01 }); JU.osc(A, t + .1, { f: 392, dur: .09, g, a: .001 }); JU.osc(A, t + .1, { f: 784, dur: .05, g: g * .5, a: .001 }); JU.nz(A, t + .1, { f: 2600, dur: .012, g: g * .7, q: 1 }); },
+  // 얼음이 녹는다: 잔금이 가고 맑게 흘러내린다
+  melt(A, t, o = {}) { const g = o.g || .26; JU.nz(A, t, { type: 'highpass', f: 3200, dur: .03, g: g * .9, q: .7 }); for (let i = 0; i < 5; i++) JU.osc(A, t + .05 + i * .055, { f: 1900 - i * 230, dur: .16, g: g * (.5 - i * .06), a: .004 }); },
   // 나무 활자가 옆 활자에 닿는다. f 로 글자마다 높이를 달리한다
   type(A, t, o = {}) { const g = o.g || .34, f = o.f || 620; JU.nz(A, t, { f: 700, f2: 420, dur: .05, g: g * .5, q: .7, a: .01 }); JU.osc(A, t + .045, { f, dur: .06, g: g * .9, a: .001 }); JU.osc(A, t + .045, { f: f * 1.52, dur: .035, g: g * .4, a: .001 }); JU.nz(A, t + .045, { f: 2300, dur: .012, g: g * .7, q: 1 }); },
   // 구름 걸음: 솜이 스친다
@@ -2060,7 +2428,7 @@ Object.assign(JU.SFX, {
   rubbing(A, t, o = {}) { const g = o.g || .3; JU.SFX.stamp(A, t, { g: g * 1.6 }); for (let i = 0; i < 4; i++) JU.nz(A, t + .12 + i * .09, { type: 'bandpass', f: i % 2 ? 1500 : 1000, f2: i % 2 ? 1000 : 1500, dur: .085, g: g * .55, q: .7, a: .02 }); JU.nz(A, t + .54, { type: 'highpass', f: 2600, f2: 5200, dur: .16, g: g * .6, q: .5, a: .03 }); },
 });
 // 문장의 가락. dark 면 어두운 음계로 천천히
-function sing(s, dark) { Array.from(s).forEach((c, i) => { const at = i * (dark ? .12 : .085); JU.play('pluck', { f: JU.note(TONE[c] === undefined ? 5 : TONE[c], dark), g: dark ? .2 : .22, dur: .6, at }); JU.play('type', { f: 480 + (TONE[c] || 5) * 32, g: .16, at }); }); }
+function sing(s, dark) { Array.from(s).forEach((c, i) => { const at = i * (dark ? .12 : .085); JU.play('pluck', { f: JU.note(tone(c), dark), g: dark ? .2 : .22, dur: .6, at }); JU.play('type', { f: 480 + (tone(c) || 5) * 32, g: .16, at }); }); }
 
 // ---------- 깔린 가락 ----------
 // 빛나는 문장이 늘수록 겹이 두꺼워지고, 병이 된 문장이 서 있으면 어두운 음계로 바뀐다
@@ -2085,41 +2453,67 @@ function stepOn(d) {
   if (!r) { bump(d); return false; }
   G.hist.push(s0); G.S = r.S;
   const old = G.R; if (r.ev.push.length) G.R = HW.read(L, G.S.t);
-  paint(r); stir(d, r, old); return true;
+  settle(); paint(r); stir(d, r, old); return true;
+}
+// 방금 선 헛문장: 한 걸음 더 가서도 서 있거나, 보고 나서 되돌렸으면 틀린 것으로 적는다. 밀고 지나가는 길에 잠깐 선 것은 안 적는다
+function settle(force) {
+  const p = G.pend; if (!p) return; G.pend = null; if (!force && !G.R.bad.some(r => r.s === p)) return;
+  if (G.bad[p] || G.demo) return; G.bad[p] = 1; const has = new Set(G.R.on.map(r => r.s)), want = G.L.ask.find(s => !has.has(s) && !G.asked[s]);
+  ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: p });
 }
 // 눈길: 가는 쪽을 본다
 function lookTo(d) { const e = G.els.me; e.classList.toggle('fl', d === 'L'); e.classList.toggle('fr', d === 'R'); e.classList.toggle('fu', d === 'U'); }
 function bump(d) {
-  const E = G.R.E; if (!E['我氣'] && !E['我血']) tell('내가 누구인지 적힌 문장이 없다. 되돌린다.', 'warn');
+  const E = G.R.E, L = G.L, to = HW.next(L, G.S.me, d), up = E['浮'] && d === 'D', down = E['沈'] && d === 'U', g = to >= 0 && HW.shut(L, E, to) ? L.gates[L.gate[to]] : null; let feel = 'bump';
+  if (!E['我氣'] && !E['我血']) tell('내가 누구인지 적힌 문장이 없다. 되돌린다.', 'warn');
   else if (G.S.gone) tell('이미 빠져나갔다. 되돌린다.', 'warn');
+  else if (up || down) {                                  // 氣가 치밀었거나 꺼졌다: 그 문장을 보여 준다
+    const r = G.R.on.find(q => HW.SENT[q.s].f.indexOf(up ? '浮' : '沈') >= 0); tell(`${r ? `<b class="ls ill">${sen(r.s)}</b> ` : ''}${annot(up ? '氣가 위로만 치민다. 아래로는 못 간다.' : '氣가 밑으로 꺼졌다. 위로는 못 간다.')}`, 'warn'); feel = up ? 'lift' : 'sink';
+    JU.play('whoosh', { g: .1, dur: .14, up });
+  } else if (g) { tell(`<b class="ls no">${rb(g.han, tabKo(g.han))}</b> ${annot(g.say || '이 문은 맞는 문장이 서야 열린다.')}`, 'warn'); JU.shake(G.els.g[L.gate[to]], { power: 3, ms: 180 }); feel = 'deny'; }
   const k = 7 * JU.unit(), e = G.els.me.firstChild; if (e.animate && !JU.fast) e.animate([{ transform: 'none' }, { transform: `translate(${HW.DX[d] * k}px,${HW.DY[d] * k}px)`, offset: .4 }, { transform: 'none' }], { duration: 110 });
-  JU.play('thud', { g: .09 }); JU.feel('bump', { on: G.els.me });
+  JU.play('thud', { g: .09 }); JU.feel(feel, { on: G.els.me });
 }
 function stir(d, r, old) {
   const L = G.L, ev = r.ev, S = G.S, on = G.els.me; let said = false;      // on: 내가 선 쪽 손에 온다
   // 걸음과 밀기
   if (ev.push.length || ev.clot.length) {
-    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (TONE[L.w[ev.push[0]]] || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
+    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
     ev.push.forEach(i => JU.squash(G.els.t[i].firstChild, { k: .07, ms: 150 }));
   } else if (!ev.ride) JU.play('fluff', { g: .08 });
   JU.squash(G.els.me.firstChild, { k: .1, ms: 150 });
-  // 피와 물
+  // 피와 물과 숨: 관의 갈래마다 소리와 떨림이 다르다(피는 맥이 뛰고, 물은 방울지고, 氣는 숨결처럼 스친다)
   if (ev.flow.length || ev.got.length || ev.into.length) {
-    const blood = ev.log.some(g => (g[0] === 'flow' || g[0] === 'got') && L.tubes[g[1]].k !== '津');
-    if (ev.got.length) { const k = ev.got[0][0]; JU.play(L.tubes[k].k === '血' ? 'gulp' : 'drip', { i: S.got[k] - 1, g: .5 }); JU.feel('gulp'); }
+    const kinds = ev.log.filter(g => g[0] === 'flow' || g[0] === 'got').map(g => L.tubes[g[1]].k), wet = k => k === '津' || k === '水', airy = k => !KO[k] && !wet(k), blood = kinds.some(k => !wet(k) && !airy(k)), air = !blood && kinds.some(airy);
+    if (ev.got.length && airy(L.tubes[ev.got[0][0]].k)) { const k = ev.got[0][0]; JU.play('air', { f: 520, g: .2, dur: .3 }); JU.play('chime', { f: JU.note(5 + (S.got[k] - 1) * 2), g: .14, dur: .8, at: .08 }); JU.feel('inhale'); }
+    else if (ev.got.length) { const k = ev.got[0][0]; JU.play(L.tubes[k].k === '血' ? 'gulp' : 'drip', { i: S.got[k] - 1, g: .5 }); JU.feel('gulp'); }
+    else if (air) { JU.play('air', { f: 640 + (S.n % 3) * 120, g: .1 }); JU.feel('breath', { on }); }
     else if (blood) { JU.play('beat', { depth: .55, g: .3 }); JU.play('beat', { depth: .85, g: .16, at: .1 }); JU.feel('pulse', { on }); } else { JU.play('drip', { f: 520 + (S.n % 3) * 90, g: .14 }); JU.feel('ripple', { on }); }
   } else if (!ev.push.length && !ev.clot.length) JU.feel('step', { on });
   if (ev.into.length) { JU.play('drip', { f: 700, g: .2 }); JU.play('chime', { f: JU.note(8), g: .1, dur: .5, at: .06 }); }
-  if (ev.made.length) { JU.play('gurgle', { g: .1, seed: 3 + S.n % 5 }); if (!ev.flow.length) JU.feel('boil', { on }); }
+  if (ev.made.length) { if (KO[L.tubes[ev.made[0][0]].k] || L.tubes[ev.made[0][0]].k === '水') JU.play('gurgle', { g: .1, seed: 3 + S.n % 5 }); else JU.play('air', { f: 420, g: .08, dur: .22 }); if (!ev.flow.length) JU.feel('boil', { on }); }
   if (ev.dry.length) { JU.play('drip', { f: 760, g: .2 }); JU.feel('ripple'); }
   if (ev.leak.length) { JU.play('drip', { f: 330, g: .26, at: .06 }); JU.play('drip', { f: 240, g: .16, at: .2 }); JU.feel('leak', { on }); }
   // 내가 올라탔나
   const was = L.tube[G.hist[G.hist.length - 1].me], now = L.tube[S.me]; if (now >= 0 && was < 0 && !S.gone) { JU.play('drip', { f: 430, g: .24 }); JU.feel('hop', { on }); }
-  // 문장이 켜지고 꺼진다
-  if (ev.push.length) said = lines(old);
+  // 문장이 켜지고 꺼진다. 그에 따라 문과 밸브가 열리고 닫힌다
+  if (ev.push.length) { said = lines(old); doors(old.E, G.R.E); }
+  if (ev.cast) ev.cast.forEach((i, n) => { JU.slam(G.els.t[i].firstChild, { from: 1.7, rot0: -8, rot: 0, ms: 240 }); if (!n) { JU.play('stamp', { g: .7 }); JU.feel('stamp', { on: G.els.t[i] }); } });
   if (S.gone) { const s = S.gone === '津' ? '氣隨津脫' : '氣隨血脫'; tell(`<b class="ls">${sen(s)}</b> ${annot(HW.INFO[s][1] + '. 되돌린다.')}`, 'warn'); JU.play('gulp', { g: .3 }); JU.play('run', { notes: [4, 2, 0], dark: true, inst: 'pluck', gap: .13, g: .2 }); JU.feel('fall', { on }); flash(); said = true; }
   if (!said && $('say').className && !ev.win) tell();
   if (ev.win) win();
+}
+// 문 · 밸브 · 치밂과 꺼짐이 바뀐 것을 소리와 손에 알린다(한 걸음에 하나씩만: 문이 먼저)
+function doors(E0, E1) {
+  const L = G.L; let done = false;
+  L.gates.forEach((g, i) => {
+    const was = !HW.shut(L, E0, g.c), now = !HW.shut(L, E1, g.c); if (was === now) return; const el = G.els.g[i], m = JU.mid(el);
+    if (now) { JU.punch(el, { s: 1.3, ms: 300 }); JU.burst(m.x, m.y, { n: 12, colors: g.look === 'ice' ? WATER : GOLD, speed: 170, life: 480, size: 2.8 }); if (!done) { JU.play(g.look === 'ice' ? 'melt' : 'unlock', { g: .3, at: .25 }); JU.feel(g.look === 'ice' ? 'thaw' : 'unbar', { at: .25 }); } }
+    else if (!done) { JU.play('thud', { g: .3, at: .05 }); JU.feel('deny', { at: .05 }); }
+    done = true;
+  });
+  L.tubes.forEach(T => Object.keys(T.lock).forEach(i => { const f = T.lock[i]; if (!!E0[f] === !!E1[f] || done) return; done = true; if (E1[f]) { JU.play('unlock', { g: .24, at: .25 }); JU.feel('unbar', { at: .25 }); } else { JU.play('thud', { g: .2, at: .05 }); } }));
+  for (const f of ['浮', '沈']) if (E0[f] && !E1[f] && !done) { done = true; JU.play('whoosh', { g: .14, dur: .2, up: f === '沈', at: .25 }); JU.feel(f === '浮' ? 'sink' : 'lift', { at: .25, on: G.els.me }); }
 }
 function flash() { const b = document.querySelector('#btns [data-act="undo"]'); if (b) JU.punch(b, { s: 1.12, ms: 260 }); }
 // 새로 켜진 문장 · 꺼진 문장 · 꼴만 문장인 것
@@ -2138,7 +2532,7 @@ function lines(old) {
   if (bad.length && !fresh.length) {
     const r = bad[0]; r.ids.forEach(i => JU.shake(G.els.t[i].firstChild, { power: 4, ms: 220 })); JU.play('rim', { g: .26 }); JU.play('rim', { g: .2, at: .11 }); JU.feel('odd');
     tell(`<b class="ls no">${sen(r.s)}</b> ${annot(HW.why(r.s))}`, 'warn'); said = true;
-    if (!G.bad[r.s] && !G.demo) { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); }
+    if (!G.bad[r.s] && !G.demo) { if (G.L.nw) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
   }
   save(); return said;
 }
@@ -2151,10 +2545,13 @@ function hint() {
   if (G.hint === 2) { G.helped = true; ST.hint('놓을 자리'); ST.show(L.ask.map(stKey)); ghosts(); return tell(`이 판에서 맞출 문장: ${L.ask.map(s => `<b class="ls">${sen(s)}</b>`).join(' ')}`, 'tip'); }
   ov('show', `<h2>풀이를 볼까</h2><p>처음 놓인 자리에서부터 가장 짧은 길로 걸어 보인다. 보고 나면 처음 자리로 돌아온다. 도중에 아무거나 누르면 멈춘다.</p><div class="row"><button class="big" data-act="demo" data-k="demo">본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="close" data-k="close">혼자 더 해 본다<kbd class="padonly">B</kbd></button></div>`);
 }
-// 놓을 자리를 그림자로 보인다: 풀이가 끝났을 때 그 문장을 이루는 나무 활자들의 자리
+// 놓을 자리를 그림자로 보인다: 풀이에서 그 문장이 마지막으로 서 있을 때 그 문장을 이루는 나무 활자들의 자리
 function ghosts() {
-  clearGhosts(); const L = G.L, end = HW.play(L, L.sol).s, R = HW.read(L, end.t);
-  R.on.filter(r => L.ask.indexOf(r.s) >= 0).forEach(r => r.ids.forEach(i => { if (L.fix[i]) return; const e = node('gh', cell(L.w[i], HW.RD[L.w[i]])), f = node('gr', ''); [e, f].forEach(x => { setAt(x, end.t[i]); $('mv').appendChild(x); }); G.els.t.forEach((x, j) => { if (L.w[j] === L.w[i] && !L.fix[j]) x.classList.add('want'); }); }));
+  clearGhosts(); const L = G.L, P = HW.play(L, L.sol), done = new Set();
+  L.ask.forEach(s => {
+    let st = null, q = null; for (let n = P.states.length - 1; n >= 0 && !q; n--) { st = P.states[n]; q = HW.read(L, st.t).on.find(r => r.s === s); } if (!q) return;
+    q.ids.forEach(i => { if (L.fix[i] || done.has(i)) return; done.add(i); const e = node('gh', cell(L.w[i], HW.RD[L.w[i]])), f = node('gr', ''); [e, f].forEach(x => { setAt(x, st.t[i]); $('mv').appendChild(x); }); G.els.t.forEach((x, j) => { if (L.w[j] === L.w[i] && !L.fix[j]) x.classList.add('want'); }); });
+  });
 }
 function clearGhosts() { $('mv').querySelectorAll('.gh,.gr').forEach(e => e.remove()); $('mv').querySelectorAll('.want').forEach(e => e.classList.remove('want')); }
 async function demo() {
@@ -2171,9 +2568,9 @@ function stopDemo(done) {
 }
 
 // ---------- 풀었다 ----------
-const slip = (L, pale, extra) => `<div class="slip${pale ? ' pale' : ''}${Array.from(L.tab).length > 5 ? ' lg' : ''}"><span class="ln">${Array.from(L.tab).map(c => cell(c, HW.RD[c])).join('')}</span>${extra || ''}</div>`;
+const slip = (L, pale, extra) => `<div class="slip${pale ? ' pale' : ''}${Array.from(L.tab).length > 5 ? ' lg' : ''}"><span class="ln">${Array.from(L.tab).map(vc).join('')}</span>${extra || ''}</div>`;
 async function win() {
-  const L = G.L, S = G.S, steps = S.n, d = db.done[L.id], pale = G.helped; G.won = true; G.busy = true; clearGhosts(); bedStop();
+  const L = G.L, S = G.S, steps = S.n, d = db.done[L.id], pale = G.helped; G.won = true; G.busy = true; G.pend = null; clearGhosts(); bedStop();
   const first = !d; db.done[L.id] = { n: d ? Math.min(d.n, steps) : steps, pale: d ? d.pale && pale : pale, runs: (d ? d.runs : 0) + 1 }; save(); G.fresh = L.id;
   const seg = ST.peek(); if (seg) Object.assign(seg, { outcome: 'clear', finish: Date.now(), points: steps });      // 이 창에서 한 글자를 떠올린 것까지 같은 판에 적힌다
   JU.play('gong', { f: 147, g: .4, dur: 2.6, at: .12 }); JU.play('run', { notes: [5, 7, 9, 10, 12], inst: 'chime', gap: .1, g: .16, at: .2 }); JU.feel('gong', { at: .12 });
@@ -2182,11 +2579,11 @@ async function win() {
   tell('풀었다. 책장에 한 줄을 찍는다.', 'lit');
   await JU.wait(1150); G.busy = false; if (G.L !== L || !G.won) return;
   const best = L.sol.length; G.quiz = pickQuiz(G.i);
-  ov('win', `<div class="wn">${slip(L, pale)}<div class="tx"><h2>${first ? '한 줄 찍었다' : '다시 찍었다'} <small>${G.i + 1}. ${esc(L.name)}</small></h2>
+  ov('win', `<div class="wn">${slip(L, pale)}<div class="tx"><h2>${first ? '한 줄 찍었다' : '다시 찍었다'} <small>${noOf(G.i)}. ${esc(L.name)}</small></h2>
     ${L.ask.concat(HW.SENT[L.tab] && L.ask.indexOf(L.tab) < 0 ? [L.tab] : []).map(s => `<p class="mn">${sen(s)}<span>${annot(HW.INFO[s][1] + '.')}</span></p>`).join('')}
     <div class="cq">${classic(L.cl)}</div><p class="fine">${steps === best ? `${steps}걸음. 이보다 짧은 길은 없다.` : `${steps}걸음에 풀었다. 가장 짧은 길은 ${best}걸음.`}${pale ? ' 도움을 받아서 먹이 옅다.' : ''}</p></div></div>
     <div id="quiz"></div>
-    <div class="row end">${G.i + 1 < LV.length ? `<button class="big" data-act="next" data-k="next">다음 판<small>${G.i + 2}. ${esc(LV[G.i + 1].name)}</small></button>` : ''}<button class="big ghost" data-act="home" data-k="home">책장 보기<kbd class="padonly">Y</kbd></button><button class="pill" data-act="redo" data-k="redo">한 번 더<kbd class="padonly">X</kbd></button></div>`, paintQuiz);
+    <div class="row end">${G.i + 1 < LV.length ? `<button class="big" data-act="next" data-k="next">다음 판<small>${pgOf(G.i + 1) === pgOf(G.i) ? `${noOf(G.i + 1)}. ${esc(LV[G.i + 1].name)}` : lvTag(G.i + 1)}</small></button>` : ''}<button class="big ghost" data-act="home" data-k="home">책장 보기<kbd class="padonly">Y</kbd></button><button class="pill" data-act="redo" data-k="redo">한 번 더<kbd class="padonly">X</kbd></button></div>`, paintQuiz);
   JU.play('rubbing', { g: .34 }); JU.feel('print'); JU.slam($('ovBody').querySelector('.slip'), { from: 1.4, rot0: -4, rot: -1.5, ms: 260 });
 }
 // 지난 줄에서 한 글자. 찍어 둔 줄 가운데 덜 맞힌 것부터 묻는다. 이 창에 적혀 있는 문장은 빼고, 물을 것이 없으면(첫 판) 안 묻는다
@@ -2219,7 +2616,8 @@ function openBook() {
   if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'book' ? ovClose() : undefined; let warn = '';
   if (live()) { if (!G.helped) { G.helped = true; ST.hint('문장첩'); ST.show(G.L.ask.map(stKey)); } warn = '<p class="fine red">문장첩을 폈다. 이 판은 도움을 받은 것으로 적히고, 먹이 옅게 찍힌다.</p>'; }
   JU.play('paper', { g: .3, dur: .16 }); JU.feel('page');
-  ov('book', `<h2>문장첩</h2>${warn}<div class="bks">${HW.BOOK.map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`);
+  const pg = SP[G.L ? pgOf(G.i) : G.pg].n;                // 풀고 있는 판의 책장, 처음 화면에서는 펴 놓은 책장
+  ov('book', `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}<div class="bks${pg ? ' flow' : ''}">${HW.BOOK.filter(b => (b.pg || 0) === pg).map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`);
 }
 function openHow() {
   if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'how' ? ovClose() : undefined; JU.play('paper', { g: .3 }); JU.feel('page');
@@ -2229,10 +2627,11 @@ function openHow() {
     <li>피와 물은 <b>내가 걸을 때만</b> 한 칸씩 간다. 막혀서 못 움직이면 피도 선다. ${sen('氣行則血行')}</li>
     <li>한 글자를 두 문장이 나눠 써도 된다.</li>
     <li>심장이나 방광에 방울을 채우거나 ${rb('氣海', '기해')}에 닿으면 풀린다. 둘 다 있으면 둘 다 한다.</li>
-    <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li></ol>
+    <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li>${SP.length > 1 ? `
+    <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}</ol>
     <p class="fine"><b>훈수</b>는 세 번까지: 실마리, 놓을 자리, 풀이. 둘째부터는 도움을 받은 것으로 적히고 책장에 먹이 옅게 찍힌다. <b>문장첩</b>도 도움이다.</p>
-    <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
-    <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로.</p>
+    <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리${SP.length > 1 ? ' · 처음 화면에서 <b>[</b> <b>]</b> 책장 넘기기' : ''}. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
+    <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
@@ -2253,6 +2652,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) { if (e.target === $('ov')) ovClose(); return; }
   JU.unlock(); if (t.dataset.dir) return;
   if (t.dataset.lv) return open(+t.dataset.lv);
+  if (t.dataset.pg) return turn(+t.dataset.pg);
   if (t.dataset.q) return answer(t.dataset.q);
   const f = ACT[t.dataset.act]; if (f) { f(t); if (t.closest('#btns') && t.blur) t.blur(); }
 });
@@ -2281,6 +2681,7 @@ document.addEventListener('keydown', e => {
   // 글자 글쇠는 자리(code)로 읽는다: 한글 자판 상태에서도 그대로 먹는다
   const k = /^Key[A-Z]$/.test(e.code || '') ? e.code[3].toLowerCase() : e.key; if (k === 'm' && !e.repeat) return ACT.sound();
   const d = DIRK[k];
+  if (!G.S && $('ov').hidden && SP.length > 1 && !e.repeat && (e.key === '[' || e.key === ']' || e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); return turn(G.pg + (e.key === ']' || e.key === 'PageDown' ? 1 : -1)); }
   if (!$('ov').hidden || !G.S) { if (d && /^Arrow/.test(k)) { e.preventDefault(); const to = kbMove('LRUD'.indexOf(d) + 1); if (to) { to.focus({ preventScroll: true }); if (to.scrollIntoView) to.scrollIntoView({ block: 'nearest' }); JU.play('tick', { g: .05, f: JU.note(8) }); } } else if (!e.repeat && k === 'b' && (G.ovId === 'book' || !G.S)) openBook(); return; }
   if (d) { e.preventDefault(); const t = e.timeStamp || 0; if (e.repeat && t - lastRep < 95) return; lastRep = t; act(d); return; }      // 누르고 있으면 한 걸음에 0.1초
   if (k === 'z' || k === 'Backspace' || k === 'u') { e.preventDefault(); return undo(); }
@@ -2315,17 +2716,18 @@ PD.init({
   on: {
     x: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.redo(); else if (inPlay()) again(); },
     y: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.home(); else if (inPlay()) openQuit(); }, zl: () => { if (inPlay()) hint(); },
-    plus: openBook, minus: openHow,
+    plus: openBook, minus: openHow, l: () => turn(G.pg - 1), r: () => turn(G.pg + 1),
   },
 });
 
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  G.pg = SP[db.pg] ? db.pg : pgOf(firstOpen());            // 지난번에 펴 둔 책장, 처음이면 안 찍은 줄이 있는 첫 책장
   DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); if (Q.has('go')) { const k = LV.findIndex(L => L.id === Q.get('go')); if (k >= 0) open(k); }
 }
-window.HWALJA = { G, LV, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, paint, fit, live };
+window.HWALJA = { G, LV, SP, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, turn, paint, fit, live };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 

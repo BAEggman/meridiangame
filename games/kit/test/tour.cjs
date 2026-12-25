@@ -139,12 +139,14 @@ const TOURS = {
     yield 'title';
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="book"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
-    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7']) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥
+    const has = await page.evaluate(() => HWALJA.LV.map(L => L.id));
+    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7', 'c2', 'c5', 'c7', 'c8'].filter(id => has.includes(id))) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥 · (넓힌 책장) 빗장 둘 · 가장 높은 판 · 문 셋 · 관 둘
       await page.evaluate(id => HWALJA.open(HWALJA.LV.findIndex(L => L.id === id)), id); yield id; await walk(id, 0, .7); yield id + '-mid';
       if (id === 'a8') { await page.click('#btns [data-act="hint"]'); await page.click('#btns [data-act="hint"]'); yield 'hint'; await page.click('#btns [data-act="hint"]'); yield 'show'; await page.click('#ovBody [data-act="close"]'); await page.click('#btns [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="close"]'); }
       await walk(id, .7, 1); await card(); yield id + '-win'; const q = await page.evaluate(() => HWALJA.G.quiz && HWALJA.G.quiz.opts[0]); if (q) { await page.click(`[data-q="${q}"]`); yield id + '-quiz'; }
     }
-    await page.evaluate(() => { const db = HWALJA.db(); HWALJA.LV.forEach((L, k) => { db.done[L.id] = { n: 9, pale: k % 5 === 0, runs: 1 }; }); }); await page.click('[data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); yield 'title-full';
+    await page.evaluate(() => { const db = HWALJA.db(); HWALJA.LV.forEach((L, k) => { db.done[L.id] = { n: 9, pale: k % 5 === 0, runs: 1 }; }); }); await page.click('[data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); await page.evaluate(() => { if (HWALJA.turn) HWALJA.turn(0); }); yield 'title-full';
+    for (let i = 1, n = await page.evaluate(() => (HWALJA.SP || []).length); i < n; i++) { await page.evaluate(i => HWALJA.turn(i), i); yield 'title-full-' + (i + 1); }      // 넓힌 책장들
   },
 };
 
