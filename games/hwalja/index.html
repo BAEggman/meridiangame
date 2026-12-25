@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <!-- Noto Serif KR 에 없는 한자만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0%E9%A3%A7%E8%86%BB%E5%9A%A8%E5%86%B0%E7%97%BF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0%E9%A3%A7%E8%86%BB%E5%9A%A8%E5%86%B0%E7%97%BF%E6%B7%96%E7%99%83">
 <style>
 /* 설계 크기 1024 × 700. 창이 이보다 크면 --u 가 1px 보다 커져 화면이 통째로 커진다(kit/fit.py 가 px 를 바꿔 넣었다). */
 :root { --u: max(1px, min(100vw / 1024, 100vh / 700)); }
@@ -126,6 +126,9 @@ h1 span:last-of-type .lt { font-style: normal; }
 #mv .tl { z-index: 3; }
 .tl .bk { width: calc(100% - var(--c) * .08); height: calc(100% - var(--c) * .16); margin: calc(var(--c) * .035) calc(var(--c) * .04); font-size: calc(var(--c) * .5); box-shadow: 0 calc(var(--c) * .075) 0 var(--woodE), 0 calc(var(--c) * .11) calc(var(--c) * .09) rgba(0, 0, 0, .45); transition: background .12s, color .12s; }
 .tl .c b { font-weight: 900; line-height: 1.04; } .tl .c i { font-size: max(calc(9.5 * var(--u)), .38em); font-weight: 600; line-height: 1.1; }
+/* 묽은 활자(津): 물기 어린 나무. 한번 밀리면 막힐 때까지 흘러간다 */
+.tl.run .bk { color: #123a48; --ro: #1f4d5e; background: linear-gradient(170deg, #d9eff3, #8cc3d3); border-color: #4d93a8; box-shadow: 0 calc(var(--c) * .075) 0 #2f6f84, 0 calc(var(--c) * .11) calc(var(--c) * .09) rgba(0, 0, 0, .45); }
+.tl.run .bk::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 6%; height: 10%; border-radius: 50%; border-bottom: calc(var(--c) * .035) solid rgba(255, 255, 255, .8); }
 /* 쇠 활자: 틀에 나사로 박혔다 */
 .tl.fix .bk { color: #f0ead9; --ro: #d5cdb8; background: linear-gradient(170deg, #7b7a72, #55534c); border-color: #94928a; box-shadow: 0 calc(var(--c) * .03) 0 #2f2d28; height: calc(100% - var(--c) * .11); }
 .tl.fix .bk::before, .tl.fix .bk::after { content: ""; position: absolute; top: 5%; width: 8%; height: 8%; border-radius: 50%; background: #2f2d28; box-shadow: inset 0 0 0 calc(1 * var(--u)) #a5a39a; } .tl.fix .bk::before { left: 5%; } .tl.fix .bk::after { right: 5%; }
@@ -326,6 +329,8 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
 /* 넓힌 책장의 문장첩은 한 부분씩 편다 */
 .bkt { display: flex; gap: calc(8 * var(--u)); margin: calc(6 * var(--u)) 0 calc(8 * var(--u)); } .bkt .pill { font-size: calc(17 * var(--u)); padding: calc(5 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)); --ro: var(--ink2); } .bkt .pill.on { background: var(--ink); border-color: var(--ink); color: var(--page); --ro: #d9cfb8; }
 .bks.flow { display: block; columns: 3; column-gap: calc(26 * var(--u)); } .bks.flow section { break-inside: avoid; } .bks.flow h3 { margin-top: calc(4 * var(--u)); }
+/* 문장이 스물둘을 넘는 부분: 묶음이 단을 넘겨 이어지고(줄은 안 끊긴다) 줄 사이가 조금 좁다 */
+.bks.flow.cut section { break-inside: auto; } .bks.flow.cut h3 { break-after: avoid; } #ovBody .bks.flow.cut p { break-inside: avoid; margin: calc(3 * var(--u)) 0; }
 #ovBody .bks.flow p { grid-template-columns: minmax(calc(101 * var(--u)), max-content) minmax(0, 1fr); }
 
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */
@@ -1425,6 +1430,8 @@ const ST = (() => {
     glide: [U(0, 150, { a: .26, lo: [.15, .45], env: [[0, .2], [.3, 1], [1, .5]] }), H(156, .32, { d: 8, lo: .5, snap: .5 })],
     // 내 자리에 든다(血의 판: 문장의 빈자리에 내가 서면 그 문장이 선다): 톡 앉고 따뜻하게 한 번 부푼다
     seat: [H(0, .34, { d: 7, lo: .35, snap: .4 }), U(26, 150, { a: .3, lo: [.35, .75], env: 'bell' })],
+    // 묽은 활자가 흘러간다(津): 손끝에서 톡 떨어져 나가 물결이 멀어지다가, 저만치서 가볍게 톡 닿는다
+    run: [H(0, .4, { d: 6, lo: .2, snap: .7 }), U(16, 170, { a: .3, lo: [.3, .08], env: 'down', beat: 22, depth: .8 }), H(204, .22, { d: 5, lo: .12, snap: .5 })],
     unbar: [U(0, 90, { a: .3, lo: .5, env: 'up', rough: .9 }), H(96, .7, { d: 9, lo: .6, snap: .8 }), H(150, .3, { d: 6, lo: .3 })],
     print: [H(0, .82, { d: 18, lo: .8, snap: .6 }), ...[0, 1, 2, 3].map(i => U(120 + i * 90, 86, { a: .36, lo: .25, env: 'bell', rough: .9, pan: i % 2 ? [.7, -.7] : [-.7, .7] })), G(540, 160, { n: 10, a: .4, d: 3, lo: .05, wild: .4, pace: .7, env: 'up' }), H(704, .34, { d: 4, lo: 0, snap: .6 })],
   });
@@ -1446,7 +1453,7 @@ const ST = (() => {
                 ring:참이면 끝 칸이 첫 칸에 맞닿은 고리(솥도 장부도 없다. 방울이 끝없이 돈다. lock 의 0 은 끝에서 첫 칸으로 넘어가는 이음매),
                 bare:참이면 대롱 없이 길만 있다(脈 밖을 도는 衛氣. 그림만 다르다) }
      at 에서 go 를 따라간 칸들이 관이다. pot 이면 첫 칸이 솥, end 가 있으면 끝 칸이 그 장부. into 면 끝 칸이 다른 관의 그 칸에 맞닿는다(同源이라야 넘어간다).
-   판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일]
+   판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일] · run:'津'(묽은 활자: 한번 밀리면 막힐 때까지 흘러간다) · dry:'일'(고인 물을 빼는 일. 안 적으면 行津)
    일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감) · 滑(미끄러진다: 한번 가면 막힐 때까지 간다). 나머지는 판의 문 · 관이 이름으로 가리킨다.
    self:'氣' 를 적은 판에는 그 글자의 활자가 없다. 내가 선 자리가 그 글자로 읽힌다(빈자리에 내가 서면 문장이 서고, 떠나면 꺼진다).
 
@@ -1637,6 +1644,13 @@ const ST = (() => {
       if (line.length) {
         S2.t = s.t.slice(); S2.o = s.o.slice();
         line.forEach(([a, i]) => { S2[a][i] = nxt(L, S2[a][i], d); ev[a === 't' ? 'push' : 'clot'].push(i); });
+        // 묽은 활자(run:'津'): 밀리면 막힐 때까지 흘러간다. 줄의 앞엣것부터 보낸다(걸쭉한 활자는 민 만큼만 간다)
+        if (L.run) for (let n = line.length - 1; n >= 0; n--) {
+          const i = line[n][1]; if (line[n][0] !== 't' || L.run.indexOf(L.w[i]) < 0) continue;
+          let c = S2.t[i], far = 0;
+          for (;;) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || q === L.sea || L.gate[q] >= 0 || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
+          if (far) { S2.t[i] = c; (ev.run = ev.run || []).push([i, far]); }
+        }
       }
       S2.me = to;
     }
@@ -1651,8 +1665,8 @@ const ST = (() => {
       while (c !== L.sea && L.tube[c] < 0) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || shut(L, E2, q) || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
       if (far) { S2.me = c; ev.slide = far; if (self && sync()) E2 = reread(S2.t); }
     }
-    // 고인 물은 行津이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
-    if (S2.p.length && E2['行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
+    // 고인 물은 行津(판이 dry 에 다른 일을 적었으면 그 일)이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
+    if (S2.p.length && E2[L.dry || '行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
     // 관이 흐른다: 끝 칸부터 한 칸씩
     S2.d = s.d.map(a => a.slice()); S2.got = s.got.slice(); S2.left = s.left.slice();
     const my = L.tube[S2.me]; own = my >= 0 && S2.d[Math.floor(my / 100)][my % 100] && lit(E2, L.tubes[Math.floor(my / 100)].F.ride) ? my : -1;
@@ -2424,6 +2438,99 @@ const ST = (() => {
       '. . 心 胃 肺 . . .',
       '@ . . . . . . .'], sol: 'RURDRUDRRRULLLDLLURRRLLLLUUURRRRRRR' },
   );
+  // ---------- 水液: 津과 液 · 마신 물이 가는 길 · 물을 맡은 장부 ----------
+  // run:'津' 을 적은 판에서 津 활자는 묽다. 한번 밀리면 막힐 때까지 흘러간다. 液 활자는 걸쭉해서 민 만큼만 간다
+  HW.add('f', {
+    '腠理發泄': '發泄', '汗出溱溱是謂津': '謂津',
+    '穀入氣滿': '氣滿', '淖澤注于骨': '注骨', '骨屬屈伸': '屈伸', '補益腦髓': '益髓', '皮膚潤澤是謂液': '謂液',
+    '三焦出氣': '出氣', '以溫肌肉': '溫肉', '爲其津': '爲津', '其流而不行者爲液': '爲液',
+    '飮入於胃': '飮入', '游溢精氣': '游溢', '上輸於脾': '輸脾',
+    '脾氣散精': '散精', '上歸於肺': '上肺', '通調水道': '通調',
+    '下輸膀胱': '輸膀', '水精四布': '四布', '五經幷行': '幷行',
+    '小腸主液': '主液', '大腸主津': '主津', '脾主爲胃行其津液': '脾行',
+    '三焦者決瀆之官': '決瀆', '水道出焉': '水道', '腎者胃之關也': '關門', '關門不利': ['不關門', 1],
+  });
+  HW.LEVELS.push(
+    { id: 'f1', name: '땀으로 나가는 물', tab: '汗出溱溱是謂津', ask: ['腠理發泄', '汗出溱溱是謂津'], cl: 'f1', auto: ME, run: '津',
+      say: '몸의 물은 둘이다. 津은 묽어서 한번 밀면 막힐 때까지 흘러간다. 液은 걸쭉해서 민 만큼만 간다. 땀구멍이 열려 땀으로 나가는 쪽은 어느 것인가.', h: '津 활자는 멈출 데를 보고 민다. 쇠 활자나 판의 끝에 닿아야 선다.',
+      map: [
+      '汗* 出* 溱* 溱* 是* 謂* . . 液 .',
+      '. . . . . . . . . .',
+      '腠* 理* 發* . . 泄 . 津 . .',
+      '. . . . . . . . . @',
+      '. . . . . = = = = ='],
+      tubes: [{ k: '津', at: [5, 4], go: 'RRRR', pot: 1, src: '肌膚', look: 'organ', end: '腠理', need: 1, f: { flow: '謂津', hold: '*', make: '*', turn: '', ride: '' }, lock: { 3: '發泄' } }], goal: ['發泄', '謂津'], sol: 'LULDLULL' },
+    { id: 'f2', name: '뼈로 스미는 물', tab: '皮膚潤澤是謂液', ask: ['淖澤注于骨', '骨屬屈伸', '皮膚潤澤是謂液'], cl: 'f2', auto: ME, run: '津',
+      say: '곡식이 들어 氣가 차면 걸쭉한 물이 뼈로 스민다. 腦髓로 가는 길은 문장이 서 있어 이미 흐른다. 뼈로 가는 길과 뼈마디의 문장에는 같은 글자 하나가 비어 있다.', h: '뼈 한 글자가 가로줄의 끝이자 세로줄의 머리다. 묽은 津이 길을 막고 있으면 먼저 옆으로 흘려보낸다.',
+      map: [
+      '. 淖* 澤* 注* 于* . . . . .',
+      '. . . . . 屬* . . 骨 .',
+      '穀* 入* 氣* 滿* . 屈* . . . .',
+      '. . . . . 伸* . . . @',
+      '補* 益* 腦* 髓* . . # 液 # .',
+      '. . . . . . . 津 . .',
+      '. 皮* 膚* 潤* 澤* 是* 謂* . # .',
+      '= = = = = = = = = ='],
+      tubes: [{ k: '水', at: [5, 7], go: 'LLLLL', pot: 1, src: '胃', look: 'organ', end: '骨', need: 1, stock: 1, f: { make: '氣滿' }, lock: { 4: '注骨' } }, { k: '水', at: [5, 7], go: 'RRRR', pot: 1, src: '胃', look: 'organ', end: '腦髓', need: 1, stock: 1, f: { make: '氣滿' }, lock: { 3: '益髓' } }], goal: ['注骨', '屈伸', '謂液'], sol: 'DDLLUURUURULLLRDDDDD' },
+    { id: 'f3', name: '흐르되 머문다', tab: '其流而不行者爲液', ask: ['爲其津', '其流而不行者爲液'], cl: 'f3', auto: ME, run: '津',
+      say: '三焦에서 나온 氣가 살을 데우고 살갗을 채운다. 그 물의 이름과, 흐르되 멀리 가지 않는 물의 이름이 비어 있다.', h: '津을 먼저 밀면 제자리를 지나쳐 버린다. 가지 않는 것을 먼저 앉히면 그것이 津을 받쳐 준다.',
+      map: [
+      '其* 流* 而* 不* 行* 者* 爲* . . . .',
+      '. . . . . 爲* 其* . # . .',
+      '. . . . . . . 津 . 液 .',
+      '. . . . . . . . . . @',
+      '三* 焦* 出* 氣* . 以* 溫* 肌* 肉* . .',
+      '= = = = = = = = = = ='],
+      tubes: [{ k: '津', at: [0, 5], go: 'RRRRRRRRRR', pot: 1, src: '三焦', look: 'organ', end: '皮膚', need: 1, f: { flow: '溫肉', hold: '*', make: '出氣', turn: '', ride: '' }, lock: { 9: '爲津' } }], goal: ['爲津', '爲液'], sol: 'LUURULLRDDLDLU' },
+    { id: 'f4', name: '마신 물이 오르는 길', tab: '上輸於脾', ask: ['飮入於胃', '游溢精氣', '上輸於脾'], cl: 'f4', auto: ME,
+      say: '마신 물이 가는 길의 첫 대목이다. 입으로 든 물이 어디에 먼저 들고, 精氣가 넘쳐 어디로 올라가는지 장부 두 글자가 비어 있다.', h: '먼저 드는 곳은 아래에 있고, 올려 보내는 곳은 그 위에 있다. 두 글자를 바꿔 놓기 쉽다.',
+      map: [
+      '上* 輸* 於* . . . . = =',
+      '# # # # . 胃 . = =',
+      '游* 溢* 精* . . 氣 . = =',
+      '# # # # . 脾 . = =',
+      '飮* 入* 於* . . . @ = ='],
+      tubes: [{ k: '水', at: [7, 0], go: 'DDDD', pot: 1, src: '口', look: 'vent', stock: 1, into: [1, 0], f: { turn: '飮入' } }, { k: '水', at: [8, 4], go: 'UUUU', end: '脾', need: 1, f: { flow: '游溢' }, lock: { 4: '輸脾' }, marks: [{ i: 0, han: '胃' }] }], goal: ['飮入', '游溢', '輸脾'], sol: 'ULRULLUURDDDRDLLUUURUL' },
+    { id: 'f5', name: '폐에서 물길을 고른다', tab: '上歸於肺', ask: ['脾氣散精', '上歸於肺', '通調水道'], cl: 'f5', auto: ME, self: '氣',
+      say: '脾의 氣가 精을 흩어 올린다. 그 氣가 나다. 올라간 물이 어디로 돌아가는지는 적혀 있는데, 올라간다는 글자가 둘이다.', h: '앞 판에서 脾로 올려 보낼 때 쓴 글자는 여기서 쓰지 않는다. 내가 脾의 줄에 한 번 들어서야 물이 난다.',
+      map: [
+      '= = = . 上* . 於* 肺*',
+      '= . 歸 . . 輸 . .',
+      '= . 通* 調* 水* . . .',
+      '= @ . . 道 . . .',
+      '# 脾* . 散* 精* . . .'],
+      tubes: [{ k: '水', at: [0, 3], go: 'UU', pot: 1, src: '脾', look: 'organ', stock: 1, into: [1, 0], f: { make: '散精', turn: '上肺' } }, { k: '水', at: [0, 0], go: 'RR', end: '水道', need: 1, lock: { 2: '通調' }, marks: [{ i: 0, han: '肺' }] }], goal: ['上肺', '通調'], sol: 'UURRRLLLDDRDURRRUURDRDLDLU' },
+    { id: 'f6', name: '넷으로 퍼지는 물', tab: '水精四布', ask: ['下輸膀胱', '水精四布', '五經幷行'], cl: 'f6', auto: ME,
+      say: '肺에서 고른 물이 아래로는 膀胱에 가고, 몸으로는 넷으로 퍼져 다섯 經을 나란히 간다. 숫자 둘과 방향 하나가 비어 있다.', h: '숫자 둘은 하나 차이다. 큰 수가 經에 붙는다. 膀胱은 肺보다 아래에 있다.',
+      map: [
+      '. 經* 幷* 行* . . # # = #',
+      '. . . . . 五 . @ = #',
+      '. . . 水* 精* . 布* = = =',
+      '. . 下 四 . . . . = #',
+      '. 輸* 膀* 胱* . . # # = #'],
+      tubes: [{ k: '水', at: [8, 2], go: 'UU', pot: 1, src: '肺', look: 'organ', stock: 1, bare: 1, f: { flow: '幷行', make: '四布' } }, { k: '水', at: [8, 2], go: 'L', pot: 1, src: '肺', look: 'organ', stock: 1, bare: 1, f: { flow: '幷行', make: '四布' } }, { k: '水', at: [8, 2], go: 'R', pot: 1, src: '肺', look: 'organ', stock: 1, bare: 1, f: { flow: '幷行', make: '四布' } }, { k: '水', at: [8, 2], go: 'DD', pot: 1, src: '肺', look: 'organ', stock: 1, end: '膀胱', need: 1, f: { flow: '幷行', make: '四布' }, lock: { 1: '輸膀' } }], goal: ['輸膀', '四布', '幷行'], sol: 'LLLLLLRRRRDDLLLULLUDDRRRRDRUL' },
+    { id: 'f7', name: '작은 창자 큰 창자', tab: '小腸主液', ask: ['小腸主液', '大腸主津', '脾主爲胃行其津液'], cl: 'f7', auto: ME,
+      say: '胃의 물을 대신 돌리는 장부가 있고, 걸쭉한 液을 맡은 창자와 묽은 津을 맡은 창자가 따로 있다. 줄마다 머리글자가 비어 있다.', h: '맨 윗줄부터 채운다. 걸쭉한 것은 먼저 지나는 창자가, 묽은 것은 나중 창자가 맡는다. 창자의 글자는 밑에서 밀어 올린다.',
+      map: [
+      '. 主* 爲* 胃* 行* 其* 津* 液* .',
+      '脾 # . . . . . . .',
+      '. 腸* 主* 液* . . 腸* 主* 津*',
+      '. . . . . 小 大 . .',
+      '. . . . @ . . . .',
+      '= = = = = = = = ='],
+      tubes: [{ k: '水', at: [0, 5], go: 'RRRRRRRR', pot: 1, src: '胃', look: 'organ', end: '大腸', need: 1, stock: 1, f: { make: '脾行' }, lock: { 6: '主液', 7: '主津' }, marks: [{ i: 6, han: '小腸' }] }], goal: ['主液', '主津', '脾行'], sol: 'RRRULDLULLLDLLUUUDDDRRULDLUR' },
+    { id: 'f8', name: '빗장이 굳으면 고인다', tab: '腎者胃之關也', ask: ['腎者胃之關也', '水道出焉'], cl: 'f8', auto: ME, dry: '關門',
+      say: '腎은 胃의 빗장이다. 빗장이 굳었다는 병의 문장이 서 있어 물이 고였다. 그 문장의 글자를 빼서 제자리에 세우면 고인 물이 빠진다.', h: '병의 문장 머리글자가 腎의 줄에 빠진 그 글자다. 물이 다 빠지면 물 한 글자를 물길의 줄 머리로 가져간다.',
+      map: [
+      '三* 焦* 者* 決* 瀆* 之* 官* . . . .',
+      '. 道* 出* 焉* . 腎* 者* 胃* 之* . 也*',
+      '. . . . . . . . . . .',
+      '. . ~ . 關 門* 不* 利* . . @',
+      '. ~ 水 ~ . . . . . . .',
+      '. . ~ . . . . . . . .',
+      '= = = = = = = = = = ='],
+      tubes: [{ k: '水', at: [0, 6], go: 'RRRRRRRRRR', pot: 1, src: '胃', look: 'organ', end: '膀胱', need: 1, stock: 1, f: { make: '決瀆' }, lock: { 4: '關門', 9: '水道' }, marks: [{ i: 4, han: '腎' }] }], goal: ['關門', '水道'], sol: 'LLDLLLLULURRRRRDRULLLLLLDDLLDLUUU' },
+  );
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 /* 살아 있는 활자 — 셋째 책장(血 · 水液)의 독음 · 뜻 · 원문 · 까닭 · 떠올리기.
@@ -2434,7 +2541,8 @@ const ST = (() => {
 
   // ---------- 독음 ----------
   Object.assign(HW.RD, { 取: '취', 汁: '즙', 變: '변', 而: '이', 赤: '적', 是: '시', 謂: '위', 泌: '비', 液: '액', 視: '시', 足: '족', 步: '보', 掌: '장', 握: '악', 指: '지', 和: '화', 乃: '내', 居: '거', 非: '비', 運: '운', 諸: '제', 皆: '개', 屬: '속', 藏: '장', 臥: '와', 歸: '귀', 沛: '패', 盈: '영', 食: '식', 經: '경',
-    燥: '조', 四: '사', 末: '말', 白: '백', 黃: '황', 黑: '흑' });
+    燥: '조', 四: '사', 末: '말', 白: '백', 黃: '황', 黑: '흑',
+    溱: '진', 滿: '만', 淖: '뇨', 澤: '택', 骨: '골', 屈: '굴', 伸: '신', 補: '보', 益: '익', 腦: '뇌', 髓: '수', 潤: '윤', 流: '류', 飮: '음', 游: '유', 溢: '일', 輸: '수', 散: '산', 調: '조', 布: '포', 幷: '병', 小: '소', 大: '대', 決: '결', 瀆: '독', 官: '관', 焉: '언', 關: '관', 也: '야', 口: '구' });
 
   // ---------- 뜻 ----------
   // [독음, 뜻, 판에서 일어나는 일]
@@ -2462,12 +2570,43 @@ const ST = (() => {
     '食氣入胃': ['식기입위', '먹은 것의 氣가 胃로 들어간다', '내가 서 있는 동안 첫째 문이 열린다'],
     '濁氣歸心': ['탁기귀심', '흐린 氣가 心으로 돌아간다', '내가 서 있는 동안 둘째 문이 열린다'],
     '經氣歸于肺': ['경기귀우폐', '經을 흐르는 氣가 肺로 돌아간다', '내가 서 있는 동안 셋째 문이 열린다'],
+    '腠理發泄': ['주리발설', '땀구멍이 열려 샌다', '腠理 앞의 빗장이 열린다'],
+    '汗出溱溱是謂津': ['한출진진시위진', '줄줄 나는 땀, 이것이 津이다', '살갗 밑의 물이 흐른다'],
+    '穀入氣滿': ['곡입기만', '곡식이 들어 氣가 찬다', '처음부터 서 있다. 胃가 물을 낸다'],
+    '淖澤注于骨': ['뇨택주우골', '걸쭉한 것이 뼈로 스민다', '뼈 앞의 빗장이 열린다'],
+    '骨屬屈伸': ['골속굴신', '뼈마디가 굽고 펴진다', '뼈로 가는 줄과 한 글자를 나눠 쓴다'],
+    '補益腦髓': ['보익뇌수', '腦髓를 채워 보탠다', '처음부터 서 있다. 腦髓가 물을 받는다'],
+    '皮膚潤澤是謂液': ['피부윤택시위액', '살갗이 윤난다, 이것이 液이다', '끝 글자가 놓여야 판이 풀린다'],
+    '三焦出氣': ['삼초출기', '三焦에서 氣가 나온다', '처음부터 서 있다. 三焦가 물을 낸다'],
+    '以溫肌肉': ['이온기육', '그것으로 살을 데운다', '처음부터 서 있다. 물이 살을 지나간다'],
+    '爲其津': ['위기진', '그것이 津이 된다', '皮膚 앞의 빗장이 열린다'],
+    '其流而不行者爲液': ['기류이불행자위액', '흐르되 가지 않는 것이 液이다', '液이 앉으면 흘러온 津이 거기 멎는다'],
+    '飮入於胃': ['음입어위', '마신 것이 胃에 든다', '입에서 내려온 물이 胃로 넘어간다'],
+    '游溢精氣': ['유일정기', '精氣가 떠올라 넘친다', '胃의 물이 위로 흐른다'],
+    '上輸於脾': ['상수어비', '위로 脾에 실어 보낸다', '脾 앞의 빗장이 열린다'],
+    '脾氣散精': ['비기산정', '脾의 氣가 精을 흩는다', '내가 서는 걸음에 脾가 물을 낸다'],
+    '上歸於肺': ['상귀어폐', '위로 肺에 돌아간다', '올라온 물이 肺로 넘어간다'],
+    '通調水道': ['통조수도', '물길을 틔우고 고른다', '水道 앞의 빗장이 열린다'],
+    '下輸膀胱': ['하수방광', '아래로 膀胱에 실어 보낸다', '膀胱 앞의 빗장이 열린다'],
+    '水精四布': ['수정사포', '물의 精이 네 쪽으로 퍼진다', '肺에서 물이 네 갈래로 난다'],
+    '五經幷行': ['오경병행', '다섯 經을 나란히 간다', '네 갈래의 물이 함께 한 칸씩 간다'],
+    '小腸主液': ['소장주액', '小腸은 液을 맡는다', '小腸의 빗장이 열린다'],
+    '大腸主津': ['대장주진', '大腸은 津을 맡는다', '大腸의 빗장이 열린다'],
+    '脾主爲胃行其津液': ['비주위위행기진액', '脾가 胃 대신 津液을 돌린다', '胃가 물을 낸다'],
+    '三焦者決瀆之官': ['삼초자결독지관', '三焦는 도랑을 트는 벼슬이다', '처음부터 서 있다. 胃가 물을 낸다'],
+    '水道出焉': ['수도출언', '물길이 거기서 나온다', '膀胱 앞의 빗장이 열린다'],
+    '腎者胃之關也': ['신자위지관야', '腎은 胃의 빗장이다', '腎의 빗장이 열리고 고인 물이 빠진다'],
+    '關門不利': ['관문불리', '빗장이 잘 여닫히지 않는다', '병의 문장. 물이 고여 있다'],
   });
   HW.BOOK.push(
     { pg: 2, t: '피가 생기는 길', c: '中焦의 즙이 붉게 바뀐다. 營氣가 津液을 걸러 脈에 붓는다', s: ['中焦受氣取汁', '變化而赤', '是謂血', '泌其津液', '注之於脈', '化以爲血'] },
     { pg: 2, t: '먹은 氣가 가는 차례', c: '胃에 들어가, 흐린 것은 心으로, 經을 따라 肺로', s: ['食氣入胃', '濁氣歸心', '經氣歸于肺'] },
     { pg: 2, t: '피가 하는 일', c: '적신다. 받아야 보고 걷고 쥐고 집는다. 고르면 神이 머문다', s: ['血主濡之', '肝受血而能視', '足受血而能步', '掌受血而能握', '指受血而能攝', '血脈和利', '精神乃居'] },
     { pg: 2, t: '피가 도는 길', c: '氣가 밀고, 心에 딸리고, 肝이 간직한다. 세 가지가 갖춰져야 돈다', s: ['血非氣不運', '諸血者皆屬于心', '肝藏血心行之', '人臥血歸於肝', '心氣充沛', '營血充盈', '脈道通利'] },
+    { pg: 2, t: '津과 液', c: '묽으면 津, 걸쭉하면 液', s: ['腠理發泄', '汗出溱溱是謂津', '穀入氣滿', '淖澤注于骨', '骨屬屈伸', '補益腦髓', '皮膚潤澤是謂液', '三焦出氣', '以溫肌肉', '爲其津', '其流而不行者爲液'] },
+    { pg: 2, t: '물을 맡은 장부', c: '돌리고 맡고 여닫는다', s: ['脾主爲胃行其津液', '小腸主液', '大腸主津', '三焦者決瀆之官', '水道出焉', '腎者胃之關也'] },
+    { pg: 2, ill: true, t: '병이 된 문장', c: '짙은 붉은빛으로 켜진다', s: ['關門不利'] },
+    { pg: 2, t: '마신 물이 가는 길', c: '胃 · 脾 · 肺 · 온몸', s: ['飮入於胃', '游溢精氣', '上輸於脾', '脾氣散精', '上歸於肺', '通調水道', '下輸膀胱', '水精四布', '五經幷行'] },
   );
   // 꼴만 문장인 것의 까닭(따로 적지 않은 것은 한 글자만 다른 교재의 문장을 일러 준다)
   Object.assign(HW.WHY, {
@@ -2483,6 +2622,17 @@ const ST = (() => {
     '濁氣歸胃': '교재에 없는 문장이다. 胃에서 나온 흐린 氣는 心으로 돌아간다.',
     '經氣歸于心': '교재에 없는 문장이다. 經을 흐르는 氣는 肺로 돌아간다. 心은 그 앞이다.',
     '經氣歸于胃': '교재에 없는 문장이다. 經을 흐르는 氣는 肺로 돌아간다.',
+    '汗出溱溱是謂液': '교재에 없는 문장이다. 땀으로 나가는 것은 묽은 津이다. 液은 뼈와 腦髓로 스민다.',
+    '皮膚潤澤是謂津': '교재에 없는 문장이다. 뼈에 스미고 살갗을 윤나게 하는 것은 걸쭉한 液이다.',
+    '爲其液': '교재에 없는 문장이다. 살을 데우고 살갗을 채우는 것은 묽은 津이다.',
+    '其流而不行者爲津': '교재에 없는 문장이다. 흐르되 멀리 가지 않는 것은 液이다. 津은 멀리 간다.',
+    '飮入於脾': '교재에 없는 문장이다. 마신 것은 먼저 胃에 든다. 脾는 그다음에 올려 받는다.',
+    '上輸於胃': '교재에 없는 문장이다. 胃에서 넘친 精氣를 올려 받는 데는 脾다.',
+    '上輸於肺': '교재에 없는 문장이다. 脾로는 실어 보내고(輸), 肺로는 돌아간다(歸).',
+    '水精五布': '교재에 없는 문장이다. 퍼지는 것은 넷이다. 다섯은 나란히 가는 經이다.',
+    '四經幷行': '교재에 없는 문장이다. 나란히 가는 經은 다섯이다. 넷은 퍼지는 갈래다.',
+    '大腸主液': '교재에 없는 문장이다. 걸쭉한 液은 작은 창자(小腸)가 맡는다.',
+    '小腸主津': '교재에 없는 문장이다. 묽은 津은 큰 창자(大腸)가 맡는다.',
   });
   Object.assign(HW.CLASSIC, {
     e1: C('中焦受氣取汁, 變化而赤, 是謂血.', '중초수기취즙 변화이적 시위혈', '靈樞 決氣', '영추 결기', '中焦가 氣를 받아 즙을 얻고, 그것이 바뀌어 붉어진 것을 피라고 한다.'),
@@ -2493,11 +2643,21 @@ const ST = (() => {
     e6: C('肝藏血, 心行之. 人動則血運於諸經, 人靜則血歸於肝臟.', '간장혈 심행지 인동즉혈운어제경 인정즉혈귀어간장', '素問 五臟生成 王冰 注', '소문 오장생성 왕빙 주', '肝은 피를 간직하고 心이 그것을 보낸다. 사람이 움직이면 피가 여러 經으로 가고, 가만히 있으면 피가 肝으로 돌아간다.'),
     e7: C('心主身之血脈.', '심주신지혈맥', '素問 痿論', '소문 위론', '心은 온몸의 피와 脈을 맡는다.'),
     e8: C('食氣入胃, 濁氣歸心, 淫精于脈. 脈氣流經, 經氣歸于肺, 肺朝百脈, 輸精于皮毛.', '식기입위 탁기귀심 음정우맥 맥기류경 경기귀우폐 폐조백맥 수정우피모', '素問 經脈別論', '소문 경맥별론', '먹은 것의 氣가 胃에 들어가면 흐린 氣는 心으로 돌아가 精을 脈에 적신다. 脈의 氣는 經을 따라 흘러 肺로 돌아가고, 肺는 모든 脈을 모아 精을 살갗과 털로 보낸다.'),
+    f1: C('腠理發泄, 汗出溱溱, 是謂津.', '주리발설 한출진진 시위진', '靈樞 決氣', '영추 결기', '땀구멍이 열려 땀이 줄줄 나오는 것을 津이라 한다.'),
+    f2: C('穀入氣滿, 淖澤注于骨, 骨屬屈伸, 泄澤, 補益腦髓, 皮膚潤澤, 是謂液.', '곡입기만 뇨택주우골 골속굴신 설택 보익뇌수 피부윤택 시위액', '靈樞 決氣', '영추 결기', '곡식이 들어 氣가 가득 차면 걸쭉하고 윤기 있는 것이 뼈로 흘러들어 뼈마디가 굽고 펴지며, 윤기가 배어 나와 腦髓를 채우고 살갗을 윤나게 한다. 이것을 液이라 한다.'),
+    f3: C('三焦出氣, 以溫肌肉, 充皮膚, 爲其津, 其流而不行者爲液.', '삼초출기 이온기육 충피부 위기진 기류이불행자위액', '靈樞 五癃津液別', '영추 오륭진액별', '三焦에서 나온 氣가 살을 데우고 살갗을 채우는 것이 津이 되고, 흐르되 멀리 가지 않는 것이 液이 된다.'),
+    f4: C('飮入於胃, 游溢精氣, 上輸於脾.', '음입어위 유일정기 상수어비', '素問 經脈別論', '소문 경맥별론', '마신 것이 胃에 들어가면 精氣가 떠올라 넘쳐 위로 脾에 실려 간다.'),
+    f5: C('脾氣散精, 上歸於肺, 通調水道.', '비기산정 상귀어폐 통조수도', '素問 經脈別論', '소문 경맥별론', '脾의 氣가 精을 흩어 위로 肺에 돌려보내면, 肺가 물길을 틔우고 고른다.'),
+    f6: C('下輸膀胱, 水精四布, 五經幷行.', '하수방광 수정사포 오경병행', '素問 經脈別論', '소문 경맥별론', '아래로는 膀胱에 실어 보내고, 물의 精은 넷으로 퍼져 다섯 經을 나란히 간다.'),
+    f7: C('脾主爲胃行其津液者也.', '비주위위행기진액자야', '素問 厥論', '소문 궐론', '脾는 胃를 대신해 그 津液을 돌리는 일을 맡는다.'),
+    f8: C('腎者胃之關也, 關門不利, 故聚水而從其類也.', '신자위지관야 관문불리 고취수이종기류야', '素問 水熱穴論', '소문 수열혈론', '腎은 胃의 빗장이다. 빗장이 굳어 잘 여닫히지 않으면 물이 모여 제 무리를 따라 고인다.'),
     kan3: C('奪血者無汗, 奪汗者無血.', '탈혈자무한 탈한자무혈', '靈樞 營衛生會', '영추 영위생회', '피를 많이 잃은 사람은 땀을 내지 말고, 땀을 많이 흘린 사람은 피를 내지 말라.'),
   });
   HW.QUIZ.push(
     ['變化而赤', 3, '中焦의 즙이 바뀌어 띠는 빛깔', '赤白黃黑'], ['化以爲血', 3, '營氣가 津液을 脈에 부어 되는 것', '血津氣精'], ['掌受血而能握', 5, '손바닥이 피를 받아 하는 일', '握攝步視'], ['血脈和利', 2, '피와 脈이 이러해야 精神이 머문다', '和通充盈'],
     ['諸血者皆屬于心', 6, '모든 피가 딸린 장부', '心肝脾肺'], ['人臥血歸於肝', 5, '사람이 누우면 피가 돌아가는 장부', '肝心脾腎'], ['心氣充沛', 3, '心의 氣가 넉넉하다고 적을 때의 끝 글자', '沛盈利和'], ['濁氣歸心', 3, '먹은 것에서 난 흐린 氣가 돌아가는 장부', '心肺肝胃'],
+    ['汗出溱溱是謂津', 6, '땀구멍이 열려 땀으로 나가는 묽은 물', '津液血精'], ['皮膚潤澤是謂液', 6, '뼈로 스미고 살갗을 윤나게 하는 걸쭉한 물', '液津血氣'], ['其流而不行者爲液', 7, '흐르되 멀리 가지 않는 물의 이름', '液津血汗'], ['上輸於脾', 3, '胃에서 넘친 精氣를 올려 받는 장부', '脾肺胃腎'],
+    ['上歸於肺', 1, '脾가 흩은 精이 肺로 올라갈 때 쓰는 글자', '歸輸注入'], ['水精四布', 2, '물의 精이 퍼지는 갈래의 수', '四五三六'], ['小腸主液', 0, '걸쭉한 液을 맡은 창자의 머리글자', '小大胃脾'], ['腎者胃之關也', 0, '胃의 빗장이 되는 장부', '腎脾肺肝'],
   );
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -2554,8 +2714,8 @@ function BOARD(L) {
     // 솥이 없는 관은 첫 칸의 바깥 가장자리에서 시작한다(판 끝이면 밖에서 이어져 들어오는 것처럼 보이고, 안쪽이면 막힌 끝으로 보인다)
     let in0 = pts;
     if (T.pot < 0 && !T.ring) { const p = pts[0], q = pts[1], ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), out = p[0] + ux * U < 0 || p[0] + ux * U > w || p[1] + uy * U < 0 || p[1] + uy * U > h, e = n => [p[0] + ux * n, p[1] + uy * n]; in0 = [e(out ? 30 : 21)].concat(pts.slice(1)); pts[0] = e(out ? 30 : 27); }
-    // 장부도 이음새도 없는 끝은 마지막 칸을 다 채운다
-    if (T.end < 0 && !T.into && !T.ring) { const n = pts.length - 1, p = pts[n], q = mid(L, T.cells[T.cells.length - 2]), ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), z = [p[0] + ux * 30, p[1] + uy * 30]; if (in0 !== pts) in0[n] = z; pts[n] = z; }
+    // 장부도 이음새도 없는 끝은 마지막 칸을 다 채운다(솥에서 한 칸만 나온 관이면 앞 점이 솥이다)
+    if (T.end < 0 && !T.into && !T.ring) { const n = pts.length - 1, p = pts[n], q = pts[n - 1], ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), z = [p[0] + ux * 30, p[1] + uy * 30]; if (in0 !== pts) in0[n] = z; pts[n] = z; }
     // 고리로 도는 관은 끝을 처음에 잇는다. 脈 밖으로 다니는 길(bare)은 대롱 없이 자국만 그린다
     const Z = T.ring ? 'Z' : '';
     s += `<g class="tube ${tcls(T.k)}${T.ring ? ' ring' : ''}${T.bare ? ' bare' : ''}" data-t="${k}"><path class="t0" d="${pathOf(pts)}${Z}"/><path class="t1" d="${pathOf(in0)}${Z}"/><path class="t2" d="${pathOf(in0)}${Z}"/></g>`;
@@ -2698,7 +2858,7 @@ function drawBoard() {
   });
   if (L.sea >= 0) lab(L.sea, '氣海', 'lsea');
   const gates = L.gates.map(g => lab(g.c, g.han, 'lgate g-' + (g.look || 'stone'))), homes = L.homes.map(h => lab(h.c, h.han, 'lhome'));
-  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : '') + (i === L.selfI ? ' self' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
+  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : '') + (i === L.selfI ? ' self' : '') + (L.run && !L.fix[i] && L.run.indexOf(w) >= 0 ? ' run' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
   G.els.t.forEach((e, i) => { e.dataset.i = i; }); G.els.me = mv.appendChild(node('me', `<div class="in">${CLOUD()}</div>`));
   fit();
 }
@@ -2724,10 +2884,13 @@ function spots() {
 function dropAt(k, i, from) { const T = G.L.tubes[k], e = node('dp', DROP(T.k)); if (from !== undefined && from >= 0) setAt(e, from); else setAt(e, T.cells[i]); $('mv').insertBefore(e, G.els.me); G.dm.set(dkey(k, i), e); if (from >= 0) { e.classList.add('born'); void e.offsetWidth; e.classList.remove('born'); setAt(e, T.cells[i]); } return e; }
 // 방울 그림을 상태에 맞춘다(되돌리기 · 처음부터)
 function syncDrops() { G.L.tubes.forEach((T, k) => T.cells.forEach((c, i) => { const e = G.dm.get(dkey(k, i)); if (G.S.d[k][i]) { if (!e) dropAt(k, i); else setAt(e, c); } else if (e) { e.remove(); G.dm.delete(dkey(k, i)); } })); }
+// 묽은 활자가 far 칸을 흘러가는 데 걸리는 시간(초)
+const runSec = far => Math.min(.1 + far * .045, .36);
 // 상태를 통째로 그린다. r 은 방금 한 걸음(없으면 자리만 맞춘다)
 function paint(r) {
   const L = G.L, S = G.S, E = G.R.E, els = G.els;
-  els.t.forEach((e, i) => { const c = S.t[i]; setAt(e, c < 0 ? -1 - c : c); e.classList.toggle('mold', c < 0); }); els.o.forEach((e, i) => setAt(e, S.o[i]));
+  const ran = new Map(r && r.ev.run || []);              // 흘러간 활자는 간 만큼 길게 미끄러진다
+  els.t.forEach((e, i) => { const c = S.t[i]; e.style.transitionDuration = ran.has(i) && !JU.fast ? runSec(ran.get(i)) + 's' : ''; setAt(e, c < 0 ? -1 - c : c); e.classList.toggle('mold', c < 0); }); els.o.forEach((e, i) => setAt(e, S.o[i]));
   const wet = new Set(S.p); els.p.forEach((e, i) => { setAt(e, L.p0[i]); e.classList.toggle('dry', !wet.has(L.p0[i])); });
   if (r) flowDrops(r.ev); else syncDrops();
   // 문장: 빛나는 활자, 병이 된 활자
@@ -2775,7 +2938,7 @@ function flowDrops(ev) {
     if (!e) return; G.dm.delete(dkey(k, i));
     if (what === 'flow') { setAt(e, T.cells[i2]); G.dm.set(dkey(k2, i2), e); }
     else if (what === 'into') { setAt(e, L.tubes[k2].cells[i2]); G.dm.set(dkey(k2, i2), e); setTimeout(() => { if (e.isConnected) e.innerHTML = DROP(L.tubes[k2].k); const m = JU.mid(e); JU.burst(m.x, m.y, { n: 8, colors: k2 === 0 && L.tubes[k2].k === '津' ? WATER : BLOOD, speed: 90, life: 380, size: 2.6 }); }, JU.fast ? 0 : 70); }
-    else if (what === 'got') { setAt(e, T.end); e.classList.add('in'); setTimeout(() => e.remove(), JU.fast ? 0 : 260); const h = $('bg').querySelector(`.org[data-t="${k}"] .in`); JU.punch(h, { s: 1.22, ms: 260 }); n++; }
+    else if (what === 'got') { setAt(e, T.end); e.classList.add('in'); setTimeout(() => e.remove(), JU.fast ? 0 : 260); const h = $('bg').querySelector(`.org:not(.src)[data-t="${k}"] .in`); JU.punch(h, { s: 1.22, ms: 260 }); n++; }
     else if (what === 'leak') { const r = tearSide(L, T, i); e.classList.add('out', 'o' + r); setTimeout(() => e.remove(), JU.fast ? 0 : 620); }
   });
   // 어긋나면 상태가 맞다
@@ -2789,7 +2952,7 @@ const litFeel = n => { for (let i = 0; i < n; i++) JU.feel('tap', { at: i * .085
 // ---------- 이 놀이에만 있는 소리(모두 합성. 물소리는 kit/water.js) ----------
 // 글자마다 제 음이 있어서 문장마다 제 가락이 난다. 같은 글자는 늘 같은 음이다
 // 처음 열여섯 판의 글자는 손으로 고른 음이고, 그 뒤에 더한 글자는 글자 번호에서 음을 얻는다
-const TONE = { 氣: 7, 血: 3, 津: 5, 精: 8, 汗: 9, 能: 5, 不: 1, 生: 9, 行: 6, 攝: 4, 養: 8, 載: 10, 爲: 5, 我: 10, 之: 6, 帥: 10, 母: 8, 宅: 7, 主: 2, 則: 5, 滯: 2, 瘀: 0, 水: 5, 停: 2, 阻: 0, 可: 6, 化: 8, 同: 7, 源: 10, 乙: 7, 癸: 4, 肝: 6, 腎: 3, 隨: 4, 脫: 0 };
+const TONE = { 氣: 7, 血: 3, 津: 5, 精: 8, 汗: 9, 能: 5, 不: 1, 生: 9, 行: 6, 攝: 4, 養: 8, 載: 10, 爲: 5, 我: 10, 之: 6, 帥: 10, 母: 8, 宅: 7, 主: 2, 則: 5, 滯: 2, 瘀: 0, 水: 5, 停: 2, 阻: 0, 可: 6, 化: 8, 同: 7, 源: 10, 乙: 7, 癸: 4, 肝: 6, 腎: 3, 隨: 4, 脫: 0, 輸: 3 };
 const tone = c => TONE[c] === undefined ? c.codePointAt(0) % 11 : TONE[c];
 Object.assign(JU.SFX, {
   // 숨결: 氣가 관 속을 지나간다
@@ -2858,9 +3021,11 @@ function stir(d, r, old) {
   const L = G.L, ev = r.ev, S = G.S, on = G.els.me; let said = false;      // on: 내가 선 쪽 손에 온다
   // 걸음과 밀기
   if (ev.push.length || ev.clot.length) {
-    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
+    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel(ev.run ? 'run' : 'push', { on }); }
     ev.push.forEach(i => JU.squash(G.els.t[i].firstChild, { k: .07, ms: 150 }));
   } else if (!ev.ride) JU.play('fluff', { g: .08 });
+  // 묽은 활자(津)가 흘러간다: 물결 소리가 멀어지다가 막힌 데서 톡 닿는다. 멀리 갈수록 늦게 닿는다
+  if (ev.run) { const far = Math.max.apply(null, ev.run.map(q => q[1])), at = JU.fast ? .03 : runSec(far); JU.play('whoosh', { g: .06 + Math.min(far, 6) * .01, dur: at + .05, at: .02 }); JU.play('drip', { f: 720 - Math.min(far, 6) * 30, g: .17, at }); JU.play('type', { f: 480 + (tone(L.w[ev.run[0][0]]) || 5) * 32, g: .2, at }); }
   // 미끄러짐(慓疾滑利): 한 걸음에 막히는 데까지 간다. 멀리 갈수록 바람 소리가 길다
   if (ev.slide) { JU.play('whoosh', { g: .09 + Math.min(ev.slide, 6) * .012, dur: .1 + Math.min(ev.slide, 6) * .03, up: true, at: .03 }); JU.feel('glide', { on }); G.els.me.style.transitionDuration = JU.fast ? '' : Math.min(.1 + ev.slide * .035, .3) + 's'; } else G.els.me.style.transitionDuration = '';
   JU.squash(G.els.me.firstChild, { k: .1, ms: 150 });
@@ -3010,7 +3175,8 @@ function openBook(part) {
   // 넓힌 책장은 문장이 많아 한 부분씩 편다: 풀고 있는 판의 부분, 처음 화면에서는 다음에 찍을 줄의 부분
   const ps = pg ? q.parts.filter(x => all.some(b => of(b) === x)) : [], nx = q.lv.find(k => !db.done[LV[k].id]), want = turn ? part : G.L ? G.L.id[0] : nx === undefined ? '' : LV[nx].id[0], p = ps.length < 2 ? '' : ps.indexOf(want) >= 0 ? want : ps[0];
   const tabs = p ? `<div class="bkt">${ps.map(x => `<button class="pill${x === p ? ' on' : ''}" data-act="bookpart" data-p="${x}" data-k="bp${x}"${x === p ? ' aria-current="true"' : ''}>${rb(HW.PARTS[x].han, HW.PARTS[x].ko)}</button>`).join('')}</div>` : '';
-  const html = `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}${tabs}<div class="bks${pg ? ' flow' : ''}">${all.filter(b => !p || of(b) === p).map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
+  const shown = all.filter(b => !p || of(b) === p);          // 문장이 스물둘을 넘는 부분은 묶음이 단을 넘겨 이어진다(cut)
+  const html = `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}${tabs}<div class="bks${pg ? ' flow' + (shown.reduce((n, b) => n + b.s.length, 0) > 22 ? ' cut' : '') : ''}">${shown.map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
   if (!turn) return ov('book', html);
   $('ovBody').innerHTML = html; $('ovBody').scrollTop = 0; sync(); const b = $('ovBody').querySelector(`[data-k="bp${p}"]`); if (b) { if (PD.on) PD.set(b, false, true); else b.focus({ preventScroll: true }); }
 }
@@ -3023,7 +3189,8 @@ function openHow() {
     <li>한 글자를 두 문장이 나눠 써도 된다.</li>
     <li>심장이나 방광에 방울을 채우거나 ${rb('氣海', '기해')}에 닿으면 풀린다. 둘 다 있으면 둘 다 한다.</li>
     <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li>${SP.length > 1 ? `
-    <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}</ol>
+    <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}${LV.some(l => l.run) ? `
+    <li>물빛이 도는 활자는 <b>묽은 물</b>이다. 한번 밀리면 막힐 때까지 흘러간다. 멈출 데를 보고 민다.</li>` : ''}</ol>
     <p class="fine"><b>훈수</b>는 세 번까지: 실마리, 놓을 자리, 풀이. 둘째부터는 도움을 받은 것으로 적히고 책장에 먹이 옅게 찍힌다. <b>문장첩</b>도 도움이다.</p>
     <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리${SP.length > 1 ? ' · 처음 화면에서 <b>[</b> <b>]</b> 책장 넘기기' : ''}. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}.</p>

@@ -49,8 +49,8 @@ function BOARD(L) {
     // 솥이 없는 관은 첫 칸의 바깥 가장자리에서 시작한다(판 끝이면 밖에서 이어져 들어오는 것처럼 보이고, 안쪽이면 막힌 끝으로 보인다)
     let in0 = pts;
     if (T.pot < 0 && !T.ring) { const p = pts[0], q = pts[1], ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), out = p[0] + ux * U < 0 || p[0] + ux * U > w || p[1] + uy * U < 0 || p[1] + uy * U > h, e = n => [p[0] + ux * n, p[1] + uy * n]; in0 = [e(out ? 30 : 21)].concat(pts.slice(1)); pts[0] = e(out ? 30 : 27); }
-    // 장부도 이음새도 없는 끝은 마지막 칸을 다 채운다
-    if (T.end < 0 && !T.into && !T.ring) { const n = pts.length - 1, p = pts[n], q = mid(L, T.cells[T.cells.length - 2]), ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), z = [p[0] + ux * 30, p[1] + uy * 30]; if (in0 !== pts) in0[n] = z; pts[n] = z; }
+    // 장부도 이음새도 없는 끝은 마지막 칸을 다 채운다(솥에서 한 칸만 나온 관이면 앞 점이 솥이다)
+    if (T.end < 0 && !T.into && !T.ring) { const n = pts.length - 1, p = pts[n], q = pts[n - 1], ux = Math.sign(p[0] - q[0]), uy = Math.sign(p[1] - q[1]), z = [p[0] + ux * 30, p[1] + uy * 30]; if (in0 !== pts) in0[n] = z; pts[n] = z; }
     // 고리로 도는 관은 끝을 처음에 잇는다. 脈 밖으로 다니는 길(bare)은 대롱 없이 자국만 그린다
     const Z = T.ring ? 'Z' : '';
     s += `<g class="tube ${tcls(T.k)}${T.ring ? ' ring' : ''}${T.bare ? ' bare' : ''}" data-t="${k}"><path class="t0" d="${pathOf(pts)}${Z}"/><path class="t1" d="${pathOf(in0)}${Z}"/><path class="t2" d="${pathOf(in0)}${Z}"/></g>`;

@@ -111,6 +111,9 @@ h1 span:last-of-type .lt { font-style: normal; }
 #mv .tl { z-index: 3; }
 .tl .bk { width: calc(100% - var(--c) * .08); height: calc(100% - var(--c) * .16); margin: calc(var(--c) * .035) calc(var(--c) * .04); font-size: calc(var(--c) * .5); box-shadow: 0 calc(var(--c) * .075) 0 var(--woodE), 0 calc(var(--c) * .11) calc(var(--c) * .09) rgba(0, 0, 0, .45); transition: background .12s, color .12s; }
 .tl .c b { font-weight: 900; line-height: 1.04; } .tl .c i { font-size: max(9.5px, .38em); font-weight: 600; line-height: 1.1; }
+/* 묽은 활자(津): 물기 어린 나무. 한번 밀리면 막힐 때까지 흘러간다 */
+.tl.run .bk { color: #123a48; --ro: #1f4d5e; background: linear-gradient(170deg, #d9eff3, #8cc3d3); border-color: #4d93a8; box-shadow: 0 calc(var(--c) * .075) 0 #2f6f84, 0 calc(var(--c) * .11) calc(var(--c) * .09) rgba(0, 0, 0, .45); }
+.tl.run .bk::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 6%; height: 10%; border-radius: 50%; border-bottom: calc(var(--c) * .035) solid rgba(255, 255, 255, .8); }
 /* 쇠 활자: 틀에 나사로 박혔다 */
 .tl.fix .bk { color: #f0ead9; --ro: #d5cdb8; background: linear-gradient(170deg, #7b7a72, #55534c); border-color: #94928a; box-shadow: 0 calc(var(--c) * .03) 0 #2f2d28; height: calc(100% - var(--c) * .11); }
 .tl.fix .bk::before, .tl.fix .bk::after { content: ""; position: absolute; top: 5%; width: 8%; height: 8%; border-radius: 50%; background: #2f2d28; box-shadow: inset 0 0 0 1px #a5a39a; } .tl.fix .bk::before { left: 5%; } .tl.fix .bk::after { right: 5%; }
@@ -311,6 +314,8 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
 /* 넓힌 책장의 문장첩은 한 부분씩 편다 */
 .bkt { display: flex; gap: 8px; margin: 6px 0 8px; } .bkt .pill { font-size: 17px; padding: 5px 14px 4px; --ro: var(--ink2); } .bkt .pill.on { background: var(--ink); border-color: var(--ink); color: var(--page); --ro: #d9cfb8; }
 .bks.flow { display: block; columns: 3; column-gap: 26px; } .bks.flow section { break-inside: avoid; } .bks.flow h3 { margin-top: 4px; }
+/* 문장이 스물둘을 넘는 부분: 묶음이 단을 넘겨 이어지고(줄은 안 끊긴다) 줄 사이가 조금 좁다 */
+.bks.flow.cut section { break-inside: auto; } .bks.flow.cut h3 { break-after: avoid; } #ovBody .bks.flow.cut p { break-inside: avoid; margin: 3px 0; }
 #ovBody .bks.flow p { grid-template-columns: minmax(101px, max-content) minmax(0, 1fr); }
 
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */

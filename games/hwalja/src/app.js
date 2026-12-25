@@ -117,7 +117,7 @@ function drawBoard() {
   });
   if (L.sea >= 0) lab(L.sea, '氣海', 'lsea');
   const gates = L.gates.map(g => lab(g.c, g.han, 'lgate g-' + (g.look || 'stone'))), homes = L.homes.map(h => lab(h.c, h.han, 'lhome'));
-  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : '') + (i === L.selfI ? ' self' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
+  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : '') + (i === L.selfI ? ' self' : '') + (L.run && !L.fix[i] && L.run.indexOf(w) >= 0 ? ' run' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
   G.els.t.forEach((e, i) => { e.dataset.i = i; }); G.els.me = mv.appendChild(node('me', `<div class="in">${CLOUD()}</div>`));
   fit();
 }
@@ -143,10 +143,13 @@ function spots() {
 function dropAt(k, i, from) { const T = G.L.tubes[k], e = node('dp', DROP(T.k)); if (from !== undefined && from >= 0) setAt(e, from); else setAt(e, T.cells[i]); $('mv').insertBefore(e, G.els.me); G.dm.set(dkey(k, i), e); if (from >= 0) { e.classList.add('born'); void e.offsetWidth; e.classList.remove('born'); setAt(e, T.cells[i]); } return e; }
 // 방울 그림을 상태에 맞춘다(되돌리기 · 처음부터)
 function syncDrops() { G.L.tubes.forEach((T, k) => T.cells.forEach((c, i) => { const e = G.dm.get(dkey(k, i)); if (G.S.d[k][i]) { if (!e) dropAt(k, i); else setAt(e, c); } else if (e) { e.remove(); G.dm.delete(dkey(k, i)); } })); }
+// 묽은 활자가 far 칸을 흘러가는 데 걸리는 시간(초)
+const runSec = far => Math.min(.1 + far * .045, .36);
 // 상태를 통째로 그린다. r 은 방금 한 걸음(없으면 자리만 맞춘다)
 function paint(r) {
   const L = G.L, S = G.S, E = G.R.E, els = G.els;
-  els.t.forEach((e, i) => { const c = S.t[i]; setAt(e, c < 0 ? -1 - c : c); e.classList.toggle('mold', c < 0); }); els.o.forEach((e, i) => setAt(e, S.o[i]));
+  const ran = new Map(r && r.ev.run || []);              // 흘러간 활자는 간 만큼 길게 미끄러진다
+  els.t.forEach((e, i) => { const c = S.t[i]; e.style.transitionDuration = ran.has(i) && !JU.fast ? runSec(ran.get(i)) + 's' : ''; setAt(e, c < 0 ? -1 - c : c); e.classList.toggle('mold', c < 0); }); els.o.forEach((e, i) => setAt(e, S.o[i]));
   const wet = new Set(S.p); els.p.forEach((e, i) => { setAt(e, L.p0[i]); e.classList.toggle('dry', !wet.has(L.p0[i])); });
   if (r) flowDrops(r.ev); else syncDrops();
   // 문장: 빛나는 활자, 병이 된 활자
@@ -194,7 +197,7 @@ function flowDrops(ev) {
     if (!e) return; G.dm.delete(dkey(k, i));
     if (what === 'flow') { setAt(e, T.cells[i2]); G.dm.set(dkey(k2, i2), e); }
     else if (what === 'into') { setAt(e, L.tubes[k2].cells[i2]); G.dm.set(dkey(k2, i2), e); setTimeout(() => { if (e.isConnected) e.innerHTML = DROP(L.tubes[k2].k); const m = JU.mid(e); JU.burst(m.x, m.y, { n: 8, colors: k2 === 0 && L.tubes[k2].k === '津' ? WATER : BLOOD, speed: 90, life: 380, size: 2.6 }); }, JU.fast ? 0 : 70); }
-    else if (what === 'got') { setAt(e, T.end); e.classList.add('in'); setTimeout(() => e.remove(), JU.fast ? 0 : 260); const h = $('bg').querySelector(`.org[data-t="${k}"] .in`); JU.punch(h, { s: 1.22, ms: 260 }); n++; }
+    else if (what === 'got') { setAt(e, T.end); e.classList.add('in'); setTimeout(() => e.remove(), JU.fast ? 0 : 260); const h = $('bg').querySelector(`.org:not(.src)[data-t="${k}"] .in`); JU.punch(h, { s: 1.22, ms: 260 }); n++; }
     else if (what === 'leak') { const r = tearSide(L, T, i); e.classList.add('out', 'o' + r); setTimeout(() => e.remove(), JU.fast ? 0 : 620); }
   });
   // 어긋나면 상태가 맞다
@@ -208,7 +211,7 @@ const litFeel = n => { for (let i = 0; i < n; i++) JU.feel('tap', { at: i * .085
 // ---------- 이 놀이에만 있는 소리(모두 합성. 물소리는 kit/water.js) ----------
 // 글자마다 제 음이 있어서 문장마다 제 가락이 난다. 같은 글자는 늘 같은 음이다
 // 처음 열여섯 판의 글자는 손으로 고른 음이고, 그 뒤에 더한 글자는 글자 번호에서 음을 얻는다
-const TONE = { 氣: 7, 血: 3, 津: 5, 精: 8, 汗: 9, 能: 5, 不: 1, 生: 9, 行: 6, 攝: 4, 養: 8, 載: 10, 爲: 5, 我: 10, 之: 6, 帥: 10, 母: 8, 宅: 7, 主: 2, 則: 5, 滯: 2, 瘀: 0, 水: 5, 停: 2, 阻: 0, 可: 6, 化: 8, 同: 7, 源: 10, 乙: 7, 癸: 4, 肝: 6, 腎: 3, 隨: 4, 脫: 0 };
+const TONE = { 氣: 7, 血: 3, 津: 5, 精: 8, 汗: 9, 能: 5, 不: 1, 生: 9, 行: 6, 攝: 4, 養: 8, 載: 10, 爲: 5, 我: 10, 之: 6, 帥: 10, 母: 8, 宅: 7, 主: 2, 則: 5, 滯: 2, 瘀: 0, 水: 5, 停: 2, 阻: 0, 可: 6, 化: 8, 同: 7, 源: 10, 乙: 7, 癸: 4, 肝: 6, 腎: 3, 隨: 4, 脫: 0, 輸: 3 };
 const tone = c => TONE[c] === undefined ? c.codePointAt(0) % 11 : TONE[c];
 Object.assign(JU.SFX, {
   // 숨결: 氣가 관 속을 지나간다
@@ -277,9 +280,11 @@ function stir(d, r, old) {
   const L = G.L, ev = r.ev, S = G.S, on = G.els.me; let said = false;      // on: 내가 선 쪽 손에 온다
   // 걸음과 밀기
   if (ev.push.length || ev.clot.length) {
-    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
+    if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel(ev.run ? 'run' : 'push', { on }); }
     ev.push.forEach(i => JU.squash(G.els.t[i].firstChild, { k: .07, ms: 150 }));
   } else if (!ev.ride) JU.play('fluff', { g: .08 });
+  // 묽은 활자(津)가 흘러간다: 물결 소리가 멀어지다가 막힌 데서 톡 닿는다. 멀리 갈수록 늦게 닿는다
+  if (ev.run) { const far = Math.max.apply(null, ev.run.map(q => q[1])), at = JU.fast ? .03 : runSec(far); JU.play('whoosh', { g: .06 + Math.min(far, 6) * .01, dur: at + .05, at: .02 }); JU.play('drip', { f: 720 - Math.min(far, 6) * 30, g: .17, at }); JU.play('type', { f: 480 + (tone(L.w[ev.run[0][0]]) || 5) * 32, g: .2, at }); }
   // 미끄러짐(慓疾滑利): 한 걸음에 막히는 데까지 간다. 멀리 갈수록 바람 소리가 길다
   if (ev.slide) { JU.play('whoosh', { g: .09 + Math.min(ev.slide, 6) * .012, dur: .1 + Math.min(ev.slide, 6) * .03, up: true, at: .03 }); JU.feel('glide', { on }); G.els.me.style.transitionDuration = JU.fast ? '' : Math.min(.1 + ev.slide * .035, .3) + 's'; } else G.els.me.style.transitionDuration = '';
   JU.squash(G.els.me.firstChild, { k: .1, ms: 150 });
@@ -429,7 +434,8 @@ function openBook(part) {
   // 넓힌 책장은 문장이 많아 한 부분씩 편다: 풀고 있는 판의 부분, 처음 화면에서는 다음에 찍을 줄의 부분
   const ps = pg ? q.parts.filter(x => all.some(b => of(b) === x)) : [], nx = q.lv.find(k => !db.done[LV[k].id]), want = turn ? part : G.L ? G.L.id[0] : nx === undefined ? '' : LV[nx].id[0], p = ps.length < 2 ? '' : ps.indexOf(want) >= 0 ? want : ps[0];
   const tabs = p ? `<div class="bkt">${ps.map(x => `<button class="pill${x === p ? ' on' : ''}" data-act="bookpart" data-p="${x}" data-k="bp${x}"${x === p ? ' aria-current="true"' : ''}>${rb(HW.PARTS[x].han, HW.PARTS[x].ko)}</button>`).join('')}</div>` : '';
-  const html = `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}${tabs}<div class="bks${pg ? ' flow' : ''}">${all.filter(b => !p || of(b) === p).map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
+  const shown = all.filter(b => !p || of(b) === p);          // 문장이 스물둘을 넘는 부분은 묶음이 단을 넘겨 이어진다(cut)
+  const html = `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}${tabs}<div class="bks${pg ? ' flow' + (shown.reduce((n, b) => n + b.s.length, 0) > 22 ? ' cut' : '') : ''}">${shown.map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
   if (!turn) return ov('book', html);
   $('ovBody').innerHTML = html; $('ovBody').scrollTop = 0; sync(); const b = $('ovBody').querySelector(`[data-k="bp${p}"]`); if (b) { if (PD.on) PD.set(b, false, true); else b.focus({ preventScroll: true }); }
 }
@@ -442,7 +448,8 @@ function openHow() {
     <li>한 글자를 두 문장이 나눠 써도 된다.</li>
     <li>심장이나 방광에 방울을 채우거나 ${rb('氣海', '기해')}에 닿으면 풀린다. 둘 다 있으면 둘 다 한다.</li>
     <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li>${SP.length > 1 ? `
-    <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}</ol>
+    <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}${LV.some(l => l.run) ? `
+    <li>물빛이 도는 활자는 <b>묽은 물</b>이다. 한번 밀리면 막힐 때까지 흘러간다. 멈출 데를 보고 민다.</li>` : ''}</ol>
     <p class="fine"><b>훈수</b>는 세 번까지: 실마리, 놓을 자리, 풀이. 둘째부터는 도움을 받은 것으로 적히고 책장에 먹이 옅게 찍힌다. <b>문장첩</b>도 도움이다.</p>
     <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리${SP.length > 1 ? ' · 처음 화면에서 <b>[</b> <b>]</b> 책장 넘기기' : ''}. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}.</p>

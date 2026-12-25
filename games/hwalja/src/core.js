@@ -12,7 +12,7 @@
                 ring:참이면 끝 칸이 첫 칸에 맞닿은 고리(솥도 장부도 없다. 방울이 끝없이 돈다. lock 의 0 은 끝에서 첫 칸으로 넘어가는 이음매),
                 bare:참이면 대롱 없이 길만 있다(脈 밖을 도는 衛氣. 그림만 다르다) }
      at 에서 go 를 따라간 칸들이 관이다. pot 이면 첫 칸이 솥, end 가 있으면 끝 칸이 그 장부. into 면 끝 칸이 다른 관의 그 칸에 맞닿는다(同源이라야 넘어간다).
-   판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일]
+   판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일] · run:'津'(묽은 활자: 한번 밀리면 막힐 때까지 흘러간다) · dry:'일'(고인 물을 빼는 일. 안 적으면 行津)
    일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감) · 滑(미끄러진다: 한번 가면 막힐 때까지 간다). 나머지는 판의 문 · 관이 이름으로 가리킨다.
    self:'氣' 를 적은 판에는 그 글자의 활자가 없다. 내가 선 자리가 그 글자로 읽힌다(빈자리에 내가 서면 문장이 서고, 떠나면 꺼진다).
 
@@ -203,6 +203,13 @@
       if (line.length) {
         S2.t = s.t.slice(); S2.o = s.o.slice();
         line.forEach(([a, i]) => { S2[a][i] = nxt(L, S2[a][i], d); ev[a === 't' ? 'push' : 'clot'].push(i); });
+        // 묽은 활자(run:'津'): 밀리면 막힐 때까지 흘러간다. 줄의 앞엣것부터 보낸다(걸쭉한 활자는 민 만큼만 간다)
+        if (L.run) for (let n = line.length - 1; n >= 0; n--) {
+          const i = line[n][1]; if (line[n][0] !== 't' || L.run.indexOf(L.w[i]) < 0) continue;
+          let c = S2.t[i], far = 0;
+          for (;;) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || q === L.sea || L.gate[q] >= 0 || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
+          if (far) { S2.t[i] = c; (ev.run = ev.run || []).push([i, far]); }
+        }
       }
       S2.me = to;
     }
@@ -217,8 +224,8 @@
       while (c !== L.sea && L.tube[c] < 0) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || shut(L, E2, q) || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
       if (far) { S2.me = c; ev.slide = far; if (self && sync()) E2 = reread(S2.t); }
     }
-    // 고인 물은 行津이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
-    if (S2.p.length && E2['行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
+    // 고인 물은 行津(판이 dry 에 다른 일을 적었으면 그 일)이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
+    if (S2.p.length && E2[L.dry || '行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
     // 관이 흐른다: 끝 칸부터 한 칸씩
     S2.d = s.d.map(a => a.slice()); S2.got = s.got.slice(); S2.left = s.left.slice();
     const my = L.tube[S2.me]; own = my >= 0 && S2.d[Math.floor(my / 100)][my % 100] && lit(E2, L.tubes[Math.floor(my / 100)].F.ride) ? my : -1;

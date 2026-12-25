@@ -189,6 +189,35 @@ async function main() {
     { const L = mini(['人* 臥* 血* 歸* 於* 肝*', '. @ . . . .', '= = = = = ='], [{ k: '血', at: [0, 2], go: 'RRRRR', drop: [1], end: '肝', need: 1, f: { flow: '', hold: '*', make: '', turn: '', ride: '' } }], { auto: ['我氣'] }), E = HW.read(L, L.t0).E; eq([E['我血'], E['我氣'], E['歸肝']], [1, 0, 1], '누우면 내가 피다'); eq([go(L, 'R').d[0], go(L, 'R').me, go(L, 'L').d[0]], [[0, 0, 1, 0, 0], at(L, 1, 1), [1, 0, 0, 0, 0]], '방향이 피의 길'); ok(!HW.step(L, HW.start(L), 'U') && !HW.step(L, HW.start(L), 'D'), '피가 못 가는 쪽'); ok(HW.play(L, 'RRRR').win, '끝의 장부에 닿는다'); }
   }
 
+  // ---------- 水液: 묽은 활자는 흘러가고(run) · 고인 물은 적어 둔 일에 빠진다(dry) ----------
+  {
+    const A = { auto: ['我氣'], run: '津' }, mk = (map, tubes, o) => mini(map, tubes, Object.assign({}, A, o)), st = (L, d) => HW.step(L, HW.start(L), d), T = (L, w) => L.w.indexOf(w);
+    eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].p === 'f').length, 27, '水液 부분의 문장 스물일곱');
+    // 묽은 활자는 한번 밀리면 막힐 때까지 간다. 나는 한 칸만 간다. 걸쭉한 활자(液)는 민 만큼만 간다
+    { const L = mk(['@ 津 . . . .']), r = st(L, 'R'); eq([r.S.me, r.S.t[T(L, '津')], r.ev.run], [at(L, 1, 0), at(L, 5, 0), [[T(L, '津'), 3]]], '벽까지 흘러간다');
+      const N = mini(['@ 津 . . . .'], [], { auto: ['我氣'] }), q = st(N, 'R'); eq([q.S.t[T(N, '津')], q.ev.run], [at(N, 2, 0), undefined], 'run 을 안 적은 판에서는 한 칸');
+      const Y = mk(['@ 液 . . . .']), y = st(Y, 'R'); eq([y.S.t[T(Y, '液')], y.ev.run], [at(Y, 2, 0), undefined], '液은 민 만큼만');
+      const F = mk(['@ 津* . . . .']); ok(!st(F, 'R'), '박힌 활자는 흘러가지 않는다(밀리지도 않는다)'); }
+    // 멎는 곳: 활자 · 벽 · 고인 물 · 氣海 · 문 · 빈 틀 · 관 앞. 앞이 막힌 채 밀리면 한 칸
+    { const stop = (row, o, tubes) => { const L = mk([row, '. . . . . .'], tubes, o), r = st(L, 'R'); return [r.S.t[T(L, '津')] % L.W, r.ev.run ? r.ev.run[0][1] : 0]; };
+      eq(stop('@ 津 . . 液 .'), [3, 1], '활자 앞에서 멎는다'); eq(stop('@ 津 . . # .'), [3, 1], '벽 앞에서 멎는다'); eq(stop('@ 津 . . ~ .'), [3, 1], '고인 물 앞에서 멎는다'); eq(stop('@ 津 . . G .'), [3, 1], '氣海 앞에서 멎는다');
+      eq(stop('@ 津 . . R .', { door: { R: { need: '煦', han: '寒' } } }), [3, 1], '문 앞에서 멎는다'); eq(stop('@ 津 . . 煦? .'), [3, 1], '빈 틀 앞에서 멎는다'); eq(stop('@ 津 . . = =', {}, [{ k: '水', at: [4, 0], go: 'R', drop: [0] }]), [3, 1], '관 앞에서 멎는다');
+      eq(stop('@ 津 液 . . .'), [2, 0], '앞이 막힌 채 밀리면 한 칸'); eq(stop('@ 津 . . . .', { run: '液' }), [2, 0], '적어 둔 글자만 흘러간다'); }
+    // 줄로 밀면 앞엣것부터 흘러간다
+    { const L = mk(['@ 液 津 . . .']), r = st(L, 'R'); eq([r.S.t[T(L, '液')], r.S.t[T(L, '津')], r.ev.run], [at(L, 2, 0), at(L, 5, 0), [[T(L, '津'), 2]]], '줄의 앞에 선 津은 떠나고 뒤의 液은 한 칸');
+      const B = mk(['@ 津 津 . . .']), b = st(B, 'R'); eq([b.S.t.slice().sort((x, y) => x - y), b.ev.run], [[at(B, 4, 0), at(B, 5, 0)], [[1, 2], [0, 2]]], '津 둘이 줄지어 흘러가 차례로 멎는다'); }
+    // 흘러가 닿은 자리에서 문장이 선다. 지나간 자리에서는 안 선다
+    { const L = mk(['爲* 其* .', '. . .', '. . 津', '. . @']), r = st(L, 'U'); eq([r.S.t[T(L, '津')], on(L, r.S.t).includes('爲其津'), r.E['爲津']], [at(L, 2, 0), true, 1], '흘러가 닿은 자리에서 읽힌다');
+      const P = mk(['. . .', '爲* 其* .', '. . 津', '. . @']), p = st(P, 'U'); eq([p.S.t[T(P, '津')], on(P, p.S.t).includes('爲其津')], [at(P, 2, 0), false], '지나쳐 버리면 안 선다');
+      const G = mk(['爲* 其* .', '. . .', '. . 津', '. . @'], [], { goal: ['爲津'] }); eq([HW.solve(G).path, HW.solve(mk(['. . .', '爲* 其* .', '. . 津', '. . @'], [], { goal: ['爲津'] })).path], ['U', null], '풀이기도 흘러가는 걸음을 안다(지나쳐 버리는 판은 못 푼다)'); }
+    // dry: 고인 물은 적어 둔 일이 서야 빠진다. 그런 판에서는 行津으로 안 빠진다
+    { const top = '腎* 者* 胃* 之* 關* 也* .', m = (row, o) => mini([row, '. @ . ~ ~ G .'], [], Object.assign({ auto: ['我氣'] }, o)), K = m(top, { dry: '關門' }), r = st(K, 'L');
+      eq([r.S.p.length, r.ev.dry], [1, [at(K, 3, 1)]], '關門이 서면 한 걸음에 하나씩 빠진다'); ok(HW.play(K, 'LRRRRR').win, '다 빠지면 지나간다');
+      const W = m('氣* 能* 行* 津* . . .', { dry: '關門' }), w = st(W, 'L'); eq([w.S.p.length, w.ev.dry], [2, []], 'dry 를 적은 판에서는 行津으로 안 빠진다');
+      const D = m(top), d = st(D, 'L'); eq(d.S.p.length, 2, 'dry 를 안 적으면 關門으로는 안 빠진다');
+      const ill = mini([top, '關* 門* 不* 利* . . .', '. @ . ~ ~ G .'], [], { auto: ['我氣'], dry: '關門' }), E = HW.read(ill, ill.t0); eq([!!E.E['關門'], E.on.map(x => x.s).sort()], [false, ['腎者胃之關也', '關門不利'].sort()], '關門不利가 함께 서 있으면 빗장이 안 열린다'); eq(st(ill, 'L').S.p.length, 2, '그러면 물도 안 빠진다'); }
+  }
+
   // ---------- 판: 첫 책장 열여섯, 그 뒤로 부분마다 여덟 ----------
   eq(OLD.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '첫 책장의 차례'); eq(LV.slice(0, 16), OLD, '첫 책장이 앞에 온다');
   { const ps = [...new Set(NEW.map(L => L.id[0]))]; eq(ps, 'cdefgh'.slice(0, ps.length).split(''), '부분의 차례'); eq(NEW.map(L => L.id), ps.flatMap(p => [1, 2, 3, 4, 5, 6, 7, 8].map(i => p + i)), '부분마다 여덟 판'); ps.forEach(p => ok(HW.PARTS[p] && HW.SPREADS.some(q => q.parts.includes(p) && HW.CLASSIC[q.kan]), p + ' 부분의 이름과 책장')); eq(HW.SPREADS.flatMap(q => q.parts).join(''), 'abcdefgh', '책장 넷에 부분 여덟'); }
@@ -210,6 +239,8 @@ async function main() {
       L.gates.forEach(g => { ok(g.han && Object.keys(HW.SENT).some(q => HW.SENT[q].f.includes(g.need || g.shut)), `${L.id}: 문 ${g.id} 를 여닫는 문장이 있다`); });
       L.tubes.forEach(T => { Object.values(T.F).concat(Object.values(T.lock)).forEach(f => ok(f === '*' || f === '' || Object.keys(HW.SENT).some(q => HW.SENT[q].f.includes(f)), `${L.id}: 관의 일 ${f} 을 하는 문장이 있다`)); });
       (L.goal || []).forEach(f => ok(L.ask.some(q => HW.SENT[q].f.includes(f)), `${L.id}: 서 있어야 하는 일 ${f}`));
+      if (L.run !== undefined) ok(typeof L.run === 'string' && L.run && Array.from(L.run).every(c => L.w.some((w, i) => w === c && !L.fix[i])), `${L.id}: 흘러가는 글자의 활자가 판에 있다`);
+      if (L.dry !== undefined) ok(L.p0.length && Object.keys(HW.SENT).some(q => HW.SENT[q].p === L.id[0] && HW.SENT[q].f.includes(L.dry)), `${L.id}: 고인 물이 있고, 그 물을 빼는 일 ${L.dry} 을 하는 문장이 이 부분에 있다`);
     }
   }
   eq(new Set(LV.map(L => L.cl)).size, LV.length, '원문이 다 다르다');
