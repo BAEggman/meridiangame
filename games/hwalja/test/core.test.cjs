@@ -218,6 +218,23 @@ async function main() {
       const ill = mini([top, '關* 門* 不* 利* . . .', '. @ . ~ ~ G .'], [], { auto: ['我氣'], dry: '關門' }), E = HW.read(ill, ill.t0); eq([!!E.E['關門'], E.on.map(x => x.s).sort()], [false, ['腎者胃之關也', '關門不利'].sort()], '關門不利가 함께 서 있으면 빗장이 안 열린다'); eq(st(ill, 'L').S.p.length, 2, '그러면 물도 안 빠진다'); }
   }
 
+  // ---------- 精: 한 활자가 두 줄을 세운다 · 길이 막히면 닫히는 문 ----------
+  {
+    const A = { auto: ['我氣'] }, mk = (map, tubes, o) => mini(map, tubes, Object.assign({}, A, o)), st = (L, s, d) => HW.step(L, s, d);
+    eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].p === 'g').length, 29, '精 부분의 문장 스물아홉');
+    // 가로줄과 세로줄이 만나는 칸: 활자 하나가 두 문장을 함께 세운다. 다른 글자면 둘 다 꼴만 문장이다
+    { const map = g => ['. . . . . 夫* . .', '生* 之* 來* 謂* 之* . ' + g + ' .', '. . . . . 者* . .', '. . . . . 身* . .', '. . . . . 之* . .', '. . . . . 本* . .', '. . . . . 也* . @'], L = mk(map('精')), W = mk(map('神'));
+      const way = 'UUUUUL', run = M => { let s = HW.start(M); for (const d of way) s = st(M, s, d).S; return HW.read(M, s.t); };
+      eq(on(L), [], '놓기 전에는 아무 줄도 안 선다'); eq(run(L).on.map(r => r.s).sort(), ['夫精者身之本也', '生之來謂之精'].sort(), '精 하나가 두 줄을 세운다'); eq([run(W).on.length, run(W).bad.map(r => r.s).sort()], [0, ['夫神者身之本也', '生之來謂之神'].sort()], '神을 놓으면 두 줄 다 꼴만 문장'); }
+    // 한 줄에 겹쳐 선 두 문장: 女子七歲 와 七歲腎氣盛 이 글자 둘을 나눠 쓴다
+    { const L = mk(['女* 子* . 歲* 腎* 氣* 盛*', '. . 七 . . . .', '. . @ . . . .']), r = st(L, HW.start(L), 'U'); eq([HW.read(L, r.S.t).on.map(x => x.s).sort(), r.E['女七'], r.E['七盛']], [['七歲腎氣盛', '女子七歲'].sort(), 1, 1], '七 하나로 두 문장이 선다');
+      const B = mk(['女* 子* . 歲* 腎* 氣* 盛*', '. . 八 . . . .', '. . @ . . . .']), b = st(B, HW.start(B), 'U'), R = HW.read(B, b.S.t); eq([R.on.length, R.bad.map(x => x.s).sort()], [0, ['八歲腎氣盛', '女子八歲'].sort()], '八을 놓으면 두 줄 다 꼴만 문장'); }
+    // 地道不通이 서면 문이 닫힌다. 활자를 도로 빼면 열린다
+    { const L = mk(['. . . . . .', 'A 地* 道* . 通* #', '. . . 不 . .', '. . . @ . .'], [], { door: { A: { shut: '不通', han: '地道', look: 'stone' } } }), go = p => { let s = HW.start(L); for (const d of p) { const r = st(L, s, d); if (!r) return null; s = r.S; } return s; };
+      ok(go('LLLUUU'), '문장이 서기 전에는 문을 지나간다'); ok(go('ULLL') && !go('ULLLU'), '不을 놓으면 문이 닫혀 못 지나간다');
+      const far = go('UU'); ok(far && !HW.read(L, far.t).E['不通'] && go('UUDDLLLUUU'), '더 밀어 버리면 문장이 풀리고 문이 다시 열린다'); }
+  }
+
   // ---------- 판: 첫 책장 열여섯, 그 뒤로 부분마다 여덟 ----------
   eq(OLD.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '첫 책장의 차례'); eq(LV.slice(0, 16), OLD, '첫 책장이 앞에 온다');
   { const ps = [...new Set(NEW.map(L => L.id[0]))]; eq(ps, 'cdefgh'.slice(0, ps.length).split(''), '부분의 차례'); eq(NEW.map(L => L.id), ps.flatMap(p => [1, 2, 3, 4, 5, 6, 7, 8].map(i => p + i)), '부분마다 여덟 판'); ps.forEach(p => ok(HW.PARTS[p] && HW.SPREADS.some(q => q.parts.includes(p) && HW.CLASSIC[q.kan]), p + ' 부분의 이름과 책장')); eq(HW.SPREADS.flatMap(q => q.parts).join(''), 'abcdefgh', '책장 넷에 부분 여덟'); }
