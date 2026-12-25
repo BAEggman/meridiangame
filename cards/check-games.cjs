@@ -43,8 +43,8 @@ function writer(idb,clock){
  const logic=html.slice(html.indexOf('function journalStore('),html.indexOf('function playDesk('));
  const hub=vm.runInNewContext(logic+'\n;({sideGames,sideSay,summarizePlay,recallHistory,makeJournal})',{crypto:require('node:crypto').webcrypto});
  assert.deepEqual(Object.keys(hub.sideGames).map(Number).sort(),Object.values(ST.GAMES).sort(),'game numbers');
- const list=fs.readFileSync(path.join(__dirname,'../games/index.html'),'utf8');
- for(const name of Object.values(hub.sideGames))assert(list.includes(name),'games/index.html names '+name);
+ const sides=vm.runInNewContext(html.slice(html.indexOf('const books=[\n'),html.indexOf('function artwork('))+'\n;sides');
+ for(const [i,name] of Object.entries(hub.sideGames))assert.equal(sides[i]?.title,name,'a tile on the first screen for '+name),assert.equal(ST.GAMES[sides[i].dir],+i,name+' goes by the number of its folder');
  for(const [id,i] of Object.entries(ST.GAMES))assert(fs.existsSync(path.join(__dirname,'../games',id,'index.html')),id+' exists'),assert(fs.readFileSync(path.join(__dirname,'../games',id,'index.html'),'utf8').includes(id==='maek'?'../kit/stats.js':"ST.begin('"+id+"'"),id+' writes its plays ('+i+')');
 
  // 2. Two plays of one game two days apart, one unfinished play of another, one play with nothing in it.

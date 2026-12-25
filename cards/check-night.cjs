@@ -126,19 +126,18 @@ assert(unassisted.blind && !unassisted.hint);
 console.log('사암야행 OK · 12 stages · 47 formations · controls, resume, undo, mixed journal');
 // Real collection bootstrap and event handlers, with in-memory substitutes for DOM elements.
 function launcher(search='') {
-  const ids={}, handlers={}, choices=[], saved=new Map([['Saam.rings.1',legacy]]);
+  const ids={}, handlers={}, saved=new Map([['Saam.rings.1',legacy]]);
   const pen=new Proxy({}, {get:()=>()=>pen});
   let frame=null;
   const el=()=>({
     parentElement:{classList:{toggle:noop}},style:{},classList:{toggle:noop,add:noop},setAttribute:noop,
     events:{},getContext:()=>pen,focus:noop,addEventListener(k,f){this.events[k]=f},
-    querySelectorAll:()=>[],appendChild(f){frame=f;f.events.load?.()},remove(){frame=null},
+    querySelectorAll:()=>[],insertBefore:noop,appendChild(f){frame=f;f.events.load?.()},remove(){frame=null},
     contentWindow:{document:{getElementById:()=>null},localStorage:{getItem:()=>null},addEventListener:noop,focus:noop}
   });
-  for(let i=0;i<8;i++) choices.push(el());
   const get=id=>ids[id]??=el();
   for(const [,id,data] of html.matchAll(/id="(source\w+)">([^<]+)<\/script>/g))get(id).textContent=data;
-  const env={document:{getElementById:get,querySelectorAll:()=>choices,createElement:el,addEventListener:noop,hasFocus:()=>true},
+  const env={document:{getElementById:get,querySelectorAll:()=>[],createElement:el,addEventListener:noop,hasFocus:()=>true},
     URLSearchParams,TextDecoder,atob,Image:function(){},location:{search},requestAnimationFrame:noop,
     performance:{now:()=>1},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},
     matchMedia:()=>({matches:true}),innerWidth:1280,innerHeight:800,devicePixelRatio:1,
@@ -147,8 +146,8 @@ function launcher(search='') {
   vm.runInNewContext(html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')),env,{timeout:5000});
   return {get,frame:()=>frame,press:code=>handlers.keydown({code,preventDefault:noop,stopPropagation:noop})};
 }
-const hub=launcher();
-hub.press('Digit8');
+// The first screen has no tile for this deck: its address opens it. The six decks of the top row answer to 1 to 6.
+const hub=launcher('?game=saam');
 assert(html.includes('id="mahjongLink" href="./saam-mahjong.html"'));
 assert.equal(hub.get('mahjongLink').hidden,false);
 assert(hub.frame()?.night && !hub.frame().raidUI && hub.frame().journal);
@@ -158,13 +157,18 @@ assert.equal(hub.get('mahjongLink').hidden,false);
 assert(hub.frame().raidUI && hub.frame().srcdoc.includes('Saam.rings.1'));
 hub.press('KeyO');assert(hub.frame().night);
 hub.press('KeyM');assert(!hub.frame());
-for(let i=1;i<=7;i++) {
+for(const code of ['Digit7','Digit8']) {hub.press(code);assert(!hub.frame())}
+for(let i=1;i<=6;i++) {
   hub.press('Digit'+i);
   assert.equal(hub.get('mahjongLink').hidden,true);
   assert(hub.frame().raidUI && hub.frame().journal && hub.get('nightSwitch').hidden);
   hub.press('KeyM');
 }
-assert(launcher('?game=saam').frame().night);
+// 영천패 has no tile either.
+const spring=launcher('?game=yeongcheon');
+assert.equal(spring.get('mahjongLink').hidden,true);
+assert(spring.frame().raidUI && spring.frame().journal && spring.get('nightSwitch').hidden && spring.frame().srcdoc.includes('Yeongcheon.spring.1'));
+spring.press('KeyM');assert(!spring.frame());
 const classic=launcher('?classic=1&game=saam');
 assert.equal(classic.get('mahjongLink').hidden,true);
 const leaving = launcher('?game=saam');
@@ -174,7 +178,7 @@ leaving.get('mahjongLink').events.click({preventDefault(){throw Error('Navigatio
 assert.equal(landed,1);
 assert.equal(leaving.frame(),null);
 assert(!classic.frame().night && !classic.frame().raidUI && !classic.frame().journal);
-console.log('Launcher OK · slot 8, classic, deep link, switch, return and seven other games');
+console.log('Launcher OK · by address, classic, switch, return and seven other games');
 
 // A pre-launch mode choice is not a new play. Switching after a jump changes
 // visibility, not the run's original mode or difficulty, even across reloads.

@@ -27,7 +27,7 @@ for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.8.0',NEW],['2.
 for(const i of [0,2,3,4,5])assert.equal(maekRules(raw[i],i),raw[i],'deck '+(i+1)+' is left alone');
 assert.throws(()=>maekRules(raw[DECK],DECK),/Unrecognized pulse pack rule/);
 // The hub: the first screen says a run on the pack goes on only when the open rules can read it.
-assert(html.includes('<title>한의학 카드게임 2.8.0 '));
+assert(html.includes('<title>한의학 게임 2.8.0</title>'));
 assert(html.includes('s?.run||(packRules()?s?.maek?.run:null)'));
 stored.value=null;assert.equal(packRules(),true);stored.value='2.7.0';assert.equal(packRules(),false);
 stored.value=null;assert.equal(hub('?classic=1').packRules(),false,'the plain games');
