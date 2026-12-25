@@ -8,10 +8,12 @@
      영문 소문자 = 방. 판의 room 에 { w:'魂', han:'肝' }. 방마다 제 활자가 들어가 있어야 풀린다
    관(tubes): { k:'血'|'津'|'精'|…, at:[x,y], go:'RRD…', pot:참이면 첫 칸이 솥, tear:[터진 칸], drop:[처음 방울], end:'心'|'膀胱'|… , into:[관, 칸], need:n, stock:n,
                 f:{ flow, hold, make, turn, ride } 그 관을 움직이는 일의 이름('*' 는 늘, '' 는 없음. 血 · 津 · 精 은 안 적어도 된다), lock:{ 칸:'일' } 그 일이 서야 방울이 그 칸에 든다(칸 수와 같은 번호는 끝의 장부),
-                src:'솥 자리에 적을 이름', look:'vent'(바깥에서 들어오는 어귀) | 'organ'(장부) 솥 자리의 그림, marks:[{ i:칸, han:'거기 적을 이름' }] }
+                src:'솥 자리에 적을 이름', look:'vent'(바깥에서 들어오는 어귀) | 'organ'(장부) 솥 자리의 그림, marks:[{ i:칸, han:'거기 적을 이름' }],
+                ring:참이면 끝 칸이 첫 칸에 맞닿은 고리(솥도 장부도 없다. 방울이 끝없이 돈다. lock 의 0 은 끝에서 첫 칸으로 넘어가는 이음매),
+                bare:참이면 대롱 없이 길만 있다(脈 밖을 도는 衛氣. 그림만 다르다) }
      at 에서 go 를 따라간 칸들이 관이다. pot 이면 첫 칸이 솥, end 가 있으면 끝 칸이 그 장부. into 면 끝 칸이 다른 관의 그 칸에 맞닿는다(同源이라야 넘어간다).
    판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일]
-   일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감). 나머지는 판의 문 · 관이 이름으로 가리킨다.
+   일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감) · 滑(미끄러진다: 한번 가면 막힐 때까지 간다). 나머지는 판의 문 · 관이 이름으로 가리킨다.
 
    한 걸음의 차례: 내가 움직인다(막히면 아무 일도 없다: 氣滯則血瘀) → 문장을 다시 읽는다(안 찍힌 활자가 찍혀 나온다) → 관의 방울이 한 칸씩 간다(行) → 솥이 방울을 낸다(生). */
 (function (root) {
@@ -74,13 +76,14 @@
     (L.tubes || []).forEach((q, k) => {
       const cs = [q.at[1] * W + q.at[0]]; let x = q.at[0], y = q.at[1];
       for (const d of q.go) { x += DX[d]; y += DY[d]; if (x < 0 || y < 0 || x >= W || y >= H) throw new Error(`${L.id}: 관 ${k} 이 판 밖으로 나감`); cs.push(y * W + x); }
-      const T = { k: q.k, pot: -1, end: -1, organ: q.end || '', need: q.need || 0, stock: q.stock === undefined ? 99 : q.stock, tear: [], drop: [], into: q.into || null, cells: cs, go: q.go, from: 0, F: Object.assign({}, KIND[q.k] || FREE, q.f || {}), lock: q.lock || {}, src: q.src || '', look: q.look || '', marks: q.marks || [] };
+      const T = { k: q.k, pot: -1, end: -1, organ: q.end || '', need: q.need || 0, stock: q.stock === undefined ? 99 : q.stock, tear: [], drop: [], into: q.into || null, cells: cs, go: q.go, from: 0, F: Object.assign({}, KIND[q.k] || FREE, q.f || {}), lock: q.lock || {}, src: q.src || '', look: q.look || '', marks: q.marks || [], ring: !!q.ring, bare: !!q.bare };
       if (q.pot) { T.pot = cs[0]; T.cells = cs.slice(1); T.from = 1; }
       if (q.end) { T.end = T.cells[T.cells.length - 1]; T.cells = T.cells.slice(0, -1); }
       T.tear = T.cells.map((c, i) => (q.tear || []).indexOf(i) >= 0); T.d0 = T.cells.map((c, i) => (q.drop || []).indexOf(i) >= 0 ? 1 : 0);
       T.cells.forEach((c, i) => { if (P.wall[c] || P.tube[c] >= 0 || P.gate[c] >= 0) throw new Error(`${L.id}: 관 ${k} 의 ${i} 째 칸이 겹침`); P.tube[c] = k * 100 + i; });
       [T.pot, T.end].forEach(c => { if (c >= 0) { if (P.wall[c]) throw new Error(`${L.id}: 관 ${k} 의 솥이나 장부가 막대와 겹침`); P.solid[c] = 1; } });
-      Object.keys(T.lock).forEach(i => { if (!(+i > 0 && +i <= T.cells.length) || (+i === T.cells.length && T.end < 0)) throw new Error(`${L.id}: 관 ${k} 의 밸브 ${i} 가 관 밖`); });
+      if (T.ring && (T.pot >= 0 || T.end >= 0 || T.into || T.cells.length < 4 || !'LRUD'.split('').some(d => nxt(P, T.cells[T.cells.length - 1], d) === T.cells[0]))) throw new Error(`${L.id}: 관 ${k} 은 고리가 아님(끝 칸이 첫 칸에 맞닿아야 하고 솥 · 장부가 없어야 한다)`);
+      Object.keys(T.lock).forEach(i => { if (T.ring ? !(+i >= 0 && +i < T.cells.length) : !(+i > 0 && +i <= T.cells.length) || (+i === T.cells.length && T.end < 0)) throw new Error(`${L.id}: 관 ${k} 의 밸브 ${i} 가 관 밖`); });
       P.tubes.push(T);
     });
     const used = P.t0.map(c => c < 0 ? -1 - c : c).concat(P.o0, P.p0, P.me0 >= 0 ? [P.me0] : []);
@@ -178,7 +181,8 @@
     if ((E['浮'] && d === 'D') || (E['沈'] && d === 'U')) return null;      // 氣가 치밀면(浮) 내려가지 못하고, 꺼지면(沈) 올라가지 못한다
     const on = L.tube[s.me], k0 = on >= 0 ? Math.floor(on / 100) : -1, i0 = on >= 0 ? on % 100 : -1, to = nxt(L, s.me, d);
     const T0 = k0 >= 0 ? L.tubes[k0] : null, riding = T0 && s.d[k0][i0] && lit(E, T0.F.ride);
-    if (riding && lit(E, T0.F.flow) && to >= 0 && to === T0.cells[i0 + 1] && !s.d[k0][i0 + 1]) ev.ride = true;      // 흐르는 쪽으로 가면 탄 채로 떠내려간다
+    const j0 = T0 && T0.ring ? (i0 + 1) % T0.cells.length : i0 + 1;                                                // 고리는 끝 칸 다음이 첫 칸이다
+    if (riding && lit(E, T0.F.flow) && to >= 0 && to === T0.cells[j0] && (T0.ring || !s.d[k0][j0])) ev.ride = true;      // 고리에서는 앞 방울도 함께 돈다      // 흐르는 쪽으로 가면 탄 채로 떠내려간다
     else {
       if (to < 0 || L.wall[to] || L.solid[to] || s.p.indexOf(to) >= 0 || shut(L, E, to) || (L.molds && s.t.indexOf(-1 - to) >= 0)) return null;
       const q = L.tube[to];
@@ -202,6 +206,12 @@
     // 민 활자로 문장이 갖춰졌으면 안 찍힌 활자가 찍혀 나온다
     if (ev.push.length && L.molds) { const b = HW.cast(L, S2.t); if (b) { S2.t = b.t; ev.cast = b.ids; } }
     const E2 = ev.push.length ? reread(S2.t) : E;
+    // 滑(慓疾滑利): 한번 가면 막힐 때까지 미끄러진다. 가는 길에 활자를 더 밀지는 않고, 관 위에 올라탔거나 氣海에 닿으면 선다
+    if (E2['滑'] && !ev.ride) {
+      let c = S2.me, far = 0;
+      while (c !== L.sea && L.tube[c] < 0) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || shut(L, E2, q) || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
+      if (far) { S2.me = c; ev.slide = far; }
+    }
     // 고인 물은 行津이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
     if (S2.p.length && E2['行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
     // 관이 흐른다: 끝 칸부터 한 칸씩
@@ -210,6 +220,17 @@
     L.tubes.forEach((T, k) => {
       if (!lit(E2, T.F.flow)) return;
       const a = S2.d[k], n = T.cells.length, open = i => !T.lock[i] || !!E2[T.lock[i]];
+      if (T.ring) {                                        // 고리: 모든 방울이 한꺼번에 한 칸씩 돈다. 앞이 비었거나 앞 방울도 가는 방울만 간다(닫힌 이음매 앞에서는 줄지어 선다)
+        const can = new Uint8Array(n);
+        for (let more = true; more;) { more = false; for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (a[i] && !can[i] && open(j) && (!a[j] || can[j])) { can[i] = 1; more = true; } } }
+        for (let left = n; left > 0;) {                    // 앞이 빈 방울부터 옮긴다(적힌 차례대로 그리면 서로 안 겹친다)
+          let i = -1; for (let q = 0; q < n; q++) if (can[q] && !a[(q + 1) % n]) { i = q; break; }
+          if (i < 0) break; const j = (i + 1) % n; can[i] = 0; a[i] = 0; a[j] = 2; left--; ev.flow.push([k, i, j]); ev.log.push(['flow', k, i, k, j]);
+          if (own === k * 100 + i) { S2.me = T.cells[j]; own = k * 100 + j; ev.ride = true; }
+        }
+        for (let i = 0; i < n; i++) if (a[i]) a[i] = 1;
+        return;
+      }
       for (let i = n - 1; i >= 0; i--) {
         if (!a[i]) continue;
         const mine = own === k * 100 + i;

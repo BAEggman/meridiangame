@@ -28,7 +28,7 @@ const CASES = {
   // 문장이 켜지며 판이 풀리는 순간: 가락 · 징 · 심장 · 마침이 한꺼번에 와도 찢어지지 않는다
   most: ['_mix', sing('氣能行血').concat([['gong', .34, { f: 196, g: .2, dur: 1.8 }], ['gulp', 0, { i: 2, g: .5 }], ['type', 0, { f: 700, g: .34 }], ['gong', .12, { f: 147, g: .4, dur: 2.6 }], ['run', .2, { notes: [5, 7, 9, 10, 12], inst: 'chime', gap: .1, g: .16 }]]), { peak: [.2, .99], len: [1.6, 3.3], cen: [100, 2600] }],
 };
-const OWN = ['step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil', 'back', 'bump', 'hop', 'dim', 'odd', 'dark', 'fall', 'print', 'breath', 'inhale', 'lift', 'sink', 'thaw', 'unbar'];
+const OWN = ['step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil', 'back', 'bump', 'hop', 'dim', 'odd', 'dark', 'fall', 'print', 'breath', 'inhale', 'lift', 'sink', 'thaw', 'unbar', 'glide'];
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(CASES).filter(k => !want.length || want.includes(k));
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1500, height: 900 } }), errs = [];
@@ -51,6 +51,7 @@ const OWN = ['step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil',
   // 넓힌 책장: 숨결은 맥보다 여리고 가벼운 쪽으로, 들숨은 차올라 장부에 닿고, 뜨는 것은 가벼워지며 늦게, 가라앉는 것은 무거워지며 먼저, 얼음은 쨍 갈라져 잘게 흘러내리고, 빗장은 두 모터가 함께 딸깍
   must(F.breath.low < .3 && F.breath.sum * 2 < F.pulse.sum && F.breath.h < .1, '숨결은 맥보다 여리고 가볍다'); must(F.inhale.sum > F.breath.sum * 3 && F.inhale.beats === 2 && F.inhale.len > 250, '들숨은 차오르다 장부에 닿는다');
   must(F.lift.low < F.sink.low - .1 && F.lift.mid > F.sink.mid + .1 && F.sink.h > F.lift.h * 1.5, '뜨는 것은 가볍게 늦게, 가라앉는 것은 무겁게 먼저'); must(F.thaw.snap && F.thaw.low < .3 && F.thaw.beats >= 3 && F.thaw.len > 200, '얼음은 쨍 갈라진 뒤 잘게 흘러내린다'); must(F.unbar.snap && F.unbar.w > .5 && F.unbar.h > .5 && F.unbar.len < 250, '빗장은 짧고 단단하게 풀린다');
+  must(F.glide.len > F.step.len * 2 && F.glide.sum < F.pulse.sum && F.glide.low < .5 && F.glide.beats === 2 && F.glide.snap, '미끄러짐은 걸음보다 길고 맥보다 가볍게 죽 가다가 끝에 톡 멎는다 ' + JSON.stringify([F.glide.len, F.step.len, +F.glide.sum.toFixed(1), +F.pulse.sum.toFixed(1), +F.glide.low.toFixed(2), F.glide.beats]));
   must(meta.lit.length === 5 && meta.lit.slice(0, 4).every((x, i) => x[0] === 'tap' && x[1] === i * 85) && meta.lit[4][0] === 'gulp' && meta.lit[4][1] === 340 && meta.lit[3][2] > meta.lit[0][2], '문장이 켜지면 글자마다 하나씩, 가락과 같은 때에 짚고 끝에 크게 ' + JSON.stringify(meta.lit));
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }

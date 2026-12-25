@@ -131,6 +131,37 @@ async function main() {
     // 방: 제 활자가 들어야 풀린다
     { const m = w => mk([`@ ${w} a .`], [], { room: { a: { w: '肺', han: '肺' } } }); ok(HW.play(m('肺'), 'R').win && !HW.play(m('腎'), 'R').win, '방에 제 활자'); assert.throws(() => mk(['@ a .'], []), /들일 글자/); n++; }
   }
+  // ---------- 元宗營衛: 미끄러지는 걸음 · 고리로 도는 관 · 한 장부에 닿는 두 관 ----------
+  {
+    const A = { auto: ['我氣'] }, mk = (map, tubes, o) => mini(map, tubes, Object.assign({}, A, o)), go = (L, p) => { let s = HW.start(L); for (const d of p) { const r = HW.step(L, s, d); if (!r) return null; s = r.S; } return s; };
+    eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].p === 'd').length, 20, '元宗營衛 부분의 문장 스물');
+    // 滑: 한 걸음에 막히는 데까지 간다. 활자는 처음 한 칸만 밀고, 그 앞에서 멎는다. 氣海에 닿으면 멎는다. 관 위로는 안 미끄러진다
+    { const m = (top, row, o) => mk([top, row], [], o), far = m('慓* 疾* 滑* 利* . .', '@ . . . . .'), not = m('慓* 疾* 濡* 利* . .', '@ . . . . .'), r = HW.step(far, HW.start(far), 'R');
+      eq([r.S.me, r.ev.slide], [at(far, 5, 1), 4], '滑: 벽까지 미끄러진다'); eq([go(not, 'R').me, HW.step(not, HW.start(not), 'R').ev.slide], [at(not, 1, 1), undefined], '문장이 없으면 한 칸');
+      const tl = m('慓* 疾* 滑* 利* . .', '@ . . 血 . .'), s1 = go(tl, 'R'), r2 = HW.step(tl, s1, 'R'); eq([s1.me, s1.t[tl.w.indexOf('血')]], [at(tl, 2, 1), at(tl, 3, 1)], '활자 앞에서 멎는다(미끄러지며 밀지는 않는다)'); eq([r2.S.me, r2.S.t[tl.w.indexOf('血')], r2.ev.slide], [at(tl, 3, 1), at(tl, 4, 1), undefined], '부딪힌 활자는 한 칸만 민다');
+      const sea = m('慓* 疾* 滑* 利* . .', '@ . G . . .'); eq(go(sea, 'R').me, at(sea, 2, 1), '氣海에서 멎는다'); ok(HW.play(sea, 'R').win, '미끄러져 닿아도 풀린다');
+      const door = mk(['慓* 疾* 滑* 利* . .', '@ . . R . .'], [], { door: { R: { need: '煦', han: '寒' } } }); eq(go(door, 'R').me, at(door, 2, 1), '닫힌 문 앞에서 멎는다');
+      const tube = mk(['慓* 疾* 滑* 利* . .', '@ . . = = .'], [{ k: '氣', at: [3, 1], go: 'R', drop: [0], f: { ride: '*' } }]); eq(go(tube, 'R').me, at(tube, 2, 1), '관 앞에서 멎는다');
+      // 문장이 서는 바로 그 걸음부터 미끄러진다(민 쪽은 활자에 막혀 그대로)
+      const now = mk(['慓* 疾* . 利* . .', '. . 滑 . . .', '. . @ . . .']); eq([go(now, 'U').me, go(now, 'UR').me, go(now, 'UL').me], [at(now, 2, 1), at(now, 5, 1), at(now, 0, 1)], '세운 걸음에는 제자리, 다음 걸음부터 끝까지'); }
+    // 고리로 도는 관: 걸음마다 모든 방울이 한 칸씩 돈다. 0 번 밸브는 끝 칸에서 첫 칸으로 넘어가는 이음매
+    { const R = (o, top) => mk([top || '. . . . . .', '. . = = . .', '@ . = = . .'], [Object.assign({ k: '營', ring: 1, at: [2, 1], go: 'RDL' }, o)]);
+      const free = R({ drop: [0] }); eq([free.tubes[0].ring, free.tubes[0].cells, go(free, 'R').d[0], go(free, 'RLRL').d[0]], [true, [8, 9, 15, 14], [0, 1, 0, 0], [1, 0, 0, 0]], '고리: 끝 칸 다음은 첫 칸');
+      const shut = R({ drop: [1, 3], lock: { 0: '環' } }); eq(go(shut, 'RLRL').d[0], [0, 0, 1, 1], '닫힌 이음매 앞에서 줄지어 선다');
+      const open = R({ drop: [1, 3], lock: { 0: '環' } }, '如* 環* 無* 端* . .'); eq([go(open, 'R').d[0], go(open, 'RLRL').d[0]], [[1, 0, 1, 0], [0, 1, 0, 1]], '如環無端이 서면 이음매를 넘어 끝없이 돈다');
+      const two = R({ drop: [0, 1] }); eq([go(two, 'R').d[0], HW.step(two, HW.start(two), 'R').ev.log], [[0, 1, 1, 0], [['flow', 0, 1, 0, 2], ['flow', 0, 0, 0, 1]]], '잇닿은 방울은 함께 돌고, 앞의 것부터 적힌다');
+      const stop = R({ drop: [0], f: { flow: '周' } }), run = R({ drop: [0], f: { flow: '周' } }, '營* 周* 不* 休* . .'); eq([go(stop, 'RL').d[0], go(run, 'RL').d[0]], [[1, 0, 0, 0], [0, 0, 1, 0]], '도는 일이 적혀 있으면 그 문장이 서야 돈다');
+      // 타기: 방울이 있는 칸에만 들고, 탄 채로 고리를 돈다. 앞 칸에 방울이 있어도 함께 도니 앞으로 갈 수 있다
+      const ride = R({ drop: [2], f: { ride: '*' } }), no = R({ drop: [2] }); ok(!go(no, 'RR') && !go(ride, 'RLRLR') === false, '탈 수 있어야 든다'); eq([go(ride, 'RR').me, go(ride, 'RRRDLU').me, go(ride, 'RRL').me], [8, 8, 7], '탄 채로 한 바퀴 · 내리면 방울만 간다');
+      const pair = R({ drop: [2, 3], f: { ride: '*' } }), s3 = go(pair, 'RRR'); eq([s3.me, s3.d[0]], [9, [0, 1, 1, 0]], '뒤 방울을 타고 앞 방울과 함께 돈다');
+      assert.throws(() => R({ pot: 1 }), /고리가 아님/); n++; assert.throws(() => mk(['. . . . .', '@ = = = .'], [{ k: '營', ring: 1, at: [1, 1], go: 'RR' }]), /고리가 아님/); n++; assert.throws(() => mk(['@ = = = =', '. . . . .'], [{ k: '營', ring: 1, at: [1, 0], go: 'RRR' }]), /고리가 아님/); n++; assert.throws(() => R({ lock: { 4: '環' } }), /밸브/); n++; }
+    // 脈 밖으로 다니는 길은 그림만 다르다(규칙은 여느 관과 같다)
+    { const m = bare => mk(['. @ .', '= = ='], [{ k: '衛', bare, at: [0, 1], go: 'RR', drop: [0], end: '皮膚', need: 1 }]), a = m(1), b = m(0); eq([a.tubes[0].bare, b.tubes[0].bare], [true, false], 'bare'); eq(go(a, 'RL'), go(b, 'RL'), 'bare 는 셈을 안 바꾼다'); }
+    // 두 관이 한 장부에 닿는다: 둘 다 닿아야 풀린다
+    { const m = has => mk(['@ . .', '= = ='], [{ k: '氣', at: [0, 1], go: 'R', drop: [0], end: '膻中', need: 1 }, { k: '穀', at: [2, 1], go: 'L', drop: has ? [0] : [], end: '膻中', need: 1 }]), L = m(1), L1 = m(0); eq([L.tubes[0].end, L.tubes[1].end], [at(L, 1, 1), at(L, 1, 1)], '끝 칸이 같다'); ok(HW.play(L, 'R').win && !HW.play(L1, 'R').win, '두 갈래가 다 닿아야 한다'); }
+    // 문장이 서 있어야 안 흩어진다(이름을 적은 hold)
+    { const m = top => mk([top, '. . @ . . .', '= = = = = ='], [{ k: '氣', at: [0, 2], go: 'RRRRR', drop: [1], tear: [2], end: '膻中', need: 1, f: { hold: '積' } }]), leak = m('宗* 氣* 積* 於* 脈* 中*'), keep = m('宗* 氣* 積* 於* 胸* 中*'); eq([go(leak, 'RLRL').got[0], go(leak, 'RLRL').lost, go(keep, 'RLRL').got[0]], [0, 1, 1], '宗氣積於胸中이 서야 터진 칸을 지난다'); }
+  }
 
   // ---------- 판: 첫 책장 열여섯, 그 뒤로 부분마다 여덟 ----------
   eq(OLD.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '첫 책장의 차례'); eq(LV.slice(0, 16), OLD, '첫 책장이 앞에 온다');

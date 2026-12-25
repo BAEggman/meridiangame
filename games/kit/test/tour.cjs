@@ -140,7 +140,7 @@ const TOURS = {
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="book"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
     const has = await page.evaluate(() => HWALJA.LV.map(L => L.id));
-    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7', 'c2', 'c5', 'c7', 'c8'].filter(id => has.includes(id))) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥 · (넓힌 책장) 빗장 둘 · 가장 높은 판 · 문 셋 · 관 둘
+    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7', 'c2', 'c5', 'c7', 'c8', 'd2', 'd4', 'd6', 'd8'].filter(id => has.includes(id))) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥 · (넓힌 책장) 빗장 둘 · 가장 높은 판 · 문 셋 · 관 둘 · 한 장부에 두 관 · 문장 넷 · 빗장 넷 · 고리
       await page.evaluate(id => HWALJA.open(HWALJA.LV.findIndex(L => L.id === id)), id); yield id; await walk(id, 0, .7); yield id + '-mid';
       if (id === 'a8') { await page.click('#btns [data-act="hint"]'); await page.click('#btns [data-act="hint"]'); yield 'hint'; await page.click('#btns [data-act="hint"]'); yield 'show'; await page.click('#ovBody [data-act="close"]'); await page.click('#btns [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="close"]'); }
       await walk(id, .7, 1); await card(); yield id + '-win'; const q = await page.evaluate(() => HWALJA.G.quiz && HWALJA.G.quiz.opts[0]); if (q) { await page.click(`[data-q="${q}"]`); yield id + '-quiz'; }

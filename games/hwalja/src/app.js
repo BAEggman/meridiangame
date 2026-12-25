@@ -155,7 +155,10 @@ function paint(r) {
 }
 function paintGoal() {
   const L = G.L, S = G.S, out = [];
-  L.tubes.forEach((T, k) => { if (T.need) out.push(`<span class="gl ${T.k === '血' ? 'gA' : T.k === '津' || T.k === '精' ? 'gJ' : 'g' + tcls(T.k).slice(1)}">${rb(T.organ, tabKo(T.organ))}<span class="pips">${Array.from({ length: T.need }, (_, i) => `<i class="${i < S.got[k] ? 'on' : ''}"></i>`).join('')}</span></span>`); });
+  // 두 관이 한 장부에 닿으면 이름은 한 번만 적고 방울 자리를 관마다 제 빛깔로 나란히 둔다
+  const at = new Map(), pips = (T, k) => `<span class="${T.k === '血' ? 'gA' : T.k === '津' || T.k === '精' ? 'gJ' : 'g' + tcls(T.k).slice(1)}"><span class="pips">${Array.from({ length: T.need }, (_, i) => `<i class="${i < S.got[k] ? 'on' : ''}"></i>`).join('')}</span></span>`;
+  L.tubes.forEach((T, k) => { if (!T.need) return; if (T.end >= 0 && at.has(T.end)) { out[at.get(T.end)].push(pips(T, k)); return; } if (T.end >= 0) at.set(T.end, out.length); out.push([`<span class="gl">${rb(T.organ, tabKo(T.organ))}`, pips(T, k)]); });
+  out.forEach((a, i) => { out[i] = a.join('') + '</span>'; });
   L.homes.forEach(h => { const j = S.t.indexOf(h.c); out.push(`<span class="gl gH">${rb(h.han, tabKo(h.han))}<span class="pips"><i class="${j >= 0 && L.w[j] === h.w ? 'on' : ''}"></i></span></span>`); });
   if (L.sea >= 0) out.push(`<span class="gl gS">${rb('氣海', '기해')}<span class="pips"><i class="${S.me === L.sea ? 'on' : ''}"></i></span></span>`);
   $('goal').innerHTML = out.join('');
@@ -263,6 +266,8 @@ function stir(d, r, old) {
     if (ev.clot.length) { JU.play('slide', { g: .3 }); JU.feel('heavy', { on }); } if (ev.push.length) { JU.play('type', { f: 480 + (tone(L.w[ev.push[0]]) || 5) * 32, g: .34 }); if (!ev.clot.length) JU.feel('push', { on }); }
     ev.push.forEach(i => JU.squash(G.els.t[i].firstChild, { k: .07, ms: 150 }));
   } else if (!ev.ride) JU.play('fluff', { g: .08 });
+  // 미끄러짐(慓疾滑利): 한 걸음에 막히는 데까지 간다. 멀리 갈수록 바람 소리가 길다
+  if (ev.slide) { JU.play('whoosh', { g: .09 + Math.min(ev.slide, 6) * .012, dur: .1 + Math.min(ev.slide, 6) * .03, up: true, at: .03 }); JU.feel('glide', { on }); G.els.me.style.transitionDuration = JU.fast ? '' : Math.min(.1 + ev.slide * .035, .3) + 's'; } else G.els.me.style.transitionDuration = '';
   JU.squash(G.els.me.firstChild, { k: .1, ms: 150 });
   // 피와 물과 숨: 관의 갈래마다 소리와 떨림이 다르다(피는 맥이 뛰고, 물은 방울지고, 氣는 숨결처럼 스친다)
   if (ev.flow.length || ev.got.length || ev.into.length) {
@@ -394,12 +399,19 @@ function ov(id, html, more) {
   if (!PD.on && id !== 'win') { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
 function ovClose() { if ($('ov').hidden || G.ovId === 'win') return; $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 }); JU.feel('tap'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sync(); }
-function openBook() {
-  if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'book' ? ovClose() : undefined; let warn = '';
+function openBook(part) {
+  const turn = typeof part === 'string';                  // 문장첩 안에서 다른 부분으로 넘길 때
+  if (!turn) { if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'book' ? ovClose() : undefined; } let warn = turn ? G.bookWarn || '' : '';
   if (live()) { if (!G.helped) { G.helped = true; ST.hint('문장첩'); ST.show(G.L.ask.map(stKey)); } warn = '<p class="fine red">문장첩을 폈다. 이 판은 도움을 받은 것으로 적히고, 먹이 옅게 찍힌다.</p>'; }
-  JU.play('paper', { g: .3, dur: .16 }); JU.feel('page');
-  const pg = SP[G.L ? pgOf(G.i) : G.pg].n;                // 풀고 있는 판의 책장, 처음 화면에서는 펴 놓은 책장
-  ov('book', `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}<div class="bks${pg ? ' flow' : ''}">${HW.BOOK.filter(b => (b.pg || 0) === pg).map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`);
+  G.bookWarn = warn;
+  JU.play('paper', { g: turn ? .2 : .3, dur: .16 }); JU.feel('page');
+  const q = SP[G.L ? pgOf(G.i) : G.pg], pg = q.n, all = HW.BOOK.filter(b => (b.pg || 0) === pg), of = b => HW.SENT[b.s[0]].p || '';      // 풀고 있는 판의 책장, 처음 화면에서는 펴 놓은 책장
+  // 넓힌 책장은 문장이 많아 한 부분씩 편다: 풀고 있는 판의 부분, 처음 화면에서는 다음에 찍을 줄의 부분
+  const ps = pg ? q.parts.filter(x => all.some(b => of(b) === x)) : [], nx = q.lv.find(k => !db.done[LV[k].id]), want = turn ? part : G.L ? G.L.id[0] : nx === undefined ? '' : LV[nx].id[0], p = ps.length < 2 ? '' : ps.indexOf(want) >= 0 ? want : ps[0];
+  const tabs = p ? `<div class="bkt">${ps.map(x => `<button class="pill${x === p ? ' on' : ''}" data-act="bookpart" data-p="${x}" data-k="bp${x}"${x === p ? ' aria-current="true"' : ''}>${rb(HW.PARTS[x].han, HW.PARTS[x].ko)}</button>`).join('')}</div>` : '';
+  const html = `<h2>문장첩${SP.length > 1 ? ` <small>${JANG[pg]}</small>` : ''}</h2>${warn}${tabs}<div class="bks${pg ? ' flow' : ''}">${all.filter(b => !p || of(b) === p).map(b => `<section><h3>${annot(b.t)} <small>${annot(b.c)}</small></h3>${b.s.map(s => `<p class="${ill(s) ? 'ill' : ''}">${sen(s)}<span>${annot(HW.INFO[s][1])}<small>${db.lit[s] ? `${db.lit[s]}번 켰다` : ''}</small></span></p>`).join('')}</section>`).join('')}</div><div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
+  if (!turn) return ov('book', html);
+  $('ovBody').innerHTML = html; $('ovBody').scrollTop = 0; sync(); const b = $('ovBody').querySelector(`[data-k="bp${p}"]`); if (b) { if (PD.on) PD.set(b, false, true); else b.focus({ preventScroll: true }); }
 }
 function openHow() {
   if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'how' ? ovClose() : undefined; JU.play('paper', { g: .3 }); JU.feel('page');
@@ -423,7 +435,7 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  go: () => open(doneN() === LV.length ? 0 : nextUp()), how: openHow, book: openBook, quit: openQuit, close: ovClose, undo, again, hint, demo,
+  go: () => open(doneN() === LV.length ? 0 : nextUp()), how: openHow, book: () => openBook(), bookpart: t => openBook(t.dataset.p), quit: openQuit, close: ovClose, undo, again, hint, demo,
   next: () => { ST.end('clear'); open(G.i + 1); }, redo: () => { ST.end('clear'); open(G.i); }, home: () => { if (G.won) ST.end('clear'); title(); },
   sound(t) { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (t && t.closest('#ov')) t.textContent = db.sound ? '소리 켬' : '소리 끔'; if (db.sound) { JU.unlock(); JU.play('type', { g: .4 }); } if (G.S && !G.won) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
@@ -498,7 +510,7 @@ PD.init({
   on: {
     x: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.redo(); else if (inPlay()) again(); },
     y: () => { if (G.ovId === 'win' && !$('ov').hidden) ACT.home(); else if (inPlay()) openQuit(); }, zl: () => { if (inPlay()) hint(); },
-    plus: openBook, minus: openHow, l: () => turn(G.pg - 1), r: () => turn(G.pg + 1),
+    plus: () => openBook(), minus: openHow, l: () => turn(G.pg - 1), r: () => turn(G.pg + 1),
   },
 });
 
