@@ -232,7 +232,7 @@ async function accuse(i) {
   const st0 = S.streak, res = JP.accuse(S, i), x = day.yard[c.x], all = Array.from($('yard').querySelectorAll('.sus'));
   { const ks = c.clues.slice(0, c.shown).map(q => stIs(day, x, q)); ST.ask({ right: res.ok ? ks : [], wrong: res.ok ? [] : ks, hint: !!c.helped, q: c.clues.slice(0, c.shown).map(q => q.t).join(' · '), a: day.yard[i].s }); }
   all.forEach(b => { b.disabled = true; }); $('btnMore').disabled = true; drawHud();
-  el.classList.add('aim'); JU.play('fan', { g: .32 }); JU.feel('fan');
+  el.classList.add('aim'); JU.play('fan', { g: .32 }); JU.feel('fan', { on: el });
   cry(el, '네 이놈!', 'red'); note('');
   const g = JU.bed.grid(); let lead = g.ms; while (lead < 110) lead += g.step; if (lead > 420) lead = 180;
   await JU.wait(lead);
@@ -252,7 +252,7 @@ async function accuse(i) {
     // 피고가 닮은 놈에게 죄를 떠넘긴다
     const z = day.yard[c.rival], rv = sus(c.rival);
     rv.classList.remove('dim'); rv.classList.add('blamed');
-    JU.play('pop', { f: 330, g: .26 }); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.punch(rv, { s: 1.2 }); JU.feel('press');
+    JU.play('pop', { f: 330, g: .26 }); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.punch(rv, { s: 1.2 }); JU.feel('press', { on: rv });
     cry(el, `억울하오! <b>${esc(z.s)}</b>의 짓이오!`);
     note(`${x.s}${pp(x.ko, '이', '가')} ${z.s}에게 죄를 떠넘긴다. 둘을 대질시킨다`);
     await JU.wait(780);
@@ -318,7 +318,7 @@ async function sort(dir) {
   G.busy = true; G.cd = false; JU.rush = false;
   const res = JP.sort(S, side);
   if (res) { const day = DAYS[S.di], k = stIs(day, day.yard[res.own === 'x' ? c.x : c.rival], res.st); ST.ask({ right: res.ok ? [k] : [], wrong: res.ok ? [] : [k], hint: !!c.helped, q: res.st.t, a: day.yard[side === 'x' ? c.x : c.rival].s }); }
-  note(''); btn.classList.add('down'); JU.play('fan', { g: .26 }); JU.feel('tap');
+  note(''); btn.classList.add('down'); JU.play('fan', { g: .26 }); JU.feel('tap', { on: btn });
   const a = JU.mid(card), b = JU.mid(btn);
   const fly = anim(card, [{ transform: 'translate(0,0) scale(1) rotate(0deg)' }, { transform: `translate(${((b.x - a.x) * .86).toFixed(0)}px,${((b.y - a.y) * .7).toFixed(0)}px) scale(.5) rotate(${dir === 'l' ? -9 : 9}deg)` }], { duration: 110, easing: 'cubic-bezier(.5,0,.95,.6)', fill: 'forwards' });
   await JU.wait(110);
@@ -332,7 +332,7 @@ async function sort(dir) {
   const n = res.n, col = side === 'x' ? RED : JADE;
   JU.play('wood', { f: JU.note(4 + n * 2), g: .36 }); JU.play('drum', { f: 92 + n * 9, g: .42, dur: .22 });
   JU.ring(b.x, b.y, { color: col, r: 80 + n * 14 }); JU.burst(b.x, b.y, { n: 7 + n * 4, colors: [col, '#f3ead6', LAMP[1]], speed: 280 + n * 50, life: 420, size: 3.5, grav: 1000 });
-  JU.punch(btn, { s: 1.05 + n * .02, ms: 200 }); JU.rumble(50, .3, .25 + n * .12);
+  JU.punch(btn, { s: 1.05 + n * .02, ms: 200 }); JU.touch([GR.hit(0, Math.min(1, .5 + n * .1), { d: 8 + n * 2, lo: .35 + n * .06, snap: .8 }), GR.hit(58, .24 + n * .04, { d: 5, lo: .1 })], { on: btn }, 'pin');
   earn(btn, R.hit);
   if (!res.done) {
     const g = JU.bed.grid(); let lead = g.ms; while (lead < 210) lead += g.step;
@@ -554,6 +554,7 @@ const ACT = {
   left: () => sort('l'), right: () => sort('r'),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
+  dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); JU.feel('tap'); },
   again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
@@ -635,6 +636,7 @@ PD.init({
 // ---------- 시작 ----------
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
+  DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
   if (Q.has('day')) start(Math.max(0, Math.min(DAYS.length - 1, +Q.get('day'))));
   if (!JU.fast) requestAnimationFrame(frame);

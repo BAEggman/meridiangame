@@ -2,7 +2,7 @@
 """열두 물길 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
-src/index.tpl.html 의 다섯 자리에 style.css · ../kit/saam.json(사암 자료) · ../kit/sounds.js(녹음) + ../kit/juice.js + ../kit/pad.js + ../kit/stats.js(플레이 통계) + ../kit/hanja.js(독음) · core.js · icons.js + app.js 를 그대로 넣는다(줄이지 않음).
+src/index.tpl.html 의 다섯 자리에 style.css · ../kit/saam.json(사암 자료) · ../kit/sounds.js(녹음) + ../kit/grain.js + feel.js(떨림) + juice.js(소리 · 손맛) + pad.js(컨트롤러) + dual.js(듀얼센스 잇기) + stats.js(플레이 통계) + weather.js(하늘의 소리) + src/feel.js(이 놀이에만 있는 떨림) + ../kit/hanja.js(독음) · core.js · icons.js + app.js 를 그대로 넣는다(줄이지 않음).
 style.css 의 px 는 ../kit/fit.py 가 창 크기에 비례하는 길이로 바꿔 넣는다(설계 크기 BASE 보다 큰 창에서 화면이 통째로 커진다)."""
 import json, os, runpy, sys
 
@@ -14,7 +14,7 @@ LOW = (861, 560)        # 설계 크기보다 작아도 이만큼은 되는 창�
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('../kit/saam.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-kit = rd('../kit/sounds.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/stats.js') + '\n' + rd('../kit/hanja.js') + '\n' + rd('../kit/water.js')
+kit = rd('../kit/sounds.js') + '\n' + rd('../kit/grain.js') + '\n' + rd('../kit/feel.js') + '\n' + rd('../kit/juice.js') + '\n' + rd('../kit/pad.js') + '\n' + rd('../kit/dual.js') + '\n' + rd('../kit/stats.js') + '\n' + rd('../kit/hanja.js') + '\n' + rd('../kit/water.js') + '\n' + rd('../kit/weather.js') + '\n' + rd('src/feel.js')
 parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{DATA}}*/': data, '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': rd('src/icons.js') + '\n' + rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:

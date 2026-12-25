@@ -179,7 +179,7 @@ async function run(browser, kind) {
   ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 켬' && await page.evaluate(() => JU.still === false), P('진동은 켜진 채로 시작'));
   await page.click('#btnBuzz');
   ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 끔' && await page.evaluate(k => JU.still === true && JSON.parse(localStorage.getItem(k)).buzz === false, KEY), P('진동 끄기가 저장된다'));
-  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.feel('stamp'); JU.rumble(50, .5, .5); JU.fast = true; return got.length; }) === 0, P('진동을 끄면 떨지 않는다'));
+  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.feel('stamp'); JU.touch(JU.FEEL.gong); JU.fast = true; return got.length; }) === 0, P('진동을 끄면 떨지 않는다'));
   await open(''); ok((await page.$eval('#btnBuzz', e => e.textContent)) === '진동 끔' && await page.evaluate(() => JU.still === true), P('다시 열어도 꺼져 있다'));
   await page.click('#btnBuzz');
   ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.muted = true; JU.feel('press'); JU.fast = true; JU.muted = false; return got.length; }) === 1 && (await page.$eval('#btnBuzz', e => e.textContent)) === '진동 켬', P('다시 켜면 소리를 꺼도 떤다'));

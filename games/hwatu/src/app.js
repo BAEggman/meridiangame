@@ -150,43 +150,14 @@ const SFX = {
 };
 
 // ---------- 손맛(진동) ----------
-// 사건 하나 = [언제 ms, 길이 ms, 가벼운 결(빠른 모터), 묵직한 결(느린 모터)] 여러 줄. 소리와 같은 박자다.
-// 내 수는 또렷하게, 상대 수는 판이 울리는 만큼만. 틀렸을 때는 묵직한 결만 두 번(가벼운 결 없음)이라 맞았을 때와 손으로 가려진다.
-const FEEL = {
-  pick: [[0, 16, .3, 0]],                                                    // 톡
-  slap: [[0, 46, .5, .75]],                                                  // 착
-  take: [[0, 52, .6, .9], [200, 130, .28, 0]],                               // 착, 쓰윽
-  big: [[0, 70, .8, 1], [100, 40, .6, .55], [240, 110, .3, 0], [360, 20, .55, 0], [440, 20, .5, 0], [520, 20, .45, 0]],   // 따닥, 쓰윽, 짤랑 짤랑 짤랑
-  missed: [[0, 46, .5, .7], [170, 60, 0, .45]],                              // 착, 그리고 둔하게 한 번
-  wrong: [[0, 60, 0, .5], [130, 60, 0, .4]],                                 // 둔하게 두 번
-  bad: [[0, 80, .4, 1], [90, 260, 0, .55]],                                  // 쿵, 길게 가라앉음
-  flip: [[120, 22, .4, .15]],                                                // 뒤집은 패가 놓이는 순간
-  ask: [[0, 60, 0, .55], [170, 60, 0, .38]],                                 // 고? 스톱? 두근
-  go: [[0, 64, .7, 1], [130, 28, .6, 0]],                                    // 쾅, 짤랑
-  oppGo: [[0, 40, .5, 0], [120, 40, .5, 0], [240, 90, .3, .6]],              // 상대의 고: 따 따 쿵
-  win: [[0, 26, .6, 0], [90, 24, .55, 0], [170, 24, .55, 0], [240, 22, .5, 0], [300, 22, .5, 0], [400, 70, .4, .7]],   // 엽전이 쏟아지고 묵직하게 끝
-  lose: [[0, 120, 0, .7], [120, 120, 0, .4], [240, 140, 0, .2]],             // 힘이 빠져나감
-  deal: [[0, 90, .3, 0], [210, 90, .3, 0], [420, 90, .3, 0], [660, 14, .4, 0], [735, 14, .4, 0], [810, 14, .45, 0], [885, 16, .5, .2]],   // 섞기 셋, 돌리기 넷
-  opp: [[0, 20, .22, 0]],                                                    // 상대가 내려놓음
-  oppTake: [[0, 40, .25, .32]]                                               // 상대가 먹음
-};
-function buzz(ms, weak, strong) {
-  try {
-    if (window.__feel) window.__feel.push([ms, weak, strong]);                 // 검사가 읽는 기록
-    if (PAD.on) Array.from(navigator.getGamepads()).forEach(p => {
-      const m = p && p.vibrationActuator; if (!m || !m.playEffect) return;
-      const q = m.playEffect('dual-rumble', { duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong }); if (q && q.catch) q.catch(() => {});
-    });
-    else if (navigator.vibrate && Math.max(weak, strong) >= .3) navigator.vibrate(Math.max(12, Math.round(ms * (.5 + .5 * Math.max(weak, strong)))));   // 휴대폰: 세기가 없으니 길이로 옮기고, 아주 여린 것은 뺀다
-  } catch (e) { /* 떨지 못하는 기기 */ }
-}
-function feel(name, dly) {
+// 떨림의 악보는 feel.js(FEEL), 떠는 일은 ../kit/grain.js(GR)가 한다. 소리와 같은 박자다. 내가 한 일은 컨트롤러가 짚고 있던 패 쪽 손에 조금 더 온다.
+const NEAR = { pick: .9, slap: .5, take: .5, big: .5, missed: .5, wrong: .5, bad: .5 };
+let felt = 0;
+function feel(name, dly = 0) {
   if (!db.buzz) return;
-  const run = G.run;
-  FEEL[name].forEach(([at, ms, weak, strong]) => {
-    const fire = () => { if (run === G.run && db.buzz) buzz(ms, weak, strong); }, t = at + (dly || 0);
-    if (t <= 0) fire(); else setTimeout(fire, t);
-  });
+  const side = NEAR[name] ? GR.sideOf(document.querySelector('.padc'), NEAR[name]) : 0;
+  if (window.__feel) window.__feel.push([name, Math.round(dly), 1, +side.toFixed(2)]);                 // 검사가 읽는 기록
+  felt = felt % 97 + 1; GR.play(GR.toward(FEEL[name], side), { at: dly, seed: felt });
 }
 
 // ---------- 상태 ----------
@@ -367,7 +338,7 @@ function useHelp() {
 }
 function startRound() {
   auInit(); closeOv();
-  G.run++; G.sel = null; G.known = new Set(); G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
+  GR.stop(); G.run++; G.sel = null; G.known = new Set(); G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
   const seed = (Date.now() ^ (db.rounds * 2654435761)) >>> 0;
   const S = G.S = YK.newRound(D, FAST && window.__seed ? window.__seed : seed, { taste: db.taste, first: G.first, stake: G.stake, need: need(), six: nextSix() });
   const six = D.six[S.six];
@@ -495,7 +466,7 @@ function ovBook(tab) {
 }
 function title() {
   ST.end('quit');                                          // 판 도중에 나오면 그만둔 판으로 남는다(끝난 판은 이미 닫혔다)
-  G.run++; G.S = null; closeOv();
+  GR.stop(); G.run++; G.S = null; closeOv();
   $('scrGame').hidden = true; $('scrTitle').hidden = false;
   $('tastes').innerHTML = '<span class="fine">판</span>' + YK.TASTE.map((t, i) => `<button class="pill${db.taste === i ? ' on' : ''}" data-taste="${i}">${esc(t.name)}</button>`).join('');
   $('tasteNote').textContent = YK.TASTE[db.taste].note;
@@ -528,7 +499,8 @@ document.addEventListener('click', e => {
   else if (a === 'close') closeOv();
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); }
   else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.slap(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
-  else if (a === 'buzz') { db.buzz = !db.buzz; save(); feel('slap'); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; }
+  else if (a === 'buzz') { db.buzz = !db.buzz; if (!db.buzz) GR.stop(); save(); feel('slap'); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; }
+  else if (a === 'dual') DS.go();
   else if (a === 'put') { if (myTurn() && (G.S.phase === 'flip' || G.sel !== null)) pickFloor(null); }
   else if (a === 'help') useHelp();
   else if (a === 'go') G.go && G.go();
@@ -679,7 +651,7 @@ function padStep(t) {
 function padLoop(t) { if (PAD.blocked) return; try { padStep(t); } catch (e) { console.error(e); } requestAnimationFrame(padLoop); }
 
 // ---------- 시작 ----------
-function boot(d) { load(d); title(); }
+function boot(d) { load(d); DS.init({ audio: () => AU.ctx }); title(); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

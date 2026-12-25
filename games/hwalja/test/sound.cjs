@@ -1,7 +1,7 @@
 // 살아 있는 활자의 소리와 떨림을 잰다: 나무 활자가 밀리는 소리 · 피가 심장에 드는 소리 · 종이를 문질러 찍는 소리 · 문장의 가락.   node test/sound.cjs [이름 …]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
-const { measure, judge, feels } = require('../../kit/test/measure.cjs');
+const { measure, judge, feels, felt } = require('../../kit/test/measure.cjs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 const src = fs.readFileSync(path.resolve(__dirname, '../src/app.js'), 'utf8'), box = vm.createContext({}); for (const f of ['core', 'text']) vm.runInContext(fs.readFileSync(path.resolve(__dirname, `../src/${f}.js`), 'utf8'), box);
 const TONE = vm.runInNewContext('(' + src.slice(src.indexOf('const TONE = ') + 13, src.indexOf(';\nObject.assign(JU.SFX')) + ')');
@@ -38,12 +38,12 @@ const OWN = ['step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil',
   [0, 1, 4, 5, 10].forEach((i, k) => { if (Math.abs(meta.notes[k] / F0(i) - 1) > .01) more.push(`음 ${i}: ${meta.notes[k].toFixed(1)} (이 검사가 아는 음 ${F0(i).toFixed(1)})`); }); [2, 4].forEach((i, k) => { if (Math.abs(meta.dark[k] / F0(i, true) - 1) > .01) more.push(`어두운 음 ${i}: ${meta.dark[k].toFixed(1)} / ${F0(i, true).toFixed(1)}`); });
   // 문장마다 가락이 다르다: 귀로도 어느 문장인지 갈린다
   const tune = {}; Object.keys(box.HW.SENT).forEach(s => { const k = Array.from(s).map(c => TONE[c]).join(); if (k.includes('undefined')) more.push(s + ' 에 음이 없는 글자'); (tune[k] = tune[k] || []).push(s); }); Object.values(tune).filter(a => a.length > 1).forEach(a => more.push('가락이 같은 문장: ' + a.join(' · ')));
-  more.push(...feels(own, 760));
+  more.push(...feels(own, 900));
   // 손으로 갈리는가: 걸음은 거의 안 느껴지고, 피는 무거운 쪽 모터로 쿵 콩, 물은 가벼운 쪽으로 일렁인다
-  const F = meta.feel, pow = s => s[2] + s[3], total = a => a.reduce((s, x) => s + x[1] * pow(x), 0), low = a => Math.max(...a.map(s => s[3])), high = a => Math.max(...a.map(s => s[2])), end = a => Math.max(...a.map(s => s[0] + s[1])), fall = (a, i) => a.every((s, j) => !j || s[i] < a[j - 1][i]), must = (c, m) => { if (!c) more.push(m); };
-  must(total(F.step) * 6 < total(F.push), '걸음은 거의 안 느껴져야 한다'); must(total(F.heavy) > total(F.push) * 2 && low(F.heavy) > low(F.push) * 2, '어혈 덩이는 활자보다 훨씬 무겁다');
-  must(F.pulse.length === 2 && fall(F.pulse, 3) && low(F.pulse) > high(F.pulse) * 4 && F.pulse[1][0] >= 80 && F.pulse[1][0] <= 130, '맥은 쿵 콩: 무거운 모터로 두 번, 뒤가 약하게'); must(low(F.ripple) < high(F.ripple) && low(F.ripple) < .1, '물은 가벼운 모터로 일렁인다'); must(total(F.gulp) > total(F.pulse) * 2, '심장이 받는 것이 흐르는 것보다 크다');
-  must(F.leak.length === 3 && fall(F.leak, 3), '새는 것은 뚝 뚝 뚝 잦아든다'); must(fall(F.dark, 3) && fall(F.fall, 3) && total(F.dark) > total(F.odd) * 2 && end(F.fall) > 600, '병은 길고 낮게, 빠지는 것은 더 길게 잦아든다'); must(F.boil.every((s, i, a) => !i || pow(s) > pow(a[i - 1])), '솥은 끓어오른다'); must(F.print.length === 3 && F.print[0][3] > .8 && F.print[1][1] > 200 && pow(F.print[1]) < pow(F.print[0]) && pow(F.print[2]) > pow(F.print[1]), '찍기: 누르고 문지르고 떼어 낸다');
+  const F = Object.fromEntries(OWN.filter(k => own[k]).map(k => [k, felt(own[k])])), all = Object.values(F), must = (c, m) => { if (!c) more.push('떨림 ' + m); }, top = (k, f) => all.every(x => f(x) <= f(F[k]));
+  must(F.step.sum * 2 < F.push.sum && Math.max(F.step.w, F.step.h) < .2, '걸음은 거의 안 느껴져야 한다'); must(F.heavy.sum > F.push.sum * 2 && F.heavy.low > .8 && F.push.snap && !F.heavy.snap, '어혈 덩이는 활자보다 훨씬 무겁고 둔하다');
+  must(F.pulse.beats === 2 && F.pulse.low > .6 && F.pulse.mid < .45 && F.pulse.len > 130, '맥은 쿵 콩: 묵직하게 두 번, 뒤가 약하게'); must(F.ripple.low < .5 && F.ripple.sum < F.pulse.sum, '물은 가볍게 일렁인다'); must(F.gulp.sum > F.pulse.sum * 2, '심장이 받는 것이 흐르는 것보다 크다');
+  must(F.leak.beats === 3 && F.leak.mid < .3, '새는 것은 뚝 뚝 뚝 잦아든다'); must(F.dark.low > .7 && F.dark.sum > F.odd.sum * 2 && F.dark.mid < .4 && F.fall.mid < .4 && F.fall.len > 600 && !F.dark.snap && !F.fall.snap, '병은 길고 낮게, 빠지는 것은 길게 잦아든다'); must(F.boil.mid > .6, '솥은 끓어오른다'); must(F.print.beats >= 4 && F.print.h > .8 && F.print.len > 600, '찍기: 누르고 문지르고 떼어 낸다'); must(F.bump.low > .8 && !F.bump.snap, '벽은 둔하다');
   must(meta.lit.length === 5 && meta.lit.slice(0, 4).every((x, i) => x[0] === 'tap' && x[1] === i * 85) && meta.lit[4][0] === 'gulp' && meta.lit[4][1] === 340 && meta.lit[3][2] > meta.lit[0][2], '문장이 켜지면 글자마다 하나씩, 가락과 같은 때에 짚고 끝에 크게 ' + JSON.stringify(meta.lit));
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }

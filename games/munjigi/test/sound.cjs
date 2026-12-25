@@ -1,7 +1,7 @@
 // 문과 문지기에만 있는 소리와 떨림을 잰다(문 · 빗장 · 발소리 · 심장 · 가장 시끄러운 순간들).   node test/sound.cjs [이름 …]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { measure, judge, feels } = require('../../kit/test/measure.cjs');
+const { measure, judge, feels, felt } = require('../../kit/test/measure.cjs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 // 이름: [악기, 옵션(놀이에서 부르는 크기 그대로), 기대, 참이면 녹음 없이 합성으로]
 const CASES = {
@@ -43,12 +43,12 @@ const OWN = ['clash', 'heart', 'calm', 'race', 'unmask', 'pin', 'unlock', 'door'
   const called = [...new Set([...fs.readFileSync(PAGE, 'utf8').matchAll(/\brec\(A, [^\[]*\[([^\]]+)\]/g)].flatMap(m => m[1].match(/'(\w+)'/g) || []).map(x => x.slice(1, -1)))], gone = called.filter(k => !meta.wav.includes(k));
   if (called.length < 12 || gone.length) more.push(`부르는 녹음 ${called.length}가지 가운데 없는 것: ${gone.join(' ')}`);
   if (meta.recs.length !== meta.wav.length) more.push(`녹음 ${meta.wav.length}개 가운데 ${meta.recs.length}개만 풀림`);
-  more.push(...feels(own, 1800));                                          // 맥 짚기는 한 손에 2.1초를 쓴다
-  const F = meta.feel, hits = a => a.length, total = a => a.reduce((s, x) => s + x[1], 0), last = a => a[a.length - 1][0] + a[a.length - 1][1];
-  if (!(hits(F.race) === 2 * hits(F.calm) && Math.abs(last(F.race) - last(F.calm)) < 260)) more.push('빠른 맥은 같은 동안 느긋한 맥의 두 배로 뛰어야 한다');
-  if (F.slam.some(s => s[2] > 0)) more.push('떨림 slam: 속았을 때의 떨림에 가벼운 결이 섞임');
-  for (const k of ['pin', 'unmask', 'unlock', 'clash']) if (!F[k].some(s => s[2] > 0)) more.push(`떨림 ${k}: 가벼운 결이 없음`);
-  if (!(Math.max(...F.slam.map(s => s[3])) >= Math.max(...['pin', 'unmask', 'clash', 'heart', 'foot'].map(k => Math.max(...F[k].map(s => s[3])))) && total(F.pin) < 20)) more.push('가장 묵직한 것은 문이 닫힐 때, 가장 짧은 것은 쇠가 올라갈 때');
+  more.push(...feels(own, 2000));                                          // 맥 짚기는 한 손에 2.1초를 쓴다
+  const F = Object.fromEntries(OWN.filter(k => own[k]).map(k => [k, felt(own[k])])), all = Object.values(F), must = (c, m) => { if (!c) more.push('떨림 ' + m); }, top = (k, f) => all.every(x => f(x) <= f(F[k]));
+  must(F.calm.beats === 3 && F.race.beats === 12 && Math.abs(F.race.len - F.calm.len) < 200, `느긋한 맥 셋과 같은 동안 빠른 맥은 여섯 번(저마다 쿵 콩) 뛴다 ${F.calm.beats} ${F.race.beats}`);
+  for (const k of ['pin', 'unmask', 'unlock', 'clash']) must(F[k].snap, k + ': 「딱」이 없음');
+  must(top('slam', x => x.h) && F.slam.beats > 3 && F.slam.low > .55, '가장 묵직한 것은 문이 닫힐 때이고, 문짝이 떨며 잦아든다'); must(all.every(x => x.len >= F.pin.len), '가장 짧은 것은 쇠가 올라갈 때');
+  must(F.foot.cross && F.foot.beats === 2, '발소리는 왼발, 오른발'); must(F.clash.low < .3 && F.heart.low > .8, '창은 가볍게, 심장은 묵직하게');
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }
   console.log(bad ? `sound 실패 · ${bad}개` : `sound ok · 소리 ${names.length}개 · 녹음 ${meta.recs.length}개 · 떨림 ${OWN.length}가지`);

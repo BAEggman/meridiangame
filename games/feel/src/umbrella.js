@@ -1,13 +1,7 @@
 /* 우산에 떨어지는 비 — 방울 하나가 종이에 닿을 때마다 그림 · 소리 · 떨림이 한 번씩 난다. 떨어진 자리가 왼쪽이면 왼손, 오른쪽이면 오른손이다.
-     RAIN.start(캔버스) · RAIN.stop()      RAIN.kind 비의 갈래 · RAIN.level 1~5 세기 · RAIN.tilt -1~1 기울기 · RAIN.on 떨림을 켰나 · RAIN.old 지금 게임의 물 떨림으로
+     RAIN.start(캔버스) · RAIN.stop()      RAIN.kind 비의 갈래 · RAIN.level 1~5 세기 · RAIN.tilt -1~1 기울기 · RAIN.on 떨림을 켰나 · RAIN.old 예전 게임의 물 떨림으로
    그림은 우산 속에서 올려다본 것이다: 꼭지에서 살이 부챗살로 퍼지고, 종이 너머로 방울이 젖은 자국을 남기고, 큰 방울은 살을 따라 굴러 처마에서 떨어진다. */
-const RAINS = [
-  { id: 'drizzle', name: '이슬비', say: '잔 방울이 성글게, 톡 톡', rate: 8, a: [.12, .3], lo: .1, d: 4, wash: 0, tone: 'patter' },
-  { id: 'shower', name: '소나기', say: '굵고 가는 방울이 섞여 후두두둑', rate: 34, a: [.14, .85], lo: .34, d: 7, wash: .2, tone: 'patter' },
-  { id: 'eaves', name: '처마 낙숫물', say: '줄지어 떨어지는 물, 똑 똑 똑', rate: 3, a: [.1, .24], lo: .1, d: 4, wash: 0, tone: 'patter', spouts: [[-.82, 760], [-.36, 1040], [.12, 640], [.58, 900], [.9, 1280]] },
-  { id: 'tree', name: '나무 밑', say: '바람이 가지를 털면 굵은 방울이 와르르', rate: 1.6, a: [.45, 1], lo: .55, d: 13, wash: 0, tone: 'patter', shake: 2600 },
-  { id: 'hail', name: '우박', say: '딱딱한 알이 튀어 오른다', rate: 17, a: [.35, 1], lo: .06, d: 3, snap: .9, wash: 0, tone: 'hail', bounce: true },
-];
+const RAINS = GR.RAINS, TONE = JU.TONE;                                // 비의 갈래와 알갱이의 소리는 게임들과 함께 쓴다(../../kit/feel.js · weather.js)
 const RAIN = (() => {
   const R = { kind: RAINS[1], level: 3, tilt: 0, on: false, old: false, run: false, n: 0 };
   const RIB = 17, SPAN = 1.42;                                            // 살의 수 · 부채꼴의 반 폭(라디안)
@@ -60,7 +54,7 @@ const RAIN = (() => {
     if (!R.on) return; const p = Math.max(-1, Math.min(1, x * 1.15)); hand[p < 0 ? 0 : 1] = Math.max(hand[p < 0 ? 0 : 1], a); if (Math.abs(p) < .4) hand[p < 0 ? 1 : 0] = Math.max(hand[p < 0 ? 1 : 0], a * .6);
     const fine = GR.out === 'usb' || GR.out === 'bt', t = performance.now() + dly, m = Math.min(1, .24 + a * .8), left = sunk.a * Math.exp(-Math.max(0, t - sunk.t) / GR.SINK);
     if (!R.old && !fine && m >= left * 1.15) { sunk = { a: m, t }; GR.play([GR.hit(0, m, { d: K.d, lo: K.lo * (.4 + a * 1.1), snap: K.snap || (a > .7 ? .4 : 0), pan: p })], { at: dly }); }      // 모터 둘: 앞 방울에 묻힐 것은 보내지 않고, 남은 것은 조금 세게. 그래야 웅 하지 않고 후두둑 한다
-    if (!R.old && fine) { const h = [GR.hit(0, a, { d: K.d * (.7 + a * .8), lo: K.lo * (.5 + a), snap: K.snap || (a > .7 ? .3 : 0), pan: p })]; if (K.bounce && a > .55) h.push(GR.hit(52, a * .42, { d: 3, lo: 0, pan: p }), GR.hit(84, a * .2, { d: 2.5, lo: 0, pan: p })); GR.play(h, { at: dly, seed: 1 + R.n % 997 }); }
+    if (!R.old && fine) GR.play(GR.drop(K, a, p), { at: dly, seed: 1 + R.n % 997 });
     sound((A, t) => { TONE[K.tone](A, t + dly / 1000, a * .6, r()); if (K.bounce && a > .55) TONE.hail(A, t + dly / 1000 + .052, a * .25, r()); });
   }
   const grade = () => [.45, .7, 1, 1.5, 2.2][R.level - 1];
@@ -71,7 +65,7 @@ const RAIN = (() => {
     for (let i = 0; i < n; i++) hit(place(), size1(K.a), r() * dt);
     for (const s of K.spouts || []) { const per = s[1] / (.6 + g * .4); let nx = sp.get(s); if (nx === undefined || nx < now - per * 2) nx = now + r() * per; while (nx <= now + dt) { hit(Math.max(-1, Math.min(1, s[0] + R.tilt * .3)), .6 + r() * .16, Math.max(0, nx - now), true); if (R.on && !R.old && (GR.out === 'usb' || GR.out === 'bt')) GR.play([GR.hit(0, .2, { d: 3, lo: 0, pan: s[0] })], { at: Math.max(0, nx - now) + 46 }); nx += per * (.96 + r() * .08); } sp.set(s, nx); }
     if (K.shake && now - shook > K.shake / (.6 + g * .4)) { shook = now; const m = Math.round(7 + 5 * g), base = place(); for (let i = 0; i < m; i++) { const d = Math.pow(r(), 1.6) * 520; setTimeout(() => { if (R.run && R.kind === K) hit(Math.max(-1, Math.min(1, base * .5 + (r() - .5) * 1.5)), lerp(.3, .95, r()), 0, true); }, d); } }
-    if (R.on && R.old && now >= loop) { GR.playSteps(OLD.guri.flow, { k: [.6, .8, 1, 1.2, 1.4][R.level - 1] }); loop = now + 812; }      // 지금 게임들이 물을 그리는 방식: 네모 토막 여섯
+    if (R.on && R.old && now >= loop) { GR.playSteps(OLD.guri.flow, { k: [.6, .8, 1, 1.2, 1.4][R.level - 1] }); loop = now + 812; }      // 예전에 게임들이 물을 그리던 방식: 네모 토막 여섯
     if (R.on && !R.old && K.wash && (GR.out === 'usb' || GR.out === 'bt') && now >= wash) { GR.play([GR.hum(0, 520, { a: K.wash * (.5 + g * .5), lo: .5, env: [[0, 0], [.23, 1], [.77, 1], [1, 0]], rough: 1 })], { seed: 1 + Math.floor(now) % 9973 }); wash = now + 400; }
   }
   let bed = null;                                                          // 바닥에 깔린 빗소리

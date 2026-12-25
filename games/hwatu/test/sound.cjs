@@ -97,29 +97,25 @@ const SHOW = process.argv.includes('--show');
   o = await R('flip', { norec: true, arg: .1 }); ok(o.peak === 0, '녹음이 없으면 뒤집기는 조용함(예전에도 없던 소리)');
 
   // 5. 진동 표: 값이 제 범위이고 박자가 소리와 같다
-  const feel = await page.evaluate(() => window.__yk.FEEL);
+  const { felt, feels } = require('../../kit/test/measure.cjs'), feel = await page.evaluate(() => window.__yk.FEEL);
   const names = ['pick', 'slap', 'take', 'big', 'missed', 'wrong', 'bad', 'flip', 'ask', 'go', 'oppGo', 'win', 'lose', 'deal', 'opp', 'oppTake'];
   ok(names.every(k => feel[k]) && Object.keys(feel).length === names.length, '진동 열여섯 가지');
-  for (const k of names) {
-    const f = feel[k] || [];
-    ok(f.every(s => s.length === 4 && s[0] >= 0 && s[1] >= 12 && s[1] <= 300 && s[2] >= 0 && s[2] <= 1 && s[3] >= 0 && s[3] <= 1 && s[2] + s[3] > 0), k + ': 값이 범위 안');
-    ok(f.every((s, i) => !i || s[0] >= f[i - 1][0] + f[i - 1][1] - 1), k + ': 앞 떨림이 끝난 뒤에 다음 떨림');
-  }
-  ok(feel.wrong.every(s => s[2] === 0) && feel.take.every(s => s[2] > 0), '틀림은 묵직한 결만, 맞음은 가벼운 결이 섞임');
-  ok(feel.take[1][0] === 200 && feel.big[1][0] === 100 && feel.ask[1][0] === 170, '먹기 · 따닥 · 두근의 박자가 소리와 같음');
-  ok(feel.opp[0][3] === 0 && feel.oppTake[0][3] < feel.take[0][3] / 2, '상대 수는 내 수보다 훨씬 여림');
-  const power = f => f.reduce((a, s) => a + s[1] * (s[2] + s[3]), 0);
-  ok(power(feel.big) > power(feel.take) && power(feel.take) > power(feel.slap) && power(feel.slap) > power(feel.pick), '세기 차례: 집기 < 내려놓기 < 먹기 < 크게 먹기');
+  { const m = feels(feel, 1100); ok(!m.length, '진동의 악보: ' + m.join(' / ')); }
+  const F = Object.fromEntries(names.map(k => [k, felt(feel[k])])), at = (k, i) => feel[k][i].t;
+  ok(['wrong', 'lose', 'ask'].every(k => !F[k].snap && F[k].low > .8) && ['pick', 'slap', 'take', 'big', 'go', 'win'].every(k => F[k].snap), '틀림 · 짐은 묵직한 결만, 맞음에는 「딱」이 있음'); ok(F.bad.low > .8 && F.missed.low > .7, '나쁜 짝 · 놓친 짝은 치고 나서 묵직하게 남음');
+  ok(at('take', 1) === 185 && at('big', 1) === 100 && at('ask', 1) === 230 && at('go', 1) === 130, '먹기 · 따닥 · 두근 · 고의 박자가 소리와 같음');
+  ok(F.opp.sum < F.slap.sum / 2 && F.oppTake.sum < F.take.sum / 2 && !F.opp.snap && !F.oppTake.snap, '상대 수는 내 수보다 훨씬 여리고 「딱」이 없음');
+  ok(F.big.sum > F.take.sum && F.take.sum > F.slap.sum && F.slap.sum > F.pick.sum, '세기 차례: 집기 < 내려놓기 < 먹기 < 크게 먹기'); ok(F.deal.beats === 7 && F.deal.low < .2, '섞고 돌리기: 세 번 섞고 네 장 돌린다 ' + F.deal.beats);
 
   // 6. 판을 실제로 쳐 본다: 사건마다 진동이 나가고(컨트롤러 없이도 기록됨), 진동을 끄면 안 나간다
   const got = () => page.evaluate(() => { const f = window.__feel.slice(); window.__feel.length = 0; return f; });
   await page.click('[data-act="start"]'); await page.waitForFunction(() => { const { G } = window.__yk; return G.S && G.S.turn === 0 && !G.busy; });
   await page.waitForTimeout(1000); let f = await got();
-  ok(f.length >= 7 && f.slice(0, 7).every((s, i) => s[0] === feel.deal[i][1]), '판 시작: 섞고 돌리는 떨림 일곱 번: ' + f.length);
+  ok(f.length >= 1 && f[0][0] === 'deal', '판 시작: 섞고 돌리는 떨림: ' + JSON.stringify(f));
   const hand = await page.evaluate(() => window.__yk.G.S.hands[0].slice());
-  await page.click(`#hand .card[data-c="${hand[0]}"]`); f = await got(); ok(f.length === 1 && f[0][0] === 16, '손패 집기: 톡 한 번');
+  await page.click(`#hand .card[data-c="${hand[0]}"]`); f = await got(); ok(f.length === 1 && f[0][0] === 'pick', '손패 집기: 톡 한 번');
   await page.click('#btnPut'); await page.waitForTimeout(700); f = await got();
-  ok(f.length >= 2 && f[0][0] === 46 && f.some(s => s[0] === 22), '내려놓기: 착, 그리고 뒤집힌 패가 놓일 때 한 번: ' + JSON.stringify(f));
+  ok(f.length >= 2 && ['slap', 'take', 'big', 'missed', 'wrong', 'bad'].includes(f[0][0]) && f.some(s => s[0] === 'flip'), '내려놓기: 착, 그리고 뒤집힌 패가 놓일 때 한 번: ' + JSON.stringify(f));
   ok(await page.evaluate(() => window.__yk.G.S.phase === 'flip' && !!document.querySelector('#flipBox .card')), '뒤집은 패가 보임');
   await page.evaluate(() => { window.__yk.db().buzz = false; }); await page.click('#btnPut'); await page.waitForTimeout(500); f = await got(); ok(f.length === 0, '진동 끔: 안 떪');
   ok(await page.evaluate(() => window.__yk.FLIP_AT === .34 && [...document.styleSheets].some(s => [...s.cssRules].some(r => r.selectorText === '.card.turn' && /0?\.34s/.test(r.style.animationDelay)))), '뒤집는 그림과 소리가 같은 때(0.34초)');

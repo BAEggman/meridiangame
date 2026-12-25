@@ -24,8 +24,12 @@
   GR.hum = (t, dur, o) => Object.assign({ k: 'hum', t, dur, a: .5, lo: .5, env: 'bell', beat: 0, depth: 1, rough: 0, pan: 0 }, o);
   // 악보를 뒤로 밀거나 세기를 곱한다
   GR.shift = (score, t, k = 1) => score.map(s => Object.assign({}, s, { t: s.t + t, a: s.a * k }));
+  // 한쪽 손으로 기울인다(-1 왼손 ~ 1 오른손). 화면 왼쪽에서 난 일은 왼손에 온다
+  GR.toward = (score, side) => side ? score.map(s => Object.assign({}, s, { side })) : score;
+  // 화면의 요소(또는 가로 자리 px)가 어느 손 쪽인가. most: 끝에 있을 때 얼마나 기우나(1 이면 다른 손에는 안 온다)
+  GR.sideOf = (at, most = .6) => { const b = at && at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = typeof at === 'number' ? at : b && b.width ? b.left + b.width / 2 : NaN; return x === x ? clamp((x / (root.innerWidth || 1) - .5) * 2.5, -1, 1) * most : 0; };
   const freq = lo => 300 * Math.pow(62 / 300, lo);                       // 가벼운 결 300Hz ~ 묵직한 결 62Hz
-  const at2 = (v, x) => Array.isArray(v) ? lerp(v[0], v[1], x) : v;
+  const at2 = (v, x) => Array.isArray(v) ? lerp(v[0], v[1], x) : v, lean1 = (pan, s) => clamp(pan + (s.side || 0), -1, 1);
   // 0 ~ 1 사이의 세기 변화
   function env(e, x) {
     if (x < 0 || x > 1) return 0;
@@ -40,12 +44,12 @@
   GR.expand = (score, seed = 7) => {
     const r = roll(seed), hits = [], hums = []; let dur = 0;
     for (const s of score) {
-      if (s.k === 'hit') hits.push({ t: s.t, a: s.a, d: s.d, lo: s.lo, f: s.f || freq(s.lo), snap: s.snap, pan: s.pan });
+      if (s.k === 'hit') hits.push({ t: s.t, a: s.a, d: s.d, lo: s.lo, f: s.f || freq(s.lo), snap: s.snap, pan: lean1(s.pan, s) });
       else if (s.k === 'hum') hums.push(s);
       else for (let i = 0; i < s.n; i++) {
         const x0 = s.n > 1 ? Math.pow(i / (s.n - 1), s.pace) : 0, x = clamp(x0 + (r() - .5) * s.jit * 2 / s.n, 0, 1);
         const g = r() + r() + r() - 1.5, m = lerp(1, Math.min(1.5, Math.exp(g * 1.1 - .25)), s.wild), lo = at2(s.lo, x), a = s.a * env(s.env, clamp(x, .02, .98)) * m;
-        const f = (s.f ? at2(s.f, x) : freq(lo)) * (1 + (r() - .5) * .24), pan = s.pan === 'wander' ? (r() - .5) * 1.8 : at2(s.pan, x);
+        const f = (s.f ? at2(s.f, x) : freq(lo)) * (1 + (r() - .5) * .24), pan = lean1(s.pan === 'wander' ? (r() - .5) * 1.8 : at2(s.pan, x), s);
         if (a > .02) hits.push({ t: s.t + x * s.dur, a, d: s.d * (.7 + r() * .6), lo, f, snap: s.snap, pan, grain: true });
       }
     }
@@ -72,7 +76,7 @@
       for (let i = 0; i < m; i++) {
         const k = i0 + i; if (k >= n) break; const u = i / m, f = h.f ? at2(h.f, u) : freq(at2(h.lo, u)), c = Math.min(.9, 2 * Math.PI * f * 1.8 / rate); ph += 2 * Math.PI * f / rate;
         lp += c * ((r() * 2 - 1) - lp); hp += c * .25 * (lp - hp);                                       // 거친 결: 낮은 데와 높은 데를 덜어 낸 잡음
-        const am = h.beat ? 1 - h.depth * .5 * (1 - Math.cos(2 * Math.PI * h.beat * i / rate)) : 1, v = h.a * env(h.env, u) * am * (Math.sin(ph) * (1 - .7 * h.rough) + (lp - hp) * 1.5 * h.rough), [pl, pr] = side(at2(h.pan, u));
+        const am = h.beat ? 1 - h.depth * .5 * (1 - Math.cos(2 * Math.PI * h.beat * i / rate)) : 1, v = h.a * env(h.env, u) * am * (Math.sin(ph) * (1 - .7 * h.rough) + (lp - hp) * 1.5 * h.rough), [pl, pr] = side(lean1(at2(h.pan, u), h));
         L[k] += v * pl; R[k] += v * pr;
       }
     }
@@ -100,7 +104,7 @@
     }
     for (const e of x.hums) for (let i = Math.floor(e.t / S); i * S < e.t + e.dur; i++) {
       const t = (i + .5) * S - e.t, u = t / e.dur; if (u < 0 || u > 1) continue;
-      const am = e.beat ? 1 - e.depth * .5 * (1 - Math.cos(2 * Math.PI * e.beat * t / 1000)) : 1; put(i, e.a * env(e.env, u) * am * (1 - e.rough * .75 * r()), lean(at2(e.lo, u), at2(e.pan, u)));
+      const am = e.beat ? 1 - e.depth * .5 * (1 - Math.cos(2 * Math.PI * e.beat * t / 1000)) : 1; put(i, e.a * env(e.env, u) * am * (1 - e.rough * .75 * r()), lean(at2(e.lo, u), lean1(at2(e.pan, u), e)));
     }
     for (let i = 0; i < n; i++) { w[i] = Math.min(1, Math.sqrt(w[i])); h[i] = Math.min(1, Math.sqrt(h[i])); }
     return { w, h, n };
@@ -113,10 +117,14 @@
   // 그대로 두면 가벼운 결이 손에 안 오므로 묵직한 쪽에도 실어 보낸다
   const nin = p => /057e|nintendo|pro controller|joy-?con/i.test(p.id || '') && /Chrome\//.test(nav.userAgent || ''), NIN = .7;
   GR.nin = () => pads().some(nin);
+  // 듀얼센스에 모터 흉내 떨림을 한 번이라도 보내면 떨림판이 소리를 안 받는 일이 있다. 그래서 떨림판으로 잇는 중이거나(hold) 이었으면 그 패드에는 모터 떨림을 보내지 않는다
+  const sony = p => /dualsense|054c[^0-9a-f]+(product: *)?(0ce6|0df2)/i.test(p.id || ''), fine = () => GR.out === 'usb' || GR.out === 'bt';
+  GR.sony = () => pads().some(sony); GR.hold = false;
+  const motors = () => fine() || GR.hold ? pads().filter(p => !sony(p)) : pads();
   const tracks = []; let timer = 0, lw = 0, lh = 0, sent = 0;
   function send(w, h, ms, x = [w, h]) {                                    // x: 닌텐도 방식 컨트롤러에 보낼 값
     if (root.__grain) root.__grain.push([Math.round(now()), +w.toFixed(2), +h.toFixed(2)]);
-    for (const p of pads()) try { const [a, b] = nin(p) ? x : [w, h], q = p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: a, strongMagnitude: b }); if (q && q.catch) q.catch(() => {}); } catch (e) { /* 떨지 못하는 기기 */ }
+    for (const p of motors()) try { const [a, b] = nin(p) ? x : [w, h], q = p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: a, strongMagnitude: b }); if (q && q.catch) q.catch(() => {}); } catch (e) { /* 떨지 못하는 기기 */ }
     lw = w; lh = h; sent = now();
   }
   function pump() {
@@ -138,32 +146,36 @@
   const four = c => (c.destination.maxChannelCount || 2) >= 4;
   // 소리 틀을 연다. 창을 한 번도 누르지 않았으면 크롬이 열어 주지 않는다(컨트롤러 단추는 누른 것으로 안 친다)
   async function openCtx(id) { const c = new root.AudioContext({ latencyHint: 'interactive' }); if (id) await c.setSinkId(id); await Promise.race([c.resume(), new Promise(r => root.setTimeout(r, 900))]); if (c.state === 'running') return c; try { c.close(); } catch (e) { /* 이미 닫힘 */ } return null; }
-  function wire(ctx, name) {
+  function wire(ctx, name, id) {
     const q = four(ctx), d = ctx.destination; d.channelCount = q ? 4 : 2; d.channelCountMode = 'explicit'; d.channelInterpretation = 'discrete';
     const bus = ctx.createGain(), sp = ctx.createChannelSplitter(2), mg = ctx.createChannelMerger(q ? 4 : 2); bus.channelCount = 2; bus.channelCountMode = 'explicit';
     bus.connect(sp); sp.connect(mg, 0, q ? 2 : 0); sp.connect(mg, 1, q ? 3 : 1); mg.connect(d);
     if (U) try { U.ctx.close(); } catch (e) { /* 이미 닫힘 */ }
-    U = { ctx, bus }; GR.out = 'usb'; GR.name = name; return { ok: true, four: q, name };
+    U = { ctx, bus, id, q }; GR.out = 'usb'; GR.hold = false; GR.name = name; return { ok: true, four: q, name, named: !!id };
   }
   // 이름이 보이면 이름으로 찾고, 안 보이면 맥의 소리 출력(기본 장치)이 네 채널인지 본다. 네 채널이면 그것이 듀얼센스다(노트북 스피커와 이어폰은 둘). 둘 다 아니고 물을 수 있으면 마이크를 물어 이름을 읽는다
   // 돌려주는 것: { ok, four } 또는 { why: 'old' 브라우저가 못 한다 | 'click' 창을 먼저 눌러야 한다 | 'route' 소리 출력을 바꿔야 한다 | 'denied' 허락하지 않음 | 'none' 못 찾음, list: 보이는 장치 }
   // two: 크롬이 듀얼센스를 두 채널로만 볼 때. 맥의 「오디오 MIDI 설정」에서 왼쪽 · 오른쪽을 뒤 왼쪽 · 뒤 오른쪽으로 돌려놓았으면 두 채널로도 떨림판에 닿는다
-  GR.usb = async ({ two } = {}) => {
+  // quiet: 아무것도 묻지 않고 될 때만 잇는다(게임을 열 때). route: 전에 기본 장치로 이은 적이 있으면 그것도 본다. pair: 두 채널로 이은 적이 있으면 두 채널이어도 된다
+  GR.usb = async ({ two, quiet, route, pair } = {}) => {
     if (!root.AudioContext) return { why: 'old' };
     const seek = async () => (GR.named() ? await GR.outputs() : []).find(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && SONY.test(d.label));
     try {
       let dev = two ? null : await seek();
       if (!dev) {
-        const c = await openCtx(); if (!c) return { why: 'click' }; if (four(c) || two) return wire(c, '소리 출력'); c.close(); if (!GR.named()) return { why: 'route' };
+        if (quiet && !route) return { why: 'none' };
+        const c = await openCtx(); if (!c) return { why: 'click' }; if (four(c) || two) return wire(c, '소리 출력'); c.close(); if (quiet || !GR.named()) return { why: 'route' };
         try { (await nav.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch (e) { return { why: e && e.name === 'NotFoundError' ? 'none' : 'denied', list: [] }; }      // 이름만 읽고 바로 끈다
         dev = await seek(); if (!dev) return { why: 'none', list: (await GR.outputs()).filter(d => d.deviceId !== 'default' && d.label).map(d => ({ id: d.deviceId, name: d.label })) };
       }
-      const ctx = await openCtx(dev.deviceId); if (!ctx) return { why: 'click' }; const def = (await GR.outputs()).find(o => o.deviceId === 'default');
-      return Object.assign(wire(ctx, dev.label), { stolen: !!(def && SONY.test(def.label)) });
+      const ctx = await openCtx(dev.deviceId); if (!ctx) return { why: 'click' }; if (quiet && !pair && !four(ctx)) { ctx.close(); return { why: 'two' }; } const def = (await GR.outputs()).find(o => o.deviceId === 'default');
+      return Object.assign(wire(ctx, dev.label, dev.deviceId), { stolen: !!(def && SONY.test(def.label)) });
     } catch (e) { return { why: e && e.name === 'NotAllowedError' ? 'denied' : 'old', say: String(e && e.message || e) }; }
   };
+  // 아직 꽂혀 있나. 케이블을 뽑으면 소리 장치가 사라진다
+  GR.alive = async () => { if (!U) return false; try { return U.id ? (await GR.outputs()).some(d => d.deviceId === U.id) : !U.q || four(U.ctx); } catch (e) { return true; } };
   const RATE = 8000;
-  function onUsb(w, at, k) { const A = U.ctx, b = A.createBuffer(2, w.L.length, RATE), s = A.createBufferSource(), g = A.createGain(); b.copyToChannel(w.L, 0); b.copyToChannel(w.R, 1); s.buffer = b; g.gain.value = k * GR.gain; s.connect(g); g.connect(U.bus); s.start(A.currentTime + at / 1000); U.live = (U.live || new Set()).add(s); s.onended = () => U.live.delete(s); }
+  function onUsb(w, at, k) { if (U.ctx.state !== 'running') U.ctx.resume().catch(() => {}); const A = U.ctx, b = A.createBuffer(2, w.L.length, RATE), s = A.createBufferSource(), g = A.createGain(); b.copyToChannel(w.L, 0); b.copyToChannel(w.R, 1); s.buffer = b; g.gain.value = k * GR.gain; s.connect(g); g.connect(U.bus); s.start(A.currentTime + at / 1000); U.live = (U.live || new Set()).add(s); s.onended = () => U.live.delete(s); }
 
   // ---------- 듀얼센스: 블루투스(WebHID) ----------
   // 보고 0x32(141바이트) = 차례 1 + 0x11 묶음(7바이트 · 마지막이 세는 수) + 0x12 묶음(부호 있는 8비트 · 왼손 오른손 번갈아 64개) + 빈칸 + CRC32. 만든 사람: egormanga/SAxense
@@ -177,7 +189,7 @@
   const BT = 3000, FR = 32;                                              // 한 묶음 = 32칸(왼 · 오른) = 10.67ms
   const HID = [{ vendorId: 0x054C, productId: 0x0CE6 }, { vendorId: 0x054C, productId: 0x0DF2 }];
   const report = (dev, id) => { for (const c of dev.collections || []) for (const r of c.outputReports || []) if (r.reportId === id) return r; return null; };
-  async function hid() { if (!nav.hid) return null; const [dev] = await nav.hid.requestDevice({ filters: HID }); if (dev && !dev.opened) await dev.open(); return dev || null; }
+  async function hid(quiet) { if (!nav.hid) return null; const [dev] = quiet ? (await nav.hid.getDevices()).filter(d => HID.some(h => h.vendorId === d.vendorId && h.productId === d.productId)) : await nav.hid.requestDevice({ filters: HID }); if (dev && !dev.opened) await dev.open(); return dev || null; }
   GR.bt = async () => {
     if (!nav.hid) return { why: 'old' };
     try {
@@ -186,8 +198,8 @@
       B = { dev, ring: new Float32Array(BT * 2 * 12), n: 0, sent: 0, t0: now(), idle: 0, on: false }; GR.out = 'bt'; GR.name = dev.productName; return { ok: true, name: dev.productName };
     } catch (e) { return { why: e && e.name === 'SecurityError' ? 'click' : 'hid', say: String(e && e.message || e) }; }
   };
-  // 케이블로 꽂은 듀얼센스가 예전 방식(모터 흉내)에 머물러 있으면 떨림판이 소리를 안 받는다. 빈 보고 하나로 되돌린다
-  GR.wake = async () => { try { const dev = await hid(); if (!dev) return false; const r = report(dev, 0x02); if (!r) return false; const bits = (r.items || []).reduce((a, i) => a + i.reportSize * i.reportCount, 0); await dev.sendReport(0x02, new Uint8Array(Math.max(1, bits >> 3))); return true; } catch (e) { return false; } };
+  // 케이블로 꽂은 듀얼센스가 예전 방식(모터 흉내)에 머물러 있으면 떨림판이 소리를 안 받는다. 빈 보고 하나로 되돌린다. quiet: 전에 고른 적이 있을 때만, 묻지 않고
+  GR.wake = async quiet => { try { const dev = await hid(quiet); if (!dev) return false; const r = report(dev, 0x02); if (!r) return false; const bits = (r.items || []).reduce((a, i) => a + i.reportSize * i.reportCount, 0); await dev.sendReport(0x02, new Uint8Array(Math.max(1, bits >> 3))); return true; } catch (e) { return false; } };
   function btPump() {
     if (!B || !B.on) return; const due = Math.floor((now() - B.t0) / 1000 * BT / FR) + 2, N = B.ring.length;
     if (due - B.sent > 8) B.sent = due - 2;                              // 창이 멈췄다 돌아오면 밀린 것은 버린다
@@ -203,7 +215,7 @@
   // 지금 무엇이 떨 수 있나. 듀얼센스를 켜 두었으면 그대로 둔다
   GR.look = () => { if (GR.out === 'usb' || GR.out === 'bt') return GR.out; GR.out = pads().length ? 'pad' : /Android/i.test(nav.userAgent || '') && nav.vibrate ? 'phone' : 'none'; return GR.out; };
   GR.plain = () => { if (U) try { U.ctx.close(); } catch (e) { /* 닫힘 */ } U = null; B = null; GR.out = 'none'; return GR.look(); };
-  const go = (mk, wv, o) => { if (GR.still) return; const k = o.k === undefined ? 1 : o.k, at = o.at || 0; GR.look(); if (GR.out === 'usb') onUsb(wv(RATE), at, k); else if (GR.out === 'bt') onBt(wv(BT), at, k); else if (GR.out === 'phone') root.setTimeout(() => onPhone(mk(), k), at); else if (GR.out === 'pad' || root.__grain) onMotor(mk(), at, k, o.raw); };
+  const go = (mk, wv, o) => { if (GR.still) return; const k = o.k === undefined ? 1 : o.k, at = o.at || 0; GR.look(); if (GR.out === 'usb') onUsb(wv(RATE), at, k); if (GR.out === 'bt') onBt(wv(BT), at, k); if (fine() && !motors().length) return; if (GR.out === 'phone') root.setTimeout(() => onPhone(mk(), k), at); else if (GR.out !== 'none' || root.__grain) onMotor(mk(), at, k, o.raw); };
   GR.play = (score, o = {}) => go(() => GR.motor(score, o.seed), r => GR.wave(score, r, o.seed), o);
   GR.playSteps = (steps, o = {}) => go(() => GR.motorSteps(steps), r => GR.waveSteps(steps, r), Object.assign({ raw: true }, o));      // raw: 지금 게임이 보내는 그대로
   GR.stop = () => { tracks.length = 0; if (lw || lh) send(0, 0, 1); if (U && U.live) for (const s of U.live) try { s.stop(); } catch (e) { /* 끝남 */ } if (B) B.ring.fill(0); if (GR.out === 'phone') try { nav.vibrate(0); } catch (e) { /* 못 떤다 */ } };

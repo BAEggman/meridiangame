@@ -22,14 +22,18 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 // 사건마다 소리와 떨림을 같은 박에 놓았다.
 const auInit = () => JU.unlock();
 const SFX = {
-  // 칸 하나가 바늘을 지난다: 딸깍. 왼쪽 물레(五運)는 낮고 길게, 오른쪽 물레(六氣)는 높고 짧게: 눈을 떼도 어느 물레가 넘어갔는지 귀와 손으로 안다
-  tick: k => { JU.play('clack', { g: k === 'A' ? .1 : .08, f: k === 'A' ? 900 : 1350 }); JU.rumble(k === 'A' ? 13 : 8, k === 'A' ? .26 : .17, 0); },
+  // 칸 하나가 바늘을 지난다: 딸깍. 왼쪽 물레(五運)는 낮고 왼손에, 오른쪽 물레(六氣)는 높고 오른손에: 눈을 떼도 어느 물레가 넘어갔는지 귀와 손으로 안다
+  tick: k => { JU.play('clack', { g: k === 'A' ? .1 : .08, f: k === 'A' ? 900 : 1350 }); JU.feel('tick' + k); },
+  // 딸깍과 딸깍 사이: 바퀴가 구르는 결. 소리는 없고 손에만 온다(feel.js 의 ROLL). j 칸 안의 몇째 톱니(1 ~ n - 1): 뒤로 갈수록 세다
+  roll: (k, j) => JU.touch(ROLL[k].score, { k: .55 + .45 * j / (ROLL[k].n - 1) }, 'roll' + k),
   pick: () => { JU.play('clack', { g: .16, f: 1150 }); JU.feel('tap'); },
-  stop: () => { JU.play('thud', { g: .3 }); JU.play('clack', { g: .2, f: 700 }); JU.feel('brake'); },                 // 물레를 세운다: 턱
+  stop: k => { JU.play('thud', { g: .3 }); JU.play('clack', { g: .2, f: 700 }); JU.feel('brake', { on: k && W[k].box }); },                 // 물레를 세운다: 턱
   // 세우는 「턱」(0초) 뒤에 온다: 0.15초
   ok: () => { JU.play('pluck', { f: JU.note(7), g: .26, dur: .5, at: .15 }); JU.play('pluck', { f: JU.note(10), g: .24, dur: .7, at: .24 }); JU.feel('good', { at: .15, k: .8 }); },      // 맞게 세웠다: 실이 팽팽하게 울린다
   snap: () => { JU.play('snap', { g: .34, at: .15 }); JU.play('pluck', { f: JU.note(4, true), g: .2, dur: .5, at: .2 }); JU.play('thud', { g: .3, at: .21 }); JU.feel('snap', { at: .15 }); },   // 실 한 가닥이 끊어진다: 팅 하고 풀린다
   good: () => { JU.play('run', { notes: [5, 7, 9, 12], inst: 'pluck', gap: .075, g: .2 }); JU.play('chime', { f: JU.note(14), g: .14, at: .3 }); JU.feel('good'); JU.feel('coin', { at: .3 }); },   // 다 맞았다
+  // 그해 司天의 하늘이 소리와 떨림으로 온다(feel.js 의 SKY). 떨림의 알갱이와 소리의 알갱이는 같은 씨로 풀어 한 알까지 맞는다
+  sky: u => { const q = SKY[u], o = { at: .1, seed: 40 + u }; q.snd.forEach(([n, x]) => JU.play(n, Object.assign({}, x, { at: (x.at || 0) + o.at }))); if (q.tone) JU.play('grain', { score: q.score, tone: q.tone, seed: o.seed, g: q.g, at: o.at }); JU.touch(q.score, o, 'sky' + u); },
   meh: () => { JU.play('thud', { g: .32 }); JU.play('pluck', { f: JU.note(3, true), g: .2, dur: .5, at: .06 }); JU.feel('deny'); },      // 외침이 달랐다
   nudge: () => { JU.play('rim', { g: .2 }); JU.feel('tap'); },
   page: () => { JU.play('paper', { g: .24 }); JU.feel('page'); },
@@ -119,7 +123,9 @@ function loop(now) {
       draw(w);
     } else if (w.on && !paused()) {
       w.th -= w.w * dt;
-      const t = ML.top(w.th, w.n); if (t !== w.last) { w.last = t; SFX.tick(k); }
+      const t = ML.top(w.th, w.n), n = ROLL[k].n, c = Math.floor((-w.th / (360 / w.n) + .5) * n);      // c 한 칸을 n 으로 나눈 톱니. 칸이 넘어가는 자리의 톱니가 딸깍이고 나머지가 구르는 결이다
+      if (t !== w.last) { w.last = t; w.cog = c; SFX.tick(k); }
+      else if (c !== w.cog) { w.cog = c; if (c % n) SFX.roll(k, c % n); }
       draw(w);
     }
   }
@@ -228,7 +234,7 @@ function stopWheel(k) {
   if (!paused()) w.th -= w.w * Math.min(.05, Math.max(0, (performance.now() - lastT) / 1000));   // 마지막으로 그린 뒤 누른 순간까지 돈 만큼
   w.on = false; w.idx = ML.top(w.th, w.n);
   easeTo(w, ML.angleAt(w.th, w.idx, w.n), 170, true); mark(w, w.idx);
-  SFX.stop();
+  SFX.stop(k);
   if (!W.A.on && !W.B.on) return judge();
   G.msg = '하나 섰어. 남은 물레도 세워.'; render();
 }
@@ -263,7 +269,7 @@ async function judge() {
   if (!both) { await wait(800); if (run !== G.run) return; }
   if (Y.phase === 'done') return closeYear();                                              // 가닥이 다 끊어졌으면 외침 없이 해를 닫는다
   G.phase = 'call'; G.call = { tg: null, tf: false, sh: false, dc: false, ds: false };
-  G.msg += ' 이제 외쳐.'; render();
+  SFX.sky(y.u); G.msg += ` <span class="sky"><b>${SKY[y.u].h}</b><i>${SKY[y.u].k}</i> ${SKY[y.u].say}.</span> 이제 외쳐.`; render();
 }
 function setTg(v) { if (G.phase !== 'call') return; G.call.tg = v; SFX.pick(); render(); }
 function toggle(k) { if (G.phase !== 'call') return; G.call[k] = !G.call[k]; SFX.pick(); render(); }
@@ -320,6 +326,7 @@ function ovHow(first) {
   openOv(`<h2>놀이법 · <span class="em">세우고, 외친다</span></h2>
     <ol><li>해 이름(干支)이 뜨면 물레 둘이 돌아. 왼쪽은 <b>五運</b>, 오른쪽은 <b>六氣</b>.</li>
     <li><b>天干</b>을 보고 왼쪽 물레를, 그해 <b>大運</b>이 위 바늘 밑에 왔을 때 눌러 세워. <b>地支</b>를 보고 오른쪽 물레를, 그해 <b>司天</b>이 위 바늘 밑에 왔을 때 세워. 司天을 맞추면 <b>在泉</b>은 저절로 아래 바늘에 와.</li>
+    <li>두 물레가 제자리에 서면 그해 <b>司天의 하늘</b>이 소리와 떨림으로 와. 風은 바람, 熱은 숯불, 濕은 이슬비, 火는 번개, 燥는 마른 잎, 寒은 우박이야.</li>
     <li>하나라도 틀리게 세우거나 시간이 다 되면 <b>실 가닥</b>이 하나 끊어져. 세 가닥이 다 끊어지면 끝이야.</li>
     <li>다 세웠으면 <b>외쳐</b>. 太過인지 不及인지, 그리고 天符 · 歲會 · 同天符 · 同歲會 가운데 맞는 것을 모두. 아무것도 아니면 고르지 않고 외쳐.</li>
     <li>맞힌 만큼 <b>실</b>을 자아. 다 맞힌 해가 이어지면 곱이 붙어(×3까지). 해가 갈수록 물레가 빨라지고, 다섯째 해부터는 구름이 껴서 아래쪽만 보이는 해도 있어.</li>
@@ -379,6 +386,7 @@ document.addEventListener('click', e => {
   else if (a === 'close') closeOv();
   else if (a === 'sound') { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) { JU.unlock(); JU.play('wood'); } $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
   else if (a === 'buzz') { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); }
+  else if (a === 'dual') DS.go();
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); PD.note(); }
   else if (a === 'table') { SFX.page(); ovTable(); }
   else if (a === 'shout') shout();
@@ -417,7 +425,7 @@ function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없어.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 눌러.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · <b>ZL</b>(L) 왼쪽 물레 세우기 · <b>ZR</b>(R) 오른쪽 물레 세우기 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 손에 톡 하고 와. 단추는 닌텐도 자리로 읽어. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · <b>ZL</b>(L) 왼쪽 물레 세우기 · <b>ZR</b>(R) 오른쪽 물레 세우기 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 왼쪽 물레는 왼손에, 오른쪽 물레는 오른손에 톡 하고 와. 단추는 닌텐도 자리로 읽어. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
 }
 const inGame = () => !!(G.R && $('ov').hidden && !$('scrGame').hidden);
 const padStop = k => { if (inGame() && G.phase === 'spin') stopWheel(k); };
@@ -443,7 +451,7 @@ PD.init({
 });
 
 // ---------- 시작 ----------
-function boot(d) { load(d); buildWheels(); title(); }
+function boot(d) { load(d); DS.init({ audio: () => JU.A && JU.A.ctx }); buildWheels(); title(); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

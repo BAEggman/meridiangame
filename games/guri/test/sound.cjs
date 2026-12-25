@@ -1,7 +1,7 @@
 // 구리 사람의 소리와 떨림을 잰다: 물방울 · 쏟아지는 물 · 꾸르륵 · 마른 관 · 침 끝 · 침이 꽂힌 혈의 오음 · 맞혔을 때와 틀렸을 때.   node test/sound.cjs [이름 …]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { measure, judge, feels } = require('../../kit/test/measure.cjs');
+const { measure, judge, feels, felt } = require('../../kit/test/measure.cjs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 const F0 = i => 196 * Math.pow(2, [0, 2, 5, 7, 9][((i % 5) + 5) % 5] / 12 + Math.floor(i / 5)), TONE = [4, 5, 2, 3, 6], NAME = ['목 · 각', '화 · 치', '토 · 궁', '금 · 상', '수 · 우'];
 // 이름: [악기, 옵션(놀이에서 부르는 크기 그대로), 기대, 참이면 녹음 없이 합성으로]
@@ -40,17 +40,15 @@ const OWN = ['bu', 'xi', 'bent', 'valve', 'flow', 'dry', 'scratch', 'jets', 'nop
   // 오음: 궁 상 각 치 우가 낮은 데서 높은 데로, 온음 · 온음 · 단삼도 · 온음(도 레 미 솔 라)으로 벌어진다
   const st = meta.notes.map(f => Math.round(12 * Math.log2(f / meta.notes[0]))); if (st.join() !== '0,2,4,7,9') more.push('오음 사이가 어긋남 ' + st.join());
   const src = fs.readFileSync(path.resolve(__dirname, '../src/app.js'), 'utf8'), tone = (src.match(/TONE = \[([\d, ]+)\]/) || [])[1]; if (tone !== '4, 5, 2, 3, 6') more.push('칸의 소리가 바뀜: ' + tone);
-  more.push(...feels(own, 1700));
+  more.push(...feels(own, 2000));
   // 손으로 갈리는가: 보는 차오르고 사는 빠진다 · 허깨비는 가볍고 실뭉치는 묵직하다
-  const F = meta.feel, pow = s => s[2] + s[3], total = a => a.reduce((s, x) => s + x[1] * pow(x), 0), low = a => Math.max(...a.map(s => s[3])), end = a => Math.max(...a.map(s => s[0] + s[1]));
-  if (!(pow(F.bu[0]) < pow(F.bu[1]) && pow(F.bu[1]) < pow(F.bu[2]))) more.push('떨림 bu 는 약 → 강이어야 한다'); if (!(pow(F.xi[0]) > pow(F.xi[1]) && pow(F.xi[1]) > pow(F.xi[2]))) more.push('떨림 xi 는 강 → 약이어야 한다');
-  if (Math.abs(total(F.bu) - total(F.xi)) > 6 || Math.abs(end(F.bu) - end(F.xi)) > 6) more.push('보와 사의 떨림은 차례만 달라야 한다(세기와 길이는 같다)');
-  if (F.bent.some(s => s[2] > 0)) more.push('헛침에는 가벼운 결이 섞이지 않는다');
+  const F = Object.fromEntries(OWN.filter(k => own[k]).map(k => [k, felt(own[k])])), all = Object.values(F), must = (c, m) => { if (!c) more.push('떨림 ' + m); }, top = (k, f) => all.every(x => f(x) <= f(F[k]));
+  must(F.bu.mid > .6 && !F.bu.snap && F.xi.mid < .4 && F.xi.snap, '보는 뒤가 무겁고 사는 앞이 무겁다'); must(!F.bent.snap && !F.nope.snap, '헛침과 틀린 답에는 「딱」이 없다');
   // 물과 마른 대롱: 물은 길고 부드럽게, 마른 대롱은 짧고 딱딱하게. 소리로도 갈린다
-  if (!(low(F.flow) < .1 && end(F.flow) > 600) || !(low(F.dry) > .7 && end(F.dry) < 160)) more.push('물은 길고 부드럽게, 마른 대롱은 짧고 묵직하게 떨려야 한다'); if (!want.length && !(out.pour.len > out.hollow.len * 1.8)) more.push(`물소리(${out.pour.len}초)는 마른 소리(${out.hollow.len}초)보다 훨씬 길어야 한다`);
-  if (!OWN.every(k => k === 'nope' || low(F[k]) <= low(F.nope))) more.push('가장 묵직한 것은 답이 틀렸을 때'); if (!(end(F.scratch) < 60 && end(F.jets) > 1200)) more.push('가장 짧은 것은 공책에 그을 때, 가장 긴 것은 맞혔을 때');
+  must(F.flow.len > 600 && F.flow.low < .5 && F.dry.low > .6 && F.dry.len < 520 && F.dry.mid < .35 && F.flow.sum > F.dry.sum * 1.6, '물은 길고 부드럽게 흐르고, 마른 대롱은 묵직하게 치고 메아리만 남는다'); if (!want.length && !(out.pour.len > out.hollow.len * 1.8)) more.push(`물소리(${out.pour.len}초)는 마른 소리(${out.hollow.len}초)보다 훨씬 길어야 한다`);
+  must(F.nope.low === 1 && top('nope', x => x.h), '가장 묵직한 것은 답이 틀렸을 때'); must(all.every(x => x.sum >= F.scratch.sum) && F.scratch.beats === 2, '가장 여린 것은 공책에 두 번 그을 때'); must(top('jets', x => x.len) && top('jets', x => x.sum), '가장 길고 큰 것은 맞혔을 때');
   // 보 · 사의 떨림과 오음은 사암진법과 같다: 손이 배운 것이 이어진다
-  const sj = fs.readFileSync(path.resolve(__dirname, '../../jinbeop/src/app.js'), 'utf8'), pick = (t, k) => (t.match(new RegExp(`\\n  ${k}: (\\[\\[.*?\\]\\]),`)) || [])[1]; for (const k of ['bu', 'xi']) if (!pick(sj, k) || pick(sj, k) !== pick(src, k)) more.push(`${k} 떨림이 사암진법과 달라짐`); if (!sj.includes('TONE = [4, 5, 2, 3, 6]')) more.push('사암진법의 오음이 바뀜');
+  const sj = fs.readFileSync(path.resolve(__dirname, '../../jinbeop/src/app.js'), 'utf8'), bits = f => fs.readFileSync(path.resolve(__dirname, f), 'utf8').includes('bu: BU, xi: XI'); must(bits('../../jinbeop/src/feel.js') && bits('../src/feel.js'), '보 · 사가 사암진법과 달라짐'); if (!sj.includes('TONE = [4, 5, 2, 3, 6]')) more.push('사암진법의 오음이 바뀜');
   const same = Object.keys(own).filter((k, i, a) => a.some((m, j) => j < i && JSON.stringify(own[m]) === JSON.stringify(own[k]))); if (same.length) more.push('똑같은 떨림: ' + same.join(' '));
   if (!want.length) { more.forEach(m => console.log('✗ ' + m)); bad += more.length; }
   console.log(bad ? `sound 실패 · ${bad}개` : `sound ok · 소리 ${names.length}개 · 녹음 ${meta.recs.length}개 · 떨림 ${OWN.length}가지`);

@@ -120,7 +120,7 @@ async function run(browser, kind, id) {
   // ---------- 진동 켬 · 끔 ----------
   await go('abuzz'); await press('A');
   ok((await page.textContent('#btnBuzz')) === '진동 끔' && await page.evaluate(() => JU.still === true && JSON.parse(localStorage.getItem('danro.v1')).buzz === false), P('진동 끄기가 저장된다'));
-  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; window.__dr.SFX.ok(); JU.rumble(50, .5, .5); JU.fast = true; return got.length; }) === 0, P('진동을 끄면 떨지 않는다'));
+  ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; window.__dr.SFX.ok(); JU.touch(JU.FEEL.gong); JU.fast = true; return got.length; }) === 0, P('진동을 끄면 떨지 않는다'));
   await press('A');
   ok(await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; JU.muted = true; window.__dr.SFX.pick(true); JU.fast = true; return got.length; }) === 1, P('다시 켜면 소리를 꺼도 떤다'));
   await page.evaluate(() => { window.__pads = []; }); await step(20);

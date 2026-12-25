@@ -63,7 +63,35 @@ async function run(browser, kind, id) {
 
   // ---------- 칸이 넘어갈 때의 떨림 ----------
   const ticks = await page.evaluate(() => { const got = []; window.__feel = got; JU.fast = false; window.__ml.SFX.tick('A'); window.__ml.SFX.tick('B'); JU.fast = true; window.__feel = null; return got; });
-  ok(ticks.length === 2 && ticks[0][0] > ticks[1][0] && ticks[0][1] > ticks[1][1] && ticks[0][2] === 0 && ticks[1][2] === 0, P('칸이 넘어가는 떨림: 왼쪽 물레가 더 길고 세다 · 가벼운 결만 ' + JSON.stringify(ticks)));
+  const felt2 = await page.evaluate(() => ['tickA', 'tickB'].map(k => { const w = GR.wave(JU.FEEL[k], 3000, 7), m = GR.motor(JU.FEEL[k], 7), e = a => a.reduce((s, v) => s + v * v, 0), t = a => a.reduce((s, v) => Math.max(s, v), 0); return { L: e(w.L), R: e(w.R), w: t(m.w), h: t(m.h), n: JU.FEEL[k].length }; }));
+  ok(ticks.length === 2 && ticks[0][0] === 'tickA' && ticks[1][0] === 'tickB' && felt2[0].L > felt2[0].R * 50 && felt2[1].R > felt2[1].L * 50, P('칸이 넘어가는 떨림: 왼쪽 물레는 왼손, 오른쪽 물레는 오른손 ' + JSON.stringify([ticks, felt2]))); ok(felt2[0].h > felt2[0].w && felt2[1].h < .05 && felt2[1].n === 2, P('두 손이 안 갈리는 컨트롤러에서도 왼쪽은 묵직하게 한 번, 오른쪽은 가볍게 두 번 ' + JSON.stringify(felt2)));
+  // ---------- 구르는 결 ----------
+  // 물레가 도는 동안 딸깍과 딸깍 사이에 결이 온다. 진짜 시간으로 두 칸 남짓 돌려 보고, 한 물레를 세운 셈 치고, 멈춘 뒤를 본다
+  const roll = await page.evaluate(async () => {
+    const { G, W } = window.__ml, keep = { hold: G.hold, t: G.t, A: [W.A.th, W.A.last, W.A.cog], B: [W.B.th, W.B.last, W.B.cog] };
+    // 기계가 바빠 그림이 밀려도 같은 만큼 보도록, 시간이 아니라 오른쪽 물레가 돈 칸 수로 잰다(두 물레는 한 칸에 걸리는 시간이 같다)
+    const turned = async cells => { const a0 = W.B.th, t0 = performance.now(); while (a0 - W.B.th < cells * 360 / W.B.n && performance.now() - t0 < 15000) await new Promise(r => setTimeout(r, 25)); };
+    const rec = async wait => { const got = []; window.__feel = got; JU.fast = false; await wait(); JU.fast = true; window.__feel = null; return got.map(x => [x[0], x[2], x[3]]); };
+    const dwell = 360 / W.A.n / W.A.w;
+    window.__ml.hold(false); const both = await rec(() => turned(2.3));
+    W.A.on = false; const one = await rec(() => turned(.7)); W.A.on = true;
+    window.__ml.hold(true); const none = await rec(() => new Promise(r => setTimeout(r, 300)));
+    G.t = keep.t; for (const k of ['A', 'B']) [W[k].th, W[k].last, W[k].cog] = keep[k]; window.__ml.hold(keep.hold); window.__feelLog.length = 0; GR.stop();
+    const m = s => { const w = GR.wave(s, 3000, 7), v = GR.motor(s, 7), e = a => a.reduce((x, y) => x + y * y, 0), t = a => a.reduce((x, y) => Math.max(x, y), 0); return { L: e(w.L), R: e(w.R), w: t(v.w), h: t(v.h), sum: v.w.reduce((x, y) => x + y, 0) + v.h.reduce((x, y) => x + y, 0) }; };
+    return { both, one, none, dwell, n: [ROLL.A.n, ROLL.B.n], A: m(ROLL.A.score), B: m(ROLL.B.score), tA: m(JU.FEEL.tickA), tB: m(JU.FEEL.tickB), low: [m(GR.shift(ROLL.A.score, 0, .55 + .45 / (ROLL.A.n - 1))), m(GR.shift(ROLL.B.score, 0, .55 + .45 / (ROLL.B.n - 1)))] };
+  });
+  { const bad = []; let cells = 0;
+    ['A', 'B'].forEach((k, i) => { const n = roll.n[i], seq = roll.both.filter(x => x[0] === 'tick' + k || x[0] === 'roll' + k), at = seq.map((x, j) => x[0] === 'tick' + k ? j : -1).filter(j => j >= 0), want = [...Array(n - 1)].map((_, j) => +(.55 + .45 * (j + 1) / (n - 1)).toFixed(2));
+      for (let j = 1; j < at.length; j++) { const mid = seq.slice(at[j - 1] + 1, at[j]); cells++; if (mid.length !== n - 1 || mid.some((x, q) => x[0] !== 'roll' + k || x[1] !== want[q] || x[2] !== 0)) bad.push(k + ' ' + JSON.stringify(mid)); }
+      if (at.length < 2) bad.push(k + ' 딸깍이 둘도 안 왔다'); if (seq.slice(0, at[0]).length > n - 1 || seq.slice(at[at.length - 1] + 1).length > n - 1) bad.push(k + ' 딸깍 없이 결만 이어졌다'); });
+    ok(!bad.length && cells >= 2 && roll.n.join() === '4,6', P(`도는 동안 딸깍과 딸깍 사이에 결이 온다: 왼쪽은 세 번, 오른쪽은 다섯 번, 뒤로 갈수록 세게 (${cells}칸) ` + bad + (bad.length ? JSON.stringify(roll.both) : '')));
+    ok(roll.one.length >= 2 && roll.one.every(x => /B$/.test(x[0])) && roll.one.some(x => x[0] === 'rollB'), P('세운 물레의 손은 조용하고 도는 물레의 결만 남는다 ' + JSON.stringify(roll.one)));
+    ok(roll.none.length === 0, P('멈추면 결도 멎는다 ' + JSON.stringify(roll.none)));
+    ok(roll.A.L > roll.A.R * 50 && roll.A.h > .15 && roll.A.w < .05 && roll.B.R > roll.B.L * 50 && roll.B.w > .15 && roll.B.h < .05, P('왼쪽 물레의 결은 왼손에 묵직하게, 오른쪽은 오른손에 가볍게 ' + JSON.stringify([roll.A, roll.B])));
+    ok(roll.tA.sum > roll.A.sum * 2 && roll.tB.sum > roll.B.sum * 2 && roll.low.every(x => Math.max(x.w, x.h) >= .12), P('결은 딸깍의 반보다 여리지만 가장 여린 것도 손에 닿는다 ' + JSON.stringify([roll.tA.sum, roll.A.sum, roll.tB.sum, roll.B.sum, roll.low.map(x => Math.max(x.w, x.h))]))); }
+  // ---------- 그해의 하늘 ----------
+  const sky = await page.evaluate(() => { const got = [], snd = [], play = JU.play; window.__feel = got; JU.fast = false; JU.play = (n, o) => { if (n === 'grain') snd.push([o.seed, o.score.length, o.at]); }; for (let u = 0; u < 6; u++) window.__ml.SFX.sky(u); JU.play = play; JU.fast = true; window.__feel = null; GR.stop(); return { got, snd, six: DATA.qi.map((q, u) => q.h + ' ' + SKY[u].h) }; });
+  ok(sky.six.join() === '厥陰風木 風,少陰君火 熱,太陰濕土 濕,少陽相火 火,陽明燥金 燥,太陽寒水 寒', P('여섯 하늘이 제 기운의 이름이다 ' + sky.six)); ok(sky.got.map(x => x[0]).join() === 'sky0,sky1,sky2,sky3,sky4,sky5' && sky.got.every(x => x[1] === 100) && sky.snd.length === 5 && sky.snd.every(x => x[2] === .1), P('하늘마다 떨림과 알갱이 소리가 같은 때에 ' + JSON.stringify(sky)));
 
   // ---------- 물레 세우기: ZL · ZR ----------
   await aim('A', s.d); await press('ZL'); s = await st();
