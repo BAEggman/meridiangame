@@ -2640,7 +2640,7 @@ function openGame(i,fromPad=false,rings=false){
    if(i===0)html=balanceMeridian(html);
    html=wireChild(html,i);
    try{html=wireStats(html,i)}catch(e){console.warn('통계를 준비하지 못했어',e);get('logOpen').classList.add('err')}
-  }}catch{report='게임을 읽지 못했어요. 파일을 다시 다운로드해 주세요.';dirty=true;return}
+  }}catch{report='게임을 읽지 못했어요. 파일을 다시 다운로드해 주세요.';select(shown(i));return}
  const frame=document.createElement('iframe'),book=books[i];
  frame.night=night;
  if(!isClassic&&!night)frame.raidUI=makeCompanion(frame,i,book.title);

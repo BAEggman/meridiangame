@@ -44,7 +44,11 @@ const pad = () => {
     o.ready = () => wait(() => document.getElementById('collectionGame') && document.getElementById('wait').hidden);
     o.tile = g => page.focus(tile(g));
     o.at = async g => (await page.evaluate(() => document.activeElement.getAttribute('aria-label') || '')).startsWith(g.title + ' ');
-    o.press = async (b, ms = 60) => { await page.evaluate(b => { __plugged = true; __down = [b]; }, b); await page.waitForTimeout(ms); await page.evaluate(() => { __down = []; }); await page.waitForTimeout(60); };
+    // 시간이 아니라 그림 장수로 누른다: 기계가 바빠 그림이 밀려도 첫 화면과 게임이 둘 다 읽은 뒤에 뗀다
+    o.press = (b, ms = 0) => page.evaluate(async ([b, ms]) => { const beats = async n => { while (n--) await new Promise(r => requestAnimationFrame(r)); }; __plugged = true; __down = [b]; await beats(4); await new Promise(r => setTimeout(r, ms)); __down = []; await beats(4); }, [b, ms]);
+    o.asks = async k => { for (let i = 0; i < 100 && o.asked < k; i++) await page.waitForTimeout(50); await page.waitForTimeout(50); return o.asked === k; };
+    o.gone = () => wait(() => !document.querySelector('iframe'));
+    page.setDefaultTimeout(8000);
     await page.goto(base + '/cards/'); await page.waitForSelector('.pick');
     return o;
   }
@@ -69,6 +73,7 @@ const pad = () => {
     const o = await hub(), { page } = o;
     for (const g of games) {
       const P = m => `[${g.title}] ${m}`;
+      if (await o.game()) { await page.click('#back'); await o.home(); }      // 앞 게임에서 못 돌아왔으면 여기서 나온다
       await page.click(tile(g));
       ok(await o.ready(), P('칸을 누르면 열린다'));
       ok(await page.textContent('#where') === g.title + ' · ' + g.subject && (await o.inside('view.location.pathname')) === '/games/' + g.dir + '/index.html', P('머리줄에 이름'));
@@ -77,7 +82,7 @@ const pad = () => {
       if (g.free) {
         await page.keyboard.press('Escape'); await o.press(B); ok(await o.game(), P('Esc · B 는 게임의 것'));
         await page.keyboard.press('KeyM'); ok(await o.home() && await o.at(g), P('M 으로 돌아온다'));
-        await o.press(A, 300); await o.ready(); await o.press(MINUS); ok(await o.home() && await o.at(g), P('− 로 돌아온다'));
+        await o.press(A); await o.ready(); await o.press(MINUS); ok(await o.home() && await o.at(g), P('− 로 돌아온다'));
         continue;
       }
       const help = 'page.getElementById("ov").hidden';
@@ -91,7 +96,7 @@ const pad = () => {
       await o.press(B); ok(await o.home() && await o.at(g), P('처음 화면에서 B 로 제 칸에 돌아온다'));
     }
     ok(o.asked === 0, '아무것도 하지 않았으면 묻지 않는다: ' + o.asked);
-    await page.waitForTimeout(500); ok(await page.evaluate(() => !document.querySelector('iframe')), '떠난 게임은 남지 않는다');
+    ok(await o.gone(), '떠난 게임은 남지 않는다');
     await o.ctx.close();
   };
   const sideways = async games => {
@@ -115,10 +120,10 @@ const pad = () => {
     await f.waitForFunction(() => window.__ml.G.phase === 'spin'); await page.keyboard.press('KeyF'); await page.waitForTimeout(80); await page.keyboard.press('KeyJ');
     await f.waitForFunction(() => ST.peek() && ST.peek().events.length > 0);
     o.answer = false;
-    await page.click('#back'); ok(o.asked === 1 && await o.game(), '판 도중에는 묻고, 아니라고 하면 이어진다');
-    await back(); await page.waitForTimeout(250); ok(o.asked === 2 && await o.game(), '「뒤로」도 묻는다');
+    await page.click('#back'); ok(await o.asks(1) && await o.game(), '판 도중에는 묻고, 아니라고 하면 이어진다');
+    await back(); ok(await o.asks(2) && await o.game(), '「뒤로」도 묻는다');
     o.answer = true;
-    await back(); ok(await o.home() && o.asked === 3 && await o.at(sides[102]), '그만두면 「뒤로」로 제 칸에 돌아온다'); await page.waitForTimeout(500);
+    await back(); ok(await o.home() && o.asked === 3 && await o.at(sides[102]), '그만두면 「뒤로」로 제 칸에 돌아온다'); await o.gone();
     const rows = await page.evaluate(() => new Promise(res => { const q = indexedDB.open('hanui.play.v1', 1); q.onsuccess = () => { const g = q.result.transaction('segments').objectStore('segments').getAll(); g.onsuccess = () => res(g.result); }; }));
     ok(rows.length === 1 && rows[0].i === 102 && rows[0].outcome === 'quit', '그 판은 「그만둠」으로 남는다');
     await o.ctx.close();
