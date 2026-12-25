@@ -20,7 +20,9 @@ button.card.padc:not(.sel){transform:translateY(-5px)}
 #padNote b{color:#e6efe9}
 
 /* 처음 화면 */
-#scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
+#scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;text-align:center;overflow:auto}
+#scrTitle>*{flex-shrink:0}
+#scrTitle::before,#scrTitle::after{content:"";flex:1 0 0px;margin:-6px 0}          /* 가운데에 두되, 화면보다 길면 위에서부터 보이게 */
 .deco{display:flex;gap:6px;margin-bottom:2px}
 .deco .cardback{width:34px;height:48px;border-radius:5px}
 .deco .cardback:nth-child(1){transform:rotate(-12deg) translateY(4px)}
@@ -36,6 +38,8 @@ h1{font:800 clamp(38px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);te
 .pill{border:1px solid var(--line);background:rgba(0,0,0,.22);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600}
 .pill.on{background:var(--gold);color:#2a1d05;border-color:transparent}
 .pill:disabled{opacity:.4;cursor:default}
+.pill small{display:block;font-size:10.5px;font-weight:400;line-height:1.2}
+.pill[data-room]{padding:6px 14px;line-height:1.3}
 .mini{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:4px 10px;border-radius:8px;font-size:12.5px}
 .fine{color:var(--dim);font-size:12.5px;line-height:1.6;margin:0;max-width:560px}
 .plat{min-height:0}
@@ -88,6 +92,9 @@ h1{font:800 clamp(38px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);te
 #hud b{color:#fff}
 #hudMoney{color:var(--gold);font-weight:700}
 .side{display:flex;gap:10px;align-items:stretch;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:6px 8px;height:80px}
+#opps{display:flex;gap:6px}
+#opps .side{flex:1;min-width:0}
+.side.turn{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .who{display:flex;align-items:center;gap:8px;flex:none;width:296px}
 .who .face{font-size:28px}
 .who b{display:block;font-size:14px}
@@ -106,9 +113,32 @@ h1{font:800 clamp(38px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);te
 .m.j{box-shadow:0 0 0 2px var(--gold)}
 .m.me{background:#cfeed3}
 .m.op{background:#f1cfc8}
+.m.op2{background:#cfdcf1}
+.m.op3{background:#efe2b0}
 .m.off{opacity:.45}
+/* 약재 장부의 빛깔: 혼자 이어 봄 · 이름표를 보고 이음 · 깔렸는데 못 이음 · 틀리거나 놓침 · 아직 안 깔림 */
+.m.ld-solo{background:#cfeed3}
+.m.ld-help{background:#efe2b0}
+.m.ld-open{background:var(--paper);box-shadow:inset 0 0 0 2px #d98a2b}
+.m.ld-slip{background:#f1cfc8}
+.m.ld-none{background:rgba(246,238,219,.5)}
+.firsts{display:flex;flex-wrap:wrap;gap:4px}
+.bk.led>div{grid-template-columns:210px 1fr}
 .m small{font:600 10px var(--sans);color:#6b5a45;margin-left:1px}
 .pile .none{color:var(--dim);font-size:12px;align-self:center}
+/* 넷이 칠 때: 거간 셋이 한 줄에 나란히. 칸마다 위에 이름 · 점수, 아래에 먹은 패(작게) */
+body.n4 .side.op{flex-direction:column;gap:3px;padding:4px 8px}
+body.n4 .side.op .who{width:auto;gap:6px}
+body.n4 .side.op .who .face{font-size:18px}
+body.n4 .side.op .who>div{display:flex;gap:7px;align-items:baseline;min-width:0}
+body.n4 .side.op .who b{display:inline;font-size:13px;white-space:nowrap}
+body.n4 .side.op .who .nt{font-size:11px;overflow:hidden}
+body.n4 .side.op .who .pts{font-size:17px}
+body.n4 .side.op .pile{gap:3px;min-height:0}
+body.n4 .side.op .set{padding:0 4px;gap:2px;border-radius:6px}
+body.n4 .side.op .set .gl{font-size:13px}
+body.n4 .side.op .set .gl u{font-size:10.5px}
+body.n4 .side.op .m{font-size:12.5px}
 #table{flex:1;min-height:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:4px 6px}
 #left{display:flex;gap:12px;align-items:center;flex:none}
 #stockBox{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--dim)}
@@ -162,6 +192,8 @@ h1{font:800 clamp(38px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);te
 .board .m{font-size:14px}
 .legend{font-size:12px;color:var(--dim)}
 .legend span{display:inline-block;border-radius:4px;padding:0 5px;color:var(--ink);margin:0 2px;font-weight:700}
+.legend .m{font:700 12px var(--sans)}
+.roomup{background:rgba(240,198,83,.14);border:1px solid var(--gold);border-radius:10px;padding:6px 10px}
 
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:8px}
 .glist div{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:13px;display:flex;flex-direction:column;gap:1px}
@@ -216,6 +248,15 @@ h1{font:800 clamp(38px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);te
   .card.sel{transform:translateY(-6px)}
   #acts .pill{padding:7px 12px;font-size:13px}
   .tally{grid-template-columns:1fr}
+  #opps{gap:4px}
+  body.n4 .side.op{padding:3px 5px;gap:2px}
+  body.n4 .side.op .who{gap:4px}
+  body.n4 .side.op .who b{display:none}
+  body.n4 .side.op .who .nt span:last-child{display:none}
+  body.n4 .side.op .who .nt{font-size:10.5px}
+  body.n4 .side.op .who .pts{font-size:14px}
+  body.n4 .side.op .who .face{font-size:15px}
+  .pill small{display:inline;margin-left:4px}
   .panel{padding:16px 14px}
   .next{bottom:-16px;margin:14px -14px -16px;padding:10px 14px 14px}
 }

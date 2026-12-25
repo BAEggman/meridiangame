@@ -369,6 +369,164 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
     await page.context().close();
   }
 
+  // 13. 넷이: 첫 화면에서 고르기 → 판(손패 5 · 바닥 8 · 더미 20 · 거간 칸 셋) → 한 바퀴 → 끝까지 · 정산
+  page = await open(browser, desk, 4242, Object.assign({}, FRESH, { money: 120 }), YANG);
+  ok(await page.locator('#modes [data-mode]').count() === 2 && await page.getAttribute('#modes .on', 'data-mode') === '2', '첫 화면: 사람 고르기(둘이가 켜져 있음)');
+  await page.click('[data-mode="4"]');
+  ok(await page.evaluate(() => window.__yk.db().mode) === 4 && await page.getAttribute('#modes .on', 'data-mode') === '4' && /거간 셋/.test(await page.textContent('#tasteNote')), '넷이를 고름: ' + await page.textContent('#tasteNote'));
+  await page.click('[data-act="start"]'); await idle(page);
+  const four = () => page.evaluate(() => { const { G } = window.__yk, S = G.S; return { n: S.n, hands: S.hands.map(h => h.length), floor: S.floor.length, stock: S.stock.length, goMin: S.R.goMin, turn: S.turn, turnNo: S.turnNo, over: S.over, ov: !document.getElementById('ov').hidden, room: S.room, unit: S.unit }; });
+  let f = await four();
+  ok(f.n === 4 && f.hands.join() === '5,5,5,5' && f.floor === 8 && f.stock === 20 && f.goMin === 4 && f.turn === 0, '넷이: 손패 5 × 4 · 바닥 8 · 더미 20 · 4점부터 고 · 스톱');
+  ok((await page.locator('#opps .side.op:not([hidden]) .who b').allTextContents()).join() === '너구리 거간,여우 거간,오소리 거간' && await page.evaluate(() => document.body.classList.contains('n4')), '넷이: 거간 칸 셋(너구리 · 여우 · 오소리)');
+  ok(await page.locator('#hand .card').count() === 5 && await page.locator('#floor .card.show').count() === 8, '넷이: 손패 다섯 장 · 바닥 여덟 장에 이름표');
+  const lay = () => page.evaluate(() => { const b = [...document.querySelectorAll('#opps .side.op:not([hidden])')].map(e => e.getBoundingClientRect()), hud = document.getElementById('hud').getBoundingClientRect(), tb = document.getElementById('table').getBoundingClientRect(); return { row: b.every(x => Math.abs(x.top - b[0].top) < 1 && x.width > 90), apart: b.every((x, i) => !i || x.left >= b[i - 1].right - .5), inside: b.every(x => x.left >= -.5 && x.right <= innerWidth + .5 && x.top >= hud.bottom - 1 && x.bottom <= tb.top + 1), sw: document.documentElement.scrollWidth, vw: innerWidth, acts: document.getElementById('acts').getBoundingClientRect().bottom <= innerHeight + .5, clip: [...document.querySelectorAll('#opps .who .pts')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().right <= e.closest('.side').getBoundingClientRect().right + .5) }; });
+  let g4 = await lay();
+  ok(g4.row && g4.apart && g4.inside && g4.sw <= g4.vw && g4.acts && g4.clip, '넷이: 거간 칸 셋이 한 줄에 나란히, 화면 안 ' + JSON.stringify(g4));
+  ok(await page.evaluate(() => document.getElementById('mine').classList.contains('turn') && !document.querySelector('#opps .turn')), '넷이: 내 차례에는 내 칸에 테두리');
+  await move(page); f = await four();
+  if (!f.over && !f.ov) ok(f.turnNo === 4 && f.turn === 0 && f.hands.join() === '4,4,4,4' && f.stock === 16, '넷이: 내가 두면 거간 셋이 차례로 두고 다시 내 차례 ' + JSON.stringify(f));
+  await page.click('#btnJok');
+  ok(/나 \d+ · 너구리 \d+ · 여우 \d+ · 오소리 \d+/.test(await page.textContent('#ovBody .glist')), '넷이: 이번 판 족보 창에 네 사람의 장 수');
+  await page.click('#ovBody [data-act="close"]');
+  await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-four.png') });
+  r = await playRound(page);
+  const head4 = await page.textContent('#ovBody h2');
+  ok(/네가 났어|너구리가 났어|여우가 났어|오소리가 났어|나가리/.test(head4), '넷이: 끝 창 제목: ' + head4);
+  ok(await page.locator('#ovBody .tally > div').count() === 4 && await page.locator('#ovBody .legend .m').count() === 4 && await page.locator('#ovBody .board .m').count() === 48, '넷이: 끝 창에 네 사람의 점수 · 먹은 사람 빛깔 넷 · 마흔여덟 장');
+  const pay4 = await page.evaluate(() => window.__yk.YK.payout(window.__yk.G.S)), dbn = await page.evaluate(() => window.__yk.db());
+  ok(pay4.coins.reduce((a, b) => a + b, 0) === 0 && (dbn.money === 120 + pay4.coins[0] || dbn.loans === 1), `넷이: 엽전 120 → ${dbn.money} (${pay4.lines.join(' · ')})`);
+  ok(r.s.winner !== 0 || (pay4.coins[0] === pay4.base * 3 && new RegExp('\\+' + pay4.coins[0] + '냥').test(head4)), '넷이: 내가 나면 셋에게서 받음');
+  const rows4 = await page.evaluate(() => ST.all());
+  ok(rows4.some(x => x.side === 'hwatu' && x.mode === '넷이' && x.level === '난전' && x.outcome), '넷이: 플레이 통계에 「넷이 · 난전」 판으로 남음');
+  ok(page.errs.length === 0, '넷이: 콘솔 오류 없음: ' + page.errs.join(' | '));
+  await page.context().close();
+  page = await open(browser, { ...devices['iPhone 14'] }, 4242, Object.assign({}, FRESH, { mode: 4 }), YANG);
+  const tv = await page.evaluate(() => { const t = document.getElementById('scrTitle'), top = t.querySelector('.deco').getBoundingClientRect().top; return { top, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
+  ok(tv.top >= 0 && tv.sw <= tv.vw, '휴대폰 첫 화면: 길어져도 맨 위부터 보이고 옆으로 안 넘침 ' + JSON.stringify(tv));
+  await page.tap('[data-act="start"]'); await idle(page);
+  g4 = await lay();
+  ok(g4.row && g4.apart && g4.inside && g4.sw <= g4.vw && g4.acts && g4.clip, '휴대폰 · 넷이: 거간 칸 셋이 한 줄에, 손패와 단추가 화면 안 ' + JSON.stringify(g4));
+  ok(await page.evaluate(() => [...document.querySelectorAll('#hand .card, #floor .card')].every(e => { const b = e.getBoundingClientRect(); return b.left >= -.5 && b.right <= innerWidth + .5 && b.bottom <= innerHeight + .5; })), '휴대폰 · 넷이: 손패 · 바닥 패가 화면 안');
+  await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-four-phone.png') });
+  r = await playRound(page);
+  ok(r.s.over && r.s.ov && await page.evaluate(() => { const b = document.getElementById('ovBody'); return b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth; }), '휴대폰 · 넷이: 판이 끝까지 가고 끝 창이 옆으로 안 넘침');
+  ok(page.errs.length === 0, '휴대폰 · 넷이: 콘솔 오류 없음: ' + page.errs.join(' | '));
+  await page.context().close();
+
+  // 14. 자리: 가진 엽전으로 열리고 · 점당 엽전과 거간 솜씨가 달라지고 · 모자라면 내려가고 · 다시 모으면 돌아간다
+  page = await open(browser, desk, 4242, Object.assign({}, FRESH, { money: 1730, rounds: 31, wins: 19, room: 2 }), YANG);
+  ok(await page.locator('#rooms [data-room]').count() === 4 && (await page.locator('#rooms [data-room]:disabled').evaluateAll(a => a.map(e => e.dataset.room))).join() === '3' && await page.getAttribute('#rooms .on', 'data-room') === '2', '자리: 1,730냥이면 객주까지 열리고 도가는 닫힘');
+  ok(/6,000냥부터/.test(await page.textContent('[data-room="3"]')) && /6,000냥/.test(await page.textContent('#roomNote')) && /엽전 1,730냥 · 31판 19승/.test(await page.textContent('#best')), '자리: 다음 자리가 열리는 엽전을 알려 줌: ' + await page.textContent('#roomNote'));
+  await page.click('[data-room="1"]');
+  ok(await page.evaluate(() => window.__yk.db().room) === 1 && await page.getAttribute('#rooms .on', 'data-room') === '1', '자리: 약전 골목을 고름');
+  await page.click('[data-act="start"]'); await idle(page);
+  let rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, skill: S.skill, skill2: S.skill2, hud: document.getElementById('hudStake').textContent, money: document.getElementById('hudMoney').textContent }; });
+  ok(rm.room === 1 && rm.unit === 5 && Math.abs(rm.skill - .72) < 1e-9 && Math.abs(rm.skill2 - .51) < 1e-9 && /약전 골목 · 점당 5냥/.test(rm.hud) && /1,730냥/.test(rm.money), '자리: 약전 골목 판(점당 5냥 · 거간 솜씨 .72 / .51) ' + JSON.stringify(rm));
+  // 판을 이 결과로 끝낸다: who 가 한 약군을 다 모아 났다
+  const finish = (who, money, pick) => page.evaluate(([who, money, pick]) => {
+    const { G, YK, db, ovEnd } = window.__yk, S = G.S, set = S.sets.find(x => x.cards.length === 4).cards;
+    [S.stock, S.floor].concat(S.hands, S.piles).forEach(a => { for (let i = a.length - 1; i >= 0; i--) if (set.includes(a[i])) a.splice(i, 1); });
+    S.piles.forEach(p => { p.length = 0; }); S.piles[who].push(...set);
+    db().money = money; if (pick !== null) db().room = pick;
+    YK.end(S, who); G.run++; ovEnd();
+    const p = YK.payout(S), o = document.getElementById('ovBody');
+    return { coins: p.coins, base: p.base, money: db().money, loans: db().loans, head: o.querySelector('h2').textContent, note: (o.querySelector('.roomup') || {}).textContent || '', up: !!o.querySelector('[data-act="up"]'), text: o.textContent };
+  }, [who, money, pick === undefined ? null : pick]);
+  const nextRound = async () => { await page.click('#ovBody [data-act="start"]'); await idle(page); return page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room }; }); };
+  let e = await finish(1, 303);
+  ok(e.base === 3 && e.coins.join() === '-15,15' && e.money === 288 && /너구리가 났어 · −15냥/.test(e.head) && /점당 5냥/.test(e.text), '자리: 약전 골목에서 3점을 지면 15냥을 냄 ' + e.head);
+  ok(/300냥 아래/.test(e.note) && /난전/.test(e.note) && !e.up, '자리: 300냥 아래로 내려가면 다음 판은 난전이라고 알림: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 0 && rm.unit === 1 && rm.pick === 1, '자리: 다음 판은 난전(점당 1냥) · 골라 둔 자리는 그대로');
+  e = await finish(0, 298);
+  ok(e.coins.join() === '3,-3' && e.money === 301 && /네가 났어 · \+3냥/.test(e.head) && /다시/.test(e.note) && /약전 골목/.test(e.note) && !e.up, '자리: 다시 300냥을 넘기면 골라 둔 약전 골목으로 돌아간다고 알림: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 1 && rm.unit === 5, '자리: 다음 판은 다시 약전 골목');
+  e = await finish(0, 1490);
+  ok(e.money === 1505 && /객주/.test(e.note) && /열렸어/.test(e.note) && e.up, '자리: 1,500냥을 넘기면 객주가 열렸다고 알리고 옮기기 단추가 뜸: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 1 && rm.pick === 1, '자리: 「다음 판」을 누르면 있던 자리에서 계속');
+  e = await finish(0, 1600); ok(!e.up && !e.note, '자리: 이미 열린 자리는 다시 알리지 않음');
+  rm = await nextRound();
+  e = await finish(0, 5990);
+  ok(e.money === 6005 && /도가/.test(e.note) && e.up, '자리: 6,000냥을 넘기면 도가가 열림');
+  await page.click('#ovBody [data-act="up"]'); await idle(page);
+  rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room, skill: S.skill, hud: document.getElementById('hudStake').textContent }; });
+  ok(rm.room === 3 && rm.unit === 100 && rm.pick === 3 && Math.abs(rm.skill - .94) < 1e-9 && /도가 · 점당 100냥/.test(rm.hud), '자리: 옮기기를 누르면 도가(점당 100냥)에서 새 판 ' + JSON.stringify(rm));
+  e = await finish(1, 6005);
+  ok(e.coins[0] === -300 && e.money === 5705 && /객주/.test(e.note), '자리: 도가에서 3점을 지면 300냥 · 객주로 내려감: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 2 && rm.unit === 20, '자리: 다음 판은 객주');
+  e = await finish(1, 40);
+  ok(e.money === 50 && e.loans === 1 && /꿔 줬어/.test(e.text) && /난전/.test(e.note), '자리: 밑천이 떨어지면 50냥을 꾸고 난전으로');
+  await page.click('#ovBody [data-act="title"]');
+  ok((await page.locator('#rooms [data-room]:disabled').count()) === 3 && await page.getAttribute('#rooms .on', 'data-room') === '0', '자리: 처음 화면에 난전만 열려 있음');
+  ok(page.errs.length === 0, '자리: 콘솔 오류 없음: ' + page.errs.join(' | '));
+  await page.context().close();
+
+  // 15. 약재 장부: 기록 → 첫 화면의 한 줄 · 장부 창 · 다음 판의 패
+  const nowMin = Math.floor(Date.now() / 60000), H = i => D.herbs[i].h;
+  const book = {}; book[H(0)] = [3, 0, 0, 0, nowMin - 10]; book[H(1)] = [0, 0, 1, 0, 0]; book[H(2)] = [0, 2, 0, 0, 0]; book[H(3)] = [0, 0, 0, 2, 0]; book[H(4)] = [2, 3];
+  page = await open(browser, desk, 4242, Object.assign({}, FRESH, { it: book, ledAt: Date.now() }), YANG);
+  ok(/약재 387가지 가운데 혼자 이어 본 것 1 · 아직 못 이은 것 2 · 틀린 것이 남은 것 2/.test(await page.textContent('#ledNote')), '장부: 첫 화면의 한 줄: ' + await page.textContent('#ledNote'));
+  const nd = await page.evaluate(() => window.__yk.need());
+  ok(Math.abs(nd[H(0)] + .35) < .01 && Math.abs(nd[H(1)] - .6) < 1e-9 && nd[H(2)] === 2 && Math.abs(nd[H(3)] - .5) < 1e-9 && nd[H(4)] === 2 && Object.keys(nd).length === 5, '장부: 혼자 이은 약재는 덜(−.35) · 못 이은 약재 · 틀린 약재는 더 ' + JSON.stringify(nd));
+  await page.click('[data-act="ledger"]');
+  ok(/약재 장부/.test(await page.textContent('#ovBody h2')) && /1\/387/.test(await page.textContent('#ovBody h2')), '장부 창 제목: ' + await page.textContent('#ovBody h2'));
+  ok(await page.locator('#ovBody .bk.led > div').count() === D.groups.length && await page.locator('#ovBody .bk.led .m').count() === D.groups.reduce((a, g) => a + g.herbs.length, 0), '장부 창: 약군 ' + D.groups.length + ' · 약재 자리 ' + D.groups.reduce((a, g) => a + g.herbs.length, 0));
+  const leg = (await page.locator('#ovBody .legend .m').allTextContents()).map(t => +t.replace(/\D+/g, ''));
+  ok(leg.length === 5 && leg.join() === '1,1,1,2,382', '장부 창: 다섯 갈래의 수 ' + leg.join(' · '));
+  const cls = await page.evaluate(names => names.map(nm => { const e = [...document.querySelectorAll('#ovBody .bk.led .m')].find(x => x.firstChild.textContent === nm); return e ? e.className.replace('m ld-', '') : '-'; }), [0, 1, 2, 3, 4, 5].map(H));
+  ok(cls.join() === 'solo,help,slip,open,slip,none', '장부 창: 약재마다의 빛깔 ' + cls.join(' · '));
+  ok(await page.evaluate(() => { const b = document.getElementById('ovBody'); return b.scrollWidth <= b.clientWidth; }), '장부 창: 옆으로 안 넘침');
+  await page.screenshot({ path: path.resolve(__dirname, '../shots/ui-ledger.png') });
+  await page.keyboard.press('Escape'); ok(await page.isHidden('#ov'), '장부 창이 닫힘');
+  await page.context().close();
+  // 덜 이은 약재가 많으면 판마다 석 장(넷이는 두 장)이 짝과 함께 내 앞에 놓인다
+  const many = {}; D.herbs.forEach((h, i) => { if (i % 2) many[h.h] = [0, 0, 0, 2, 0]; });
+  for (const mode of [2, 4]) {
+    page = await open(browser, desk, 4242, Object.assign({}, FRESH, { it: many, ledAt: Date.now(), mode }), YANG);
+    await page.click('[data-act="start"]'); await idle(page);
+    const fc = await page.evaluate(() => { const { G, D, need } = window.__yk, S = G.S, nd = need(); return { n: S.focus.length, ok: S.focus.every(c => { const h = S.hands[0].includes(c), across = h ? S.floor : S.hands[0]; return nd[D.herbs[c].h] > 0 && (h || S.floor.includes(c)) && across.some(x => x !== c && S.gOf[x] === S.gOf[c]); }), msg: document.getElementById('msgRes').textContent, hand: S.hands[0].length, floor: S.floor.length, stock: S.stock.length }; });
+    ok(fc.n === (mode === 2 ? 3 : 2) && fc.ok && new RegExp('덜 이은 약재 ' + fc.n + '장').test(fc.msg) && fc.hand === (mode === 2 ? 10 : 5) && fc.floor === 8 && fc.stock === 20, `장부 · ${mode}명: 덜 이은 약재 ${fc.n}장이 짝과 마주 놓임: ` + fc.msg);
+    ok(page.errs.length === 0, '장부 판: 콘솔 오류 없음: ' + page.errs.join(' | '));
+    await page.context().close();
+  }
+  // 판을 치면 장부에 쌓인다: 혼자 이은 것 · 깔렸는데 못 이은 것 · 처음 이은 약재
+  page = await open(browser, desk, 4242, FRESH, YANG);
+  ok(await page.textContent('#ledNote') === '', '장부: 기록이 없으면 첫 화면에 줄이 없음');
+  await page.click('[data-act="start"]'); await idle(page);
+  r = await playRound(page);
+  let led = await page.evaluate(() => { const { G, D, db } = window.__yk, S = G.S, it = db().it, mine = new Set(S.piles[0].map(c => D.herbs[c].h)); const ks = Object.keys(it); return { n: ks.length, five: ks.every(k => it[k].length === 5), solo: ks.filter(k => it[k][0] > 0), timed: ks.filter(k => it[k][0] > 0).every(k => it[k][4] > 0), open: ks.filter(k => it[k][3] > 0), openMine: ks.filter(k => it[k][3] > 0 && mine.has(k)).length, firsts: document.querySelectorAll('#ovBody .firsts .m').length, ledAt: db().ledAt, pile: S.piles[0].length }; });
+  ok(led.five && led.solo.length >= 2 && led.timed && led.firsts === led.solo.length && led.ledAt > 0, `장부: 혼자 이은 약재 ${led.solo.length}가지가 때와 함께 적히고 끝 창에 「처음 혼자 이은 약재」로 보임`);
+  ok(led.open.length >= 1 && led.openMine === 0, `장부: 내 앞에 깔렸는데 못 먹은 약재 ${led.open.length}가지가 적힘(내가 먹은 패는 아님)`);
+  await page.click('#ovBody [data-act="title"]');
+  ok(new RegExp('혼자 이어 본 것 ' + led.solo.length + ' · 아직 못 이은 것 ' + led.open.length).test(await page.textContent('#ledNote')), '장부: 처음 화면의 한 줄이 판의 기록대로: ' + await page.textContent('#ledNote'));
+  // 16. 플레이 통계 읽어 오기: 저장이 지워져도 통계(IndexedDB)에 쌓인 판으로 장부가 되살아난다
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForFunction(() => Object.keys(window.__yk.db().it).length > 0, null, { timeout: 5000 });
+  const back = await page.evaluate(() => { const it = window.__yk.db().it; return { solo: Object.keys(it).filter(k => it[k][0] > 0), timed: Object.keys(it).filter(k => it[k][0] > 0).every(k => it[k][4] > 0), note: document.getElementById('ledNote').textContent, ledAt: window.__yk.db().ledAt }; });
+  ok(back.solo.length === led.solo.length && led.solo.every(k => back.solo.includes(k)) && back.timed && back.ledAt > 0, `통계 읽기: 혼자 이은 약재 ${back.solo.length}가지가 통계에서 되살아남`);
+  ok(new RegExp('혼자 이어 본 것 ' + led.solo.length).test(back.note), '통계 읽기: 처음 화면의 한 줄도 다시 그려짐: ' + back.note);
+  // 같은 기록을 두 번 세지 않고, 그 뒤의 기록만 더한다 · 다른 게임의 기록과 없는 약재는 버린다
+  const ab = await page.evaluate(([a, b, c]) => {
+    const { absorb, db } = window.__yk, t = Date.now(), it = db().it, was = JSON.stringify(it), base = (it[a] || [0])[0];
+    const old = absorb([{ side: 'hwatu', events: [{ kind: 'quiz', at: t - 60000, direct: ['g/' + a], help: [], errors: [] }] }]), same = JSON.stringify(it) === was;
+    const got = absorb([{ side: 'hwatu', events: [{ kind: 'quiz', at: t + 5000, direct: ['g/' + a, 'g/없는약'], help: ['d/' + b + '/1'], errors: ['l/陽明/' + c] }, { kind: 'show', at: t + 6000, exposed: ['g/' + c] }] }, { side: 'danro', events: [{ kind: 'quiz', at: t + 7000, direct: ['g/' + c] }] }]);
+    return { old, same, got, a: it[a][0] - base, at: it[a][4], b: it[b] && it[b][2], c: it[c] && it[c].slice(0, 3).join(), min: Math.floor((t + 5000) / 60000) };
+  }, [led.solo[0], H(380), H(381)]);
+  ok(ab.old === 0 && ab.same, '통계 읽기: 이미 읽은 때까지의 기록은 다시 세지 않음');
+  ok(ab.got === 3 && ab.a === 1 && ab.at === ab.min && ab.b === 1 && ab.c === '0,1,0', '통계 읽기: 그 뒤의 기록만 더함(혼자 이음 · 이름표 보고 이음 · 틀림) ' + JSON.stringify(ab));
+  ok(page.errs.length === 0, '장부 · 통계 읽기: 콘솔 오류 없음: ' + page.errs.join(' | '));
+  await page.context().close();
+  // 예전 저장(맞힘 · 틀림만 센 것)과 통계를 처음 맞출 때는 같은 판을 두 번 세지 않는다
+  page = await open(browser, desk, 4242, Object.assign({}, FRESH, { it: { [H(7)]: [3, 1], [H(8)]: [1, 0] } }), YANG);
+  const first = await page.evaluate(([a, b]) => {
+    const { absorb, db } = window.__yk, t = Date.now() - 3 * 86400000, q = (o) => Object.assign({ kind: 'quiz', direct: [], help: [], errors: [] }, o);
+    const n = absorb([{ side: 'hwatu', events: [q({ at: t, direct: ['g/' + a] }), q({ at: t + 1000, direct: ['g/' + a] }), q({ at: t + 2000, help: ['g/' + a] }), q({ at: t + 3000, errors: ['g/' + a] }), q({ at: t + 4000, errors: ['g/' + a] })] }]);
+    return { n, a: db().it[a], b: db().it[b], min: Math.floor((t + 1000) / 60000) };
+  }, [H(7), H(8)]);
+  ok(first.n === 5 && first.a.join() === [2, 2, 1, 0, first.min].join() && first.b.slice(0, 2).join() === '1,0', '통계 읽기: 예전 장부와 처음 맞출 때 큰 쪽을 씀 ' + JSON.stringify(first));
+  await page.context().close();
+
   await browser.close();
   console.log(fails.length ? `ui 실패 ${fails.length} / ${n}` : `ui ok · 확인 ${n}개`);
   process.exit(fails.length ? 1 : 0);

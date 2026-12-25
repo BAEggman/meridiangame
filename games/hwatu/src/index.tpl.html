@@ -17,10 +17,14 @@
     <h1>약령시 화투</h1>
     <p class="lead">패에는 <b>약재 이름만</b> 적혀 있어. 손패를 내서 바닥의 <b>같은 약군</b> 패를 먹는 거야. 약군이 곧 화투의 달이지. 여기에 족보가 붙어. <b>띠는 포제</b>, <b>光은 引經藥</b>, <b>짝은 七情</b>과 十八反 · 十九畏야.</p>
     <button class="big" data-act="start">한 판 치기<kbd class="keyonly">Enter</kbd><kbd class="padonly">A</kbd></button>
+    <div class="row" id="modes"></div>
     <div class="row" id="tastes"></div>
     <p class="fine" id="tasteNote"></p>
-    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" data-act="book">족보 표</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap">A · B 바꾸기</button></div>
+    <div class="row" id="rooms"></div>
+    <p class="fine" id="roomNote"></p>
+    <div class="row"><button class="pill" data-act="how">놀이법</button><button class="pill" data-act="book">족보 표</button><button class="pill" data-act="ledger">약재 장부</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap">A · B 바꾸기</button></div>
     <p class="fine" id="best"></p>
+    <p class="fine" id="ledNote"></p>
     <p class="fine" id="padNote"></p>
     <p class="fine" id="dualNote" hidden></p>
     <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
@@ -28,9 +32,19 @@
 
   <section id="scrGame" hidden>
     <header id="hud"><span id="hudRound"></span><span id="hudStake"></span><span class="sp"></span><span id="hudMoney"></span><button class="mini" id="btnJok" data-act="groups">이번 판 족보</button><button class="mini" data-act="quit">그만</button></header>
-    <div id="opp" class="side">
-      <div class="who"><span class="face">🦝</span><div><b>너구리 거간</b><span id="oppHand" class="nt"></span></div><span class="pts" id="pts1">0점</span></div>
-      <div class="pile" id="pile1"></div>
+    <div id="opps">
+      <div id="opp" class="side op">
+        <div class="who"><span class="face">🦝</span><div><b>너구리 거간</b><span id="oppHand" class="nt"></span></div><span class="pts" id="pts1">0점</span></div>
+        <div class="pile" id="pile1"></div>
+      </div>
+      <div id="opp2" class="side op" hidden>
+        <div class="who"><span class="face">🦊</span><div><b>여우 거간</b><span id="oppHand2" class="nt"></span></div><span class="pts" id="pts2">0점</span></div>
+        <div class="pile" id="pile2"></div>
+      </div>
+      <div id="opp3" class="side op" hidden>
+        <div class="who"><span class="face">🦡</span><div><b>오소리 거간</b><span id="oppHand3" class="nt"></span></div><span class="pts" id="pts3">0점</span></div>
+        <div class="pile" id="pile3"></div>
+      </div>
     </div>
     <div id="table">
       <div id="left"><div id="stockBox"><div id="stock" class="cardback"></div><span id="stockN"></span></div><div id="flipBox"></div></div>
