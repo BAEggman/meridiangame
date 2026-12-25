@@ -186,6 +186,17 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 @media(max-width:680px){#rulesPick{margin:0 4px 0 0;font-size:12px;padding:4px 3px;max-width:128px}}
 @media(max-width:1024px){#app header.saamHeader{grid-template-columns:auto minmax(0,1fr) auto}#app header.saamHeader #where{text-align:center;overflow:hidden;text-overflow:ellipsis}#app header.saamHeader #adaptive{display:none}}
 @media(max-width:680px){#nightSwitch{margin:0 4px 0 0;font-size:12px;padding:4px 7px}#app header.saamHeader #cmd{align-items:center}}
+/* The one question of this page: whether to leave the open game */
+#ask{margin:auto;padding:25px 26px 24px;width:min(430px,92vw);text-align:center;word-break:keep-all;color:#e8eff4;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:radial-gradient(ellipse at 6% -12%,#23495988,transparent 60%),#0e1b30;border:1px solid #ae9567;border-radius:19px;box-shadow:0 17px 90px #01050bd9}
+#ask::backdrop{background:#030917b3}
+#ask h2{margin:0;color:#ffe9bc;font:750 21px/1.45 "AppleMyungjo","Batang","Songti SC",serif;letter-spacing:-.03em}
+#ask p{margin:8px 0 21px;color:#a8bdcd;font-size:15px;line-height:1.6}
+#ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ask button{min-height:46px;padding:8px;border:1px solid #7393b057;border-radius:11px;background:#20364b;color:inherit;font-size:16px;font-weight:700;outline:0}
+#ask button:hover{border-color:#e8c892}
+#ask button:focus{background:#f5d392;border-color:#f5dda5;color:#202431}
+#ask kbd{margin-left:9px;padding:1px 6px;border:1px solid;border-radius:9px;font:600 12px -apple-system,sans-serif;opacity:.75}
+#ask:not(.pad) kbd{display:none}
 </style></head>
 <body>
 <main id="menu" aria-label="한의학 게임 선택"><div id="stage"><canvas id="table" aria-hidden="true"></canvas>
@@ -199,6 +210,8 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
  <div tabindex="0" id="logContent"></div>
  <footer><small id="logNotice" role="status"></small><button data-file="json">전체 JSON</button><button data-file="runs">원정 CSV</button><button data-file="gates">관문 CSV</button><button data-file="links">연결 CSV</button><button data-file="recall">회상 CSV</button></footer>
 </dialog>
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askNote"><h2 id="askTitle"></h2><p id="askNote"></p>
+<div><button type="button" id="askStay">계속하기<kbd>B</kbd></button><button type="button" id="askGo">돌아가기<kbd>A</kbd></button></div></dialog>
 
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
@@ -615,6 +628,10 @@ function wireChild(source,i) {
  function link(anchor,read){
   before(anchor,"const raidUI=window.frameElement.raidUI; window.addEventListener('keydown',raidUI.key,true); raidUI.state=()=>("+read+");\n")
  }
+ // B in a play with no window up and no card picked. It used to open the pause window, which + and Esc still do.
+ if(i<6)before("else leave()\n }else if(press(9))leave();","else if(!layer&&!back&&['game','shop'].includes(scene)&&collection?.leavePlay){keysDown=b;return collection.leavePlay(saved)}\n  ");
+ else if(i===6)insert("if(screen==='home')return backToGames();","\n if(collection?.leavePlay)return collection.leavePlay(storageOK);");
+ else before("let key=press(db.swap?1:0)?'Escape'","if(press(db.swap?1:0)&&host?.leavePlay&&!modal&&view==='play'&&s.status!=='win'){padDown=held;host.leavePlay(saved);return}\n ");
  if(i<6){
   link("function start(seed=0,teach=false,intro=teach&&!daily&&school===0){","{run:g,live:['game','shop'].includes(scene),can:scene==='game'&&!layer,save,swap:db.swap,sound:db.audio,rumble:db.pad,still:db.reduced||db.fast}");
   insert('function start(seed=0,teach=false,intro=teach&&!daily&&school===0){','if(!daily&&raidUI.draft(()=>start(seed,teach,intro)))return;');
@@ -889,7 +906,7 @@ function makeCompanion(frame,index,game){
  dialog.onclick=e=>{let b=e.target.closest('[data-r]');if(b)selectR(b.dataset.r)};
  root.onclick=e=>{if(e.target===root)close()};
  let api={draft:preview,enter:stage,finish,resolve,showHit,cast:(r,...args)=>battle.cast(r.raid,...args),key,controller,draw,
-  paused:()=>!!mode,blocked:()=>!!mode||frozen,dispose:()=>{seq++;burst.hidden=true;root.hidden=true;bar.hidden=true;book.hidden=true;bar.innerHTML='';dialog.innerHTML='';bar.onclick=book.onclick=dialog.onclick=root.onclick=null;try{audio?.close().catch(()=>{})}catch{}}};
+  paused:()=>!!mode,blocked:()=>!!mode||frozen||!!frame.asking,dispose:()=>{seq++;burst.hidden=true;root.hidden=true;bar.hidden=true;book.hidden=true;bar.innerHTML='';dialog.innerHTML='';bar.onclick=book.onclick=dialog.onclick=root.onclick=null;try{audio?.close().catch(()=>{})}catch{}}};
  book.hidden=false;book.textContent='✦  각성판  2.1';
  return api
 }
@@ -2645,7 +2662,7 @@ function openGame(i,fromPad=false,rings=false){
  frame.night=night;
  if(!isClassic&&!night)frame.raidUI=makeCompanion(frame,i,book.title);
  if(!isClassic){
-  const j=frame.journal=makeJournal(i,playStore,undefined,undefined,()=>!document.hidden&&document.hasFocus()&&!frame.raidUI?.paused());
+  const j=frame.journal=makeJournal(i,playStore,undefined,undefined,()=>!document.hidden&&document.hasFocus()&&!frame.raidUI?.paused()&&!frame.asking);
   j.error=e=>{console.warn('통계 기록 실패',e);get('logOpen').classList.add('err')};
   frame.addEventListener('load',()=>{
    if(active!==frame)return;
@@ -2656,11 +2673,15 @@ function openGame(i,fromPad=false,rings=false){
  frame.rules=i<6&&!isClassic?level:'';
 frame.entryKeys=old.slice();
 frame.backToGames=()=>{if(active===frame)toMenu()};
-frame.titleChanged=isTitle=>{
- if(active!==frame)return;
- get('padBackNote').textContent=isTitle?'B · 게임 선택　/　M · −':'M　/　패드 −';
- get('back').title=isTitle?'게임 선택으로 돌아가기 (B, M 또는 패드 −)':'게임 선택으로 돌아가기 (M 또는 패드 −)'
+if(!isClassic&&!night)frame.leavePlay=saved=>{
+ if(active===frame)ask('게임 선택으로 돌아갈까요?',saved?'이 판은 저장돼 있어서 이어서 할 수 있어요.':'이 환경에서는 저장되지 않아서 이 판이 사라져요.')
 };
+const backNote=isTitle=>{
+ const b=isTitle||!!frame.leavePlay;
+ get('padBackNote').textContent=b?'B · 게임 선택　/　M · −':'M　/　패드 −';
+ get('back').title='게임 선택으로 돌아가기 ('+(b?'B, ':'')+'M 또는 패드 −)'
+};
+frame.titleChanged=isTitle=>{if(active===frame)backNote(isTitle)};
  frame.title=night?'사암야행 · 여우의 지붕길':i===7?'사암패 · 오행의 연쇄':book.title+' · '+book.subject;
  const toggle=get('nightSwitch');
  toggle.hidden=isClassic||i!==7;
@@ -2670,8 +2691,7 @@ frame.titleChanged=isTitle=>{
  get('mahjongLink').hidden=toggle.hidden;
  toggle.textContent=night?'기존 사암패':'사암야행';
  get('back').parentElement.classList.toggle('saamHeader',!toggle.hidden);
- get('padBackNote').textContent='M　/　패드 −';
- get('back').title='게임 선택으로 돌아가기 (M 또는 패드 −)';
+ backNote(false);
  get('adaptive').hidden=night;
  frame.setAttribute('allow',"gamepad 'self'; autoplay 'self'; fullscreen 'self'");
  frame.addEventListener('load',()=>{
@@ -2696,8 +2716,8 @@ function deeper(){try{if(!history.state)history.pushState({game:true},'')}catch{
 window.addEventListener('popstate',()=>{
  if(history.state)return;
  if(!active){history.back();return}      // the bar had brought us home already: this press means to leave the page
- toMenu();
- if(active)deeper()                      // a play the player would not give up goes on
+ if(asking.open)answer(false);else toMenu(freely());
+ if(active)deeper()                      // the play goes on, at least until the question about it is answered
 });
 // Put a game under the bar in place of the first screen.
 function enter(frame,i){
@@ -2707,8 +2727,8 @@ function enter(frame,i){
  get('wait').hidden=false;get('wait').textContent='게임 여는 중…';players.hidden=false;menu.hidden=true;
  dock.appendChild(frame);deeper()
 }
-// Our other games open here as they are, under the same bar. M and − are keys of their own in all but one, so the way
-// back is the bar and, on the game's first screen, Esc or B, which do nothing there.
+// Our other games open here as they are, under the same bar. M and − are keys of their own in all but one. The way back
+// is the bar, B wherever the game has no use for it, B held down anywhere, and Esc on the game's first screen.
 function openSide(i){
  const frame=document.createElement('iframe'),game=frame.side=sides[i];
  frame.title=game.title+' · '+game.subject;frame.src='../games/'+game.dir+'/index.html';
@@ -2721,7 +2741,7 @@ function openSide(i){
    page.head.appendChild(page.createElement('style')).textContent='.plat{display:none!important}';
    // On a phone held sideways a centred title would go over the upper edge, where no scrolling reaches it.
    if(title&&view.getComputedStyle(title).justifyContent==='center')title.style.justifyContent='safe center';
-   page.addEventListener('click',e=>{if(e.target.closest?.(home)){e.preventDefault();toMenu()}},true);
+   page.addEventListener('click',e=>{if(e.target.closest?.(home)){e.preventDefault();toMenu(freely())}},true);
    view.addEventListener('keydown',sideKey,true);
    view.focus();
   }catch{}
@@ -2729,22 +2749,29 @@ function openSide(i){
  for(const id of ['nightSwitch','mahjongLink','rulesPick','adaptive'])get(id).hidden=true;
  get('back').parentElement.classList.remove('saamHeader','rulesHeader');
  get('padBackNote').textContent=game.free?'M　/　패드 −':'';
- get('back').title='게임 선택으로 돌아가기'+(game.free?' (M 또는 패드 −)':'');
+ get('back').title='게임 선택으로 돌아가기 ('+(game.free?'M 또는 패드 −':'패드 B')+')';
  enter(frame,i)
 }
-// Whether the open game is on its first screen with no window over it. Read once a frame, after the keys and the pad: the
-// press that closes a window finds the value from before it and does not leave the game as well.
+// The pulses keep nothing that leaving would lose. All of their ways back but B, which stops a pulse there, go unasked.
+const freely=()=>!!active?.side?.free;
+// Whether the open game is on its first screen with no window over it, and whether B leads out of it: the game says what
+// B would take back (stepBack, games/kit/pad.js). Read once a frame, after the keys and the pad: the press that closes a
+// window finds the value from before it and does not leave the game as well.
 function sideState(){
- if(active.side.free)return;
- let first=false;
- try{const page=active.contentDocument;first=!page.getElementById('scrTitle').hidden&&page.getElementById('ov').hidden}catch{}
- if(first===!!active.first)return;
- active.first=first;get('padBackNote').textContent=first?'B · 게임 선택　/　Esc':'';
- get('back').title='게임 선택으로 돌아가기'+(first?' (Esc 또는 패드 B)':'')
+ const f=active,free=f.side.free;
+ let first=false,out=false;
+ try{
+  const page=f.contentDocument;
+  first=!free&&!page.getElementById('scrTitle').hidden&&page.getElementById('ov').hidden;
+  out=f.stepBack?!f.stepBack():first
+ }catch{}
+ f.first=first;f.out=out;
+ const note=free?out?'B · 게임 선택　/　M · −':'M　/　패드 −':first?'B · 게임 선택　/　Esc':!pad?'':out?'B · 게임 선택':'B 길게 · 게임 선택';
+ if(get('padBackNote').textContent!==note)get('padBackNote').textContent=note
 }
 function sideKey(e){
  if(!active?.side||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
- if(active.side.free?e.code==='KeyM':e.code==='Escape'&&active.first){e.preventDefault();e.stopPropagation();toMenu()}
+ if(active.side.free?e.code==='KeyM':e.code==='Escape'&&active.first){e.preventDefault();e.stopPropagation();toMenu(freely())}
 }
 function switchSaam(){
  if(!active||selection!==7||isClassic||active.raidUI?.paused())return;
@@ -2779,16 +2806,62 @@ function backKey(e){
   e.preventDefault();e.stopPropagation();toMenu()
  }
 }
-function toMenu(){
- if(!active)return;
+// The question is asked on the page: a confirm() would leave a controller without an answer. While it is up, and until the
+// button that answered it is let go, the game behind reads no pad and stops its clock (frame.asking, games/kit/pad.js).
+const asking=get('ask');
+let askedAt=0;
+function ask(title,note){
+ if(!active||asking.open)return;
+ get('askTitle').textContent=title;get('askNote').textContent=note;asking.classList.toggle('pad',pad);
+ active.asking=true;askedAt=0;stick.lock();asking.showModal();get('askGo').focus()
+}
+function answer(go){
+ if(!asking.open)return;
+ asking.close();
+ if(go)toMenu(true);else if(active){active.asking=pad;try{active.contentWindow.focus()}catch{}}
+}
+get('askStay').addEventListener('click',()=>answer(false));
+get('askGo').addEventListener('click',()=>answer(true));
+asking.addEventListener('cancel',e=>{e.preventDefault();answer(false)});
+function askKey(e){
+ const d=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].indexOf(e.code);
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)answer(false)}
+ else if(d>=0){e.preventDefault();get(d<2?'askStay':'askGo').focus()}
+ else if(e.repeat&&e.code!=='Tab')e.preventDefault()          // the key that brought the question up is still down
+}
+// B goes on with the game and A takes the lit button. For a moment nothing counts: B is often pressed twice.
+function askPad(down,just,axes,t){
+ const d=stick.read(down,axes,t),b=swapped()?1:0;
+ askedAt||=t;
+ if(t-askedAt<250)return;
+ if(just(b))answer(false);
+ else if(just(1-b))document.activeElement===get('askStay')?answer(false):answer(true);
+ else if(d)get(d===1||d===3?'askStay':'askGo').focus()
+}
+// Whether A and B are exchanged in the open game.
+const swapped=()=>!!(active.side?read(active.side.key)?.aBelow:active.raidUI?.state?.()?.swap);
+// B in one of our games takes one step back. When there was none to take before this press it leads out, and held down it
+// leads out from wherever it is a move of the game's own.
+function wayOut(down,just,t){
+ const f=active,b=just(0)||just(1)?swapped()?1:0:f.held?.b;
+ if(just(b)){if(f.out)return true;f.held=f.side.free?null:{b,t}}
+ else if(!down[b])f.held=null;
+ else if(f.held&&t-f.held.t>=700){f.held=null;return true}
+ return false
+}
+// sure: the player has said so already, or there is nothing to ask about.
+function toMenu(sure=false){
+ if(!active||asking.open)return;
  const f=active;
  if(f.side){
-  // These games keep no run. Before the first answer and after the last there is nothing to lose.
+  // These games keep no run. Before the first move and after the last there is nothing to lose.
   const run=code=>{try{return f.contentWindow.eval(code)}catch{return null}};
-  if(!f.side.free&&run('ST.peek()')?.events.length&&!confirm('이 판은 저장되지 않아요. 그만두고 게임 선택으로 돌아갈까요?')){f.contentWindow.focus();return}
-  run("ST.end('"+(f.side.free?'clear':'quit')+"')");
-  // The page goes a moment later: its last record is still on the way to the play log.
-  f.id='';f.hidden=true;setTimeout(()=>f.remove(),400)
+  if(!sure&&run('ST.open?ST.open():ST.peek()?.events.length')){
+   ask('그만두고 게임 선택으로 돌아갈까요?',f.side.free?'감별 연습은 여기까지 한 것만 통계에 남아요.':'이 판은 저장되지 않아요.');return
+  }
+  run("ST.end('"+(f.side.free?'clear':run('ST.peek()?.outcome')||'quit')+"')");
+  // The page goes a moment later: its last record is still on the way to the play log. Until then it reads no pad.
+  f.id='';f.hidden=f.asking=true;setTimeout(()=>f.remove(),400)
  }else{
   try{
    const w=f.contentWindow;
@@ -2799,16 +2872,17 @@ function toMenu(){
     w.localStorage.getItem(books[selection].key);
    }
   }catch{
-   if(!confirm('이 환경에서는 기록 저장을 확인할 수 없어요. 게임 선택으로 돌아가면 현재 진행 상황이 사라질 수 있어요. 돌아갈까요?')){f.contentWindow.focus();return}
+   if(!sure&&!confirm('이 환경에서는 기록 저장을 확인할 수 없어요. 게임 선택으로 돌아가면 현재 진행 상황이 사라질 수 있어요. 돌아갈까요?')){f.contentWindow.focus();return}
   }
   f.journal?.end();desk.report();f.raidUI?.dispose();f.remove()
  }
  active=null;stick.lock();players.hidden=true;menu.hidden=false;document.title=home;
  selection=shown(selection);records();fit();select(selection,true);
 }
-get('back').addEventListener('click',toMenu);
+get('back').addEventListener('click',()=>toMenu(freely()));
 window.addEventListener('keydown',e=>{
  if(desk.key(e))return;
+ if(asking.open){askKey(e);return}
  if(active?.side){sideKey(e);return}
  if(active){active.raidUI?.key(e);if(!e.defaultPrevented)backKey(e);return}
  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
@@ -2821,21 +2895,21 @@ let hadFocus=true,padIdentity='',entryTilt=false;
 function poll(t){
  let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(v=>v&&v.connected!==false)}catch{}
  if(pad!==!!p){pad=!!p;dirty=true}
+ const down=p?p.buttons.map(b=>b.pressed||b.value>.55):[],just=i=>down[i]&&!old[i];
+ if(active?.asking&&!asking.open&&!down[0]&&!down[1])active.asking=false;
  if(!p){old=[];padIdentity='';return}
- const down=p.buttons.map(b=>b.pressed||b.value>.55),just=i=>down[i]&&!old[i];
  if(!document.hasFocus()){hadFocus=false;old=down;stick.lock();return}
  const identity=p.index+'|'+p.id;
  if(!hadFocus||padIdentity&&identity!==padIdentity){old=down;hadFocus=true;stick.lock()}
  padIdentity=identity;
- const minus=just(8),go=just(item(selection).swap?0:1);
- // In one of our games: where A and B are exchanged in it, they are here too.
- const leave=active?.side&&(active.side.free?minus:active.first&&(just(0)||just(1))&&just(read(active.side.key)?.aBelow?1:0));
+ if(asking.open){askPad(down,just,p.axes,t);old=down;return}
+ const minus=just(8),go=just(item(selection).swap?0:1),out=active?.side&&wayOut(down,just,t);
  if(active?.journal&&down.some((v,j)=>v&&!old[j]))active.journal.input();
  const captured=desk.padKey(p,down,old,t)||active?.raidUI?.controller(p,down,old,t);
  old=down;
  if(captured)return;
  entryTilt=down.slice(12,16).some(Boolean)||Math.max(Math.abs(p.axes?.[0]||0),Math.abs(p.axes?.[1]||0))>.36;
- if(active){if(active.side?leave:minus)toMenu();return}
+ if(active){if(minus&&(!active.side||active.side.free))toMenu(freely());else if(out)toMenu();return}
  const d=stick.read(down,p.axes,t,go);
  if(go){openGame(selection,true);return}
  if(d)arrow(d)

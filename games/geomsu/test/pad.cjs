@@ -113,7 +113,7 @@ async function run(browser, kind, id) {
   await press('A');
   ok(await ovId() === 'intro' && await cur() === 'open' && !(await st()).run, P('A 로 날을 고르면 안내 창 · 「문을 연다」를 짚는다'));
   await reach('안내 창');
-  await press('B'); ok(await ovId() === 'intro', P('B 로는 안내 창이 안 닫힌다'));
+  await press('B'); ok(await ovId() === '' && await st() === null && await cur() === 'day2', P('B 로 돌아가면 처음 화면의 짚던 자리로')); await press('A'); ok(await ovId() === 'intro' && await cur() === 'open', P('다시 고르면 안내 창'));
   await press('plus'); ok(await ovId() === 'book' && (await page.$$('#ovBody .tabb')).length === 3 && await tabOn() === await reg(2), P('+ 로 규정집 먼저 보기: 장 셋 · 오늘 새 규정이 펴진다'));
   await reach('규정집 창(장 셋)');
   await press('R'); ok(await tabOn() === await reg(0), P('R: 다음 장(끝에서 처음으로)'));

@@ -1034,7 +1034,8 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
      zone:  단추 → 구역 이름(없으면 화면 전체가 한 구역),
      wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
      scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
-     on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
+     back:  () => 지금 B 로 되돌릴 일(부를 함수: 창 닫기 · 고른 것 놓기 · 무르기). 없으면 null 이고, 그때 B 는 첫 화면으로 나가는 단추다,
+     on:    { x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다). back 을 안 주면 B 도 여기에 적는다,
      swap:  () => 「A · B 바꾸기」로 뒤집었는가(아래쪽 단추가 A),
      note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
      dir:   (방향, 지금 짚은 단추) => 그 방향이면 바로 갈 단추(없으면 null: 보통대로 옮긴다). 네 칸이 단추 자리와 같은 마름모일 때 쓴다,
@@ -1042,11 +1043,19 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
      any:   () => 어느 단추든 새로 눌렸을 때
    })
    PD.sync()  다시 그린 뒤 · 창을 여닫은 뒤에 부른다      PD.step(t)  한 번 읽고 움직인다(검사에서 직접 부른다)
-   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래 */
+   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래
+   PD.held()  첫 화면이 「그만둘까요」를 묻는 중인가. 시간이 가는 게임은 그동안 시계를 세운다      PD.wait  아무 일도 안 하는 되돌리기(누르면 빨라지는 동안의 B)
+
+   첫 화면(cards/index.html)이 게임을 제 머리줄 아래에 띄우면 그 틀(frameElement)로 말을 주고받는다:
+     stepBack()  게임이 적는다. 지금 B 로 되돌릴 것이 있는가. 없을 때 누른 B 는 첫 화면이 읽고 게임을 나간다
+     asking      첫 화면이 적는다. 묻는 창이 떠 있는 동안에는 패드를 게임이 읽지 않는다 */
 (function (root) {
   'use strict';
   const doc = root.document, nav = root.navigator;
   const PD = root.PD = { on: false, name: '', flip: false, blocked: !(nav && nav.getGamepads), old: {}, dir: 0, at: 0, t: 0, key: '', ctx: null, cx: 0, pt: null, cfg: null, last: {}, was: null };
+  const frame = root.frameElement || null;
+  PD.held = () => !!(frame && frame.asking);
+  PD.wait = () => {};
   const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
   PD.nice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
   const keyOf = el => (PD.cfg.key && PD.cfg.key(el)) || (el.id ? '#' + el.id : el.dataset.k || '');
@@ -1152,19 +1161,24 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
       PD.on = true; PD.name = o.name; PD.flip = o.flip; doc.body.classList.add('padon'); note();
       if (first) { PD.ctx = null; PD.sync(); PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
     }
+    if (PD.held()) { PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 묻는 창에 답한 단추는 게임에서 누른 것으로 치지 않는다
     const prev = PD.old, just = k => !!o.b[k] && !prev[k];
     const step = !!dir && (dir !== PD.dir || t >= PD.at);
     if (step) PD.at = t + (dir === PD.dir ? 170 : 380);
-    if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
+    const hits = Object.keys(o.b).filter(k => !prev[k]);
+    if (cfg.any && hits.length) cfg.any();
+    if (typeof ST !== 'undefined' && (step || hits.some(k => k !== 'back'))) ST.input();      // 플레이 통계는 화면 · 자판만 듣는다. 컨트롤러로 한 것도 조작으로 센다(되돌리고 나가는 B 는 빼고)
     PD.old = o.b; PD.dir = dir;
     const box = cfg.scroll && cfg.scroll();
     if (step) { const to = cfg.dir ? cfg.dir(dir, show()) : null; if (to) set(to); const went = to ? true : move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
     if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
     if (just('ok')) { const el = show(); if (el) el.click(); return; }
+    if (just('back') && cfg.back) { const f = cfg.back(); if (f) f(); return; }
     for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }
   };
   PD.init = cfg => {
     PD.cfg = cfg; note();
+    if (frame && cfg.back) frame.stepBack = () => !!cfg.back();
     if (PD.blocked || (root.JU && root.JU.fast) || /[?&]fast=1/.test(root.location.search)) return;       // 검사에서는 스스로 읽지 않는다(PD.step 을 직접 부른다)
     const loop = t => { try { PD.step(t); } catch (e) { root.console.error(e); } root.requestAnimationFrame(loop); };
     root.requestAnimationFrame(loop);
@@ -1238,11 +1252,12 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.show([[열쇠, 글]])                                     답을 보여 줬다(회상률의 기준 시각만 옮긴다)
 //   ST.hint('무엇을 봤나')                                    도움을 썼다
 //   ST.end('clear' | 'loss' | 'draw' | 'quit', { points })    판을 닫는다
+//   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
   const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
-  let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, dirty = false;
+  let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const uid = () => { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + '-' + Math.round(clock() * 1000) + '-' + (++order) + '-' + Math.random().toString(36).slice(2); } };
   const ready = new Promise(res => {
@@ -1266,7 +1281,7 @@ const ST = (() => {
     }
     lastT = t; vis = seen();
   }
-  function input() { tick(); lastIn = lastT; }
+  function input() { tick(); lastIn = lastT; hands++; }
   function begin(game, meta) {
     if (seg) end('quit');
     const i = GAMES[game]; if (i === undefined) return;
@@ -1274,7 +1289,7 @@ const ST = (() => {
     seg = { key: uid(), order: ++order, version: 1, i, side: game, id: uid(), since: t, partial: false, gate: uid(), retry: false, start: t,
       play: 0, shop: 0, study: 0, show: 0, idle: 0, stops: 0, starts: 1, events: [], dict: {}, outcome: '',
       unit: '판', extra: true, last: true, rating: 0, mode: String(m.mode || ''), name: String(m.name || ''), n: m.n || 1, level: String(m.level || ''), goal: m.goal };
-    lastT = lastIn = clock(); dirty = false;
+    lastT = lastIn = clock(); hands = 0; dirty = false;
   }
   function log(kind, p) {
     if (!seg) return;
@@ -1304,7 +1319,7 @@ const ST = (() => {
     document.addEventListener('visibilitychange', park); window.addEventListener('pagehide', park);
     setInterval(() => { if (seg) park(); }, 5000);
   }
-  return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, GAMES, DB, VER, STORE };
+  return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, open: () => !!seg && !seg.outcome && hands > 0, GAMES, DB, VER, STORE };
 })();
 
 </script>
@@ -1578,7 +1593,7 @@ function intro() {
     <p>오늘 마당에 끌려온 피고는 <b>${d.yard.length}명</b>이다: ${esc(d.sub)}.</p>
     <p>사건은 ${S.n}건. 고변을 듣고 <b>범인을 지목</b>하면, 피고가 닮은 놈에게 죄를 떠넘긴다. 둘을 <b>대질</b>시켜 증언 ${R.duel}개가 누구의 것인지 가른다.</p>
     <p class="fine">${n ? `빠르기 ${PACE[S.pace]}: 대질에서 증언 하나를 북 ${n}박 안에 갈라야 한다.` : '빠르기 느긋: 대질에서 북이 박을 세지 않는다.'} 피고의 자리는 늘 같다.</p>
-    <div class="row"><button class="big" data-act="open" data-k="open">재판을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">족보 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="open" data-k="open">재판을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">족보 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function openCourt() {
   if (!G.S || G.run) return;
@@ -1677,8 +1692,8 @@ function bedStart() {
   }, tempo(G.S) * 2, i => { if (i % 2 === 0) { G.beatAt = performance.now(); beat(); } });
 }
 function bedStop() { JU.bed.stop(); }
-// 대질의 북이 세고 있는가: 증언이 놓여 있고, 창이 안 떠 있을 때만
-const counting = () => { const S = G.S; return !!(S && G.run && G.cd && !G.busy && S.phase === 'duel' && $('ov').hidden); };
+// 대질의 북이 세고 있는가: 증언이 놓여 있고, 창이 안 떠 있을 때만(첫 화면이 그만둘지 묻는 동안도 안 센다)
+const counting = () => { const S = G.S; return !!(S && G.run && G.cd && !G.busy && S.phase === 'duel' && $('ov').hidden && !PD.held()); };
 // 한 박. 등불이 한 번 밝아지고, 대질 중이면 남은 박이 하나 준다
 function beat() {
   const el = $('scrGame');
@@ -2120,8 +2135,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; else if (G.S && G.run) stopType(); },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && $('clues').querySelector('.ch:not(.on)') ? PD.wait : null,      // 고변이 적히는 동안의 B 는 글을 마저 적는다
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); },
     y: () => { if ($('ov').hidden) more(); },
     l: padL, zl: padL, r: padR, zr: padR,
     plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); else if (G.ovId === 'intro') openBook(); } else if (G.S) openBook(); },

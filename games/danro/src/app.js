@@ -293,6 +293,7 @@ function padNote(st) {
   else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · 불 때기 · 내주기 · <b>B</b> 고른 재료 내려놓기 · 창 닫기 · <b>L</b> 선반 · <b>R</b> 화로 · <b>Y</b> 주문서 · <b>X</b> 오늘 끝내기 · <b>+</b> 도감 · <b>−</b> 놀이법. 단추는 닌텐도 자리로 읽어. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
 }
 const inGame = () => !!(G.R && $('ov').hidden && !$('scrGame').hidden);
+const letGo = () => { G.sel = []; G.res = ''; SFX.pick(false); render(); };
 const hop = (z, first) => { if (inGame() && PD.jump(z, first)) { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); } };
 PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.R ? $('scrGame') : $('scrTitle'),
@@ -305,8 +306,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => JU.unlock(),
+  back: () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : inGame() && G.sel.length && !G.busy ? letGo : null,
   on: {
-    back: () => { if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } else if (inGame() && G.sel.length && !G.busy) { G.sel = []; G.res = ''; SFX.pick(false); render(); } },
     x: () => { if (inGame()) endDayAsk(); },
     y: () => { const el = PD.cur(); if (el && el.dataset.o !== undefined) return; PD.last.top = ''; hop('top', ls => ls.find(e => e.dataset.o !== undefined)); },
     l: () => hop('mat'), r: () => hop('fur'),

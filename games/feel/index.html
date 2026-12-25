@@ -805,7 +805,8 @@ Object.assign(JU_REC.wav, {"hw_slap1": "UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6
      zone:  단추 → 구역 이름(없으면 화면 전체가 한 구역),
      wrap:  단추 → 줄 끝에서 반대쪽 끝으로 넘어가는가(옆 구역이 없을 때),
      scroll: () => ▲▼ 로 더 갈 줄이 없을 때 굴릴 곳(없으면 null),
-     on:    { back, x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다),
+     back:  () => 지금 B 로 되돌릴 일(부를 함수: 창 닫기 · 고른 것 놓기 · 무르기). 없으면 null 이고, 그때 B 는 첫 화면으로 나가는 단추다,
+     on:    { x, y, plus, minus, l, r, zl, zr } 단추마다 부를 함수(상황 이름을 받는다). back 을 안 주면 B 도 여기에 적는다,
      swap:  () => 「A · B 바꾸기」로 뒤집었는가(아래쪽 단추가 A),
      note:  ({ on, name, flip, blocked }) => 안내 줄을 고쳐 쓴다,
      dir:   (방향, 지금 짚은 단추) => 그 방향이면 바로 갈 단추(없으면 null: 보통대로 옮긴다). 네 칸이 단추 자리와 같은 마름모일 때 쓴다,
@@ -813,11 +814,19 @@ Object.assign(JU_REC.wav, {"hw_slap1": "UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6
      any:   () => 어느 단추든 새로 눌렸을 때
    })
    PD.sync()  다시 그린 뒤 · 창을 여닫은 뒤에 부른다      PD.step(t)  한 번 읽고 움직인다(검사에서 직접 부른다)
-   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래 */
+   PD.jump(구역, 고르기)  그 구역에서 마지막에 짚었던 단추로(없으면 고르기(단추들) · 첫 단추)      PD.move(방향)  1 왼 · 2 오 · 3 위 · 4 아래
+   PD.held()  첫 화면이 「그만둘까요」를 묻는 중인가. 시간이 가는 게임은 그동안 시계를 세운다      PD.wait  아무 일도 안 하는 되돌리기(누르면 빨라지는 동안의 B)
+
+   첫 화면(cards/index.html)이 게임을 제 머리줄 아래에 띄우면 그 틀(frameElement)로 말을 주고받는다:
+     stepBack()  게임이 적는다. 지금 B 로 되돌릴 것이 있는가. 없을 때 누른 B 는 첫 화면이 읽고 게임을 나간다
+     asking      첫 화면이 적는다. 묻는 창이 떠 있는 동안에는 패드를 게임이 읽지 않는다 */
 (function (root) {
   'use strict';
   const doc = root.document, nav = root.navigator;
   const PD = root.PD = { on: false, name: '', flip: false, blocked: !(nav && nav.getGamepads), old: {}, dir: 0, at: 0, t: 0, key: '', ctx: null, cx: 0, pt: null, cfg: null, last: {}, was: null };
+  const frame = root.frameElement || null;
+  PD.held = () => !!(frame && frame.asking);
+  PD.wait = () => {};
   const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; };
   PD.nice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
   const keyOf = el => (PD.cfg.key && PD.cfg.key(el)) || (el.id ? '#' + el.id : el.dataset.k || '');
@@ -923,19 +932,24 @@ Object.assign(JU_REC.wav, {"hw_slap1": "UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6
       PD.on = true; PD.name = o.name; PD.flip = o.flip; doc.body.classList.add('padon'); note();
       if (first) { PD.ctx = null; PD.sync(); PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 처음 잡힐 때 눌려 있던 단추는 누른 것으로 치지 않는다
     }
+    if (PD.held()) { PD.old = o.b; PD.dir = dir; PD.at = t + 380; return; }      // 묻는 창에 답한 단추는 게임에서 누른 것으로 치지 않는다
     const prev = PD.old, just = k => !!o.b[k] && !prev[k];
     const step = !!dir && (dir !== PD.dir || t >= PD.at);
     if (step) PD.at = t + (dir === PD.dir ? 170 : 380);
-    if (cfg.any && Object.keys(o.b).some(k => !prev[k])) cfg.any();
+    const hits = Object.keys(o.b).filter(k => !prev[k]);
+    if (cfg.any && hits.length) cfg.any();
+    if (typeof ST !== 'undefined' && (step || hits.some(k => k !== 'back'))) ST.input();      // 플레이 통계는 화면 · 자판만 듣는다. 컨트롤러로 한 것도 조작으로 센다(되돌리고 나가는 B 는 빼고)
     PD.old = o.b; PD.dir = dir;
     const box = cfg.scroll && cfg.scroll();
     if (step) { const to = cfg.dir ? cfg.dir(dir, show()) : null; if (to) set(to); const went = to ? true : move(dir); if (went && cfg.move) cfg.move(); if (!went && box && dir > 2) box.scrollTop += (dir === 3 ? -1 : 1) * 70; }
     if (box && Math.abs(o.ry) > .3) box.scrollTop += o.ry * dt * .9;
     if (just('ok')) { const el = show(); if (el) el.click(); return; }
+    if (just('back') && cfg.back) { const f = cfg.back(); if (f) f(); return; }
     for (const k of ['back', 'x', 'y', 'plus', 'minus', 'l', 'r', 'zl', 'zr']) if (just(k) && cfg.on && cfg.on[k]) { cfg.on[k](PD.ctx); break; }
   };
   PD.init = cfg => {
     PD.cfg = cfg; note();
+    if (frame && cfg.back) frame.stepBack = () => !!cfg.back();
     if (PD.blocked || (root.JU && root.JU.fast) || /[?&]fast=1/.test(root.location.search)) return;       // 검사에서는 스스로 읽지 않는다(PD.step 을 직접 부른다)
     const loop = t => { try { PD.step(t); } catch (e) { root.console.error(e); } root.requestAnimationFrame(loop); };
     root.requestAnimationFrame(loop);

@@ -107,7 +107,7 @@ const inOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 
 // ---------- 상태 ----------
 const G = { R: null, run: 0, phase: '', t: 0, frac: 1, call: null, msg: '', hold: false, timeout: false, ovKeys: null, ovKind: '', next: null };
-const paused = () => !$('ov').hidden || G.hold;
+const paused = () => !$('ov').hidden || G.hold || PD.held();
 
 let raf = 0, lastT = 0;
 function loop(now) {
@@ -441,9 +441,9 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => JU.unlock(),
+  back: () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : null,
   on: {
     zl: () => padStop('A'), l: () => padStop('A'), zr: () => padStop('B'), r: () => padStop('B'),
-    back: () => { if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } },
     x: () => { if (inGame() && G.phase === 'call') shout(); },
     plus: () => { if (!$('ov').hidden) { if (G.ovKind === 'table') closeOv(); } else if (inGame()) { SFX.page(); ovTable(); } },
     minus: () => { if (!$('ov').hidden) { if (G.ovKind === 'how') { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } } else ovHow(false); }

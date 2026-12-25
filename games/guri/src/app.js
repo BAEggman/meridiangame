@@ -130,7 +130,7 @@ function intro() {
     <li>품은 처방은 <b>모든 대롱의 진짜 조건</b>에 맞는다. 알아냈으면 그 처방에 침을 놓고 답을 낸다. 기회는 ${NUM[R.tries - 1]}.</li>
     <li>옆방에서 <b>${FOE[G.foe]}</b>${pp(FOE[G.foe], '이', '가')} 같은 문제를 푼다. ${NUM[R.long - 1]} 차례 안에, 늦지 않게 맞힌다.</li>
     ${e.kinds.indexOf('mix') >= 0 ? '<li>「셋 가운데 하나」라고 적힌 대롱은 서로 다른 조건이 섞여 있다. 놓은 처방이 둘에 맞을 수도, 하나도 안 맞을 수도 있다.</li>' : ''}</ol>${classic(x.cl)}
-    <div class="row"><button class="big" data-act="enter" data-k="enter">시험을 본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">처방 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="enter" data-k="enter">시험을 본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">처방 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function enter() {
   if (!G.P || G.run) return;
@@ -609,8 +609,8 @@ PD.init({
   swap: () => db.aBelow, note: st => { padNote(st); if (inGame() && !G.busy && G.phase !== 'aim') desk(); },
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : inGame() && G.phase === 'aim' && G.cur && !G.cur.taps ? drop : null,
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else drop(); },
     x: () => { if (inGame()) next(); }, y: () => { const e = PD.cur(); if (inGame() && e && e.dataset.f) cross(+e.dataset.f); },
     l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') turnTab('yin'); } else if (inGame() && G.phase === 'open') { const e = PD.cur(), z = e && e.closest('#rack') ? 'notes' : 'rack'; if (PD.jump(z)) { JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') turnTab('yang'); } else if (inGame()) answer(); },

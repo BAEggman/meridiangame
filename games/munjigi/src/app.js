@@ -125,7 +125,7 @@ function intro() {
     <ol><li><b>누가 진짜인가</b>: 이름과 원문이 맞는 쪽을 고른다.</li><li><b>누구의 말인가</b>: 가짜는 남의 이름을 대고 제 스승의 원문을 말한다. 그 원문을 말한 사람을 고른다.</li><li><b>본디 무어라 했나</b>: 이름을 빼앗긴 사람의 원문에서 빈 글자를 채우면 문이 열린다.</li></ol>
     <p>하나 맞힐 때마다 등불 하나. 가짜를 진짜로 고르기를 ${R.lives}번 하면 쫓겨난다.${S.deep ? ' 이번에는 둘째 원문도 나온다.' : ''}</p>
     ${cast}
-    <div class="row"><button class="big" data-act="enter" data-k="enter">첫 문으로<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">학설첩 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기</button></div>`);
+    <div class="row"><button class="big" data-act="enter" data-k="enter">첫 문으로<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">학설첩 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function enter() {
   if (!G.S || G.run) return;
@@ -607,8 +607,8 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { document.body.classList.add('padmoved'); JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : tiles() ? () => tileAt(spot('back')) : null,      // 네 칸이 놓인 동안 B 는 그 자리의 칸이다
   on: {
-    back: () => { if (!$('ov').hidden) ovClose(); else if (tiles()) tileAt(spot('back')); },
     x: () => { if (facing()) pulse(); else if (tiles()) tileAt(spot('x')); },
     y: () => { if (facing()) peek(); else if (tiles()) tileAt(spot('y')); },
     l: () => shoulder('l'), zl: () => shoulder('l'), r: () => shoulder('r'), zr: () => shoulder('r'),
