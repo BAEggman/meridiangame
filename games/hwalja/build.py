@@ -14,7 +14,7 @@ LOW = (861, 560)        # 설계 크기보다 작아도 이만큼은 되는 창�
 
 tpl = rd('src/index.tpl.html')
 kit = '\n'.join([rd('../kit/%s.js' % k) for k in ('sounds', 'grain', 'feel', 'juice', 'pad', 'dual', 'stats', 'hanja', 'water')] + [rd('src/feel.js')])
-parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': '\n'.join(rd('src/%s.js' % k) for k in ('core', 'levels', 'text', 'levels2', 'text2')), '/*{{APP}}*/': rd('src/icons.js') + '\n' + rd('src/app.js')}
+parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': '\n'.join(rd('src/%s.js' % k) for k in ('core', 'levels', 'text', 'levels2', 'text2', 'levels3', 'text3')), '/*{{APP}}*/': rd('src/icons.js') + '\n' + rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:
         sys.exit('자리 표시가 하나가 아님: ' + k)

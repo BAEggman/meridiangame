@@ -14,6 +14,7 @@
      at 에서 go 를 따라간 칸들이 관이다. pot 이면 첫 칸이 솥, end 가 있으면 끝 칸이 그 장부. into 면 끝 칸이 다른 관의 그 칸에 맞닿는다(同源이라야 넘어간다).
    판에 더 적을 수 있는 것: auto:[늘 서 있는 일] · goal:[풀릴 때 서 있어야 하는 일]
    일의 이름 가운데 규칙이 직접 아는 것: 我氣 我血 · 養 · 行津(고인 물) · 浮(아래로 못 감) 沈(위로 못 감) · 滑(미끄러진다: 한번 가면 막힐 때까지 간다). 나머지는 판의 문 · 관이 이름으로 가리킨다.
+   self:'氣' 를 적은 판에는 그 글자의 활자가 없다. 내가 선 자리가 그 글자로 읽힌다(빈자리에 내가 서면 문장이 서고, 떠나면 꺼진다).
 
    한 걸음의 차례: 내가 움직인다(막히면 아무 일도 없다: 氣滯則血瘀) → 문장을 다시 읽는다(안 찍힌 활자가 찍혀 나온다) → 관의 방울이 한 칸씩 간다(行) → 솥이 방울을 낸다(生). */
 (function (root) {
@@ -89,6 +90,8 @@
     const used = P.t0.map(c => c < 0 ? -1 - c : c).concat(P.o0, P.p0, P.me0 >= 0 ? [P.me0] : []);
     if (new Set(used).size !== used.length) throw new Error(L.id + ': 한 칸에 둘');
     used.concat(P.homes.map(h => h.c)).forEach(c => { if (P.tube[c] >= 0 || P.solid[c]) throw new Error(`${L.id}: 관 위에 물건(${c % W},${Math.floor(c / W)})`); });
+    // 내가 곧 글자(self:'氣'): 판에 그 글자가 없고, 내가 선 자리가 그 글자로 읽힌다. 활자 목록의 맨 끝에 보이지 않는 활자로 두고 걸음마다 내 자리에 맞춘다
+    P.selfI = -1; if (L.self) { if (P.me0 < 0 || !/^[\u3400-\u9fff]$/.test(L.self)) throw new Error(L.id + ': self 는 한 글자, 내가 판에 있어야 한다'); P.selfI = P.w.length; P.w.push(L.self); P.dn.push(false); P.fix.push(false); P.t0.push(P.me0); }
     return P;
   };
   HW.start = L => ({ me: L.me0, t: L.t0.slice(), o: L.o0.slice(), p: L.p0.slice(), d: L.tubes.map(T => T.d0.slice()), left: L.tubes.map(T => T.pot >= 0 ? T.stock : 0), got: L.tubes.map(() => 0), lost: 0, gone: '', n: 0 });
@@ -105,7 +108,7 @@
       for (let k = 0; k < MAXL; k++) {
         const q = c + step * k; if (step === 1 && x + k >= L.W) break;
         const j = at.get(q); if (j === undefined) break;
-        s += L.w[j]; cells.push(q); ids.push(j); if (!L.fix[j]) mov = true;
+        s += L.w[j]; cells.push(q); ids.push(j); if (!L.fix[j] && j !== L.selfI) mov = true;
         if (k < 2) continue;
         if (S[s]) on.push({ s, side, cells: cells.slice(), ids: ids.slice() });
         else if (!full) continue;
@@ -204,13 +207,15 @@
       S2.me = to;
     }
     // 민 활자로 문장이 갖춰졌으면 안 찍힌 활자가 찍혀 나온다
+    const self = L.selfI >= 0, sync = () => { if (S2.t[L.selfI] === S2.me) return false; if (S2.t === s.t) S2.t = s.t.slice(); S2.t[L.selfI] = S2.me; return true; };      // 내가 글자인 판: 걸음마다 다시 읽는다
+    if (self) sync();
     if (ev.push.length && L.molds) { const b = HW.cast(L, S2.t); if (b) { S2.t = b.t; ev.cast = b.ids; } }
-    const E2 = ev.push.length ? reread(S2.t) : E;
+    let E2 = ev.push.length || self ? reread(S2.t) : E;
     // 滑(慓疾滑利): 한번 가면 막힐 때까지 미끄러진다. 가는 길에 활자를 더 밀지는 않고, 관 위에 올라탔거나 氣海에 닿으면 선다
     if (E2['滑'] && !ev.ride) {
       let c = S2.me, far = 0;
       while (c !== L.sea && L.tube[c] < 0) { const q = nxt(L, c, d); if (q < 0 || L.wall[q] || L.solid[q] || L.tube[q] >= 0 || S2.p.indexOf(q) >= 0 || shut(L, E2, q) || S2.t.indexOf(q) >= 0 || S2.o.indexOf(q) >= 0 || (L.molds && S2.t.indexOf(-1 - q) >= 0)) break; c = q; far++; }
-      if (far) { S2.me = c; ev.slide = far; }
+      if (far) { S2.me = c; ev.slide = far; if (self && sync()) E2 = reread(S2.t); }
     }
     // 고인 물은 行津이 있으면 한 걸음에 한 칸씩 마른다(앞엣것부터)
     if (S2.p.length && E2['行津']) { S2.p = S2.p.slice(1); ev.dry.push(s.p[0]); }
@@ -244,6 +249,7 @@
     leak(L, S2, E2, ev, own);
     L.tubes.forEach((T, k) => { if (T.pot >= 0 && lit(E2, T.F.make) && S2.left[k] > 0 && !S2.d[k][0]) { S2.d[k][0] = 1; if (T.stock < 99) S2.left[k]--; ev.made.push([k, 0]); ev.log.push(['made', k, 0]); } });
     if (ev.ride && S2.me === s.me && !ev.flow.length) return null;
+    if (self && sync()) E2 = reread(S2.t);                // 방울을 타고 떠내려갔으면 그 자리에서 다시 읽는다
     ev.win = HW.won(L, S2, E2);
     return { S: S2, ev, E: E2 };
   };
@@ -291,7 +297,7 @@
   HW.play = (L, path, s) => {
     s = s || HW.start(L); const lit = [], states = [s]; let R = HW.read(L, s.t); R.on.forEach(r => { if (lit.indexOf(r.s) < 0) lit.push(r.s); });
     const bad = R.bad.map(r => r.s);
-    for (const d of path) { const r = HW.step(L, s, d); if (!r) return { ok: false, at: states.length - 1, s, lit, bad, states }; s = r.S; states.push(s); if (r.ev.push.length) { R = HW.read(L, s.t); R.on.forEach(q => { if (lit.indexOf(q.s) < 0) lit.push(q.s); }); R.bad.forEach(q => { if (bad.indexOf(q.s) < 0) bad.push(q.s); }); } }
+    for (const d of path) { const r = HW.step(L, s, d); if (!r) return { ok: false, at: states.length - 1, s, lit, bad, states }; s = r.S; states.push(s); if (r.ev.push.length || L.selfI >= 0) { R = HW.read(L, s.t); R.on.forEach(q => { if (lit.indexOf(q.s) < 0) lit.push(q.s); }); R.bad.forEach(q => { if (bad.indexOf(q.s) < 0) bad.push(q.s); }); } }
     return { ok: true, win: HW.won(L, s), s, lit, bad, states };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

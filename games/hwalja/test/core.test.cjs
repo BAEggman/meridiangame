@@ -163,6 +163,32 @@ async function main() {
     { const m = top => mk([top, '. . @ . . .', '= = = = = ='], [{ k: '氣', at: [0, 2], go: 'RRRRR', drop: [1], tear: [2], end: '膻中', need: 1, f: { hold: '積' } }]), leak = m('宗* 氣* 積* 於* 脈* 中*'), keep = m('宗* 氣* 積* 於* 胸* 中*'); eq([go(leak, 'RLRL').got[0], go(leak, 'RLRL').lost, go(keep, 'RLRL').got[0]], [0, 1, 1], '宗氣積於胸中이 서야 터진 칸을 지난다'); }
   }
 
+  // ---------- 血: 내가 곧 글자(self) · 누우면 피가 내 손을 따른다 ----------
+  {
+    const A = { auto: ['我氣'], self: '氣' }, mk = (map, tubes, o) => mini(map, tubes, Object.assign({}, A, o)), go = (L, p) => { let s = HW.start(L); for (const d of p) { const r = HW.step(L, s, d); if (!r) return null; s = r.S; } return s; };
+    eq(Object.keys(HW.SENT).filter(s => HW.SENT[s].p === 'e').length, 23, '血 부분의 문장 스물셋');
+    // 내가 선 자리가 氣로 읽힌다: 빈자리에 서면 서고, 떠나면 꺼진다. 활자를 밀지 않은 걸음에도 다시 읽는다
+    { const L = mk(['血* 非* . 不* 運*', '. . @ . .']); eq([L.selfI, L.w[L.selfI], L.fix[L.selfI], HW.start(L).t[L.selfI]], [4, '氣', false, at(L, 2, 1)], '보이지 않는 활자가 내 자리에 있다'); eq(on(L), [], '처음에는 안 선다');
+      const r = HW.step(L, HW.start(L), 'U'); eq([on(L, r.S.t), r.E['運'], r.ev.push.length, r.S.t[L.selfI]], [['血非氣不運'], 1, 0, at(L, 2, 0)], '빈자리에 서면 선다(민 것이 없어도 다시 읽는다)'); const r2 = HW.step(L, r.S, 'D', r.E); eq([on(L, r2.S.t), !!r2.E['運']], [[], false], '떠나면 꺼진다'); eq(HW.play(L, 'UD').lit, ['血非氣不運'], '풀이를 따라가며 켜진 문장에 든다');
+      eq(HW.start(L).t, L.t0, '처음 상태는 그대로다'); const plain = mini(['血* 非* . 不* 運*', '. . @ . .'], [], { auto: ['我氣'] }); eq([plain.selfI, on(plain, go(plain, 'U').t)], [-1, []], 'self 를 안 적은 판에서는 빈자리가 그냥 빈자리다'); }
+    // 세로로도 읽힌다
+    { const L = mk(['. 食* .', '@ . .', '. 入* .', '. 胃* .']); eq(on(L, go(L, 'R').t), ['食氣入胃'], '세로 줄의 빈자리'); }
+    // 그 걸음에 선 문장이 그 걸음의 관을 움직인다: 내가 빈자리에 드는 걸음에만 흐른다
+    { const L = mk(['血* 非* . 不* 運*', '. . @ . .', '= = = = ='], [{ k: '血', at: [0, 2], go: 'RRR', drop: [0], end: '心', need: 1, f: { flow: '運', hold: '*', make: '', turn: '', ride: '' } }]);
+      eq([go(L, 'U').d[0], go(L, 'UD').d[0], go(L, 'UDU').d[0], go(L, 'UDUDU').d[0], go(L, 'UDUDU').got[0]], [[0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0], 1], '들 때마다 한 칸'); ok(HW.play(L, 'UDUDU').win && !HW.play(L, 'UDUD').win, '氣가 밀어야 닿는다'); }
+    // 문은 문장이 서 있던 자리에서 내딛는 걸음에 열려 있다
+    { const m = organ => mk(['# 食* # #', '@ . A G', '# 入* # #', `# ${organ}* # #`], [], { door: { A: { need: '食入', han: '胃' } } }), L = m('胃'), N = m('腎'); ok(HW.play(L, 'RRR').win, '빈자리에서 문으로, 문에서 氣海로'); ok(go(N, 'R') && !go(N, 'RR'), '문장이 안 서면 문 앞에서 막힌다'); eq(HW.solve(L).path, 'RRR', '풀이 찾기도 내 자리를 읽는다'); eq(HW.solve(L, { ban: ['食氣入胃'] }).path, null, '그 문장을 끄면 안 풀린다'); }
+    // 한 글자만 다른 줄: 나와 쇠 활자만으로 이룬 줄은 따지지 않고, 나무 활자가 든 줄만 헛문장으로 친다
+    { const bad = (L, s) => HW.read(L, s.t).bad.map(r => r.s + '>' + r.near), W = mk(['心* . 充* 盈', '. @ . .']), I = mk(['心* . 充* 盈*', '. @ . .']); eq([bad(W, go(W, 'U')), bad(I, go(I, 'U'))], [['心氣充盈>心氣充沛'], []], '내가 든 줄의 헛문장'); }
+    // 미끄러져 멎은 자리에서도 읽는다
+    { const L = mk(['慓* 疾* 滑* 利* . . . 血*', '. . . . . . . 非*', '@ . . . . . . .', '. . . . . . . 不*', '. . . . . . . 運*']), r = HW.step(L, HW.start(L), 'R'); eq([r.S.me, r.ev.slide, on(L, r.S.t).includes('血非氣不運'), r.E['運']], [at(L, 7, 2), 6, true, 1], '미끄러져 든 빈자리'); }
+    // 방울을 타고 떠내려가도 내 글자가 따라온다
+    { const L = mk(['. . 血* 非* . 不* 運*', '@ = = = = . .'], [{ k: '津', at: [1, 1], go: 'RRR', drop: [0], f: { flow: '*', hold: '*', make: '', turn: '', ride: '*' } }]), s = go(L, 'RR'); eq([s.me, s.t[L.selfI]], [at(L, 3, 1), at(L, 3, 1)], '탄 채로 간 자리'); }
+    assert.throws(() => mini(['血* 非* . 不* 運*'], [], { auto: ['我氣'], self: '氣' }), /self/); n++; assert.throws(() => mini(['@ . .'], [], { auto: ['我氣'], self: '氣血' }), /self/); n++;
+    // 人臥血歸於肝: 내가 잠들고 피가 방향을 따른다(관을 따라 앞으로도 뒤로도). 못 가는 쪽으로는 아무 일도 없다
+    { const L = mini(['人* 臥* 血* 歸* 於* 肝*', '. @ . . . .', '= = = = = ='], [{ k: '血', at: [0, 2], go: 'RRRRR', drop: [1], end: '肝', need: 1, f: { flow: '', hold: '*', make: '', turn: '', ride: '' } }], { auto: ['我氣'] }), E = HW.read(L, L.t0).E; eq([E['我血'], E['我氣'], E['歸肝']], [1, 0, 1], '누우면 내가 피다'); eq([go(L, 'R').d[0], go(L, 'R').me, go(L, 'L').d[0]], [[0, 0, 1, 0, 0], at(L, 1, 1), [1, 0, 0, 0, 0]], '방향이 피의 길'); ok(!HW.step(L, HW.start(L), 'U') && !HW.step(L, HW.start(L), 'D'), '피가 못 가는 쪽'); ok(HW.play(L, 'RRRR').win, '끝의 장부에 닿는다'); }
+  }
+
   // ---------- 판: 첫 책장 열여섯, 그 뒤로 부분마다 여덟 ----------
   eq(OLD.map(L => L.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], '첫 책장의 차례'); eq(LV.slice(0, 16), OLD, '첫 책장이 앞에 온다');
   { const ps = [...new Set(NEW.map(L => L.id[0]))]; eq(ps, 'cdefgh'.slice(0, ps.length).split(''), '부분의 차례'); eq(NEW.map(L => L.id), ps.flatMap(p => [1, 2, 3, 4, 5, 6, 7, 8].map(i => p + i)), '부분마다 여덟 판'); ps.forEach(p => ok(HW.PARTS[p] && HW.SPREADS.some(q => q.parts.includes(p) && HW.CLASSIC[q.kan]), p + ' 부분의 이름과 책장')); eq(HW.SPREADS.flatMap(q => q.parts).join(''), 'abcdefgh', '책장 넷에 부분 여덟'); }
@@ -176,7 +202,9 @@ async function main() {
     if (!L.nw && !/爲我/.test(L.tab)) ok(end.includes('氣爲我'), `${L.id}: 끝까지 내가 氣`); L.tubes.forEach((T, k) => { if (T.need) ok(p.s.got[k] >= T.need, `${L.id}: 채운다`); });
     if (L.nw) {
       // 넓힌 책장: 氣爲我 없이 내가 氣다 · 맞출 문장이 풀린 뒤에도 서 있다 · 책장의 줄은 맞출 문장 가운데 하나다 · 처음에 헛문장이 없다 · 이름과 문 · 관에 적는 낱말은 독음을 안다
-      ok(L.auto.includes('我氣') && !first.some(q => /爲我$/.test(q)), `${L.id}: 문장 없이 내가 氣`); eq(L.ask.filter(q => !end.includes(q)), [], `${L.id}: 맞출 문장이 끝까지 서 있다`); ok(L.ask.includes(L.tab), `${L.id}: 책장의 줄은 맞출 문장`);
+      ok(L.auto.includes('我氣') && !first.some(q => /爲我$/.test(q)), `${L.id}: 문장 없이 내가 氣`); // 내가 글자인 문장(self)은 내가 자리를 뜨면 꺼지니, 풀린 자리에서 내가 다시 서면 서는지를 본다
+      const mine = q => L.selfI >= 0 && Array.from(q).includes(L.w[L.selfI]) && Array.from({ length: L.W * L.H }, (_, c) => c).some(c => { if (p.s.t.some((x, i) => i !== L.selfI && x === c)) return false; const t = p.s.t.slice(); t[L.selfI] = c; return HW.read(L, t).on.some(r => r.s === q); });
+      eq(L.ask.filter(q => !end.includes(q) && !mine(q)), [], `${L.id}: 맞출 문장이 끝까지 서 있다`); if (L.selfI >= 0) ok(L.w.every((w, i) => i === L.selfI || w !== L.w[L.selfI]) && L.ask.some(q => Array.from(q).includes(L.w[L.selfI])), `${L.id}: 내가 글자인 판에는 그 글자의 활자가 없고, 맞출 문장에 그 글자가 있다`); ok(L.ask.includes(L.tab), `${L.id}: 책장의 줄은 맞출 문장`);
       eq(HW.read(L, s0.t).bad.map(r => r.s), [], `${L.id}: 처음에 헛문장이 없다`); ok(!/[\u3400-\u9fff]/.test(L.name) && Array.from(L.name.replace(/[ ,]/g, '')).length <= 9, `${L.id}: 이름은 한글로 아홉 자까지(책장의 좁은 줄에 선다)`);
       L.ask.concat(first).forEach(q => ok(HW.SENT[q].p === L.id[0], `${L.id}: ${q} 는 이 부분의 문장`));
       L.gates.forEach(g => { ok(g.han && Object.keys(HW.SENT).some(q => HW.SENT[q].f.includes(g.need || g.shut)), `${L.id}: 문 ${g.id} 를 여닫는 문장이 있다`); });

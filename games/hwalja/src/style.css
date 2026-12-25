@@ -163,6 +163,12 @@ h1 span:last-of-type .lt { font-style: normal; }
 @keyframes dripR { 25% { transform: translateX(45%) scale(.9); } to { transform: translate(120%, 90%) scale(.25); opacity: 0; } }
 @keyframes dripL { 25% { transform: translateX(-45%) scale(.9); } to { transform: translate(-120%, 90%) scale(.25); opacity: 0; } }
 #mv .me { z-index: 6; } .me .in { width: 100%; height: 100%; }
+/* 내가 곧 글자인 판(血): 내 글자의 활자는 없고, 문장 속에 선 구름이 빛난다. 내가 서면 문장이 서는 빈자리에는 그림자가 어린다 */
+#mv .tl.self { display: none; }
+.me.lit .cl .b { fill: #fff3c4; stroke: #b98a1e; } .me.lit .in { filter: drop-shadow(0 0 calc(var(--c) * .14) rgba(255, 206, 92, .95)); }
+.me.no .cl .b { stroke: var(--seal); stroke-dasharray: 5 4; }
+#mv .spot { z-index: 1; transition: none; } .spot svg { width: 100%; height: 100%; opacity: .45; animation: spot 1.5s ease-in-out infinite alternate; } .spot .face, .spot .arm { display: none; } .spot .cl .b { fill: rgba(214, 240, 242, .34); stroke: #d6f0f2; stroke-width: 2; stroke-dasharray: 4 4; }
+@keyframes spot { from { opacity: .3; transform: scale(.86); } to { opacity: .7; transform: scale(1); } }
 .cl .b { fill: var(--cl1); stroke: var(--clS); stroke-width: 2.4; stroke-linejoin: round; } .cl .arm { fill: none; stroke: var(--clS); stroke-width: 5; stroke-linecap: round; opacity: 0; }
 .cl .eyes circle { fill: #1f2b2e; } .cl .mo { fill: none; stroke: #1f2b2e; stroke-width: 2.2; stroke-linecap: round; } .cl .mo2, .cl .nap { fill: none; stroke: #1f2b2e; stroke-width: 2.2; stroke-linecap: round; opacity: 0; } .cl .ck { fill: #f0897a; opacity: 0; }
 .cl .b { filter: none; } .face { transition: transform .1s; }
@@ -261,8 +267,8 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
 .soon { margin: auto; writing-mode: vertical-rl; font: 400 12.5px/1.6 var(--f-body); color: var(--ink2); }
 .c.ar b { transform: rotate(90deg); } .c.ar i { min-height: 0; height: 0; }
 .tl.dn .c b { transform: rotate(90deg); }
-/* 아직 안 찍힌 활자: 빈 틀만 보인다 */
-.tl.mold .bk { background: none; border: 2px dashed var(--pale); box-shadow: none; color: rgba(255, 255, 255, .2); --ro: transparent; }
+/* 아직 안 찍힌 활자: 빈 틀에 글자가 흐리게 비친다(독음은 읽을 수 있게) */
+.tl.mold .bk { background: none; border: 2px dashed var(--pale); box-shadow: none; color: rgba(255, 255, 255, .28); --ro: #b9ab90; }
 /* 문: 닫혀 있으면 길을 막는다. 열리면 흐려진다(새는 틈은 그물이 덮인다) */
 .gate { transition: opacity .35s; } .gate .g0 { stroke-width: 2; } .gate .g1, .gate .g2 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .g-ice .g0 { fill: #bfe6f5; stroke: #5fa8c9; } .g-ice .g1 { stroke: #fff; stroke-width: 3.4; } .g-ice .g2 { stroke: #7fc3e3; stroke-width: 2.6; }
@@ -347,4 +353,4 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
   #say { order: 0; margin: 0; padding: 6px 10px; font-size: 13px; line-height: 1.4; min-height: 50px; } #say .ls { font-size: 17px; } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 42px); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: 7px 2px; font-size: 12.5px; } #lines { order: 9; flex: none; padding: 0; margin: 0; }
   #ovBody { padding: 12px 18px 14px; } .bks { gap: 0 16px; } #ovBody .bks p { grid-template-columns: 90px minmax(0, 1fr); font-size: 17px; } #ovBody .end { flex-direction: row; }
 }
-@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2, .spot svg { animation: none; } }

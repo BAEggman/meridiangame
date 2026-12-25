@@ -8,7 +8,7 @@ const pgOf = k => SP.findIndex(s => s.lv.indexOf(k) >= 0), noOf = k => SP[pgOf(k
 const KEY = 'hwalja.v1';
 let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1 };
 // i 판 번호 · S 지금 상태 · R 지금 읽히는 문장 · hist 되돌릴 상태들 · hint 이 판에서 받은 훈수(0 ~ 3) · asked 통계에 적은 문장 · demo 풀이를 보여 주는 중 · dm 방울 그림들 · pg 펴 놓은 책장 · pend 방금 선 헛문장(다음 걸음에도 서 있으면 틀린 것으로 적는다)
-const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40, pg: 0, pend: null };
+const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40, pg: 0, pend: null };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const WOOD = ['#e9cf9c', '#cda768', '#8a6a38'], GOLD = ['#fff0b8', '#f0bf4d', '#c8372d'], BLOOD = ['#d5372b', '#93170f', '#ff9a8a'], WATER = ['#7fc3e3', '#2f7fb4', '#dff3fb'];
 const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여섯 판의 관 세 갈래. 그 밖의 관(氣 · 濁 …)은 숨결 소리를 낸다
@@ -86,7 +86,7 @@ function padNote(st) {
 const live = () => !!(G.S && !G.won && !G.busy && !G.demo && $('ov').hidden);
 function open(k) {
   JU.unlock(); ST.end('quit'); if (G.demo) G.demo.on = false;
-  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, pg: pgOf(k) }); JU.rush = false;
+  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, pg: pgOf(k) }); JU.rush = false;
   if (db.pg !== G.pg) { db.pg = G.pg; save(); }            // 다음에 열면 하던 책장부터
   G.R = HW.read(L, G.S.t); G.given = new Set(G.R.on.map(r => r.s));
   ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1 });
@@ -117,7 +117,7 @@ function drawBoard() {
   });
   if (L.sea >= 0) lab(L.sea, '氣海', 'lsea');
   const gates = L.gates.map(g => lab(g.c, g.han, 'lgate g-' + (g.look || 'stone'))), homes = L.homes.map(h => lab(h.c, h.han, 'lhome'));
-  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
+  G.els = { g: gates, h: homes, p: L.p0.map(() => mv.appendChild(node('pd', PUD()))), o: L.o0.map(() => mv.appendChild(node('ct', CLOT()))), t: L.w.map((w, i) => mv.appendChild(node('tl' + (L.fix[i] ? ' fix' : '') + (L.dn[i] ? ' dn' : '') + (i === L.selfI ? ' self' : ''), `<div class="bk">${cell(w, HW.RD[w])}</div>`))) };
   G.els.t.forEach((e, i) => { e.dataset.i = i; }); G.els.me = mv.appendChild(node('me', `<div class="in">${CLOUD()}</div>`));
   fit();
 }
@@ -127,6 +127,19 @@ function fit() {
   G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px');
 }
 const dkey = (k, i) => k + ':' + i;
+// 활자 그림. 내가 글자인 판에서 내 글자는 구름이다
+const tile = i => i === G.L.selfI ? G.els.me : G.els.t[i];
+// 내가 글자인 판: 내가 서면 문장이 서는 빈자리에 내 그림자가 어린다(나머지 글자가 다 갖춰진 줄만)
+function spots() {
+  const L = G.L, S = G.S, mv = $('mv'), had = new Map(); mv.querySelectorAll('.spot').forEach(e => had.set(+e.dataset.c, e));
+  const used = new Set(S.o.concat(S.p)); S.t.forEach((c, i) => { if (i !== L.selfI) used.add(c < 0 ? -1 - c : c); }); const t = S.t.slice();
+  if (!S.gone && G.R.E['我氣']) for (let c = 0; c < L.W * L.H; c++) {
+    if (c === S.me || used.has(c) || L.wall[c] || L.solid[c] || L.tube[c] >= 0 || L.gate[c] >= 0 || c === L.sea) continue;
+    t[L.selfI] = c; if (!HW.read(L, t).on.some(q => q.ids.indexOf(L.selfI) >= 0)) continue;
+    if (had.has(c)) { had.delete(c); continue; } const e = node('spot', CLOUD()); e.dataset.c = c; setAt(e, c); mv.insertBefore(e, mv.firstChild);
+  }
+  had.forEach(e => e.remove());
+}
 function dropAt(k, i, from) { const T = G.L.tubes[k], e = node('dp', DROP(T.k)); if (from !== undefined && from >= 0) setAt(e, from); else setAt(e, T.cells[i]); $('mv').insertBefore(e, G.els.me); G.dm.set(dkey(k, i), e); if (from >= 0) { e.classList.add('born'); void e.offsetWidth; e.classList.remove('born'); setAt(e, T.cells[i]); } return e; }
 // 방울 그림을 상태에 맞춘다(되돌리기 · 처음부터)
 function syncDrops() { G.L.tubes.forEach((T, k) => T.cells.forEach((c, i) => { const e = G.dm.get(dkey(k, i)); if (G.S.d[k][i]) { if (!e) dropAt(k, i); else setAt(e, c); } else if (e) { e.remove(); G.dm.delete(dkey(k, i)); } })); }
@@ -139,6 +152,7 @@ function paint(r) {
   // 문장: 빛나는 활자, 병이 된 활자
   const on = new Set(), bad = new Set(), dark = new Set(); G.R.on.forEach(q => q.ids.forEach(i => (ill(q.s) ? dark : on).add(i))); G.R.bad.forEach(q => q.ids.forEach(i => bad.add(i)));
   els.t.forEach((e, i) => { e.classList.toggle('on', on.has(i)); e.classList.toggle('ill', dark.has(i) && !on.has(i)); e.classList.toggle('no', bad.has(i) && !on.has(i) && !dark.has(i)); });
+  if (L.selfI >= 0) { els.me.classList.toggle('lit', on.has(L.selfI)); els.me.classList.toggle('no', bad.has(L.selfI) && !on.has(L.selfI)); spots(); }
   // 나
   const me = els.me, tq = L.tube[S.me], k = tq >= 0 ? Math.floor(tq / 100) : -1; setAt(me, S.me);
   me.classList.toggle('strong', !!E['養']); me.classList.toggle('ride', k >= 0); me.classList.toggle('sleep', !E['我氣']); me.classList.toggle('gone', !!S.gone); me.classList.toggle('up', !!E['浮']); me.classList.toggle('down', !!E['沈']); $('mv').classList.toggle('isblood', !!E['我血']);
@@ -237,7 +251,7 @@ function stepOn(d) {
   const L = G.L, s0 = G.S, r = HW.step(L, s0, d, G.R.E); lookTo(d);
   if (!r) { bump(d); return false; }
   G.hist.push(s0); G.S = r.S;
-  const old = G.R; if (r.ev.push.length) G.R = HW.read(L, G.S.t);
+  const old = G.R; if (r.ev.push.length || L.selfI >= 0) G.R = HW.read(L, G.S.t);      // 내가 글자인 판은 걸음마다 다시 읽는다
   settle(); paint(r); stir(d, r, old); return true;
 }
 // 방금 선 헛문장: 한 걸음 더 가서도 서 있거나, 보고 나서 되돌렸으면 틀린 것으로 적는다. 밀고 지나가는 길에 잠깐 선 것은 안 적는다
@@ -284,7 +298,7 @@ function stir(d, r, old) {
   // 내가 올라탔나
   const was = L.tube[G.hist[G.hist.length - 1].me], now = L.tube[S.me]; if (now >= 0 && was < 0 && !S.gone) { JU.play('drip', { f: 430, g: .24 }); JU.feel('hop', { on }); }
   // 문장이 켜지고 꺼진다. 그에 따라 문과 밸브가 열리고 닫힌다
-  if (ev.push.length) { said = lines(old); doors(old.E, G.R.E); }
+  if (ev.push.length || L.selfI >= 0) { said = lines(old); doors(old.E, G.R.E); }
   if (ev.cast) ev.cast.forEach((i, n) => { JU.slam(G.els.t[i].firstChild, { from: 1.7, rot0: -8, rot: 0, ms: 240 }); if (!n) { JU.play('stamp', { g: .7 }); JU.feel('stamp', { on: G.els.t[i] }); } });
   if (S.gone) { const s = S.gone === '津' ? '氣隨津脫' : '氣隨血脫'; tell(`<b class="ls">${sen(s)}</b> ${annot(HW.INFO[s][1] + '. 되돌린다.')}`, 'warn'); JU.play('gulp', { g: .3 }); JU.play('run', { notes: [4, 2, 0], dark: true, inst: 'pluck', gap: .13, g: .2 }); JU.feel('fall', { on }); flash(); said = true; }
   if (!said && $('say').className && !ev.win) tell();
@@ -306,8 +320,14 @@ function flash() { const b = document.querySelector('#btns [data-act="undo"]'); 
 // 새로 켜진 문장 · 꺼진 문장 · 꼴만 문장인 것
 function lines(old) {
   const had = new Set(old.on.map(r => r.s)), has = new Set(G.R.on.map(r => r.s)), fresh = G.R.on.filter(r => !had.has(r.s)), off = old.on.filter(r => !has.has(r.s)), hadBad = new Set(old.bad.map(r => r.s)), bad = G.R.bad.filter(r => !hadBad.has(r.s)); let said = false;
+  const mine = r => G.L.selfI >= 0 && r.ids.indexOf(G.L.selfI) >= 0;      // 내가 그 문장의 한 글자다
   fresh.forEach((r, n) => {
-    const dark = ill(r.s), els = r.ids.map(i => G.els.t[i]); db.lit[r.s] = (db.lit[r.s] || 0) + 1;
+    const dark = ill(r.s), els = r.ids.map(tile);
+    if (mine(r) && G.relit[r.s]) {                           // 들고 나며 다시 켜는 문장: 자리에 앉는 소리만
+      els.forEach((e, i) => JU.punch(e.firstChild, { s: 1.1, ms: 160, delay: i * 30 })); if (!n) { JU.play('pluck', { f: JU.note(tone(G.L.w[G.L.selfI])), g: .16, dur: .5 }); JU.play('chime', { f: JU.note(tone(G.L.w[G.L.selfI]) + 5), g: .07, dur: .5, at: .05 }); JU.feel('seat', { on: G.els.me }); }
+      return;
+    }
+    G.relit[r.s] = 1; db.lit[r.s] = (db.lit[r.s] || 0) + 1;
     els.forEach((e, i) => JU.punch(e.firstChild, { s: 1.18, ms: 240, delay: i * 85 }));
     if (!n) { sing(r.s, dark); if (dark) { JU.play('gong', { f: 98, g: .2, dur: 1.4, at: r.s.length * .12 }); JU.feel('dark'); } else { JU.play('gong', { f: 196, g: .2, dur: 1.8, at: r.s.length * .085 }); litFeel(r.s.length); } }
     if (!dark) { const a = JU.mid(els[0]), b = JU.mid(els[els.length - 1]); JU.burst((a.x + b.x) / 2, (a.y + b.y) / 2, { n: 16, colors: GOLD, speed: 220, life: 520, size: 3 }); }
@@ -315,9 +335,9 @@ function lines(old) {
     if (!G.given.has(r.s) && !G.asked[r.s] && !dark && !/爲我$/.test(r.s)) { G.asked[r.s] = 1; if (!G.demo) ST.ask({ right: [stKey(r.s)], hint: G.helped, q: G.L.say, a: r.s }); }
     if (!G.demo && !n) { tell(`<b class="ls${dark ? ' ill' : ''}">${sen(r.s)}</b> ${annot(`${HW.INFO[r.s][1]}. ${HW.INFO[r.s][2]}.`)}`, dark ? 'warn' : 'lit'); said = true; }
   });
-  if (off.length && !fresh.length) { JU.play('type', { f: 300, g: .2 }); JU.play('thud', { g: .12, at: .04 }); JU.feel('dim'); }
+  if (off.length && !fresh.length) { if (off.every(mine)) JU.play('type', { f: 300, g: .07 }); else { JU.play('type', { f: 300, g: .2 }); JU.play('thud', { g: .12, at: .04 }); JU.feel('dim'); } }      // 내가 자리를 떠서 꺼진 문장은 조용히
   if (bad.length && !fresh.length) {
-    const r = bad[0]; r.ids.forEach(i => JU.shake(G.els.t[i].firstChild, { power: 4, ms: 220 })); JU.play('rim', { g: .26 }); JU.play('rim', { g: .2, at: .11 }); JU.feel('odd');
+    const r = bad[0]; r.ids.forEach(i => JU.shake(tile(i).firstChild, { power: 4, ms: 220 })); JU.play('rim', { g: .26 }); JU.play('rim', { g: .2, at: .11 }); JU.feel('odd');
     tell(`<b class="ls no">${sen(r.s)}</b> ${annot(HW.why(r.s))}`, 'warn'); said = true;
     if (!G.bad[r.s] && !G.demo) { if (G.L.nw) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
   }
@@ -345,7 +365,7 @@ async function demo() {
   $('ov').hidden = true; G.ovId = ''; clearGhosts(); G.helped = true; ST.hint('풀이'); ST.show(G.L.ask.map(stKey));
   const keep = { S: G.S, hist: G.hist.slice() }, my = G.demo = { on: true, keep }; reset(); G.hist = []; tell('풀이를 보여 준다. 아무거나 누르면 멈춘다.', 'tip'); sync();
   await JU.wait(500);
-  for (const d of G.L.sol) { if (!my.on) return; const s0 = G.S, r = HW.step(G.L, s0, d, G.R.E), old = G.R; G.S = r.S; if (r.ev.push.length) G.R = HW.read(G.L, G.S.t); lookTo(d); paint(r); const w = r.ev.win; r.ev.win = false; G.hist = [s0]; stir(d, r, old); if (w) break; await JU.wait(r.ev.push.length ? 300 : 210); }
+  for (const d of G.L.sol) { if (!my.on) return; const s0 = G.S, r = HW.step(G.L, s0, d, G.R.E), old = G.R; G.S = r.S; if (r.ev.push.length || G.L.selfI >= 0) G.R = HW.read(G.L, G.S.t); lookTo(d); paint(r); const w = r.ev.win; r.ev.win = false; G.hist = [s0]; stir(d, r, old); if (w) break; await JU.wait(r.ev.push.length ? 300 : 210); }
   await JU.wait(1100); if (my.on) stopDemo(true);
 }
 function stopDemo(done) {

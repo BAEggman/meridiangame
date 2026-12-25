@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
 const hanja = require('../../kit/test/hanja.cjs'), KEY = 'hwalja.v1';
-const WANT = ['page', 'tap', 'bell', 'step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil', 'back', 'bump', 'hop', 'dim', 'odd', 'dark', 'fall', 'print', 'gong', 'good', 'wrong', 'press', 'breath', 'inhale', 'thaw', 'unbar', 'lift', 'sink', 'deny', 'glide'];      // 판을 다 풀고 틀려 보면 꼭 나가야 하는 떨림 무늬
+const WANT = ['page', 'tap', 'bell', 'step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil', 'back', 'bump', 'hop', 'dim', 'odd', 'dark', 'fall', 'print', 'gong', 'good', 'wrong', 'press', 'breath', 'inhale', 'thaw', 'unbar', 'lift', 'sink', 'deny', 'glide', 'seat'];      // 판을 다 풀고 틀려 보면 꼭 나가야 하는 떨림 무늬
 const DIM_OK = '.lsea, .lsrc.vent, .lgate.g-ice, .lgate.g-dry, .lgate.g-mist';      // 밝은 그림 위에 얹은 어두운 글자(바탕을 그림이 칠해서 훑기가 못 본다. 대비는 아래에서 따로 잰다)
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
@@ -21,10 +21,17 @@ const LIB = () => {
     const CLS = { 血: 'tA', 津: 'tJ', 精: 'tS', 氣: 'tQ', 濁: 'tZ', 水: 'tJ', 穀: 'tG', 營: 'tA', 衛: 'tQ', 火: 'tF' }, dp = $$('#mv .dp').filter(e => !has(e, 'in') && !has(e, 'out')).map(e => at(e) + e.querySelector('.dr').classList[1]).sort().join(), want = []; S.d.forEach((a, k) => a.forEach((v, i) => { if (v) want.push(L.tubes[k].cells[i] + CLS[L.tubes[k].k]); })); put(dp === want.sort().join(), `방울 ${dp} (바라는 것 ${want.join()})`);
     put($$('#mv .pd:not(.dry)').map(at).sort(num).join() === S.p.slice().sort(num).join(), '고인 물'); put($$('#mv .ct').map(at).join() === S.o.join(), '어혈 덩이');
     const me = $('#mv .me'); put(at(me) === S.me, '나의 자리'); put(has(me, 'strong') === !!E['養'], '힘'); put(has(me, 'ride') === L.tube[S.me] >= 0, '탐'); put(has(me, 'gone') === !!S.gone, '빠짐'); put(has(me, 'sleep') === !E['我氣'], '잠'); put(has(me, 'up') === !!E['浮'] && has(me, 'down') === !!E['沈'], '치밂과 꺼짐'); put(has($('#mv'), 'isblood') === !!E['我血'], '피가 된 나');
+    // 내가 글자인 판: 내 글자의 활자는 안 보이고, 문장 속에 선 구름이 빛나고, 내가 서면 문장이 서는 빈자리마다 그림자가 하나씩 어린다
+    if (L.selfI >= 0) {
+      const mine = tl[L.selfI]; put(has(mine, 'self') && getComputedStyle(mine).display === 'none' && tl.filter(e => has(e, 'self')).length === 1, '내 글자의 활자는 안 보인다'); put(has(me, 'lit') === on.has(L.selfI) && has(me, 'no') === (odd.has(L.selfI) && !on.has(L.selfI)), '문장 속의 나');
+      const used = new Set(S.o.concat(S.p)); S.t.forEach((c, i) => { if (i !== L.selfI) used.add(c < 0 ? -1 - c : c); }); const want = [];
+      for (let c = 0; c < L.W * L.H; c++) { if (c === S.me || used.has(c) || L.wall[c] || L.solid[c] || L.tube[c] >= 0 || L.gate[c] >= 0 || c === L.sea) continue; const t = S.t.slice(); t[L.selfI] = c; if (HW.read(L, t).on.some(q => q.ids.includes(L.selfI))) want.push(c); }
+      const got = $$('#mv .spot').map(at).sort(num); put(got.join() === (S.gone || !E['我氣'] ? [] : want).join(), '빈자리의 그림자 ' + got + ' (바라는 것 ' + want + ')');
+    } else put(!$('#mv .spot') && !$('#mv .tl.self') && !has(me, 'lit'), '내가 글자가 아닌 판에는 그림자가 없다');
     L.tubes.forEach((T, k) => {
       // 처음 열여섯 판의 관 세 갈래는 여기 적은 표로, 그 뒤의 관은 판에 적힌 일의 이름으로 본다('*' 는 늘)
-      const old = T.k === '津' ? ['行津', '攝津', '生津'] : T.k === '血' || T.k === '精' ? ['行血', '攝血', '生血'] : null, lit = f => f === '*' || !!(f && E[f]), w = old ? old.map(f => !!E[f]) : [lit(T.F.flow), lit(T.F.hold), lit(T.F.make)], p = $(`#bg .pot[data-t="${k}"]`), j = $(`#bg [data-j="${k}"]`), tr = $$(`#bg .tear[data-t="${k}"]`), vs = $$(`#bg .valve[data-t="${k}"]`);
-      put(has($(`#bg .tube[data-t="${k}"]`), 'run') === w[0], '흐름 ' + k); put(tr.length === T.tear.filter(Boolean).length && tr.every(e => has(e, 'held') === w[1]), '터진 자리 ' + k); put(!!p === T.pot >= 0 && (!p || has(p, 'boil') === w[2]), '솥 ' + k); put(vs.length === Object.keys(T.lock).length && vs.every(e => has(e, 'open') === !!E[T.lock[e.dataset.v]]), '밸브 ' + k); put(!!j === !!T.into && (!j || has(j, 'open') === !!E[{ 津: '化', 血: '逆', 精: '精' }[T.k]]), '이음새 ' + k); put(!!$(`#bg .org[data-t="${k}"]`) === T.end >= 0, '장부 ' + k);
+      const old = L.nw ? null : T.k === '津' ? ['行津', '攝津', '生津'] : T.k === '血' || T.k === '精' ? ['行血', '攝血', '生血'] : null, lit = f => f === '*' || !!(f && E[f]), w = old ? old.map(f => !!E[f]) : [lit(T.F.flow), lit(T.F.hold), lit(T.F.make)], p = $(`#bg .pot[data-t="${k}"]`), j = $(`#bg [data-j="${k}"]`), tr = $$(`#bg .tear[data-t="${k}"]`), vs = $$(`#bg .valve[data-t="${k}"]`);
+      put(has($(`#bg .tube[data-t="${k}"]`), 'run') === w[0], '흐름 ' + k); put(tr.length === T.tear.filter(Boolean).length && tr.every(e => has(e, 'held') === w[1]), '터진 자리 ' + k); put(!!p === T.pot >= 0 && (!p || has(p, 'boil') === w[2]), '솥 ' + k); put(vs.length === Object.keys(T.lock).length && vs.every(e => has(e, 'open') === !!E[T.lock[e.dataset.v]]), '밸브 ' + k); put(!!j === !!T.into && (!j || has(j, 'open') === (L.nw ? lit(T.F.turn) : !!E[{ 津: '化', 血: '逆', 精: '精' }[T.k]])), '이음새 ' + k); put(!!$(`#bg .org[data-t="${k}"]`) === T.end >= 0, '장부 ' + k);
     });
     const gt = $$('#bg .gate'), gl0 = $$('#mv .lgate'); put(gt.length === L.gates.length && gl0.length === L.gates.length && L.gates.every((g, i) => { const open = g.need ? !!E[g.need] : !E[g.shut]; return has(gt[i], 'open') === open && has(gl0[i], 'open') === open && at(gl0[i]) === g.c && han(gl0[i]) === g.han; }), '문');
     const hm = $$('#bg .home'); put(hm.length === L.homes.length && L.homes.every((h, i) => has(hm[i], 'in') === (S.t.indexOf(h.c) >= 0 && L.w[S.t.indexOf(h.c)] === h.w)), '방');
