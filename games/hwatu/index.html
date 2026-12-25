@@ -308,7 +308,7 @@ const SND = {"slap1":"UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6AAACABAAZGF0YYAqAA
 //   ST.end('clear' | 'loss' | 'draw' | 'quit', { points })    판을 닫는다
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());

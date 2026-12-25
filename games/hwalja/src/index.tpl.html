@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>살아 있는 활자</title>
+<meta name="claude:search" content="정 기 신 혈 진액 단원의 관계 문장을 외우는 활자 밀기 퍼즐. 나는 氣이고 나무 활자를 밀어 문장을 맞춘다. 교재에 있는 문장만 빛나고, 빛나는 동안 몸이 그 문장대로 움직인다. 氣能行血이면 내가 걸을 때 피가 흐르고, 氣能攝血이면 터진 맥에서도 새지 않고, 血能載氣이면 피를 타고 건넌다. 판 열여섯을 풀면 목판 책장에 문장 열여섯 줄이 찍힌다. 한자마다 독음이 붙고 소문 영추 동의보감의 원문이 나온다. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<!-- Noto Serif KR 에 없는 한자만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E8%85%A0">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header>
+      <h1 id="logo" aria-label="살아 있는 활자"></h1>
+      <p class="lead"><span>나무 활자를 밀어 교재의 문장을 맞추면, 몸이 그 문장대로 움직인다.</span><span>판 하나를 풀 때마다 책장에 한 줄이 찍힌다.</span></p>
+      <button class="big" id="btnGo" data-act="go" data-k="go"></button>
+    </header>
+    <div id="leaf"></div>
+    <div class="opts">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">문장첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <main id="stage"><div id="board"><div id="bg"></div><div id="mv"></div></div></main>
+    <aside id="side">
+      <div id="head"><span id="lvNo"></span><h2 id="lvName"></h2><span id="goal"></span></div>
+      <p id="say"></p>
+      <div id="lines" aria-live="polite"></div>
+      <div id="pad" aria-hidden="true"><button data-dir="U" tabindex="-1"></button><button data-dir="L" tabindex="-1"></button><button data-dir="R" tabindex="-1"></button><button data-dir="D" tabindex="-1"></button></div>
+      <div id="btns"><button class="mini" data-act="undo">되돌리기<kbd class="keyonly">Z</kbd><kbd class="padonly">B</kbd></button><button class="mini" data-act="again">처음부터<kbd class="keyonly">R</kbd><kbd class="padonly">X</kbd></button><button class="mini" data-act="hint">훈수<kbd class="keyonly">H</kbd><kbd class="padonly">ZL</kbd></button><button class="mini" data-act="book">문장첩<kbd class="keyonly">B</kbd><kbd class="padonly">+</kbd></button><button class="mini" data-act="how">놀이법<kbd class="padonly">−</kbd></button><button class="mini" data-act="quit">책으로<kbd class="keyonly">Esc</kbd><kbd class="padonly">Y</kbd></button></div>
+    </aside>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

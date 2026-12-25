@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사암진법</title>
+<meta name="claude:search" content="사암침법 정격 · 승격 스물네 처방을 외우는 놀이. 오수혈 표가 그대로 싸움판이다. 허깨비는 장부를 비우고 실뭉치는 채우는데, 어디를 칠지 미리 보인다. 처방의 네 혈을 짚어 진을 치면 보한 자리의 사기는 자식 장부로 밀려나고 사한 자리의 사기는 기운이 빠지며 장부의 허실이 한 칸 움직인다. 다섯 경을 버티면 날이 샌다. 정격 열둘과 승격 열둘이 저마다 한 모양이라 두 모양만 알면 표가 풀린다. 혈 이름마다 한자와 독음, 외우는 문장이 붙어 있고 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<!-- Noto Serif KR 에 없는 한자(厲)만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E5%8E%B2">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <div class="say">
+        <p class="over"><span class="rb"><span class="c"><b>正</b><i>정</i></span><span class="c"><b>格</b><i>격</i></span></span><span class="rb"><span class="c"><b>勝</b><i>승</i></span><span class="c"><b>格</b><i>격</i></span></span></p>
+        <h1>사암진법</h1>
+        <p class="lead">오수혈 표가 싸움판이다. <b class="heo">허깨비</b>는 장부를 비우고 <b class="sil">실뭉치</b>는 채운다. 처방의 네 혈에 침을 놓아 진을 치고, 다섯 경을 버티면 날이 샌다.</p>
+      </div>
+      <div id="hero" aria-hidden="true"></div>
+    </header>
+    <ol id="nights" aria-label="밤 고르기"></ol>
+    <div class="row"><button class="pill" id="btnGuide" data-act="guide" data-k="guide"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="table" data-k="table">처방 표<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudName"></span>
+      <span id="hudGyeong" aria-hidden="true"></span>
+      <span class="sp"></span>
+      <span class="stat" id="hudLamps"></span>
+      <button class="mini" data-act="table" data-k="htable">처방 표<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>
+      <button class="mini" data-act="how" data-k="hhow">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" data-act="quit" data-k="hquit">그만</button>
+      <i id="moon" aria-hidden="true"></i>
+    </header>
+    <main id="field">
+      <div id="board"></div>
+      <section id="desk" aria-live="polite"></section>
+    </main>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

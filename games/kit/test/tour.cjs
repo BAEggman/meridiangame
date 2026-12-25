@@ -1,4 +1,4 @@
-// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 네 게임(스무고개 · 검수대 · 재판 · 문지기)의 가장 꽉 차는 화면들을 같은 차례로 돈다.
+// 화면 크기 검사(fit.cjs)가 쓰는 길잡이: 게임마다 가장 꽉 차는 화면들을 같은 차례로 돈다.
 //   const { TOURS, open, rects, over } = require('./tour.cjs');
 //   for await (const name of TOURS.gogae(page)) { … }      화면 하나에 이를 때마다 이름을 준다(씨앗이 같으면 늘 같은 화면)
 const path = require('path'), fs = require('fs');
@@ -83,7 +83,69 @@ const TOURS = {
       }
       await page.click('#btnQuit'); await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     }
-  }
+  },
+  async *jinbeop(page) {
+    const idle = () => page.waitForFunction(() => !window.JINBEOP.G.busy, null, { timeout: 9000 }), stab = k => page.evaluate(k => { const { G, stab } = window.JINBEOP; stab(k < 0 ? G.aim.tray.find(i => !G.aim.cs.some(c => c.pt === i)) : G.aim.cs[k].pt); }, k);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
+    for (const [night, dan] of [['yin', 1], ['te', 2]]) {
+      await page.click(`[data-night="${night}"][data-dan="${dan}"]`); yield night + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield night + '-turn';
+      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } await idle(); yield night + '-done';
+      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); await idle(); yield night + '-two-done';
+      if (night === 'yin') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { for (let i = 0; i < 6; i++) { await idle(); if (await page.evaluate(() => window.JINBEOP.G.ended)) break; await page.click('#btnEnd'); await page.waitForTimeout(30); } await page.waitForFunction(() => window.JINBEOP.G.ovId === 'end' && !window.JINBEOP.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
+  async *guri(page) {
+    const idle = () => page.waitForFunction(() => !GURI.G.busy, null, { timeout: 9000 }), put = (i, wrong) => page.evaluate(([i, wrong]) => { const { G, D, choose, stab } = GURI; if (!G.cur) choose(i); const p = D.F[i].p, off = G.cur.tray.find(q => !p.includes(q)); for (let k = G.cur.taps; k < 4; k++) stab(k === wrong ? off : p[k]); }, [i, wrong]);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
+    for (const exam of ['yang', 'chwi']) {
+      await page.click(`[data-exam="${exam}"]`); yield exam + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield exam + '-turn';
+      const [pool, secret] = await page.evaluate(() => [GURI.G.P.pool.filter(i => i !== GURI.G.P.secret), GURI.G.P.secret]);
+      for (let t = 0; t < (exam === 'chwi' ? 7 : 2); t++) {
+        await page.click(`[data-f="${pool[t * 2 + 1]}"]`); if (!t) yield exam + '-aim'; await put(pool[t * 2 + 1], t % 3 === 1 ? 2 : -1); await idle(); if (t < 2) yield `${exam}-open${t}`;
+        for (let q = 0; q < 2; q++) { const k = await page.evaluate(() => { const e = document.querySelector('.tube.can'); return e ? +e.dataset.tube : -1; }); if (k < 0) break; await page.evaluate(k => GURI.openTube(k), k); await idle(); if (t < 2) yield `${exam}-tube${t}${q}`; }
+        await page.evaluate(() => GURI.next()); await idle();
+      }
+      await page.evaluate(() => GURI.advise()); yield exam + '-late';
+      if (exam === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { await put(secret, -1); await idle(); yield 'last'; await page.click('[data-act="answer"]'); await page.waitForFunction(() => GURI.G.ovId === 'end' && !GURI.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
+  async *mulgil(page) {
+    const idle = () => page.waitForFunction(() => { const G = MULGIL.G; return !G.busy && (G.turn === 'A' || G.ended || !G.run); }, null, { timeout: 9000 });
+    // 가장 많이 놓는 수를 둔다. 놓을 것이 없으면 패를 뜬다
+    const lay = () => page.evaluate(() => { const { G, T, MG, put, drawOne } = MULGIL, b = MG.best(G.S.loc, 'A', G.map, false); if (!b) { drawOne(); return false; } b.moves.forEach(m => put(m.i, m.to, m.to === 'R' ? { r: T[m.i].r, c: T[m.i].c } : { e: T[m.i].e })); return true; });
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('[data-tab="rx"]'); yield 'table-rx'; await page.click('#ovBody [data-act="close"]');
+    for (const map of ['yang', 'mun']) {
+      await page.click(`[data-map="${map}"]`); yield map + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield map + '-turn';
+      await page.evaluate(() => MULGIL.pick(MULGIL.G.order[0])); yield map + '-aim'; await page.evaluate(() => MULGIL.undo());
+      for (let t = 0; t < 5; t++) { const own = await lay(); if (own) { if (t < 3) yield `${map}-laid${t}`; await page.evaluate(() => MULGIL.endTurn()); } await idle(); }
+      await page.evaluate(() => MULGIL.advise()); yield map + '-late';
+      if (map === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
+      else { for (let t = 0; t < 60 && !(await page.evaluate(() => MULGIL.G.ended)); t++) { if (await lay()) await page.evaluate(() => MULGIL.endTurn()); await idle(); } await page.waitForFunction(() => MULGIL.G.ovId === 'end' && !MULGIL.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
+  async *hwalja(page) {
+    const card = () => page.waitForFunction(() => HWALJA.G.ovId === 'win' && !document.getElementById('ov').hidden && !document.querySelector('.dp.in,.dp.out')), walk = (id, a, b) => page.evaluate(([id, a, b]) => { const w = HWALJA.LV.find(L => L.id === id).sol; for (const d of w.slice(Math.floor(w.length * a), Math.floor(w.length * b))) HWALJA.act(d); }, [id, a, b]);
+    yield 'title';
+    await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
+    await page.click('#scrTitle [data-act="book"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const id of ['a2', 'a5', 'a8', 'b2', 'b4', 'b7']) {      // 솥 · 가장 긴 줄 · 두 문장 · 가장 넓은 판 · 이음새 · 굽은 맥
+      await page.evaluate(id => HWALJA.open(HWALJA.LV.findIndex(L => L.id === id)), id); yield id; await walk(id, 0, .7); yield id + '-mid';
+      if (id === 'a8') { await page.click('#btns [data-act="hint"]'); await page.click('#btns [data-act="hint"]'); yield 'hint'; await page.click('#btns [data-act="hint"]'); yield 'show'; await page.click('#ovBody [data-act="close"]'); await page.click('#btns [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="close"]'); }
+      await walk(id, .7, 1); await card(); yield id + '-win'; const q = await page.evaluate(() => HWALJA.G.quiz && HWALJA.G.quiz.opts[0]); if (q) { await page.click(`[data-q="${q}"]`); yield id + '-quiz'; }
+    }
+    await page.evaluate(() => { const db = HWALJA.db(); HWALJA.LV.forEach((L, k) => { db.done[L.id] = { n: 9, pale: k % 5 === 0, runs: 1 }; }); }); await page.click('[data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); yield 'title-full';
+  },
 };
 
 // 지금 화면에 보이는 칸들의 자리와 크기(글줄 안의 낱말은 뺀다: 글자 폭은 크기에 딱 비례하지 않는다).
@@ -107,7 +169,7 @@ const over = page => page.evaluate(async () => {
   await document.fonts.ready;
   const o = {}, dw = document.documentElement.scrollWidth - innerWidth, dh = document.documentElement.scrollHeight - innerHeight;
   if (dw > 0) o.doc = dw; if (dh > 0) o.docH = dh;
-  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#gL .scroll', '#gR .scroll', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
+  for (const s of ['#sheet', '#drawers', '#slipBody', '#court', '#bench', '#regs', '#queue', '#hud', '#pads', '#gate', '#board', '#rack', '#log', '#notes', '#niche', '#plate', '#gL .scroll', '#gR .scroll', '#leaf', '#side', '#lines', '#map', '#low', '#bar', '#tray', '#desk.face', '#desk.mask', '#desk.lock', '#desk.open']) {
     const e = document.querySelector(s); if (!e || e.offsetParent === null) continue;
     if (e.scrollHeight - e.clientHeight > 4 || e.scrollWidth - e.clientWidth > 4) o[s] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth];
   }

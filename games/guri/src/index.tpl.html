@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>구리 사람</title>
+<meta name="claude:search" content="사암침법 정격 · 승격 스물네 처방과 오수혈을 외우는 추리 놀이. 구리 사람이 처방 하나를 품고 있다. 아는 처방의 네 혈에 침을 놓고 대롱을 열면, 숨은 조건에 맞을 때만 물이 나온다. 물이 나온 데와 안 나온 데를 보고 품은 처방을 알아맞힌다. 옆방의 의관이 같은 문제를 함께 푼다. 혈 이름마다 한자와 독음, 외우는 문장이 붙어 있고 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;900&family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<!-- Noto Serif KR 에 없는 한자만 따로 받는다. 글을 더하면 test/core.test.cjs 가 빠진 글자를 알려 준다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E5%8E%B2%E8%85%A7">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <div id="hero" aria-hidden="true"></div>
+    <div id="front">
+      <header>
+        <h1>구리 사람</h1>
+        <p class="lead">구리 사람이 사암 처방 하나를 품고 있다. 아는 처방의 네 혈에 침을 놓고 대롱을 열어, <b>물이 나오는지</b>를 보고 품은 처방을 알아맞힌다.</p>
+        <div id="motto"></div>
+      </header>
+      <ol id="exams" aria-label="시험 고르기"></ol>
+      <div class="row"><button class="pill" id="btnGuide" data-act="guide" data-k="guide"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="table" data-k="table">처방 표<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="optNote"></p>
+      <p class="fine" id="padNote"></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudName"></span>
+      <span id="hudFoe"></span>
+      <span class="sp"></span>
+      <span id="hudTry"></span>
+      <button class="mini" data-act="table" data-k="htable">처방 표<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>
+      <button class="mini" data-act="how" data-k="hhow">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" data-act="quit" data-k="hquit">그만</button>
+    </header>
+    <main id="field">
+      <aside id="niche"><div id="fig"></div><div id="flags"></div><div id="plate"></div></aside>
+      <div id="rack"></div>
+      <section id="desk" aria-live="polite"></section>
+    </main>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

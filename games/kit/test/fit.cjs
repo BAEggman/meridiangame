@@ -1,6 +1,6 @@
-// 화면 크기 검사: 진맥 스무고개 · 처방전 검수대 · 원님 재판 · 문과 문지기가 창 크기에 맞춰 통째로 커지는가.   node test/fit.cjs [게임…]
+// 화면 크기 검사: tour.cjs 에 적힌 게임들이 창 크기에 맞춰 통째로 커지는가.   node test/fit.cjs [게임…]
 //  1. 묶은 쪽의 스타일에 고정 크기(px)가 남지 않았다(@media 조건과 --u 정의만 px).
-//  2. 설계 크기에서 --u 는 1px, 그보다 작은 창 · 휴대폰에서도 1px(예전 그대로), 큰 창에서는 창에 비례한다. 문지기는 조금 작은 창에서도 비례해 줄어든다(LOW).
+//  2. 설계 크기에서 --u 는 1px, 그보다 작은 창 · 휴대폰에서도 1px(예전 그대로), 큰 창에서는 창에 비례한다. LOW 에 적힌 게임은 조금 작은 창에서도 비례해 줄어든다.
 //  3. 창이 두 배면 모든 칸의 자리와 크기가 두 배다(하나라도 안 커지는 칸이 있으면 잡힌다).
 //  4. 여러 창 크기에서 가장 꽉 차는 화면들이 넘치지 않는다.
 //  5. 설계 크기와 휴대폰에서는 px 로 쓴 원본 스타일을 그대로 넣은 쪽과 칸 자리가 같다(바꿔 넣다가 뜻이 달라진 곳이 없다).
@@ -12,7 +12,9 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const unit = page => page.evaluate(() => { const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:calc(1000 * var(--u));height:0'; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove(); return w / 1000; });
 const SMALL = { munjigi: [860, 559, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 높이 아래로, 글자]
-const LOW = { munjigi: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
+const TEXT = { jinbeop: 14, guri: 14, mulgil: 14, hwalja: 14 };      // 본문 글자(적지 않은 게임은 15px)
+const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560], mulgil: [861, 560], hwalja: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
+const SLACK = { hwalja: 6 };      // 두 배 창에서 봐줄 어긋남(px, 적지 않은 게임은 4): 활자판은 칸을 정수로 맞춰 판의 자리가 칸 수의 반쯤 어긋날 수 있다
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {
@@ -39,7 +41,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
       const page = await open(browser, g, { viewport: { width: w, height: h } }), u = await unit(page), fs0 = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
       const ju = await page.evaluate(() => JU.unit()), ju2 = await page.evaluate(async ([w2, h2]) => { window.dispatchEvent(new Event('resize')); return JU.unit(); }, [w, h]);
       ok(Math.abs(ju - want) < .01 && ju2 === ju, P(`${w}×${h}: 흔들림 · 튀는 조각도 같은 배율을 쓴다 (${ju.toFixed(3)})`));
-      const px = SMALL[g] && (w <= SMALL[g][0] || h <= SMALL[g][1]) ? SMALL[g][2] : 15;
+      const px = SMALL[g] && (w <= SMALL[g][0] || h <= SMALL[g][1]) ? SMALL[g][2] : TEXT[g] || 15;
       ok(Math.abs(u - want) < .002 && Math.abs(fs0 - px * want) < .05, P(`${w}×${h}: 배율 ${u.toFixed(3)} (바라는 값 ${want.toFixed(3)}) · 본문 글자 ${fs0.toFixed(1)}px`));
       await page.context().close();
     }
@@ -58,7 +60,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
         for (let i = 0; i < Math.min(ra.length, rb.length); i++) {
           const p = ra[i], q = rb[i]; boxes++;
           if (p[0] !== q[0]) { off.push('다른 칸 ' + p[0].split('>').pop() + ' / ' + q[0].split('>').pop()); continue; }
-          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
+          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(SLACK[g] || 4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
         }
         ok(off.length === 0, P(`${x.value}: 칸마다 자리 · 크기가 두 배 (어긋난 칸 ${off.length}개: ${off.slice(0, 4).join(' | ')})`));
       }
@@ -80,7 +82,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
       }
       ok(spill.length === 0, P(`${w}×${h} (배율 ${u.toFixed(2)}): 넘친 화면 없음 ${spill.slice(0, 3).join(' | ')}`));
       ok(page.errs.length === 0, P(`${w}×${h}: 콘솔 오류 없음 ${page.errs.slice(0, 2).join(' | ')}`));
-      if (w === 1920) { await page.setViewportSize({ width: BW, height: BH }); ok(Math.abs(await unit(page) - 1) < .002 && Math.abs(await page.evaluate(() => JU.unit()) - 1) < .01, P('창을 줄이면 그 자리에서 배율이 1 로 돌아온다')); }
+      if (w === 1920) { await page.setViewportSize({ width: BW, height: BH }); await page.waitForFunction(() => innerWidth && Math.abs(JU.unit() - 1) < .01, null, { timeout: 4000 }).catch(() => {}); ok(Math.abs(await unit(page) - 1) < .002 && Math.abs(await page.evaluate(() => JU.unit()) - 1) < .01, P('창을 줄이면 그 자리에서 배율이 1 로 돌아온다')); }
       await page.context().close();
     }
 

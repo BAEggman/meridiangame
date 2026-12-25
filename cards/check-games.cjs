@@ -1,5 +1,5 @@
 // Run with: node cards/check-games.cjs
-// The eight games under games/ write their plays into the hub's play log (games/kit/stats.js).
+// The games under games/ write their plays into the hub's play log (games/kit/stats.js).
 // This runs that writer against an in-memory store and reads the result back through the hub's own statistics code.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
@@ -97,6 +97,8 @@ function writer(idb,clock){
  assert.deepEqual([recall('d').delayed,recall('d').kept],[1,0],'shown, then wrong');
  assert.equal(recall('e'),undefined,'a helped answer is not a retest');
  assert.equal(hub.sideSay(100,'loss'),'짐');assert.equal(hub.sideSay(103,'clear'),'마침');assert.equal(hub.sideSay(101,''),'진행 중');
+ for(const [i,win,lose] of [[107,'마침','실패'],[108,'마침','실패'],[109,'이김','짐'],[110,'이김','짐'],[111,'마침','실패']])assert.deepEqual([hub.sideSay(i,'clear'),hub.sideSay(i,'loss')],[win,lose],hub.sideGames[i]);
+ assert.equal(hub.sideSay(110,'draw'),'비김');
 
  // 4. Nowhere to write: nothing thrown, nothing kept.
  const mute=writer(null,{t:0});
@@ -116,7 +118,7 @@ function writer(idb,clock){
   track.log('hand',{dict:{a:'手太陰 → 手陽明'},possible:['a'],used:['a'],cards:['폐경','대장경'],chosen:['폐경','대장경'],gain:600,direct:['a']},obj,'clear');track.end()}
  const desk=scope.playDesk(store);get('logPeriod').value='0';get('logGame').value='*';await desk.open();
  const page=()=>get('logContent').innerHTML,clean=(h,where)=>{assert(!/NaN|undefined|\[object/.test(h),'clean text at '+where);assert(h.length>40,'something at '+where)};
- for(const value of ['*','0','100','101','102','103','106']){
+ for(const value of ['*','0','100','101','102','103','106','111']){
   get('logGame').value=value;
   for(let j=0;j<6;j++){desk.change(j);clean(page(),value+'/'+j);if(j===2)clean(get('jList').innerHTML,value+'/list')}
  }
@@ -136,5 +138,5 @@ function writer(idb,clock){
  for(const type of ['json','runs','gates','links','recall'])desk.file(type);
  const json=JSON.parse(await output[0].text());assert.equal(json.sideGames['100'],'약령시 화투');assert.equal(json.segments.length,4);
  assert((await output[1].text()).includes('약령시 화투'));assert((await output[2].text()).includes('"판"'));assert((await output[3].text()).includes('當歸 = 補血藥'));assert((await output[4].text()).includes('약령시 화투'));
- console.log('games: same store as the hub ('+ST.DB+' v'+ST.VER+'), '+Object.keys(ST.GAMES).length+' games write; plays, helped and shown answers, recall after two days, 6 pages by 7 filters, detail and 5 exports');
+ console.log('games: same store as the hub ('+ST.DB+' v'+ST.VER+'), '+Object.keys(ST.GAMES).length+' games write; plays, helped and shown answers, recall after two days, 6 pages by 8 filters, detail and 5 exports');
 })().catch(e=>{console.error(e);process.exitCode=1});
