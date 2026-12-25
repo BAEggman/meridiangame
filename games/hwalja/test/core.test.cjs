@@ -233,6 +233,8 @@ async function main() {
     { const L = mk(['. . . . . .', 'A 地* 道* . 通* #', '. . . 不 . .', '. . . @ . .'], [], { door: { A: { shut: '不通', han: '地道', look: 'stone' } } }), go = p => { let s = HW.start(L); for (const d of p) { const r = st(L, s, d); if (!r) return null; s = r.S; } return s; };
       ok(go('LLLUUU'), '문장이 서기 전에는 문을 지나간다'); ok(go('ULLL') && !go('ULLLU'), '不을 놓으면 문이 닫혀 못 지나간다');
       const far = go('UU'); ok(far && !HW.read(L, far.t).E['不通'] && go('UUDDLLLUUU'), '더 밀어 버리면 문장이 풀리고 문이 다시 열린다'); }
+    // 판 g8: 아래 줄(地道不通)을 먼저 세우면 문이 닫힌다. 不 활자는 위로 밀려 나가면 다시 못 내려오니 거기서부터는 풀 길이 없다
+    { const L = LV.find(l => l.id === 'g8'), p = HW.play(L, 'RU'), E = HW.read(L, p.s.t).E; ok(p.ok && !!E['不通'] && HW.shut(L, E, L.gates[0].c), 'g8: 不을 먼저 놓으면 문이 닫힌다'); const r = HW.solve(L, { from: p.s, max: 3e5 }); ok(!r.path && r.full, 'g8: 아래 줄을 먼저 세우면 못 푼다'); }
   }
 
   // ---------- 神: 모서리의 한 글자 · 쇠 활자에서 엇갈리는 줄 · 서면 멎게 하는 줄 · 옮겨 가는 활자 ----------
@@ -298,6 +300,10 @@ async function main() {
   Object.keys(HW.SENT).forEach(s => { const [k, m, w] = HW.INFO[s] || []; ok(k && m && w, s + '의 뜻'); eq(k, Array.from(s).map(c => HW.RD[c]).join(''), s + '의 독음'); }); eq(Object.keys(HW.INFO).sort(), Object.keys(HW.SENT).sort(), '문장마다 뜻이 하나씩');
   eq(HW.BOOK.flatMap(b => b.s).sort(), Object.keys(HW.SENT).filter(s => !/爲我$/.test(s)).sort(), '문장첩에 다 있다'); HW.BOOK.forEach(b => { ok(b.s.every(s => !!HW.SENT[s].ill === !!b.ill), `문장첩 ${b.t}: 병이 된 문장은 제 묶음에만`); const n = HW.SPREADS.findIndex(q => q.parts.includes(HW.SENT[b.s[0]].p || 'a')); ok(b.pg === n && b.s.every(s => HW.SPREADS[n].parts.includes(HW.SENT[s].p || 'a')), `문장첩 ${b.t}: 제 책장에 있다`); });
   Object.keys(HW.CLASSIC).forEach(k => { const q = HW.CLASSIC[k]; eq(han(q.h).length, kor(q.k).length, `원문 ${k}: 글자 수와 독음 수`); eq(kor(q.book).length, kor(q.bko).length, `원문 ${k}: 책 이름의 독음 수`); eq(q.book.split(' ').length, q.bko.split(' ').length, `원문 ${k}: 띄어쓰기`); ok(q.mean.length > 8, `원문 ${k}: 뜻`); });
+  // 따로 적은 까닭이 없는, 한 글자만 다른 줄: 교재에 있는 문장을 알려 준다
+  { const s0 = '得神者昌', s = '得氣者昌', n = HW.near(s); ok(!HW.SENT[s] && !HW.WHY[s] && !!n && n.s === s0, '한 글자만 다른 줄을 알아본다'); ok(/교재에 없는 문장/.test(HW.why(s)) && HW.why(s).includes(s0), '따로 적은 까닭이 없으면 교재의 문장을 알려 준다'); eq(HW.why('得神者亡'), HW.WHY['得神者亡'], '따로 적은 까닭이 있으면 그것을 쓴다'); }
+  // 새 판의 원문은 판마다 다르다(첫 책장의 a2 와 血의 e1 만 같은 구절을 쓴다)
+  { const qs = NEW.map(L => HW.CLASSIC[L.cl]); eq(new Set(qs.map(q => q.h)).size, qs.length, '새 판의 원문은 판마다 다르다'); eq(new Set(qs.map(q => q.k)).size, qs.length, '새 판의 원문 독음도 판마다 다르다'); eq(new Set(qs.map(q => q.mean)).size, qs.length, '새 판의 원문 풀이도 판마다 다르다'); }
   // 원문의 독음이 활자의 독음과 어긋나지 않는다(같은 글자는 같은 소리)
   Object.values(HW.CLASSIC).forEach(q => { const a = han(q.h), b = Array.from(kor(q.k)); a.forEach((c, i) => { if (know.has(c) && !(c === '則' && b[i] === '즉')) eq(b[i], HW.RD[c], `${c} 의 독음(${q.h.slice(0, 6)})`); }); });
   eq(HW.QUIZ.length, LV.length, '떠올리기는 판마다 하나'); NEW.forEach(L => { const q = HW.QUIZ[LV.indexOf(L)]; ok(L.ask.includes(q[0]), `${L.id}: 떠올리기는 그 판에서 맞춘 문장`); }); HW.QUIZ.forEach(([s, i, ask, op], k) => { ok(HW.SENT[s] && Array.from(op).length === 4 && new Set(op).size === 4 && op.includes(Array.from(s)[i]), `떠올리기 ${k}: 답이 보기에 있다`); const made = Array.from(op).filter(c => { const a = Array.from(s); a[i] = c; return HW.SENT[a.join('')]; }); if (s !== '血爲氣之母') { const alt = made.filter(c => c !== Array.from(s)[i]); ok(!alt.length || !ask.includes(alt.join('')), `떠올리기 ${k}`); } ok(!ask.includes(Array.from(s)[i]) || ask.startsWith('X'), `떠올리기 ${k}: 물음에 답이 없다`); });
