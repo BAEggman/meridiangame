@@ -13,7 +13,7 @@ async function run(browser, kind) {
   await page.addInitScript(() => { window.__feelLog = { push(nm) { const a = JSON.parse(sessionStorage.getItem('fl') || '[]'); if (!a.includes(nm)) { a.push(nm); sessionStorage.setItem('fl', JSON.stringify(a)); } } }; });
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
-  const open = q => page.goto('file://' + PAGE + '?fast=1' + (q || ''));
+  const open = q => page.goto('file://' + PAGE + '?fast=1&lv=5' + (q || ''));
   const T = (sel) => page.$eval(sel, e => e.textContent);
   const st = () => page.evaluate(() => { const S = window.GOGAE.G.S; return S ? { phase: S.phase, c: S.cur && S.cur.c, n: GG.chapter(S).cases.length, beads: S.beads, coins: S.coins, rep: S.rep, pos: S.pos, q: S.queue.length, streak: S.streak, again: S.cur && S.cur.again, asked: S.cur ? Object.keys(S.cur.asked) : [], truth: S.cur ? GG.truth(S) : null, free: S.freeBook } : null; });
   const P = m => `[${kind}] ${m}`;
@@ -32,7 +32,7 @@ async function run(browser, kind) {
   await page.evaluate(([k, code]) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })), ['ㅡ', 'KeyM']); ok((await T('#btnSound')) === '소리 끔', P('한글 자판 상태에서도 M 자리 글쇠로 소리를 끈다'));
   await page.keyboard.press('m'); ok((await T('#btnSound')) === '소리 켬', P('M 글쇠로 다시 켠다'));
   await page.click('[data-act="how"]');
-  ok(!(await page.$eval('#ov', e => e.hidden)) && /구슬 한 알/.test(await T('#ovBody')) && (await page.$$('#ovBody ol li')).length === 5, P('놀이법 창'));
+  ok(!(await page.$eval('#ov', e => e.hidden)) && /구슬 한 알/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 6, P('놀이법 창'));
   ok(await page.$eval('#ovBody [data-act="close"]', e => { const r = e.getBoundingClientRect(); return r.bottom <= window.innerHeight + 1 || document.getElementById('ovBody').scrollHeight > document.getElementById('ovBody').clientHeight; }), P('놀이법 창: 닫기 단추에 닿을 수 있다'));
   ok(await page.$eval('#ovBox', e => e.getBoundingClientRect().bottom <= window.innerHeight && e.getBoundingClientRect().top >= 0), P('창이 화면 안에 든다'));
   await page.keyboard.press('Escape'); ok(await page.$eval('#ov', e => e.hidden), P('Esc 로 창을 닫는다'));
