@@ -139,5 +139,56 @@ D.chapters.forEach(ch => {
   for (let d = 0; d < 400; d++) { const a = GG.day(1, d + 1, null, {}), b = GG.day(1, d + 1, { rx: Object.fromEntries(ch.cases.map(c => [ch.id + '/' + c.main, c.main === miss ? [4, 0] : [4, 4]])) }, {}); cnt[0] += a.queue.filter(q => q.c === 3).length; cnt[1] += b.queue.filter(q => q.c === 3).length; }
   ok(cnt[1] > cnt[0] * 1.2, `틀렸던 처방이 더 자주 온다 (${cnt[0]} → ${cnt[1]})`);
 }
+// ---------- 난이도 다섯 단 · 맞춤 난이도 ----------
+{
+  const B = D.buckets.map(b => b.id);
+  ok(GG.LEVELS.length === 5 && GG.TOP === 5 && GG.LEVELS.every((L, i) => L.n === i + 1), '난이도는 다섯 단');
+  { const T = GG.level(5); ok(!T.cand && !T.free && T.why === R.why && T.book === R.book && T.rep === R.rep, '맨 윗단은 본디 규칙'); }
+  ok(GG.level(undefined).n === 5 && GG.level(0).n === 5 && GG.level(9).n === 5 && GG.level('2').n === 2 && GG.level(-3).n === 1, '단을 안 주면 맨 윗단 · 범위 밖은 끝 단으로');
+  for (let i = 1; i < 5; i++) { const a = GG.LEVELS[i - 1], b = GG.LEVELS[i]; ok((a.cand || 99) <= (b.cand || 99) && a.free >= b.free && a.why <= b.why && a.book <= b.book && a.rep >= b.rep, `${a.n}단은 ${b.n}단보다 어렵지 않다`); }
+  D.chapters.forEach(ch => {
+    for (let lv = 1; lv <= 5; lv++) for (let d = 0; d < Math.min(DAYS, 40); d++) {
+      const seed = 31 + d * 7 + ch.i * 501, L = GG.level(lv), S = GG.day(ch.i, seed, null, { lv }), T5 = GG.day(ch.i, seed, null, {});
+      ok(S.lv === lv && S.rep === L.rep && S.beads === R.beads, `${lv}단: 평판 · 구슬`);
+      ok(key(S.queue.map(q => String(q.c))) === key(T5.queue.map(q => String(q.c))) && S.queue.every((q, i) => q.c === T5.queue[i].c), '어느 단이든 같은 씨앗이면 같은 환자가 같은 차례로 온다');
+      const want = L.cand ? Math.min(L.cand, ch.cases.length) : ch.cases.length;
+      S.queue.forEach(q => {
+        const t = ch.cases[q.c], cand = q.cand || ch.cases.map(c => c.i);
+        ok(cand.length === want && cand.indexOf(q.c) >= 0 && new Set(cand).size === cand.length && cand.every((x, i) => !i || cand[i - 1] < x), `${lv}단: 약장에 서랍 ${want}개 · 맞는 서랍이 들어 있다 · 덱 차례`);
+        const free = Object.keys(q.asked);
+        ok(free.length === Math.min(L.free, B.filter(b => t.cells[b].length).length) && free.every(b => t.cells[b].length > 0), `${lv}단: 거저 열린 칸 ${L.free} · 증상이 있는 칸만`);
+        if (q.cand && q.cand.length < ch.cases.length) { const near = Math.min(...ch.cases.filter(c => c.i !== q.c).map(c => GG.diff(ch, q.c, c.i).length)); ok(q.cand.some(i => i !== q.c && GG.diff(ch, q.c, i).length === near), '가장 닮은 서랍 하나는 늘 나온다'); }
+      });
+      // 한 환자: 거저 열린 칸은 구슬이 안 들고 다시 못 묻는다 · 스승과 의서 값 · 약장에 없는 서랍은 못 연다
+      const b0 = S.beads, fr = Object.keys(S.cur.asked);
+      ok(fr.every(b => GG.chart(S)[b].open && !GG.canAsk(S, b) && GG.ask(S, b) === null) && S.beads === b0, '거저 열린 칸');
+      const w = GG.why(S); ok(w && w.cost === L.why && S.beads === b0 - L.why && GG.whyCost(S) === L.why, `${lv}단: 스승 값 ${L.why}`);
+      ok(GG.bookCost(S) === L.book, `${lv}단: 의서 값 ${L.book}`); GG.book(S); ok(S.beads === b0 - L.why - L.book && GG.bookCost(S) === 0, '의서를 한 번 내면 다시는 거저');
+      const out = ch.cases.find(c => GG.cands(S).indexOf(c) < 0);
+      if (out) ok(GG.pick(S, out.i) === null && S.phase === 'ask', '약장에 없는 서랍은 못 연다');
+      // 틀리면 다시 올 때도 같은 서랍이 나온다
+      const wrong = GG.cands(S).find(c => c.i !== S.cur.c), c0 = S.cur.cand, res = GG.pick(S, wrong.i);
+      ok(!res.ok && S.rep === L.rep - 1 && (!res.back || S.queue[S.queue.length - 1].cand === c0), '틀림: 평판 하나 · 다시 올 때 같은 서랍');
+      // 장부에 단이 남는다(남은 환자는 맞는 서랍을 바로 연다)
+      GG.next(S); while (S.phase !== 'end') { GG.pick(S, S.cur.c); GG.next(S); }
+      const r = GG.result(S); ok(r.lv === lv && r.wrong === 1 && r.wrong === L.rep - S.rep, '장부에 단이 남는다');
+      // 다 아는 의원은 어느 단에서나 다 맞히고 통과한다
+      const S2 = GG.day(ch.i, seed, null, { lv }), rnd = GG.rng(d + 5), know = new Set(ch.cases.map(c => c.i));
+      while (S2.phase !== 'end') { const r2 = GG.bot(S2, know, rnd, 'ask'); ok(r2.ok, `${lv}단 ${ch.title}: 다 아는 의원이 맞힌다`); GG.next(S2); }
+      ok(GG.result(S2).pass, `${lv}단 ${ch.title}: 다 아는 의원은 통과한다`);
+    }
+  });
+  // 맞춤: 통과하면 한 단 위 · 문을 닫거나 통과 기준의 반을 못 벌면 한 단 아래 · 그 사이면 그대로 · 끝 단에서 멈춘다
+  const half = R.pass * GG.FIT.down;
+  ok(GG.adapt(1, { pass: true, closed: false, profit: 70 }) === 2 && GG.adapt(4, { pass: true, profit: 60 }) === 5 && GG.adapt(5, { pass: true, profit: 99 }) === 5, '맞춤: 통과하면 한 단 오른다(맨 윗단에서 멈춤)');
+  ok(GG.adapt(3, { pass: false, closed: true, profit: 55 }) === 2 && GG.adapt(3, { pass: false, closed: false, profit: half - 1 }) === 2 && GG.adapt(1, { pass: false, closed: true, profit: 0 }) === 1, '맞춤: 문을 닫거나 반을 못 벌면 한 단 내린다(1단에서 멈춤)');
+  ok(GG.adapt(3, { pass: false, closed: false, profit: half }) === 3 && GG.adapt(3, { pass: false, closed: false, profit: R.pass - 1 }) === 3, '맞춤: 그 사이면 그대로');
+  // 쉬운 단일수록 덜 아는 의원이 더 번다(가상 의원 60% · 장마다 평균)
+  D.chapters.forEach(ch => {
+    const avg = lv => { let p = 0; const N = 120; for (let d = 0; d < N; d++) { const rnd = GG.rng(400 + d * 3 + ch.i), know = new Set(ch.cases.filter(() => rnd() < .6).map(c => c.i)), S = GG.day(ch.i, 2000 + d, null, { lv }); while (S.phase !== 'end') { GG.bot(S, know, rnd, 'ask'); GG.next(S); } p += GG.result(S).profit; } return p / N; };
+    const a = [1, 2, 3, 4, 5].map(avg);
+    ok(a[0] > a[1] && a[1] >= a[2] - 1 && a[2] >= a[3] - 1 && a[3] >= a[4] - 1 && a[0] > a[4] + 10, `${ch.title}: 아랫단일수록 벌이가 는다 (${a.map(x => x.toFixed(0)).join(' · ')})`);
+  });
+}
 console.log(bad.length ? `core 실패 ${bad.length}개 / 확인 ${n}개` : `core ok · 확인 ${n}개`);
 process.exit(bad.length ? 1 : 0);

@@ -65,7 +65,11 @@ h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.
 .pill, .mini { border: calc(1 * var(--u)) solid #4a5b68; border-radius: calc(999 * var(--u)); padding: calc(7 * var(--u)) calc(14 * var(--u)); font-size: calc(13 * var(--u)); color: #cdd9d5; background: var(--room2); transition: transform .08s; }
 .mini { padding: calc(5 * var(--u)) calc(11 * var(--u)); font-size: calc(12 * var(--u)); white-space: nowrap; }
 .pill:active, .mini:active { transform: scale(.94); }
-.mini[aria-pressed="true"] { background: var(--brass); color: var(--ink); border-color: var(--brass); }
+.mini[aria-pressed="true"], .pill[aria-pressed="true"] { background: var(--brass); color: var(--ink); border-color: var(--brass); }
+#lvRow .lbl { font-size: calc(12 * var(--u)); color: #8fa19f; margin-right: calc(2 * var(--u)); }
+.lvtag { font: 600 calc(11 * var(--u))/1 var(--f-body); font-style: normal; color: var(--seal); letter-spacing: 0; }
+#hudCh .lvtag { color: var(--brass); margin-left: calc(4 * var(--u)); }
+#ovBody .fine b { color: var(--ink); }
 .fine { margin: 0; font-size: calc(12 * var(--u)); color: #8fa19f; max-width: 60em; }
 .fine b { color: #cdd9d5; }
 
@@ -252,6 +256,8 @@ html.fast * { transition: none !important; }
       <h1>진맥 스무고개</h1>
       <p class="lead">환자는 증상을 숨기고 있다. 차트의 칸을 하나 물을 때마다 <b>구슬 한 알</b>. 하루에 <b>스무 알</b>로 환자를 다 보고, 약장에서 맞는 서랍을 열어라.</p>
     </header>
+    <div class="row" id="lvRow" role="group" aria-label="난이도"></div>
+    <p class="fine" id="lvNote"></p>
     <ol id="chapters" aria-label="장 고르기"></ol>
     <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
     <p class="fine" id="padNote"></p>
@@ -1257,6 +1263,21 @@ const ST = (() => {
     pass: 60,      // 하루 벌이가 이만큼이면 그 장을 뗀 것으로 친다
   };
 
+  // 난이도 다섯 단. 다섯째 단이 본디 규칙이고, 아래 단일수록 약장에 서랍이 덜 나오고(cand · 0 = 그 장의 서랍 전부) 차트의 칸이 거저 열려 있으며(free)
+  // 스승 · 의서가 싸고(why · book) 평판이 넉넉하다(rep). 구슬 수 · 약값 · 통과 기준은 어느 단이나 같다.
+  GG.LEVELS = [
+    { n: 1, name: '입문', cand: 3, free: 2, why: 0, book: 0, rep: 5 },
+    { n: 2, name: '초급', cand: 5, free: 1, why: 1, book: 2, rep: 4 },
+    { n: 3, name: '중급', cand: 8, free: 1, why: 1, book: 2, rep: 3 },
+    { n: 4, name: '상급', cand: 0, free: 1, why: 2, book: 4, rep: 3 },
+    { n: 5, name: '명의', cand: 0, free: 0, why: 2, book: 4, rep: 3 },
+  ];
+  GG.TOP = GG.LEVELS.length;
+  GG.level = lv => GG.LEVELS[Math.max(1, Math.min(GG.TOP, Math.round(+lv) || GG.TOP)) - 1];
+  // 맞춤 난이도: 하루 장부를 보고 다음 날의 단을 정한다. 통과하면 한 단 위로, 문을 닫았거나 통과 기준의 반도 못 벌었으면 한 단 아래로, 그 사이면 그대로
+  GG.FIT = { down: .5 };
+  GG.adapt = (lv, r) => { const n = GG.level(lv).n; return r.pass ? Math.min(GG.TOP, n + 1) : (r.closed || r.profit < GG.RULE.pass * GG.FIT.down) ? Math.max(1, n - 1) : n; };
+
   // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
   GG.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -1285,6 +1306,7 @@ const ST = (() => {
   GG.day = (ci, seed, stats, opt) => {
     const R = GG.RULE, ch = GG.D.chapters[ci], rnd = GG.rng(seed), rx = (stats && stats.rx) || {};
     const n = Math.min((opt && opt.day) || R.day, Math.max(4, ch.cases.length + 2));
+    const L = GG.level(opt && opt.lv), all = !L.cand || L.cand >= ch.cases.length;
     const weight = c => { const s = rx[ch.id + '/' + c.main]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
     const queue = []; let pool = [];
     while (queue.length < n) {
@@ -1295,19 +1317,34 @@ const ST = (() => {
       let r = rnd() * sum, pick = cand[cand.length - 1];
       for (let k = 0; k < cand.length; k++) { r -= w[k]; if (r <= 0) { pick = cand[k]; break; } }
       pool.splice(pool.indexOf(pick), 1);
-      queue.push({ c: pick, again: false, asked: {}, why: false });
+      queue.push({ c: pick, again: false, asked: {}, why: false, cand: null });
     }
-    const S = { ci, seed, queue, pos: 0, beads: R.beads, coins: 0, rep: R.rep, streak: 0, top: 0, freeBook: !!(opt && opt.freeBook), phase: 'ask', log: [], cur: null };
+    // 낮은 단의 손질은 환자 차례를 다 짠 뒤에 한다(같은 씨앗이면 어느 단이든 같은 환자가 같은 차례로 온다)
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    queue.forEach(q => {
+      const t = ch.cases[q.c];
+      if (!all) {                                         // 약장에 나올 서랍: 맞는 서랍 + 가장 닮은 서랍 하나(셋째 단부터 둘) + 나머지는 아무거나
+        const others = ch.cases.filter(c => c.i !== q.c).map(c => ({ i: c.i, d: GG.diff(ch, q.c, c.i).length, r: rnd() }));
+        const near = others.slice().sort((a, b) => a.d - b.d || a.r - b.r).slice(0, L.n >= 3 ? 2 : 1).map(o => o.i);
+        const rest = shuffle(others.map(o => o.i).filter(i => near.indexOf(i) < 0));
+        q.cand = [q.c].concat(near, rest).slice(0, L.cand).sort((a, b) => a - b);
+      }
+      if (L.free) shuffle(GG.D.buckets.map(b => b.id).filter(b => t.cells[b].length)).slice(0, L.free).forEach(b => { q.asked[b] = true; });   // 거저 열려 있는 칸(증상이 있는 칸 가운데서)
+    });
+    const S = { ci, seed, lv: L.n, L, queue, pos: 0, beads: R.beads, coins: 0, rep: L.rep, streak: 0, top: 0, freeBook: !!(opt && opt.freeBook), phase: 'ask', log: [], cur: null };
     seat(S);
     return S;
   };
   function seat(S) {
     const q = S.queue[S.pos];
-    S.cur = { c: q.c, again: q.again, asked: Object.assign({}, q.asked), why: q.why, book: false, helped: q.again, spent: 0, picked: -1, ok: null, earn: 0, bonus: 0 };
+    S.cur = { c: q.c, again: q.again, cand: q.cand, asked: Object.assign({}, q.asked), why: q.why, book: false, helped: q.again, spent: 0, picked: -1, ok: null, earn: 0, bonus: 0 };
     S.phase = 'ask';
   }
   GG.chapter = S => GG.D.chapters[S.ci];
   GG.truth = S => GG.chapter(S).cases[S.cur.c];
+  // 지금 환자에게 약장에 나와 있는 서랍들
+  GG.cands = S => { const ch = GG.chapter(S); return S.cur.cand ? S.cur.cand.map(i => ch.cases[i]) : ch.cases; };
+  GG.whyCost = S => S.L.why;
   // 지금 차트에 보이는 것: 칸마다 { open: 물었는가, signs: 물은 칸의 증상 }
   GG.chart = S => {
     const t = GG.truth(S), out = {};
@@ -1320,13 +1357,14 @@ const ST = (() => {
     S.beads -= GG.RULE.ask; S.cur.spent += GG.RULE.ask; S.cur.asked[b] = true;
     return { b, signs: GG.truth(S).cells[b].slice(), cost: GG.RULE.ask };
   };
-  GG.canWhy = S => S.phase === 'ask' && !S.cur.why && S.beads >= GG.RULE.why;
+  GG.canWhy = S => S.phase === 'ask' && !S.cur.why && S.beads >= S.L.why;
   GG.why = S => {
     if (!GG.canWhy(S)) return null;
-    S.beads -= GG.RULE.why; S.cur.spent += GG.RULE.why; S.cur.why = true; S.cur.helped = true;
-    const t = GG.truth(S); return { why: t.why.slice(), cure: t.cure.slice(), cost: GG.RULE.why };
+    const cost = S.L.why;
+    S.beads -= cost; S.cur.spent += cost; S.cur.why = true; S.cur.helped = true;
+    const t = GG.truth(S); return { why: t.why.slice(), cure: t.cure.slice(), cost };
   };
-  GG.bookCost = S => (S.freeBook || S.cur.book) ? 0 : GG.RULE.book;
+  GG.bookCost = S => (S.freeBook || S.cur.book) ? 0 : S.L.book;
   GG.canBook = S => S.phase === 'ask' && S.beads >= GG.bookCost(S);
   GG.book = S => {
     if (!GG.canBook(S)) return null;
@@ -1338,7 +1376,7 @@ const ST = (() => {
   GG.pick = (S, di) => {
     if (S.phase !== 'ask') return null;
     const R = GG.RULE, ch = GG.chapter(S), cur = S.cur, t = ch.cases[cur.c];
-    if (!ch.cases[di]) return null;
+    if (!ch.cases[di] || (cur.cand && cur.cand.indexOf(di) < 0)) return null;
     cur.picked = di; cur.ok = di === cur.c; S.phase = 'verdict';
     const res = { ok: cur.ok, truth: t, picked: ch.cases[di], earn: 0, bonus: 0, again: cur.again, back: false, streak: S.streak, rep: S.rep, diff: [] };
     if (cur.ok) {
@@ -1351,7 +1389,7 @@ const ST = (() => {
       res.diff = GG.diff(ch, cur.c, di);
       if (!cur.again && S.rep > 0) {                         // 덧나서 하루 끝에 다시 온다. 물어 둔 칸은 기록에 남아 있다
         const asked = Object.assign({}, cur.asked);
-        S.queue.push({ c: cur.c, again: true, asked, why: cur.why });
+        S.queue.push({ c: cur.c, again: true, asked, why: cur.why, cand: cur.cand });
         res.back = true;
       }
     }
@@ -1373,7 +1411,7 @@ const ST = (() => {
       profit, fees, bonus, left, beads: S.beads, used: L.reduce((a, l) => a + l.spent, 0),
       seen: L.length, cured: L.filter(l => l.ok).length, wrong: L.filter(l => !l.ok).length,
       first: first.length, firstOk: first.filter(l => l.ok).length, solo: L.filter(l => l.ok && !l.helped).length,
-      top: S.top, closed: S.rep <= 0, pass: S.rep > 0 && profit >= R.pass,
+      top: S.top, closed: S.rep <= 0, pass: S.rep > 0 && profit >= R.pass, lv: S.lv,
     };
   };
   // 기록에 더한다: stats.rx[장/처방] = [본 횟수, 맞힌 횟수](다시 온 환자는 안 센다)
@@ -1406,10 +1444,10 @@ const ST = (() => {
   GG.bot = (S, know, rnd, style) => {
     const ch = GG.chapter(S), B = GG.D.buckets.map(b => b.id);
     const fits = c => { const v = GG.chart(S); return B.every(b => !v[b].open || key(v[b].signs) === key(c.cells[b])) && (!ch.free || c.dis.some(d => GG.truth(S).dis.indexOf(d) >= 0)); };
-    const known = () => ch.cases.filter(c => know.has(c.i) && fits(c));
-    const unknown = () => ch.cases.filter(c => !know.has(c.i));
+    const known = () => GG.cands(S).filter(c => know.has(c.i) && fits(c));
+    const unknown = () => GG.cands(S).filter(c => !know.has(c.i));
     const any = a => a[Math.floor(rnd() * a.length)];
-    if (style === 'why') { GG.why(S); const t = GG.truth(S); return GG.pick(S, know.has(t.i) ? t.i : any(ch.cases).i); }
+    if (style === 'why') { GG.why(S); const t = GG.truth(S); return GG.pick(S, know.has(t.i) ? t.i : any(GG.cands(S)).i); }
     if (style === 'all') B.forEach(b => GG.ask(S, b));
     if (style === 'ask') {
       for (let n = 0; n < 12; n++) {
@@ -1426,7 +1464,7 @@ const ST = (() => {
       }
     }
     const K = known(), U = unknown();
-    return GG.pick(S, (K.length ? any(K) : U.length ? any(U) : any(ch.cases)).i);
+    return GG.pick(S, (K.length ? any(K) : U.length ? any(U) : any(GG.cands(S))).i);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1438,7 +1476,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets;
 const KEY = 'gogae.v1';
-let db = { sound: true, buzz: true, aBelow: false, ch: {}, rx: {} };
+let db = { sound: true, buzz: true, aBelow: false, ch: {}, rx: {}, lvMode: 'auto', lv: {} };      // lvMode: 'auto'(맞춤) 또는 1~5 · lv[장] = 맞춤이 지금 잡고 있는 단
 const G = { S: null, busy: false, mark: false, off: {}, ovId: '', ovDone: null, res: null, pulse: GG.pulse([]), front: 0, pt: 0, shown: 0, say: 0 };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
@@ -1446,6 +1484,7 @@ const SEAL = '#cf3d2a', BAD = '#2c3d68', BRASS = ['#f6e3a4', '#cfa84f', '#8c6c26
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
+  if (db.lvMode !== 'auto' && !(db.lvMode >= 1 && db.lvMode <= GG.TOP)) db.lvMode = 'auto'; if (!db.lv || typeof db.lv !== 'object') db.lv = {};
   delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (d && d.db) db = Object.assign(db, d.db);
   JU.muted = !db.sound; JU.still = db.buzz === false;
@@ -1457,15 +1496,32 @@ const reads = a => a.map(x => KO[x] || '').join(' · ');
 const hk = x => `<b>${esc(x)}</b><i>${esc(KO[x] || '')}</i>`;
 const cellNote = b => JU.note(5 + D.bi[b]);            // 칸마다 제 음이 있다: 열두 칸이 다섯 음 음계로 두 옥타브 남짓
 
+// ---------- 난이도 ----------
+// 주소에 lv 가 있으면 그 단(검사 · 사진용), 단을 직접 골랐으면 그 단, 맞춤이면 장마다 따로 잡힌 단. 맞춤은 1단에서 시작한다(예전 규칙으로 이미 뗀 장은 3단에서)
+const fixedLv = () => Q.has('lv') ? GG.level(Q.get('lv')).n : db.lvMode === 'auto' ? 0 : GG.level(db.lvMode).n;
+const autoLv = ch => { const r = db.ch[ch.id]; return GG.level(db.lv[ch.id] || (r && r.pass ? 3 : 1)).n; };
+const lvOf = ch => fixedLv() || autoLv(ch);
+const lvName = n => `${n}단 ${GG.level(n).name}`;
+const lvText = L => `약장에 ${L.cand ? `서랍 ${L.cand}개만` : '그 장의 서랍 전부'} · ${L.free ? `차트 ${L.free}칸이 거저 열려 있음` : '차트는 다 비어 있음'} · 스승 ${L.why ? `구슬 ${L.why}알` : '거저'} · 의서 ${L.book ? `구슬 ${L.book}알` : '거저'} · 평판 ${L.rep}`;
+function drawLv() {
+  const m = fixedLv();
+  $('lvRow').innerHTML = '<span class="lbl">난이도</span>' + [0].concat(GG.LEVELS.map(L => L.n)).map(n => `<button class="pill lv" data-act="lv" data-lv="${n || 'auto'}" data-k="lv${n}" aria-pressed="${n === m}">${n ? lvName(n) : '맞춤'}</button>`).join('');
+  $('lvNote').innerHTML = m ? `<b>${lvName(m)}</b> · ${lvText(GG.level(m))}${m === GG.TOP ? ' (본디 규칙)' : ''}` : `<b>맞춤</b> · 장마다 1단에서 시작한다. 하루에 ${R.pass}냥을 넘기면 다음 날 한 단 오르고, 문을 닫거나 ${Math.ceil(R.pass * GG.FIT.down)}냥을 못 벌면 한 단 내린다. 지금 단은 장 이름 옆에 적혀 있다.`;
+}
+function drawChapters() {
+  const m = fixedLv();
+  $('chapters').innerHTML = D.chapters.map(ch => {
+    const r = db.ch[ch.id], top = r && (r.top || (r.pass ? GG.TOP : 0));
+    return `<li><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">${m ? '' : `<em class="lvtag">${lvName(autoLv(ch))}</em> · `}서랍 ${ch.cases.length}</span><span class="rec">${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
+  }).join('');
+}
+
 // ---------- 처음 화면 ----------
 function title() {
   ST.end('quit');                                          // 하루를 마감하기 전에 나오면 그만둔 판으로 남는다
   pulseStop(); G.S = null; G.busy = false; JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
-  $('chapters').innerHTML = D.chapters.map(ch => {
-    const r = db.ch[ch.id];
-    return `<li><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">서랍 ${ch.cases.length}</span><span class="rec">${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
-  }).join('');
+  drawLv(); drawChapters();
   $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   PD.note(); PD.sync();
 }
@@ -1480,7 +1536,7 @@ function padNote(st) {
 function start(ci) {
   JU.unlock();
   const ch = D.chapters[ci], rec = db.ch[ch.id], seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  G.S = GG.day(ci, seed, db, { freeBook: !(rec && rec.days) });
+  G.S = GG.day(ci, seed, db, { freeBook: !(rec && rec.days), lv: lvOf(ch) });
   ST.begin('gogae', { mode: ch.sub || '진료', name: ch.title, n: ci + 1 });      // 한의카드 플레이 통계(../kit/stats.js): 하루가 한 판
   G.shown = 0; G.busy = false; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
@@ -1495,11 +1551,11 @@ function setBeads() {
   Array.from($('beads').children).forEach((b, i) => b.classList.toggle('gone', i >= n));
   $('beadN').textContent = n; $('rod').classList.toggle('low', n <= 3);
 }
-const drawRep = () => { $('hudRep').innerHTML = '<span class="lbl">평판</span>' + Array.from({ length: R.rep }, (_, i) => `<i class="${i < G.S.rep ? '' : 'lost'}"></i>`).join(''); };
+const drawRep = () => { $('hudRep').innerHTML = '<span class="lbl">평판</span>' + Array.from({ length: G.S.L.rep }, (_, i) => `<i class="${i < G.S.rep ? '' : 'lost'}"></i>`).join(''); };
 const runHTML = S => S.streak > 0 ? `<span class="run" id="runN">연속 <b>${S.streak}</b></span>` : '';
 function drawHud() {
   const S = G.S, ch = GG.chapter(S);
-  $('hudCh').textContent = ch.title;
+  $('hudCh').innerHTML = `${esc(ch.title)} <small class="lvtag">${S.lv}단<span class="nm"> ${S.L.name}</span></small>`;
   $('hudWho').textContent = `환자 ${Math.min(S.pos + 1, S.queue.length)} / ${S.queue.length}`;
   drawRep();
   $('coinN').textContent = G.shown;
@@ -1526,14 +1582,14 @@ function whyHTML(t) {
 }
 function drawWhy() {
   const S = G.S, cur = S.cur;
-  $('btnWhy').disabled = S.phase !== 'ask' || cur.why || S.beads < R.why;
-  $('btnWhy').innerHTML = `스승께 병증 여쭙기<small>구슬 ${R.why}</small><kbd class="padonly">Y</kbd>`;
+  $('btnWhy').disabled = S.phase !== 'ask' || cur.why || S.beads < GG.whyCost(S);
+  $('btnWhy').innerHTML = `스승께 병증 여쭙기<small>${GG.whyCost(S) ? `구슬 ${GG.whyCost(S)}` : '거저'}</small><kbd class="padonly">Y</kbd>`;
   $('whyOut').innerHTML = cur.why ? whyHTML(GG.truth(S)) : '';
   $('whyRow').classList.toggle('told', cur.why);
 }
 function drawDrawers() {
   const S = G.S, ch = GG.chapter(S), end = S.phase === 'verdict';
-  $('drawers').innerHTML = ch.cases.map(c => `<button class="drawer${G.off[c.i] && !end ? ' off' : ''}${end ? (c.i === S.cur.c ? ' right' : c.i === S.cur.picked ? ' pulled' : ' dim') : ''}" data-d="${c.i}" data-k="d${c.i}"${end ? ' disabled' : ''}><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></button>`).join('');
+  $('drawers').innerHTML = GG.cands(S).map(c => `<button class="drawer${G.off[c.i] && !end ? ' off' : ''}${end ? (c.i === S.cur.c ? ' right' : c.i === S.cur.picked ? ' pulled' : ' dim') : ''}" data-d="${c.i}" data-k="d${c.i}"${end ? ' disabled' : ''}><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></button>`).join('');
   $('drawers').classList.toggle('marking', G.mark && !end);
   $('btnMark').setAttribute('aria-pressed', G.mark ? 'true' : 'false'); $('btnMark').disabled = end;
   note();
@@ -1612,7 +1668,7 @@ function ask(b) {
 }
 function askWhy() {
   const S = G.S; if (!S || S.phase !== 'ask' || S.cur.why) return;
-  if (!GG.canWhy(S)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${R.why}알은 있어야 여쭐 수 있다`); return; }
+  if (!GG.canWhy(S)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note(`구슬이 ${GG.whyCost(S)}알은 있어야 여쭐 수 있다`); return; }
   GG.why(S); ST.hint('스승');
   JU.play('wood', { f: JU.note(3), g: .4 }); JU.play('brush', { at: .05, g: .22, dur: .3 }); JU.feel('press'); JU.feel('brush', { at: .06 }); JU.play('pluck', { at: .12, f: JU.note(2), g: .26, dur: .9, vib: 5 }); JU.play('pluck', { at: .3, f: JU.note(5), g: .22, dur: .9, vib: 5 });
   drawWhy(); drawHud(); note();
@@ -1712,13 +1768,19 @@ async function endDay() {
   const S = G.S, r = GG.result(S), ch = GG.chapter(S);
   GG.note(db, S); ST.end(r.pass ? 'clear' : 'loss', { points: r.profit });
   const rec = db.ch[ch.id] || (db.ch[ch.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
-  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
+  // 「뗌」은 본디 규칙(맨 윗단)으로 통과했을 때만. 아랫단 통과는 가장 높이 통과한 단으로 남는다
+  const lv0 = S.lv, auto = !fixedLv(), lv1 = auto ? GG.adapt(lv0, r) : lv0;
+  if (r.pass) rec.top = Math.max(rec.top || (rec.pass ? GG.TOP : 0), lv0);
+  if (auto) db.lv[ch.id] = lv1;
+  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || (r.pass && lv0 === GG.TOP); save();
+  const lvLine = !auto ? `난이도 ${lvName(lv0)}(직접 고름).` : lv1 > lv0 ? `맞춤 난이도: 내일은 <b>${lvName(lv1)}</b>으로 오른다. ${lvText(GG.level(lv1))}.` : lv1 < lv0 ? `맞춤 난이도: 내일은 <b>${lvName(lv1)}</b>으로 내린다. ${lvText(GG.level(lv1))}.` : `맞춤 난이도: 내일도 ${lvName(lv0)} 그대로${r.pass ? '(맨 윗단)' : ''}.`;
   $('slip').hidden = true; G.busy = true; JU.rush = false;
   const nextCh = D.chapters[ch.i + 1];
   ov('end', `<h2>하루 마감 · ${esc(ch.title)}</h2>
     <p>환자 ${r.seen}명 가운데 <b>${r.cured}명</b>을 맞혔다${r.wrong ? `. 틀린 것 ${r.wrong}번` : ''}. 구슬은 ${r.used}알을 썼다.</p>
     <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd><dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
-    <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${r.pass ? `${R.pass}냥을 넘겼다. 이 장을 뗐다.` : r.closed ? '평판을 다 잃어 문을 닫았다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${r.pass ? `${R.pass}냥을 넘겼다. ${lv0 === GG.TOP ? '이 장을 뗐다.' : `${lvName(lv0)} 통과.`}` : r.closed ? '평판을 다 잃어 문을 닫았다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    <p class="fine" id="ldLv">${lvLine}</p>
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${r.pass && nextCh ? `<button class="big ghost" data-act="nextch" data-k="nextch">다음 장 · ${esc(nextCh.title)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">장 고르기</button></div>`);
   // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 남은 구슬이 한 알씩 엽전으로 → 합계에 쾅
   JU.play('drum', { f: 80, g: .7 }); JU.feel('drum');
@@ -1780,9 +1842,10 @@ function openHow() {
     <ol>
       <li>환자는 증상을 숨기고 있다. 차트의 <b>칸을 하나 누르면</b> 그 칸의 증상을 모두 말한다. 물을 때마다 <b>구슬 한 알</b>이 든다. 구슬은 하루에 ${R.beads}알뿐이다.</li>
       <li>무슨 약인지 알겠으면 약장에서 <b>서랍을 연다</b>. 맞으면 약값 ${R.fee}냥. 도움 없이 연달아 맞히면 덤이 ${R.combo}냥까지 붙는다.</li>
-      <li>틀리면 평판이 하나 깎이고, 그 환자는 덧나서 하루 끝에 다시 온다(이때 약값은 ${R.again}냥). 평판 ${R.rep}개를 다 잃으면 그날은 문을 닫는다.</li>
-      <li>모르겠으면 <b>스승께 병증을 여쭙거나</b>(구슬 ${R.why}알: 병증 이름과 치법을 알려 준다) <b>의서를 편다</b>(구슬 ${R.book}알: 그 장의 표를 다 본다. 장마다 첫날은 거저).</li>
-      <li>하루가 끝나면 남은 구슬도 한 알에 ${R.left}냥. <b>${R.pass}냥</b>을 벌면 그 장을 뗀 것이다.</li>
+      <li>틀리면 평판이 하나 깎이고, 그 환자는 덧나서 하루 끝에 다시 온다(이때 약값은 ${R.again}냥). 평판을 다 잃으면 그날은 문을 닫는다.</li>
+      <li>모르겠으면 <b>스승께 병증을 여쭙거나</b>(병증 이름과 치법을 알려 준다) <b>의서를 편다</b>(그 장의 표를 다 본다. 장마다 첫날은 거저). 드는 구슬은 난이도에 따라 다르다.</li>
+      <li>하루가 끝나면 남은 구슬도 한 알에 ${R.left}냥. <b>${R.pass}냥</b>을 벌면 그 단을 통과한 것이고, 맨 윗단에서 벌면 그 장을 뗀 것이다.</li>
+      <li><b>난이도</b>는 다섯 단이다. 처음 화면에서 「맞춤」을 고르면 장마다 1단에서 시작해 통과할 때마다 한 단씩 오르고, 크게 못 벌면 한 단 내린다. 단을 직접 골라 둘 수도 있다.${GG.LEVELS.map(L => `<br><b>${lvName(L.n)}</b> ${lvText(L)}`).join('')}</li>
     </ol>
     <p class="fine">서랍을 제쳐 두려면 「제쳐 두기」를 켜고 누르거나 마우스 오른쪽 단추를 누른다. 표시일 뿐 점수와는 상관없다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기, <b>B</b> 창 닫기, <b>X</b> 서랍 제쳐 두기, <b>Y</b> 스승께 여쭙기, <b>L</b> 차트로, <b>R</b> 약장으로, <b>+</b> 의서, <b>−</b> 놀이법. 차트 오른쪽 끝에서 더 가면 옆의 약장으로 건너간다.</p>
@@ -1798,6 +1861,7 @@ function openQuit() {
 const ACT = {
   how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.S.phase === 'ask') pulseStart(); },
+  lv(t) { const v = t.dataset.lv; db.lvMode = v === 'auto' ? 'auto' : GG.level(v).n; save(); JU.play('tick', { g: .14 }); JU.feel('tap'); drawLv(); drawChapters(); PD.sync(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); },
   dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },

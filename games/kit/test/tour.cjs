@@ -16,6 +16,7 @@ async function open(browser, g, opt, at) {
 const TOURS = {
   async *gogae(page) {
     yield 'title';
+    await page.click('#lvRow [data-lv="5"]');      // 서랍이 다 나오는 맨 윗단에서 잰다(맞춤은 1단에서 시작해 서랍이 셋뿐이다)
     await page.click('[data-bookch="8"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
     for (const ci of [0, 8]) {
       await page.click(`[data-ch="${ci}"]`); await page.waitForFunction(() => window.GOGAE.G.S && !window.GOGAE.G.busy);

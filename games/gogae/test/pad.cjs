@@ -16,7 +16,7 @@ async function run(browser, kind, id) {
   // 패드 이름을 보고 뒤집어 읽던 때의 padSwap 은 버려지고, 오른쪽 단추가 그대로 A 여야 한다.
   const xbox = /xbox/i.test(id);
   if (xbox) await page.addInitScript(() => { if (!localStorage.getItem('gogae.v1')) localStorage.setItem('gogae.v1', JSON.stringify({ padSwap: true })); });
-  await page.goto('file://' + PAGE + '?fast=1&seed=29');
+  await page.goto('file://' + PAGE + '?fast=1&lv=5&seed=29');
   const P = m => `[${kind}] ${m}`;
   // 단추 이름 → 표준 배열 번호(자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y
   const BTN = Object.assign({ L: 4, R: 5, minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15 }, { A: 1, B: 0, X: 3, Y: 2 });
