@@ -24,6 +24,10 @@ header{min-height:clamp(34px,4.6vh,44px);background:linear-gradient(90deg,#0f243
 #where{color:#ffe4ac;white-space:nowrap}
 #adaptive{font-size:.9em;color:#89dfce;margin-right:1em}@media(max-width:850px){#adaptive{display:none}}
 #cmd{padding-right:17px;justify-self:end;font-size:.9em;color:#adc8d9}
+#dualChip{margin-left:12px;border-radius:8px;border:1px solid #4d6c84;background:#13283c;color:#a9c3d4;white-space:nowrap;padding:4px 10px;font-size:.95em;font-weight:650}
+#dualChip.ask{border-color:#d9a94e;background:#3d2f12;color:#ffe1a2}
+#dualChip:hover,#dualChip:focus-visible{filter:brightness(1.25)}
+@media(max-width:680px){#dualChip{margin-left:4px;padding:3px 6px;font-size:11px}}
 #dock{display:grid;min-height:0;min-width:0;position:relative}
 iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#060d1d;outline:0}
 #wait{align-self:center;justify-self:center;z-index:1}
@@ -215,7 +219,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;b
 
 <section id="app" hidden><header>
 <button type="button" id="back" title="게임 선택으로 돌아가기 (M 또는 패드 −)"><svg aria-hidden="true" viewBox="0 0 16 16"><rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/><rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/></svg>게임 선택</button>
-<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><select id="rulesPick" title="규칙 버전. 고르면 그 버전의 규칙으로 게임을 다시 열어요. 진행 중인 원정은 이어하기로 이어져요." hidden></select><button id="rbook" type="button" hidden>각성 도감</button></span></header>
+<span id="where"></span><span id="cmd"><span id="adaptive" title="맞힌 연결은 잠시 쉬고, 놓친 연결은 다시 등장합니다.">맞춤 손패</span><span id="padBackNote">M　/　패드 −</span><button id="dualChip" type="button" hidden></button><a id="mahjongLink" href="./saam-mahjong.html" title="사암마작 · 48격 수련과 자유 대국" hidden>사암마작</a><button id="nightSwitch" type="button" title="사암야행과 기존 사암패 전환 (O)" hidden></button><select id="rulesPick" title="규칙 버전. 고르면 그 버전의 규칙으로 게임을 다시 열어요. 진행 중인 원정은 이어하기로 이어져요." hidden></select><button id="rbook" type="button" hidden>각성 도감</button></span></header>
 <div id="raidbar" hidden></div>
 <div id="dock"><span id="wait" role="status">게임 여는 중…</span></div></section>
 <div id="eclipse" hidden><section id="rbox" role="dialog" aria-label="각성 원정" aria-modal="true"></section></div>
@@ -2703,6 +2707,7 @@ frame.titleChanged=isTitle=>{if(active===frame)backNote(isTitle)};
      let daily=false;try{daily=!!read(book.key)?.run?.daily}catch{}
      modeNote.textContent=daily?'오늘의 고정 패':'맞춤 손패';
     };update();
+   rumbleWatch(view);
    view.addEventListener('keydown',backKey,true);
    view.focus();
   }catch{}
@@ -2780,6 +2785,44 @@ function switchSaam(){
  if(!active)openGame(7,false,rings)
 }
 get('nightSwitch').addEventListener('click',switchSaam);
+// A DualSense's fine haptics (games/kit/dual.js) have their switch on a game's first screen only. Left off there, or still
+// waiting for a click, they went unseen for a day of play (2026-12-26). The bar shows the same switch all through a game.
+const dualChip=get('dualChip');
+function dualFace(){
+ let f=null;
+ try{f=active?.side&&!active.hidden?active.contentWindow.DS?.face?.():null}catch{}
+ const show=!!f?.here;
+ if(dualChip.hidden===show)dualChip.hidden=!show;
+ if(!show)return;
+ if(dualChip.textContent!==f.label)dualChip.textContent=f.label;
+ if(dualChip.title!==f.say)dualChip.title=f.say;
+ if(dualChip.classList.contains('ask')!==!!f.ask)dualChip.classList.toggle('ask',!!f.ask)
+}
+dualChip.addEventListener('click',()=>{try{if(active?.side){active.contentWindow.DS?.go?.();active.contentWindow.focus()}}catch{}});
+// Chrome opens a page's sound, and the haptics that go by it, only after a press of the mouse or a key. A press on the bar
+// counts for the game below as well, but only the game's own window hears of it: tell the game.
+for(const type of ['pointerdown','keydown','click'])addEventListener(type,e=>{if(e.isTrusted)try{if(active?.side)active.contentWindow.DS?.poke?.()}catch{}},true);
+// A DualSense that has taken Chrome's rumble takes no fine haptics until it is woken or plugged in again. The decks rumble
+// the plain way: they leave word where the games look for it (feel.ds, "stale").
+let rumbleAt=-1e9;
+function rumbleWatch(view){
+ try{
+  const proto=view.GamepadHapticActuator?.prototype,plain=proto?.playEffect;
+  if(!plain||plain.watched)return;
+  proto.playEffect=Object.assign(function(...a){
+   const t=performance.now();
+   if(t-rumbleAt>3000)try{
+    if(Array.from(view.navigator.getGamepads?.()||[]).some(p=>p&&/dualsense|054c[^0-9a-f]+(product: *)?(0ce6|0df2)/i.test(p.id||''))){
+     rumbleAt=t;
+     const was=JSON.parse(localStorage.getItem('feel.ds'))||{};
+     if(!was.stale)localStorage.setItem('feel.ds',JSON.stringify({...was,stale:true}))
+    }
+   }catch{}
+   return plain.apply(this,a)
+  },{watched:true})
+ }catch{}
+}
+rumbleWatch(window);
 for(const [name,note] of ruleSets){const o=document.createElement('option');o.value=name;o.textContent='규칙 '+name+' · '+note;get('rulesPick').appendChild(o)}
 function switchRules(){
  const pick=get('rulesPick'),next=pick.value,i=selection;
@@ -2918,7 +2961,7 @@ function poll(t){
 function tick(t){
  if(!document.hidden){
   poll(t);
-  active?.raidUI?.draw();active?.journal?.pulse();if(active?.side)sideState();
+  active?.raidUI?.draw();active?.journal?.pulse();if(active?.side)sideState();dualFace();
   if(!active&&!get('logView').open&&(dirty||!reduced.matches&&t-lastDraw>49))paint(t)
  }
  requestAnimationFrame(tick);

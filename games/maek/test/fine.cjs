@@ -49,8 +49,16 @@ async function waiting(browser) {
 async function alone(browser) {
   const ctx = await sense.room(browser); await ctx.route(/\/(kit|maek)\/[a-z]+\.js$/, r => r.abort()); const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e))); await page.goto('https://games.test/maek/'); await wait(300); const r = await page.evaluate(() => { window.__sent.length = 0; choose(0); begin(); const k = window.__sent.filter(x => x[0] || x[1]).length; stop(); return [k, typeof DS]; }); ok(r[0] > 0 && r[1] === 'undefined' && !errs.length, '[홀로] 틀이 없어도 두 모터로 떤다 ' + r + errs); await ctx.close();
 }
+// 케이블로 꽂힌 듀얼센스를 꺼 두었으면 표의 값이 두 모터로 간다. 그 떨림을 받은 떨림판은 쉬므로, 받았다고 적어 둔다(../kit/dual.js 의 stale · 다음에 켤 때 깨운다)
+const shut = async browser => {
+  const ctx = await sense.room(browser), page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  await page.goto('https://games.test/none'); await page.evaluate(() => { localStorage.setItem('fake.heard', 1); localStorage.setItem('feel.ds', JSON.stringify({ off: true, route: false, two: false, v: 2 })); });
+  await page.goto('https://games.test/maek/'); await page.waitForFunction(() => window.DS && document.getElementById('glyph').textContent); await wait(200);
+  const rs = await round(page); await wait(80); const m = await page.evaluate(() => [DS.st, JSON.parse(localStorage.getItem('feel.ds')).stale]);
+  ok(rs.some(r => r.sent.length) && rs.every(r => !r.fine.length) && m[0] === 'off' && m[1] === true, '[끔] 꺼 둔 듀얼센스가 두 모터로 떨면 적어 둔다 ' + m); await ctx.close();
+};
 (async () => {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), t0 = Date.now();
-  await Promise.all([linked, plain, waiting, alone].map(f => f(browser).catch(e => ok(false, f.name + ' 멈춤: ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')))));
+  await Promise.all([linked, plain, waiting, alone, shut].map(f => f(browser).catch(e => ok(false, f.name + ' 멈춤: ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')))));
   await browser.close(); console.log(bad.length ? `fine 실패 ${bad.length}개 / 확인 ${n}개` : `fine ok · 확인 ${n}개 · ${((Date.now() - t0) / 1000).toFixed(0)}초`); process.exit(bad.length ? 1 : 0);
 })();

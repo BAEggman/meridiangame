@@ -315,7 +315,7 @@ function doors(E0, E1) {
   L.gates.forEach((g, i) => {
     const was = !HW.shut(L, E0, g.c), now = !HW.shut(L, E1, g.c); if (was === now) return; const el = G.els.g[i], m = JU.mid(el);
     if (now) { JU.punch(el, { s: 1.3, ms: 300 }); JU.burst(m.x, m.y, { n: 12, colors: g.look === 'ice' ? WATER : GOLD, speed: 170, life: 480, size: 2.8 }); if (!done) { JU.play(g.look === 'ice' ? 'melt' : 'unlock', { g: .3, at: .25 }); JU.feel(g.look === 'ice' ? 'thaw' : 'unbar', { at: .25 }); } }
-    else if (!done) { JU.play('thud', { g: .3, at: .05 }); JU.feel('deny', { at: .05 }); }
+    else if (!done) { JU.play('thud', { g: .3, at: .05 }); JU.feel('bump', { at: .05 }); }      // 문이 다시 닫혔다: 막힌 것이다(함께 쓰는 「안 되는 일」은 이 게임의 맥박 쿵 콩과 손에 닮았다)
     done = true;
   });
   L.tubes.forEach(T => Object.keys(T.lock).forEach(i => { const f = T.lock[i]; if (!!E0[f] === !!E1[f] || done) return; done = true; if (E1[f]) { JU.play('unlock', { g: .24, at: .25 }); JU.feel('unbar', { at: .25 }); } else { JU.play('thud', { g: .2, at: .05 }); } }));

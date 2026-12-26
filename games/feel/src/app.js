@@ -102,7 +102,7 @@ function verdict(g) {
 function gameUi() {
   const g = GAMES.find(x => x.id === G.game), own = Object.keys(NEW[g.id] || {}), el = $('gd'); if (!el) return;
   const evs = g.pulses ? PS.map(p => card('maek:' + p.han, 'pl', `<span class="nm">${esc(p.ko)}맥</span>`)) : own.map(n => card(`ev:${g.id}:${n}`, '', `<span class="nm">${esc(EV[g.id][n][0])}</span>`)).concat(g.use.map(n => card('ev:kit:' + n, 'shared', `<span class="nm">${esc(EV.kit[n][0])}</span>`)));
-  el.innerHTML = `<button id="scene" data-item="scene:${g.id}" data-k="scene"><span class="sh"><h2>${g.pulses ? rb('二十八脈', '이십팔맥') : esc(g.name)}</h2><p>한 장면을 처음부터 끝까지 이어서 느끼기 (${Math.round(sceneLen(g) / 1000)}초)</p><span class="leg"><span><i class="o"></i>예전 것</span><span><i class="n"></i>새것</span></span></span>${wv}<span id="cap" data-idle="${esc(verdict(g))}"></span>${mk('scene:' + g.id)}</button><div id="evs" data-z="evs">${evs.join('')}</div>`;
+  el.innerHTML = `<button id="scene" data-item="scene:${g.id}" data-k="scene"><span class="sh"><h2>${g.pulses ? rb('二十八脈', '이십팔맥') : esc(g.name)}</h2><p>한 장면을 처음부터 끝까지 이어서 느끼기 (${Math.round(sceneLen(g) / 1000)}초)</p><span class="leg"><span><i class="o"></i>예전 것</span><span><i class="n"></i>새것</span></span></span>${wv}<span id="cap" data-idle="${esc(verdict(g))}"></span>${mk('scene:' + g.id)}</button><div id="evs" data-z="evs"${evs.length > 30 ? ' class="many"' : ''}>${evs.join('')}</div>`;      // 떨림이 서른을 넘는 게임(살아 있는 활자)은 칸을 촘촘히
   lit(); if (!$('tab-games').hidden) repaint();
 }
 function rainUi() {
@@ -213,7 +213,7 @@ function act(a, el) {
   if (a === 'dev') return devUi(); if (a === 'result') return resUi(); if (a === 'close') return closeOv(); if (a === 'copy') return copy();
   if (a === 'wipe') { db.marks = {}; db.quiz = {}; save(); renderQi(); renderMaek(); gameUi(); if (G.tab === 'rain') rainUi(); lit(); return resUi(); }
   if (a === 'quiz') return quizOpen(el.dataset.g); if (a === 'quizgo') return quizGo(el.dataset.g, !!el.dataset.old); if (a === 'again') return quizPlay();
-  if (a === 'usb') return usbGo(); if (a === 'usb2') return usbGo(true); if (a === 'bt') return btGo(); if (a === 'test') return handTest(); if (a === 'plain') { if (GR.out === 'usb' || GR.out === 'bt') DS.go(); else GR.plain(); return devUi(); }
+  if (a === 'usb') return usbGo(); if (a === 'usb2') return usbGo(true); if (a === 'bt') return btGo(); if (a === 'test') return handTest(); if (a === 'plain') { if (GR.out === 'usb' || GR.out === 'bt') DS.rest(); else GR.plain(); return devUi(); }      // 견주려고 잠깐 끄는 것이다. 사이트의 다른 게임까지 꺼 두지 않는다
   if (a === 'slow') { db.slow = GR.slow = !GR.slow; save(); devUi(); return handTest(); }
   if (a === 'wake') return GR.wake().then(ok => { devUi({ wake: ok ? ['ok', '깨웠습니다. 다시 시험해 보세요.'] : ['err', '못 깨웠습니다. 케이블을 뺐다 꽂아 주세요.'] }); if (ok) handTest(); });
 }
