@@ -188,7 +188,7 @@ function emit(ms,s,w,id){
  chirp(ms,s,w);
  const out=engineOf(pad);if(!out||out.kind==='fine')return;
  try{
- engine=out.m;
+ engine=out.m;if(typeof DS!=='undefined'&&DS.mark)DS.mark(pad); // 듀얼센스가 모터 떨림을 받았다고 적어 둔다(../kit/dual.js 의 stale)
  const r=out.kind==='pulse'?out.m.pulse(Math.max(s,w)*gain(),ms):out.m.playEffect('dual-rumble',{duration:ms,startDelay:0,strongMagnitude:s*gain(),weakMagnitude:w*gain()});
  Promise.resolve(r).then(x=>{if(x===false||x==='preempted'||x==='not-supported')failOutput(id,x)},()=>failOutput(id))
  }catch{failOutput(id)}

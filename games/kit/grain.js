@@ -119,12 +119,13 @@
   GR.nin = () => pads().some(nin);
   // 듀얼센스에 모터 흉내 떨림을 한 번이라도 보내면 떨림판이 소리를 안 받는 일이 있다. 그래서 떨림판으로 잇는 중이거나(hold) 이었으면 그 패드에는 모터 떨림을 보내지 않는다
   const sony = p => /dualsense|054c[^0-9a-f]+(product: *)?(0ce6|0df2)/i.test(p.id || ''), fine = () => GR.out === 'usb' || GR.out === 'bt';
-  GR.sony = () => pads().some(sony); GR.hold = false;
+  GR.sony = () => pads().some(sony); GR.isSony = sony; GR.hold = false;
+  GR.rumbled = null;                                                    // 듀얼센스에 모터 떨림을 보냈을 때 부를 것(dual.js 가 적어 둔다: 그 뒤로는 깨우거나 다시 꽂아야 떨림판이 듣는다)
   const motors = () => fine() || GR.hold ? pads().filter(p => !sony(p)) : pads();
   const tracks = []; let timer = 0, lw = 0, lh = 0, sent = 0;
   function send(w, h, ms, x = [w, h]) {                                    // x: 닌텐도 방식 컨트롤러에 보낼 값
     if (root.__grain) root.__grain.push([Math.round(now()), +w.toFixed(2), +h.toFixed(2)]);
-    for (const p of motors()) try { const [a, b] = nin(p) ? x : [w, h], q = p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: a, strongMagnitude: b }); if (q && q.catch) q.catch(() => {}); } catch (e) { /* 떨지 못하는 기기 */ }
+    for (const p of motors()) try { const [a, b] = nin(p) ? x : [w, h], q = p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: a, strongMagnitude: b }); if (q && q.catch) q.catch(() => {}); if (GR.rumbled && sony(p)) GR.rumbled(p); } catch (e) { /* 떨지 못하는 기기 */ }
     lw = w; lh = h; sent = now();
   }
   function pump() {
