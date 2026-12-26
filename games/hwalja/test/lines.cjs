@@ -31,8 +31,11 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
       };
     }, { phone, flat });
     // ---------- 처음 화면: 빈 책장 · 반쯤 · 다 찍음 · 옅은 줄 ----------
-    const t = await p.evaluate(() => { const { LV, title } = HWALJA, db = HWALJA.db(); for (const [m, k, pale] of [['빈 책장', 0, 0], ['반쯤', 7, 0], ['열둘 옅게', 12, 1], ['다 찍음', 16, 0]]) { db.done = {}; LV.slice(0, k).forEach(L => { db.done[L.id] = { n: 1, pale: !!pale, runs: 1 }; }); title(); LT.title(m); } document.body.classList.add('padon'); padNote({ on: true, name: 'Pro Controller Extended Gamepad', flip: false }); LT.title('컨트롤러 안내'); document.body.classList.remove('padon'); db.done = {}; title(); return { res: LT.res, c: LT.c }; });
-    ok(t.res.length === 0 && t.c === 5, `${at} 처음 화면: ${[...new Set(t.res)].slice(0, 6).join(' | ')} (${t.res.length})`);
+    const t = await p.evaluate(() => { const { LV, SP, G, title } = HWALJA, db = HWALJA.db(); let want = 1;
+      // 책장마다: 빈 책장 · 반쯤 · 옅게 · 다 찍음(책장의 마지막 문장까지)
+      SP.forEach((q, i) => { const N = q.lv.length; for (const [m, k, pale] of [['빈 책장', 0, 0], ['반쯤', Math.ceil(N * .45), 0], ['옅게', Math.ceil(N * .75), 1], ['다 찍음', N, 0]]) { db.done = {}; q.lv.slice(0, k).forEach(j => { db.done[LV[j].id] = { n: 1, pale: !!pale, runs: 1 }; }); G.pg = i; title(); LT.title(`${i + 1}째 책장 ${m}`); want++; const v = document.getElementById('vols'), b = document.getElementById('book'); if (SP.length > 1) { Array.from(v.children).forEach((e, j, a) => { LT.put(m, LT.over(e, b)); if (a[j + 1]) LT.put(m, LT.hit(e, a[j + 1], 1)); Array.from(e.querySelectorAll('.c, small')).forEach(c => LT.put(m, LT.over(c, e, 1))); }); LT.put(m, LT.hit(v, document.getElementById('leaf'), 3)); } } });
+      G.pg = 0; db.done = {}; title(); document.body.classList.add('padon'); padNote({ on: true, name: 'Pro Controller Extended Gamepad', flip: false }); LT.title('컨트롤러 안내'); document.body.classList.remove('padon'); db.done = {}; title(); return { res: LT.res, c: LT.c, want }; });
+    ok(t.res.length === 0 && t.c === t.want && t.want >= 5, `${at} 처음 화면: ${[...new Set(t.res)].slice(0, 6).join(' | ')} (${t.res.length})`);
     // ---------- 판마다 끝까지 · 훈수 · 푼 창 ----------
     for (const id of await p.evaluate(() => HWALJA.LV.map(L => L.id))) {
       const r = await p.evaluate(async id => {
@@ -49,9 +52,22 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
       Object.keys(HW.SENT).filter(q => HW.SENT[q].ill && /脫/.test(q)).forEach(q => one(q, `<b class="ls">${sen(q)}</b> ${annot(HW.INFO[q][1] + '. 되돌린다.')}`, 'warn')); LV.forEach(L => { one(L.name, L.say); one(L.name + ' 훈수', L.h, 'tip'); one(L.name + ' 맞출 문장', `이 판에서 맞출 문장: ${L.ask.map(q => `<b class="ls">${sen(q)}</b>`).join(' ')}`, 'tip'); }); one('막힘', '내가 누구인지 적힌 문장이 없다. 되돌린다.', 'warn'); one('처음부터', '처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.');
       // 빛나는 문장이 다섯까지 서도 칸이 안 넘친다(열여섯 판에서 한꺼번에 서는 가장 많은 수를 센다)
       let most = 0; LV.forEach(L => { let s = HW.start(L); for (const d of ' ' + L.sol) { if (d !== ' ') s = HW.step(L, s, d).S; most = Math.max(most, new Set(HW.read(L, s.t).on.map(r => r.s)).size); } });
-      openBook(); LT.win('문장첩'); const deep = $('ovBody').scrollHeight - $('ovBody').clientHeight; ovClose(); openHow(); LT.win('놀이법'); ovClose(); G.hist.push(G.S); openQuit(); LT.win('묻는 창'); ovClose(); return { res: LT.res, c: LT.c, why: Object.keys(why).length, most, deep, cell: LT.cell, small: LT.small };
+      // 넓힌 책장: 말마다 그 말이 나올 수 있는 판(그 글자들이 다 있는 판) 가운데 가장 높은 판에서 세워 본다. 문장의 풀이 · 한 글자 다른 줄의 까닭 · 잘못 이은 짝 · 닫힌 문 · 막힌 쪽
+      const NEW = LV.map((L, j) => j).filter(j => !/^[ab]\d$/.test(LV[j].id)), cnt = a => a.reduce((m, c) => { m[c] = (m[c] || 0) + 1; return m; }, {}), can = (L, q) => { const w = cnt(L.w), n = cnt(Array.from(q)); return Object.keys(n).every(c => (w[c] || 0) >= n[c]); };
+      const tall = {}, jobs = {}; NEW.forEach(j => { open(j); tall[j] = $('board').getBoundingClientRect().height + $('lines').getBoundingClientRect().height; });
+      const add = (q, html, cls, only) => { const j = (only === undefined ? NEW.filter(j => can(LV[j], q)) : [only]).sort((a, b) => tall[b] - tall[a])[0]; if (j !== undefined) (jobs[j] = jobs[j] || []).push([q, html, cls]); return j; };
+      const mine = Object.keys(HW.SENT).filter(q => HW.SENT[q].p), bad = q => add(q, `<b class="ls no">${sen(q)}</b> ${annot(HW.why(q))}`, 'warn'); let said = 0;
+      mine.forEach(q => { if (add(q, `<b class="ls">${sen(q)}</b> ${annot(`${HW.INFO[q][1]}. ${HW.INFO[q][2]}.`)}`, 'lit') === undefined) LT.put(q, '를 세울 수 있는 판이 없다'); });
+      Object.keys(HW.WHY || {}).forEach(bad); const pair = mine.filter(q => q.includes('⇒')).map(q => q.split('⇒')); pair.forEach(a => pair.forEach(b => { const q = a[0] + '⇒' + b[1]; if (!HW.SENT[q]) bad(q); }));
+      // 한 글자만 바꾼 줄(말의 길이는 문장의 길이로 정해지므로 문장마다 판마다 하나씩)
+      NEW.forEach(j => mine.forEach(q => { if (!can(LV[j], q)) return; const c = Array.from(q); for (let i = 0; i < c.length; i++) for (const x of new Set(LV[j].w)) { const w = c.slice(); w[i] = x; const v = w.join(''); if (x !== c[i] && !HW.SENT[v] && !(HW.WHY || {})[v] && can(LV[j], v) && HW.near(v)) { add(v, `<b class="ls no">${sen(v)}</b> ${annot(HW.why(v))}`, 'warn', j); return; } } }));
+      NEW.forEach(j => Object.values(LV[j].door || {}).forEach(g => add('', `<b class="ls no">${rb(g.han, tabKo(g.han))}</b> ${annot(g.say || '이 문은 맞는 문장이 서야 열린다.')}`, 'warn', j)));
+      mine.filter(q => ['浮', '沈'].some(f => HW.SENT[q].f.indexOf(f) >= 0)).forEach(q => add(q, `<b class="ls ill">${sen(q)}</b> ${annot(HW.SENT[q].f.indexOf('浮') >= 0 ? '氣가 위로만 치민다. 아래로는 못 간다.' : '氣가 밑으로 꺼졌다. 위로는 못 간다.')}`, 'warn'));
+      Object.keys(jobs).forEach(j => { open(+j); jobs[j].forEach(([q, h, c]) => { one(`${LV[j].id} ${q}`, h, c); said++; }); });
+      let deep = 0; HWALJA.SP.forEach(q => { open(q.lv[0]); openBook(); const tabs = Array.from(document.querySelectorAll('#ovBody [data-act="bookpart"]')).map(b => b.dataset.p); (tabs.length ? tabs : ['']).forEach(t => { if (t) openBook(t); LT.win('문장첩 ' + LV[q.lv[0]].id[0] + t); deep = Math.max(deep, $('ovBody').scrollHeight - $('ovBody').clientHeight); }); ovClose(); });      // 책장마다, 부분마다
+      openHow(); LT.win('놀이법'); ovClose(); G.hist.push(G.S); openQuit(); LT.win('묻는 창'); ovClose(); return { res: LT.res, c: LT.c, why: Object.keys(why).length, most, deep, cell: LT.cell, small: LT.small, said, mine: mine.length };
     });
-    ok(s.res.length === 0 && s.c > 80 && s.why >= 9, `${at} 말: ${[...new Set(s.res)].slice(0, 6).join(' | ')} (${s.res.length} · 말 ${s.c})`); ok(phone || s.deep <= 1, `${at} 문장첩이 한눈에 들어온다(${s.deep}px 넘침)`);
+    ok(s.res.length === 0 && s.c > 80 && s.why >= 9 && s.said >= s.mine * 2, `${at} 말: ${[...new Set(s.res)].slice(0, 6).join(' | ')} (${s.res.length} · 말 ${s.c} · 넓힌 책장의 말 ${s.said})`); ok(phone || s.deep <= 1, `${at} 문장첩이 한눈에 들어온다(${s.deep}px 넘침)`);
     ok(s.cell >= (phone ? 26 : 50) && s.small >= 9.5, `${at} 칸 ${s.cell.toFixed(0)}px · 활자의 독음 ${s.small.toFixed(1)}px`); console.log(`  ${label}: 가장 작은 칸 ${s.cell.toFixed(0)}px · 독음 ${s.small.toFixed(1)}px · 한꺼번에 서는 문장 ${s.most}`);
     ok(errs.length === 0, `${at} 오류 없음 ` + errs.slice(0, 2).join(' | '));
     await ctx.close();
