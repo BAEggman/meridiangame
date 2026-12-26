@@ -1,10 +1,10 @@
 // 판 풀이 찾기: node test/solve.cjs [판 이름…] — 가장 짧은 풀이, 켜지는 문장, 그 문장을 하나씩 끄면 정말 안 풀리는지
 const fs = require('fs'), path = require('path'), vm = require('vm');
-for (const f of ['core.js', 'levels.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), { filename: f });
+for (const f of require('./src.cjs').map(f => f + '.js')) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), { filename: f });
 const want = process.argv.slice(2).filter(a => a[0] !== '-'), deep = process.argv.includes('--ban'), show = process.argv.includes('--show');
 const draw = (L, s) => { const g = Array.from({ length: L.H }, () => Array(L.W).fill('· ')); const put = (c, x) => { g[Math.floor(c / L.W)][c % L.W] = x; };
   L.wall.forEach((w, i) => w && put(i, '██')); L.tubes.forEach((T, k) => { T.cells.forEach((c, i) => put(c, s.d[k][i] ? (T.k === '血' ? '● ' : T.k === '津' ? '○ ' : '◎ ') : T.tear[i] ? 'x ' : '= ')); if (T.pot >= 0) put(T.pot, '솥'); if (T.end >= 0) put(T.end, T.organ[0]); });
-  if (L.sea >= 0) put(L.sea, '海'); s.p.forEach(c => put(c, '~~')); s.o.forEach(c => put(c, '瘀')); s.t.forEach((c, i) => put(c, L.fix[i] ? L.w[i] : L.w[i])); if (s.me >= 0) put(s.me, '@ '); return g.map(r => r.join('')).join('\n'); };
+  if (L.sea >= 0) put(L.sea, '海'); s.p.forEach(c => put(c, '~~')); s.o.forEach(c => put(c, '瘀')); s.t.forEach((c, i) => put(c < 0 ? -1 - c : c, L.w[i])); if (s.me >= 0) put(s.me, '@ '); return g.map(r => r.join('')).join('\n'); };
 for (const raw of HW.LEVELS) {
   if (want.length && !want.includes(raw.id)) continue;
   const L = HW.parse(raw), t = Date.now(), r = HW.solve(L, { max: +process.env.MAX || 3e6 });
