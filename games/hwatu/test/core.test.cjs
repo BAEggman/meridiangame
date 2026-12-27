@@ -180,8 +180,15 @@ for (const n of [2, 3, 4]) {
   }
 }
 { // 거간: 자리가 커질수록 패를 더 안다 · 넷이 칠 때 여우는 족보에, 오소리는 약군에 밝다
-  ok([0, 299, 300, 1499, 1500, 5999, 6000, 1e9].map(YK.roomFor).join() === '0,0,1,1,2,2,3,3', '자리는 엽전 300 · 1,500 · 6,000냥에서 열림');
-  ok(YK.ROOMS.every((r, i) => i === 0 || (r.unit > YK.ROOMS[i - 1].unit && r.open > YK.ROOMS[i - 1].open && r.k > YK.ROOMS[i - 1].k)) && YK.ROOMS[0].open === 0 && YK.ROOMS[0].k === 0, '자리: 점당 엽전 · 문턱 · 거간 솜씨가 차례로 큼');
+  ok([0, 299, 300, 1499, 1500, 5999, 6000, 29999, 30000, 1e9].map(YK.roomFor).join() === '0,0,1,1,2,2,3,3,4,4', '자리는 엽전 300 · 1,500 · 6,000 · 30,000냥에서 열림');
+  ok(YK.ROOMS.every((r, i) => i === 0 || (r.unit > YK.ROOMS[i - 1].unit && r.open > YK.ROOMS[i - 1].open && r.k > YK.ROOMS[i - 1].k && r.w > YK.ROOMS[i - 1].w)) && YK.ROOMS[0].open === 0 && YK.ROOMS[0].k === 0 && YK.ROOMS[0].w === 0, '자리: 점당 엽전 · 문턱 · 거간 솜씨 · 꾀가 차례로 큼');
+  { // 다섯째 자리 「감영」: 거간이 모든 패를 알고 늘 수를 읽는다. 아는 정도가 오르는 폭은 자리가 오를수록 줄어든다(로그 곡선)
+    const top = YK.ROOMS[YK.ROOMS.length - 1], ks = YK.ROOMS.map(r => r.k), step = ks.slice(1).map((k, i) => k - ks[i]);
+    ok(YK.ROOMS.length === 5 && top.k === 1 && top.w === 1 && top.unit === 500, '다섯째 자리: 모든 패를 알고(k 1) 늘 수를 읽음(w 1) · 점당 500냥');
+    ok(step.every((v, i) => !i || v < step[i - 1]), '거간의 아는 정도가 오르는 폭이 점점 줄어듦: ' + step.map(v => v.toFixed(2)).join(' · '));
+    for (const taste of [0, 1]) { const S = YK.newRound(D, 9, { taste, room: 4, players: 4 }); ok(S.skill === 1 && S.skill2 === 1 && S.wit === 1 && S.sets.every(st => st.cards.every(c => YK.knows(S, 1, c) && YK.knows2(S, 1, c))), '감영의 너구리는 판의 모든 패를 안다'); }
+    ok(YK.newRound(D, 9, { room: 0 }).wit === 0 && YK.newRound(D, 9, { room: 2, oppWit: .3 }).wit === .3, '난전의 거간은 수를 읽지 않음 · 가늠할 때는 꾀를 따로 줄 수 있음');
+  }
   for (const taste of [0, 1]) YK.ROOMS.forEach((r, i) => {
     const S = YK.newRound(D, 5, { taste, room: i }), t = YK.TASTE[taste];
     ok(Math.abs(S.skill - (t.skill + (1 - t.skill) * r.k)) < 1e-9 && Math.abs(S.skill2 - (t.skill2 + (1 - t.skill2) * r.k)) < 1e-9 && S.unit === r.unit, r.name + ': 거간 솜씨와 점당 엽전');
@@ -195,6 +202,100 @@ for (const n of [2, 3, 4]) {
   ok(S.sets.every(st => st.cards.every(c => YK.knows(S, 0, c) === (c % 2 === 0) && !YK.knows2(S, 0, c))), '가늠용: 아는 약재를 정해 줄 수 있음');
 }
 
+// 3-3b. 꾀(수읽기 · 2026-12-27 밤): 큰 자리의 거간은 버릴 패를 가리고, 족보를 끊고, 고를 가려 부른다. 난전(꾀 0)은 예전 그대로다(3-2 의 지문)
+{
+  const full = { know: 1, know2: 1, skill: 1, skill2: 1 };
+  // 판을 비우고 패를 원하는 자리에 놓는다(모두 더미로 모은 뒤 꺼내 쓴다)
+  const bare = (seed, opt) => { const S = YK.newRound(D, seed, Object.assign({ first: 1, chen: false }, full, opt)); S.stock = [].concat(S.stock, S.floor, ...S.hands); S.floor = []; S.hands = S.hands.map(() => []); return S; };
+  const put = (S, zone, cards) => { cards.forEach(c => { const i = S.stock.indexOf(c); assert.ok(i >= 0, '더미에 있는 패여야 함'); S.stock.splice(i, 1); zone.push(c); }); };
+  const cats = (S, c) => YK.marks(S, c).cats;
+  // ① 같은 만큼 알 때 수를 읽는 쪽이 더 이기고 더 번다 · 고는 goMax 번까지만
+  let w = 0, l = 0, pts = 0, goMax = 0; const M = 400;
+  for (let i = 0; i < M; i++) {
+    const S = YK.autoRound(D, 9000 + i * 11, Object.assign({ first: i % 2, wit: 0, oppWit: 1 }, full)), p = YK.payout(S);
+    goMax = Math.max(goMax, S.goes[1]);
+    if (S.winner === 1) { w++; pts += p.pts; } else if (S.winner === 0) { l++; pts -= p.pts; }
+  }
+  ok(w > l + M * .06 && pts > 0, `다 아는 둘이 붙으면 수를 읽는 쪽이 더 이김: ${w} 대 ${l} · 판당 ${(pts / M).toFixed(1)}점`);
+  ok(goMax === YK.WIT.goMax && goMax === 3, '수를 읽는 거간은 고를 세 번까지만 부름(배수가 끝없이 불지 않게)');
+  // ② 보이는 것만 쓴다: 더미와 남의 손패를 뒤섞어도 고르는 수가 같다
+  let same = 0, seenPos = 0;
+  for (let s = 1; s <= 24; s++) {
+    const mk = () => YK.newRound(D, 6100 + s * 19, Object.assign({ first: s % 2, wit: 1, oppWit: 1 }, full));
+    const A = mk(), B = mk(); let guard = 0;
+    while (!A.over && guard++ < 200) {
+      const who = A.turn;
+      if (who === 1 && (A.phase === 'play' || A.phase === 'flip')) {
+        const hidden = YK.shuffle(B.stock.concat(B.hands[0]), YK.rng(s * 1000 + guard)), nS = B.stock.length;
+        B.stock = hidden.slice(0, nS); B.hands[0] = hidden.slice(nS);
+        A.rng = YK.rng(55 + guard); B.rng = YK.rng(55 + guard);
+        const pick = S => JSON.stringify(S.phase === 'play' ? [YK.aiPlay(S, 1), YK.aiGo(S, 1)] : [YK.aiFlip(S, 1), YK.aiGo(S, 1)]);
+        seenPos++; if (pick(A) === pick(B)) same++;
+        B.stock = A.stock.slice(); B.hands[0] = A.hands[0].slice();
+        A.rng = YK.rng(77 + guard); B.rng = YK.rng(77 + guard);
+      }
+      for (const S of [A, B]) { if (S.phase === 'play') YK.aiTurn(S, who); else if (S.phase === 'flip') YK.resolve(S, who, YK.aiFlip(S, who)); else if (S.phase === 'go') YK.decide(S, who, YK.aiGo(S, who)); }
+    }
+  }
+  ok(seenPos > 200 && same === seenPos, `거간은 더미 · 남의 손패를 들여다보지 않음: ${seenPos}번의 차례에서 숨은 패를 뒤섞어도 같은 수`);
+  // ③ 고 · 스톱: 고를 부른 상대가 있으면 바로 스톱(잡으면 두 배) · 상대가 코앞이면 스톱 · 상대가 멀고 내 패가 넉넉하면 고
+  {
+    const S = bare(6201, { oppWit: 1 }), plain = S.stock.filter(c => YK.plain(S, c));
+    put(S, S.hands[1], plain.slice(0, 5)); put(S, S.hands[0], plain.slice(5, 10)); put(S, S.piles[1], plain.slice(10, 10 + S.R.countFrom - 1));
+    ok(YK.aiGo(S, 1) === true, '상대가 멀고(0점) 장 수 점수가 코앞이면 고');
+    S.goes[0] = 1; ok(YK.aiGo(S, 1) === false, '고를 부른 상대가 있으면 바로 스톱');
+    S.goes[0] = 0; S.goes[1] = 3; ok(YK.aiGo(S, 1) === false, '이미 세 번 불렀으면 스톱');
+    S.goes[1] = 0; S.hands[1] = []; ok(YK.aiGo(S, 1) === false, '낼 패가 없으면 스톱');
+    const T = bare(6202, { oppWit: 1 }), set = T.sets.filter(x => x.cards.length === 4).slice(0, 2);
+    put(T, T.piles[0], set[0].cards.concat(set[1].cards)); put(T, T.hands[1], T.stock.slice(0, 5)); put(T, T.hands[0], T.stock.slice(0, 5)); put(T, T.piles[1], T.stock.filter(c => YK.plain(T, c)).slice(0, T.R.countFrom - 1));
+    ok(YK.score(T, 0).total >= 6 && YK.aiGo(T, 1) === false, '상대가 여섯 점을 넘었으면 스톱');
+  }
+  // ④ 버리기: 먹을 것이 없을 때 값진 패(光)는 쥐고, 아무도 못 받아먹을 맨 패를 내려놓는다 · 손에 짝이 있으면 그 한 장을 먼저 깐다
+  {
+    let done = 0;
+    for (let seed = 6300; seed < 6400 && done < 5; seed++) {
+      const S = bare(seed, { oppWit: 1 }), L = S.lights.filter(c => S.stock.includes(c));
+      const dead = S.sets.find(x => x.cards.length === 4 && x.cards.every(c => YK.plain(S, c)));      // 맨 패 넷인 약군: 석 장을 상대가 먹었으면 넷째 장은 아무도 못 받아먹는다
+      if (L.length < 3 || !dead) continue;
+      put(S, S.piles[0], dead.cards.slice(0, 3)); put(S, S.hands[1], [L[0], dead.cards[3]]); put(S, S.hands[0], S.stock.slice(0, 8));
+      const m = YK.aiPlay(S, 1); ok(m.target === null && m.card === dead.cards[3], '光은 쥐고, 죽은 맨 패를 버림');
+      done++;
+    }
+    ok(done >= 3, '버리기 판을 셋 넘게 봄');
+    let pairs = 0;
+    for (let seed = 6400; seed < 6500 && pairs < 5; seed++) {
+      const S = bare(seed, { oppWit: 1 }), sets = S.sets.filter(x => x.cards.length === 4 && x.cards.every(c => YK.plain(S, c)));
+      if (sets.length < 2) continue;
+      put(S, S.hands[1], [sets[0].cards[0], sets[0].cards[1], sets[1].cards[0]]); put(S, S.hands[0], S.stock.filter(c => S.gOf[c] !== sets[0].g && S.gOf[c] !== sets[1].g).slice(0, 8));
+      const m = YK.aiPlay(S, 1); ok(m.target === null && S.gOf[m.card] === sets[0].g, '손에 짝이 있는 패를 먼저 깔아 다음 차례에 도로 먹음');
+      pairs++;
+    }
+    ok(pairs >= 3, '손에 짝이 있는 판을 셋 넘게 봄');
+  }
+  // ⑤ 끊기: 같은 값의 두 패 가운데 상대의 띠 석 장을 채워 줄 패를 걷어 간다(꾀가 없으면 먼저 보이는 것을 먹는다)
+  {
+    let cut = 0;
+    for (let seed = 6500; seed < 6900 && cut < 4; seed++) {
+      const S = bare(seed, { oppWit: 1 });
+      const st = S.sets.find(x => x.cards.length === 4 && x.cards.filter(c => cats(S, c).length === 1 && !S.light[c] && !S.pair[c]).length >= 2 && x.cards.some(c => YK.plain(S, c))); if (!st) continue;
+      const rib = st.cards.filter(c => cats(S, c).length === 1 && !S.light[c] && !S.pair[c]), t1 = rib[0], t2 = rib.find(c => cats(S, c)[0] !== cats(S, t1)[0]), h = st.cards.find(c => YK.plain(S, c)); if (t2 === undefined) continue;
+      const c1 = cats(S, t1)[0], feed = S.stock.filter(c => S.gOf[c] !== st.g && cats(S, c).length === 1 && cats(S, c)[0] === c1 && !S.light[c] && !S.pair[c]).slice(0, 2); if (feed.length < 2) continue;
+      put(S, S.piles[0], feed); put(S, S.floor, [t2, t1]); put(S, S.hands[1], [h]);
+      ok(YK.gain(S, 1, h, t1) === YK.gain(S, 1, h, t2) && YK.gain2(S, 1, h, t1) > YK.gain2(S, 1, h, t2) + .3, '끊기: 예전 셈으로는 값이 같은 두 패 가운데 상대의 띠를 채워 줄 패가 더 값짐');
+      ok(YK.bestTake(S, 1, h, false).t === t2 && YK.bestTake(S, 1, h, true).t === t1 && YK.aiPlay(S, 1).target === t1, '끊기: 수를 읽는 거간은 그 패를 걷어 감');
+      cut++;
+    }
+    ok(cut >= 2, '끊기 판을 둘 넘게 봄');
+  }
+  // ⑥ 족보에 다가선 만큼(hope): 띠 두 장 · 약군 두 장 · 光을 쥐면 오르고, 남이 채울 패를 먹어 버리면 사라진다
+  {
+    const S = bare(6901), st = S.sets.find(x => x.cards.length === 4);
+    ok(YK.hope(S, 0) === 0 && YK.hope(S, 1) === 0, '먹은 패가 없으면 0');
+    put(S, S.piles[1], st.cards.slice(0, 2)); const two = YK.hope(S, 1); ok(two >= .5, '약군 두 장');
+    put(S, S.piles[0], st.cards.slice(2, 4)); ok(YK.hope(S, 1) < two, '남은 두 장을 상대가 먹으면 그 약군의 바람은 사라짐');
+  }
+}
+
 // 3-4. 약재 장부 → 얼마나 더 나와야 하나
 {
   const now = 30000000, day = 1440, nd = (r, t) => YK.needOf(r, t === undefined ? now : t), near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -202,17 +303,45 @@ for (const n of [2, 3, 4]) {
   ok(near(nd([0, 0, 0, 1, 0]), .4) && near(nd([0, 0, 0, 3, 0]), .6) && near(nd([0, 0, 0, 9, 0]), .8), '깔렸는데 못 이은 약재: 판이 늘수록 더(.4 ~ .8)');
   ok(near(nd([0, 0, 1, 0, 0]), .6) && near(nd([0, 0, 2, 5, 0]), .8), '이름표를 보고서만 이은 약재 .6');
   ok(nd([0, 2, 0, 0, 0]) === 2 && nd([2, 3]) === 2 && nd([1, 1, 0, 0, now]) === .5, '틀리거나 놓친 것이 남았으면 틀림 − 혼자 이음 ÷ 2(예전 셈)');
-  ok(Math.abs(nd([1, 0, 0, 0, now]) + .35) < 1e-9, '막 혼자 이은 약재는 덜(−.35)');
-  ok(Math.abs(nd([1, 0, 0, 0, now - 1.5 * day])) < 1e-9 && nd([1, 0, 0, 0, now - 30 * day]) > .39, '하루 반이면 보통으로, 한 달이면 다시 자주(+.4)');
-  ok(nd([3, 0, 0, 0, now - 1.5 * day]) < -.2 && nd([3, 0, 0, 0, now - 6 * day]) < 1e-9 && nd([9, 0, 0, 0, now - 30 * day]) < -.1, '여러 번 이은 약재는 더 오래 덜 나옴');
-  let prev = -1; for (let d = 0; d <= 40; d++) { const v = nd([2, 0, 0, 0, now - d * day]); ok(v >= prev - 1e-9 && v >= -.35 - 1e-9 && v <= .4 + 1e-9, '날이 지날수록 돌아옴'); prev = v; }
-  ok(nd([4, 0]) > 0 && nd([4, 0]) <= .4, '때를 모르는 예전 기록은 오래된 것으로 봄');
+  // 혼자 이어 본 약재: 이은 횟수가 많을수록 덜(−횟수 ÷ (횟수 + 1)) · 날이 지나면 0 으로 돌아오되 0 을 넘지 않는다(2026-12-27 밤에 바꿈: 예전에는 횟수와 상관없이 −.35 였고 +.4 까지 올라갔다)
+  ok(near(nd([1, 0, 0, 0, now]), -.5) && near(nd([2, 0, 0, 0, now]), -2 / 3) && near(nd([3, 0, 0, 0, now]), -.75) && near(nd([10, 0, 0, 0, now]), -10 / 11), '막 혼자 이은 약재: 한 번 −.5 · 두 번 −.67 · 세 번 −.75 · 열 번 −.91');
+  for (let d = 1; d < 30; d++) ok(nd([d + 1, 0, 0, 0, now]) < nd([d, 0, 0, 0, now]) && nd([d + 1, 0, 0, 0, now - 3 * day]) < nd([d, 0, 0, 0, now - 3 * day]), '많이 이어 본 약재일수록 덜 나옴(' + d + '번 · 사흘 뒤에도)');
+  ok(near(YK.weight(nd([1, 0, 0, 0, now])), 1 / 2) && near(YK.weight(nd([3, 0, 0, 0, now])), 1 / 4) && near(YK.weight(nd([9, 0, 0, 0, now])), 1 / 10) && YK.weight(nd([99, 0, 0, 0, now])) === .06, '무게 = 1 ÷ (1 + 이은 횟수) · 가장 작게는 .06');
+  ok(YK.weight(0) === 1 && YK.weight(undefined) === 1 && near(YK.weight(.4), 1.6) && YK.weight(9) === 7, '무게: 기록 없으면 1 · 못 이은 약재는 더 크게 · 일곱 배까지');
+  ok(near(nd([1, 0, 0, 0, now - 1.5 * day]), -.25) && nd([1, 0, 0, 0, now - 30 * day]) === 0 && nd([1, 0, 0, 0, now - 300 * day]) === 0, '하루 반이면 반쯤 돌아오고, 한 달이면 보통(0) · 더 자주 나오지는 않음');
+  ok(nd([3, 0, 0, 0, now - 1.5 * day]) < -.5 && nd([3, 0, 0, 0, now - 6 * day]) < -.3 && nd([9, 0, 0, 0, now - 30 * day]) < -.6, '여러 번 이은 약재는 더 오래 덜 나옴');
+  for (const d of [1, 2, 5, 12]) { let prev = -1; for (let t = 0; t <= 400; t += 2) { const v = nd([d, 0, 0, 0, now - t * day]); ok(v >= prev - 1e-9 && v >= -d / (d + 1) - 1e-9 && v <= 0, '날이 지날수록 0 으로 돌아옴'); prev = v; } }
+  ok(nd([4, 0]) < 0 && nd([4, 0]) > -.3, '때를 모르는 예전 기록은 오래된 것으로 봄');
   // 패 고르기: need 가 큰 약재는 더, 작은 약재는 덜 나온다
   const need = {}, seen = [0, 0, 0], size = [0, 0, 0];
   D.herbs.forEach((h, i) => { need[h.h] = [-.35, 0, .8][i % 3]; size[i % 3]++; });
   for (let s = 1; s <= 300; s++) YK.buildDeck(D, YK.rng(s * 31), need, { six: s % 6 }).cards.forEach(c => seen[c % 3]++);
   const rate = seen.map((x, i) => x / size[i]);
   ok(rate[2] > rate[1] * 1.25 && rate[1] > rate[0] * 1.15, '덜 이은 약재가 더 자주, 이어 본 약재가 덜 나옴: ' + rate.map(x => (x / 300 * 100).toFixed(1) + '%').join(' · '));
+  { // 많이 이어 본 약재일수록 덜: 한 번 · 세 번 · 열 번 이은 약재가 섞여 있을 때 나오는 몫이 그 차례로 줄어든다
+    const nd2 = {}, seen2 = [0, 0, 0, 0], size2 = [0, 0, 0, 0], cnts = [0, 1, 3, 10];
+    D.herbs.forEach((h, i) => { const k = i % 4; size2[k]++; if (cnts[k]) nd2[h.h] = YK.needOf([cnts[k], 0, 0, 0, now], now); });
+    for (let s = 1; s <= 400; s++) YK.buildDeck(D, YK.rng(s * 37), nd2, { six: s % 6 }).cards.forEach(c => seen2[c % 4]++);
+    const r2 = seen2.map((x, i) => x / size2[i] / 400 * 100);
+    ok(r2[0] > r2[1] * 1.2 && r2[1] > r2[2] * 1.15 && r2[2] > r2[3] * 1.1 && r2[0] > r2[3] * 2, '이은 횟수(0 · 1 · 3 · 10번)가 많을수록 덜 나옴: ' + r2.map(x => x.toFixed(1) + '%').join(' · '));
+  }
+  { // 장부가 있으면 약재가 많은 약군이 그만큼 자주 뽑힌다: 약재 넷뿐인 약군과 스무 가지가 넘는 약군의 약재가 나오는 몫이 예전처럼 벌어지지 않는다
+    const flat = {}; D.herbs.forEach(h => { flat[h.h] = -.5; });                       // 모두 한 번씩 이어 본 사람
+    const run = nd3 => { const f = new Array(D.herbs.length).fill(0); for (let s = 1; s <= 600; s++) YK.buildDeck(D, YK.rng(s * 41), nd3, { six: s % 6 }).cards.forEach(c => f[c]++); return f; };
+    const special = new Set(); D.six.forEach(x => x.ch.forEach(i => D.chans[i].herbs.forEach(h => special.add(h)))); D.bad.concat(D.good).forEach(b => { special.add(b.a); special.add(b.b); }); (D.chen || []).forEach(h => special.add(h));
+    const mean = (f, pred) => { const xs = D.herbs.map((h, i) => i).filter(i => !special.has(i) && pred(D.groups[D.herbs[i].g[0]].herbs.length)); return xs.reduce((a, i) => a + f[i], 0) / xs.length / 600 * 100; };
+    const f0 = run({}), f1 = run(flat), old = mean(f0, n => n >= 4 && n <= 6) / mean(f0, n => n >= 20), neu = mean(f1, n => n >= 4 && n <= 6) / mean(f1, n => n >= 20);
+    ok(old > 3 && neu < old * .6, '큰 약군의 약재도 고르게: 작은 약군(4 ~ 6가지)의 약재 ÷ 큰 약군(20가지 넘음)의 약재 ' + old.toFixed(1) + '배 → ' + neu.toFixed(1) + '배');
+    // 나쁜 짝 23쌍 가운데 일곱 쌍씩에 끼는 川烏頭 · 草烏: 장부가 있으면 짝 수로 나눠 뽑아 덜 나온다. 많이 이어 보았으면 더 덜 나온다
+    const id = name => D.herbs.findIndex(h => h.h === name), wu = id('川烏頭'), many = Object.assign({}, flat); many['川烏頭'] = YK.needOf([12, 0, 0, 0, now], now);
+    const f2 = run(many);
+    ok(wu >= 0 && f1[wu] < f0[wu] * .93 && f2[wu] < f1[wu] * .7, '川烏頭가 나온 판: 장부 없음 ' + (f0[wu] / 6).toFixed(0) + '% → 모두 한 번씩 이은 사람 ' + (f1[wu] / 6).toFixed(0) + '% → 그것만 열두 번 이은 사람 ' + (f2[wu] / 6).toFixed(0) + '%');
+    // 六陳 다섯을 많이 이어 보았으면 六陳이 드는 판이 준다(넷에 한 번꼴까지)
+    const chenNeed = {}; D.chen.forEach(h => { chenNeed[D.herbs[h].h] = YK.needOf([8, 0, 0, 0, now], now); });
+    let c0 = 0, c1 = 0; for (let s = 1; s <= 600; s++) { if (YK.newRound(D, s * 43, {}).chenOn) c0++; if (YK.newRound(D, s * 43, { need: chenNeed }).chenOn) c1++; }
+    ok(c0 > 150 && c1 < c0 * .45 && c1 > 20, '六陳이 드는 판: 장부 없음 ' + (c0 / 6).toFixed(0) + '% → 다섯을 여덟 번씩 이은 사람 ' + (c1 / 6).toFixed(0) + '%');
+    for (let s = 1; s <= 60; s++) ok(JSON.stringify(YK.buildDeck(D, YK.rng(s * 47), {}, { six: s % 6 })) === JSON.stringify(YK.buildDeck(D, YK.rng(s * 47), undefined, { six: s % 6 })), '장부가 비어 있으면 없는 것과 같은 패');
+  }
   // 내 앞으로: 손패 · 바닥 · 더미의 장 수는 그대로, 덜 이은 약재가 짝과 마주 놓인다
   let front = [0, 0], pairs = 0, rounds = 0;
   for (const n of [2, 4]) for (let s = 1; s <= 150; s++) {

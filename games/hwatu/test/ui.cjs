@@ -416,18 +416,21 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
 
   // 14. 자리: 가진 엽전으로 열리고 · 점당 엽전과 거간 솜씨가 달라지고 · 모자라면 내려가고 · 다시 모으면 돌아간다
   page = await open(browser, desk, 4242, Object.assign({}, FRESH, { money: 1730, rounds: 31, wins: 19, room: 2 }), YANG);
-  ok(await page.locator('#rooms [data-room]').count() === 4 && (await page.locator('#rooms [data-room]:disabled').evaluateAll(a => a.map(e => e.dataset.room))).join() === '3' && await page.getAttribute('#rooms .on', 'data-room') === '2', '자리: 1,730냥이면 객주까지 열리고 도가는 닫힘');
+  ok(await page.locator('#rooms [data-room]').count() === 5 && (await page.locator('#rooms [data-room]:disabled').evaluateAll(a => a.map(e => e.dataset.room))).join() === '3,4' && await page.getAttribute('#rooms .on', 'data-room') === '2', '자리: 다섯 자리 · 1,730냥이면 객주까지 열리고 도가 · 감영은 닫힘');
+  ok(/감영 500냥/.test(await page.textContent('[data-room="4"]')) && /30,000냥부터/.test(await page.textContent('[data-room="4"]')), '자리: 다섯째 자리 감영(점당 500냥 · 30,000냥부터): ' + await page.textContent('[data-room="4"]'));
+  ok(await page.evaluate(() => { const r = document.getElementById('rooms'); return r.scrollWidth <= r.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; }), '자리: 다섯 단추가 옆으로 넘치지 않음');
   ok(/6,000냥부터/.test(await page.textContent('[data-room="3"]')) && /6,000냥/.test(await page.textContent('#roomNote')) && /엽전 1,730냥 · 31판 19승/.test(await page.textContent('#best')), '자리: 다음 자리가 열리는 엽전을 알려 줌: ' + await page.textContent('#roomNote'));
   await page.click('[data-room="1"]');
   ok(await page.evaluate(() => window.__yk.db().room) === 1 && await page.getAttribute('#rooms .on', 'data-room') === '1', '자리: 약전 골목을 고름');
   await page.click('[data-act="start"]'); await idle(page);
-  let rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, skill: S.skill, skill2: S.skill2, hud: document.getElementById('hudStake').textContent, money: document.getElementById('hudMoney').textContent }; });
-  ok(rm.room === 1 && rm.unit === 5 && Math.abs(rm.skill - .72) < 1e-9 && Math.abs(rm.skill2 - .51) < 1e-9 && /약전 골목 · 점당 5냥/.test(rm.hud) && /1,730냥/.test(rm.money), '자리: 약전 골목 판(점당 5냥 · 거간 솜씨 .72 / .51) ' + JSON.stringify(rm));
+  let rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, skill: S.skill, skill2: S.skill2, wit: S.wit, hud: document.getElementById('hudStake').textContent, money: document.getElementById('hudMoney').textContent }; });
+  ok(rm.room === 1 && rm.unit === 5 && Math.abs(rm.skill - .772) < 1e-9 && Math.abs(rm.skill2 - .601) < 1e-9 && rm.wit === .43 && /약전 골목 · 점당 5냥/.test(rm.hud) && /1,730냥/.test(rm.money), '자리: 약전 골목 판(점당 5냥 · 거간 솜씨 .772 / .601 · 꾀 .43) ' + JSON.stringify(rm));
   // 판을 이 결과로 끝낸다: who 가 한 약군을 다 모아 났다
   const finish = (who, money, pick) => page.evaluate(([who, money, pick]) => {
     const { G, YK, db, ovEnd } = window.__yk, S = G.S, set = S.sets.find(x => x.cards.length === 4).cards;
     [S.stock, S.floor].concat(S.hands, S.piles).forEach(a => { for (let i = a.length - 1; i >= 0; i--) if (set.includes(a[i])) a.splice(i, 1); });
     S.piles.forEach(p => { p.length = 0; }); S.piles[who].push(...set);
+    ['shakes', 'goes', 'fines', 'mission'].forEach(k => { S[k] = S[k].map(() => 0); });      // 거간이 먼저 두다 흔들었거나 고를 불렀어도 이 결과만 남긴다
     db().money = money; if (pick !== null) db().room = pick;
     YK.end(S, who); G.run++; ovEnd();
     const p = YK.payout(S), o = document.getElementById('ovBody');
@@ -449,15 +452,32 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   e = await finish(0, 5990);
   ok(e.money === 6005 && /도가/.test(e.note) && e.up, '자리: 6,000냥을 넘기면 도가가 열림');
   await page.click('#ovBody [data-act="up"]'); await idle(page);
-  rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room, skill: S.skill, hud: document.getElementById('hudStake').textContent }; });
-  ok(rm.room === 3 && rm.unit === 100 && rm.pick === 3 && Math.abs(rm.skill - .94) < 1e-9 && /도가 · 점당 100냥/.test(rm.hud), '자리: 옮기기를 누르면 도가(점당 100냥)에서 새 판 ' + JSON.stringify(rm));
+  const seat = () => page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room, skill: S.skill, skill2: S.skill2, wit: S.wit, hud: document.getElementById('hudStake').textContent }; });
+  rm = await seat();
+  ok(rm.room === 3 && rm.unit === 100 && rm.pick === 3 && Math.abs(rm.skill - .944) < 1e-9 && rm.wit === .86 && /도가 · 점당 100냥/.test(rm.hud), '자리: 옮기기를 누르면 도가(점당 100냥)에서 새 판 ' + JSON.stringify(rm));
+  // 다섯째 자리 감영: 30,000냥에 열리고, 거간이 모든 패를 알고 늘 수를 읽는다
+  e = await finish(0, 29900);
+  ok(e.money === 30200 && /감영/.test(e.note) && /열렸어/.test(e.note) && e.up, '자리: 30,000냥을 넘기면 감영이 열림: ' + e.note);
+  await page.click('#ovBody [data-act="up"]'); await idle(page);
+  rm = await seat();
+  ok(rm.room === 4 && rm.unit === 500 && rm.pick === 4 && rm.skill === 1 && rm.skill2 === 1 && rm.wit === 1 && /감영 · 점당 500냥/.test(rm.hud), '자리: 감영(점당 500냥 · 거간이 모든 패를 앎 · 늘 수를 읽음) ' + JSON.stringify(rm));
+  e = await finish(1, 30200);
+  ok(e.coins[0] === -1500 && e.money === 28700 && /도가/.test(e.note), '자리: 감영에서 3점을 지면 1,500냥 · 도가로 내려감: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 3 && rm.unit === 100 && rm.pick === 4, '자리: 다음 판은 도가 · 골라 둔 자리는 감영 그대로');
   e = await finish(1, 6005);
   ok(e.coins[0] === -300 && e.money === 5705 && /객주/.test(e.note), '자리: 도가에서 3점을 지면 300냥 · 객주로 내려감: ' + e.note);
   rm = await nextRound(); ok(rm.room === 2 && rm.unit === 20, '자리: 다음 판은 객주');
   e = await finish(1, 40);
   ok(e.money === 50 && e.loans === 1 && /꿔 줬어/.test(e.text) && /난전/.test(e.note), '자리: 밑천이 떨어지면 50냥을 꾸고 난전으로');
   await page.click('#ovBody [data-act="title"]');
-  ok((await page.locator('#rooms [data-room]:disabled').count()) === 3 && await page.getAttribute('#rooms .on', 'data-room') === '0', '자리: 처음 화면에 난전만 열려 있음');
+  ok((await page.locator('#rooms [data-room]:disabled').count()) === 4 && await page.getAttribute('#rooms .on', 'data-room') === '0', '자리: 처음 화면에 난전만 열려 있음');
+  // 묶은 파일(index.html) 안에서도 수를 읽는 거간이 돈다: 감영에서 다 아는 가상 플레이어와 서른 판. 한 수를 고르는 데 걸리는 시간도 본다(느려지면 차례가 굼떠 보인다)
+  const sim = await page.evaluate(() => {
+    const { YK, D } = window.__yk, t0 = performance.now(); let w = 0, l = 0, turns = 0, go = 0;
+    for (let i = 0; i < 30; i++) { const S = YK.autoRound(D, 880 + i * 7, { room: 4, know: 1, know2: 1, wit: 1, first: i % 2 }); turns += S.turnNo; go = Math.max(go, S.goes[1]); if (S.winner === 0) w++; else if (S.winner > 0) l++; }
+    return { w, l, go, ms: (performance.now() - t0) / turns };
+  });
+  ok(sim.w + sim.l >= 27 && sim.w >= 7 && sim.l >= 7 && sim.go <= 3 && sim.ms < 25, `감영: 다 아는 사람과 거간이 서른 판을 비슷하게 나눠 가짐(${sim.w} 대 ${sim.l}) · 고는 세 번까지 · 한 차례에 ${sim.ms.toFixed(1)}ms`);
   ok(page.errs.length === 0, '자리: 콘솔 오류 없음: ' + page.errs.join(' | '));
   await page.context().close();
 
@@ -467,7 +487,7 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   page = await open(browser, desk, 4242, Object.assign({}, FRESH, { it: book, ledAt: Date.now() }), YANG);
   ok(/약재 387가지 가운데 혼자 이어 본 것 1 · 아직 못 이은 것 2 · 틀린 것이 남은 것 2/.test(await page.textContent('#ledNote')), '장부: 첫 화면의 한 줄: ' + await page.textContent('#ledNote'));
   const nd = await page.evaluate(() => window.__yk.need());
-  ok(Math.abs(nd[H(0)] + .35) < .01 && Math.abs(nd[H(1)] - .6) < 1e-9 && nd[H(2)] === 2 && Math.abs(nd[H(3)] - .5) < 1e-9 && nd[H(4)] === 2 && Object.keys(nd).length === 5, '장부: 혼자 이은 약재는 덜(−.35) · 못 이은 약재 · 틀린 약재는 더 ' + JSON.stringify(nd));
+  ok(Math.abs(nd[H(0)] + .75) < .01 && Math.abs(nd[H(1)] - .6) < 1e-9 && nd[H(2)] === 2 && Math.abs(nd[H(3)] - .5) < 1e-9 && nd[H(4)] === 2 && Object.keys(nd).length === 5, '장부: 세 번 혼자 이은 약재는 덜(−.75 = 넷에 한 번꼴) · 못 이은 약재 · 틀린 약재는 더 ' + JSON.stringify(nd));
   await page.click('[data-act="ledger"]');
   ok(/약재 장부/.test(await page.textContent('#ovBody h2')) && /1\/387/.test(await page.textContent('#ovBody h2')), '장부 창 제목: ' + await page.textContent('#ovBody h2'));
   ok(await page.locator('#ovBody .bk.led > div').count() === D.groups.length && await page.locator('#ovBody .bk.led .m').count() === D.groups.reduce((a, g) => a + g.herbs.length, 0), '장부 창: 약군 ' + D.groups.length + ' · 약재 자리 ' + D.groups.reduce((a, g) => a + g.herbs.length, 0));

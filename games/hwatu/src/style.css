@@ -328,6 +328,7 @@ body.shaking #hand .card:not(.sel){filter:brightness(.82)}
   body.n4 .side.op .who .pts{font-size:14px}
   body.n4 .side.op .who .face{font-size:15px}
   .pill small{display:inline;margin-left:4px}
+  .pill[data-room] small{display:none}      /* 좁은 화면: 다섯 자리가 두 줄에 들어가게 「N냥부터」는 접는다(다음에 열릴 자리의 문턱은 바로 아래 글에 있다) */
   .panel{padding:16px 14px}
   .next{bottom:-16px;margin:14px -14px -16px;padding:10px 14px 14px}
 }

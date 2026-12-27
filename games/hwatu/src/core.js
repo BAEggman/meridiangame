@@ -29,29 +29,39 @@ YK.ruleOf = n => Object.assign({}, YK.RULE, YK.TABLE[n] || YK.TABLE[2]);
 YK.SEAT = [{ d: 0, d2: 0 }, { d: 0, d2: 0 }, { d: -.1, d2: .15 }, { d: .1, d2: -.1 }];
 // 자리: 가진 엽전이 open 냥이 되면 열리고, 모자라면 다시 닫힌다. unit = 점당 엽전.
 //   k = 그 자리의 거간이 패를 얼마나 더 잘 아는가(0 이면 판의 솜씨 그대로, 1 이면 모든 패를 안다: 솜씨 + (1 − 솜씨) × k)
+//   w = 꾀: 차례마다 수를 읽을 확률(0 이면 예전 그대로 가장 큰 것을 먹고 아무 패나 버린다, 1 이면 늘 읽는다 — 아래 「꾀」)
+//   k · w 는 로그 곡선이다: log₅(자리 번호) = 0 · .43 · .68 · .86 · 1. 오르는 폭이 .43 · .25 · .18 · .14 로 점점 줄고, 다섯째 자리에서 모든 패를 알고 늘 수를 읽는다.
+//   그래서 「반을 이기려면 약재를 얼마나 알아야 하나」도 자리마다 로그 곡선으로 오른다(README 의 표 · node test/rooms.cjs 로 다시 잰다)
 YK.ROOMS = [
-  { name: '난전', unit: 1, open: 0, k: 0, note: '길가에 편 자리야. 누구나 앉을 수 있어.' },
-  { name: '약전 골목', unit: 5, open: 300, k: .3, note: '약방이 늘어선 골목이야. 거간들이 패를 좀 더 알아.' },
-  { name: '객주', unit: 20, open: 1500, k: .6, note: '큰 장사꾼이 묵는 집이야. 띠 · 光 · 짝까지 챙기는 거간이 많아.' },
-  { name: '도가', unit: 100, open: 6000, k: .85, note: '약령시에서 가장 큰 판이야. 거간들이 거의 모든 패를 알아.' }
+  { name: '난전', unit: 1, open: 0, k: 0, w: 0, note: '길가에 편 자리야. 누구나 앉을 수 있어.' },
+  { name: '약전 골목', unit: 5, open: 300, k: .43, w: .43, note: '약방이 늘어선 골목이야. 거간들이 패를 좀 더 알고, 버릴 패도 가려.' },
+  { name: '객주', unit: 20, open: 1500, k: .68, w: .68, note: '큰 장사꾼이 묵는 집이야. 띠 · 光 · 짝까지 챙기고 네 족보를 끊으러 와.' },
+  { name: '도가', unit: 100, open: 6000, k: .86, w: .86, note: '약령시의 큰 판이야. 거간들이 거의 모든 패를 알고 수를 읽어.' },
+  { name: '감영', unit: 500, open: 30000, k: 1, w: 1, note: '약령시를 연 감영이야. 나라에 올릴 약재를 가리는 자리라 거간이 모든 패를 알아. 거의 다 알아야 이겨.' }
 ];
 YK.roomFor = money => YK.ROOMS.reduce((best, r, i) => money >= r.open ? i : best, 0);      // 지금 엽전으로 앉을 수 있는 가장 큰 자리
 // ---------- 약재 장부 → 얼마나 더 나와야 하나 ----------
 // r = [혼자 이은 횟수, 틀리거나 놓친 횟수, 이름표를 보고 이은 횟수, 내 앞에 깔렸는데 못 이은 판 수, 마지막으로 혼자 이은 때(분)] · now 도 분.
 // 돌려주는 값(need): 0 이 보통. 0 보다 크면 더 자주, 작으면 덜 나온다(YK.buildDeck 의 w, YK.lean 의 차례).
 //   한 번도 안 깔린 약재 0 · 깔렸는데 못 이은 약재 .4 ~ .8(깔린 판이 늘수록) · 이름표를 보고서만 이은 약재 .6
-//   혼자 이어 본 약재: 막 이었으면 −.35, 날이 지나면 0 을 지나 +.4 까지 돌아온다(잊을 만하면 다시). 이은 횟수가 늘수록 천천히 돌아온다(반감기 1.5일 → 3 → 6 … 60일)
-//   틀리거나 놓친 것이 남아 있으면(틀림 − 혼자 이음 ÷ 2) 그 값이 위의 것보다 클 때 그 값(예전 셈 그대로)
+//   혼자 이어 본 약재: 이은 횟수가 많을수록 덜 나온다 — 막 이었을 때 −횟수 ÷ (횟수 + 1): 한 번 −.5 · 두 번 −.67 · 세 번 −.75 · 다섯 번 −.83 · 열 번 −.91
+//     (buildDeck 의 무게로는 1 ÷ (1 + 횟수): 한 번 이은 약재는 반, 세 번은 넷에 한 번, 열 번은 열하나에 한 번꼴)
+//     날이 지나면 잊는 만큼 0(보통)으로 돌아온다. 이은 횟수가 늘수록 천천히 돌아온다(반감기 1.5일 → 3 → 6 … 60일). 0 을 넘어 더 자주 나오지는 않는다
+//     (2026-12-27 까지는 횟수와 상관없이 −.35 였고 며칠 뒤에는 +.4 까지 올라가, 이어 본 약재가 안 본 약재보다 더 자주 돌아왔다)
+//   틀리거나 놓친 것이 남아 있으면(틀림 − 혼자 이음 ÷ 2) 그 값이 위의 것보다 클 때 그 값
 YK.needOf = function (r, now) {
   if (!r) return 0;
   const d = r[0] || 0, w = r[1] || 0, h = r[2] || 0, s = r[3] || 0, t = r[4] || 0;
   let v;
   if (d > 0) {
     const days = t ? Math.max(0, (now - t) / 1440) : 30, half = Math.min(60, 1.5 * Math.pow(2, Math.min(6, d - 1))), keep = Math.pow(.5, days / half);
-    v = keep >= .5 ? -.35 * (2 * keep - 1) : .4 * (1 - 2 * keep);
+    v = -(d / (d + 1)) * keep;
+    if (v > -.02) v = 0;                                   // 다 잊은 것은 장부에 없는 것과 같게
   } else v = Math.max(s ? Math.min(.8, .3 + .1 * s) : 0, h ? .6 : 0);
   return Math.max(v, w - d * .5);
 };
+// need → 패를 고를 때의 무게(1 이 보통)
+YK.weight = v => !v ? 1 : v >= 0 ? 1 + Math.min(4, v) * 1.5 : Math.max(.06, 1 + v);
 YK.DAN = ['홍단', '청단', '초단'];                     // 띠의 빛깔. 자료의 갈래 차례(炒法 · 炙法 · 其他)와 같다
 YK.TASTE = [
   { name: '이름표 판', label: true, skill: .6, skill2: .3, note: '바닥 패에는 약군 이름표와 띠 · 光이 보여. 손패가 무엇인지만 떠올리면 돼.' },
@@ -64,8 +74,17 @@ YK.TASTE = [
 YK.buildDeck = function (D, rng, need, opt) {
   need = need || {}; opt = opt || {};
   const R = YK.RULE;
-  // need: 약재 이름 → 얼마나 더 나와야 하나. 0 보다 크면 더 자주(틀렸거나 아직 못 이은 약재 · 4 에서 일곱 배), 0 보다 작으면 덜(혼자 이어 본 약재 · 가장 적게는 다섯에 한 번꼴)
-  const w = h => { const v = need[D.herbs[h].h] || 0; return v >= 0 ? 1 + Math.min(4, v) * 1.5 : Math.max(.2, 1 + v); };
+  // need: 약재 이름 → 얼마나 더 나와야 하나. 0 보다 크면 더 자주(틀렸거나 아직 못 이은 약재 · 4 에서 일곱 배), 0 보다 작으면 덜(혼자 이어 본 약재 · 가장 적게는 열여섯에 한 번꼴)
+  const w = h => YK.weight(need[D.herbs[h].h]), led = Object.keys(need).length > 0;
+  const pickW = (arr, wt) => {                           // 무게대로 하나 고른다(무게가 모두 1 이면 pick 과 같은 것을 고르고, 무작위 수도 한 번만 쓴다)
+    const ws = arr.map(wt); if (ws.every(x => x === 1)) return pick(arr, rng);
+    let r = rng() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < arr.length - 1 && (r -= ws[k]) > 0) k++;
+    return arr[k];
+  };
+  // 짝의 무게: 둘 가운데 더 많이 이어 본 쪽. 장부가 있으면 그 약재가 낀 짝의 수로 나눈다
+  //   (나쁜 짝 23쌍 가운데 川烏頭 · 草烏가 일곱 쌍씩이라, 고르게 뽑으면 그 둘이 세 판에 한 번씩 꼭 들어왔다)
+  const inPairs = {}; if (led) D.bad.concat(D.good).forEach(b => { inPairs[b.a] = (inPairs[b.a] || 0) + 1; inPairs[b.b] = (inPairs[b.b] || 0) + 1; });
+  const pw = b => led ? Math.min(w(b.a) / inPairs[b.a], w(b.b) / inPairs[b.b]) : 1;
   const big = [], small = [];
   D.groups.forEach((g, i) => (g.herbs.length >= 4 ? big : small).push(i));
   const size = g => D.groups[g].herbs.length >= 4 ? 4 : 2;
@@ -83,14 +102,17 @@ YK.buildDeck = function (D, rng, need, opt) {
   lights.forEach(want);
   if (opt.chen && D.chen) D.chen.forEach(h => { if (fits([h])) want(h); });      // 六陳이 드는 판: 패가 있는 다섯을 모두 넣는다(무작위 수는 쓰지 않는다)
   const badOk = D.bad.filter(b => fits([b.a, b.b]));
-  const seedBad = pick(badOk.length ? badOk : D.bad, rng);
+  const seedBad = pickW(badOk.length ? badOk : D.bad, pw);                        // 꼭 넣는 나쁜 짝 · 좋은 짝도 덜 이어 본 것부터
   [seedBad.a, seedBad.b].forEach(want);
-  if (rng() < R.goodSeed) { const ok = D.good.filter(b => fits([b.a, b.b])); if (ok.length) { const s = pick(ok, rng); [s.a, s.b].forEach(want); } }
+  const goodLean = led ? Math.max(.25, Math.min(1, Math.max(...D.good.map(b => Math.min(w(b.a), w(b.b)))))) : 1;      // 좋은 짝을 모두 많이 이어 보았으면 일부러 넣는 판도 줄인다
+  if (rng() < R.goodSeed * goodLean) { const ok = D.good.filter(b => fits([b.a, b.b])); if (ok.length) { const s = pickW(ok, pw); [s.a, s.b].forEach(want); } }
   let total = chosen.reduce((s, g) => s + size(g), 0);
   const smalls = rng() < .5 && total + 4 <= R.total ? YK.shuffle(small.filter(g => !chosen.includes(g)), rng).slice(0, 2) : [];
   total += smalls.length * 2;
   const pool = big.filter(g => !chosen.includes(g));
-  const gw = g => D.groups[g].herbs.reduce((s, h) => s + w(h), 0) / D.groups[g].herbs.length;
+  // 약군을 고르는 무게. 장부가 없으면 약군마다 같게(약재 무게의 평균 = 1). 장부가 있으면 약재 무게의 합:
+  //   약재가 많은 약군이 그만큼 자주 뽑혀야 약재 하나하나가 고르게 나온다(평균으로 고르면 약재 넷뿐인 약군의 약재가 스물일곱인 약군의 약재보다 일곱 배 자주 나왔다)
+  const gw = g => D.groups[g].herbs.reduce((s, h) => s + w(h), 0) / (led ? 1 : D.groups[g].herbs.length);
   while (total < R.total && pool.length) {
     let sum = pool.reduce((s, g) => s + gw(g), 0), r = rng() * sum, k = 0;
     while (k < pool.length - 1 && (r -= gw(pool[k])) > 0) k++;
@@ -105,7 +127,7 @@ YK.buildDeck = function (D, rng, need, opt) {
     const take = h => { if (cards.length < n && !used.has(h) && !cards.includes(h)) cards.push(h); };
     (force[g] || []).forEach(take);
     const rest = YK.shuffle(D.groups[g].herbs.slice(), rng);
-    rest.forEach(h => { if (paired.has(h) && rng() < .5) take(h); });
+    rest.forEach(h => { if (paired.has(h) && rng() < .5 * Math.min(1, w(h))) take(h); });      // 짝이 있는 약재를 먼저 넣되, 많이 이어 본 것은 그만큼 덜
     const key = {}; rest.forEach(h => { key[h] = w(h) * rng(); });               // 틀린 약재일수록 앞에 오기 쉽게(값을 먼저 정해 두어야 어디서 돌려도 같은 패가 나온다)
     rest.sort((a, b) => key[b] - key[a]).forEach(take);
     cards.forEach(h => { used.add(h); gOf[h] = g; });
@@ -135,12 +157,14 @@ YK.newRound = function (D, seed, opt) {
   const R = YK.ruleOf(n);
   if (opt.events === false) { R.events = false; R.bak = false; R.chen = R.meth = R.top = 0; R.mission = 1; }
   // 六陳이 드는 판인가: 씨앗으로 정한다(패를 고르는 무작위 수는 건드리지 않아, 六陳이 안 드는 판의 나눔은 예전과 같다)
-  const chenOn = !!(R.chen && D.chen && (opt.chen === undefined || opt.chen === null ? YK.hash(seed, 60606) < R.chenRate : opt.chen));
+  //   六陳 다섯을 이미 많이 이어 보았으면 그만큼 드물게 든다(장부의 무게 평균 · 넷에 한 번꼴까지만 줄인다)
+  const chenLean = opt.need && D.chen ? Math.max(.25, Math.min(1, D.chen.reduce((a, h) => a + YK.weight(opt.need[D.herbs[h].h]), 0) / D.chen.length)) : 1;
+  const chenOn = !!(R.chen && D.chen && (opt.chen === undefined || opt.chen === null ? YK.hash(seed, 60606) < R.chenRate * chenLean : opt.chen));
   const rng = YK.rng(seed), deck = YK.buildDeck(D, rng, opt.need, Object.assign({}, opt, { chen: chenOn }));
   const taste = YK.TASTE[opt.taste || 0], room = YK.ROOMS[opt.room || 0] || YK.ROOMS[0], up = v => v + (1 - v) * room.k;
   const S = { D, seed, rng, opt, taste, n, R, room: YK.ROOMS.indexOf(room), unit: opt.unit || room.unit, skill: up(opt.skill === undefined ? taste.skill : opt.skill),
     skill2: up(opt.skill2 !== undefined ? opt.skill2 : taste.skill2 !== undefined ? taste.skill2 : opt.skill === undefined ? taste.skill : opt.skill), gOf: deck.gOf, sets: deck.sets, members: {},
-    six: deck.six, lights: deck.lights, light: {},
+    six: deck.six, lights: deck.lights, light: {}, wit: opt.oppWit !== undefined ? opt.oppWit : room.w || 0,
     stock: [], floor: [], hands: each(), piles: each(), turn: (opt.first || 0) % n, phase: 'play', flip: null, goes: zero(), goAt: zero(),
     over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [],
     lock: {}, stuck: {}, tm: { took: [] }, shakes: zero(), shook: each(), fines: zero(), chong: -1, pair: {}, chenOn, chen: {}, mission: zero() };
@@ -428,20 +452,112 @@ YK.gain = function (S, who, card, target) {          // 이 수를 두면 점수
   S.piles[who].length -= cand.length;
   return after - before + .1 * cand.length + cand.filter(c => !hide.has(c) && S.D.herbs[c].p).length * .3;
 };
-YK.bestTake = function (S, who, card) {
+// ---------- 꾀(수읽기) ----------
+// 자리가 오를수록 거간은 패를 더 알 뿐 아니라 더 잘 둔다(YK.ROOMS 의 w). 꾀가 0 이면 예전 그대로다: 가장 점수가 큰 것을 먹고, 먹을 것이 없으면 아무 패나 버리고, 고는 동전 던지듯 부른다.
+// 꾀가 있으면 차례마다 그 확률로 수를 읽는다:
+//   ① 먹을 때: 지금 나는 점수 + 족보에 다가서는 만큼(hope) + 그 패를 상대가 먹었다면 얻었을 만큼(끊기)
+//   ② 버릴 때: 상대가 받아먹기 쉽고 값진 패는 쥐고, 아무도 못 먹을 패 · 손에 짝이 있어 다음 차례에 도로 먹을 패부터 내려놓는다
+//   ③ 고 · 스톱: 상대가 나기까지 얼마나 남았는지, 내가 점수를 더 낼 수 있는지를 보고 정한다
+// 보이는 것만 쓴다: 바닥 · 먹은 패 · 제 손패. 더미와 남의 손패는 들여다보지 않는다. 약군 · 족보를 모르는 패는 모르는 채로 가늠한다.
+// 가늠할 때만: opt.wit 는 who 0(가상 플레이어)의 꾀, opt.oppWit 는 거간들의 꾀를 자리와 달리 줄 때.
+//   goMax: 거간이 부르는 고는 이만큼까지(고 배수가 끝없이 불어나 한 판에 자리에서 쫓겨나는 일을 막는다) · goSafe · goTurns: 고를 부를 만큼 상대가 멀고 내 차례가 넉넉한가
+YK.WIT = { hope: 1, deny: .5, deny4: .35, tempo: .25, mine: .5, pair: .7, keep: .12, blind: .2, jjok: 1, goSafe: 3.4, goTurns: 1.6, goMax: 3 };
+const witOf = (S, who) => who === 0 ? S.opt.wit || 0 : S.wit || 0;
+const keen = (S, who) => { const w = witOf(S, who); return w >= 1 || (w > 0 && S.rng() < w); };      // 이번 차례에 수를 읽는가(꾀 0 · 1 은 무작위 수를 쓰지 않는다)
+const kept = new WeakMap();
+const deckInfo = function (S) {                        // 이 판의 패를 족보별로 묶은 것(판마다 한 번만 센다)
+  let x = kept.get(S); if (x) return x;
+  const D = S.D, all = S.sets.reduce((a, s) => a.concat(s.cards), []), inDeck = c => S.gOf[c] !== undefined;
+  x = { all, cat: D.cats.map((ct, c) => all.filter(h => (D.herbs[h].p || []).some(m => D.methods[m].c === c))), meth: {},
+    chan: D.six[S.six].ch.map(i => D.chans[i].herbs.slice()), chen: all.filter(h => S.chen[h]), good: D.good.filter(b => inDeck(b.a) && inDeck(b.b)) };
+  all.forEach(h => (D.herbs[h].p || []).forEach(m => (x.meth[m] = x.meth[m] || []).push(h)));
+  kept.set(S, x); return x;
+};
+// 아직 점수는 아니지만 족보에 다가선 만큼. 남이 먹어 버려 못 채울 족보는 치지 않는다. hide: 띠 · 光을 모르는 것으로 칠 패
+YK.hope = function (S, who, hide) {
+  const X = deckInfo(S), R = S.R, pile = S.piles[who], mine = new Set(pile), gone = new Set(), sp = c => !hide || !hide.has(c);
+  S.piles.forEach((p, i) => { if (i !== who) p.forEach(c => gone.add(c)); });
+  const cnt = cards => { let m = 0, free = 0; cards.forEach(c => { if (mine.has(c)) { if (sp(c)) m++; } else if (!gone.has(c)) free++; }); return [m, free]; };
+  let v = 0;
+  S.sets.forEach(s => {                                   // 약군 두 장: 석 장(1점) · 넉 장(3점)이 보인다
+    if (s.cards.length !== 4) return;
+    let m = 0, lost = 0; s.cards.forEach(c => { if (mine.has(c)) m++; else if (gone.has(c)) lost++; });
+    if (m === 2) v += lost === 0 ? .55 : lost === 1 ? .25 : 0; else if (m === 3 && !lost) v += .8;
+  });
+  X.cat.forEach(cards => { const [m, free] = cnt(cards); if (m && m < R.danN) { if (m + free >= R.danN) v += m === R.danN - 1 ? 1.1 : .3; } else if (m >= R.danN && free) v += .3; });      // 띠
+  if (R.meth) for (const k in X.meth) { const [m, free] = cnt(X.meth[k]); if (m === R.methN - 1 && free) v += .6; }
+  X.chan.forEach(cards => {                              // 한 經의 光을 다 모으는 덤
+    if (cards.some(c => S.gOf[c] === undefined || gone.has(c))) return;
+    const m = cnt(cards)[0]; if (m && m < cards.length) v += R.chan * .8 * Math.pow(m / cards.length, 2);
+  });
+  if (R.chen && S.chenOn) { const [m, free] = cnt(X.chen); if (m && m < R.chenN) { if (m + free >= R.chenN) v += m === R.chenN - 1 ? 1.8 : .5; } else if (m >= R.chenN && free) v += .4; }
+  if (pile.length < R.countFrom) v += Math.max(0, pile.length - (R.countFrom - 6)) * .12;      // 장 수 점수가 가까워진다
+  X.good.forEach(b => { const ha = mine.has(b.a) && sp(b.a), hb = mine.has(b.b) && sp(b.b); if (ha !== hb && !gone.has(ha ? b.b : b.a)) v += R.good * .35; });
+  return v;
+};
+const stand = (S, who, hide) => YK.score(S, who, hide).total + YK.WIT.hope * YK.hope(S, who, hide);
+// owner 가 cards 를 먹으면 얼마나 나아지나(지금 점수 + 족보에 다가서는 만큼). viewer 가 띠 · 光을 모르는 패는 모르는 채로 센다
+const worth = function (S, owner, viewer, cards) {
+  const hide = new Set(cards.filter(c => !YK.knows2(S, viewer, c))), before = stand(S, owner);
+  S.piles[owner].push(...cards);
+  const after = stand(S, owner, hide);
+  S.piles[owner].length -= cards.length;
+  return after - before;
+};
+// 수를 읽는 거간의 셈: 내가 나아지는 만큼 + 바닥에서 걷어 가는 패가 가장 앞선 상대에게 주었을 만큼(끊기)
+YK.gain2 = function (S, who, card, target) {
+  const g = S.gOf[card], same = S.floor.filter(c => S.gOf[c] === g), take = S.gOf[target] === g && same.length === S.members[g].length - 1 ? same : [target];
+  let deny = 0; S.piles.forEach((p, i) => { if (i !== who) deny = Math.max(deny, worth(S, i, who, take)); });
+  return worth(S, who, who, [card].concat(take)) + .1 * (take.length + 1) + deny * (S.n === 2 ? YK.WIT.deny : YK.WIT.deny4);
+};
+YK.bestTake = function (S, who, card, sharp) {
   const k1 = YK.knows(S, who, card), k2 = YK.knows2(S, who, card);
   let best = null;
   S.floor.forEach(t => {
     const why = YK.link(S, card, t); if (!why) return;
     const sure = (why.g && k1 && YK.knows(S, who, t)) || ((why.dan.length || why.light) && k2 && YK.knows2(S, who, t));
-    if (sure) { const v = YK.gain(S, who, card, t); if (!best || v > best.v) best = { t, v }; }
+    if (sure) { const v = sharp ? YK.gain2(S, who, card, t) : YK.gain(S, who, card, t); if (!best || v > best.v) best = { t, v }; }
   });
   return best;
 };
+// 먹을 것이 없을 때 내려놓을 패를 고른다: 값이 가장 작은 패(상대가 받아먹을 만큼 − 내가 도로 먹을 만큼)
+YK.layCost = function (S, who, c, V) {
+  const W = YK.WIT, g = S.gOf[c], k1 = YK.knows(S, who, c), k2 = YK.knows2(S, who, c);
+  let links = 0, mates = 0;
+  V.unseen.forEach(x => { const w = YK.link(S, c, x); if (!w) return; if (w.g) { if (k1) { links++; mates++; } else if ((w.dan.length || w.light) && k2) links++; } else if (k2) links++; });
+  if (!k1) { links += 1.5; mates = 1.5; }                  // 약군을 모르는 패: 짝이 한두 장 숨어 있다고 본다
+  const pHand = 1 - Math.pow(1 - V.hf, links), pFlip = Math.min(1, links / V.n), pOpp = 1 - (1 - pHand) * Math.pow(1 - pFlip, S.n - 1);      // 내 다음 차례 전에 남이 받아먹을 확률
+  const mineW = Math.max(0, worth(S, who, who, [c]));
+  let oppW = 0; S.piles.forEach((p, i) => { if (i !== who) oppW = Math.max(oppW, worth(S, i, who, [c])); });
+  let cost = pOpp * (oppW + W.tempo + W.mine * mineW);
+  cost += W.keep * Math.min(3, mates) * (.4 + mineW);      // 쥐고 있으면 뒤에 깔릴 짝을 먹을 수 있다
+  cost -= pFlip * (W.jjok + mineW);                        // 내려놓자마자 뒤집은 패로 도로 먹을 수도 있다(쪽)
+  if (k1) {
+    const size = S.members[g].length, onFloor = S.floor.filter(x => S.gOf[x] === g && YK.knows(S, who, x)).length;
+    if (size === 4 && onFloor === 2 && mates && !S.hands[who].some(x => x !== c && S.gOf[x] === g)) cost += V.hf * (S.R.full4 + .4);      // 바닥에 석 장이 모이면 넷째 장을 쥔 사람이 통째로 쓴다
+  } else cost -= W.blind;                                  // 모르는 패는 쥐고 있어도 쓸 데가 없다
+  let back = null;                                         // 손에 이 패와 짝이 되는 패(같은 약군 · 같은 빛깔 띠 · 光끼리)가 있으면 다음 차례에 도로 먹는다
+  S.hands[who].forEach(x => {
+    if (x === c) return; const w = YK.link(S, c, x); if (!w) return;
+    if (!((w.g && k1 && YK.knows(S, who, x)) || ((w.dan.length || w.light) && k2 && YK.knows2(S, who, x)))) return;
+    const v = worth(S, who, who, [c, x]) + .2; if (back === null || v > back) back = v;
+  });
+  if (back !== null) cost -= (1 - pOpp) * W.pair * back;
+  return cost;
+};
+YK.layBest = function (S, who) {
+  const hand = S.hands[who], seen = new Set(hand.concat(S.floor)); S.piles.forEach(p => p.forEach(c => seen.add(c)));
+  const unseen = deckInfo(S).all.filter(c => !seen.has(c)), others = S.hands.reduce((a, h, i) => a + (i === who ? 0 : h.length), 0);
+  const V = { unseen, n: Math.max(1, unseen.length), hf: unseen.length ? Math.min(1, others / unseen.length) : 0 };
+  let best = null;
+  hand.forEach(c => { const v = YK.layCost(S, who, c, V) + S.rng() * 1e-6; if (!best || v < best.v) best = { c, v }; });
+  return best.c;
+};
 YK.aiPlay = function (S, who) {
-  const hand = S.hands[who]; let best = null;
-  hand.forEach(c => { const b = YK.bestTake(S, who, c); if (b && (!best || b.v > best.v)) best = { card: c, target: b.t, v: b.v }; });
+  const hand = S.hands[who], sharp = keen(S, who); let best = null;
+  hand.forEach(c => { const b = YK.bestTake(S, who, c, sharp); if (b && (!best || b.v > best.v)) best = { card: c, target: b.t, v: b.v }; });
   if (best && best.v > 0) return { card: best.card, target: best.target };
+  if (sharp) return { card: YK.layBest(S, who), target: null };
   const unknown = hand.filter(c => !YK.knows(S, who, c));
   const lonely = hand.filter(c => !S.floor.some(t => YK.link(S, c, t)));
   return { card: pick(unknown.length ? unknown : lonely.length ? lonely : hand, S.rng), target: null };
@@ -465,9 +581,19 @@ YK.aiTurn = function (S, who) {
   const m = YK.aiPlay(S, who);
   return [a, YK.play(S, who, m.card, m.target)];
 };
-YK.aiFlip = function (S, who) { const b = YK.bestTake(S, who, S.flip); return b && b.v > 0 ? b.t : null; };
+YK.aiFlip = function (S, who) { const b = YK.bestTake(S, who, S.flip, keen(S, who)); return b && b.v > 0 ? b.t : null; };
+// 고 · 스톱. 꾀가 없으면: 상대가 나기 두 점 전이 아니고 손패가 남았으면 반쯤 고.
+// 수를 읽으면: 고를 부른 상대가 있으면 바로 스톱(잡으면 두 배) · 내가 한 차례에 점수를 더 낼 확률 q 를 가늠해, 그 사이 가장 앞선 상대가 못 날 만큼 멀고 내 차례가 넉넉할 때만 고
 YK.aiGo = function (S, who) {
-  const opp = Math.max(...S.hands.map((h, i) => i === who ? -99 : YK.score(S, i).total)), left = S.hands[who].length;      // 가장 앞선 상대를 본다
+  const left = S.hands[who].length;
+  if (keen(S, who)) {
+    const W = YK.WIT, R = S.R; let need = 99, caught = false;
+    S.hands.forEach((h, i) => { if (i === who) return; if (S.goes[i] > 0) caught = true; need = Math.min(need, R.goMin - YK.score(S, i).total - Math.min(1.5, YK.hope(S, i) * .4)); });
+    if (caught || !left || S.goes[who] >= W.goMax) return false;
+    const q = (S.piles[who].length >= R.countFrom - 1 ? .8 : Math.min(.75, .3 + .12 * YK.hope(S, who))) * (.35 + .65 * lvl(S, who, 'know'));      // 아는 패가 적으면 점수도 더디게 난다
+    return left >= Math.ceil(W.goTurns / q) && need >= W.goSafe + 1 / q - (S.goes[who] >= 2 ? .5 : 0);
+  }
+  const opp = Math.max(...S.hands.map((h, i) => i === who ? -99 : YK.score(S, i).total));      // 가장 앞선 상대를 본다
   return left >= (S.n === 2 ? 3 : 2) && opp < S.R.goMin - 1 && S.rng() < .55;
 };
 // 검사 · 가늠용: 모두 같은 방식으로 두게 해서 한 판을 끝까지 돌린다(who 0 의 아는 정도는 opt.know · opt.know2).

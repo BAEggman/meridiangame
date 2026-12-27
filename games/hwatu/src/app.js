@@ -51,7 +51,7 @@ function load(extra) {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 저장이 막힌 곳에서는 이번 방문 동안만 */ } }
 // ---------- 약재 장부 ----------
 // db.it[약재 이름] = [혼자 이음, 틀림 · 놓침, 이름표를 보고 이음, 내 앞에 깔렸는데 못 이은 판, 마지막으로 혼자 이은 때(분)]. 예전 저장에는 앞의 둘만 있다.
-// 이 장부로 다음 판의 패를 정한다(core.js 의 YK.needOf → buildDeck · lean): 못 이은 약재 · 틀린 약재는 더 자주, 혼자 이어 본 약재는 한동안 덜.
+// 이 장부로 다음 판의 패를 정한다(core.js 의 YK.needOf → buildDeck · lean): 못 이은 약재 · 틀린 약재는 더 자주, 혼자 이어 본 약재는 이은 횟수가 많을수록 덜.
 const HID = {}; D.herbs.forEach((h, i) => { HID[h.h] = i; });
 const nowMin = () => Math.floor(Date.now() / 60000);
 const led = k => { const r = db.it[k] || (db.it[k] = [0, 0]); while (r.length < 5) r.push(0); return r; };
@@ -784,7 +784,7 @@ function ovHow(again) {
     ${GS}
     ${GS2}
     <li><b>넷이 칠 때</b>는 너구리 · 여우 · 오소리 거간과 함께 쳐. 손패가 다섯 장이고 <b>${R4.goMin}점</b>부터 고 · 스톱, 먹은 패는 ${R4.countFrom}장부터 점수야. 이기면 셋에게서 저마다 받고, 지면 이긴 사람에게 내 몫만 물어. 여우는 띠 · 光 · 짝에, 오소리는 약군에 밝아.</li>
-    <li><b>자리</b>마다 점당 엽전이 달라: ${rooms.map(r => `${esc(r.name)} ${r.unit}냥`).join(' · ')}. 가진 엽전이 ${rooms.slice(1).map(r => won(r.open)).join(' · ')}냥이 되면 차례로 열리고, 모자라면 다시 닫혀. 큰 자리일수록 거간들이 패를 잘 알아.</li></ol>
+    <li><b>자리</b>마다 점당 엽전이 달라: ${rooms.map(r => `${esc(r.name)} ${r.unit}냥`).join(' · ')}. 가진 엽전이 ${rooms.slice(1).map(r => won(r.open)).join(' · ')}냥이 되면 차례로 열리고, 모자라면 다시 닫혀. 큰 자리일수록 거간들이 패를 더 알고 수도 더 읽어: 버릴 패를 가리고, 네 족보를 끊고, 고도 가려 불러. 마지막 「${esc(rooms[rooms.length - 1].name)}」의 거간은 모든 패를 알아서, 너도 거의 다 알아야 이겨.</li></ol>
     <p class="fine">띠와 光은 이름표가 보이는 패(이름표 판의 바닥 패 · 먹은 패 · 헛손질한 패)에만 보여. 어느 약재끼리 짝인지는 함께 먹었을 때 알려 줘. 처음 화면의 「족보 표」에서 포제 · 引經 · 七情 표를 통째로 볼 수 있고, 판이 끝나면 그 판의 光 · 띠 · 짝을 모두 펼쳐 보여 줘.</p>
     <p class="fine">컨트롤러로도 칠 수 있어. 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>B</b> 물리기 · <b>X</b> 짝 없음 · <b>Y</b> 이름표 보기 · <b>+</b> 이번 판 족보 · <b>−</b> 놀이법.</p>
     <div class="next">${PADV}<span class="keyonly"></span><button class="big" data-act="close">알았어${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv }, 'how');
@@ -827,7 +827,7 @@ function title() {
   $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; $('btnQuiz').textContent = db.quiz !== false ? '문답 켬' : '문답 끔';
   $('best').textContent = db.rounds ? `엽전 ${won(db.money)}냥 · ${db.rounds}판 ${db.wins}승${db.loans ? ' · 꾼 돈 ' + db.loans + '번' : ''}` : `밑천 ${PURSE}냥으로 시작해. 기록은 이 브라우저에만 남아.`;
   const ls = ledStat(), left = ls.help + ls.open;
-  $('ledNote').textContent = ls.solo + left + ls.slip ? `약재 ${ls.all}가지 가운데 혼자 이어 본 것 ${ls.solo} · 아직 못 이은 것 ${left}${ls.slip ? ' · 틀린 것이 남은 것 ' + ls.slip : ''}. 못 이은 약재와 틀린 약재가 손패와 바닥에 더 자주 나와.` : '';
+  $('ledNote').textContent = ls.solo + left + ls.slip ? `약재 ${ls.all}가지 가운데 혼자 이어 본 것 ${ls.solo} · 아직 못 이은 것 ${left}${ls.slip ? ' · 틀린 것이 남은 것 ' + ls.slip : ''}. 못 이은 약재와 틀린 약재가 더 자주, 많이 이어 본 약재일수록 덜 나와.` : '';
   padNote(); padSync();
 }
 // 처음 화면의 약재 장부: 약군마다 어느 약재를 혼자 이어 봤고 어느 것이 남았는지
@@ -839,7 +839,7 @@ function ovLedger() {
     return `<div><div class="bh"><b>${esc(g.h)}</b><span class="k">${esc(g.k)}</span><i class="pn">${st.filter(x => x === 'solo').length}/${g.herbs.length}</i></div><div class="bd">${g.herbs.map((h, i) => `<span class="m ld-${st[i]}">${esc(nm(h))}<small>${esc(D.herbs[h].k)}</small></span>`).join('')}</div></div>`;
   }).join('');
   openOv(`<h2>약재 장부 · <span class="em">혼자 이어 본 약재 ${ls.solo}/${ls.all}</span></h2>
-    <p>네가 친 판의 기록으로 다음 판의 패를 골라. <b>혼자 이어 본 약재</b>는 한동안 덜 나오다가 며칠 지나면 다시 나와. <b>깔렸는데 못 이은 약재</b>, <b>이름표를 보고서야 이은 약재</b>, <b>틀리거나 놓친 약재</b>는 더 자주 나오고, 판마다 그 가운데 몇 장은 짝과 함께 네 손패와 바닥에 놓여.</p>
+    <p>네가 친 판의 기록으로 다음 판의 패를 골라. <b>혼자 이어 본 약재</b>는 이은 횟수가 많을수록 덜 나와(한 번 이으면 반, 세 번이면 넷에 한 번꼴). 며칠 지나 잊을 만하면 보통으로 돌아와. <b>깔렸는데 못 이은 약재</b>, <b>이름표를 보고서야 이은 약재</b>, <b>틀리거나 놓친 약재</b>는 더 자주 나오고, 판마다 그 가운데 몇 장은 짝과 함께 네 손패와 바닥에 놓여.</p>
     <p class="legend">${Object.keys(LED).map(k => `<span class="m ld-${k}">${LED[k]} ${ls[k]}</span>`).join('')}</p>
     <div class="bk led">${rows}</div>
     <p class="fine">「한의카드 플레이 통계」에 쌓인 약령시 화투 기록도 함께 읽어. 기록은 이 브라우저에만 있어.</p>
