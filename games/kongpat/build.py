@@ -2,7 +2,7 @@
 """콩팥 수비대 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
-src/index.tpl.html 의 다섯 자리에 style.css · ../kit/three/three.min.js(입체 엔진 · MIT) + ../kit/s3.js(입체 화면 틀) · 소리 · 떨림 · 컨트롤러 · 통계 틀 · 규칙(data.js + core.js) · 화면(props.js + world.js + app.js)을 그대로 넣는다."""
+src/index.tpl.html 의 다섯 자리에 style.css · ../kit/three/three.min.js(입체 엔진 · MIT) + ../kit/s3.js(입체 화면 틀) · 소리 · 떨림 · 컨트롤러 · 통계 틀 · 규칙(data.js + care.js + core.js) · 화면(props.js + folk.js + world.js + app.js)을 그대로 넣는다."""
 import os, runpy, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ LOW = (760, 470)        # 이만큼은 되는 창에서는 통째로 줄인다. 
 
 tpl = rd('src/index.tpl.html')
 kit = '\n'.join(rd('../kit/' + f) for f in ['sounds.js', 'grain.js', 'feel.js', 'juice.js', 'pad.js', 'dual.js', 'stats.js']) + '\n' + rd('src/feel.js')
-parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{THREE}}*/': '/* three.js r188 (필요한 것만 묶음)\n' + rd('../kit/three/LICENSE').strip() + '\n*/\n' + rd('../kit/three/three.min.js') + '\n' + rd('../kit/s3.js'), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/data.js') + '\n' + rd('src/core.js'), '/*{{APP}}*/': rd('src/props.js') + '\n' + rd('src/world.js') + '\n' + rd('src/app.js')}
+parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{THREE}}*/': '/* three.js r188 (필요한 것만 묶음)\n' + rd('../kit/three/LICENSE').strip() + '\n*/\n' + rd('../kit/three/three.min.js') + '\n' + rd('../kit/s3.js'), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/data.js') + '\n' + rd('src/care.js') + '\n' + rd('src/core.js'), '/*{{APP}}*/': rd('src/props.js') + '\n' + rd('src/folk.js') + '\n' + rd('src/world.js') + '\n' + rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:
         sys.exit('자리 표시가 하나가 아님: ' + k)

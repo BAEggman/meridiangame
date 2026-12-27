@@ -57,7 +57,7 @@ const WORLD = (() => {
     const every = (L, n) => L.filter((p, i) => i % n === 0 || i === L.length - 1);
     // 그리는 길은 화면 밖까지 넉넉히 늘인다(놀이의 길이는 그대로)
     const longer = (L, a, b) => { const p = L[0], q = L[L.length - 1], r = L.slice(); if (a) r.unshift({ x: p.x - p.tx * a, z: p.z - p.tz * a, tx: p.tx, tz: p.tz }); if (b) r.push({ x: q.x + q.tx * b, z: q.z + q.tz * b, tx: q.tx, tz: q.tz }); return r; };
-    const P3 = longer(every(PL, 2), 14, 14), V3 = longer(every(VL, 2), 0, 14);
+    const glom = !!G.stage.glom, GL = [-7.4, -3.3], P3 = longer(every(PL, 2), glom ? .5 : 14, 14), V3 = longer(every(VL, 2), glom ? .6 : 0, glom ? 0 : 14);
     add(S3.mesh(S3.sweep(P3, [[-1.02, -.02], [-1.0, .06], [1.0, .06], [1.02, -.02]], '#d98f6f', { r: 1 }), { cast: false }));
     // 물길 벽. 방이 붙은 자리는 비운다: 방의 앞벽(관강막)이 곧 물길 벽이다
     const near = (x, z) => G.cells.some(c => { const [a, b] = map(c.x, c.z), n = map(0, c.dir), dx = x - a, dz = z - b; return Math.abs(dx * A[0] + dz * A[1]) < HW - .03 && Math.abs(dx * n[0] + dz * n[1] - WL) < .45; });
@@ -68,20 +68,24 @@ const WORLD = (() => {
     const out = arc.map(p => [p[0] * 1.17, .44 + (p[1] - .44) * 1.17]).reverse();
     add(S3.mesh(S3.sweep(V3, [[-.61, .02], [-.61, .44], [-.5, .47], ...arc.slice(1, -1), [.5, .47], [.61, .44], [.61, .02]], '#d63a34', { r: .35 })));
     const blood = add(S3.flow(V3, .47, .27, { speed: 1.2, a: '#a3121c', b: '#e23a3a', c: '#ff9c8f', r: .3 })); void out;
-    const vHead = on(VL, 0, 0), H = mk(); H.ring(.42, .2, '#c92f2b', { y: .16, n: 22, r: .35 }).ball(.5, '#d63a34', { y: .1, n: 18, sy: .55, r: .35 }); const hm = add(S3.mesh(H.done(), { x: vHead.x, z: vHead.z })); hm.rotation.y = Math.atan2(vHead.tx, vHead.tz);
+    const vHead = on(VL, glom ? VL.length / 10 : 0, 0), H = mk(); H.ring(.42, .2, '#c92f2b', { y: .16, n: 22, r: .35 }).ball(.5, '#d63a34', { y: .1, n: 18, sy: .55, r: .35 }); const hm = add(S3.mesh(H.done(), { x: vHead.x, z: vHead.z })); hm.rotation.y = Math.atan2(vHead.tx, vHead.tz);
+    if (glom) {      // 굵게 들어와(수입세동맥) 실뭉치를 돌고 가늘게 나간다(원심세동맥)
+      const [x, z] = map(...GL), g = S3.mesh(PROPS.bowl, { x, z }); g.scale.setScalar(1.06); add(g); add(S3.mesh(PROPS.tuft, { x, z }));
+      const q = (a, b) => { const [u, v] = map(a, b), [tu, tv] = map(1, 0); return { x: u, z: v, tx: tu, tz: tv }; }, IN = [q(-18, GL[1]), q(-12, GL[1]), q(-7.7, GL[1])];
+      add(S3.mesh(S3.sweep(IN, [[-.61, .02], [-.61, .74], [-.5, .77], ...arc.slice(1, -1).map(p => [p[0], p[1] + .3]), [.5, .77], [.61, .74], [.61, .02]], '#d63a34', { r: .35 }))); const bl = add(S3.flow(IN, .47, .57, { speed: 1.6, a: '#a3121c', b: '#e23a3a', c: '#ff9c8f', r: .3 })); W.into = bl; }
     // 핏줄을 도는 적혈구
     const rbc = S3.swarm(mk().spin([[0, .03], [.06, .034], [.1, .06], [.13, .05], [.14, 0], [.13, -.05], [.1, -.06], [.06, -.034], [0, -.03]], '#ff5a50', { n: 14, r: .4 }).done(), 40); add(rbc.mesh);
     const cellsRBC = Array.from({ length: Math.round(G.vein.len * 1.3) }, (_, i) => ({ s: i / 1.3, off: ((i * 37) % 11 / 11 - .5) * .6, r: i }));
 
     // 둑의 살림: 솔 · 통 · 궤짝 · 등불 · 돌(물길과 방을 비켜서)
-    { const D = mk(), R = CORE.rng(G.stage.id * 13 + 3), put = []; let n = 0;
+    { const D = mk(), R = CORE.rng([...String(G.stage.id)].reduce((a, c) => a * 7 + c.charCodeAt(0), 0) * 13 + 3), put = []; let n = 0;
       const pine = (x, z, s) => { D.cyl(.07 * s, .1 * s, .3 * s, '#7a4a26', { x, y: .15 * s, z, n: 8 }); [[.46, .62, .5], [.37, .55, .84], [.26, .5, 1.16]].forEach(([r, h, y], i) => D.cone(r * s, h * s, ['#2f8a4b', '#3a9f59', '#52bb6d'][i], { x, y: y * s, z, n: 9, r: .95 })); };
       const barrel = (x, z, s) => D.spin([[0, 0], [.2, 0], [.26, .2], [.25, .3], [.2, .46], [0, .46]].map(p => [p[0] * s, p[1] * s]), '#a8662e', { x, z, n: 14 }).ring(.245 * s, .022 * s, '#5b626b', { x, y: .13 * s, z, rx: PI / 2, n: 14, k: 6, m: .5 }).ring(.245 * s, .022 * s, '#5b626b', { x, y: .33 * s, z, rx: PI / 2, n: 14, k: 6, m: .5 });
       const rock = (x, z, s) => D.add(new THREE.IcosahedronGeometry(.24 * s, 0), '#b8a7a2', { x, y: .1 * s, z, ry: x * 3, sy: .75, r: .95 }).add(new THREE.IcosahedronGeometry(.15 * s, 0), '#9f8d8a', { x: x + .26 * s, y: .06 * s, z: z + .08, ry: z, sy: .8, r: .95 });
       const box = (x, z, s) => D.box(.44 * s, .4 * s, .44 * s, '#cf9350', { x, y: .2 * s, z, ry: x, round: .03 }).box(.47 * s, .06 * s, .47 * s, '#9a6430', { x, y: .32 * s, z, ry: x, round: .015 });
       const lamp = (x, z, s) => D.cyl(.03, .045, .95 * s, '#5c3a20', { x, y: .47 * s, z, n: 8 }).box(.22, .26, .22, '#ffdf8a', { x, y: 1.02 * s, z, round: .05, e: .75 }).cone(.2, .13, '#8f3b22', { x, y: 1.22 * s, z, n: 4 });
       const R0 = G.stage.wide ? 9.3 : 8.2;
-      for (let i = 0; i < 900 && n < 30; i++) { const a = -8.8 + R() * (R0 + 9.4), b = -5.7 + R() * 11.4; if (G.path.pts.some((p, j) => j % 5 === 0 && Math.hypot(p.x - a, p.z - b) < 1.35) || Math.abs(b) < 1.1 && a < R0 - 1.4 || G.cells.some(c => Math.abs(c.x - a) < HW + .42 && Math.abs(c.z - b) < HD + .3) || put.some(p => Math.hypot(p[0] - a, p[1] - b) < .95)) continue; put.push([a, b]); n++; const [x, z] = map(a, b), s = .75 + R() * .3; [pine, rock, barrel, pine, box, rock, lamp][n % 7](x, z, s); }
+      for (let i = 0; i < 900 && n < 30; i++) { const a = -8.8 + R() * (R0 + 9.4), b = -5.7 + R() * 11.4; if (G.path.pts.some((p, j) => j % 5 === 0 && Math.hypot(p.x - a, p.z - b) < 1.35) || Math.abs(b) < 1.1 && a < R0 - 1.4 || glom && (Math.hypot(a - GL[0], b - GL[1]) < 1.9 || a < GL[0] + .9 && b < 1.2) || G.cells.some(c => Math.abs(c.x - a) < HW + .42 && Math.abs(c.z - b) < HD + .3) || put.some(p => Math.hypot(p[0] - a, p[1] - b) < .95)) continue; put.push([a, b]); n++; const [x, z] = map(a, b), s = .75 + R() * .3; [pine, rock, glom ? rock : barrel, pine, box, rock, lamp][n % 7](x, z, s); }
       if (n) add(S3.mesh(D.done({ shade: .2, h: .3 }))); W.decor = put; }
 
     // ---------- 방 ----------
@@ -101,6 +105,10 @@ const WORLD = (() => {
     const swim = {}, bare = {}; for (const k in CG) { swim[k] = S3.swarm(CG[k].geo, 90); bare[k] = S3.swarm(CG[k].bare, 110, { cast: true }); add(swim[k].mesh); add(bare[k].mesh); }
     const drugM = S3.swarm(PROPS.drug, 3), coins = S3.swarm(PROPS.coin(mk(), { s: 1.25 }).done(), 60, { cast: false }), pips = S3.swarm(mk().ball(.07, '#ffd84a', { n: 8, r: .3, e: .25 }).done(), 120, { cast: false }); [drugM, coins, pips].forEach(s => add(s.mesh));
     const sparks = S3.sparks(root), last = {}, hide = {}, flies = [], pops = [];
+    // 큰 뗏목: 짐이 줄수록 위에서부터 비어 간다. 실린 것이 많으면 한 자리가 여럿을 대신한다
+    const boats = {}, PILE = [[-.3, .74, 0], [.1, .74, .1], [.44, .74, -.06], ...[-.5, -.14, .22, .56].flatMap(x => [-.24, .24].map(z => [x, .5, z])), ...[-.7, -.34, .02, .38, .72].flatMap(x => [-.46, 0, .46].map(z => [x, .27, z]))];
+    const boat = r => { const g = new THREE.Group(); g.add(S3.mesh(PROPS.barge), S3.mesh(PROPS.flag)); g.userData.size = 1 + G.items.reduce((m, i) => i.on === r ? Math.max(m, i.slot) : m, 0); root.add(g); return boats[r.id] = g; };
+    W.raftAt = r => on(PL, r.s, 0, {});
     const saltG = G.stage.salt ? S3.swarm(mk().add(new THREE.OctahedronGeometry(.16, 0), '#ffffff', { sy: 1.5, y: .14, r: .25 }).add(new THREE.OctahedronGeometry(.11, 0), '#f3ecff', { sy: 1.4, x: .16, y: .1, z: .05, rz: -.4, r: .25 }).add(new THREE.OctahedronGeometry(.09, 0), '#ffffff', { sy: 1.3, x: -.13, y: .08, z: .08, rz: .5, r: .25 }).done(), 170) : null, salts = [];
     if (saltG) { add(saltG.mesh); const R = CORE.rng(5); for (let i = 0; i < 1400 && salts.length < 160; i++) { const a = -5 + R() * 14, b = -5.6 + R() * 11.2; if (G.path.pts.some((p, j) => j % 4 === 0 && Math.hypot(p.x - a, p.z - b) < 1.18) || Math.abs(b) < .85 && a < (G.stage.wide ? 6.8 : 5.7) || W.decor.some(p => Math.hypot(p[0] - a, p[1] - b) < .5) || G.cells.some(c => Math.abs(c.x - a) < HW + .16 && Math.abs(c.z - b) < HD + .16)) continue; const [x, z] = map(a, b); salts.push({ x, z, r: R() * 6, s: .7 + R() * .8, d: clamp((a + 5) / 13, 0, 1) }); } }
 
@@ -121,6 +129,7 @@ const WORLD = (() => {
       root.add(g); s.tw = { id, g, mv, t, kick: 0, spin: 0, ang: 0, lv: 0, up: id === 'aqp2' ? 0 : 1 }; return s.tw;
     }
     const drop = s => { if (!s.tw) return; root.remove(s.tw.g); if (s.tw.lock) root.remove(s.tw.lock); if (s.tw.dome) root.remove(s.tw.dome); s.tw = null; };
+    const chain = (s, soft) => { if (!s.tw || s.tw.lock) return; const L = S3.mesh(PROPS.lock); L.position.set(s.x, 2.2, s.z); L.scale.setScalar(soft ? 1.05 : 1.25); root.add(L); s.tw.lock = L; S3.tw(.34, k => { L.position.y = lerp(2.4, .62, k); }, { ease: S3.ease.bounce }); };
     const domeMat = new THREE.MeshStandardMaterial({ color: '#7fd4ff', transparent: true, opacity: .34, roughness: .1, emissive: '#2a8dff', emissiveIntensity: .25, depthWrite: false }), domeGeo = new THREE.SphereGeometry(.62, 20, 12);
     G.cells.forEach(c => ['f', 'b'].forEach(sd => c[sd].forEach((w, si) => { if (w) { const s = sockOf(c.i, sd, si); raise(s, w.id).lv = w.lv; } })));      // 하던 판을 돌려놓을 때
     // 닿는 곳: 고른 방이 짐을 건질 수 있는 물길을 밝힌다
@@ -146,11 +155,17 @@ const WORLD = (() => {
       }
       else if (e.t === 'side') { const from = place(e.ids[0].id); if (from) { const v = c.view, [x, z] = veinAt(c, 0), a = HW + .1; fly('ca', [from, [v.x + A[0] * a + v.n[0] * .8, .5, v.z + A[1] * a + v.n[1] * .8], [v.x + A[0] * a - v.n[0] * .8, .5, v.z + A[1] * a - v.n[1] * .8], [x + A[0] * a, .3, z + A[1] * a]], .22, () => { sparks.burst(x + A[0] * a, .35, z + A[1] * a, { n: 6, color: '#ff8d80', speed: 1.6, up: 2, size: .06, life: .4 }); coin(x + A[0] * a, z + A[1] * a, 2); }); } }
       else if (e.t === 'acid') {
-        const f = sockOf(e.ci, 'f', e.si), b = sockOf(e.ci, 'b', e.bi), v = c.view, ia = e.seg === 'ia', hit = place(e.ids[0].id) || [v.x, .3, v.z]; kick(f); kick(b); hide[e.it] = .34;
+        const f = sockOf(e.ci, 'f', e.si), b = sockOf(e.ci, 'b', e.bi), v = c.view, ia = e.seg === 'ia', hit = e.ids[0] && place(e.ids[0].id) || [v.x - v.n[0] * 1.86, .3, v.z - v.n[1] * 1.86]; kick(f); kick(b); hide[e.it] = .34;
         fly(ia ? 'h' : 'hco3', [topOf(f), [f.x + v.n[0] * 1.05, .2, f.z + v.n[1] * 1.05]], .34, null, .75);
-        fly(ia ? 'hco3' : 'h', [topOf(b), hit], .34, () => { sparks.burst(hit[0], .45, hit[2], { n: 16, colors: ['#e9eef2', '#c3ccd4', '#fff'], speed: 1.7, up: 2.8, size: .13, life: .8, grav: -1 }); coin(hit[0], hit[2], 2); }, .75);
+        fly(ia ? 'hco3' : 'h', [topOf(b), hit], .34, () => { sparks.burst(hit[0], .45, hit[2], { n: 16, colors: ['#e9eef2', '#c3ccd4', '#fff'], speed: 1.7, up: 2.8, size: .13, life: .8, grav: -1 }); if (e.gold) coin(hit[0], hit[2], 2); }, .75);
       }
-      else if (e.t === 'lock') { const L = S3.mesh(PROPS.lock); L.position.set(s.x, 2.2, s.z); L.scale.setScalar(1.25); root.add(L); s.tw.lock = L; S3.tw(.34, k => { L.position.y = lerp(2.4, .62, k); }, { ease: S3.ease.bounce }); sparks.burst(s.x, .8, s.z, { n: 14, colors: ['#ffd84a', '#fff'], chip: 1, speed: 3, up: 2.5, size: .06 }); st.shake = Math.max(st.shake, .12); }
+      else if (e.t === 'hush') { chain(s, true); sparks.burst(s.x, .8, s.z, { n: 8, colors: ['#ffd84a', '#fff'], chip: 1, speed: 2.4, up: 2.2, size: .05 }); }
+      else if (e.t === 'lock') { chain(s); sparks.burst(s.x, .8, s.z, { n: 14, colors: ['#ffd84a', '#fff'], chip: 1, speed: 3, up: 2.5, size: .06 }); st.shake = Math.max(st.shake, .12); }
+      else if (e.t === 'spit') { const v = c.view, from = place(e.from) || topOf(s), to = [v.x + v.n[0] * 1.88 + (Math.random() - .5) * .8 * A[0], .2, v.z + v.n[1] * 1.88 + (Math.random() - .5) * .8 * A[1]]; kick(s); hide[e.it] = .5; fly(e.k, [from, topOf(s), [v.x, .4, v.z], to], .17, () => { sparks.burst(to[0], .3, to[2], { n: 7, color: '#dff5ff', speed: 1.5, up: 2.2, size: .06, life: .4 }); if (e.gold) coin(to[0], to[2], 1); }, .75); }
+      else if (e.t === 'worn') { if (s.tw) { const g = s.tw.g, d = Math.random() < .5 ? -1 : 1; [s.tw.lock, s.tw.dome].forEach(m => { if (m) root.remove(m); }); s.tw = null; S3.tw(.7, (k, q) => { g.rotation.z = d * q * q * 1.5; g.scale.setScalar(SC * (q < .75 ? 1 : (1 - q) * 4)); }, { ease: S3.ease.lin, done: () => root.remove(g) }); } sparks.burst(s.x, .4, s.z, { n: 16, colors: ['#cbb8a8', '#9f8d8a', '#fff'], chip: 1, speed: 2.4, up: 2.4, size: .07 }); coin(s.x, s.z, 3); }
+      else if (e.t === 'sunk') { const g = boats[e.id], p = on(PL, e.s, 0); if (g) { delete boats[e.id]; const y = g.position.y; S3.tw(1.1, (k, q) => { g.position.y = y - q * q * .75; g.rotation.z = q * .5; }, { ease: S3.ease.lin, done: () => root.remove(g) }); } for (let i = 0; i < 3; i++) S3.tw(.01, () => sparks.burst(p.x, .6, p.z, { n: 20, colors: ['#ffe26a', '#fff', '#7fd4ff', '#ffc531'], chip: i % 2, speed: 3.6, up: 4, size: .09, life: 1 }), { delay: i * .12 }); coin(p.x, p.z, 9); st.shake = Math.max(st.shake, .1); }
+      else if (e.t === 'exit') { if (e.gold) { const p = on(PL, PL.length / 10 - 4.4, 0); coin(p.x, p.z, 1); } }
+      else if (e.t === 'stay') { const p = on(VL, VL.length / 10 - (glom ? .3 : 4.6), 0); sparks.burst(p.x, .5, p.z, { n: e.bad ? 10 : 6, colors: e.bad ? ['#ff4a3d', '#ffb0a0'] : ['#ffd9d2', '#fff'], speed: 2, up: 2.4, size: .07, life: .6 }); }
       else if (e.t === 'pry') { if (s.tw && s.tw.lock) { const L = s.tw.lock; if (e.left > 0) S3.tw(.2, k => { L.rotation.z = Math.sin(k * PI * 3) * .3 * (1 - k); }, { ease: S3.ease.lin }); else { s.tw.lock = null; S3.tw(.4, (k, q) => { L.position.y = .62 + Math.sin(q * PI) * 1.4; L.rotation.z = q * 5; L.scale.setScalar(1.25 * (1 - q * .8)); }, { ease: S3.ease.lin, done: () => root.remove(L) }); } } sparks.burst(s.x, .9, s.z, { n: 6, color: '#ffe27a', chip: 1, speed: 2.6, up: 2, size: .05 }); }
       else if (e.t === 'block') { sparks.burst(s.x, .8, s.z, { n: 26, colors: ['#9fe0ff', '#fff', '#ffd84a'], speed: 4, up: 3, size: .08, life: .7 }); if (s.tw && s.tw.dome) { root.remove(s.tw.dome); s.tw.dome = null; } coin(s.x, s.z, 5); st.shake = Math.max(st.shake, .1); }
       else if (e.t === 'cast') { G.cells.forEach(k => { if (!e.hit ? k.i === e.ci : DATA.HORM[e.h].hit.includes(k.seg)) sparks.burst(k.view.x, .6, k.view.z, { n: e.hit ? 22 : 8, colors: e.hit ? [DATA.HORM[e.h].c, '#fff'] : ['#8a8a8a'], speed: 3, up: 3.4, size: .09, life: .8 }); }); }
@@ -161,11 +176,16 @@ const WORLD = (() => {
     // ---------- 한 장면 ----------
     let clock = 0; const tmp = {};
     W.step = (dt, real) => {                                  // dt 놀이 속 시간(느려지거나 멈춘다) · real 화면 시간
-      clock += dt; water.userData.t.value += dt; blood.userData.t.value += dt;
+      clock += dt; water.userData.t.value += dt; blood.userData.t.value += dt; if (W.into) W.into.userData.t.value += dt;
       for (const k in swim) { swim[k].begin(); bare[k].begin(); }
       drugM.begin();
+      for (const id in boats) if (!G.rafts.some(r => r.id === +id)) { root.remove(boats[id]); delete boats[id]; }
+      for (const r of G.rafts) {
+        const g = boats[r.id] || boat(r), p = on(PL, r.s, 0, {}), a = Math.atan2(-p.tz, p.tx), ca = Math.cos(a), sa = Math.sin(a), seen = {}; g.position.set(p.x, .02 + Math.sin(clock * 1.9 + r.bob) * .03, p.z); g.rotation.set(0, a, Math.sin(clock * 1.4 + r.bob) * .025); const y = g.position.y;
+        for (const i of G.items) { if (i.on !== r || i.gone) continue; const m = g.userData.size, j = m < PILE.length ? PILE.length - m + i.slot : Math.floor(i.slot * PILE.length / m), q = PILE[j], x = p.x + q[0] * ca + q[2] * sa, z = p.z - q[0] * sa + q[2] * ca, l = last[i.id] || (last[i.id] = {}); l.x = x; l.z = z; if (seen[j]) continue; seen[j] = 1; bare[i.k].add(x, y + q[1], z, a + j * 1.3, .74, 0, 0); }
+      }
       for (const i of G.items) {
-        if (i.gone) continue; if (hide[i.id] > 0) { hide[i.id] -= dt; continue; } const p = on(PL, i.s, i.off, tmp), y = .12 + Math.sin(clock * 3 + i.bob) * .025, l = last[i.id] || (last[i.id] = {}); l.x = p.x; l.z = p.z;
+        if (i.gone || i.on) continue; if (hide[i.id] > 0) { hide[i.id] -= dt; continue; } const p = on(PL, i.s, i.off, tmp), y = .12 + Math.sin(clock * 3 + i.bob) * .025, l = last[i.id] || (last[i.id] = {}); l.x = p.x; l.z = p.z;
         if (i.k === 'drug') { drugM.add(p.x, y, p.z, Math.sin(clock * 2) * .2, 1.15, 0, Math.sin(clock * 3) * .06); continue; }
         const must = G.must(i.k) && !i.free, w = Math.sin(clock * 2.1 + i.bob);
         (must || i.k === 'h2o' ? swim : bare)[i.k].add(p.x, must ? y : y - .06, p.z, w * .35, must ? 1 : .86, w * .05, Math.cos(clock * 2.6 + i.bob) * .06);
@@ -200,19 +220,20 @@ const WORLD = (() => {
         } else if (h > 0) t.g.scale.set(SC * (1 + h * .07), SC * (1 - h * .09), SC * (1 + h * .07)); else if (t.was) t.g.scale.setScalar(SC); t.was = h > 0;
         if (w.shield && !t.dome) { t.dome = new THREE.Mesh(domeGeo, domeMat); t.dome.position.set(s.x, .55, s.z); t.dome.renderOrder = 4; root.add(t.dome); } else if (!w.shield && t.dome) { root.remove(t.dome); t.dome = null; }
         if (t.dome) t.dome.scale.setScalar(1 + Math.sin(clock * 4) * .04);
-        if (t.lock && !w.lock) { root.remove(t.lock); t.lock = null; } if (t.lock) t.lock.position.y = Math.max(t.lock.position.y, .62) + 0;
+        if (t.lock && !w.lock && !(w.hush > 0)) { root.remove(t.lock); t.lock = null; }
       }
       pips.end(); sparks.step(real);
     };
-    [...Object.values(CG).flatMap(k => [k.geo, k.bare]), ...Object.values(TW).flatMap(t => [t.base, t.move]), PROPS.lock, PROPS.drug].forEach(g => { if (g) g.userData.keep = 1; });
+    [...Object.values(CG).flatMap(k => [k.geo, k.bare]), ...Object.values(TW).flatMap(t => [t.base, t.move]), PROPS.lock, PROPS.drug, PROPS.barge, PROPS.flag, PROPS.bowl, PROPS.tuft].forEach(g => { if (g) g.userData.keep = 1; });
     W.free = () => { S3.stop(); st.scene.remove(root); root.traverse(m => { if (m.isMesh || m.isInstancedMesh) { if (!m.geometry.userData.keep) m.geometry.dispose(); if (m.material && m.material !== S3.mat && m.material.dispose) m.material.dispose(); if (m.isInstancedMesh) m.dispose(); } }); };
-    const x1 = G.stage.wide ? 9.2 : 8.1, x0 = G.stage.wide ? -8.7 : -8.3; const kz = W.kz = tall ? 1.2 : 1; root.scale.z = kz;      // 세운 화면은 길이로 늘여 자리 사이를 벌린다
+    const head = Math.min(...G.cells.filter(c => c.z < 0).map(c => c.x)), x1 = G.stage.wide ? 9.2 : 8.1, x0 = glom ? -8.9 : Math.min(-8.3, head - 2.75); const kz = W.kz = tall ? 1.2 : 1; root.scale.z = kz;      // 세운 화면은 길이로 늘여 자리 사이를 벌린다
     W.box = tall ? { x0: -4.8, x1: 4.8, z0: x0 * kz, z1: x1 * kz, y0: 0, y1: .4 } : { x0, x1, z0: -5.1, z1: 5.1, y0: 0, y1: .4 };
-    W.start = on(PL, x0 + 12 + (G.stage.wide ? -.35 : tall ? .3 : 1), 0); W.finish = on(PL, PL.length / 10 - (x0 + 12) - 1.2, 0); W.where = (ci) => G.cells[ci].view; W.tall = tall;
+    W.start = on(PL, glom ? .55 : head - (G.stage.wide ? 2.75 : 2.5) + 12, 0);      // 물결 단추: 물길의 첫머리, 첫 방의 왼쪽
+    W.finish = on(PL, PL.length / 10 - (x0 + 12) - 1.2, 0); W.where = (ci) => G.cells[ci].view; W.tall = tall;
     return W;
   }
   // 첫 화면의 지도: 콩팥 단위 하나가 통째로 흐른다. 판마다 그 구간에 표시가 선다
-  const NODES = { wide: [[-6.05, -3.35], [-2.75, -3.5], [0, 4.1], [3.75, -3.5], [7.7, -1.6], [7.7, 1.4], [7.7, 4.4]], tall: [[-3.5, -6.3], [-1.75, -3.6], [-.7, 4.6], [1.2, -6.9], [3.7, -2.1], [3.7, .9], [3.7, 3.9]] };
+  const NODES = { wide: [[-6.05, -3.35], [-2.75, -3.5], [0, 4.1], [3.75, -3.5], [7.7, -1.6], [7.7, 1.4], [7.7, 4.4], [-8.9, -3.1]], tall: [[-3.5, -6.3], [-1.75, -3.6], [-.7, 4.6], [1.2, -6.9], [3.7, -2.1], [3.7, .9], [3.7, 3.9], [-4.75, -4.2]] };
   function atlas(st, tall) {
     const root = new THREE.Group(), add = m => { root.add(m); return m; }; st.scene.add(root); add(soil(true, true, 42, 64));
     const NODE = tall ? NODES.tall : NODES.wide, G0 = tall ? [-4.75, -4.3] : [-8.9, -3.2];

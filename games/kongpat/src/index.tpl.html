@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>콩팥 수비대</title>
-<meta name="claude:search" content="콩팥 수송체의 자리를 외우는 타워 디펜스. 오줌길을 따라 소금 자루(Na⁺) · 포도 궤짝(포도당) · 염소(Cl⁻)가 떠내려온다. 구간마다 물길 쪽 벽(관강막)과 핏줄 쪽 벽(기저외측막)에 맞는 수송체를 세우면 건져서 핏줄로 돌려보낸다. 근위세뇨관 · 헨레고리 · 초기 원위세뇨관 · 집합관 주세포 · 사이세포 · 콩팥 전체 일곱 판. 이뇨제가 수송체를 잠그고 호르몬이 거든다. 컨트롤러와 진동을 쓴다.">
+<meta name="claude:search" content="콩팥 수송체의 자리를 외우는 타워 디펜스. 오줌길을 따라 소금 자루(Na⁺) · 포도 궤짝(포도당) · 염소(Cl⁻)가 떠내려온다. 구간마다 물길 쪽 벽(관강막)과 핏줄 쪽 벽(기저외측막)에 맞는 수송체를 세우면 건져서 핏줄로 돌려보낸다. 근위세뇨관 · 헨레고리 · 초기 원위세뇨관 · 집합관 주세포 · 사이세포 · 콩팥 전체 · 사구체 여덟 판에, 산증 · 알칼리증 · 요붕증 · 대량 출혈 · 체액 과다 · 당뇨 환자를 돌보는 판 여섯과 끝없이 버티기가 있다. 이뇨제가 수송체를 잠그고 호르몬이 거든다. 컨트롤러와 진동을 쓴다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -18,6 +18,11 @@
   <section id="scrTitle">
     <header class="mast"><h1>콩팥 수비대</h1><p class="lead">떠내려가는 것을 건져 핏줄로 돌려보내세요</p></header>
     <ol id="nodes" aria-label="판 고르기"></ol>
+    <nav id="ways" aria-label="다른 놀이">
+      <button class="way" data-act="ward" data-k="ward"><img alt=""><b>환자 돌보기</b><span></span></button>
+      <button class="way" data-act="rush" data-k="rush"><img alt=""><b>끝없이 버티기</b><span></span></button>
+      <button class="way" data-act="grow" data-k="grow"><img alt=""><b>수송체 키우기</b><span></span></button>
+    </nav>
     <footer class="foot">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">수송체 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
       <p class="fine" id="padNote"></p>
@@ -29,12 +34,14 @@
   <section id="scrGame" hidden>
     <div id="tags" aria-hidden="true"></div>
     <div id="says" aria-hidden="true"></div>
+    <div id="boats" aria-hidden="true"></div>
     <div id="socks"></div>
     <div id="aims" hidden></div>
     <header id="hud">
       <div class="gauge" id="hp" role="meter" aria-label="체액" aria-valuemin="0" aria-valuemax="100"><img alt=""><i><b></b></i><span></span></div>
       <div class="chip" id="gold" aria-label="코인"><i class="coin"></i><span>0</span></div>
       <div class="chip" id="wave"></div>
+      <div class="gauge vital" id="vital" role="meter" hidden><em></em><i><u></u><b></b></i><span></span></div>
       <div class="gauge salt" id="salt" hidden><em>속질<span> 소금</span></em><i><b></b></i><span></span></div>
       <span class="sp"></span>
       <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기">×1</button>

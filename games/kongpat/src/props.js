@@ -1,6 +1,6 @@
 /* 콩팥 수비대 — 빚은 물건들. 짐(떠내려오는 것)과 수송체(세우는 것)는 생물 덱 L17 「콩팥 강가 장터」 그림의 물건을 그대로 쓴다:
    소금 자루 = Na⁺ · 염소 = Cl⁻ · 칼 = K⁺ · 포도 궤짝 = 포도당 · 분필 = HCO₃⁻ · 레몬 = H⁺ · 성냥 = 인산 · 자갈 = Ca²⁺ · 요 = 요소
-   짐꾼 = SGLT · 소금 먹고 레몬 뱉는 기계 = NHE3 · 동전 펌프 = Na⁺-K⁺ 펌프 · 오리 달린 뒷문 = GLUT · 톱니 기계 = NKCC2 · 로마 병사 = ROMK · 왕관 주인의 뜰채 = ENaC · 창틀 = 아쿠아포린
+   짐꾼 = SGLT · 소금 먹고 레몬 뱉는 기계 = NHE3 · 동전 펌프 = Na⁺-K⁺ 펌프 · 오리 달린 뒷문 = GLUT · 톱니 기계 = NKCC2 · 로마 병사 = ROMK · 왕관 주인의 뜰채 = ENaC · 창틀 = 아쿠아포린 · 하마 = 유기산 수송체(히포 → 파라아미노히퓨레이트) · 통 = PAH
    수송체의 앞(+z)은 세포 바깥쪽이다: 관강막에 세우면 물길 쪽, 기저외측막에 세우면 핏줄 쪽. */
 const PROPS = (() => {
   'use strict';
@@ -27,10 +27,12 @@ const PROPS = (() => {
   const quilt = M => { [0, 1, 2].forEach(i => M.box(.52 - i * .02, .1, .38, i % 2 ? '#f3cf58' : '#e2ac2c', { y: .1 + i * .105, round: .045, r: .95 })); return M; };
   const crayons = M => { M.box(.42, .26, .2, '#ffb52e', { y: .15, round: .03 }).box(.43, .09, .21, '#2f7de0', { y: .1, round: .01 }); ['#e8432f', '#37a24a', '#2f7de0', '#8a3fd1', '#ff8a2b'].forEach((c, i) => M.cyl(.032, .032, .16, c, { x: -.15 + i * .075, y: .33, n: 8 }).cone(.032, .07, c, { x: -.15 + i * .075, y: .44, n: 8 })); return M; };
   const raft = M => { [-.21, -.07, .07, .21].forEach(z => M.cyl(.075, .075, .66, '#b27a45', { z, y: .07, rz: PI / 2, n: 10 }).cyl(.05, .05, .665, '#e5b77c', { z, y: .07, rz: PI / 2, n: 10 })); return M.box(.05, .03, .56, '#7c4f27', { x: .2, y: .15, round: .01 }).box(.05, .03, .56, '#7c4f27', { x: -.2, y: .15, round: .01 }); };
+  const keg = (M, o = {}) => { const x = o.x || 0, y = o.y || 0, z = o.z || 0, s = o.s || 1; M.spin([[0, 0], [.19, 0], [.235, .13], [.24, .22], [.235, .31], [.19, .44], [0, .44]].map(p => [p[0] * s, p[1] * s]), '#b5703a', { x, y, z, n: 16, r: .8 }); for (const k of [.1, .34]) M.ring(.232 * s, .022 * s, '#5b626b', { x, y: y + k * s, z, rx: PI / 2, n: 18, k: 6, m: .5, r: .4 }); M.cyl(.165 * s, .165 * s, .02 * s, '#e0a25f', { x, y: y + .445 * s, z, n: 16 }); return o.blind ? M : M.ball(.05 * s, '#8f86a8', { x: x - .06 * s, y: y + .2 * s, z: z + .23 * s, n: 8 }).ball(.05 * s, '#8f86a8', { x: x + .06 * s, y: y + .2 * s, z: z + .23 * s, n: 8 }).ball(.016 * s, C.black, { x: x - .06 * s, y: y + .21 * s, z: z + .275 * s, n: 6 }).ball(.016 * s, C.black, { x: x + .06 * s, y: y + .21 * s, z: z + .275 * s, n: 6 }); };
   const kinds = {
     na: { n: 'Na⁺', c: '#ff8a2b', make: sack }, glu: { n: '포도당', c: '#ff5fa8', make: crate }, cl: { n: 'Cl⁻', c: '#2fae62', make: goat }, k: { n: 'K⁺', c: '#8b5cf6', make: knife },
     hco3: { n: 'HCO₃⁻', c: '#49b8e8', make: chalk }, h2o: { n: '물', c: '#ffffff', make: drop }, pi: { n: '인산', c: '#e8432f', make: match }, ca: { n: 'Ca²⁺', c: '#6b7480', make: gravel },
     h: { n: 'H⁺', c: '#e0b400', make: lemon }, urea: { n: '요소', c: '#c08a12', make: quilt, plain: true }, cre: { n: '크레아티닌', c: '#c97a00', make: crayons, plain: true }, inu: { n: '이눌린', c: '#8a5a2c', make: raft, plain: true, bareFloat: true },
+    pah: { n: 'PAH', c: '#7a6fb0', make: keg, plain: true },
   };
   const cargo = {};
   for (const id in kinds) { const K = kinds[id], M = mk(), up = K.bareFloat ? 0 : .07; if (!K.bareFloat) float(M, K.c); K.make(M, { y: up }); K.geo = M.done(); const B = mk(); K.make(B, {}); K.bare = B.done(); cargo[id] = K; }
@@ -72,6 +74,9 @@ const PROPS = (() => {
   def('hkatp', mk().box(.62, .1, .46, C.wood2, { y: .05, round: .03 }).box(.16, .4, .3, '#8b5cf6', { x: .24, y: .28, round: .04, r: .5 }).box(.05, .22, .32, C.black, { x: .24, y: .32, z: .02, round: .01 }), coin(mk().cyl(.12, .155, .46, '#ffcf1f', { x: -.1, y: .06, z: .1, rx: PI / 2 - .35, n: 18, r: .4 }).cyl(.14, .14, .07, '#8b5cf6', { x: -.1, y: .15, z: .31, rx: PI / 2 - .35, n: 18, r: .4 }).cyl(.09, .09, .03, C.black, { x: -.1, y: .165, z: .35, rx: PI / 2 - .35, n: 14 }).ball(.155, '#ffcf1f', { x: -.1, y: -.02, z: -.1, n: 14, r: .4 }), { x: -.1, y: .15, z: -.1, s: .85 }), [0, .3, 0], 'fire');
   def('ae', mk().cyl(.33, .35, .08, C.stone2, { y: .04, n: 20 }).cyl(.33, .33, .06, C.stone, { y: .7, n: 20 }).cyl(.05, .05, .1, C.gold, { y: .77, n: 10, r: .3, m: .6 }), mk().box(.6, .54, .04, '#dff2fa', { y: .36, round: .01, r: .2 }).box(.04, .54, .6, '#8fe0b0', { y: .36, round: .01, r: .2 }).cyl(.035, .035, .6, C.iron, { y: .36, n: 10, m: .5, r: .4 }), [0, 0, 0], 'turn');
 
+  // 유기산 수송체: 통을 물길로 굴려 넣는 하마(앞 = 핏줄 쪽)
+  def('oat', mk().box(.62, .07, .5, C.stone2, { y: .035 }), (() => { const M = mk(), h = '#9c93bd', d = '#7d749f'; M.box(.44, .34, .4, h, { y: .24, z: -.03, round: .16, r: .8 }).box(.36, .26, .3, h, { y: .5, z: .12, round: .12, r: .8 }).box(.4, .2, .2, '#b3abd0', { y: .43, z: .27, round: .09, r: .8 }); for (const k of [-1, 1]) M.ball(.055, d, { x: k * .14, y: .65, z: .04, n: 8 }).ball(.03, C.black, { x: k * .1, y: .565, z: .25, n: 8, r: .3 }).ball(.022, d, { x: k * .09, y: .49, z: .365, n: 6 }).box(.05, .06, .03, '#fff', { x: k * .1, y: .335, z: .35, round: .01 }).cyl(.07, .08, .14, d, { x: k * .14, y: .07, z: .1, n: 10 }).cyl(.07, .08, .14, d, { x: k * .14, y: .07, z: -.14, n: 10 }); return keg(M, { y: .64, z: -.1, s: .62, blind: true }); })(), [0, .07, 0], 'hop');
+
   // ---------- 약(금빛 자물쇠) ----------
   const lock = (() => { const M = mk(); M.box(.56, .46, .24, C.gold, { y: .3, round: .08, r: .25, m: .75, e: .05 }).add(new THREE.TorusGeometry(.18, .055, 10, 18, PI), '#d9dde2', { y: .52, r: .25, m: .8 }).box(.11, .13, .11, '#d9dde2', { x: -.18, y: .5, round: .02, r: .25, m: .8 }).cyl(.06, .06, .26, C.black, { y: .33, rx: PI / 2, n: 12 }).box(.045, .12, .26, C.black, { y: .24, round: .005 }); return M.done(); })();
   const drug = (() => { const M = mk(); M.box(.78, .64, .34, C.gold, { y: .42, round: .11, r: .25, m: .7, e: .06 }).add(new THREE.TorusGeometry(.25, .075, 10, 20, PI), '#d9dde2', { y: .72, r: .25, m: .8 }).ball(.095, '#fff', { x: -.16, y: .5, z: .17, n: 12, r: .3 }).ball(.095, '#fff', { x: .16, y: .5, z: .17, n: 12, r: .3 }).ball(.045, C.black, { x: -.14, y: .48, z: .25, n: 8 }).ball(.045, C.black, { x: .14, y: .48, z: .25, n: 8 }).box(.2, .035, .04, C.black, { x: -.16, y: .62, z: .2, rz: -.35, round: .01 }).box(.2, .035, .04, C.black, { x: .16, y: .62, z: .2, rz: .35, round: .01 }).box(.26, .05, .04, C.black, { y: .3, z: .18, round: .02 }); float(M, '#c2281e', .5, .06); return M.done(); })();
@@ -81,7 +86,9 @@ const PROPS = (() => {
     adh: (() => { const M = mk(); for (const k of [-1, 1]) M.box(.17, .74, .17, '#ffffff', { x: k * .2, y: .4, rz: k * -.5, round: .06, r: .3 }).ball(.12, '#5cc0ff', { x: k * .38, y: .74, n: 12, r: .2 }); return M.ball(.13, '#e9f5ff', { y: .08, n: 12, r: .3 }).done(); })(),
     pth: (() => { const M = mk(); M.box(.72, .62, .3, '#8a94a0', { y: .33, round: .08, r: .5, m: .3 }); [[-.16, .46], [.16, .46], [-.16, .2], [.16, .2]].forEach(([x, y], i) => M.cyl(.095, .095, .08, ['#ffd12e', '#ff8a2b', '#ffd12e', '#ff8a2b'][i], { x, y, z: .17, rx: PI / 2, n: 16, r: .35 })); return M.done(); })(),
     ang: (() => { const M = mk(); M.cyl(.26, .26, .74, '#d63a34', { y: .38, n: 20, r: .35 }); [.14, .3, .46, .62].forEach((y, i) => M.ring(.275, .055, i % 2 ? '#d9a35c' : '#c08947', { y, rx: PI / 2 + .12, n: 20, k: 8, r: .95 })); return M.done(); })(),
+    // 물 뿜는 심장 풍선 = ANP
+    anp: (() => { const M = mk(); M.ball(.27, '#e2557a', { x: -.17, y: .52, n: 18, r: .2 }).ball(.27, '#e2557a', { x: .17, y: .52, n: 18, r: .2 }).cone(.4, .56, '#e2557a', { y: .19, rx: PI, sz: .68, n: 22, r: .2 }).ball(.07, '#ffd3df', { x: -.24, y: .64, z: .2, n: 8, r: .1 }).cyl(.07, .1, .14, '#c23a5f', { y: .76, n: 12 }); [[0, .98, .085], [-.17, .93, .07], [.17, .93, .07], [-.3, .8, .055], [.3, .8, .055]].forEach(([x, y, r]) => M.ball(r, '#5cc0ff', { x, y, sy: 1.35, n: 10, r: .1 })); return M.done(); })(),
   };
   const shield = (() => { const M = mk(); M.slab([[0, -.42], [.3, -.16], [.34, .3], [0, .42], [-.34, .3], [-.3, -.16]], .1, '#4fb4f5', { y: .46, r: .3 }).slab([[0, -.3], [.2, -.1], [.23, .21], [0, .3], [-.23, .21], [-.2, -.1]], .14, '#c9ecff', { y: .46, r: .3 }); return M.done(); })();
-  return { cargo, T, C, lock, drug, horm, shield, doll, eyes, float, coin, make: { sack, crate, goat, knife, chalk, drop, match, gravel, lemon } };
+  return { cargo, T, C, lock, drug, horm, shield, doll, eyes, float, coin, make: { sack, crate, goat, knife, chalk, drop, match, gravel, lemon, keg, quilt } };
 })();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>콩팥 수비대</title>
-<meta name="description" content="콩팥 수송체의 자리를 외우는 타워 디펜스. 오줌길을 따라 소금 자루(Na⁺) · 포도 궤짝(포도당) · 염소(Cl⁻)가 떠내려온다. 구간마다 물길 쪽 벽(관강막)과 핏줄 쪽 벽(기저외측막)에 맞는 수송체를 세우면 건져서 핏줄로 돌려보낸다. 근위세뇨관 · 헨레고리 · 초기 원위세뇨관 · 집합관 주세포 · 사이세포 · 콩팥 전체 일곱 판. 이뇨제가 수송체를 잠그고 호르몬이 거든다. 컨트롤러와 진동을 쓴다.">
+<meta name="description" content="콩팥 수송체의 자리를 외우는 타워 디펜스. 오줌길을 따라 소금 자루(Na⁺) · 포도 궤짝(포도당) · 염소(Cl⁻)가 떠내려온다. 구간마다 물길 쪽 벽(관강막)과 핏줄 쪽 벽(기저외측막)에 맞는 수송체를 세우면 건져서 핏줄로 돌려보낸다. 근위세뇨관 · 헨레고리 · 초기 원위세뇨관 · 집합관 주세포 · 사이세포 · 콩팥 전체 · 사구체 여덟 판에, 산증 · 알칼리증 · 요붕증 · 대량 출혈 · 체액 과다 · 당뇨 환자를 돌보는 판 여섯과 끝없이 버티기가 있다. 이뇨제가 수송체를 잠그고 호르몬이 거든다. 컨트롤러와 진동을 쓴다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -16,7 +16,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: #a64a4a; overscroll-behavior: none; }
-body { font: 500 calc(15 * var(--u))/1.5 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+body { font: 500 calc(15 * var(--u))/1.5 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: manipulation; word-break: keep-all; }
 #app, #cv, section { position: absolute; inset: 0; }
 #cv { width: 100%; height: 100%; display: block; }
 h1, h2, h3, button, .chip, .gauge, .tag, .say, .banner, .nm, .ts, .hub, .peek, #tut p { font-family: 'Jua', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; font-weight: 400; }
@@ -53,6 +53,18 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .st i, .stars i { width: calc(17 * var(--u)); height: calc(17 * var(--u)); background: rgba(59, 28, 20, .55); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
 .st i.on, .stars i.on { background: var(--gold); }
 #nodes li[data-n="1"] .nm { transform: translateX(-62%); }
+/* 별 하나 */
+.s1 { display: inline-block; width: calc(16 * var(--u)); height: calc(16 * var(--u)); vertical-align: calc(-2 * var(--u)); margin-right: calc(3 * var(--u)); background: var(--gold); filter: drop-shadow(0 0 calc(1 * var(--u)) var(--ink)); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
+/* 다른 놀이 셋: 못 박은 나무판 */
+#ways { position: absolute; left: calc(16 * var(--u)); bottom: calc(76 * var(--u)); display: flex; gap: calc(10 * var(--u)); }
+.way { position: relative; width: calc(132 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u)); background: linear-gradient(#f6cf93, #e2a75f); border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(17 * var(--u)); box-shadow: 0 calc(5 * var(--u)) 0 var(--ink); display: grid; justify-items: center; font-size: calc(18 * var(--u)); line-height: 1.15; transition: transform .12s; }
+.way::before, .way::after { content: ''; position: absolute; top: calc(8 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: #7c4a22; }
+.way::before { left: calc(8 * var(--u)); } .way::after { right: calc(8 * var(--u)); }
+.way:hover { transform: translateY(calc(-3 * var(--u))); }
+.way img { width: calc(78 * var(--u)); height: calc(78 * var(--u)); margin: calc(-3 * var(--u)) 0 calc(-4 * var(--u)); }
+.way b { font-weight: 400; white-space: nowrap; }
+.way span { margin-top: calc(4 * var(--u)); font-size: calc(13.5 * var(--u)); background: rgba(59, 28, 20, .82); color: #fff; border-radius: calc(99 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); white-space: nowrap; }
+.way.hot span { background: var(--red); }
 
 /* 머리줄 */
 #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)) 0; pointer-events: none; }
@@ -69,6 +81,20 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .gauge.salt > i { width: calc(78 * var(--u)); }
 .gauge.salt > i b { background: linear-gradient(#fff, #d8c7f0); }
 .gauge.salt span { min-width: calc(42 * var(--u)); font-size: calc(16 * var(--u)); }
+.gauge.face { padding-left: calc(2 * var(--u)); }
+.gauge.face img { width: calc(44 * var(--u)); height: calc(44 * var(--u)); margin: calc(-8 * var(--u)) calc(-3 * var(--u)) calc(-4 * var(--u)) calc(-3 * var(--u)); }
+/* 환자의 바늘 */
+.gauge.vital em { font-style: normal; font-size: calc(15 * var(--u)); }
+.gauge.vital > i { position: relative; width: calc(150 * var(--u)); overflow: visible; background: linear-gradient(90deg, #ff9b84, #ffd9a0 30%, #ffd9a0 70%, #ff9b84); }
+.gauge.vital u { position: absolute; top: 0; bottom: 0; background: #58c94a; border-radius: calc(4 * var(--u)); }
+.gauge.vital > i b { position: absolute; top: calc(-6 * var(--u)); width: calc(9 * var(--u)); height: calc(23 * var(--u)); margin-left: calc(-4.5 * var(--u)); border-radius: calc(5 * var(--u)); background: var(--red); border: calc(2 * var(--u)) solid var(--ink); transition: left .25s; }
+.gauge.vital.ok > i b { background: #fff; }
+.gauge.vital > i b::after { content: ''; position: absolute; top: calc(5 * var(--u)); border: calc(5 * var(--u)) solid transparent; }
+.gauge.vital[data-to="hi"] > i b::after { left: calc(9 * var(--u)); border-left: calc(7 * var(--u)) solid var(--ink); border-right: 0; }
+.gauge.vital[data-to="lo"] > i b::after { right: calc(9 * var(--u)); border-right: calc(7 * var(--u)) solid var(--ink); border-left: 0; }
+.gauge.vital > span { min-width: calc(44 * var(--u)); color: var(--red); }
+.gauge.vital.ok > span { color: var(--green); }
+.gauge.vital small { font-size: calc(11 * var(--u)); margin-left: calc(3 * var(--u)); opacity: .8; }
 .coin { width: calc(23 * var(--u)); height: calc(23 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 38% 34%, #ffe9a0, #ffc531 55%, #e79a12); border: calc(2 * var(--u)) solid var(--ink); }
 #gold { min-width: calc(86 * var(--u)); font-size: calc(21 * var(--u)); }
 #wave b { font-size: calc(21 * var(--u)); margin: 0 calc(1 * var(--u)) 0 calc(3 * var(--u)); }
@@ -76,7 +102,7 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 #hud .btn { height: calc(38 * var(--u)); min-height: calc(38 * var(--u)); padding: 0 calc(12 * var(--u)); }
 
 /* 자리 */
-#tags, #says, #socks, #aims { position: absolute; inset: 0; pointer-events: none; }
+#tags, #says, #boats, #socks, #aims { position: absolute; inset: 0; pointer-events: none; }
 .tag { position: absolute; transform: translate(-50%, -50%); font-size: calc(18 * var(--u)); color: var(--ink); background: var(--cream); border: calc(2 * var(--u)) solid var(--ink); border-radius: calc(10 * var(--u)); box-shadow: 0 calc(3 * var(--u)) 0 var(--ink); padding: calc(2 * var(--u)) calc(13 * var(--u)); white-space: nowrap; }
 .sk { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: auto; display: grid; place-items: center; }
 .sk i { font-style: normal; font-size: calc(27 * var(--u)); line-height: 1; color: #fff; -webkit-text-stroke: calc(5 * var(--u)) var(--ink); paint-order: stroke fill; opacity: .55; }
@@ -91,6 +117,11 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .aim { position: absolute; pointer-events: auto; border-radius: calc(16 * var(--u)); border: calc(4 * var(--u)) dashed #fff; background: rgba(255, 246, 200, .28); animation: aim 1s ease-in-out infinite; }
 .aim:hover { background: rgba(255, 246, 200, .55); }
 .aiming .sk { pointer-events: none; }
+
+/* 큰 뗏목에 남은 짐 */
+.boat { position: absolute; transform: translate(-50%, -100%); padding: calc(3 * var(--u)); background: var(--ink); border-radius: calc(9 * var(--u)); }
+.boat i { display: block; width: calc(84 * var(--u)); height: calc(11 * var(--u)); border-radius: calc(6 * var(--u)); background: #7a4a3c; overflow: hidden; }
+.boat b { display: block; height: 100%; border-radius: calc(6 * var(--u)); background: linear-gradient(#ffd95a, #f08a1c); transition: width .15s; }
 
 /* 고르기 고리 */
 #shade { position: absolute; inset: 0; background: rgba(59, 20, 16, .3); }
@@ -127,11 +158,14 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 #call.first .go { animation: bob 1s ease-in-out infinite; }
 .go:hover { filter: brightness(1.08); }
 .peek { position: absolute; left: calc(-36 * var(--u)); bottom: calc(46 * var(--u)); display: flex; gap: calc(4 * var(--u)); background: var(--cream); border: calc(2 * var(--u)) solid var(--ink); border-radius: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); box-shadow: 0 calc(3 * var(--u)) 0 var(--ink); pointer-events: none; }
+#call.flip .peek { left: auto; right: calc(-40 * var(--u)); }
 .pk { display: flex; align-items: center; font-size: calc(16 * var(--u)); white-space: nowrap; }
 .pk b { font-weight: 400; }
 .pk img { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
 .pk.vein { background: #ffd2cb; border-radius: calc(8 * var(--u)); padding-right: calc(4 * var(--u)); }
 .pk.med { background: #ffe79a; border-radius: calc(8 * var(--u)); padding-right: calc(6 * var(--u)); }
+.pk.raft { background: #ffd9a0; border-radius: calc(8 * var(--u)); }
+.pk.raft img { width: calc(36 * var(--u)); height: calc(36 * var(--u)); margin: calc(-4 * var(--u)) 0; }
 
 /* 호르몬 */
 #horms { position: absolute; right: calc(9 * var(--u)); bottom: calc(11 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
@@ -168,8 +202,9 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 
 /* 창 */
 #ov { position: absolute; inset: 0; background: rgba(59, 20, 16, .55); display: grid; place-items: center; z-index: 10; padding: calc(12 * var(--u)); }
+#ovBox:has(.v-book) { max-width: min(calc(980 * var(--u)), 100%); }
 #ovBox { background: var(--paper); border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(24 * var(--u)); box-shadow: 0 calc(7 * var(--u)) 0 var(--ink); max-width: min(calc(880 * var(--u)), 100%); max-height: calc(100vh - calc(28 * var(--u))); display: flex; overflow: hidden; }
-#ovBody { padding: calc(20 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u)); overflow: auto; text-align: center; min-width: min(calc(440 * var(--u)), 88vw); }
+#ovBody { padding: calc(20 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u)); overflow: auto; scroll-padding: calc(10 * var(--u)) 0 calc(88 * var(--u)); text-align: center; min-width: min(calc(440 * var(--u)), 88vw); }
 #ovBody h2 { font-size: calc(31 * var(--u)); line-height: 1.2; }
 #ovBody h3 { font-size: calc(17 * var(--u)); margin: calc(14 * var(--u)) 0 calc(8 * var(--u)); color: var(--soft); }
 #ovBody .lead { font-size: calc(16.5 * var(--u)); margin-top: calc(4 * var(--u)); }
@@ -183,9 +218,9 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .card p { font-size: calc(13 * var(--u)); line-height: 1.45; }
 .cards.many .card { width: calc(156 * var(--u)); padding: calc(6 * var(--u)) calc(7 * var(--u)) calc(8 * var(--u)); } .cards.many img { width: calc(64 * var(--u)); height: calc(64 * var(--u)); } .cards.many b { font-size: calc(19 * var(--u)); } .cards.many em, .cards.many p { font-size: calc(12.5 * var(--u)); }
 .card.horm { background: #e8f3ff; border-color: #bcd9f3; }
-.guide { list-style: none; display: grid; gap: calc(9 * var(--u)); text-align: left; margin-top: calc(12 * var(--u)); max-width: calc(640 * var(--u)); }
-.guide li { display: flex; align-items: center; gap: calc(12 * var(--u)); font-size: calc(15.5 * var(--u)); }
-.guide img { width: calc(54 * var(--u)); height: calc(54 * var(--u)); flex: none; }
+.guide { list-style: none; display: grid; gap: calc(5 * var(--u)); text-align: left; margin-top: calc(8 * var(--u)); max-width: calc(660 * var(--u)); }
+.guide li { display: flex; align-items: center; gap: calc(12 * var(--u)); font-size: calc(15.5 * var(--u)); line-height: 1.42; }
+.guide img { width: calc(48 * var(--u)); height: calc(48 * var(--u)); flex: none; }
 #ovBody .guide + .fine { margin-top: calc(12 * var(--u)); }
 .scroll { overflow-x: auto; margin-top: calc(10 * var(--u)); }
 table { border-collapse: collapse; margin: 0 auto; font-size: calc(14 * var(--u)); }
@@ -193,7 +228,8 @@ th, td { border: calc(2 * var(--u)) solid var(--line); padding: calc(5 * var(--u
 thead th { background: #fbe7bf; font: 400 calc(15 * var(--u))/1.3 'Jua', sans-serif; }
 tbody th { font: 400 calc(16 * var(--u))/1.3 'Jua', sans-serif; white-space: nowrap; background: #fff3da; }
 td:has(.tc) { white-space: nowrap; padding: calc(3 * var(--u)) calc(6 * var(--u)); }
-td .tc { display: inline-grid; justify-items: center; width: calc(78 * var(--u)); font-size: calc(13 * var(--u)); border: calc(2 * var(--u)) solid transparent; border-radius: calc(10 * var(--u)); }
+td:last-child { white-space: nowrap; }
+td .tc { display: inline-grid; justify-items: center; width: calc(75 * var(--u)); font-size: calc(13 * var(--u)); border: calc(2 * var(--u)) solid transparent; border-radius: calc(10 * var(--u)); }
 td .tc img { width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-bottom: calc(-4 * var(--u)); }
 td .tc b { font: 400 calc(13 * var(--u))/1.15 'Jua', sans-serif; }
 td .tc.weak { border-color: var(--red); background: #ffe9e4; }
@@ -206,6 +242,60 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 .opt img { width: calc(78 * var(--u)); height: calc(78 * var(--u)); }
 .opt b { font-weight: 400; }
 .opt:hover { background: #fff; }
+/* 도감 밑: 서로 거꾸로인 것 */
+.pairs { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(8 * var(--u)); margin: calc(9 * var(--u)) auto 0; max-width: calc(900 * var(--u)); text-align: left; }
+.pairs li { background: #fff3da; border: calc(2 * var(--u)) solid var(--line); border-radius: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(7 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.45; }
+.pairs img { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+/* 환자: 얼굴 옆에 한마디 */
+.ask { display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); text-align: left; }
+.ask > img { width: calc(124 * var(--u)); height: calc(124 * var(--u)); flex: none; margin: calc(-6 * var(--u)) 0; }
+.ask h2 { font-size: calc(25 * var(--u)) !important; line-height: 1.3 !important; max-width: calc(440 * var(--u)); text-wrap: balance; }
+.ask .talk { background: #fff; border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(18 * var(--u)); padding: calc(9 * var(--u)) calc(18 * var(--u)); margin-top: calc(6 * var(--u)); position: relative; }
+.ask .talk::before { content: ''; position: absolute; left: calc(-11 * var(--u)); top: 50%; width: calc(16 * var(--u)); height: calc(16 * var(--u)); background: #fff; border: solid var(--ink); border-width: 0 0 calc(3 * var(--u)) calc(3 * var(--u)); transform: translateY(-50%) rotate(45deg); }
+.over.no { color: var(--red); font-size: calc(20 * var(--u)); }
+/* 늘릴까 줄일까: 왼쪽 줄인다 · 오른쪽 늘린다 */
+.duo { display: flex; justify-content: center; align-items: center; gap: calc(16 * var(--u)); margin: calc(14 * var(--u)) 0 calc(6 * var(--u)); }
+.thing { width: calc(164 * var(--u)); height: calc(176 * var(--u)); border-radius: calc(20 * var(--u)); background: #fff3da; border: calc(3 * var(--u)) solid var(--ink); box-shadow: 0 calc(5 * var(--u)) 0 var(--ink); display: grid; justify-items: center; align-content: center; font: 400 calc(21 * var(--u))/1.15 'Jua', sans-serif; }
+.thing img { width: calc(112 * var(--u)); height: calc(112 * var(--u)); }
+.thing b { font-weight: 400; }
+.duo button { width: calc(118 * var(--u)); height: calc(118 * var(--u)); border-radius: 50%; border: calc(3 * var(--u)) solid var(--ink); box-shadow: 0 calc(5 * var(--u)) 0 var(--ink); display: grid; justify-items: center; align-content: center; gap: calc(6 * var(--u)); font-size: calc(20 * var(--u)); color: #fff; }
+.duo button:active { transform: translateY(calc(4 * var(--u))); box-shadow: 0 calc(1 * var(--u)) 0 var(--ink); }
+.duo b { font-weight: 400; }
+.duo i { width: 0; height: 0; border: calc(17 * var(--u)) solid transparent; }
+.duo .up { background: #ee5a3c; } .duo .up i { border-bottom: calc(23 * var(--u)) solid #fff; border-top: 0; }
+.duo .down { background: #2f86dd; } .duo .down i { border-top: calc(23 * var(--u)) solid #fff; border-bottom: 0; }
+.opt.word { width: calc(168 * var(--u)); height: calc(86 * var(--u)); padding: 0 calc(10 * var(--u)); font-size: calc(19 * var(--u)); line-height: 1.3; }
+/* 환자 고르기 */
+.ward { list-style: none; display: grid; grid-template-columns: repeat(3, calc(214 * var(--u))); justify-content: center; gap: calc(12 * var(--u)); margin-top: calc(12 * var(--u)); }
+.bed { width: 100%; height: 100%; background: #fff3da; border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(18 * var(--u)); box-shadow: 0 calc(4 * var(--u)) 0 var(--ink); padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)); display: grid; grid-template-columns: calc(88 * var(--u)) 1fr; align-items: center; text-align: left; row-gap: calc(2 * var(--u)); }
+.bed img { width: calc(88 * var(--u)); height: calc(88 * var(--u)); grid-row: span 3; margin: calc(-2 * var(--u)) 0; }
+.bed b { font-weight: 400; font-size: calc(17 * var(--u)); line-height: 1.2; word-break: keep-all; align-self: end; padding-left: calc(6 * var(--u)); }
+.bed em { font-style: normal; font-size: calc(14 * var(--u)); color: var(--red); padding-left: calc(6 * var(--u)); }
+.bed.done { background: #e4f8da; } .bed.done em { color: var(--green); }
+.bed:hover { background: #fff; }
+.st3 { display: flex; gap: calc(2 * var(--u)); padding-left: calc(5 * var(--u)); align-self: start; }
+.st3 i { width: calc(18 * var(--u)); height: calc(18 * var(--u)); background: #dcc6a4; clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
+.st3 i.on { background: var(--gold2); }
+/* 환자의 첫 자리: 바늘이 어디 있고 어디로 가야 하나 */
+.chart { display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); margin: calc(36 * var(--u)) auto calc(32 * var(--u)); font: 400 calc(18 * var(--u))/1 'Jua', sans-serif; }
+.chart b { font-weight: 400; }
+.chart > i { position: relative; width: min(calc(330 * var(--u)), 52vw); height: calc(20 * var(--u)); border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(11 * var(--u)); background: linear-gradient(90deg, #ff9b84, #ffd9a0 30%, #ffd9a0 70%, #ff9b84); font-style: normal; }
+.chart u { position: absolute; top: 0; bottom: 0; background: #58c94a; text-decoration: none; }
+.chart u span { position: absolute; left: 50%; top: calc(23 * var(--u)); transform: translateX(-50%); white-space: nowrap; font-size: calc(14 * var(--u)); color: var(--green); }
+.chart s { position: absolute; top: calc(-8 * var(--u)); width: calc(10 * var(--u)); height: calc(30 * var(--u)); margin-left: calc(-5 * var(--u)); border-radius: calc(5 * var(--u)); background: var(--red); border: calc(2 * var(--u)) solid var(--ink); text-decoration: none; }
+.chart s span { position: absolute; left: 50%; bottom: calc(31 * var(--u)); transform: translateX(-50%); font-size: calc(16 * var(--u)); color: var(--red); }
+.mug { width: calc(128 * var(--u)); height: calc(128 * var(--u)); margin: calc(-6 * var(--u)) 0 calc(-4 * var(--u)); }
+.best { font: 400 calc(18 * var(--u))/1.3 'Jua', sans-serif; margin-top: calc(6 * var(--u)); } .best b { font-weight: 400; font-size: calc(32 * var(--u)); color: var(--gold2); }
+.best.new { color: var(--red); } .best.new b { color: var(--red); font-size: calc(40 * var(--u)); }
+/* 별로 키우기 */
+.grow { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(9 * var(--u)); margin-top: calc(10 * var(--u)); text-align: left; }
+.grow li { display: flex; align-items: center; gap: calc(9 * var(--u)); background: #fff3da; border: calc(2 * var(--u)) solid var(--line); border-radius: calc(15 * var(--u)); padding: calc(5 * var(--u)) calc(11 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); }
+.grow img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); flex: none; }
+.grow div { flex: 1; display: grid; line-height: 1.35; }
+.grow div b { font: 400 calc(18 * var(--u))/1.2 'Jua', sans-serif; } .grow div span { font-size: calc(13 * var(--u)); } .grow u { text-decoration: none; font-weight: 900; color: var(--green); } .grow em { font-style: normal; font-size: calc(12 * var(--u)); color: var(--soft); }
+.lv { display: grid; gap: calc(3 * var(--u)); } .lv i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); border-radius: 50%; border: calc(2 * var(--u)) solid var(--ink); } .lv i.on { background: #58c94a; }
+.grow .btn { min-width: calc(56 * var(--u)); padding: calc(4 * var(--u)) calc(9 * var(--u)); background: var(--gold); } .grow .btn .s1 { background: var(--ink); filter: none; } .grow .btn.poor { background: #eadcc4; opacity: .7; } .grow .btn.full { background: none; border: 0; box-shadow: none; }
+
 .stars { display: flex; justify-content: center; gap: calc(8 * var(--u)); margin: calc(10 * var(--u)) 0 calc(4 * var(--u)); }
 .stars i { width: calc(62 * var(--u)); height: calc(62 * var(--u)); background: #e6d2b4; }
 .stars i.on { animation: star .5s calc(var(--d) + .1s) cubic-bezier(.2, 1.7, .5, 1) backwards; }
@@ -235,23 +325,34 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   .mast h1 { font-size: calc(34 * var(--u)); -webkit-text-stroke-width: calc(7 * var(--u)); } .mast { top: calc(6 * var(--u)); } .mast .lead { font-size: calc(13 * var(--u)); margin-top: calc(2 * var(--u)); }
   .foot { bottom: calc(6 * var(--u)); gap: calc(4 * var(--u)); } .pill { padding: calc(4 * var(--u)) calc(10 * var(--u)); min-height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); }
   .node { width: calc(46 * var(--u)); height: calc(46 * var(--u)); left: calc(-23 * var(--u)); top: calc(-23 * var(--u)); font-size: calc(21 * var(--u)); } .nm { top: calc(25 * var(--u)); font-size: calc(12 * var(--u)); } .st { top: calc(45 * var(--u)); } .st i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
-  #nodes li[data-n="1"] .nm { transform: translateX(-84%); } #nodes li[data-n="1"] .st { transform: translateX(-120%); } #nodes li[data-n="2"] .nm { transform: translateX(-42%); }
-  #nodes li:nth-child(n+5) .nm { left: calc(28 * var(--u)); top: calc(-19 * var(--u)); transform: none; } #nodes li:nth-child(n+5) .st { left: calc(30 * var(--u)); top: calc(2 * var(--u)); transform: none; }
+  #nodes li[data-n="1"] .nm { top: calc(-45 * var(--u)); transform: translateX(-46%); } #nodes li[data-n="1"] .st { top: calc(-58 * var(--u)); } #nodes li[data-n="8"] .nm { transform: translateX(-62%); } #nodes li[data-n="8"] .st { transform: translateX(-62%); } #nodes li[data-n="2"] .nm { transform: translateX(-42%); }
+  #nodes li:nth-child(n+5):nth-child(-n+7) .nm { left: calc(28 * var(--u)); top: calc(-19 * var(--u)); transform: none; } #nodes li:nth-child(n+5):nth-child(-n+7) .st { left: calc(30 * var(--u)); top: calc(2 * var(--u)); transform: none; }
   #hud { padding: calc(5 * var(--u)) calc(6 * var(--u)) 0; gap: calc(5 * var(--u)); } .gauge, .chip, #hud .btn { height: calc(32 * var(--u)); min-height: calc(32 * var(--u)); font-size: calc(15 * var(--u)); } #gold, #wave b { font-size: calc(17 * var(--u)); } .gauge > i { width: calc(76 * var(--u)); } .gauge.salt > i { width: calc(44 * var(--u)); }
   .tag { font-size: calc(13 * var(--u)); padding: 0 calc(8 * var(--u)); } .ri { width: calc(62 * var(--u)); height: calc(62 * var(--u)); margin: calc(-31 * var(--u)) 0 0 calc(-31 * var(--u)); font-size: calc(12 * var(--u)); } .ri img { width: calc(36 * var(--u)); height: calc(36 * var(--u)); } .hub b { font-size: calc(16 * var(--u)); } .ri .cost { font-size: calc(12 * var(--u)); bottom: calc(-11 * var(--u)); }
   .go { width: calc(60 * var(--u)); height: calc(60 * var(--u)); left: calc(-30 * var(--u)); top: calc(-30 * var(--u)); font-size: calc(16 * var(--u)); } .go b { font-size: calc(12 * var(--u)); } .peek { bottom: calc(34 * var(--u)); left: calc(-28 * var(--u)); } .pk img { width: calc(22 * var(--u)); height: calc(22 * var(--u)); } .pk { font-size: calc(13 * var(--u)); }
   .hb { width: calc(54 * var(--u)); height: calc(54 * var(--u)); font-size: calc(10 * var(--u)); } .hb img { width: calc(32 * var(--u)); height: calc(32 * var(--u)); } #horms { bottom: calc(8 * var(--u)); right: calc(6 * var(--u)); gap: calc(7 * var(--u)); } #toast { top: calc(40 * var(--u)); } .ts { font-size: calc(15 * var(--u)); } .banner { font-size: calc(44 * var(--u)); }
   #ovBody { padding: calc(12 * var(--u)) calc(16 * var(--u)); } #ovBody h2 { font-size: calc(23 * var(--u)); } .card { width: calc(168 * var(--u)); } .card img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .stars i { width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
+  .row.end { margin: calc(8 * var(--u)) calc(-16 * var(--u)) calc(-12 * var(--u)); padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u)); bottom: calc(-12 * var(--u)); }
+  #ways { left: calc(8 * var(--u)); bottom: calc(44 * var(--u)); gap: calc(6 * var(--u)); } .way { width: calc(96 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); font-size: calc(13.5 * var(--u)); border-radius: calc(13 * var(--u)); } .way img { width: calc(44 * var(--u)); height: calc(44 * var(--u)); } .way span { font-size: calc(11 * var(--u)); padding: calc(1 * var(--u)) calc(7 * var(--u)); margin-top: calc(2 * var(--u)); } .way::before, .way::after { width: calc(5 * var(--u)); height: calc(5 * var(--u)); top: calc(5 * var(--u)); }
+  .gauge.vital > i { width: calc(104 * var(--u)); } .gauge.face img { width: calc(36 * var(--u)); height: calc(36 * var(--u)); } .boat i { width: calc(60 * var(--u)); height: calc(8 * var(--u)); }
+  .ask > img { width: calc(84 * var(--u)); height: calc(84 * var(--u)); } .ask h2 { font-size: calc(20 * var(--u)) !important; } .duo { margin: calc(8 * var(--u)) 0 calc(2 * var(--u)); } .thing { width: calc(126 * var(--u)); height: calc(128 * var(--u)); font-size: calc(17 * var(--u)); } .thing img { width: calc(78 * var(--u)); height: calc(78 * var(--u)); } .duo button { width: calc(92 * var(--u)); height: calc(92 * var(--u)); font-size: calc(17 * var(--u)); }
+  .ward { grid-template-columns: repeat(3, calc(190 * var(--u))); gap: calc(8 * var(--u)); } .bed { grid-template-columns: calc(62 * var(--u)) 1fr; padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)); } .bed img { width: calc(62 * var(--u)); height: calc(62 * var(--u)); } .bed b { font-size: calc(15 * var(--u)); } .bed em { font-size: calc(12.5 * var(--u)); } .st3 i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+  .chart { margin: calc(32 * var(--u)) auto calc(26 * var(--u)); font-size: calc(16 * var(--u)); } .mug { width: calc(84 * var(--u)); height: calc(84 * var(--u)); } .grow li { padding: calc(2 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); } .grow img { width: calc(44 * var(--u)); height: calc(44 * var(--u)); } .opt { height: calc(104 * var(--u)); } .opt img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .opt.word { height: calc(66 * var(--u)); }
 }
 /* 세운 휴대폰: 좁다 */
 @media (max-width: 759px) and (min-height: 470px) {
   .mast { top: 5vh; } .mast h1 { font-size: calc(46 * var(--u)); } .node { width: calc(48 * var(--u)); height: calc(48 * var(--u)); left: calc(-24 * var(--u)); top: calc(-24 * var(--u)); font-size: calc(22 * var(--u)); } .nm { font-size: calc(12.5 * var(--u)); top: calc(27 * var(--u)); padding: calc(1 * var(--u)) calc(6 * var(--u)); } .st { top: calc(48 * var(--u)); } .st i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
-  .foot { bottom: 3vh; }
+  .foot { bottom: 3vh; } #nodes li[data-n="1"] .nm { top: calc(-50 * var(--u)); transform: translateX(-50%); } #nodes li[data-n="1"] .st { top: calc(-65 * var(--u)); }
   .gauge.salt em span { display: none; } .sk u { width: calc(12 * var(--u)); height: calc(12 * var(--u)); } .sk u::before { width: calc(4 * var(--u)); height: calc(4 * var(--u)); }
   #hud { flex-wrap: wrap; gap: calc(6 * var(--u)); padding: calc(7 * var(--u)) calc(7 * var(--u)) 0; } .gauge, .chip, #hud .btn { height: calc(36 * var(--u)); min-height: calc(36 * var(--u)); font-size: calc(16 * var(--u)); } #hud .btn { padding: 0 calc(8 * var(--u)); } .gauge > i { width: calc(84 * var(--u)); } #gold { min-width: calc(70 * var(--u)); font-size: calc(18 * var(--u)); } .gauge.salt > i { width: calc(44 * var(--u)); } .gauge.salt span { min-width: calc(36 * var(--u)); }
-  .tag { font-size: calc(13 * var(--u)); padding: 0 calc(7 * var(--u)); box-shadow: 0 calc(2 * var(--u)) 0 var(--ink); } #toast { top: auto; bottom: calc(100 * var(--u)); } .ts { font-size: calc(16 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .banner { font-size: calc(46 * var(--u)); -webkit-text-stroke-width: calc(8 * var(--u)); }
+  .tag { font-size: calc(13 * var(--u)); padding: 0 calc(7 * var(--u)); box-shadow: 0 calc(2 * var(--u)) 0 var(--ink); } #toast { top: auto; bottom: calc(146 * var(--u)); } .ts { font-size: calc(16 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .banner { font-size: calc(46 * var(--u)); -webkit-text-stroke-width: calc(8 * var(--u)); }
   .ri { width: calc(70 * var(--u)); height: calc(70 * var(--u)); margin: calc(-35 * var(--u)) 0 0 calc(-35 * var(--u)); } .ri img { width: calc(42 * var(--u)); height: calc(42 * var(--u)); } .say { font-size: calc(12 * var(--u)); } .say img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
-  #ovBody { padding: calc(16 * var(--u)) calc(14 * var(--u)); min-width: 0; } .card { width: calc(152 * var(--u)); } .opt { width: calc(132 * var(--u)); } #tut p { font-size: calc(16 * var(--u)); white-space: normal; width: calc(190 * var(--u)); } #horms { bottom: calc(14 * var(--u)); right: auto; left: calc(10 * var(--u)); flex-direction: row; } .row.end { margin: calc(10 * var(--u)) calc(-14 * var(--u)) calc(-16 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); bottom: calc(-16 * var(--u)); }
+  #ovBody { padding: calc(16 * var(--u)) calc(14 * var(--u)); min-width: 0; } .card { width: calc(152 * var(--u)); } .opt { width: calc(132 * var(--u)); } #tut p { font-size: calc(16 * var(--u)); white-space: normal; width: calc(190 * var(--u)); } #horms { bottom: calc(14 * var(--u)); right: auto; left: calc(8 * var(--u)); gap: calc(7 * var(--u)); flex-direction: row; } .hb { width: calc(63 * var(--u)); height: calc(66 * var(--u)); } .row.end { margin: calc(10 * var(--u)) calc(-14 * var(--u)) calc(-16 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); bottom: calc(-16 * var(--u)); }
+  #ways { left: 0; right: 0; bottom: calc(3vh + calc(122 * var(--u))); justify-content: center; gap: calc(7 * var(--u)); } .way { width: calc(114 * var(--u)); font-size: calc(16 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(7 * var(--u)); } .way img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .way span { font-size: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); }
+  .gauge.vital { order: 9; } .gauge.vital > i { width: calc(172 * var(--u)); } .gauge.face img { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
+  .ask { gap: calc(8 * var(--u)); } .ask > img { width: calc(88 * var(--u)); height: calc(88 * var(--u)); } .ask h2 { font-size: calc(19 * var(--u)) !important; } .ask .talk { padding: calc(7 * var(--u)) calc(12 * var(--u)); } .duo { gap: calc(8 * var(--u)); } .thing { width: calc(126 * var(--u)); height: calc(146 * var(--u)); font-size: calc(18 * var(--u)); } .thing img { width: calc(88 * var(--u)); height: calc(88 * var(--u)); } .duo button { width: calc(88 * var(--u)); height: calc(88 * var(--u)); font-size: calc(17 * var(--u)); } .duo i { border-width: calc(13 * var(--u)); } .duo .up i { border-bottom-width: calc(18 * var(--u)); } .duo .down i { border-top-width: calc(18 * var(--u)); }
+  .ward { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); } .bed { grid-template-columns: calc(58 * var(--u)) 1fr; padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u)); } .bed img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .bed b { font-size: calc(14.5 * var(--u)); padding-left: calc(4 * var(--u)); } .bed em { padding-left: calc(4 * var(--u)); } .st3 { padding-left: calc(3 * var(--u)); } .st3 i { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
+  .grow { grid-template-columns: 1fr; gap: calc(6 * var(--u)); } .grow img { width: calc(46 * var(--u)); height: calc(46 * var(--u)); } .grow em { display: none; } .pairs { grid-template-columns: 1fr; } .chart { font-size: calc(16 * var(--u)); gap: calc(9 * var(--u)); }
 }
 
 </style>
@@ -263,6 +364,11 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   <section id="scrTitle">
     <header class="mast"><h1>콩팥 수비대</h1><p class="lead">떠내려가는 것을 건져 핏줄로 돌려보내세요</p></header>
     <ol id="nodes" aria-label="판 고르기"></ol>
+    <nav id="ways" aria-label="다른 놀이">
+      <button class="way" data-act="ward" data-k="ward"><img alt=""><b>환자 돌보기</b><span></span></button>
+      <button class="way" data-act="rush" data-k="rush"><img alt=""><b>끝없이 버티기</b><span></span></button>
+      <button class="way" data-act="grow" data-k="grow"><img alt=""><b>수송체 키우기</b><span></span></button>
+    </nav>
     <footer class="foot">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">수송체 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
       <p class="fine" id="padNote"></p>
@@ -274,12 +380,14 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   <section id="scrGame" hidden>
     <div id="tags" aria-hidden="true"></div>
     <div id="says" aria-hidden="true"></div>
+    <div id="boats" aria-hidden="true"></div>
     <div id="socks"></div>
     <div id="aims" hidden></div>
     <header id="hud">
       <div class="gauge" id="hp" role="meter" aria-label="체액" aria-valuemin="0" aria-valuemax="100"><img alt=""><i><b></b></i><span></span></div>
       <div class="chip" id="gold" aria-label="코인"><i class="coin"></i><span>0</span></div>
       <div class="chip" id="wave"></div>
+      <div class="gauge vital" id="vital" role="meter" hidden><em></em><i><u></u><b></b></i><span></span></div>
       <div class="gauge salt" id="salt" hidden><em>속질<span> 소금</span></em><i><b></b></i><span></span></div>
       <span class="sp"></span>
       <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기">×1</button>
@@ -5937,7 +6045,8 @@ const ST = (() => {
 
 </script>
 <script>
-/* 콩팥 수비대 — 자료. 자리(구간 × 막)와 수송체의 짝, 호르몬과 약의 표적, 판. 짝은 모두 생물 덱 L17a~f · 배설계 카드에 있는 것만 쓴다. */
+/* 콩팥 수비대 — 자료. 자리(구간 × 막)와 수송체의 짝, 호르몬과 약의 표적, 구간을 지키는 여덟 판. 짝은 모두 생물 덱 L17a~f · 배설계 카드에 있는 것만 쓴다.
+   환자 · 끝없이 버티기 · 별로 키우기의 자료는 care.js. */
 const DATA = (() => {
   'use strict';
   const MEM = { f: '관강막', b: '기저외측막' };
@@ -5960,6 +6069,7 @@ const DATA = (() => {
     napi: { n: '인산 공동수송체', s: '인산 수송체', home: { p1: 'f', p2: 'f' }, cost: 60, cyc: 1, take: { na: 1, pi: 1 }, does: '인산을 Na⁺과 함께 들인다', where: '근위세뇨관 · 관강막' },
     aqp1: { n: 'AQP1', home: { p1: 'f', p2: 'f', dl: 'f' }, cost: 50, cyc: .4, take: { h2o: 1 }, does: '늘 열린 물 구멍', where: '근위세뇨관 · 하행각' },
     glut: { n: 'GLUT', home: { p1: 'b', p2: 'b' }, cost: 50, cyc: .7, give: { glu: 1 }, does: '포도당을 핏줄 쪽으로 내보낸다(촉진확산)', where: '근위세뇨관 · 기저외측막' },
+    oat: { n: '유기산 수송체', s: '유기산 수송체', home: { p1: 'b', p2: 'b' }, cost: 60, cyc: .75, does: '핏줄에 남은 PAH와 약을 오줌으로 버린다(분비)', where: '근위세뇨관 · 기저외측막' },
     pump: { n: 'Na⁺/K⁺ 펌프', home: { p1: 'b', p2: 'b', tal: 'b', dct: 'b', pc: 'b', ia: 'b', ib: 'b', dl: 'b' }, cost: 60, cyc: 1.35, give: { na: 3 }, does: 'ATP로 Na⁺ 셋을 핏줄로, K⁺ 둘을 안으로', where: '기저외측막 어디나' },
     nkcc2: { n: 'NKCC2', home: { tal: 'f' }, cost: 80, cyc: .9, take: { na: 1, k: 1, cl: 2 }, does: 'Na⁺ 하나 · K⁺ 하나 · Cl⁻ 둘을 함께 들인다', where: '굵은 상행각 · 관강막' },
     romk: { n: 'ROMK', home: { tal: 'f', pc: 'f', dct: 'f' }, cost: 50, cyc: .7, does: 'K⁺을 관강으로 내보낸다', where: '굵은 상행각 · 주세포의 관강막' },
@@ -5973,18 +6083,19 @@ const DATA = (() => {
     ae: { n: 'Cl⁻/HCO₃⁻ 교환체', s: '교환체', home: { ia: 'b', ib: 'f' }, cost: 60, cyc: 1, does: 'Cl⁻을 받고 HCO₃⁻을 내보낸다', where: 'α는 기저외측막 · β는 관강막' },
   };
   const fits = (id, seg, side) => T[id].home[seg] === side;
-  // 짐. gold 되찾았을 때 받는 값 · hurt 새어 나갔을 때 잃는 체액 · ok 는 오줌으로 나가도 되는 것
+  // 짐. gold 되찾았을 때(PAH · 크레아티닌은 버렸을 때) 받는 값 · hurt 새어 나갔을 때 잃는 체액 · ok 는 오줌으로 나가도 되는 것 · pass 는 핏줄에 남아도 되는 것
   const ITEM = {
     na: { n: 'Na⁺', gold: 4, hurt: 2 }, glu: { n: '포도당', gold: 6, hurt: 3 }, cl: { n: 'Cl⁻', gold: 3, hurt: 1 }, hco3: { n: 'HCO₃⁻', gold: 6, hurt: 3 }, h2o: { n: '물', gold: 3, hurt: 1 },
     pi: { n: '인산', gold: 6, hurt: 2 }, ca: { n: 'Ca²⁺', gold: 6, hurt: 2 }, k: { n: 'K⁺', gold: 6, hurt: 0, ok: 1 }, h: { n: 'H⁺', gold: 6, hurt: 0, ok: 1 },
-    urea: { n: '요소', gold: 0, hurt: 0, ok: 1 }, cre: { n: '크레아티닌', gold: 0, hurt: 0, ok: 1 }, inu: { n: '이눌린', gold: 0, hurt: 0, ok: 1 }, drug: { n: '약', gold: 0, hurt: 0, ok: 1 },
+    urea: { n: '요소', gold: 0, hurt: 0, ok: 1 }, cre: { n: '크레아티닌', gold: 5, hurt: 0, ok: 1, pass: 1 }, inu: { n: '이눌린', gold: 0, hurt: 0, ok: 1, pass: 1 }, pah: { n: 'PAH', gold: 5, hurt: 0, ok: 1 }, drug: { n: '약', gold: 0, hurt: 0, ok: 1 },
   };
-  // 호르몬(던지는 것). hit 듣는 구간
+  // 호르몬(던지는 것). hit 듣는 구간 · all 은 방을 고르지 않고 콩팥 전체에 듣는 것
   const HORM = {
     ang: { n: '안지오텐신 II', s: '안지오텐신', hit: ['p1', 'p2'], dur: 10, cool: 26, does: '근위세뇨관의 Na⁺ 재흡수를 늘린다', c: '#e8792b' },
     pth: { n: 'PTH', hit: ['dct'], dur: 12, cool: 24, does: '초기 원위세뇨관의 Ca²⁺ 재흡수를 늘린다', c: '#8a94a0' },
     ald: { n: '알도스테론', hit: ['pc'], dur: 12, cool: 26, does: '주세포의 ENaC · 펌프 · K⁺ 분비를 늘린다', c: '#c98a1c' },
     adh: { n: 'ADH', hit: ['pc'], dur: 16, cool: 20, does: '주세포 관강막에 AQP2를 끼운다', c: '#2a8dff' },
+    anp: { n: 'ANP', all: 1, hit: ['p1', 'p2', 'dl', 'tal', 'dct', 'pc', 'ia', 'ib'], dur: 12, cool: 20, does: 'Na⁺ 재흡수와 RAAS를 억눌러 Na⁺과 물을 버린다', c: '#e2557a' },
   };
   // 약(금빛 자물쇠). hit 막는 수송체
   const DRUG = {
@@ -5993,48 +6104,168 @@ const DATA = (() => {
     thiazide: { n: '티아지드', hit: 'ncc', tip: '티아지드 → 초기 원위세뇨관의 NCC' },
     amiloride: { n: '아밀로라이드', hit: 'enac', tip: 'ENaC를 막으면 K⁺ 분비도 준다. 그래서 K⁺ 보존성 이뇨제' },
   };
+  // 환자에게 쓰는 약은 호르몬처럼 방에 던진다. lock 이 잠글 수송체
+  for (const [d, seg, c] of [['gliflozin', 'p1', '#ff5fa8'], ['furosemide', 'tal', '#e8792b'], ['thiazide', 'dct', '#2f9f86'], ['amiloride', 'pc', '#8b5cf6']]) HORM[d] = { n: DRUG[d].n, s: d === 'gliflozin' ? '억제제' : DRUG[d].n, hit: [seg], lock: DRUG[d].hit, dur: 15, cool: 19, does: T[DRUG[d].hit].n + '를 막는다', c };
   // 짐 한 묶음(함께 떠내려오는 것)
-  const P = { sg: ['na', 'glu'], sg1: ['na', 'na', 'glu'], bi: ['na', 'hco3'], ph: ['na', 'pi'], w: ['h2o'], ww: ['h2o', 'h2o'], n: ['na'], lo: ['na', 'cl', 'cl', 'na', 'cl', 'cl', 'k'], lk: ['na', 'cl', 'cl', 'k'], nc: ['na', 'cl'], ca: ['ca'], in: ['inu'], cr: ['cre'], ur: ['urea'] };
+  const P = { sg: ['na', 'glu'], sg1: ['na', 'na', 'glu'], bi: ['na', 'hco3'], ph: ['na', 'pi'], w: ['h2o'], ww: ['h2o', 'h2o'], n: ['na'], lo: ['na', 'cl', 'cl', 'na', 'cl', 'cl', 'k'], lk: ['na', 'cl', 'cl', 'k'], nc: ['na', 'cl'], ca: ['ca'], in: ['inu'], cr: ['cre'], ur: ['urea'], pa: ['pah'] };
   /* 판. path 물길(꺾이는 점들) · vein 핏줄 · cells [구간, x, z, 물길이 있는 쪽(위 −1 · 아래 1), 앞자리 수, 뒷자리 수]
-     waves 는 [묶음, 몇 번, 몇 초마다, 언제부터] 의 모음. v 는 핏줄로 떠오는 것, drug 는 약 */
+     waves 는 [묶음, 몇 번, 몇 초마다, 언제부터] 의 모음. v: 는 핏줄로 떠오는 것, drug: 는 약, big: 은 느린 큰 뗏목(big:sg*12 = sg 열두 묶음을 한꺼번에 실음) */
   const U = (r = 6.9) => [[-12, -3.65], [r, -3.65], [r, 3.65], [-12, 3.65]], UV = (r = 6.9) => [[r - 2, 0], [-12, 0]];      // 가운데 핏줄을 물길이 U 자로 감싼다
   const up = (seg, x, f = 2, b = 2) => [seg, x, -1.86, -1, f, b], dn = (seg, x, f = 2, b = 2) => [seg, x, 1.86, 1, f, b];
   // free: 이 판에서는 흘러가도 되는 것. Na⁺ 은 앞 구간이 놓쳐도 다음 구간이 이어받으므로 마지막 구간(집합관)이 있는 판에서만 지킨다
   const STAGES = [
     { id: 1, n: '근위세뇨관 앞부분', lead: '포도당은 여기서 놓치면 오줌으로 샌다', path: U(), vein: UV(), gold: 200, wait: 0, free: ['na'], bag: ['sglt2', 'glut', 'pump', 'nkcc2', 'ncc', 'enac'], fresh: ['sglt2', 'glut', 'pump'],
       cells: [up('p1', -4.8), up('p1', -1.3), up('p1', 2.2), dn('p1', 2.2), dn('p1', -1.6)],
-      waves: [[['sg', 6, 1.7, 0], ['n', 3, 3, 1]], [['sg', 11, 1.1, 0], ['n', 4, 3, 1]], [['sg', 16, .8, 0], ['n', 5, 2.5, 1], ['in', 1, 1, 5]], [['sg', 12, .95, 0], ['sg', 16, .42, 12], ['n', 6, 3, 1]], [['sg', 40, .42, 0], ['n', 8, 2, 1], ['cr', 2, 5, 4]]] },
+      waves: [[['sg', 6, 1.7, 0], ['n', 3, 3, 1]], [['sg', 11, 1.1, 0], ['n', 4, 3, 1]], [['sg', 16, .8, 0], ['n', 5, 2.5, 1], ['in', 1, 1, 5]], [['sg', 12, .95, 0], ['sg', 16, .42, 12], ['n', 6, 3, 1]], [['sg', 28, .5, 0], ['big:sg*34', 1, 1, 7], ['n', 8, 2, 1], ['cr', 2, 5, 4]]] },
     { id: 2, n: '근위세뇨관 전체', lead: '포도당 · HCO₃⁻ · 인산 · 물을 모두 되찾는다', path: U(), vein: UV(), gold: 400, wait: 20, free: ['na'], bag: ['sglt2', 'sglt1', 'nhe3', 'napi', 'aqp1', 'glut', 'pump', 'nkcc2'], fresh: ['nhe3', 'aqp1', 'sglt1', 'napi'], horm: ['ang'], drugs: ['gliflozin'],
       cells: [up('p1', -6), up('p1', -2.85), up('p1', .3), up('p1', 3.45), dn('p2', 3.2), dn('p2', -.1), dn('p2', -3.4)],
-      waves: [[['bi', 9, 1.5, 0], ['n', 3, 3, 1]], [['bi', 9, 1.5, 0], ['w', 10, 1.2, 2]], [['sg', 10, 1.3, 0], ['bi', 8, 1.5, .7], ['w', 10, 1.1, 2]], [['sg1', 11, 1.2, 0], ['ph', 8, 1.5, 1], ['w', 12, .9, 3], ['n', 5, 2, 1], ['in', 1, 1, 6]], [['sg', 14, 1, 2], ['n', 8, 1.6, 2], ['bi', 9, 1.5, 1], ['w', 14, .9, 3], ['drug:gliflozin', 1, 1, 0]], [['sg', 12, 1, 0], ['sg1', 10, 1.3, .5], ['bi', 13, 1, 1], ['ph', 9, 1.5, 2], ['n', 8, 1.7, 1], ['w', 28, .5, 1]]] },
+      waves: [[['bi', 9, 1.5, 0], ['n', 3, 3, 1]], [['bi', 9, 1.5, 0], ['w', 10, 1.2, 2]], [['sg', 10, 1.3, 0], ['bi', 8, 1.5, .7], ['w', 10, 1.1, 2]], [['sg1', 11, 1.2, 0], ['ph', 8, 1.5, 1], ['w', 12, .9, 3], ['n', 5, 2, 1], ['in', 1, 1, 6]], [['sg', 14, 1, 2], ['n', 8, 1.6, 2], ['bi', 9, 1.5, 1], ['w', 14, .9, 3], ['drug:gliflozin', 1, 1, 0]], [['sg', 10, 1.2, 0], ['sg1', 7, 1.7, .5], ['bi', 11, 1.2, 1], ['big:sg1*18+bi*16', 1, 1, 8], ['ph', 8, 1.6, 2], ['n', 8, 1.7, 1], ['w', 26, .55, 1]]] },
     { id: 3, n: '헨레고리', lead: '굵은 상행각이 속질을 짜게 만들어야 하행각에서 물이 나간다', path: U(), vein: UV(), gold: 380, wait: 22, salt: 1, free: ['na'], bag: ['aqp1', 'nkcc2', 'romk', 'clc', 'pump', 'aqp2', 'ncc', 'glut'], fresh: ['nkcc2', 'romk', 'clc', 'aqp1'], drugs: ['furosemide'],
       cells: [up('dl', -2.85, 2, 0), up('dl', .3, 2, 0), up('dl', 3.45, 2, 0), dn('tal', 3.3), dn('tal', 0), dn('tal', -3.3)],
-      waves: [[['lk', 4, 2.4, 0], ['lo', 2, 4, 9]], [['lo', 5, 3, 0], ['w', 6, 1.6, 9]], [['lo', 7, 2.4, 0], ['w', 14, 1.1, 3], ['ca', 3, 4, 4]], [['lo', 9, 2, 0], ['w', 20, .8, 3], ['ur', 2, 5, 3]], [['lo', 8, 2.1, 2], ['w', 18, .9, 3], ['ca', 3, 4, 5], ['drug:furosemide', 1, 1, 0]], [['lo', 14, 1.45, 0], ['w', 34, .55, 2], ['ca', 5, 3, 3]]] },
+      waves: [[['lk', 4, 2.4, 0], ['lo', 2, 4, 9]], [['lo', 5, 3, 0], ['w', 6, 1.6, 9]], [['lo', 7, 2.4, 0], ['w', 14, 1.1, 3], ['ca', 3, 4, 4]], [['lo', 9, 2, 0], ['w', 20, .8, 3], ['ur', 2, 5, 3]], [['lo', 8, 2.1, 2], ['w', 18, .9, 3], ['ca', 3, 4, 5], ['drug:furosemide', 1, 1, 0]], [['lo', 10, 1.9, 0], ['big:lk*12', 1, 1, 6], ['w', 32, .6, 2], ['ca', 5, 3, 3]]] },
     { id: 4, n: '초기 원위세뇨관', lead: 'NKCC2의 방과 NCC의 방을 가른다', path: U(), vein: UV(), gold: 400, wait: 20, free: ['na'], bag: ['nkcc2', 'ncc', 'romk', 'clc', 'pump', 'enac', 'aqp1', 'glut'], fresh: ['ncc'], horm: ['pth'], drugs: ['thiazide'],
       cells: [up('tal', -6), up('tal', -2.85), up('dct', .3, 2, 1), up('dct', 3.45, 2, 1), dn('dct', 3.2, 2, 1), dn('dct', -.1, 2, 1), dn('dct', -3.4, 2, 1)],
-      waves: [[['nc', 10, 1.3, 0], ['n', 4, 3, 1]], [['lo', 5, 2.8, 0], ['nc', 8, 1.4, 2], ['n', 5, 2.4, 1]], [['nc', 15, .95, 0], ['lo', 5, 2.8, 1], ['n', 7, 2, 1], ['ca', 4, 2.6, 3]], [['nc', 20, .75, 0], ['lo', 7, 2.3, 1], ['n', 9, 1.7, 1], ['ca', 5, 2.4, 2]], [['nc', 18, .85, 2], ['lo', 6, 2.6, 1], ['n', 8, 1.8, 2], ['drug:thiazide', 1, 1, 0]], [['nc', 32, .52, 0], ['lo', 10, 1.8, 1], ['n', 14, 1.2, 1], ['ca', 7, 2, 2]]] },
+      waves: [[['nc', 10, 1.3, 0], ['n', 4, 3, 1]], [['lo', 5, 2.8, 0], ['nc', 8, 1.4, 2], ['n', 5, 2.4, 1]], [['nc', 15, .95, 0], ['lo', 5, 2.8, 1], ['n', 7, 2, 1], ['ca', 4, 2.6, 3]], [['nc', 20, .75, 0], ['lo', 7, 2.3, 1], ['n', 9, 1.7, 1], ['ca', 5, 2.4, 2]], [['nc', 18, .85, 2], ['lo', 6, 2.6, 1], ['n', 8, 1.8, 2], ['drug:thiazide', 1, 1, 0]], [['nc', 22, .75, 0], ['big:nc*40', 1, 1, 6], ['lo', 9, 2, 1], ['n', 12, 1.4, 1], ['ca', 7, 2, 2]]] },
     { id: 5, n: '집합관 주세포', lead: '마지막 구간. Na⁺과 물은 되찾고 넘치는 K⁺은 버린다', path: U(), vein: UV(), gold: 420, wait: 22, bag: ['enac', 'romk', 'aqp2', 'aqp34', 'pump', 'ncc', 'nkcc2', 'clc'], fresh: ['enac', 'romk', 'aqp2', 'aqp34'], horm: ['ald', 'adh'], drugs: ['amiloride'],
       cells: [up('pc', -5, 3, 2), up('pc', -1.4, 3, 2), up('pc', 2.2, 3, 2), dn('pc', 2.4, 3, 2), dn('pc', -1.6, 3, 2)],
-      waves: [[['n', 10, 1.2, 0]], [['n', 18, .85, 0], ['v:k', 4, 1.8, 0]], [['n', 18, .85, 0], ['w', 12, .9, 2], ['v:k', 5, 1.6, 0]], [['n', 28, .6, 0], ['w', 18, .75, 2], ['v:k', 7, 1.4, 0]], [['n', 26, .7, 1], ['v:k', 6, 1.6, 0], ['w', 12, 1, 3], ['drug:amiloride', 1, 1, 0]], [['n', 54, .36, 0], ['w', 34, .5, 1], ['v:k', 10, 1.2, 0]]] },
+      waves: [[['n', 10, 1.2, 0]], [['n', 18, .85, 0], ['v:k', 4, 1.8, 0]], [['n', 18, .85, 0], ['w', 12, .9, 2], ['v:k', 5, 1.6, 0]], [['n', 28, .6, 0], ['w', 18, .75, 2], ['v:k', 7, 1.4, 0]], [['n', 26, .7, 1], ['v:k', 6, 1.6, 0], ['w', 12, 1, 3], ['drug:amiloride', 1, 1, 0]], [['n', 40, .46, 0], ['big:n*40', 1, 1, 6], ['w', 32, .55, 1], ['v:k', 10, 1.2, 0]]] },
     { id: 6, n: '사이세포', lead: '산증은 α가, 알칼리증은 β가 맡는다', path: U(), vein: UV(), gold: 330, wait: 20, bag: ['hatp', 'hkatp', 'ae', 'pump', 'enac', 'romk', 'aqp2', 'aqp34'], fresh: ['hatp', 'hkatp', 'ae'], horm: ['ald', 'adh'],
       cells: [up('ia', -5.2, 2, 1), up('ib', -1.7, 1, 2), up('pc', 1.8, 3, 2), dn('ib', 3, 1, 2), dn('ia', -.5, 2, 1), dn('pc', -4, 3, 2)],
-      waves: [[['v:h', 6, 2, 0]], [['v:hco3', 7, 1.8, 0]], [['v:h', 8, 1.7, 0], ['n', 8, 1.5, 2]], [['v:hco3', 8, 1.6, 0], ['v:h', 6, 2.1, 8], ['n', 12, 1.1, 1]], [['v:h', 12, 1.1, 0], ['w', 12, .9, 2], ['n', 10, 1.2, 1]], [['v:h', 11, 1.5, 0], ['v:hco3', 11, 1.5, .7], ['n', 20, .8, 0], ['v:k', 5, 2, 12]]] },
+      waves: [[['v:h', 6, 2, 0]], [['v:hco3', 7, 1.8, 0]], [['v:h', 8, 1.7, 0], ['n', 8, 1.5, 2]], [['v:hco3', 8, 1.6, 0], ['v:h', 6, 2.1, 8], ['n', 12, 1.1, 1]], [['v:h', 12, 1.1, 0], ['w', 12, .9, 2], ['n', 10, 1.2, 1]], [['v:h', 11, 1.5, 0], ['v:hco3', 11, 1.5, .7], ['n', 10, 1.5, 0], ['big:n*11', 1, 1, 5], ['v:k', 5, 2, 12]]] },
     { id: 7, n: '콩팥 전체', lead: '여섯 구간을 한 물길에서 지킨다', path: U(8), vein: UV(8), wide: 1, gold: 860, wait: 26, salt: 1, bag: null, fresh: [], horm: ['ang', 'pth', 'ald', 'adh'], drugs: ['furosemide', 'thiazide', 'amiloride'],
       cells: [up('p1', -7), up('p1', -4.1), up('p2', -1.2), up('dl', 1.7, 2, 0), up('dl', 4.6, 2, 0), dn('tal', 4.6), dn('tal', 1.7), dn('dct', -1.2, 2, 1), dn('pc', -4.1, 3, 2), dn('ia', -7, 2, 1)],
-      waves: [[['sg', 8, 1.4, 0]], [['sg', 7, 1.5, 0], ['lk', 5, 2.6, 1]], [['sg', 8, 1.5, 0], ['bi', 6, 1.6, .6], ['lk', 5, 2.6, 1], ['w', 8, 1.4, 2]], [['drug:furosemide', 1, 1, 0], ['sg', 8, 1.4, 1], ['lk', 7, 2.1, 2], ['w', 12, 1.1, 3], ['n', 6, 2, 2]], [['sg1', 8, 1.4, 0], ['bi', 8, 1.5, .5], ['nc', 9, 1.4, 1], ['v:h', 5, 2.2, 6], ['w', 14, .9, 2]], [['drug:thiazide', 1, 1, 0], ['drug:amiloride', 1, 1, 6], ['sg', 10, 1.2, 1], ['nc', 11, 1.2, 2], ['n', 12, 1.3, 1], ['v:k', 4, 2.4, 22]], [['sg', 14, 1, 0], ['bi', 10, 1.3, .5], ['ph', 5, 2.4, 1], ['lk', 10, 1.6, 1], ['n', 10, 1.5, 1], ['w', 26, .6, 1], ['v:h', 6, 2, 4], ['v:k', 4, 2.6, 22], ['ca', 4, 2.8, 2]]] },
+      waves: [[['sg', 8, 1.4, 0]], [['sg', 7, 1.5, 0], ['lk', 5, 2.6, 1]], [['sg', 8, 1.5, 0], ['bi', 6, 1.6, .6], ['lk', 5, 2.6, 1], ['w', 8, 1.4, 2]], [['drug:furosemide', 1, 1, 0], ['sg', 8, 1.4, 1], ['lk', 7, 2.1, 2], ['w', 12, 1.1, 3], ['n', 6, 2, 2]], [['sg1', 8, 1.4, 0], ['bi', 8, 1.5, .5], ['nc', 9, 1.4, 1], ['v:h', 5, 2.2, 6], ['w', 14, .9, 2]], [['drug:thiazide', 1, 1, 0], ['drug:amiloride', 1, 1, 6], ['sg', 10, 1.2, 1], ['nc', 11, 1.2, 2], ['n', 12, 1.3, 1], ['v:k', 4, 2.4, 22]], [['sg', 9, 1.4, 0], ['big:sg*9', 1, 1, 6], ['bi', 10, 1.3, .5], ['ph', 5, 2.4, 1], ['lk', 10, 1.6, 1], ['n', 10, 1.5, 1], ['w', 26, .6, 1], ['v:h', 6, 2, 4], ['v:k', 4, 2.6, 22], ['ca', 4, 2.8, 2]]] },
+    // 사구체에서 나간 피가 핏줄로 들어와 왼쪽에서 오른쪽으로 흐른다. 물결마다 검사 의뢰(asks)가 하나씩 온다
+    { id: 8, n: '사구체', lead: '걸러지기만 하는 것과 분비까지 되는 것을 가른다', glom: 1, path: [[-6.4, -3.65], [6.9, -3.65], [6.9, 3.65], [-12, 3.65]], vein: [[-7.4, -1.9], [-7.4, 0], [5.4, 0]], gold: 380, wait: 20, free: ['na'], bag: ['oat', 'sglt2', 'sglt1', 'glut', 'pump', 'aqp1', 'nhe3', 'enac'], fresh: ['oat'],
+      cells: [up('p1', -3.9, 2, 3), up('p1', -.6, 2, 3), up('p1', 2.7, 2, 3), dn('p2', 3.1, 2, 3), dn('p2', -.2, 2, 3), dn('p2', -3.5, 2, 3)],
+      asks: [
+        { line: '콩팥이 1분에 얼마나 거르는지(GFR) 재려고 합니다.', q: '무엇을 피에 넣을까요?', opts: ['i:inu', 'i:pah', 'i:glu'], a: 'i:inu', why: '이눌린은 걸러지기만 합니다. 오줌에 나온 양이 곧 걸러진 양입니다', bad: { 'i:pah': 'PAH는 분비까지 되어 걸러진 것보다 많이 나옵니다', 'i:glu': '포도당은 걸러져도 모두 되찾아 오줌에 없습니다' }, key: 'c:inu', name: '이눌린 → 걸러지기만 함 · GFR' },
+        { line: '콩팥으로 피가 얼마나 오는지(신혈장유량) 재려고 합니다.', q: '무엇을 피에 넣을까요?', opts: ['i:inu', 'i:cre', 'i:pah'], a: 'i:pah', why: 'PAH는 걸러지고 또 분비되어, 콩팥을 한 번 지나면 피에 거의 남지 않습니다. 남은 것을 모두 오줌으로 버리세요', bad: { 'i:inu': '이눌린은 걸러진 만큼만 나갑니다', 'i:cre': '크레아티닌은 분비가 조금뿐입니다' }, key: 'c:pah', name: 'PAH → 걸러지고 많이 분비됨 · 신혈장유량' },
+        { line: '주사를 놓지 않고 GFR을 어림하려고 합니다. 근육에서 저절로 나오는 것을 씁니다.', q: '무엇을 잴까요?', opts: ['i:inu', 'i:cre', 'i:pah'], a: 'i:cre', why: '크레아티닌은 걸러지고 조금만 분비됩니다. 그래서 실제 GFR보다 살짝 높게 나옵니다', bad: { 'i:inu': '이눌린은 몸 밖에서 넣어야 합니다', 'i:pah': 'PAH도 넣어야 하고, 재는 것도 신혈장유량입니다' }, key: 'c:cre', name: '크레아티닌 → 걸러지고 조금 분비됨 · GFR 어림' },
+        { line: '혈압이 떨어져 GFR이 줄었습니다.', q: 'GFR을 되돌리려면 어디를 조일까요?', opts: ['c:aff', 'c:eff'], a: 'c:eff', why: '나가는 길(원심세동맥)을 조이면 사구체 압력이 올라 GFR이 늡니다', bad: { 'c:aff': '들어오는 길(수입세동맥)을 조이면 GFR이 더 줄어듭니다' }, key: 'c:eff', name: '원심세동맥 수축 → GFR 증가' },
+        { line: '알부민은 물길로 못 나옵니다. 여과막 틈을 지날 만한 크기인데도 막힙니다.', q: '무엇이 밀어낼까요?', opts: ['여과막의 음전하', '족세포의 펌프', '보먼주머니의 압력'], a: '여과막의 음전하', why: '알부민도 여과막도 음전하라 서로 밀어냅니다. 적혈구는 크기로 막습니다', bad: { '족세포의 펌프': '족세포는 틈으로 거를 뿐 펌프로 밀지 않습니다', '보먼주머니의 압력': '그 압력은 물이 걸러지는 것을 되밉니다' }, key: 'c:alb', name: '알부민 → 크기와 음전하로 막힘' },
+      ],
+      waves: [[['v:inu', 12, .9, 0], ['in', 4, 2.7, 0], ['sg', 9, 1.5, 1]], [['v:pah', 12, 1.3, 0], ['pa', 4, 3.4, 0], ['sg', 9, 1.5, 1]], [['v:cre', 10, 1.4, 0], ['cr', 5, 2.4, 0], ['sg', 13, 1.15, 1], ['v:pah', 6, 2, 4]], [['v:pah', 20, .85, 0], ['pa', 7, 2.2, 0], ['sg', 15, 1, 1], ['n', 6, 2, 2]], [['v:pah', 26, .75, 0], ['pa', 8, 2.2, 0], ['sg', 12, 1.1, 0], ['big:sg*19', 1, 1, 7], ['v:cre', 8, 2, 1], ['cr', 3, 4, 1]]] },
   ];
   return { MEM, SEG, T, ITEM, HORM, DRUG, P, STAGES, fits };
 })();
 if (typeof module !== 'undefined') module.exports = DATA;
 
+/* 콩팥 수비대 — 환자 여섯 · 끝없이 버티기 · 별로 키우기의 자료. data.js 다음에 읽는다.
+   근거: 배설계 카드(산증 → α · 알칼리증 → β · ADH · 알도스테론 · ANP와 안지오텐신 II · 이뇨제의 표적)와 L17a ~ f · L49a ~ c.
+   카드에 없는 것은 둘이다: 설사하면 산증, 토하면 알칼리증이 된다는 것(일반 교과서). */
+Object.assign(DATA, (() => {
+  'use strict';
+  const { STAGES, HORM, DRUG, T, SEG } = DATA, U = (r = 6.9) => [[-12, -3.65], [r, -3.65], [r, 3.65], [-12, 3.65]], UV = (r = 6.9) => [[r - 2, 0], [-12, 0]], up = (seg, x, f = 2, b = 2) => [seg, x, -1.86, -1, f, b], dn = (seg, x, f = 2, b = 2) => [seg, x, 1.86, 1, f, b];
+
+  // ---------- 처방: 늘릴까 줄일까 ----------
+  // img 그림 열쇠 · verb 두 단추의 글(없으면 늘린다 · 줄인다)
+  const CARE = {
+    ia: { n: 'α 사이세포', img: 'c:ia' }, ib: { n: 'β 사이세포', img: 'c:ib' }, nhe3: { n: 'NHE3', img: 'nhe3' }, nh3: { n: '암모니아 생성', img: 'c:nh3' }, nkcc2: { n: 'NKCC2', img: 'nkcc2' }, urea: { n: '요소 재순환', img: 'i:urea' },
+    adh: { n: 'ADH', img: 'h:adh' }, ald: { n: '알도스테론', img: 'h:ald' }, ang: { n: '안지오텐신 II', img: 'h:ang' }, anp: { n: 'ANP', img: 'h:anp' }, renin: { n: '레닌', img: 'c:renin' }, insulin: { n: '인슐린', img: 'c:insulin' }, glucagon: { n: '글루카곤', img: 'c:glucagon' }, sool: { n: '술', img: 'c:sool', verb: ['더 마신다', '끊는다'] },
+  };
+  for (const d in DRUG) CARE[d] = { n: DRUG[d].n, img: 'drug', verb: ['쓴다', '쓰지 않는다'] };
+  /* 처방 한 장. id 무엇 · a 답(1 늘린다 · 쓴다 / −1 줄인다) · line 물음 앞의 한 줄 · why 까닭
+     fx 맞히면(틀려도 까닭을 읽은 뒤) 일어나는 일: spell 던질 것이 생김 · boost [무엇, 몇 배] · rest 쉬게 함 · drift 바늘이 저절로 가는 힘 · salt 속질이 짜짐 · quick 더 자주 던짐 */
+  const rx = (id, a, line, why, fx) => ({ id, a, line, why, fx: fx || {}, key: 'c:' + id + (a > 0 ? '+' : '-') });
+
+  /* ---------- 환자 ----------
+     vital 바늘: from 처음 · lo ~ hi 정상 · by 무엇이 일어나면 얼마나 움직이나
+       s:짐 핏줄로 되찾음 · x:짐 오줌으로 나감 · v:짐 핏줄에 남음 · fizz NHE3가 HCO₃⁻을 되찾음 · ia · ib 사이세포가 한 번 돎
+     drain 바늘이 정상을 벗어난 만큼 1초에 주는 기력 · pre 환자가 본디 갖고 있던 수송체 · pay 오줌으로 나가면 받는 코인 · poor 되찾아도 코인이 없는 것 */
+  const PATIENTS = [
+    { id: 'c1', n: '설사하는 환자', who: 'c1', state: '산증', say: '사흘째 설사를 해요.', lead: '설사로 HCO₃⁻을 잃어 피가 산성이 되었습니다', ends: '산증 → α 사이세포가 H⁺을 버리고, NHE3가 HCO₃⁻을 되찾습니다.',
+      vital: { n: '혈액 pH', from: 7.17, lo: 7.35, hi: 7.45, min: 7, max: 7.8, fix: 2, by: { ia: .0062, fizz: .003, 'x:hco3': -.006, 'v:h': -.02, ib: -.006 } }, drain: .6, acid: 'ib',
+      path: U(), vein: UV(), gold: 260, wait: 17, free: ['na'], bag: ['nhe3', 'hatp', 'hkatp', 'ae', 'pump', 'enac', 'clc', 'glut'],
+      cells: [up('p1', -5.6), up('p1', -2.3), up('p2', 1), dn('ib', 3.2, 1, 2), dn('ia', -.1, 2, 1), dn('ia', -3.4, 2, 1)], pre: '0f:nhe3 0b:pump 3f:ae 3b:hatp',
+      asks: [rx('ia', 1, '피가 산성입니다. 넘치는 H⁺을 버려야 합니다.', '산증에서는 α 사이세포가 H⁺을 오줌으로 버리고 HCO₃⁻을 핏줄로 돌려보냅니다', { boost: ['ia', 1.5] }), rx('ib', -1, 'β 사이세포도 함께 일하고 있습니다.', 'β 사이세포는 HCO₃⁻을 오줌으로 버립니다. 산증에서 일하면 더 나빠집니다', { rest: 'ib' }), rx('nhe3', 1, '걸러진 HCO₃⁻이 물길에 떠내려갑니다.', '근위세뇨관의 NHE3가 H⁺을 내보내며 HCO₃⁻을 되찾습니다', { boost: ['nhe3', 1.6] }), rx('nh3', 1, 'H⁺을 실어 나를 것이 더 있어야 합니다.', '근위세뇨관이 암모니아를 더 만들면 H⁺을 실어 버리고, 새 HCO₃⁻도 생깁니다', { drift: .0016 })],
+      waves: [[['v:h', 7, 1.9, 0], ['bi', 8, 1.6, 0]], [['v:h', 9, 1.6, 0], ['bi', 11, 1.3, 0], ['n', 4, 3, 1]], [['v:h', 11, 1.4, 0], ['bi', 16, .95, 0], ['n', 5, 2.6, 1]], [['v:h', 17, 1, 0], ['bi', 21, .8, 0], ['n', 6, 2.4, 1]]] },
+    { id: 'c2', n: '토하는 환자', who: 'c2', state: '알칼리증', say: '어젯밤부터 계속 토했어요.', lead: '위산(H⁺)을 토해 내 피가 염기성이 되었습니다', ends: '알칼리증 → β 사이세포가 HCO₃⁻을 버립니다. 물도 잃었으니 ADH가 나옵니다.',
+      vital: { n: '혈액 pH', from: 7.6, lo: 7.35, hi: 7.45, min: 7, max: 7.8, fix: 2, by: { ib: -.0066, 'v:hco3': .026, ia: .006 } }, drain: .65, acid: 'ia',
+      path: U(), vein: UV(), gold: 280, wait: 17, free: ['na', 'hco3'], bag: ['hatp', 'hkatp', 'ae', 'aqp2', 'aqp34', 'pump', 'enac', 'aqp1'],
+      cells: [up('ib', -5.6, 1, 2), up('ib', -2.3, 1, 2), up('ia', 1, 2, 1), dn('pc', 3.2, 3, 2), dn('ib', -.3, 1, 2), dn('pc', -3.8, 3, 2)], pre: '2f:hatp 2b:ae',
+      asks: [rx('ib', 1, '피가 염기성입니다. 넘치는 HCO₃⁻을 버려야 합니다.', '알칼리증에서는 β 사이세포가 HCO₃⁻을 오줌으로 버립니다', { boost: ['ib', 1.5] }), rx('ia', -1, 'α 사이세포도 함께 일하고 있습니다.', 'α 사이세포는 H⁺을 버리고 HCO₃⁻을 되돌립니다. 알칼리증에서 일하면 더 나빠집니다', { rest: 'ia' }), rx('adh', 1, '토하면서 물도 많이 잃었습니다.', '유효순환혈량이 줄면 ADH가 나와 주세포에서 물을 붙잡습니다', { spell: 'adh' }), rx('anp', -1, '심장이 ANP를 내려고 합니다.', 'ANP는 Na⁺과 물을 버리게 합니다. 물을 잃은 몸에는 반대입니다', { gold: 40 })],
+      waves: [[['v:hco3', 7, 1.9, 0]], [['v:hco3', 10, 1.5, 0], ['n', 5, 2.4, 1]], [['v:hco3', 13, 1.25, 0], ['w', 12, 1.2, 2]], [['v:hco3', 19, .95, 0], ['w', 24, .75, 1], ['n', 6, 2.4, 1]]] },
+    { id: 'c3', n: '오줌이 맹물 같은 환자', who: 'c3', state: '묽은 오줌', say: '물을 마셔도 마셔도 목이 말라요.', lead: '아주 묽은 오줌이 쏟아져 혈장이 진해졌습니다', ends: '요붕증 → ADH가 없어 AQP2가 끼워지지 않습니다. 속질의 소금 기울기는 남아 있습니다.',
+      vital: { n: '혈장 농도', unit: 'mOsm', from: 316, lo: 280, hi: 295, min: 262, max: 330, fix: 0, by: { 's:h2o': -.55, 'x:h2o': .22 } }, drain: .6, salt: 1, dry: 1,
+      path: U(), vein: UV(), gold: 300, wait: 17, free: ['na', 'cl', 'h2o'], bag: ['aqp1', 'aqp2', 'aqp34', 'nkcc2', 'romk', 'clc', 'pump', 'ncc'],
+      cells: [up('tal', -4.4), up('tal', -.6), dn('pc', 3.2, 3, 2), dn('pc', -.4, 3, 2), dn('pc', -4, 3, 2)], pre: '0f:nkcc2 0b:pump',
+      asks: [rx('adh', 1, '집합관의 물 창이 모두 닫혀 있습니다.', 'ADH가 와야 주세포 관강막에 AQP2가 끼워집니다. ADH가 모자란 이 병이 요붕증입니다', { spell: 'adh' }), rx('sool', -1, '환자가 술을 좋아합니다.', '술은 ADH 분비를 억누릅니다. 오줌이 더 묽고 많아집니다', { quick: ['adh', .7] }), rx('nkcc2', 1, '창이 열려도 속질이 싱거우면 물이 덜 나갑니다.', '굵은 상행각이 NaCl을 퍼내야 속질이 짜져 집합관에서 물이 빠져나갑니다', { boost: ['nkcc2', 1.6] }), rx('urea', 1, '속질을 더 짜게 할 것이 하나 더 있습니다.', '요소 재순환이 속질을 더 진하게 만들어 오줌을 끝까지 농축합니다', { salt: .25 })],
+      waves: [[['lk', 5, 2.4, 0], ['w', 8, 1.5, 0]], [['lk', 6, 2.3, 0], ['w', 16, .9, 0]], [['lk', 8, 1.9, 0], ['w', 24, .7, 0], ['ur', 2, 6, 3]], [['lk', 11, 1.6, 0], ['w', 44, .44, 0], ['ur', 3, 5, 3]]] },
+    { id: 'c4', n: '피를 많이 흘린 환자', who: 'c4', state: '대량 출혈', say: '피를 많이 흘렸어요. 어지러워요.', lead: '혈압이 뚝 떨어졌습니다. Na⁺과 물을 붙잡아야 합니다', ends: '대량 출혈 → RAAS와 ADH가 함께 켜져 혈압과 유효순환혈량을 되돌립니다. ANP는 그 반대입니다.',
+      vital: { n: '혈압', unit: 'mmHg', from: 72, lo: 100, hi: 130, min: 40, max: 200, fix: 0, by: { 's:na': .38, 's:h2o': .28, 'x:na': -.2, 'x:h2o': -.1 }, ill: -.08 }, drain: .4,
+      path: U(), vein: UV(), gold: 340, wait: 17, free: ['na', 'h2o'], bag: ['nhe3', 'aqp1', 'enac', 'aqp2', 'aqp34', 'pump', 'romk', 'ncc'],
+      cells: [up('p1', -5.6), up('p1', -2.3), up('p2', 1), dn('pc', 3.2, 3, 2), dn('pc', -.4, 3, 2), dn('pc', -4, 3, 2)], pre: '0b:pump 3f:enac 3b:pump',
+      asks: [rx('renin', 1, '콩팥으로 오는 피가 줄었습니다.', '과립세포가 레닌을 내야 안지오텐신 I이 잘려 나오고, ACE가 이것을 II로 바꿉니다', { gold: 40 }), rx('ang', 1, '레닌이 나와 RAAS가 켜집니다.', '안지오텐신 II는 근위세뇨관의 Na⁺ 재흡수를 늘리고 세동맥을 조여 혈압을 올립니다', { spell: 'ang' }), rx('anp', -1, '심방에서 나오는 호르몬입니다.', 'ANP는 안지오텐신 II의 반대입니다. Na⁺ 재흡수와 RAAS를 억눌러 혈압을 낮춥니다', { gold: 40 }), rx('ald', 1, '안지오텐신 II가 부신을 자극했습니다.', '알도스테론이 주세포의 ENaC와 펌프를 늘려 Na⁺을 더 되찾습니다', { spell: 'ald' }), rx('adh', 1, 'Na⁺만으로는 모자랍니다. 물도 붙잡아야 합니다.', '유효순환혈량이 줄면 ADH가 나와 집합관에서 물을 붙잡습니다', { spell: 'adh' })],
+      waves: [[['bi', 9, 1.5, 0], ['w', 5, 2.4, 1]], [['bi', 12, 1.2, 0], ['n', 6, 2, 1], ['w', 8, 1.8, 1]], [['bi', 14, 1.05, 0], ['n', 10, 1.4, 1], ['w', 11, 1.3, 1]], [['bi', 16, .95, 0], ['n', 16, 1, 1], ['w', 14, 1.1, 1]], [['bi', 18, .9, 0], ['n', 20, .85, 1], ['w', 26, .65, 1]]] },
+    { id: 'c5', n: '몸이 부은 환자', who: 'c5', state: '체액 과다', say: '몸이 붓고 머리가 띵해요.', lead: '체액이 넘쳐 혈압이 높습니다. Na⁺과 물은 버리고 포도당은 지키세요', ends: '체액 과다 → ANP가 Na⁺과 물을 버립니다. 루프 이뇨제는 K⁺도 잃게 하고, 아밀로라이드는 K⁺을 지킵니다.',
+      vital: { n: '혈압', unit: 'mmHg', from: 174, lo: 100, hi: 130, min: 40, max: 200, fix: 0, by: { 's:na': .2, 's:h2o': .1, 'x:na': -2, 'x:h2o': -1 } }, drain: .42,
+      path: U(), vein: UV(), gold: 230, wait: 17, free: ['na', 'h2o', 'cl'], poor: ['na', 'h2o', 'cl', 'k', 'hco3'], pay: { na: 3, h2o: 2 }, bag: ['sglt2', 'glut', 'pump', 'nkcc2', 'enac', 'sglt1', 'ncc', 'clc'],
+      cells: [up('p1', -5.6), up('p1', -2.3), up('p2', 1), dn('tal', 3.2), dn('pc', -.2, 3, 2), dn('pc', -3.8, 3, 2)], pre: '0f:nhe3+1 0b:pump+2 1f:nhe3+1 1b:pump+1 2f:nhe3 2b:pump+1 3f:nkcc2+1 3f:romk+1 3b:pump+1 3b:clc+1 4f:enac+1 4f:romk 4b:pump+1 5f:enac+1 5b:pump+1',
+      asks: [rx('anp', 1, '피가 늘어 심방이 늘어났습니다.', '심방에서 나온 ANP가 Na⁺ 재흡수와 RAAS를 억눌러 Na⁺과 물을 버립니다', { spell: 'anp' }), rx('ang', -1, 'RAAS가 아직 켜져 있습니다.', '안지오텐신 II는 ANP의 반대입니다. 근위세뇨관의 Na⁺ 재흡수를 늘려 혈압을 올립니다', { boost: ['nhe3', .55] }), rx('furosemide', 1, '굵은 상행각이 Na⁺을 너무 많이 되찾습니다.', '푸로세미드가 NKCC2를 막습니다. 속질도 싱거워져 물까지 나갑니다', { spell: 'furosemide' }), rx('ald', -1, '주세포도 Na⁺을 되찾고 있습니다.', '알도스테론은 주세포의 ENaC와 펌프를 늘려 Na⁺을 붙잡습니다', { boost: ['enac', .6] }), rx('amiloride', 1, '푸로세미드를 쓰는 동안 K⁺을 많이 잃었습니다.', '아밀로라이드는 ENaC를 막아 Na⁺ 재흡수와 K⁺ 분비를 함께 줄입니다. K⁺ 보존성 이뇨제입니다', { spell: 'amiloride' })],
+      waves: [[['sg', 5, 2.6, 0], ['n', 12, 1.1, 1], ['w', 5, 2.4, 2]], [['sg', 7, 1.9, 0], ['bi', 6, 2, 1], ['n', 10, 1.3, 1], ['w', 6, 2, 2]], [['sg', 9, 1.5, 0], ['bi', 7, 1.7, 1], ['lk', 7, 2, 1], ['w', 6, 2, 2]], [['sg', 11, 1.3, 0], ['lk', 9, 1.7, 1], ['n', 10, 1.4, 1], ['w', 8, 1.7, 2]], [['sg', 14, 1.1, 0], ['bi', 8, 1.8, 1], ['lk', 10, 1.6, 1], ['n', 16, 1, 1], ['w', 10, 1.4, 2]]] },
+    { id: 'c6', n: '혈당이 높은 환자', who: 'c6', state: '당뇨', say: '목이 마르고 오줌이 잦아요.', lead: '혈당이 높아 걸러진 포도당이 넘칩니다. 오줌으로 내보내 혈당을 낮추세요', ends: '당뇨 → SGLT2를 막으면 포도당이 오줌으로 나가 혈당이 내려갑니다. 케톤산이 쌓이면 α 사이세포가 H⁺을 버립니다.',
+      vital: { n: '혈당', unit: 'mg/dL', from: 360, lo: 70, hi: 180, min: 40, max: 420, fix: 0, by: { 's:glu': .8, 'x:glu': -4.2 } }, drain: .62,
+      path: U(), vein: UV(), gold: 300, wait: 17, free: ['na', 'glu'], poor: ['glu'], pay: { glu: 4 }, bag: ['hatp', 'ae', 'aqp2', 'aqp34', 'pump', 'sglt2', 'glut', 'hkatp'],
+      cells: [up('p1', -5.6), up('p1', -2.3), up('p2', 1, 1, 2), dn('ia', 3.3, 2, 1), dn('pc', -.2, 3, 2), dn('ia', -3.7, 2, 1)], pre: '0f:sglt2+2 0b:glut+1 0b:pump+1 1f:sglt2+2 1b:glut+1 1b:pump+1 2f:sglt1 2b:glut 2b:pump',
+      asks: [rx('gliflozin', 1, '근위세뇨관이 포도당을 열심히 되찾고 있습니다.', 'SGLT2를 막으면 되찾지 못한 포도당이 오줌으로 나가 혈당이 내려갑니다', { spell: 'gliflozin' }), rx('insulin', 1, '이자의 β세포가 약해져 있습니다.', '인슐린은 혈당을 내리는 대표 호르몬입니다. 간이 포도당을 글리코젠으로 저장합니다', { drift: -1.1 }), rx('ia', 1, '지방을 태우며 생긴 케톤산이 쌓였습니다.', '피가 산성으로 기울면 α 사이세포가 H⁺을 오줌으로 버립니다', { boost: ['ia', 1.5] }), rx('glucagon', -1, '간이 포도당을 내보내고 있습니다.', '글루카곤은 간의 글리코젠을 헐어 혈당을 올립니다', { drift: -.8 }), rx('adh', 1, '오줌이 잦아 물도 많이 잃었습니다.', '혈장이 진해지면 ADH가 나와 집합관에서 물을 붙잡습니다', { spell: 'adh' })],
+      waves: [[['sg', 10, 1.3, 0]], [['sg', 14, 1.05, 0], ['sg1', 3, 4, 1]], [['sg', 17, .9, 0], ['v:h', 7, 2, 1]], [['sg', 20, .8, 0], ['v:h', 11, 1.5, 0], ['w', 6, 2, 3]], [['sg', 24, .72, 0], ['v:h', 13, 1.3, 0], ['w', 22, .75, 2]]] },
+  ];
+
+  // ---------- 별로 키우기 ---------- 세 단까지 · 값은 별 1 · 2 · 3
+  const PERK = {
+    brush: { n: '솔가장자리', img: 'sglt2', does: ['관강막 수송체가 닿는 거리', ['+8%', '+16%', '+25%']], tip: '미세융모가 빽빽해지면 재흡수할 넓이가 늘어납니다', v: [1, 1.08, 1.16, 1.25] },
+    mito: { n: '미토콘드리아', img: 'pump', does: ['펌프 빠르기', ['+12%', '+24%', '+38%']], tip: 'Na⁺/K⁺ 펌프와 H⁺ 펌프는 ATP로 돕니다', v: [1, 1.12, 1.24, 1.38] },
+    purse: { n: '코인 주머니', img: 'coin', does: ['시작할 때 코인', ['+30', '+65', '+110']], tip: '첫 물결 전에 하나 더 세웁니다', v: [0, 30, 65, 110] },
+    gland: { n: '부신과 뇌하수체', img: 'h:ald', does: ['호르몬이 다시 차는 시간', ['−12%', '−24%', '−36%']], tip: '알도스테론은 부신, ADH는 뇌하수체 뒤엽에서 나옵니다', v: [1, .88, .76, .64] },
+    armor: { n: '방패 공방', img: 'shield', base: '5번', does: ['잠긴 자물쇠를 푸는 두드림', ['4번', '3번', '2번']], tip: '이뇨제에 잠긴 수송체를 빨리 풉니다', v: [5, 4, 3, 2] },
+    fluid: { n: '두둑한 체액', img: 'i:h2o', does: ['새어 나갔을 때 잃는 체액', ['−10%', '−20%', '−30%']], tip: '몸에 물이 넉넉하면 조금 새도 버팁니다', v: [1, .9, .8, .7] },
+  };
+  const COST = [1, 2, 3];
+
+  /* ---------- 끝없이 버티기 ----------
+     콩팥 전체를 지킨다. 물결은 끝없이 세지고, 게임에서 틀린 짝(weak: { 수송체 · h:호르몬 · d:약 · c:처방 → 틀린 정도 })의 구간이 더 자주 나온다.
+     넷째 물결부터는 막을 때마다 수송체 몇이 낡아 빠진다(값은 모두 돌려받는다). 빈자리에 다시 맞는 것을 세워야 한다 */
+  const segOf = id => Object.keys(T[id].home), GROUP = {      // 구간마다 떠내려올 것. [묶음, 첫 물결의 수, 사이]
+    p1: [['sg', 7, 1.4]], p2: [['sg1', 5, 1.8], ['bi', 5, 1.8]], dl: [['w', 10, 1.1]], tal: [['lk', 5, 2.4]], dct: [['nc', 8, 1.4]], pc: [['n', 9, 1.3], ['v:k', 3, 3]], ia: [['v:h', 5, 2.2]], ib: [['v:hco3', 5, 2.2]],
+  };
+  const POOL = () => [...PATIENTS.flatMap(p => p.asks.map(a => Object.assign({}, a, { fx: { gold: 60, hp: 8 }, state: p.state }))), ...STAGES[7].asks.map(a => Object.assign({}, a, { fx: { gold: 60, hp: 8 } }))];
+  const heavy = (list, w, R) => { let sum = 0; const ws = list.map(x => { const v = w(x); sum += v; return v; }); let r = R() * sum; for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; } return list[list.length - 1]; };
+  function endless(weak = {}, R = Math.random) {
+    const bad = {}; for (const s in SEG) bad[s] = 0; for (const id in T) segOf(id).forEach(s => { bad[s] += (weak[id] || 0) / segOf(id).length; }); for (const h in HORM) HORM[h].hit.length < 4 && HORM[h].hit.forEach(s => { bad[s] += (weak['h:' + h] || 0) / 2; });
+    const hard = s => 1 + Math.min(3, bad[s]);
+    // 방 열: 여덟 구간이 하나씩은 있고, 남는 둘은 자주 틀린 구간
+    const must = ['p1', 'p2', 'dl', 'tal', 'dct', 'pc', 'ia', 'ib'], more = [heavy(['p1', 'tal', 'pc'], hard, R), heavy(['p2', 'dct', 'pc', 'ia'], hard, R)], line = [...must, ...more].sort((a, b) => must.indexOf(a) - must.indexOf(b));
+    const size = s => s === 'dl' ? [2, 0] : s === 'dct' || s === 'ia' ? [2, 1] : s === 'pc' ? [3, 2] : s === 'ib' ? [1, 2] : [2, 2], xs = [-7, -4.1, -1.2, 1.7, 4.6], cells = line.map((s, i) => i < 5 ? up(s, xs[i], ...size(s)) : dn(s, xs[9 - i], ...size(s)));
+    const cards = POOL(), last = {}, order = [], pool = Object.keys(GROUP); while (pool.length) { const s = heavy(pool, x => hard(x) ** 2 * (order.length < 2 && 'dl ia ib'.includes(x) ? .1 : 1), R); pool.splice(pool.indexOf(s), 1); order.push(s); }
+    return { id: 'x', n: '끝없이 버티기', lead: '물결이 끝없이 세집니다. 몇 물결까지 버틸까요?', endless: 1, path: U(8), vein: UV(8), wide: 1, salt: 1, gold: 560, wait: 24, bag: null, fresh: [], horm: ['ang', 'pth', 'ald', 'adh'], cells, waves: [],
+      // i 번째(0부터) 물결을 짓는다
+      gen(i) {
+        // 물결마다 구간이 하나씩 열리고(먼저 열릴수록 자주 틀린 것), 다 열리면 섞여 온다
+        const L = 1 + i * .11 + Math.max(0, i - 9) * .06, n = Math.min(5, 1 + Math.floor(i / 2.5)), left = order.slice(0, i + 1), out = [];
+        for (let k = 0; k < n && left.length; k++) { const s = !k && i < order.length ? order[i] : heavy(left, x => hard(x) * (last[x] === i - 1 ? .35 : 1), R); left.splice(left.indexOf(s), 1); last[s] = i; GROUP[s].forEach(([what, c, gap]) => out.push([what, Math.round(c * L / Math.sqrt(k + 1) + .3), Math.max(.34, gap / Math.pow(L, .82) * (k ? 1.25 : 1)), k * 1.1])); if (s === 'dl') out.push(['lk', Math.round(3 * L), 2.4, .5]); }
+        if (i % 5 === 4) { const s = heavy(['sg', 'lk', 'nc', 'n'], w => hard({ sg: 'p1', lk: 'tal', nc: 'dct', n: 'pc' }[w]), R); out.push([`big:${s}*${Math.round({ sg: 5, lk: 3, nc: 5, n: 8 }[s] + i * .8)}`, 1, 1, 6]); }
+        if (i >= 3 && i % 3 === 0) out.unshift(['drug:' + heavy(['gliflozin', 'furosemide', 'thiazide', 'amiloride'], d => 1 + Math.min(4, weak['d:' + d] || 0), R), 1, 1, 0]);
+        return out;
+      },
+      // 셋째 물결부터 세 물결에 한 번 처방 하나. 자주 틀린 것이 먼저, 한 번 나온 것은 뒤로
+      askFor(i) { if (i < 2 || i % 3 !== 2 || !cards.length) return null; const a = heavy(cards, c => 1 + Math.min(5, (weak[c.key] || 0) * 2), R); cards.splice(cards.indexOf(a), 1); return a; },
+      worn: i => i < 4 ? 0 : Math.min(4, 1 + Math.floor((i - 4) / 4)), weigh: id => 1 + Math.min(4, (weak[id] || 0) * 1.5),
+    };
+  }
+  const stageOf = (id, weak, R) => id === 'x' ? endless(weak, R) : typeof id === 'string' && id[0] === 'c' ? PATIENTS.find(p => p.id === id) : STAGES[id - 1];
+  return { CARE, PATIENTS, PERK, COST, endless, stageOf };
+})());
+
 /* 콩팥 수비대 — 규칙. 그림도 소리도 모른다. 화면은 G.ev 에 쌓이는 일을 보고 움직인다.
    짐은 물길을 따라 떠내려온다 → 앞자리(관강막) 수송체가 제 짝이 모였을 때만 건져 세포에 쌓는다 → 뒷자리(기저외측막) 수송체가 핏줄로 보내면 코인.
-   끝까지 흘러가면 체액이 준다. */
+   끝까지 흘러가면 체액이 준다.
+   환자 판에는 바늘(G.vital)이 하나 더 있다: 되찾은 것 · 나간 것이 바늘을 움직이고, 바늘이 정상을 벗어나 있는 동안 기력(hp)이 준다. */
 const CORE = (() => {
   'use strict';
   const D = typeof DATA !== 'undefined' ? DATA : require('./data.js');
   const { T, SEG, ITEM, HORM, DRUG, P } = D;
-  const CAP = { na: 6, glu: 4, cl: 8, k: 5, h2o: 6 }, HALF = 1.75, SPEED = 1.5, LV = [1, 1.55, 2.4], RANGE = [1, 1.12, 1.25];
+  const CAP = { na: 6, glu: 4, cl: 8, k: 5, h2o: 6 }, HALF = 1.75, SPEED = 1.5, LV = [1, 1.55, 2.4], RANGE = [1, 1.12, 1.25], RAFT = .6;
   const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
   // 꺾인 점들을 둥글게 이어 0.1 간격의 길로. at(s) 는 그 거리의 자리와 나아가는 쪽
@@ -6055,16 +6286,23 @@ const CORE = (() => {
   const LIKE = { f: ['sglt2', 'sglt1', 'nhe3', 'aqp1', 'nkcc2', 'ncc', 'enac', 'romk', 'aqp2', 'hatp', 'ae', 'napi'], b: ['pump', 'glut', 'clc', 'aqp34', 'ae', 'hatp', 'nkcc2', 'sglt2'] };
   function bagOf(stage, seg, side) {
     if (stage.bag) return stage.bag;
-    const all = LIKE[side], ok = all.filter(id => D.fits(id, seg, side)), no = all.filter(id => !D.fits(id, seg, side)); let k = Object.keys(SEG).indexOf(seg);
+    const all = stage.oat && side === 'b' ? [...LIKE.b, 'oat'] : LIKE[side], ok = all.filter(id => D.fits(id, seg, side)), no = all.filter(id => !D.fits(id, seg, side)); let k = Object.keys(SEG).indexOf(seg);
     while (ok.length < 8 && no.length) ok.push(no.splice((k++ * 3) % no.length, 1)[0]);
     return all.filter(id => ok.slice(0, 8).includes(id));
   }
 
   function game(stage, o = {}) {
-    const R = rng(o.seed === undefined ? 7 : o.seed), path = track(stage.path, 2.4), vein = track(stage.vein, 2);
-    const G = { stage, path, vein, t: 0, gold: stage.gold, hp: 100, wave: 0, state: 'ready', items: [], vitems: [], cells: [], ev: [], grad: stage.salt ? .08 : 1, horm: {}, next: 0, spawn: [], kills: 0, leaks: {}, saved: {}, wrong: [], right: 0, tried: 0, guard: null, combo: 0, nid: 1 };
+    const R = rng(o.seed === undefined ? 7 : o.seed), path = track(stage.path, 2.4), vein = track(stage.vein, stage.glom ? 1.4 : 2), PK = {};
+    for (const k in D.PERK) PK[k] = D.PERK[k].v[(o.perk || {})[k] || 0];      // 별로 키운 것
+    const G = { stage, path, vein, t: 0, gold: stage.gold + PK.purse, hp: 100, rafts: [], boost: {}, drift: 0, quick: {}, vital: null, done: 0, answered: 0, sway: 0, wave: 0, state: 'ready', items: [], vitems: [], cells: [], ev: [], grad: stage.salt ? .08 : 1, horm: {}, next: 0, spawn: [], kills: 0, leaks: {}, saved: {}, wrong: [], passed: {}, right: 0, tried: 0, guard: null, combo: 0, nid: 1 };
     G.cells = stage.cells.map((c, i) => ({ i, seg: c[0], x: c[1], z: c[2], dir: c[3], s: path.near(c[1], c[2] + c[3] * 2), vs: vein.near(c[1], c[2] - c[3] * 1.7), stock: { na: 0, glu: 0, cl: 0, k: 0, h2o: 0 }, osm: 0, neg: 0, buff: {}, why: null, f: Array(c[4]).fill(null), b: Array(c[5]).fill(null) }));
     (stage.horm || []).forEach(h => { G.horm[h] = { cool: 0 }; });
+    // 환자의 바늘. dir 나아지는 쪽. 나아지다가 한가운데를 지나치지는 않는다
+    const V = stage.vital; if (V) G.vital = { v: V.from, lo: V.lo, hi: V.hi, min: V.min, max: V.max, mid: (V.lo + V.hi) / 2, dir: V.from < V.lo ? 1 : -1, trend: 0 };
+    const push = d => { const q = G.vital; if (!q || !d) return; const a = q.v; q.v = Math.max(q.min, Math.min(q.max, q.v + d)); if ((q.v - q.mid) * q.dir > 0) q.v = (a - q.mid) * q.dir > 0 ? a : q.mid; q.trend += q.v - a; }, mark = key => { if (V && V.by[key]) push(V.by[key]); };
+    // 바늘이 정상에서 벗어난 정도(0 = 정상)
+    G.off = () => { const q = G.vital; return !q ? 0 : q.v < q.lo ? (q.lo - q.v) / (q.lo - q.min) : q.v > q.hi ? (q.v - q.hi) / (q.max - q.hi) : 0; };
+    (stage.pre || '').split(' ').filter(Boolean).forEach(p => { const m = p.match(/^(\d)([fb]):(\w+?)(?:\+(\d))?$/), w = G.cells[+m[1]][m[2]], si = w.indexOf(null); w[si] = { id: m[3], lv: +(m[4] || 0), cd: .25 * si, spent: 0, lock: 0, shield: 0, n: 0, born: 1 }; });
     const say = (t, d) => { G.ev.push(Object.assign({ t }, d)); };
     G.must = k => ITEM[k].hurt > 0 && !(stage.free || []).includes(k);      // 놓치면 안 되는 짐인가
     G.take = () => { const e = G.ev; G.ev = []; return e; };
@@ -6081,45 +6319,61 @@ const CORE = (() => {
     G.upCost = w => w.lv >= 2 ? 0 : Math.round(T[w.id].cost * [.8, 1.3][w.lv] / 5) * 5;
     G.upgrade = (ci, side, si) => { const w = sock(ci, side, si); if (!w || w.lv >= 2) return false; const c = G.upCost(w); if (G.gold < c) return false; G.gold -= c; w.spent += c; w.lv++; say('up', { ci, side, si, lv: w.lv }); return true; };
     G.sellFor = w => Math.floor(w.spent * .6);
-    G.sell = (ci, side, si) => { const w = sock(ci, side, si); if (!w) return false; G.gold += G.sellFor(w); G.cells[ci][side][si] = null; say('sell', { ci, side, si, id: w.id }); return true; };
+    G.sell = (ci, side, si) => { const w = sock(ci, side, si); if (!w || w.born) return false;      // 환자가 본디 가진 것은 치울 수 없다
+      G.gold += G.sellFor(w); G.cells[ci][side][si] = null; say('sell', { ci, side, si, id: w.id }); return true; };
     // 다음 물결. 일찍 부르면 남은 초만큼 코인
-    G.last = () => G.wave >= stage.waves.length;
+    const made = [], waveAt = i => stage.gen ? made[i] || (made[i] = stage.gen(i)) : stage.waves[i];
+    G.last = () => !stage.gen && G.wave >= stage.waves.length;
     G.canCall = () => (G.state === 'ready' || G.state === 'run') && !G.last() && !G.spawn.length;
     G.call = () => {
       if (!G.canCall()) return false; const early = G.wave && G.next > 0 ? Math.floor(G.next) : 0; if (early) { G.gold += early; say('early', { gold: early }); }
-      const w = stage.waves[G.wave++]; G.state = 'run'; G.next = 0; G.waveT = 0;
+      if (stage.endless && G.wave && !G.cleared) prize();      // 끝없이 버티기에서는 물결이 겹쳐도 막은 값을 준다
+      const w = waveAt(G.wave++); G.state = 'run'; G.next = 0; G.waveT = 0;
       w.forEach(([what, n, gap, from]) => { for (let i = 0; i < n; i++) G.spawn.push({ at: G.t + from + i * gap, what }); }); G.spawn.sort((a, b) => a.at - b.at); G.cleared = false;
       G.cells.forEach(c => ['f', 'b'].forEach(s => c[s].forEach(x => { if (x) x.shield = 0; }))); if (G.guard) { G.cells.forEach(c => ['f', 'b'].forEach(s => c[s].forEach(x => { if (x && x.id === G.guard) x.shield = 1; }))); say('guard', { id: G.guard }); }
-      say('wave', { i: G.wave, drug: drugIn(w) }); return true;
+      say('wave', { i: G.wave, drug: drugIn(w) }); if (stage.worn) wear(stage.worn(G.wave)); return true;
     };
     const drugIn = w => w ? w.filter(g => g[0].startsWith('drug:')).map(g => g[0].slice(5)) : [];
-    G.nextDrugs = () => drugIn(stage.waves[G.wave]);
+    G.nextDrugs = () => drugIn(waveAt(G.wave));
     G.setGuard = id => { G.guard = id; };
     // 다음 물결에 무엇이 몇 개 오나
-    G.peek = i => { const w = stage.waves[i === undefined ? G.wave : i], n = {}; if (!w) return n; w.forEach(([what, c]) => { const v = what.startsWith('v:'), k = what.startsWith('drug:') ? [what] : v ? [what] : P[what]; k.forEach(q => { n[q] = (n[q] || 0) + c; }); }); return n; };
+    G.peek = i => { const w = waveAt(i === undefined ? G.wave : i), n = {}; if (!w) return n; w.forEach(([what, c]) => { if (what.startsWith('big:')) { n.big = 1; return load(what).forEach(q => { n[q] = (n[q] || 0) + 1; }); } const v = what.startsWith('v:'), k = what.startsWith('drug:') ? [what] : v ? [what] : P[what]; k.forEach(q => { n[q] = (n[q] || 0) + c; }); }); return n; };
+    const load = what => what.slice(4).split('+').flatMap(p => { const [k, n] = p.split('*'); return Array.from({ length: +n }, () => P[k]).flat(); });      // 'big:sg*12+bi*4' 에 실린 것
+
+    // ---------- 물음(환자의 처방 · 사구체의 의뢰) ----------
+    let asks = []; G.nextAsk = () => { const i = G.wave; if (G.answered > i) return null; if (asks[i] === undefined) asks[i] = (stage.askFor ? stage.askFor(i) : (stage.asks || [])[i]) || null; return asks[i]; };
+    G.answer = pick => {
+      const a = G.nextAsk(); if (!a) return null; G.answered = G.wave + 1; const ok = pick === a.a, f = a.fx || {}, q = G.vital;
+      if (ok) { if (q) push(q.dir * (V.lo - V.min) * .06); } else { harm(8); if (q) push(-q.dir * (V.lo - V.min) * .06); }
+      if (f.spell && !G.horm[f.spell]) G.horm[f.spell] = { cool: 0 }; if (f.boost) G.boost[f.boost[0]] = f.boost[1]; if (f.rest) G.boost[f.rest] = 0; if (f.drift) G.drift += f.drift; if (f.quick) G.quick[f.quick[0]] = f.quick[1]; if (f.salt) { G.grad = Math.min(1, G.grad + f.salt); G.firm = 1; } if (f.gold && ok) G.gold += f.gold; if (f.hp && ok) G.hp = Math.min(100, G.hp + f.hp);
+      say('answer', { ok, ask: a, pick }); return { ok, ask: a };
+    };
     G.cast = (h, ci) => {
-      const H = HORM[h], x = G.horm[h]; if (!x || x.cool > 0) return { ok: false }; const c = G.cells[ci], hit = H.hit.includes(c.seg);
-      x.cool = hit ? H.cool : H.cool / 2; if (hit) G.cells.forEach(k => { if (H.hit.includes(k.seg)) k.buff[h] = H.dur; }); else G.wrong.push({ horm: h, seg: c.seg });
-      say('cast', { h, ci, hit }); return { ok: true, hit };
+      const H = HORM[h], x = G.horm[h]; if (!x || x.cool > 0) return { ok: false }; const c = G.cells[H.all ? 0 : ci], hit = H.all || H.hit.includes(c.seg);
+      x.full = H.cool * PK.gland * (G.quick[h] || 1) * (hit ? 1 : .5); x.cool = x.full;
+      if (hit) G.cells.forEach(k => { if (!H.hit.includes(k.seg)) return; if (H.lock) ['f', 'b'].forEach(sd => k[sd].forEach((w, si) => { if (w && w.id === H.lock) { w.hush = H.dur; say('hush', { ci: k.i, side: sd, si }); } })); else { k.buff[h] = H.dur; if (h === 'anp') k.buff.ang = k.buff.ald = 0; } }); else G.wrong.push({ horm: h, seg: c.seg });
+      say('cast', { h, ci: c.i, hit: !!hit }); return { ok: true, hit: !!hit };
     };
     // 자물쇠는 두드려 푼다
     G.pry = (ci, side, si) => { const w = sock(ci, side, si); if (!w || !w.lock) return false; w.lock--; say('pry', { ci, side, si, left: w.lock }); return true; };
 
     // ---------- 흐름 ----------
-    const bless = (c, k) => { const v = ITEM[k].gold; G.gold += v; G.saved[k] = (G.saved[k] || 0) + 1; return v; };
+    const bless = (c, k, key) => { const v = (stage.poor || []).includes(k) ? 0 : ITEM[k].gold; G.gold += v; G.saved[k] = (G.saved[k] || 0) + 1; mark(key || 's:' + k); return v; };
     const float = (k, s, x = {}) => { const it = Object.assign({ id: G.nid++, k, s, off: (R() - .5) * .86, v: SPEED * (.94 + R() * .12), bob: R() * 6.28 }, x); G.items.push(it); return it; };
     const spawn = what => {
       if (what.startsWith('v:')) { const it = { id: G.nid++, k: what.slice(2), s: 0, off: (R() - .5) * .5, v: SPEED * .8, bob: R() * 6.28 }; G.vitems.push(it); return say('vspawn', { id: it.id }); }
+      if (what.startsWith('big:')) { const raft = { id: G.nid++, s: -.9, v: SPEED * RAFT, bob: R() * 6 }; load(what).forEach((k, i) => { const it = float(k, raft.s, { on: raft, slot: i, off: (R() - .5) * .5 }); it.v = raft.v; }); raft.n = raft.left = G.items.filter(i => i.on === raft && G.must(i.k)).length; G.rafts.push(raft); return say('raft', { id: raft.id, n: raft.n }); }
       if (what.startsWith('drug:')) { const it = float('drug', 0, { drug: what.slice(5), off: 0, v: SPEED * .8, seen: {} }); return say('drug', { id: it.id, drug: it.drug }); }
       P[what].forEach((k, i) => { const it = float(k, 0); it.s = -.45 * i - R() * .25; say('spawn', { id: it.id }); });
     };
     const near = (list, k, s, h) => { const a = list.filter(i => i.k === k && !i.gone && Math.abs(i.s - s) <= h); a.sort((p, q) => q.s - p.s); return a; };
-    const speed = (c, w) => { const t = T[w.id]; let v = LV[w.lv]; if (c.buff.ang > 0 && (t.take && t.take.na || w.id === 'pump')) v *= 1.7; if (c.buff.ald > 0 && ['enac', 'pump', 'romk'].includes(w.id)) v *= 1.9; return v; };
+    const powerOf = (c, w) => { const a = G.boost[w.id], b = G.boost[c.seg]; return (a === undefined ? 1 : a) * (b === undefined ? 1 : b); };
+    const speed = (c, w) => { const t = T[w.id]; let v = LV[w.lv] * powerOf(c, w); if (['pump', 'hatp', 'hkatp'].includes(w.id)) v *= PK.mito; if (c.buff.anp > 0 && t.take && t.take.na) v *= .16; if (c.buff.ang > 0 && (t.take && t.take.na || w.id === 'pump')) v *= 1.7; if (c.buff.ald > 0 && ['enac', 'pump', 'romk'].includes(w.id)) v *= 1.9; return v; };
     const room = (c, take) => { for (const k in take) if (k in CAP && c.stock[k] + take[k] > CAP[k]) return k; return null; };
 
     // 앞자리(관강막) 하나가 한 번 일할 수 있으면 한다. 못 하면 까닭을 남긴다
     function front(c, w, si) {
-      const h = HALF * RANGE[w.lv], id = w.id, out = (ids, more) => { w.n++; say('grab', Object.assign({ ci: c.i, side: 'f', si, id, ids }, more)); };
+      const h = HALF * RANGE[w.lv] * PK.brush, id = w.id, out = (ids, more) => { w.n++; say('grab', Object.assign({ ci: c.i, side: 'f', si, id, ids }, more)); };
       const pull = list => { list.forEach(i => { i.gone = 1; }); return list.map(i => ({ id: i.id, k: i.k })); };
       if (id === 'romk') {
         if (c.stock.k < 1) return false; if (c.seg === 'pc' && c.neg < 1) { c.why = 'neg'; return false; }
@@ -6140,7 +6394,7 @@ const CORE = (() => {
         const na = near(G.items, 'na', c.s, h), bi = near(G.items, 'hco3', c.s, h); if (!na.length || !bi.length) return false;      // 되찾을 HCO₃⁻ 이 있을 때만 돈다(다른 수송체가 쓸 Na⁺ 을 남긴다)
         if (room(c, take)) { c.why = 'na'; return false; }
         c.stock.na++; c.osm = Math.min(8, c.osm + 2); out(pull([na[0]]));
-        bi[0].gone = 1; say('fizz', { ci: c.i, si, ids: [{ id: bi[0].id, k: 'hco3' }], gold: bless(c, 'hco3') }); return true;
+        bi[0].gone = 1; say('fizz', { ci: c.i, si, ids: [{ id: bi[0].id, k: 'hco3' }], gold: bless(c, 'hco3', 'fizz') }); return true;
       }
       for (const k in take) { const a = near(G.items, k, c.s, h); if (a.length < take[k]) { if (id === 'nkcc2' && k === 'k' && near(G.items, 'na', c.s, h).length && near(G.items, 'cl', c.s, h).length > 1) c.why = 'k'; return false; } got.push(...a.slice(0, take[k])); }
       const full = room(c, take); if (full) { c.why = full; return false; }
@@ -6151,13 +6405,17 @@ const CORE = (() => {
     }
     // 사이세포: 앞 · 뒤 둘 다 있어야 돈다. α 는 H⁺ 을 오줌으로, HCO₃⁻ 을 핏줄로 · β 는 거꾸로
     function acid(c, w, si, kind, mate, side) {
-      const bad = c.seg === 'ia' ? 'h' : 'hco3', it = near(G.vitems, bad, c.vs, HALF * RANGE[w.lv] * 1.25)[0]; if (!it) return false;
+      const bad = c.seg === 'ia' ? 'h' : 'hco3', it = near(G.vitems, bad, c.vs, HALF * RANGE[w.lv] * 1.25)[0], wild = !it && stage.acid === c.seg && G.state === 'run'; if (!it && !wild) return false;      // wild: 이 환자에게는 거꾸로인 사이세포가 저 혼자 돈다
       const m = c[side].find(x => x && x.id === mate && !x.lock && x.cd <= 0); if (!m) { if (!c[side].some(x => x && x.id === mate)) c.why = c.seg === 'ia' ? 'ae' : 'hb'; return false; }
-      m.cd = T[m.id].cyc / LV[m.lv]; m.n++; w.n++; it.gone = 1; const g = bless(c, bad);
-      say('acid', { ci: c.i, si, bi: c[side].indexOf(m), seg: c.seg, ids: [{ id: it.id, k: bad }], gold: g, it: float(kind, c.s, { free: 1 }).id }); return true;
+      m.cd = T[m.id].cyc / LV[m.lv]; m.n++; w.n++; if (wild) { w.cdx = 1.6; mark(c.seg); } else it.gone = 1; const g = wild ? 0 : bless(c, bad, c.seg);
+      say('acid', { ci: c.i, si, bi: c[side].indexOf(m), seg: c.seg, ids: it ? [{ id: it.id, k: bad }] : [], gold: g, it: float(kind, c.s, { free: 1 }).id }); return true;
     }
     function back(c, w, si) {
       const id = w.id, t = T[id]; if (id === 'ae' || id === 'hatp') return false;
+      if (id === 'oat') {      // 분비: 핏줄 → 오줌. PAH 가 먼저, 크레아티닌은 조금만
+        const h = HALF * RANGE[w.lv] * 1.15; let it = near(G.vitems, 'pah', c.vs, h)[0]; if (!it) { it = near(G.vitems, 'cre', c.vs, h)[0]; if (it && (it.no = it.no || {})[c.i]) it = null; else if (it && R() < .55) { it.no[c.i] = 1; it = null; } } if (!it) return false;
+        it.gone = 1; w.n++; say('spit', { ci: c.i, side: 'b', si, id, k: it.k, from: it.id, gold: bless(c, it.k), it: float(it.k, c.s, { free: 1 }).id }); return true;
+      }
       const give = t.give; if (!give) return false; for (const k in give) if (c.stock[k] < give[k]) return false;
       if (id === 'pump' && c.seg === 'pc' && c.stock.na < 5 && !near(G.vitems, 'k', c.vs, HALF * 1.6).length) return false;      // 핏줄에 K⁺ 이 올 때를 위해 Na⁺ 을 조금 남겨 둔다
       let gold = 0; const ks = []; for (const k in give) { c.stock[k] -= give[k]; for (let i = 0; i < give[k]; i++) { gold += bless(c, k); ks.push(k); } }
@@ -6165,7 +6423,8 @@ const CORE = (() => {
       let kin = []; if (id === 'pump' && c.seg === 'pc') { const v = near(G.vitems, 'k', c.vs, HALF * RANGE[w.lv] * 1.3).slice(0, Math.min(2, CAP.k - c.stock.k)); v.forEach(i => { i.gone = 1; c.stock.k++; }); kin = v.map(i => i.id); }
       w.n++; say('out', { ci: c.i, side: 'b', si, id, ks, gold, kin }); return true;
     }
-    const hurt = (k, n, v) => { G.hp = Math.max(0, G.hp - n); G.leaks[k] = (G.leaks[k] || 0) + 1; say('leak', { k, n, v }); if (G.hp <= 0 && G.state !== 'lose') { G.state = 'lose'; say('lose', {}); } };
+    const harm = n => { G.hp = Math.max(0, G.hp - n); if (G.hp <= 0 && G.state !== 'lose') { G.state = 'lose'; say('lose', {}); } };
+    const hurt = (k, n, v) => { G.leaks[k] = (G.leaks[k] || 0) + 1; say('leak', { k, n, v }); harm(n * PK.fluid); };
 
     G.step = dt => {
       if (G.state === 'win' || G.state === 'lose') return; G.t += dt;
@@ -6175,35 +6434,49 @@ const CORE = (() => {
         if (!G.spawn.length && !G.last() && !G.next && stage.wait) { G.next = stage.wait; say('soon', { s: stage.wait }); }
         else if (G.next > 0) { G.next -= dt; if (G.next <= 0) { G.next = 0; G.call(); } }
       }
-      if (stage.salt) G.grad = Math.max(.04, G.grad - dt * .006 * (.2 + G.grad));
-      for (const i of G.items) {
-        if (i.gone) continue; i.s += i.v * dt;
-        if (i.k === 'drug') G.cells.forEach(c => { if (i.seen[c.i] || i.s < c.s - .4) return; i.seen[c.i] = 1; ['f', 'b'].forEach(sd => c[sd].forEach((w, si) => { if (!w || w.id !== DRUG[i.drug].hit) return; if (w.shield) { w.shield = 0; G.gold += 15; say('block', { ci: c.i, side: sd, si, id: i.id, drug: i.drug, gold: 15 }); } else { w.lock = 5; w.lockT = 16; say('lock', { ci: c.i, side: sd, si, id: i.id, drug: i.drug }); } })); });
-        if (i.s >= path.len) { i.gone = 1; if (G.must(i.k) && !i.free) hurt(i.k, ITEM[i.k].hurt); else say('exit', { k: i.k, drug: i.drug }); }
+      if (stage.salt) G.grad = Math.max(.04, G.grad - dt * (G.firm ? .003 : .006) * (.2 + G.grad));
+      if (G.vital) {
+        const q = G.vital; q.trend *= Math.max(0, 1 - dt * .8);
+        if (G.state === 'run') { push((G.drift + (V.ill || 0)) * dt); const off = G.off(); if (off) { harm(stage.drain * (.35 + off) * dt); if (G.state === 'lose') return; } else G.hp = Math.min(100, G.hp + .8 * dt); }
       }
-      for (const i of G.vitems) { if (i.gone) continue; i.s += i.v * dt; if (i.s >= vein.len) { i.gone = 1; hurt(i.k, 4, 1); } }
+      for (const r of G.rafts) r.s += r.v * dt;
+      for (const i of G.items) {
+        if (i.gone) continue; if (i.on) i.s = i.on.s; else i.s += i.v * dt;
+        if (i.k === 'drug') G.cells.forEach(c => { if (i.seen[c.i] || i.s < c.s - .4) return; i.seen[c.i] = 1; ['f', 'b'].forEach(sd => c[sd].forEach((w, si) => { if (!w || w.id !== DRUG[i.drug].hit) return; if (w.shield) { w.shield = 0; G.gold += 15; say('block', { ci: c.i, side: sd, si, id: i.id, drug: i.drug, gold: 15 }); } else { w.lock = PK.armor; w.lockT = 16; say('lock', { ci: c.i, side: sd, si, id: i.id, drug: i.drug }); } })); });
+        if (i.s >= path.len) { i.gone = 1; if (!i.free) mark('x:' + i.k); if (G.must(i.k) && !i.free) hurt(i.k, ITEM[i.k].hurt * (i.on ? .6 : 1)); else { const pay = !i.free && stage.pay && stage.pay[i.k] || 0; G.gold += pay; if (!i.free) G.passed[i.k] = (G.passed[i.k] || 0) + 1; say('exit', { k: i.k, drug: i.drug, gold: pay }); } }
+      }
+      for (const i of G.vitems) { if (i.gone) continue; i.s += i.v * dt; if (i.s >= vein.len) { i.gone = 1; if (ITEM[i.k].pass) say('stay', { k: i.k }); else if (V && V.by['v:' + i.k]) { mark('v:' + i.k); G.leaks[i.k] = (G.leaks[i.k] || 0) + 1; say('stay', { k: i.k, bad: 1 }); } else hurt(i.k, i.k === 'pah' ? 2 : stage.endless ? 3 : 4, 1); } }
       for (const c of G.cells) {
         c.why = null; for (const h in c.buff) if (c.buff[h] > 0) c.buff[h] -= dt;
         if (c.buff.pth > 0 && c.seg === 'dct') { c.caT = (c.caT || 0) - dt; if (c.caT <= 0) { const ca = near(G.items, 'ca', c.s, HALF * 1.2)[0]; if (ca) { ca.gone = 1; c.caT = .5; say('side', { ci: c.i, ids: [{ id: ca.id, k: 'ca' }], gold: bless(c, 'ca'), pth: 1 }); } } }
         ['f', 'b'].forEach(sd => c[sd].forEach((w, si) => {
-          if (!w) return; if (w.lock) { w.lockT -= dt; if (w.lockT <= 0) w.lock = 0; if (w.lock) { c.why = c.why || 'lock'; return; } say('free', { ci: c.i, side: sd, si }); }
-          const v = speed(c, w); if (w.cd > 0) { w.cd -= dt * v * (w.id === 'aqp1' && c.seg === 'dl' ? .25 + G.grad * 1.1 : 1); if (w.cd > 0) return; }
-          if ((sd === 'f' ? front : back)(c, w, si)) w.cd = T[w.id].cyc; else w.cd = 0;
+          if (!w) return; if (w.hush > 0) { w.hush -= dt; return; } if (w.lock) { w.lockT -= dt; if (w.lockT <= 0) w.lock = 0; if (w.lock) { c.why = c.why || 'lock'; return; } say('free', { ci: c.i, side: sd, si }); }
+          if (w.id === 'aqp2' && stage.dry && stage.salt && c.buff.adh > 0 && G.grad < .25 && near(G.items, 'h2o', c.s, HALF).length) c.why = c.why || 'salt';      // 창은 열렸는데 속질이 싱거워 물이 더디다
+          const v = speed(c, w); if (!v) return; if (w.cd > 0) { w.cd -= dt * v * (w.id === 'aqp1' && c.seg === 'dl' ? .25 + G.grad * 1.1 : w.id === 'aqp2' && stage.dry && stage.salt ? .12 + G.grad * .9 : 1); if (w.cd > 0) return; }
+          if ((sd === 'f' ? front : back)(c, w, si)) { w.cd = T[w.id].cyc * (w.cdx || 1); w.cdx = 0; } else w.cd = 0;
         }));
         // 뒷문이 없어 쌓이기만 하는 것
         if (!c.why) for (const k of ['na', 'glu', 'cl', 'h2o', 'k']) if (c.stock[k] >= CAP[k]) { c.why = k; break; }
       }
+      // 뗏목: 놓치면 안 되는 짐을 다 건지면 가라앉고, 나머지는 물에 뜬다
+      if (G.rafts.length) {
+        for (const r of G.rafts) r.left = 0; for (const i of G.items) if (i.on && !i.gone && G.must(i.k)) i.on.left++;
+        G.rafts = G.rafts.filter(r => { if (r.left) return true; for (const i of G.items) if (i.on === r) { i.on = null; i.v = SPEED * (.94 + R() * .12); i.s += (R() - .5) * 1.2; } if (r.s < path.len) { const g = 30 + r.n; G.gold += g; say('sunk', { id: r.id, s: r.s, gold: g }); } return false; });
+      }
       if (G.items.some(i => i.gone)) G.items = G.items.filter(i => !i.gone); if (G.vitems.some(i => i.gone)) G.vitems = G.vitems.filter(i => !i.gone);
       if (G.state === 'run' && !G.spawn.length) {
-        const busy = G.vitems.length || G.items.some(i => G.must(i.k) && !i.free);
-        if (!busy && !G.cleared) { G.cleared = true; const b = 45 + G.wave * 15; G.gold += b; say('clear', { i: G.wave, gold: b }); if (G.last()) { G.state = 'win'; say('win', { stars: G.stars() }); } }
+        const busy = G.vitems.some(i => !ITEM[i.k].pass) || G.items.some(i => !i.free && (G.must(i.k) || V && V.by['x:' + i.k]));
+        if (!busy && !G.cleared) { G.cleared = true; G.done = G.wave; prize(); if (G.last()) { if (G.vital && G.off() >= .34) { G.state = 'lose'; say('lose', { sick: 1 }); } else { G.state = 'win'; say('win', { stars: G.stars() }); } } }
       }
     };
-    G.stars = () => G.hp >= 90 ? 3 : G.hp >= 60 ? 2 : G.hp > 0 ? 1 : 0;
+    const prize = () => { const b = 45 + Math.min(G.wave, 9) * 15; G.gold += b; say('clear', { i: G.wave, gold: b }); };
+    // 낡은 수송체가 빠진다(끝없이 버티기). 든 값은 모두 돌려받는다
+    const wear = n => { while (n-- > 0) { const all = G.cells.flatMap(c => ['f', 'b'].flatMap(sd => c[sd].map((w, si) => w && { c, sd, si, w, k: stage.weigh(w.id) })).filter(Boolean)); if (all.length < 6) return; let r = R() * all.reduce((a, x) => a + x.k, 0), x = all[0]; for (const y of all) { r -= y.k; if (r <= 0) { x = y; break; } } G.gold += x.w.spent; x.c[x.sd][x.si] = null; say('worn', { ci: x.c.i, side: x.sd, si: x.si, id: x.w.id, gold: x.w.spent }); } };
+    G.stars = () => { const s = G.hp >= 90 ? 3 : G.hp >= 60 ? 2 : G.hp > 0 ? 1 : 0; return G.vital && G.off() ? Math.min(s, 2) : s; };      // 환자는 바늘이 정상에 들어와야 별 셋. 물결을 다 막아도 바늘이 많이 벗어나 있으면 낫지 못한 것이다
     return G;
   }
 
-  return { game, track, bagOf, CAP, HALF, SPEED, LV, RANGE, rng };
+  return { game, track, bagOf, CAP, HALF, SPEED, LV, RANGE, RAFT, rng };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;
 
@@ -6211,7 +6484,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
 <script>
 /* 콩팥 수비대 — 빚은 물건들. 짐(떠내려오는 것)과 수송체(세우는 것)는 생물 덱 L17 「콩팥 강가 장터」 그림의 물건을 그대로 쓴다:
    소금 자루 = Na⁺ · 염소 = Cl⁻ · 칼 = K⁺ · 포도 궤짝 = 포도당 · 분필 = HCO₃⁻ · 레몬 = H⁺ · 성냥 = 인산 · 자갈 = Ca²⁺ · 요 = 요소
-   짐꾼 = SGLT · 소금 먹고 레몬 뱉는 기계 = NHE3 · 동전 펌프 = Na⁺-K⁺ 펌프 · 오리 달린 뒷문 = GLUT · 톱니 기계 = NKCC2 · 로마 병사 = ROMK · 왕관 주인의 뜰채 = ENaC · 창틀 = 아쿠아포린
+   짐꾼 = SGLT · 소금 먹고 레몬 뱉는 기계 = NHE3 · 동전 펌프 = Na⁺-K⁺ 펌프 · 오리 달린 뒷문 = GLUT · 톱니 기계 = NKCC2 · 로마 병사 = ROMK · 왕관 주인의 뜰채 = ENaC · 창틀 = 아쿠아포린 · 하마 = 유기산 수송체(히포 → 파라아미노히퓨레이트) · 통 = PAH
    수송체의 앞(+z)은 세포 바깥쪽이다: 관강막에 세우면 물길 쪽, 기저외측막에 세우면 핏줄 쪽. */
 const PROPS = (() => {
   'use strict';
@@ -6238,10 +6511,12 @@ const PROPS = (() => {
   const quilt = M => { [0, 1, 2].forEach(i => M.box(.52 - i * .02, .1, .38, i % 2 ? '#f3cf58' : '#e2ac2c', { y: .1 + i * .105, round: .045, r: .95 })); return M; };
   const crayons = M => { M.box(.42, .26, .2, '#ffb52e', { y: .15, round: .03 }).box(.43, .09, .21, '#2f7de0', { y: .1, round: .01 }); ['#e8432f', '#37a24a', '#2f7de0', '#8a3fd1', '#ff8a2b'].forEach((c, i) => M.cyl(.032, .032, .16, c, { x: -.15 + i * .075, y: .33, n: 8 }).cone(.032, .07, c, { x: -.15 + i * .075, y: .44, n: 8 })); return M; };
   const raft = M => { [-.21, -.07, .07, .21].forEach(z => M.cyl(.075, .075, .66, '#b27a45', { z, y: .07, rz: PI / 2, n: 10 }).cyl(.05, .05, .665, '#e5b77c', { z, y: .07, rz: PI / 2, n: 10 })); return M.box(.05, .03, .56, '#7c4f27', { x: .2, y: .15, round: .01 }).box(.05, .03, .56, '#7c4f27', { x: -.2, y: .15, round: .01 }); };
+  const keg = (M, o = {}) => { const x = o.x || 0, y = o.y || 0, z = o.z || 0, s = o.s || 1; M.spin([[0, 0], [.19, 0], [.235, .13], [.24, .22], [.235, .31], [.19, .44], [0, .44]].map(p => [p[0] * s, p[1] * s]), '#b5703a', { x, y, z, n: 16, r: .8 }); for (const k of [.1, .34]) M.ring(.232 * s, .022 * s, '#5b626b', { x, y: y + k * s, z, rx: PI / 2, n: 18, k: 6, m: .5, r: .4 }); M.cyl(.165 * s, .165 * s, .02 * s, '#e0a25f', { x, y: y + .445 * s, z, n: 16 }); return o.blind ? M : M.ball(.05 * s, '#8f86a8', { x: x - .06 * s, y: y + .2 * s, z: z + .23 * s, n: 8 }).ball(.05 * s, '#8f86a8', { x: x + .06 * s, y: y + .2 * s, z: z + .23 * s, n: 8 }).ball(.016 * s, C.black, { x: x - .06 * s, y: y + .21 * s, z: z + .275 * s, n: 6 }).ball(.016 * s, C.black, { x: x + .06 * s, y: y + .21 * s, z: z + .275 * s, n: 6 }); };
   const kinds = {
     na: { n: 'Na⁺', c: '#ff8a2b', make: sack }, glu: { n: '포도당', c: '#ff5fa8', make: crate }, cl: { n: 'Cl⁻', c: '#2fae62', make: goat }, k: { n: 'K⁺', c: '#8b5cf6', make: knife },
     hco3: { n: 'HCO₃⁻', c: '#49b8e8', make: chalk }, h2o: { n: '물', c: '#ffffff', make: drop }, pi: { n: '인산', c: '#e8432f', make: match }, ca: { n: 'Ca²⁺', c: '#6b7480', make: gravel },
     h: { n: 'H⁺', c: '#e0b400', make: lemon }, urea: { n: '요소', c: '#c08a12', make: quilt, plain: true }, cre: { n: '크레아티닌', c: '#c97a00', make: crayons, plain: true }, inu: { n: '이눌린', c: '#8a5a2c', make: raft, plain: true, bareFloat: true },
+    pah: { n: 'PAH', c: '#7a6fb0', make: keg, plain: true },
   };
   const cargo = {};
   for (const id in kinds) { const K = kinds[id], M = mk(), up = K.bareFloat ? 0 : .07; if (!K.bareFloat) float(M, K.c); K.make(M, { y: up }); K.geo = M.done(); const B = mk(); K.make(B, {}); K.bare = B.done(); cargo[id] = K; }
@@ -6283,6 +6558,9 @@ const PROPS = (() => {
   def('hkatp', mk().box(.62, .1, .46, C.wood2, { y: .05, round: .03 }).box(.16, .4, .3, '#8b5cf6', { x: .24, y: .28, round: .04, r: .5 }).box(.05, .22, .32, C.black, { x: .24, y: .32, z: .02, round: .01 }), coin(mk().cyl(.12, .155, .46, '#ffcf1f', { x: -.1, y: .06, z: .1, rx: PI / 2 - .35, n: 18, r: .4 }).cyl(.14, .14, .07, '#8b5cf6', { x: -.1, y: .15, z: .31, rx: PI / 2 - .35, n: 18, r: .4 }).cyl(.09, .09, .03, C.black, { x: -.1, y: .165, z: .35, rx: PI / 2 - .35, n: 14 }).ball(.155, '#ffcf1f', { x: -.1, y: -.02, z: -.1, n: 14, r: .4 }), { x: -.1, y: .15, z: -.1, s: .85 }), [0, .3, 0], 'fire');
   def('ae', mk().cyl(.33, .35, .08, C.stone2, { y: .04, n: 20 }).cyl(.33, .33, .06, C.stone, { y: .7, n: 20 }).cyl(.05, .05, .1, C.gold, { y: .77, n: 10, r: .3, m: .6 }), mk().box(.6, .54, .04, '#dff2fa', { y: .36, round: .01, r: .2 }).box(.04, .54, .6, '#8fe0b0', { y: .36, round: .01, r: .2 }).cyl(.035, .035, .6, C.iron, { y: .36, n: 10, m: .5, r: .4 }), [0, 0, 0], 'turn');
 
+  // 유기산 수송체: 통을 물길로 굴려 넣는 하마(앞 = 핏줄 쪽)
+  def('oat', mk().box(.62, .07, .5, C.stone2, { y: .035 }), (() => { const M = mk(), h = '#9c93bd', d = '#7d749f'; M.box(.44, .34, .4, h, { y: .24, z: -.03, round: .16, r: .8 }).box(.36, .26, .3, h, { y: .5, z: .12, round: .12, r: .8 }).box(.4, .2, .2, '#b3abd0', { y: .43, z: .27, round: .09, r: .8 }); for (const k of [-1, 1]) M.ball(.055, d, { x: k * .14, y: .65, z: .04, n: 8 }).ball(.03, C.black, { x: k * .1, y: .565, z: .25, n: 8, r: .3 }).ball(.022, d, { x: k * .09, y: .49, z: .365, n: 6 }).box(.05, .06, .03, '#fff', { x: k * .1, y: .335, z: .35, round: .01 }).cyl(.07, .08, .14, d, { x: k * .14, y: .07, z: .1, n: 10 }).cyl(.07, .08, .14, d, { x: k * .14, y: .07, z: -.14, n: 10 }); return keg(M, { y: .64, z: -.1, s: .62, blind: true }); })(), [0, .07, 0], 'hop');
+
   // ---------- 약(금빛 자물쇠) ----------
   const lock = (() => { const M = mk(); M.box(.56, .46, .24, C.gold, { y: .3, round: .08, r: .25, m: .75, e: .05 }).add(new THREE.TorusGeometry(.18, .055, 10, 18, PI), '#d9dde2', { y: .52, r: .25, m: .8 }).box(.11, .13, .11, '#d9dde2', { x: -.18, y: .5, round: .02, r: .25, m: .8 }).cyl(.06, .06, .26, C.black, { y: .33, rx: PI / 2, n: 12 }).box(.045, .12, .26, C.black, { y: .24, round: .005 }); return M.done(); })();
   const drug = (() => { const M = mk(); M.box(.78, .64, .34, C.gold, { y: .42, round: .11, r: .25, m: .7, e: .06 }).add(new THREE.TorusGeometry(.25, .075, 10, 20, PI), '#d9dde2', { y: .72, r: .25, m: .8 }).ball(.095, '#fff', { x: -.16, y: .5, z: .17, n: 12, r: .3 }).ball(.095, '#fff', { x: .16, y: .5, z: .17, n: 12, r: .3 }).ball(.045, C.black, { x: -.14, y: .48, z: .25, n: 8 }).ball(.045, C.black, { x: .14, y: .48, z: .25, n: 8 }).box(.2, .035, .04, C.black, { x: -.16, y: .62, z: .2, rz: -.35, round: .01 }).box(.2, .035, .04, C.black, { x: .16, y: .62, z: .2, rz: .35, round: .01 }).box(.26, .05, .04, C.black, { y: .3, z: .18, round: .02 }); float(M, '#c2281e', .5, .06); return M.done(); })();
@@ -6292,10 +6570,75 @@ const PROPS = (() => {
     adh: (() => { const M = mk(); for (const k of [-1, 1]) M.box(.17, .74, .17, '#ffffff', { x: k * .2, y: .4, rz: k * -.5, round: .06, r: .3 }).ball(.12, '#5cc0ff', { x: k * .38, y: .74, n: 12, r: .2 }); return M.ball(.13, '#e9f5ff', { y: .08, n: 12, r: .3 }).done(); })(),
     pth: (() => { const M = mk(); M.box(.72, .62, .3, '#8a94a0', { y: .33, round: .08, r: .5, m: .3 }); [[-.16, .46], [.16, .46], [-.16, .2], [.16, .2]].forEach(([x, y], i) => M.cyl(.095, .095, .08, ['#ffd12e', '#ff8a2b', '#ffd12e', '#ff8a2b'][i], { x, y, z: .17, rx: PI / 2, n: 16, r: .35 })); return M.done(); })(),
     ang: (() => { const M = mk(); M.cyl(.26, .26, .74, '#d63a34', { y: .38, n: 20, r: .35 }); [.14, .3, .46, .62].forEach((y, i) => M.ring(.275, .055, i % 2 ? '#d9a35c' : '#c08947', { y, rx: PI / 2 + .12, n: 20, k: 8, r: .95 })); return M.done(); })(),
+    // 물 뿜는 심장 풍선 = ANP
+    anp: (() => { const M = mk(); M.ball(.27, '#e2557a', { x: -.17, y: .52, n: 18, r: .2 }).ball(.27, '#e2557a', { x: .17, y: .52, n: 18, r: .2 }).cone(.4, .56, '#e2557a', { y: .19, rx: PI, sz: .68, n: 22, r: .2 }).ball(.07, '#ffd3df', { x: -.24, y: .64, z: .2, n: 8, r: .1 }).cyl(.07, .1, .14, '#c23a5f', { y: .76, n: 12 }); [[0, .98, .085], [-.17, .93, .07], [.17, .93, .07], [-.3, .8, .055], [.3, .8, .055]].forEach(([x, y, r]) => M.ball(r, '#5cc0ff', { x, y, sy: 1.35, n: 10, r: .1 })); return M.done(); })(),
   };
   const shield = (() => { const M = mk(); M.slab([[0, -.42], [.3, -.16], [.34, .3], [0, .42], [-.34, .3], [-.3, -.16]], .1, '#4fb4f5', { y: .46, r: .3 }).slab([[0, -.3], [.2, -.1], [.23, .21], [0, .3], [-.23, .21], [-.2, -.1]], .14, '#c9ecff', { y: .46, r: .3 }); return M.done(); })();
-  return { cargo, T, C, lock, drug, horm, shield, doll, eyes, float, coin, make: { sack, crate, goat, knife, chalk, drop, match, gravel, lemon } };
+  return { cargo, T, C, lock, drug, horm, shield, doll, eyes, float, coin, make: { sack, crate, goat, knife, chalk, drop, match, gravel, lemon, keg, quilt } };
 })();
+
+/* 콩팥 수비대 — 환자 여섯의 얼굴 · 처방 그림 · 큰 뗏목 · 사구체. props.js 다음에 읽는다. 모두 코드로 빚은 것이고 본뜬 사람은 없다. */
+Object.assign(PROPS, (() => {
+  'use strict';
+  const mk = S3.make, PI = Math.PI, { C, make } = PROPS, black = C.black;
+
+  // ---------- 환자 ---------- ok 면 나은 얼굴
+  const FACE = {
+    c1: { skin: '#e9dba0', well: '#ffd2ab', gown: '#ffd35e', hair: '#5a3320', cut: 'bowl' }, c2: { skin: '#bcd98f', well: '#ffcfa6', gown: '#8fd9c2', hair: '#2c2622', cut: 'spike' }, c3: { skin: '#f3c9a2', well: '#ffd2ab', gown: '#7fbcf2', hair: '#8a4a1e', cut: 'tail' },
+    c4: { skin: '#f4e6dc', well: '#ffcfa6', gown: '#ffffff', hair: '#3b2a20', cut: 'short' }, c5: { skin: '#ff9f86', well: '#ffcfa6', gown: '#c3a6ec', hair: '#b9b4ad', cut: 'side', wide: 1.22 }, c6: { skin: '#f2c59a', well: '#ffd2ab', gown: '#ff9fc0', hair: '#4a2c1a', cut: 'bun' },
+  };
+  const mouth = (M, y, z, up, w = .1) => M.ring(w, .02, '#8c2f2a', { y: y + (up ? w * .55 : -w * .55), z, arc: PI, rz: up ? PI : 0, n: 14, k: 6, sy: .75 });
+  function patient(id, ok) {
+    const F = FACE[id], M = mk(), s = ok ? F.well : F.skin, W = F.wide && !ok ? F.wide : 1, hy = .98;
+    M.spin([[0, 0], [.33, 0], [.36, .08], [.31, .34], [.2, .52], [.1, .58], [0, .58]].map(p => [p[0] * W, p[1]]), F.gown, { n: 24, r: .95 }); M.ring(.115 * W, .03, '#fff', { y: .56, rx: PI / 2, n: 18, k: 6 }); for (const y of [.16, .32]) M.ball(.022, '#fff', { y, z: (.36 - y * .13) * W, n: 8 });
+    M.ball(.4, s, { y: hy, sx: W, sy: .94, n: 26, r: .75 }); for (const k of [-1, 1]) M.ball(.085, s, { x: k * .39 * W, y: hy - .03, n: 10, r: .75 });
+    const ez = .352, ex = .14 * W;
+    if (ok) for (const k of [-1, 1]) M.ring(.05, .019, black, { x: k * ex, y: hy + .03, z: ez + .012, arc: PI, n: 12, k: 6 }).ball(.055, '#ff9d92', { x: k * .235 * W, y: hy - .1, z: ez - .07, sz: .4, n: 10 });
+    else if (id === 'c2') for (const k of [-1, 1]) M.box(.1, .022, .02, black, { x: k * ex, y: hy + .05, z: ez + .02, rz: k * .35, round: .006 }).box(.1, .022, .02, black, { x: k * ex, y: hy + .015, z: ez + .022, rz: k * -.35, round: .006 });
+    else if (id === 'c4') for (const k of [-1, 1]) M.ball(.045, black, { x: k * ex, y: hy + .02, z: ez, sz: .5, n: 10, r: .3 }).box(.13, .03, .02, s, { x: k * ex, y: hy + .052, z: ez + .03, rz: k * -.25, round: .006 });
+    else for (const k of [-1, 1]) M.ball(.045, black, { x: k * ex, y: hy + .02, z: ez, sz: .5, n: 10, r: .3 }).ball(.014, '#fff', { x: k * ex + .014, y: hy + .036, z: ez + .026, n: 6 }).box(.12, .022, .02, F.hair, { x: k * ex, y: hy + .125, z: ez - .012, rz: k * -.32, round: .006 });
+    if (ok) mouth(M, hy - .13, ez + .01, true); else if (id === 'c2') M.ball(.06, '#8c2f2a', { y: hy - .17, z: ez - .02, sz: .4, n: 12 }).ball(.1, s, { x: -.21, y: hy - .12, z: ez - .06, n: 12, r: .75 }).ball(.1, s, { x: .21, y: hy - .12, z: ez - .06, n: 12, r: .75 }); else if (id === 'c3') M.ball(.065, '#8c2f2a', { y: hy - .16, z: ez - .025, sz: .4, n: 12 }).ball(.045, '#ff8f8f', { y: hy - .2, z: ez + .005, sz: .5, n: 10 }); else mouth(M, hy - .15, ez + .005, false, .085);
+    // 머리카락
+    const H = (r, x, y, z, o) => M.ball(r, F.hair, Object.assign({ x, y, z, n: 12, r: .9 }, o));
+    if (F.cut !== 'side') M.ball(.415, F.hair, { y: hy + .07, z: -.075, sx: 1.03 * W, sy: .93, n: 24, r: .9 });
+    if (F.cut === 'bowl') for (let i = 0; i < 7; i++) H(.1, (i - 3) * .1, hy + .28 - Math.abs(i - 3) * .025, .27 - Math.abs(i - 3) * .045); if (F.cut === 'spike') for (let i = 0; i < 7; i++) M.cone(.1, .26, F.hair, { x: (i - 3) * .115, y: hy + .4 - Math.abs(i - 3) * .045, z: .06, rz: (i - 3) * -.24, rx: .2, n: 8, r: .9 });
+    if (F.cut === 'tail') { for (let i = 0; i < 5; i++) H(.105, (i - 2) * .13, hy + .27 - Math.abs(i - 2) * .03, .25 - Math.abs(i - 2) * .05); H(.15, .36, hy + .3, -.12); H(.12, .47, hy + .14, -.12); H(.08, .5, hy - .02, -.12); } if (F.cut === 'short') for (let i = 0; i < 5; i++) H(.1, (i - 2) * .14, hy + .33 - Math.abs(i - 2) * .05, .2);
+    if (F.cut === 'side') for (const k of [-1, 1]) { H(.13, k * .36 * W, hy + .13, -.02); H(.1, k * .39 * W, hy + .02, -.08); } if (F.cut === 'bun') { H(.16, 0, hy + .45, -.04); for (let i = 0; i < 5; i++) H(.1, (i - 2) * .14, hy + .29 - Math.abs(i - 2) * .035, .235 - Math.abs(i - 2) * .045); }
+    // 앓는 티와 손에 든 것
+    const hand = (x, y, z) => M.ball(.085, s, { x, y, z, n: 10, r: .75 }), sweat = (x, y) => M.ball(.045, '#6cc7ff', { x, y, z: .33, sy: 1.45, n: 8, r: .1 });
+    if (id === 'c1') { hand(-.13, ok ? .42 : .24, .36); hand(.13, ok ? .42 : .24, .36); if (!ok) { sweat(-.27, hy + .13); sweat(.29, hy + .05); } }
+    if (id === 'c2') { M.cyl(.26, .2, .26, '#5aa9e6', { y: .2, z: .44, n: 20, r: .4 }).ring(.26, .025, '#2f6fae', { y: .33, z: .44, rx: PI / 2, n: 22, k: 6 }); hand(-.27, .3, .44); hand(.27, .3, .44); }
+    if (id === 'c3') { M.cyl(.13, .13, .4, '#bfe8ff', { x: .3, y: .42, z: .3, rz: -.2, n: 16, r: .1 }).cyl(.05, .11, .1, '#bfe8ff', { x: .35, y: .66, z: .3, rz: -.2, n: 12, r: .1 }).cyl(.06, .06, .07, '#1f86e0', { x: .366, y: .73, z: .3, rz: -.2, n: 12 }).cyl(.134, .134, .12, '#1f86e0', { x: .3, y: .42, z: .3, rz: -.2, n: 16 }); hand(.2, .34, .42); }
+    if (id === 'c4') { M.ring(.372, .05, '#fffdf6', { y: hy + .19, rx: PI / 2 + .13, rz: .12, sx: 1.03, n: 28, k: 8, r: .95 }).ball(.05, ok ? '#fffdf6' : '#d8402f', { x: .17, y: hy + .2, z: .36, sz: .35, n: 10 }).cyl(.075, .075, .2, '#fffdf6', { x: -.27, y: .33, z: .25, rz: .5, n: 12, r: .95 }); hand(-.2, .24, .33); }
+    if (id === 'c5') { hand(-.36 * W, .28, .2); hand(.36 * W, .28, .2); if (!ok) for (const k of [-1, 1]) M.ball(.09, '#ffffff', { x: k * .5, y: hy + .42, z: 0, n: 10, r: 1 }).ball(.065, '#ffffff', { x: k * .6, y: hy + .52, z: 0, n: 10, r: 1 }).ball(.045, '#ffffff', { x: k * .43, y: hy + .32, z: .05, n: 8, r: 1 }); }
+    if (id === 'c6') { for (const k of [-1, 1]) M.ring(.095, .015, '#6b3fc9', { x: k * ex, y: hy + .025, z: ez + .035, n: 20, k: 6 }); M.box(.09, .015, .015, '#6b3fc9', { y: hy + .035, z: ez + .05, round: .004 }); make.crate(M, { x: 0, y: .14, z: .4, s: .74 }); hand(-.22, .24, .4); hand(.22, .24, .4); if (!ok) sweat(.31, hy + .11); }
+    return M.done({ shade: .12, h: .4 });
+  }
+
+  // ---------- 처방 그림 ---------- 생물 덱의 물건: 알껍질 방 = α · 베옷 = β · 낫 = 레닌 · 주사기 = 인슐린 · 곤봉 = 글루카곤 · 레몬이 김을 만나 병에 갇힘 = NH₄⁺
+  const cards = {
+    ia: (() => { const M = mk(); M.spin([[0, 0], [.2, .02], [.34, .2], [.36, .38], [.33, .47], [.3, .47], [.32, .38], [.3, .2], [0, .06]], '#fff8e6', { n: 9, r: .6 }).spin([[0, .5], [.17, .46], [.3, .3], [.34, .14], [.31, .14], [.27, .28], [.15, .42], [0, .46]], '#fff8e6', { x: -.42, y: .12, rz: 1.1, n: 9, r: .6 }); return make.lemon(M, { y: .28, s: 1.15 }).done(); })(),
+    ib: (() => { const M = mk(); M.spin([[0, 0], [.3, .02], [.36, .16], [.34, .36], [.26, .48], [.23, .48], [.3, .34], [0, .1]], '#c9ab78', { n: 16, r: 1 }).ring(.25, .035, '#a07c4d', { y: .47, rx: PI / 2, n: 18, k: 6, r: 1 }); for (let i = 0; i < 6; i++) M.box(.02, .3, .012, '#b3925d', { x: Math.sin(i / 6 * PI * 2) * .355, y: .22, z: Math.cos(i / 6 * PI * 2) * .355, ry: i / 6 * PI * 2, round: .003 }); return make.chalk(M, { y: .4 }).done(); })(),
+    nh3: (() => { const M = mk(); M.cyl(.27, .27, .5, '#cfeefb', { y: .26, n: 20, r: .08 }).cyl(.13, .25, .12, '#cfeefb', { y: .57, n: 18, r: .08 }).cyl(.12, .12, .13, '#a8703c', { y: .69, n: 12 }).ball(.1, '#ffffff', { x: -.1, y: .92, n: 10, r: 1 }).ball(.13, '#ffffff', { x: .08, y: .98, n: 10, r: 1 }).ball(.08, '#ffffff', { x: .22, y: .86, n: 10, r: 1 }); return make.lemon(M, { y: .06, z: .16, s: .95 }).done(); })(),
+    renin: (() => { const M = mk(), pts = []; for (let i = 0; i <= 14; i++) { const a = -.5 + i / 14 * 2.9; pts.push([Math.cos(a) * .42, Math.sin(a) * .42]); } for (let i = 14; i >= 0; i--) { const a = -.5 + i / 14 * 2.9; pts.push([Math.cos(a) * (.3 + i / 14 * .1), Math.sin(a) * (.3 + i / 14 * .1)]); } return M.slab(pts, .05, C.steel, { x: -.02, y: .62, r: .2, m: .8 }).cyl(.055, .065, .44, '#8f5628', { x: .3, y: .2, rz: .22, n: 12 }).ring(.06, .02, C.gold, { x: .345, y: .4, rx: PI / 2, n: 12, k: 6, m: .6 }).done(); })(),
+    insulin: mk().cyl(.13, .13, .5, '#e8f7ff', { y: .5, rz: 0, n: 18, r: .08 }).cyl(.11, .11, .26, '#7fd4ff', { y: .4, n: 16, r: .1 }).cyl(.17, .17, .05, '#1f86e0', { y: .76, n: 18 }).cyl(.035, .035, .26, '#8a929c', { y: .9, n: 8, m: .5 }).cyl(.12, .12, .05, '#1f86e0', { y: 1.03, n: 16 }).cyl(.06, .05, .08, '#1f86e0', { y: .22, n: 12 }).cyl(.014, .008, .26, '#c9d2dc', { y: .06, n: 6, m: .8, r: .2 }).done(),
+    glucagon: mk().spin([[0, 0], [.07, 0], [.075, .06], [.05, .12], [.07, .34], [.15, .62], [.17, .78], [.13, .9], [0, .94]], '#c98a4a', { rz: -.35, n: 18 }).ring(.115, .02, '#e2402f', { x: .19, y: .47, rx: PI / 2, ry: 0, rz: 0, n: 16, k: 6 }).ring(.155, .02, '#e2402f', { x: .26, y: .66, rx: PI / 2, n: 16, k: 6 }).done(),
+    sool: mk().spin([[0, 0], [.15, 0], [.16, .04], [.16, .42], [.13, .54], [.06, .64], [.055, .84], [0, .84]], '#3f9d5c', { x: -.13, n: 20, r: .12 }).cyl(.062, .062, .06, '#d9dde2', { x: -.13, y: .86, n: 12, m: .6 }).cyl(.163, .163, .18, '#fff6e2', { x: -.13, y: .24, n: 20 }).spin([[0, 0], [.08, 0], [.1, .2], [.085, .2], [.07, .03], [0, .03]], '#e8f7ff', { x: .24, z: .1, n: 16, r: .08 }).cyl(.082, .072, .12, '#ffe9a8', { x: .24, y: .1, z: .1, n: 14, r: .1 }).done(),
+  };
+  const knot = (M, x, y, z, s = 1) => { for (let i = 0; i < 9; i++) M.ring((.3 + (i % 3) * .12) * s, .13 * s, i % 2 ? '#d63a34' : '#c22c2a', { x: x + Math.cos(i * 2.4) * .34 * s, y: y + (i % 3) * .2 * s, z: z + Math.sin(i * 2.4) * .34 * s, rx: i * 1.1, ry: i * .8, n: 18, r: .35 }); return M; };
+  // 굵게 들어와 가늘게 나간다. 밧줄로 조인 쪽이 가늘다
+  const vessel = side => { const M = mk(); knot(M, 0, .2, 0, .8); const a = side === 'aff', pipe = (k, r, tight) => { M.cyl(r, r, .2, '#e2554c', { x: k * .72, y: .32, rz: PI / 2, n: 18, r: .35 }).cyl(r, r, .16, '#e2554c', { x: k * 1.2, y: .32, rz: PI / 2, n: 18, r: .35 }); if (tight) { M.cyl(r * .4, r * .4, .36, '#a3201c', { x: k * .97, y: .32, rz: PI / 2, n: 12, r: .35 }); for (const d of [-.09, 0, .09]) M.ring(r * .55, .06, '#f2c45a', { x: k * .97 + d, y: .32, ry: PI / 2, n: 16, k: 8 }); M.box(.07, .34, .07, '#f2c45a', { x: k * .97, y: .32 + r * .9, rz: .5, round: .03 }).box(.07, .34, .07, '#f2c45a', { x: k * .97, y: .32 + r * .9, rz: -.5, round: .03 }); } else M.cyl(r, r, .3, '#e2554c', { x: k * .97, y: .32, rz: PI / 2, n: 18, r: .35 }); }; pipe(-1, .29, a); pipe(1, .22, !a); return M.cone(.17, .24, '#fff', { x: -1.5, y: .32, rz: -PI / 2, n: 12 }).cone(.17, .24, '#fff', { x: 1.46, y: .32, rz: -PI / 2, n: 12 }).done(); };
+  cards.aff = vessel('aff'); cards.eff = vessel('eff'); cards.coin = PROPS.coin(PROPS.coin(PROPS.coin(mk(), { y: .05, s: 2.4 }), { y: .13, x: .05, s: 2.4 }), { y: .21, x: -.03, s: 2.4 }).done();
+
+  // ---------- 큰 뗏목 ---------- 짐을 실은 채 느리게 온다. 앞(+x)이 나아가는 쪽
+  const barge = (() => { const M = mk(); for (let i = 0; i < 7; i++) M.cyl(.12, .12, 2.1 - (i % 2) * .16, i % 2 ? '#a86f3a' : '#bb8046', { z: (i - 3) * .215, y: .1, rz: PI / 2, n: 10 }).cyl(.08, .08, 2.11 - (i % 2) * .16, '#e5b77c', { z: (i - 3) * .215, y: .1, rz: PI / 2, n: 10 }); for (const x of [-.72, .72]) M.box(.09, .07, 1.5, '#7c4f27', { x, y: .23, round: .02 }); for (const [x, z] of [[-.86, -.6], [-.86, .6], [.86, -.6], [.86, .6]]) M.cyl(.05, .06, .5, '#7c4f27', { x, y: .4, z, n: 8 }).ball(.075, C.gold, { x, y: .67, z, n: 10, r: .3, m: .6 }); for (const z of [-.6, .6]) M.cyl(.02, .02, 1.7, C.rope, { y: .52, z, rz: PI / 2, n: 6 }); return M.done({ shade: .2, h: .3 }); })();
+  const flag = (() => { const M = mk(); M.cyl(.03, .035, 1.5, '#7c4f27', { x: -.92, y: .95, n: 8 }).ball(.06, C.gold, { x: -.92, y: 1.72, n: 8, r: .3, m: .6 }).slab([[0, 0], [.62, .17], [0, .4]], .03, '#e2402f', { x: -.9, y: 1.22 }); return M.done(); })();
+  // 사구체: 보먼주머니(나무 그릇) 속의 붉은 실뭉치
+  const bowl = mk().spin([[0, 0], [.9, .02], [1.18, .3], [1.24, .7], [1.1, .74], [1.02, .36], [.8, .14], [0, .1]], '#d79a58', { n: 26, r: .8 }).done({ shade: .18, h: .4 }), tuft = knot(mk(), 0, .42, 0, .92).done();
+  // 알부민: 음전하 표를 단 노란 덩이
+  const albumin = mk().ball(.17, '#ffe08a', { y: .17, sx: 1.25, n: 14, r: .5 }).ball(.11, '#ffd04a', { x: .15, y: .24, n: 10, r: .5 }).box(.14, .035, .03, black, { y: .18, z: .165, round: .006 }).done();
+  return { patient, FACE, cards, barge, flag, bowl, tuft, albumin };
+})());
 
 /* 콩팥 수비대 — 눈에 보이는 판. 규칙(core.js)이 쌓아 둔 일을 보고 짐 · 수송체 · 물길을 움직인다. 규칙에는 손대지 않는다.
    눕힌 화면에서는 물길이 위 → 오른쪽 → 아래로, 세운 화면에서는 왼쪽 → 아래 → 오른쪽으로 흐른다(가로 세로를 맞바꿈). */
@@ -6356,7 +6699,7 @@ const WORLD = (() => {
     const every = (L, n) => L.filter((p, i) => i % n === 0 || i === L.length - 1);
     // 그리는 길은 화면 밖까지 넉넉히 늘인다(놀이의 길이는 그대로)
     const longer = (L, a, b) => { const p = L[0], q = L[L.length - 1], r = L.slice(); if (a) r.unshift({ x: p.x - p.tx * a, z: p.z - p.tz * a, tx: p.tx, tz: p.tz }); if (b) r.push({ x: q.x + q.tx * b, z: q.z + q.tz * b, tx: q.tx, tz: q.tz }); return r; };
-    const P3 = longer(every(PL, 2), 14, 14), V3 = longer(every(VL, 2), 0, 14);
+    const glom = !!G.stage.glom, GL = [-7.4, -3.3], P3 = longer(every(PL, 2), glom ? .5 : 14, 14), V3 = longer(every(VL, 2), glom ? .6 : 0, glom ? 0 : 14);
     add(S3.mesh(S3.sweep(P3, [[-1.02, -.02], [-1.0, .06], [1.0, .06], [1.02, -.02]], '#d98f6f', { r: 1 }), { cast: false }));
     // 물길 벽. 방이 붙은 자리는 비운다: 방의 앞벽(관강막)이 곧 물길 벽이다
     const near = (x, z) => G.cells.some(c => { const [a, b] = map(c.x, c.z), n = map(0, c.dir), dx = x - a, dz = z - b; return Math.abs(dx * A[0] + dz * A[1]) < HW - .03 && Math.abs(dx * n[0] + dz * n[1] - WL) < .45; });
@@ -6367,20 +6710,24 @@ const WORLD = (() => {
     const out = arc.map(p => [p[0] * 1.17, .44 + (p[1] - .44) * 1.17]).reverse();
     add(S3.mesh(S3.sweep(V3, [[-.61, .02], [-.61, .44], [-.5, .47], ...arc.slice(1, -1), [.5, .47], [.61, .44], [.61, .02]], '#d63a34', { r: .35 })));
     const blood = add(S3.flow(V3, .47, .27, { speed: 1.2, a: '#a3121c', b: '#e23a3a', c: '#ff9c8f', r: .3 })); void out;
-    const vHead = on(VL, 0, 0), H = mk(); H.ring(.42, .2, '#c92f2b', { y: .16, n: 22, r: .35 }).ball(.5, '#d63a34', { y: .1, n: 18, sy: .55, r: .35 }); const hm = add(S3.mesh(H.done(), { x: vHead.x, z: vHead.z })); hm.rotation.y = Math.atan2(vHead.tx, vHead.tz);
+    const vHead = on(VL, glom ? VL.length / 10 : 0, 0), H = mk(); H.ring(.42, .2, '#c92f2b', { y: .16, n: 22, r: .35 }).ball(.5, '#d63a34', { y: .1, n: 18, sy: .55, r: .35 }); const hm = add(S3.mesh(H.done(), { x: vHead.x, z: vHead.z })); hm.rotation.y = Math.atan2(vHead.tx, vHead.tz);
+    if (glom) {      // 굵게 들어와(수입세동맥) 실뭉치를 돌고 가늘게 나간다(원심세동맥)
+      const [x, z] = map(...GL), g = S3.mesh(PROPS.bowl, { x, z }); g.scale.setScalar(1.06); add(g); add(S3.mesh(PROPS.tuft, { x, z }));
+      const q = (a, b) => { const [u, v] = map(a, b), [tu, tv] = map(1, 0); return { x: u, z: v, tx: tu, tz: tv }; }, IN = [q(-18, GL[1]), q(-12, GL[1]), q(-7.7, GL[1])];
+      add(S3.mesh(S3.sweep(IN, [[-.61, .02], [-.61, .74], [-.5, .77], ...arc.slice(1, -1).map(p => [p[0], p[1] + .3]), [.5, .77], [.61, .74], [.61, .02]], '#d63a34', { r: .35 }))); const bl = add(S3.flow(IN, .47, .57, { speed: 1.6, a: '#a3121c', b: '#e23a3a', c: '#ff9c8f', r: .3 })); W.into = bl; }
     // 핏줄을 도는 적혈구
     const rbc = S3.swarm(mk().spin([[0, .03], [.06, .034], [.1, .06], [.13, .05], [.14, 0], [.13, -.05], [.1, -.06], [.06, -.034], [0, -.03]], '#ff5a50', { n: 14, r: .4 }).done(), 40); add(rbc.mesh);
     const cellsRBC = Array.from({ length: Math.round(G.vein.len * 1.3) }, (_, i) => ({ s: i / 1.3, off: ((i * 37) % 11 / 11 - .5) * .6, r: i }));
 
     // 둑의 살림: 솔 · 통 · 궤짝 · 등불 · 돌(물길과 방을 비켜서)
-    { const D = mk(), R = CORE.rng(G.stage.id * 13 + 3), put = []; let n = 0;
+    { const D = mk(), R = CORE.rng([...String(G.stage.id)].reduce((a, c) => a * 7 + c.charCodeAt(0), 0) * 13 + 3), put = []; let n = 0;
       const pine = (x, z, s) => { D.cyl(.07 * s, .1 * s, .3 * s, '#7a4a26', { x, y: .15 * s, z, n: 8 }); [[.46, .62, .5], [.37, .55, .84], [.26, .5, 1.16]].forEach(([r, h, y], i) => D.cone(r * s, h * s, ['#2f8a4b', '#3a9f59', '#52bb6d'][i], { x, y: y * s, z, n: 9, r: .95 })); };
       const barrel = (x, z, s) => D.spin([[0, 0], [.2, 0], [.26, .2], [.25, .3], [.2, .46], [0, .46]].map(p => [p[0] * s, p[1] * s]), '#a8662e', { x, z, n: 14 }).ring(.245 * s, .022 * s, '#5b626b', { x, y: .13 * s, z, rx: PI / 2, n: 14, k: 6, m: .5 }).ring(.245 * s, .022 * s, '#5b626b', { x, y: .33 * s, z, rx: PI / 2, n: 14, k: 6, m: .5 });
       const rock = (x, z, s) => D.add(new THREE.IcosahedronGeometry(.24 * s, 0), '#b8a7a2', { x, y: .1 * s, z, ry: x * 3, sy: .75, r: .95 }).add(new THREE.IcosahedronGeometry(.15 * s, 0), '#9f8d8a', { x: x + .26 * s, y: .06 * s, z: z + .08, ry: z, sy: .8, r: .95 });
       const box = (x, z, s) => D.box(.44 * s, .4 * s, .44 * s, '#cf9350', { x, y: .2 * s, z, ry: x, round: .03 }).box(.47 * s, .06 * s, .47 * s, '#9a6430', { x, y: .32 * s, z, ry: x, round: .015 });
       const lamp = (x, z, s) => D.cyl(.03, .045, .95 * s, '#5c3a20', { x, y: .47 * s, z, n: 8 }).box(.22, .26, .22, '#ffdf8a', { x, y: 1.02 * s, z, round: .05, e: .75 }).cone(.2, .13, '#8f3b22', { x, y: 1.22 * s, z, n: 4 });
       const R0 = G.stage.wide ? 9.3 : 8.2;
-      for (let i = 0; i < 900 && n < 30; i++) { const a = -8.8 + R() * (R0 + 9.4), b = -5.7 + R() * 11.4; if (G.path.pts.some((p, j) => j % 5 === 0 && Math.hypot(p.x - a, p.z - b) < 1.35) || Math.abs(b) < 1.1 && a < R0 - 1.4 || G.cells.some(c => Math.abs(c.x - a) < HW + .42 && Math.abs(c.z - b) < HD + .3) || put.some(p => Math.hypot(p[0] - a, p[1] - b) < .95)) continue; put.push([a, b]); n++; const [x, z] = map(a, b), s = .75 + R() * .3; [pine, rock, barrel, pine, box, rock, lamp][n % 7](x, z, s); }
+      for (let i = 0; i < 900 && n < 30; i++) { const a = -8.8 + R() * (R0 + 9.4), b = -5.7 + R() * 11.4; if (G.path.pts.some((p, j) => j % 5 === 0 && Math.hypot(p.x - a, p.z - b) < 1.35) || Math.abs(b) < 1.1 && a < R0 - 1.4 || glom && (Math.hypot(a - GL[0], b - GL[1]) < 1.9 || a < GL[0] + .9 && b < 1.2) || G.cells.some(c => Math.abs(c.x - a) < HW + .42 && Math.abs(c.z - b) < HD + .3) || put.some(p => Math.hypot(p[0] - a, p[1] - b) < .95)) continue; put.push([a, b]); n++; const [x, z] = map(a, b), s = .75 + R() * .3; [pine, rock, glom ? rock : barrel, pine, box, rock, lamp][n % 7](x, z, s); }
       if (n) add(S3.mesh(D.done({ shade: .2, h: .3 }))); W.decor = put; }
 
     // ---------- 방 ----------
@@ -6400,6 +6747,10 @@ const WORLD = (() => {
     const swim = {}, bare = {}; for (const k in CG) { swim[k] = S3.swarm(CG[k].geo, 90); bare[k] = S3.swarm(CG[k].bare, 110, { cast: true }); add(swim[k].mesh); add(bare[k].mesh); }
     const drugM = S3.swarm(PROPS.drug, 3), coins = S3.swarm(PROPS.coin(mk(), { s: 1.25 }).done(), 60, { cast: false }), pips = S3.swarm(mk().ball(.07, '#ffd84a', { n: 8, r: .3, e: .25 }).done(), 120, { cast: false }); [drugM, coins, pips].forEach(s => add(s.mesh));
     const sparks = S3.sparks(root), last = {}, hide = {}, flies = [], pops = [];
+    // 큰 뗏목: 짐이 줄수록 위에서부터 비어 간다. 실린 것이 많으면 한 자리가 여럿을 대신한다
+    const boats = {}, PILE = [[-.3, .74, 0], [.1, .74, .1], [.44, .74, -.06], ...[-.5, -.14, .22, .56].flatMap(x => [-.24, .24].map(z => [x, .5, z])), ...[-.7, -.34, .02, .38, .72].flatMap(x => [-.46, 0, .46].map(z => [x, .27, z]))];
+    const boat = r => { const g = new THREE.Group(); g.add(S3.mesh(PROPS.barge), S3.mesh(PROPS.flag)); g.userData.size = 1 + G.items.reduce((m, i) => i.on === r ? Math.max(m, i.slot) : m, 0); root.add(g); return boats[r.id] = g; };
+    W.raftAt = r => on(PL, r.s, 0, {});
     const saltG = G.stage.salt ? S3.swarm(mk().add(new THREE.OctahedronGeometry(.16, 0), '#ffffff', { sy: 1.5, y: .14, r: .25 }).add(new THREE.OctahedronGeometry(.11, 0), '#f3ecff', { sy: 1.4, x: .16, y: .1, z: .05, rz: -.4, r: .25 }).add(new THREE.OctahedronGeometry(.09, 0), '#ffffff', { sy: 1.3, x: -.13, y: .08, z: .08, rz: .5, r: .25 }).done(), 170) : null, salts = [];
     if (saltG) { add(saltG.mesh); const R = CORE.rng(5); for (let i = 0; i < 1400 && salts.length < 160; i++) { const a = -5 + R() * 14, b = -5.6 + R() * 11.2; if (G.path.pts.some((p, j) => j % 4 === 0 && Math.hypot(p.x - a, p.z - b) < 1.18) || Math.abs(b) < .85 && a < (G.stage.wide ? 6.8 : 5.7) || W.decor.some(p => Math.hypot(p[0] - a, p[1] - b) < .5) || G.cells.some(c => Math.abs(c.x - a) < HW + .16 && Math.abs(c.z - b) < HD + .16)) continue; const [x, z] = map(a, b); salts.push({ x, z, r: R() * 6, s: .7 + R() * .8, d: clamp((a + 5) / 13, 0, 1) }); } }
 
@@ -6420,6 +6771,7 @@ const WORLD = (() => {
       root.add(g); s.tw = { id, g, mv, t, kick: 0, spin: 0, ang: 0, lv: 0, up: id === 'aqp2' ? 0 : 1 }; return s.tw;
     }
     const drop = s => { if (!s.tw) return; root.remove(s.tw.g); if (s.tw.lock) root.remove(s.tw.lock); if (s.tw.dome) root.remove(s.tw.dome); s.tw = null; };
+    const chain = (s, soft) => { if (!s.tw || s.tw.lock) return; const L = S3.mesh(PROPS.lock); L.position.set(s.x, 2.2, s.z); L.scale.setScalar(soft ? 1.05 : 1.25); root.add(L); s.tw.lock = L; S3.tw(.34, k => { L.position.y = lerp(2.4, .62, k); }, { ease: S3.ease.bounce }); };
     const domeMat = new THREE.MeshStandardMaterial({ color: '#7fd4ff', transparent: true, opacity: .34, roughness: .1, emissive: '#2a8dff', emissiveIntensity: .25, depthWrite: false }), domeGeo = new THREE.SphereGeometry(.62, 20, 12);
     G.cells.forEach(c => ['f', 'b'].forEach(sd => c[sd].forEach((w, si) => { if (w) { const s = sockOf(c.i, sd, si); raise(s, w.id).lv = w.lv; } })));      // 하던 판을 돌려놓을 때
     // 닿는 곳: 고른 방이 짐을 건질 수 있는 물길을 밝힌다
@@ -6445,11 +6797,17 @@ const WORLD = (() => {
       }
       else if (e.t === 'side') { const from = place(e.ids[0].id); if (from) { const v = c.view, [x, z] = veinAt(c, 0), a = HW + .1; fly('ca', [from, [v.x + A[0] * a + v.n[0] * .8, .5, v.z + A[1] * a + v.n[1] * .8], [v.x + A[0] * a - v.n[0] * .8, .5, v.z + A[1] * a - v.n[1] * .8], [x + A[0] * a, .3, z + A[1] * a]], .22, () => { sparks.burst(x + A[0] * a, .35, z + A[1] * a, { n: 6, color: '#ff8d80', speed: 1.6, up: 2, size: .06, life: .4 }); coin(x + A[0] * a, z + A[1] * a, 2); }); } }
       else if (e.t === 'acid') {
-        const f = sockOf(e.ci, 'f', e.si), b = sockOf(e.ci, 'b', e.bi), v = c.view, ia = e.seg === 'ia', hit = place(e.ids[0].id) || [v.x, .3, v.z]; kick(f); kick(b); hide[e.it] = .34;
+        const f = sockOf(e.ci, 'f', e.si), b = sockOf(e.ci, 'b', e.bi), v = c.view, ia = e.seg === 'ia', hit = e.ids[0] && place(e.ids[0].id) || [v.x - v.n[0] * 1.86, .3, v.z - v.n[1] * 1.86]; kick(f); kick(b); hide[e.it] = .34;
         fly(ia ? 'h' : 'hco3', [topOf(f), [f.x + v.n[0] * 1.05, .2, f.z + v.n[1] * 1.05]], .34, null, .75);
-        fly(ia ? 'hco3' : 'h', [topOf(b), hit], .34, () => { sparks.burst(hit[0], .45, hit[2], { n: 16, colors: ['#e9eef2', '#c3ccd4', '#fff'], speed: 1.7, up: 2.8, size: .13, life: .8, grav: -1 }); coin(hit[0], hit[2], 2); }, .75);
+        fly(ia ? 'hco3' : 'h', [topOf(b), hit], .34, () => { sparks.burst(hit[0], .45, hit[2], { n: 16, colors: ['#e9eef2', '#c3ccd4', '#fff'], speed: 1.7, up: 2.8, size: .13, life: .8, grav: -1 }); if (e.gold) coin(hit[0], hit[2], 2); }, .75);
       }
-      else if (e.t === 'lock') { const L = S3.mesh(PROPS.lock); L.position.set(s.x, 2.2, s.z); L.scale.setScalar(1.25); root.add(L); s.tw.lock = L; S3.tw(.34, k => { L.position.y = lerp(2.4, .62, k); }, { ease: S3.ease.bounce }); sparks.burst(s.x, .8, s.z, { n: 14, colors: ['#ffd84a', '#fff'], chip: 1, speed: 3, up: 2.5, size: .06 }); st.shake = Math.max(st.shake, .12); }
+      else if (e.t === 'hush') { chain(s, true); sparks.burst(s.x, .8, s.z, { n: 8, colors: ['#ffd84a', '#fff'], chip: 1, speed: 2.4, up: 2.2, size: .05 }); }
+      else if (e.t === 'lock') { chain(s); sparks.burst(s.x, .8, s.z, { n: 14, colors: ['#ffd84a', '#fff'], chip: 1, speed: 3, up: 2.5, size: .06 }); st.shake = Math.max(st.shake, .12); }
+      else if (e.t === 'spit') { const v = c.view, from = place(e.from) || topOf(s), to = [v.x + v.n[0] * 1.88 + (Math.random() - .5) * .8 * A[0], .2, v.z + v.n[1] * 1.88 + (Math.random() - .5) * .8 * A[1]]; kick(s); hide[e.it] = .5; fly(e.k, [from, topOf(s), [v.x, .4, v.z], to], .17, () => { sparks.burst(to[0], .3, to[2], { n: 7, color: '#dff5ff', speed: 1.5, up: 2.2, size: .06, life: .4 }); if (e.gold) coin(to[0], to[2], 1); }, .75); }
+      else if (e.t === 'worn') { if (s.tw) { const g = s.tw.g, d = Math.random() < .5 ? -1 : 1; [s.tw.lock, s.tw.dome].forEach(m => { if (m) root.remove(m); }); s.tw = null; S3.tw(.7, (k, q) => { g.rotation.z = d * q * q * 1.5; g.scale.setScalar(SC * (q < .75 ? 1 : (1 - q) * 4)); }, { ease: S3.ease.lin, done: () => root.remove(g) }); } sparks.burst(s.x, .4, s.z, { n: 16, colors: ['#cbb8a8', '#9f8d8a', '#fff'], chip: 1, speed: 2.4, up: 2.4, size: .07 }); coin(s.x, s.z, 3); }
+      else if (e.t === 'sunk') { const g = boats[e.id], p = on(PL, e.s, 0); if (g) { delete boats[e.id]; const y = g.position.y; S3.tw(1.1, (k, q) => { g.position.y = y - q * q * .75; g.rotation.z = q * .5; }, { ease: S3.ease.lin, done: () => root.remove(g) }); } for (let i = 0; i < 3; i++) S3.tw(.01, () => sparks.burst(p.x, .6, p.z, { n: 20, colors: ['#ffe26a', '#fff', '#7fd4ff', '#ffc531'], chip: i % 2, speed: 3.6, up: 4, size: .09, life: 1 }), { delay: i * .12 }); coin(p.x, p.z, 9); st.shake = Math.max(st.shake, .1); }
+      else if (e.t === 'exit') { if (e.gold) { const p = on(PL, PL.length / 10 - 4.4, 0); coin(p.x, p.z, 1); } }
+      else if (e.t === 'stay') { const p = on(VL, VL.length / 10 - (glom ? .3 : 4.6), 0); sparks.burst(p.x, .5, p.z, { n: e.bad ? 10 : 6, colors: e.bad ? ['#ff4a3d', '#ffb0a0'] : ['#ffd9d2', '#fff'], speed: 2, up: 2.4, size: .07, life: .6 }); }
       else if (e.t === 'pry') { if (s.tw && s.tw.lock) { const L = s.tw.lock; if (e.left > 0) S3.tw(.2, k => { L.rotation.z = Math.sin(k * PI * 3) * .3 * (1 - k); }, { ease: S3.ease.lin }); else { s.tw.lock = null; S3.tw(.4, (k, q) => { L.position.y = .62 + Math.sin(q * PI) * 1.4; L.rotation.z = q * 5; L.scale.setScalar(1.25 * (1 - q * .8)); }, { ease: S3.ease.lin, done: () => root.remove(L) }); } } sparks.burst(s.x, .9, s.z, { n: 6, color: '#ffe27a', chip: 1, speed: 2.6, up: 2, size: .05 }); }
       else if (e.t === 'block') { sparks.burst(s.x, .8, s.z, { n: 26, colors: ['#9fe0ff', '#fff', '#ffd84a'], speed: 4, up: 3, size: .08, life: .7 }); if (s.tw && s.tw.dome) { root.remove(s.tw.dome); s.tw.dome = null; } coin(s.x, s.z, 5); st.shake = Math.max(st.shake, .1); }
       else if (e.t === 'cast') { G.cells.forEach(k => { if (!e.hit ? k.i === e.ci : DATA.HORM[e.h].hit.includes(k.seg)) sparks.burst(k.view.x, .6, k.view.z, { n: e.hit ? 22 : 8, colors: e.hit ? [DATA.HORM[e.h].c, '#fff'] : ['#8a8a8a'], speed: 3, up: 3.4, size: .09, life: .8 }); }); }
@@ -6460,11 +6818,16 @@ const WORLD = (() => {
     // ---------- 한 장면 ----------
     let clock = 0; const tmp = {};
     W.step = (dt, real) => {                                  // dt 놀이 속 시간(느려지거나 멈춘다) · real 화면 시간
-      clock += dt; water.userData.t.value += dt; blood.userData.t.value += dt;
+      clock += dt; water.userData.t.value += dt; blood.userData.t.value += dt; if (W.into) W.into.userData.t.value += dt;
       for (const k in swim) { swim[k].begin(); bare[k].begin(); }
       drugM.begin();
+      for (const id in boats) if (!G.rafts.some(r => r.id === +id)) { root.remove(boats[id]); delete boats[id]; }
+      for (const r of G.rafts) {
+        const g = boats[r.id] || boat(r), p = on(PL, r.s, 0, {}), a = Math.atan2(-p.tz, p.tx), ca = Math.cos(a), sa = Math.sin(a), seen = {}; g.position.set(p.x, .02 + Math.sin(clock * 1.9 + r.bob) * .03, p.z); g.rotation.set(0, a, Math.sin(clock * 1.4 + r.bob) * .025); const y = g.position.y;
+        for (const i of G.items) { if (i.on !== r || i.gone) continue; const m = g.userData.size, j = m < PILE.length ? PILE.length - m + i.slot : Math.floor(i.slot * PILE.length / m), q = PILE[j], x = p.x + q[0] * ca + q[2] * sa, z = p.z - q[0] * sa + q[2] * ca, l = last[i.id] || (last[i.id] = {}); l.x = x; l.z = z; if (seen[j]) continue; seen[j] = 1; bare[i.k].add(x, y + q[1], z, a + j * 1.3, .74, 0, 0); }
+      }
       for (const i of G.items) {
-        if (i.gone) continue; if (hide[i.id] > 0) { hide[i.id] -= dt; continue; } const p = on(PL, i.s, i.off, tmp), y = .12 + Math.sin(clock * 3 + i.bob) * .025, l = last[i.id] || (last[i.id] = {}); l.x = p.x; l.z = p.z;
+        if (i.gone || i.on) continue; if (hide[i.id] > 0) { hide[i.id] -= dt; continue; } const p = on(PL, i.s, i.off, tmp), y = .12 + Math.sin(clock * 3 + i.bob) * .025, l = last[i.id] || (last[i.id] = {}); l.x = p.x; l.z = p.z;
         if (i.k === 'drug') { drugM.add(p.x, y, p.z, Math.sin(clock * 2) * .2, 1.15, 0, Math.sin(clock * 3) * .06); continue; }
         const must = G.must(i.k) && !i.free, w = Math.sin(clock * 2.1 + i.bob);
         (must || i.k === 'h2o' ? swim : bare)[i.k].add(p.x, must ? y : y - .06, p.z, w * .35, must ? 1 : .86, w * .05, Math.cos(clock * 2.6 + i.bob) * .06);
@@ -6499,19 +6862,20 @@ const WORLD = (() => {
         } else if (h > 0) t.g.scale.set(SC * (1 + h * .07), SC * (1 - h * .09), SC * (1 + h * .07)); else if (t.was) t.g.scale.setScalar(SC); t.was = h > 0;
         if (w.shield && !t.dome) { t.dome = new THREE.Mesh(domeGeo, domeMat); t.dome.position.set(s.x, .55, s.z); t.dome.renderOrder = 4; root.add(t.dome); } else if (!w.shield && t.dome) { root.remove(t.dome); t.dome = null; }
         if (t.dome) t.dome.scale.setScalar(1 + Math.sin(clock * 4) * .04);
-        if (t.lock && !w.lock) { root.remove(t.lock); t.lock = null; } if (t.lock) t.lock.position.y = Math.max(t.lock.position.y, .62) + 0;
+        if (t.lock && !w.lock && !(w.hush > 0)) { root.remove(t.lock); t.lock = null; }
       }
       pips.end(); sparks.step(real);
     };
-    [...Object.values(CG).flatMap(k => [k.geo, k.bare]), ...Object.values(TW).flatMap(t => [t.base, t.move]), PROPS.lock, PROPS.drug].forEach(g => { if (g) g.userData.keep = 1; });
+    [...Object.values(CG).flatMap(k => [k.geo, k.bare]), ...Object.values(TW).flatMap(t => [t.base, t.move]), PROPS.lock, PROPS.drug, PROPS.barge, PROPS.flag, PROPS.bowl, PROPS.tuft].forEach(g => { if (g) g.userData.keep = 1; });
     W.free = () => { S3.stop(); st.scene.remove(root); root.traverse(m => { if (m.isMesh || m.isInstancedMesh) { if (!m.geometry.userData.keep) m.geometry.dispose(); if (m.material && m.material !== S3.mat && m.material.dispose) m.material.dispose(); if (m.isInstancedMesh) m.dispose(); } }); };
-    const x1 = G.stage.wide ? 9.2 : 8.1, x0 = G.stage.wide ? -8.7 : -8.3; const kz = W.kz = tall ? 1.2 : 1; root.scale.z = kz;      // 세운 화면은 길이로 늘여 자리 사이를 벌린다
+    const head = Math.min(...G.cells.filter(c => c.z < 0).map(c => c.x)), x1 = G.stage.wide ? 9.2 : 8.1, x0 = glom ? -8.9 : Math.min(-8.3, head - 2.75); const kz = W.kz = tall ? 1.2 : 1; root.scale.z = kz;      // 세운 화면은 길이로 늘여 자리 사이를 벌린다
     W.box = tall ? { x0: -4.8, x1: 4.8, z0: x0 * kz, z1: x1 * kz, y0: 0, y1: .4 } : { x0, x1, z0: -5.1, z1: 5.1, y0: 0, y1: .4 };
-    W.start = on(PL, x0 + 12 + (G.stage.wide ? -.35 : tall ? .3 : 1), 0); W.finish = on(PL, PL.length / 10 - (x0 + 12) - 1.2, 0); W.where = (ci) => G.cells[ci].view; W.tall = tall;
+    W.start = on(PL, glom ? .55 : head - (G.stage.wide ? 2.75 : 2.5) + 12, 0);      // 물결 단추: 물길의 첫머리, 첫 방의 왼쪽
+    W.finish = on(PL, PL.length / 10 - (x0 + 12) - 1.2, 0); W.where = (ci) => G.cells[ci].view; W.tall = tall;
     return W;
   }
   // 첫 화면의 지도: 콩팥 단위 하나가 통째로 흐른다. 판마다 그 구간에 표시가 선다
-  const NODES = { wide: [[-6.05, -3.35], [-2.75, -3.5], [0, 4.1], [3.75, -3.5], [7.7, -1.6], [7.7, 1.4], [7.7, 4.4]], tall: [[-3.5, -6.3], [-1.75, -3.6], [-.7, 4.6], [1.2, -6.9], [3.7, -2.1], [3.7, .9], [3.7, 3.9]] };
+  const NODES = { wide: [[-6.05, -3.35], [-2.75, -3.5], [0, 4.1], [3.75, -3.5], [7.7, -1.6], [7.7, 1.4], [7.7, 4.4], [-8.9, -3.1]], tall: [[-3.5, -6.3], [-1.75, -3.6], [-.7, 4.6], [1.2, -6.9], [3.7, -2.1], [3.7, .9], [3.7, 3.9], [-4.75, -4.2]] };
   function atlas(st, tall) {
     const root = new THREE.Group(), add = m => { root.add(m); return m; }; st.scene.add(root); add(soil(true, true, 42, 64));
     const NODE = tall ? NODES.tall : NODES.wide, G0 = tall ? [-4.75, -4.3] : [-8.9, -3.2];
@@ -6532,18 +6896,24 @@ const WORLD = (() => {
   return { build, atlas, shots, towerParts, LOOK, SC };
 })();
 
-/* 콩팥 수비대 — 화면 · 소리 · 조작. 규칙은 core.js(CORE), 자료는 data.js(DATA), 입체 판은 world.js(WORLD). */
+/* 콩팥 수비대 — 화면 · 소리 · 조작. 규칙은 core.js(CORE), 자료는 data.js · care.js(DATA), 입체 판은 world.js(WORLD). */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chem = s => esc(s).replace(/²⁺/g, '<sup>2+</sup>').replace(/⁺/g, '<sup>+</sup>').replace(/⁻/g, '<sup>−</sup>').replace(/₃/g, '<sub>3</sub>');      // 글꼴에 없는 위 · 아래 글자를 태그로
-const { T, SEG, MEM, ITEM, HORM, DRUG, STAGES } = DATA, KEY = 'kongpat.v1';
-let db = { sound: true, music: true, buzz: true, aBelow: false, stars: {}, blind: {}, miss: {}, tut: false, seen: {} };
+const { T, SEG, MEM, ITEM, HORM, DRUG, STAGES, PATIENTS, CARE, PERK, COST } = DATA, KEY = 'kongpat.v1';
+let db = { sound: true, music: true, buzz: true, aBelow: false, stars: {}, blind: {}, miss: {}, tut: false, seen: {}, perk: {}, best: 0 };
 const G = { S: null, W: null, M: null, stage: null, ovId: '', ovDone: null, pause: false, speed: 1, slow: 1, ring: null, aim: '', blind: false, tut: -1, asked: 0, off: {}, wrong: [], t0: 0, coinAt: 0, coinN: 0, leakAt: {} };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 let st = null, IMG = {};
 const short = id => T[id].s || T[id].n, placeName = (seg, side) => `${SEG[seg].n} · ${MEM[side]}`;
 // 이 수송체의 집을 글로. 자리가 여럿이면 다 적는다
 const homeOf = id => T[id].where;
+// 판 번호: 1 ~ 8 은 수, 환자는 'c1' ~ 'c6', 끝없이 버티기는 'x'
+const idOf = v => /^\d+$/.test(v) ? +v : v, sick = id => PATIENTS.find(p => p.id === id), starsOf = ids => ids.reduce((a, id) => a + (db.stars[id] || 0), 0);
+// 짝마다 틀린 정도. 틀리면 하나 오르고 맞히면 조금씩 내려간다. 도감의 붉은 테 · 끝없이 버티기에서 나오는 차례가 이것을 본다
+const err = k => { db.miss[k] = Math.min(6, (db.miss[k] || 0) + 1); save(); }, fit = k => { if (!db.miss[k]) return; db.miss[k] = Math.round((db.miss[k] - .34) * 100) / 100; if (db.miss[k] < .1) delete db.miss[k]; save(); };
+// 별로 키운 단. 쓴 별 · 남은 별
+const spent = () => Object.keys(PERK).reduce((a, k) => a + COST.slice(0, db.perk[k] || 0).reduce((x, y) => x + y, 0), 0), purse = () => Math.max(0, starsOf([...STAGES, ...PATIENTS].map(s => s.id)) - spent());
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
@@ -6571,6 +6941,8 @@ function title() {
   const tall = st.h > st.w * 1.05; if (G.M && G.M.tall !== tall) { G.M.free(); G.M = null; } if (!G.M) G.M = WORLD.atlas(st, tall); const M = G.M; st.scene.background.set('#a64a4a'); st.shade(M.box.x0, M.box.x1, M.box.z0, M.box.z1); st.tilt = 58;
   const next = STAGES.find(s => !db.stars[s.id]) || STAGES[STAGES.length - 1];
   $('nodes').innerHTML = STAGES.map(s => { const n = db.stars[s.id] || 0; return `<li data-n="${s.id}"><button class="node${s === next ? ' next' : ''}${n ? ' done' : ''}" data-act="stage" data-id="${s.id}" data-k="n${s.id}" aria-label="${esc(`${s.id}번째 판 ${s.n} · 별 ${n}개`)}"><b>${s.id}</b>${db.blind[s.id] ? '<u title="이름표 없이 깸"></u>' : ''}</button><span class="nm">${esc(s.n)}</span><span class="st" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('');
+  const w = $('ways').children, cs = PATIENTS.map(p => p.id), left = purse(); [IMG['p:c3'], IMG.raft, IMG.pump].forEach((u, i) => { w[i].querySelector('img').src = u; });
+  w[0].querySelector('span').innerHTML = `<i class="s1"></i>${starsOf(cs)} / ${cs.length * 3}`; w[1].querySelector('span').textContent = db.best ? `최고 물결 ${db.best}` : '기록 없음'; w[2].querySelector('span').innerHTML = `쓸 수 있는 <i class="s1"></i>${left}`; w[2].classList.toggle('hot', left > 0 && Object.keys(PERK).some(k => (db.perk[k] || 0) < 3 && COST[db.perk[k] || 0] <= left));
   toggles(); layout(); PD.sync();
 }
 function toggles() {
@@ -6588,25 +6960,54 @@ function intro(id) {
   ov('intro', `<p class="over">${id}번째 판</p><h2>${esc(s.n)}</h2><p class="lead">${chem(s.lead)}</p>${s.fresh.length || h.length ? `<h3>새로 나오는 ${[s.fresh.length && '수송체', h.length && '호르몬'].filter(Boolean).join(' · ')}</h3><ul class="cards${s.fresh.length + h.length > 4 ? ' many' : ''}">${s.fresh.map(card).join('')}${h.map(x => `<li class="card horm"><img src="${IMG['h:' + x]}" alt=""><div><b>${esc(HORM[x].n)}</b><p>${chem(HORM[x].does)}</p></div></li>`).join('')}</ul>` : ''}
     <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button><button class="btn" data-act="goBlind" data-id="${id}" data-k="blind">이름표 가리고 시작</button><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
 }
-const GUIDE = [['na', '물길로 떠내려오는 짐을 건져 핏줄로 돌려보냅니다. 튜브를 낀 짐이 오줌으로 새면 체액이 줄어듭니다.'], ['sglt2', '물길 쪽 벽은 관강막입니다. 짐을 건져 들이는 수송체를 세웁니다. 짝이 다 모여야 건집니다.'], ['pump', '핏줄 쪽 벽은 기저외측막입니다. 방에 쌓인 짐을 핏줄로 내보내는 수송체를 세웁니다. 없으면 방이 꽉 차서 앞쪽이 멈춥니다.'], ['nkcc2', '구간마다 맞는 수송체가 다릅니다. 틀리면 튕겨 나오고 값의 일부를 잃습니다.'], ['drug', '이뇨제는 정해진 수송체만 잠급니다. 물결이 오기 전에 방패를 씌우고, 잠기면 두드려 풉니다.']];
-const how = () => ov('how', `<h2>놀이법</h2><ol class="guide">${GUIDE.map(([k, t]) => `<li><img src="${IMG[k] || IMG['i:' + k]}" alt=""><p>${chem(t)}</p></li>`).join('')}</ol><p class="fine">자판: 화살표로 자리 옮기기 · Enter 고르기 · 숫자 1 ~ 8 수송체 · Space 물결 부르기 · F 빠르기 · P 멈춤 · Esc 뒤로</p><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
-const BOOK = [['p1', ['SGLT2', 'NHE3', '인산 공동수송체', 'AQP1'], ['pump', 'glut'], '안지오텐신 II'], ['p2', [], ['pump', 'glut'], ''], ['dl', [], [], ''], ['tal', [], ['pump', 'clc'], ''], ['dct', [], ['pump'], 'PTH'], ['pc', [], ['pump', 'aqp34'], '알도스테론 · ADH'], ['ia', [], ['ae'], ''], ['ib', [], ['hatp'], '']];
+// 환자의 얼굴은 처음 쓸 때 뽑는다(열두 장)
+function faces(ids) { const need = (ids || PATIENTS.map(p => p.who)).flatMap(id => ids ? [[id, 0]] : [[id, 0], [id, 1]]).filter(([id, ok]) => !IMG['p:' + id + (ok ? '+' : '')]); if (need.length) Object.assign(IMG, WORLD.shots(st, need.map(([id, ok]) => ['p:' + id + (ok ? '+' : ''), [[PROPS.patient(id, !!ok)]], [-.12, .7, 4.3]]), 220)); return false; }
+const starRow = n => `<span class="st3" aria-label="별 ${n}개">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+function ward() {
+  faces(); if (G.S) title(); ov('ward', `<h2>환자 돌보기</h2><p class="lead">이 몸에서는 무엇을 늘리고 무엇을 줄일까요?</p><ul class="ward">${PATIENTS.map(p => { const n = db.stars[p.id] || 0; return `<li><button class="bed${n ? ' done' : ''}" data-act="case" data-id="${p.id}" data-k="${p.id}"><img src="${who(n, p.who)}" alt=""><b>${esc(p.n)}</b><em>${n ? esc(p.state) : '?'}</em>${starRow(n)}</button></li>`; }).join('')}</ul><div class="row end"><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
+}
+// 먼저 해 보면 좋은 판
+const FIRST = { c1: [2, 6], c2: [6, 5], c3: [3, 5], c4: [2, 5], c5: [3, 5], c6: [1, 6] };
+function caseIntro(id) {
+  const p = sick(id), V = p.vital, pc = v => (v - V.min) / (V.max - V.min) * 100, todo = FIRST[id].filter(i => !db.stars[i]); faces();
+  ov('case', `<div class="ask"><img src="${who(false, p.who)}" alt=""><div><p class="over">${esc(p.n)}</p><h2 class="talk">${esc(p.say)}</h2></div></div><p class="lead">${chem(p.lead)}</p>
+    <div class="chart"><b>${esc(V.n)}</b><i><u style="left:${pc(V.lo)}%;right:${100 - pc(V.hi)}%"><span>정상 ${V.lo} ~ ${V.hi}</span></u><s style="left:${pc(V.from)}%"><span>${V.from}</span></s></i></div><p class="fine">바늘을 초록 칸에 넣으면 낫습니다. 벗어나 있는 동안은 기력이 줄어듭니다. 물결마다 처방을 고르고, 맞는 수송체를 세우세요.${todo.length ? `<br>${todo.map(i => `${i}번째 판`).join(' · ')}을 먼저 해 보면 쉽습니다.` : ''}</p>
+    <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button><button class="btn" data-act="goBlind" data-id="${id}" data-k="blind">이름표 가리고 시작</button><button class="btn" data-act="ward" data-k="ward">뒤로</button></div>`);
+}
+// 틀린 정도가 큰 짝부터. 열쇠: 수송체 · h:호르몬 · d:약 · c:처방
+const ASKS = {}; [...PATIENTS, ...STAGES].forEach(p => (p.asks || []).forEach(a => { ASKS[a.key] = { ask: a, state: p.state }; }));
+const weakest = n => Object.keys(db.miss).filter(k => db.miss[k] >= .5).sort((a, b) => db.miss[b] - db.miss[a]).map(k => T[k] ? { id: k } : k.startsWith('h:') && HORM[k.slice(2)] ? { horm: k.slice(2) } : k.startsWith('d:') && DRUG[k.slice(2)] ? { drug: k.slice(2) } : ASKS[k]).filter(Boolean).slice(0, n);
+function rush() {
+  const w = weakest(6); ov('rush', `<img class="mug" src="${IMG.raft}" alt=""><h2>끝없이 버티기</h2><p class="lead">콩팥 전체에 물결이 끝없이 밀려오고 갈수록 세집니다. 틀렸던 짝이 더 자주 나옵니다.<br>다섯째 물결부터는 낡은 수송체가 빠져 다시 세워야 합니다.</p><p class="best">최고 기록 <b>${db.best || 0}</b></p>${w.length ? `<h3>요즘 틀린 짝</h3><ul class="wrongs">${w.map(wrongLine).join('')}</ul>` : ''}
+    <div class="row end"><button class="big" data-act="go" data-id="x" data-k="go">시작</button><button class="btn" data-act="goBlind" data-id="x" data-k="blind">이름표 가리고 시작</button><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
+}
+function grow() {
+  const left = purse(); ov('grow', `<h2>수송체 키우기</h2><p class="lead">판에서 모은 별로 키웁니다. 어느 판에서나 효과가 있습니다.</p><p class="best">쓸 수 있는 별 <i class="s1"></i><b>${left}</b></p><ul class="grow">${Object.entries(PERK).map(([k, p]) => { const n = db.perk[k] || 0, c = COST[n]; return `<li><img src="${IMG[p.img]}" alt=""><div><b>${esc(p.n)}</b><span>${esc(p.does[0])} <u>${n ? esc(p.does[1][n - 1]) : p.base || '그대로'}</u>${n < 3 ? ` → ${esc(p.does[1][n])}` : ''}</span><em>${chem(p.tip)}</em></div><span class="lv" aria-label="${n}단">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>${n < 3 ? `<button class="btn${left < c ? ' poor' : ''}" data-act="buy" data-id="${k}" data-k="b${k}" aria-label="${esc(p.n)} 키우기 별 ${c}개"><i class="s1"></i>${c}</button>` : '<span class="btn full">끝</span>'}</li>`; }).join('')}</ul>
+    <div class="row end"><button class="big" data-act="close" data-k="close">닫기</button><button class="btn" data-act="refund" data-k="refund"${spent() ? '' : ' disabled'}>다시 나누기</button></div>`, title);
+}
+function buy(k) { const n = db.perk[k] || 0; if (n >= 3) return; if (purse() < COST[n]) { snd('clack', { g: .3 }); feel('deny'); return JU.shake($('ovBox'), {}); } db.perk[k] = n + 1; save(); snd('run', { notes: [5, 9, 12, 16], g: .16 }); feel('good'); grow(); const b = document.querySelector(`#ovBody [data-k="b${k}"]`); if (b) b.focus(); PD.sync(); }
+const GUIDE = [['na', '물길로 떠내려오는 짐을 건져 핏줄로 돌려보냅니다. 튜브를 낀 짐이 오줌으로 새면 체액이 줄어듭니다.'], ['sglt2', '물길 쪽 벽은 관강막입니다. 짐을 건져 들이는 수송체를 세웁니다. 짝이 다 모여야 건집니다.'], ['pump', '핏줄 쪽 벽은 기저외측막입니다. 방에 쌓인 짐을 핏줄로 내보내는 수송체를 세웁니다. 없으면 방이 꽉 차서 앞쪽이 멈춥니다.'], ['nkcc2', '구간마다 맞는 수송체가 다릅니다. 틀리면 튕겨 나오고 값의 일부를 잃습니다.'], ['drug', '이뇨제는 정해진 수송체만 잠급니다. 물결이 오기 전에 방패를 씌우고, 잠기면 두드려 풉니다.'], ['raft', '큰 뗏목은 짐을 가득 싣고 천천히 옵니다. 맞는 수송체 여럿이 붙어야 다 건집니다.'], ['p:c4', '환자 돌보기에서는 바늘을 초록 칸에 넣어야 합니다. 무엇을 늘리고 줄일지 물결마다 고릅니다.']];
+const how = () => faces() || ov('how', `<h2>놀이법</h2><ol class="guide">${GUIDE.map(([k, t]) => `<li><img src="${IMG[k] || IMG['i:' + k]}" alt=""><p>${chem(t)}</p></li>`).join('')}</ol><p class="fine">자판: 화살표로 자리 옮기기 · Enter 고르기 · 숫자 1 ~ 8 수송체 · Space 물결 부르기 · F 빠르기 · P 멈춤 · Esc 뒤로</p><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
+const BOOK = [['p1', [], ['pump', 'glut', 'oat'], '안지오텐신 II'], ['p2', [], ['pump', 'glut', 'oat'], '안지오텐신 II'], ['dl', [], [], ''], ['tal', [], ['pump', 'clc'], ''], ['dct', [], ['pump'], 'PTH'], ['pc', [], ['pump', 'aqp34'], '알도스테론 · ADH'], ['ia', [], ['ae'], ''], ['ib', [], ['hatp'], '']];
 const AP = { p1: ['sglt2', 'nhe3', 'napi', 'aqp1'], p2: ['sglt1', 'nhe3', 'napi', 'aqp1'], dl: ['aqp1'], tal: ['nkcc2', 'romk'], dct: ['ncc'], pc: ['enac', 'romk', 'aqp2'], ia: ['hatp', 'hkatp'], ib: ['ae'] }, DR = { p1: 'SGLT2 억제제', tal: '푸로세미드', dct: '티아지드', pc: '아밀로라이드' };
+// 서로 거꾸로인 것
+const PAIRS = [['h:ang', 'h:anp', '안지오텐신 II는 Na⁺을 붙잡고 세동맥을 조여 혈압을 올린다. ANP는 그 반대로 Na⁺과 물을 버린다.'], ['i:inu', 'i:pah', '이눌린은 걸러지기만 해서 GFR을 재고, PAH는 분비까지 되어 신혈장유량을 잰다. 크레아티닌은 조금만 분비된다.'], ['c:ia', 'c:ib', '산증에는 α 사이세포가 H⁺을 버리고, 알칼리증에는 β 사이세포가 HCO₃⁻을 버린다.']];
 function book() {
-  const cell = l => l.map(id => `<span class="tc${db.miss[id] ? ' weak' : ''}"><img src="${IMG[id]}" alt=""><b>${chem(short(id))}</b></span>`).join('') || '<span class="none">없음</span>';
-  ov('book', `<h2>수송체 도감</h2><div class="scroll"><table><thead><tr><th>구간</th><th>관강막(물길 쪽)</th><th>기저외측막(핏줄 쪽)</th><th>호르몬</th><th>막는 약</th></tr></thead><tbody>${BOOK.map(([s, , b, h]) => `<tr><th>${esc(SEG[s].n)}</th><td>${cell(AP[s])}</td><td>${s === 'dl' ? '<span class="none">AQP1이 양쪽에</span>' : cell(b)}</td><td>${esc(h || '')}</td><td>${esc(DR[s] || '')}</td></tr>`).join('')}</tbody></table></div><p class="fine">붉은 테는 틀린 적이 있는 수송체입니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
+  const cell = l => l.map(id => `<span class="tc${db.miss[id] >= .5 ? ' weak' : ''}"><img src="${IMG[id]}" alt=""><b>${chem(short(id))}</b></span>`).join('') || '<span class="none">없음</span>';
+  ov('book', `<h2>수송체 도감</h2><div class="scroll"><table><thead><tr><th>구간</th><th>관강막(물길 쪽)</th><th>기저외측막(핏줄 쪽)</th><th>호르몬</th><th>막는 약</th></tr></thead><tbody>${BOOK.map(([s, , b, h]) => `<tr><th>${esc(SEG[s].n)}</th><td>${cell(AP[s])}</td><td>${s === 'dl' ? '<span class="none">AQP1이 양쪽에</span>' : cell(b)}</td><td>${esc(h || '')}</td><td>${esc(DR[s] || '')}</td></tr>`).join('')}</tbody></table></div><p class="fine">붉은 테는 요즘 틀린 수송체입니다. 다시 맞히면 사라집니다.</p><ul class="pairs">${PAIRS.map(([a, b, t]) => `<li><img src="${IMG[a]}" alt=""><img src="${IMG[b]}" alt=""><p>${chem(t)}</p></li>`).join('')}</ul><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 }
 
 // ---------- 판 ----------
 function start(id, blind) {
   $('ov').hidden = true; G.ovId = ''; G.ovDone = null; if (G.S) leave(); if (G.M) { G.M.free(); G.M = null; }
-  const s = STAGES[id - 1]; Object.assign(G, { stage: s, S: CORE.game(s, { seed: Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6) }), pause: false, slow: 1, ring: null, aim: '', blind: !!blind, asked: 0, off: {}, wrong: [], t0: performance.now(), coinN: 0, leakAt: {}, tut: s.id === 1 && !db.tut ? 0 : -1, ended: false, why: {} });
+  faces(); const seed = Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6), s = DATA.stageOf(id, db.miss, CORE.rng(seed)); Object.assign(G, { stage: s, S: CORE.game(s, { seed, perk: db.perk }), sick: s.vital ? s : null, inside: false, openT: .9, callAfter: false, worn: [], told: {}, pause: false, slow: 1, ring: null, aim: '', blind: !!blind, asked: 0, off: {}, wrong: [], t0: performance.now(), coinN: 0, leakAt: {}, tut: s.id === 1 && !db.tut ? 0 : -1, ended: false, why: {} });
   document.body.dataset.at = 'game'; $('scrTitle').hidden = true; $('scrGame').hidden = false; $('toast').innerHTML = ''; st.scene.background.set('#8e3f3c'); st.tilt = 54;
-  world(); hormBtns(); $('salt').hidden = !s.salt; $('hold').hidden = true; $('hp').querySelector('img').src = IMG['i:h2o'];
-  ST.begin('kongpat', { mode: blind ? '이름표 없이' : '이름표 보며', name: s.n, n: s.id });
+  world(); hormBtns(); $('salt').hidden = !s.salt || !!s.vital; $('hold').hidden = true; const hp = $('hp'), V = s.vital; hp.querySelector('img').src = V ? IMG['p:' + s.who] : IMG['i:h2o']; hp.classList.toggle('face', !!V); hp.setAttribute('aria-label', V ? '기력' : '체액'); $('vital').hidden = !V;
+  if (V) { const e = $('vital'), pc = v => (v - V.min) / (V.max - V.min) * 100; e.querySelector('em').textContent = V.n; e.querySelector('u').style.cssText = `left:${pc(V.lo)}%;right:${100 - pc(V.hi)}%`; e.setAttribute('aria-label', V.n); }
+  ST.begin('kongpat', { mode: (V ? '환자' : s.endless ? '끝없이' : blind ? '이름표 없이' : '이름표 보며') + ((V || s.endless) && blind ? ' · 이름표 없이' : ''), name: s.n, n: V ? 10 + PATIENTS.indexOf(s) + 1 : s.endless ? 20 : s.id });
   toast(chem(s.lead), 'info', 3600); snd('whoosh', { up: 1, g: .3 }); hud(true); layout(); PD.sync();
 }
-function leave() { closeRing(); aimOff(); if (G.W) G.W.free(); G.W = G.S = null; $('tags').innerHTML = $('socks').innerHTML = $('says').innerHTML = $('aims').innerHTML = $('horms').innerHTML = ''; }
+function leave() { closeRing(); aimOff(); if (G.W) G.W.free(); G.W = G.S = null; $('tags').innerHTML = $('socks').innerHTML = $('says').innerHTML = $('aims').innerHTML = $('horms').innerHTML = $('boats').innerHTML = ''; }
 function world() {
   if (G.W) G.W.free(); const W = G.W = WORLD.build(st, G.S, { tall: st.h > st.w * 1.05 }); st.shade(W.box.x0, W.box.x1, W.box.z0, W.box.z1);
   $('tags').innerHTML = W.tags.map(t => `<span class="tag" data-seg="${t.seg}">${G.blind ? '?' : esc(SEG[t.seg].n)}</span>`).join('');
@@ -6619,14 +7020,15 @@ function layout() {
   const u = JU.unit();
   if (G.S) {
     const tall = st.h > st.w * 1.05; if (G.W.tall !== tall) world(); const W = G.W, kz = W.kz;
-    st.look(st.fit(W.box, tall ? { t: 104 * u, b: 96 * u, l: 4, r: 4 } : { t: 50 * u, b: 14 * u, l: 0, r: G.stage.horm ? 66 * u : 0 }));
+    st.look(st.fit(W.box, tall ? { t: (G.sick ? 150 : 104) * u, b: 112 * u, l: 4, r: 4 } : { t: (st.h < 470 ? 76 : 50) * u, b: 14 * u, l: 0, r: G.stage.horm || G.sick ? 66 * u : 0 }));
     const k = px(1, .2, 0).x - px(0, .2, 0).x, size = Math.max(38, k * .98);
     W.socks.forEach((s, i) => { const p = px(s.x, .2, s.z * kz), b = $('socks').children[i]; s.px = p; b.style.cssText = `left:${p.x}px;top:${p.y}px;width:${size}px;height:${size}px`; });
     W.tags.forEach((t, i) => { const p = px(t.x, t.y, t.z * kz), e = $('tags').children[i]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; });
     G.S.cells.forEach((c, i) => { const v = c.view, w = tall ? 1.1 : 1.35, d = tall ? 1.35 : 1.1, a = px(v.x - w, .2, (v.z - d) * kz), b = px(v.x + w, .2, (v.z + d) * kz), m = px(v.x, .3, v.z * kz), e = $('aims').children[i], q = $('says').children[i]; e.style.cssText = `left:${a.x}px;top:${a.y}px;width:${b.x - a.x}px;height:${b.y - a.y}px`; q.style.left = m.x + 'px'; q.style.top = m.y + 'px'; });
-    const p = px(W.start.x, .3, W.start.z * kz), c = $('call'); c.style.left = Math.max(44 * u, p.x) + 'px'; c.style.top = p.y + 'px'; if (G.ring) openRing(G.ring.i, true);
+    // 물결 단추는 물길의 첫머리에. 세운 화면은 거기에 자리가 없어 엄지가 닿는 아래 구석에 둔다(호르몬 단추의 맞은쪽)
+    const low = tall && st.w < 760, p = tall ? { x: low ? st.w - 50 * u : 52 * u, y: st.h - 58 * u } : px(W.start.x, .3, W.start.z * kz), c = $('call'); c.style.left = Math.max(44 * u, p.x) + 'px'; c.style.top = p.y + 'px'; c.classList.toggle('flip', low); if (G.ring) openRing(G.ring.i, true);
   } else if (G.M) {
-    const wide = st.h <= st.w * 1.05; if (G.M.tall === wide) return title(); const B = G.M.box; st.look(st.fit(B, wide ? { t: 96 * u, b: 96 * u, l: 10, r: 10 } : { t: 118 * u, b: 176 * u, l: 6, r: 6 }));
+    const wide = st.h <= st.w * 1.05; if (G.M.tall === wide) return title(); const B = G.M.box; st.look(st.fit(B, wide ? { t: 96 * u, b: 96 * u, l: 10, r: 10 } : { t: 142 * u, b: st.h - $('ways').getBoundingClientRect().top + 18 * u, l: 6, r: 6 }));
     G.M.node.forEach((n, i) => { const p = px(n[0], .3, n[1]), e = $('nodes').children[i]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; });
   }
 }
@@ -6634,7 +7036,7 @@ function layout() {
 // ---------- 자리 · 고르기 고리 ----------
 function socks() {
   const S = G.S; if (!S) return; G.W.socks.forEach((s, i) => {
-    const w = S.cells[s.ci][s.side][s.si], b = $('socks').children[i], seg = G.blind ? '?' : SEG[S.cells[s.ci].seg].n, cheap = Math.min(...S.bag(s.ci, s.side).map(id => T[id].cost)), can = !w && S.gold >= cheap, up = w && w.lv < 2 && S.gold >= S.upCost(w), k = (w ? 'full' : can ? 'can' : 'no') + (up ? ' up' : '') + (w && w.lock ? ' locked' : '');
+    const w = S.cells[s.ci][s.side][s.si], b = $('socks').children[i], seg = G.blind ? '?' : SEG[S.cells[s.ci].seg].n, cheap = Math.min(...S.bag(s.ci, s.side).map(id => T[id].cost)), can = !w && S.gold >= cheap, up = w && w.lv < 2 && S.gold >= S.upCost(w), k = (w ? 'full' : can ? 'can' : 'no') + (up ? ' up' : '') + (w && w.lock ? ' locked' : w && w.hush > 0 ? ' hush' : '');
     if (s.cls !== k) { s.cls = k; b.className = `sk ${s.side} ${k}`; b.innerHTML = w ? (w.lock ? '<em>두드리기</em>' : up ? '<u></u>' : '') : '<i>+</i>'; b.setAttribute('aria-label', `${seg} ${MEM[s.side]} ${s.si + 1} · ${w ? T[w.id].n + ' ' + (w.lv + 1) + '단' + (w.lock ? ' 잠김' : '') : '비어 있음'}`); }
   });
 }
@@ -6647,7 +7049,7 @@ function openRing(i, again) {
     html = `<div class="hub"><b>${esc(G.blind ? '?' : SEG[c.seg].s)}</b><span>${MEM[s.side]}</span></div>` + bag.map((id, j) => { const a = -PI2 / 4 + j / n * PI2, bad = G.ring.tried[id]; return `<button class="ri${bad ? ' bad' : S.gold < T[id].cost ? ' poor' : ''}" data-act="pick" data-id="${id}" data-k="r${id}" style="left:${Math.cos(a) * R}px;top:${Math.sin(a) * R}px"${bad ? ' disabled' : ''} aria-label="${esc(T[id].n)} ${T[id].cost}코인"><img src="${IMG[id]}" alt=""><b>${chem(short(id))}</b><span class="cost">${T[id].cost}</span><kbd class="keyonly">${j + 1}</kbd></button>`; }).join('');
   } else {
     const up = S.upCost(w), R = 92 * u; G.ring.R = R;
-    html = `<div class="about${s.px.y > st.h * .5 ? ' above' : ''}"><b>${chem(T[w.id].n)}</b><em aria-label="${w.lv + 1}단">${[0, 1, 2].map(i => `<i class="${i <= w.lv ? 'on' : ''}"></i>`).join('')}</em><span>${chem(T[w.id].does)}</span></div><button class="ri up${!up ? ' max' : S.gold < up ? ' poor' : ''}" data-act="upgrade" data-k="rup" style="left:${-R * 1.12}px;top:0"${up ? '' : ' disabled'}><i class="arrow"></i><b>${up ? '빠르게' : '끝까지 올림'}</b>${up ? `<span class="cost">${up}</span>` : ''}</button><button class="ri" data-act="sell" data-k="rsell" style="left:${R * 1.12}px;top:0"><i class="trash"></i><b>치우기</b><span class="cost plus">+${S.sellFor(w)}</span></button>`;
+    html = `<div class="about${s.px.y > st.h * .5 ? ' above' : ''}"><b>${chem(T[w.id].n)}</b><em aria-label="${w.lv + 1}단">${[0, 1, 2].map(i => `<i class="${i <= w.lv ? 'on' : ''}"></i>`).join('')}</em><span>${chem(T[w.id].does)}</span></div><button class="ri up${!up ? ' max' : S.gold < up ? ' poor' : ''}" data-act="upgrade" data-k="rup" style="left:${-R * 1.12}px;top:0"${up ? '' : ' disabled'}><i class="arrow"></i><b>${up ? '빠르게' : '끝까지 올림'}</b>${up ? `<span class="cost">${up}</span>` : ''}</button>${w.born ? '' : `<button class="ri" data-act="sell" data-k="rsell" style="left:${R * 1.12}px;top:0"><i class="trash"></i><b>치우기</b><span class="cost plus">+${S.sellFor(w)}</span></button>`}`;
   }
   el.innerHTML = html; el.dataset.where = where; el.hidden = $('shade').hidden = false; const m = G.ring.R + 46 * u, top = (st.h > st.w ? 100 : 52) * u, x = st.w < m * 2 ? st.w / 2 : S3.clamp(s.px.x, m, st.w - m), y = st.h - top < m * 2 ? (st.h + top) / 2 : S3.clamp(s.px.y, m + top, st.h - m + 6 * u); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--fx', s.px.x - x + 'px'); el.style.setProperty('--fy', s.px.y - y + 'px');
   document.querySelectorAll('.sk.pick').forEach(e => e.classList.remove('pick')); $('socks').children[i].classList.add('pick');
@@ -6659,47 +7061,67 @@ function pick(id) {
   if (!G.ring || !G.S) return; const s = G.W.socks[G.ring.i], S = G.S, c = S.cells[s.ci], ask = placeName(c.seg, s.side), name = [`kp:${id}`, `${T[id].n} → ${homeOf(id)}`];
   if (S.gold < T[id].cost) { snd('clack', { g: .3 }); feel('deny'); return toast('코인이 모자랍니다', 'bad', 1200); }
   const r = S.place(s.ci, s.side, s.si, id);
-  if (r.ok) { ST.ask({ right: [name], hint: G.tut >= 0, q: ask, a: T[id].n }); closeRing(); }
+  if (r.ok) { ST.ask({ right: [name], hint: G.tut >= 0, q: ask, a: T[id].n }); if (!Object.keys(G.ring.tried).length) fit(id); closeRing(); }
   else if (r.why === 'home') {
-    ST.ask({ wrong: [name], shown: [name], q: ask, a: T[id].n }); db.miss[id] = (db.miss[id] || 0) + 1; save(); G.wrong.push({ id, seg: c.seg, side: s.side }); G.ring.tried[id] = 1;
+    ST.ask({ wrong: [name], shown: [name], q: ask, a: T[id].n }); err(id); G.wrong.push({ id, seg: c.seg, side: s.side }); G.ring.tried[id] = 1;
     toast(`<img src="${IMG[id]}" alt=""><span><b>${chem(T[id].n)}</b>의 집은 <b>${esc(homeOf(id))}</b></span>`, 'bad', 3400); openRing(G.ring.i, true); JU.shake($('ring'), {});
   }
 }
 function pry(i) { const s = G.W.socks[i]; G.S.pry(s.ci, s.side, s.si); }
 
 // ---------- 호르몬 ----------
-function hormBtns() { $('horms').innerHTML = (G.stage.horm || []).map((h, i) => `<button class="hb" data-act="horm" data-h="${h}" data-k="h${h}" style="--c:${HORM[h].c}" aria-label="${esc(HORM[h].n)}"><img src="${IMG['h:' + h]}" alt=""><i class="cool"></i><b>${esc(HORM[h].s || HORM[h].n)}</b><kbd class="padonly">${['ZL', 'ZR', 'L', 'R'][i]}</kbd></button>`).join(''); }
+function hormBtns() { $('horms').innerHTML = Object.keys(G.S.horm).map((h, i) => `<button class="hb" data-act="horm" data-h="${h}" data-k="h${h}" style="--c:${HORM[h].c}" aria-label="${esc(HORM[h].n)}"><img src="${IMG['h:' + h]}" alt=""><i class="cool"></i><b>${esc(HORM[h].s || HORM[h].n)}</b><kbd class="padonly">${['ZL', 'ZR', 'L', 'R'][i]}</kbd></button>`).join(''); }
 function aim(h) {
-  if (!G.S || !G.S.horm[h] || G.S.horm[h].cool > 0) { snd('clack', { g: .25 }); feel('deny'); return; } if (G.aim === h) return aimOff(); closeRing(); G.aim = h; $('aims').hidden = false; $('scrGame').classList.add('aiming');
+  if (!G.S || !G.S.horm[h] || G.S.horm[h].cool > 0) { snd('clack', { g: .25 }); feel('deny'); return; } if (G.aim === h) return aimOff(); closeRing(); if (HORM[h].all) { aimOff(); G.aim = h; return cast(0); } G.aim = h; $('aims').hidden = false; $('scrGame').classList.add('aiming');
   document.querySelectorAll('.hb').forEach(b => b.classList.toggle('on', b.dataset.h === h)); toast(`<img src="${IMG['h:' + h]}" alt=""><span><b>${esc(HORM[h].n)}</b> · 듣는 방을 고르세요</span>`, 'info', 60000); snd('pluck', { f: JU.note(7), g: .2 }); PD.sync();
 }
 function aimOff() { if (!G.aim) return; G.aim = ''; $('aims').hidden = true; $('scrGame').classList.remove('aiming'); document.querySelectorAll('.hb.on').forEach(b => b.classList.remove('on')); $('toast').innerHTML = ''; PD.sync(); }
 function cast(ci) {
   const h = G.aim, c = G.S.cells[ci], r = G.S.cast(h, ci), name = [`kp:${h}`, `${HORM[h].n} → ${HORM[h].does}`]; aimOff(); if (!r.ok) return;
-  if (r.hit) { ST.ask({ right: [name], q: `${HORM[h].n}이 듣는 곳`, a: SEG[c.seg].n }); toast(`<img src="${IMG['h:' + h]}" alt=""><span>${chem(HORM[h].does)}</span>`, 'good', 2600); snd('run', { notes: [5, 7, 9, 12], inst: 'pluck', g: .16 }); feel('horm'); }
-  else { ST.ask({ wrong: [name], shown: [name], q: `${HORM[h].n}이 듣는 곳`, a: SEG[c.seg].n }); G.wrong.push({ horm: h, seg: c.seg }); toast(`<img src="${IMG['h:' + h]}" alt=""><span><b>${esc(HORM[h].n)}</b>은(는) ${chem(HORM[h].does)}</span>`, 'bad', 3400); snd('thud', { g: .5 }); feel('wrong'); }
+  if (r.hit) { if (!HORM[h].all) { ST.ask({ right: [name], q: `${HORM[h].n}이 듣는 곳`, a: SEG[c.seg].n }); fit('h:' + h); } toast(`<img src="${IMG['h:' + h]}" alt=""><span>${chem(HORM[h].does)}</span>`, 'good', 2600); snd('run', { notes: [5, 7, 9, 12], inst: 'pluck', g: .16 }); feel('horm'); }
+  else { ST.ask({ wrong: [name], shown: [name], q: `${HORM[h].n}이 듣는 곳`, a: SEG[c.seg].n }); err('h:' + h); G.wrong.push({ horm: h, seg: c.seg }); toast(`<img src="${IMG['h:' + h]}" alt=""><span><b>${esc(HORM[h].n)}</b>은(는) ${chem(HORM[h].does)}</span>`, 'bad', 3400); snd('thud', { g: .5 }); feel('wrong'); }
+}
+
+// ---------- 처방 · 의뢰: 물결 앞에 하나씩 묻는다 ----------
+const who = (well, id) => IMG['p:' + (id || G.sick.who) + (well ? '+' : '')], verbOf = (c, v) => (c.verb || ['늘린다', '줄인다'])[v > 0 ? 0 : 1], OPT = { 'c:aff': '수입세동맥', 'c:eff': '원심세동맥' }, optName = o => OPT[o] || (o.startsWith('i:') ? ITEM[o.slice(2)].n : o);
+const askName = a => a.opts ? a.name : `${a.state || G.stage.state} → ${CARE[a.id].n} ${verbOf(CARE[a.id], a.a)}`;
+const due = () => { const S = G.S; return S && !G.ended && !G.pause && $('ov').hidden && !G.ring && !G.aim && S.canCall() && (S.wave ? S.next > 0 && S.next < G.stage.wait - .6 : G.openT <= 0) && (S.nextAsk() || S.nextDrugs().length && G.asked !== S.wave + 1); };
+function prompt() { const a = G.S.nextAsk(); return a ? askRx(a) : askGuard(); }
+function askRx(a) {
+  const st0 = a.state || G.stage.state, c = CARE[a.id], b = (v, cls) => `<button class="${cls}" data-act="rx" data-v="${v}" data-k="${cls}"><i></i><b>${verbOf(c, v)}</b></button>`;
+  ov('rx', a.opts ? `<p class="over">검사 의뢰</p><h2>${chem(a.q)}</h2><p class="lead">${chem(a.line)}</p><div class="opts">${a.opts.map((o, i) => `<button class="opt${IMG[o] ? '' : ' word'}" data-act="rx" data-i="${i}" data-k="q${i}">${IMG[o] ? `<img src="${IMG[o]}" alt="">` : ''}<b>${chem(optName(o))}</b></button>`).join('')}</div>`
+    : `<div class="ask">${G.sick ? `<img src="${who()}" alt="">` : ''}<div><p class="over">${G.sick ? '' : '환자가 왔습니다 · '}${chem(st0)}</p><h2>${chem(a.line)}</h2></div></div><div class="duo">${b(-1, 'down')}<div class="thing"><img src="${IMG[c.img]}" alt=""><b>${chem(c.n)}</b></div>${b(1, 'up')}</div>`);
+  G.askNow = a; snd('gong', { f: 132, g: .26, dur: 1.2 }); return true;
+}
+function answer(btn) {
+  const a = G.askNow, S = G.S; if (!a || !S) return; const pick = a.opts ? a.opts[+btn.dataset.i] : +btn.dataset.v, r = S.answer(pick), nm = [`kp:${a.key}`, askName(a)], right = a.opts ? optName(a.a) : verbOf(CARE[a.id], a.a), fx = a.fx || {}; G.askNow = null; if (!r) return ovClose();
+  ST.ask(r.ok ? { right: [nm], q: a.q || a.line, a: right } : { wrong: [nm], shown: [nm], q: a.q || a.line, a: a.opts ? optName(pick) : verbOf(CARE[a.id], pick) }); if (r.ok) fit(a.key); else { err(a.key); G.wrong.push({ ask: a, state: a.state || G.stage.state }); }
+  if (Object.keys(S.horm).length !== $('horms').children.length) hormBtns();
+  const img = a.opts ? IMG[a.a] : IMG[CARE[a.id].img], gift = [fx.spell && `<img src="${IMG['h:' + fx.spell]}" alt=""><span>새로 쓸 수 있는 것: <b>${esc(HORM[fx.spell].n)}</b></span>`, r.ok && fx.gold && `코인 <b>+${fx.gold}</b>`].filter(Boolean), next = () => { gift.forEach(g => toast(g, 'good', 4200)); if (G.callAfter) { G.callAfter = false; callWave(); } };
+  if (r.ok) { snd('run', { notes: [7, 9, 12, 14], inst: 'pluck', g: .18 }); feel('good'); $('ov').hidden = true; G.ovId = ''; toast(`${img ? `<img src="${img}" alt="">` : ''}<span>${chem(a.why)}</span>`, 'good', 5600); next(); return PD.sync(); }
+  snd('thud', { g: .6 }); feel('wrong'); ov('why', `<div class="ask">${img ? `<img src="${img}" alt="">` : ''}<div><p class="over no">${a.opts ? '아닙니다' : '반대입니다'}</p><h2>${a.opts ? chem(right) : `${chem(CARE[a.id].n)} · ${right}`}</h2></div></div><p class="lead">${a.opts && a.bad && a.bad[pick] ? chem(a.bad[pick]) + '.<br>' : ''}${chem(a.why)}.</p><div class="row end"><button class="big" data-act="close" data-k="close">확인</button></div>`, next);
 }
 
 // ---------- 방패: 약이 오기 전에 한 번 묻는다 ----------
 function askGuard() {
-  const d = G.S.nextDrugs()[0]; if (!d || G.asked === G.S.wave + 1 || G.ended) return false; G.asked = G.S.wave + 1; const hit = DRUG[d].hit, R = CORE.rng(G.S.wave * 7 + G.stage.id);
+  const d = G.S.nextDrugs()[0]; if (!d || G.asked === G.S.wave + 1 || G.ended) return false; G.asked = G.S.wave + 1; const hit = DRUG[d].hit, R = CORE.rng(G.S.wave * 7 + (+G.stage.id || 11));
   const pool = [...new Set([...(G.stage.bag || []), 'sglt2', 'nkcc2', 'ncc', 'enac', 'romk', 'pump'])].filter(x => x !== hit && ['sglt2', 'sglt1', 'nkcc2', 'ncc', 'enac', 'romk', 'nhe3', 'aqp2', 'pump'].includes(x)), opts = [hit]; while (opts.length < 4 && pool.length) opts.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); opts.sort((a, b) => Object.keys(T).indexOf(a) - Object.keys(T).indexOf(b));
   ov('guard', `<div class="drug"><img src="${IMG.drug}" alt=""><div><p class="over">다음 물결에 약이 섞여 옵니다</p><h2>${esc(DRUG[d].n)}</h2></div></div><p class="lead">어느 수송체를 잠글까요? 그 수송체에 방패를 씌웁니다.</p><div class="opts">${opts.map(id => `<button class="opt" data-act="guard" data-id="${id}" data-d="${d}" data-k="g${id}"><img src="${IMG[id]}" alt=""><b>${chem(short(id))}</b></button>`).join('')}</div>`);
   snd('gong', { f: 110, g: .3, dur: 1.4 }); return true;
 }
 function guard(id, d) {
-  const ok = DRUG[d].hit === id, name = [`kp:${d}`, `${DRUG[d].n} → ${T[DRUG[d].hit].n}`]; ST.ask({ right: ok ? [name] : [], wrong: ok ? [] : [name], q: `${DRUG[d].n}의 표적`, a: T[id].n }); if (!ok) G.wrong.push({ drug: d, id }); G.S.setGuard(id); G.guardD = d; snd('bell', { g: .16 }); feel('guard'); ovClose(); toast(`<img src="${IMG.shield}" alt=""><span><b>${chem(short(id))}</b>에 방패를 씌웁니다</span>`, 'info', 2200);
+  const ok = DRUG[d].hit === id, name = [`kp:${d}`, `${DRUG[d].n} → ${T[DRUG[d].hit].n}`]; ST.ask({ right: ok ? [name] : [], wrong: ok ? [] : [name], q: `${DRUG[d].n}의 표적`, a: T[id].n }); if (ok) fit('d:' + d); else { err('d:' + d); G.wrong.push({ drug: d, id }); } G.S.setGuard(id); G.guardD = d; snd('bell', { g: .16 }); feel('guard'); ovClose(); toast(`<img src="${IMG.shield}" alt=""><span><b>${chem(short(id))}</b>에 방패를 씌웁니다</span>`, 'info', 2200);
   if (G.callAfter) { G.callAfter = false; callWave(); }
 }
 
 // ---------- 물결 ----------
-function callWave() { const S = G.S; if (!S || !S.canCall() || G.ended) return; if (S.nextDrugs().length && G.asked !== S.wave + 1) { G.callAfter = true; if (askGuard()) return; } if (G.S.call()) { JU.unlock(); if (G.tut >= 0) { G.tut = -1; db.tut = true; save(); } } }
+function callWave() { const S = G.S; if (!S || !S.canCall() || G.ended) return; if (S.nextAsk() || S.nextDrugs().length && G.asked !== S.wave + 1) { G.callAfter = true; if (prompt()) return; } if (G.S.call()) { JU.unlock(); if (G.tut >= 0) { G.tut = -1; db.tut = true; save(); } } }
 const KIND = w => w.startsWith('v:') ? w.slice(2) : w.startsWith('drug:') ? 'drug' : w;
 function callBtn() {
   const S = G.S, el = $('call'), show = S.canCall() && !G.ended; if (!show) { if (!el.hidden) { el.hidden = true; G.callKey = ''; PD.sync(); } return; }
   const key = S.wave + ':' + S.gold % 1; if (G.callKey !== key) {
-    G.callKey = key; const n = S.peek(), list = Object.keys(n).sort((a, b) => (b.startsWith('drug') - a.startsWith('drug')) || n[b] - n[a]);
-    el.innerHTML = `<button class="go" data-act="call" data-k="call" aria-label="물결 ${S.wave + 1} 부르기"><i class="ringer"></i><b>물결 ${S.wave + 1}</b><span></span><kbd class="padonly">X</kbd></button><div class="peek">${list.map(k => `<span class="pk${k.startsWith('v:') ? ' vein' : ''}${k.startsWith('drug') ? ' med' : ''}" title="${esc(k.startsWith('drug') ? DRUG[k.slice(5)].n : ITEM[KIND(k)].n + (k.startsWith('v:') ? ' · 핏줄' : ''))}"><img src="${IMG[k.startsWith('drug') ? 'drug' : 'i:' + KIND(k)]}" alt=""><b>${k.startsWith('drug') ? esc(DRUG[k.slice(5)].n) : n[k]}</b></span>`).join('')}</div>`; el.hidden = false; PD.sync();
+    G.callKey = key; const n = S.peek(), list = Object.keys(n).sort((a, b) => (b.startsWith('drug') - a.startsWith('drug')) || ((b === 'big') - (a === 'big')) || n[b] - n[a]);
+    el.innerHTML = `<button class="go" data-act="call" data-k="call" aria-label="물결 ${S.wave + 1} 부르기"><i class="ringer"></i><b>물결 ${S.wave + 1}</b><span></span><kbd class="padonly">X</kbd></button><div class="peek">${list.map(k => k === 'big' ? `<span class="pk raft" title="큰 뗏목"><img src="${IMG.raft}" alt="큰 뗏목"></span>` : `<span class="pk${k.startsWith('v:') ? ' vein' : ''}${k.startsWith('drug') ? ' med' : ''}" title="${esc(k.startsWith('drug') ? DRUG[k.slice(5)].n : ITEM[KIND(k)].n + (k.startsWith('v:') ? ' · 핏줄' : ''))}"><img src="${IMG[k.startsWith('drug') ? 'drug' : 'i:' + KIND(k)]}" alt=""><b>${k.startsWith('drug') ? esc(DRUG[k.slice(5)].n) : n[k]}</b></span>`).join('')}</div>`; el.hidden = false; PD.sync();
   }
   const s = el.querySelector('.go span'), left = S.next > 0 ? Math.ceil(S.next) : 0, tx = left ? `${left}초` : '시작'; if (s.textContent !== tx) s.textContent = tx; el.querySelector('.ringer').style.setProperty('--p', S.next > 0 ? 1 - S.next / G.stage.wait : 0); el.classList.toggle('first', !S.wave);
 }
@@ -6710,18 +7132,31 @@ const put = (k, v, f) => { if (HU[k] !== v) { HU[k] = v; f(v); } };
 function hud(force) {
   const S = G.S; if (!S) return; if (force) for (const k in HU) delete HU[k];
   put('hp', Math.ceil(S.hp), v => { const e = $('hp'); e.querySelector('b').style.width = v + '%'; e.querySelector('span').textContent = v; e.classList.toggle('low', v < 40); e.setAttribute('aria-valuenow', v); });
-  put('gold', S.gold, v => { $('gold').querySelector('span').textContent = v; }); put('wave', S.wave, v => { $('wave').innerHTML = `물결 <b>${v}</b><i>/ ${G.stage.waves.length}</i>`; });
+  put('gold', S.gold, v => { $('gold').querySelector('span').textContent = v; }); put('wave', S.wave, v => { $('wave').innerHTML = `물결 <b>${v}</b>${G.stage.endless ? '' : `<i>/ ${G.stage.waves.length}</i>`}`; });
+  if (S.vital) vital();
   if (G.stage.salt) put('salt', Math.round(S.grad * 40), v => { const e = $('salt'); e.querySelector('b').style.width = v / .4 + '%'; e.lastElementChild.textContent = 300 + Math.round(v / 40 * 18) * 50; });
-  for (const b of $('horms').children) { const h = S.horm[b.dataset.h], k = h.cool / HORM[b.dataset.h].cool; b.style.setProperty('--p', k); b.classList.toggle('ready', !h.cool); }
-  socks(); callBtn(); bubbles(); tutorial();
+  for (const b of $('horms').children) { const h = S.horm[b.dataset.h], k = h.cool / (h.full || HORM[b.dataset.h].cool); b.style.setProperty('--p', k); b.classList.toggle('ready', !h.cool); }
+  socks(); callBtn(); bubbles(); rafts(); tutorial();
+}
+// 환자의 바늘. 초록 칸에 들어오고 나갈 때 한 번씩 알린다
+function vital() {
+  const q = G.S.vital, V = G.stage.vital, off = G.S.off(), e = $('vital');
+  put('v', q.v.toFixed(Math.max(1, V.fix)), () => { e.querySelector('b').style.left = (q.v - q.min) / (q.max - q.min) * 100 + '%'; e.lastElementChild.innerHTML = `${q.v.toFixed(V.fix)}${V.unit ? `<small>${V.unit}</small>` : ''}`; e.setAttribute('aria-valuenow', q.v.toFixed(V.fix)); });
+  put('vt', Math.abs(q.trend) < (q.max - q.min) * .0016 ? '' : q.trend > 0 ? 'hi' : 'lo', v => { e.dataset.to = v; });
+  put('vo', off ? 'off' : 'ok', v => { const was = G.inside; G.inside = v === 'ok'; e.classList.toggle('ok', G.inside); $('hp').querySelector('img').src = who(G.inside); if (was === G.inside) return; toast(`<img src="${who(G.inside)}" alt=""><span><b>${esc(V.n)}</b> ${G.inside ? '정상으로 돌아왔습니다' : '다시 벗어났습니다'}</span>`, G.inside ? 'good' : 'bad', 2600); snd(G.inside ? 'run' : 'drum', G.inside ? { notes: [5, 9, 12, 16], g: .15 } : { f: 70, g: .5 }); feel(G.inside ? 'good' : 'leak'); });
+}
+// 큰 뗏목에 남은 짐
+function rafts() {
+  const L = G.S.rafts, el = $('boats'); while (el.children.length < L.length) el.insertAdjacentHTML('beforeend', '<span class="boat"><i><b></b></i></span>'); while (el.children.length > L.length) el.lastChild.remove();
+  L.forEach((r, i) => { const p = G.W.raftAt(r), q = px(p.x, 1.5, p.z * G.W.kz), e = el.children[i]; e.style.left = q.x + 'px'; e.style.top = q.y + 'px'; e.hidden = r.s < 0; e.querySelector('b').style.width = r.left / r.n * 100 + '%'; });
 }
 // 방이 멈춘 까닭을 물건으로 알린다. 무엇을 세우라고는 하지 않는다
-const WHY = { na: ['na', '꽉 참'], glu: ['glu', '꽉 참'], cl: ['cl', '꽉 참'], k: ['k', '꽉 참'], h2o: ['h2o', '꽉 참'], lackK: ['k', '모자람'], salt: ['h2o', '속질이 싱겁다'], adh: ['h2o', '창이 닫힘'], osm: ['h2o', '용질이 먼저'], neg: ['k', 'Na⁺이 먼저'], ae: ['hco3', '나갈 길이 없음'], hb: ['h', '나갈 길이 없음'] };
+const WHY = { na: ['na', '꽉 참'], glu: ['glu', '꽉 참'], cl: ['cl', '꽉 참'], k: ['k', '꽉 참'], h2o: ['h2o', '꽉 참'], lackK: ['k', '모자람'], salt: ['h2o', '속질이 싱겁다'], adh: ['h2o', '창이 닫힘'], osm: ['h2o', '용질이 먼저'], neg: ['k', 'Na⁺이 먼저'], ae: ['hco3', '나갈 길이 없음'], hb: ['h', '나갈 길이 없음'], rest: ['', '쉬는 중'] };
 function bubbles() {
   const S = G.S; for (const c of S.cells) {
-    let y = c.why; if (y === 'k' && c.stock.k < CORE.CAP.k) y = 'lackK'; if (y === 'lock') y = null; const m = G.why[c.i] || (G.why[c.i] = { y: null, t: 0, off: 0 });
+    let y = c.why; if (y === 'k' && c.stock.k < CORE.CAP.k) y = 'lackK'; if (y === 'lock') y = null; if (S.boost[c.seg] === 0) y = 'rest'; const m = G.why[c.i] || (G.why[c.i] = { y: null, t: 0, off: 0 });
     if (y) { if (m.y !== y) { m.y = y; m.t = S.t; } m.off = S.t; } else if (m.y && S.t - m.off > 1.1) m.y = null;
-    const e = $('says').children[c.i], on = m.y && S.t - m.t > 1.3; if (on && e.dataset.y !== m.y) { e.dataset.y = m.y; e.innerHTML = `<img src="${IMG['i:' + WHY[m.y][0]]}" alt=""><b>${chem(WHY[m.y][1])}</b>`; e.hidden = false; } else if (!on && !e.hidden) { e.hidden = true; e.dataset.y = ''; }
+    const e = $('says').children[c.i], on = m.y && S.t - m.t > 1.3; if (on && e.dataset.y !== m.y) { e.dataset.y = m.y; e.innerHTML = `${WHY[m.y][0] ? `<img src="${IMG['i:' + WHY[m.y][0]]}" alt="">` : ''}<b>${chem(WHY[m.y][1])}</b>`; e.hidden = false; } else if (!on && !e.hidden) { e.hidden = true; e.dataset.y = ''; }
   }
 }
 function toast(html, cls, ms) { const t = document.createElement('div'); t.className = 'ts ' + (cls || ''); t.innerHTML = html.startsWith('<img') ? html : `<span>${html}</span>`; const b = $('toast'); while (b.children.length > 1) b.firstChild.remove(); b.appendChild(t); JU.enter(t, { y: -10 }); setTimeout(() => { if (t.isConnected) t.remove(); }, JU.fast ? 60 : ms || 2200); }
@@ -6738,27 +7173,34 @@ function on(e) {
   else if (e.t === 'grab') { if (now - (G.grabAt || 0) > 90) { G.grabAt = now; const k = e.ids[0].k === 'na' && e.ids[1] ? e.ids[1].k : e.ids[0].k; snd('tick', { f: JU.note(NOTE[k] || 5), g: .07, dur: .09 }); } }
   else if (e.t === 'out' || e.t === 'fizz' || e.t === 'side' || e.t === 'acid') { G.coinN = now - G.coinAt < 700 ? G.coinN + 1 : 0; if (now - G.coinAt > 110) snd('coin', { g: .1, i: G.coinN % 5 }); G.coinAt = now; if (e.t !== 'out' && now - (G.fizzAt || 0) > 200) { G.fizzAt = now; const A = JU.A; if (A && !JU.muted && A.ctx.state === 'running') JU.nz(A, A.ctx.currentTime, { type: 'highpass', f: 3000, dur: .18, g: .05 }); } }
   else if (e.t === 'leak') { if (now - (G.leakT || 0) > 160) { G.leakT = now; snd('drum', { f: 74, g: .4, dur: .22 }); feel('leak'); JU.flash('#ff3a2a', { a: .16 }); } const el = $('hp'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); if (!G.leakAt[e.k] || now - G.leakAt[e.k] > 9000) { G.leakAt[e.k] = now; toast(`<img src="${IMG['i:' + e.k]}" alt=""><span><b>${chem(ITEM[e.k].n)}</b> ${e.v ? '이(가) 핏줄에 남았습니다' : '이(가) 오줌으로 샜습니다'}</span>`, 'bad', 2000); } }
-  else if (e.t === 'wave') { banner(e.i === G.stage.waves.length ? '마지막 물결' : `물결 ${e.i}`); snd('drum', { f: 88, g: .7 }); snd('drum', { f: 118, g: .5, at: .16 }); snd('whoosh', { g: .3, at: .1, dur: .5 }); feel('flood'); closeRingIfDead(); }
+  else if (e.t === 'wave') { banner(e.i === G.stage.waves.length ? '마지막 물결' : `물결 ${e.i}`); G.waveAt = now; snd('drum', { f: 88, g: .7 }); snd('drum', { f: 118, g: .5, at: .16 }); snd('whoosh', { g: .3, at: .1, dur: .5 }); feel('flood'); closeRingIfDead(); }
   else if (e.t === 'early') { toast(`일찍 불러 코인 <b>+${e.gold}</b>`, 'good', 1500); snd('coin', { g: .24 }); }
   else if (e.t === 'drug') { banner(DRUG[e.drug].n); snd('gong', { f: 98, g: .4, dur: 1.8 }); feel('gong'); }
   else if (e.t === 'lock') { snd('kkwaeng', { g: .22 }); feel('lockon'); if (now - (G.lockT || 0) > 1500) { G.lockT = now; toast(`<img src="${IMG.drug}" alt=""><span><b>${chem(short(DRUG[e.drug].hit))}</b>가 잠겼습니다. 두드려 푸세요</span>`, 'bad', 3200); } }
   else if (e.t === 'pry') { snd('clack', { g: .4, f: 1250 - e.left * 90 }); feel('pry'); if (!e.left) { snd('run', { notes: [7, 9, 12], inst: 'pluck', g: .14 }); } socks(); }
   else if (e.t === 'block') { snd('bell', { g: .2 }); snd('stamp', { g: .4 }); feel('guard'); if (now - (G.blockT || 0) > 1500) { G.blockT = now; toast(`<img src="${IMG.shield}" alt=""><span>막았습니다! ${chem(DRUG[e.drug].tip)}</span>`, 'good', 3600); } }
-  else if (e.t === 'clear') { snd('run', { notes: [5, 7, 9, 10, 12], g: .13 }); feel('good'); toast(`물결 ${e.i}을 막아 코인 <b>+${e.gold}</b>`, 'good', 1900); if (!G.stage.wait && G.S.nextDrugs().length) askGuard(); }
-  else if (e.t === 'soon') { if (G.S.nextDrugs().length) S3.tw(.6, () => {}, { done: () => { if (G.S && $('ov').hidden) askGuard(); } }); }
-  else if (e.t === 'win') finish(true, e.stars); else if (e.t === 'lose') finish(false, 0);
+  else if (e.t === 'clear') { snd('run', { notes: [5, 7, 9, 10, 12], g: .13 }); feel('good'); toast(`물결 ${e.i}을 막아 코인 <b>+${e.gold}</b>`, 'good', 1900); }
+  else if (e.t === 'raft') { banner('큰 뗏목'); snd('gong', { f: 82, g: .5, dur: 1.8 }); feel('flood'); }
+  else if (e.t === 'sunk') { snd('run', { notes: [5, 9, 12, 16, 19], g: .16 }); snd('coin', { g: .3, at: .2 }); feel('gong'); toast(`<img src="${IMG.raft}" alt=""><span>뗏목을 비워 코인 <b>+${e.gold}</b></span>`, 'good', 2600); }
+  else if (e.t === 'worn') { G.worn.push(e.id); snd('clack', { g: .3 }); }
+  else if (e.t === 'hush') { if (now - (G.hushT || 0) > 700) { G.hushT = now; snd('kkwaeng', { g: .18 }); feel('lockon'); } }
+  else if (e.t === 'spit') { if (now - (G.grabAt || 0) > 90) { G.grabAt = now; snd('tick', { f: JU.note(4), g: .08, dur: .1 }); } }
+  else if (e.t === 'exit') { if (e.gold && now - G.coinAt > 110) { G.coinAt = now; snd('coin', { g: .08 }); } }
+  else if (e.t === 'stay') { if (!G.leakAt['v' + e.k] || now - G.leakAt['v' + e.k] > (e.bad ? 9000 : 1e9)) { G.leakAt['v' + e.k] = now; toast(`<img src="${IMG['i:' + e.k]}" alt=""><span><b>${chem(ITEM[e.k].n)}</b> 핏줄에 남았습니다${e.bad ? '' : e.k === 'inu' ? '. 분비되지 않습니다' : '. 조금만 분비됩니다'}</span>`, e.bad ? 'bad' : 'info', e.bad ? 2000 : 3200); } }
+  else if (e.t === 'win') finish(true, e.stars); else if (e.t === 'lose') finish(false, 0, e.sick);
 }
 function closeRingIfDead() { if (G.ring) { const s = G.W.socks[G.ring.i], w = G.S.cells[s.ci][s.side][s.si]; if ((w ? w.id : null) !== G.ring.w) closeRing(); } }
 
 // ---------- 끝 ----------
-const wrongLine = w => w.horm ? `<li><img src="${IMG['h:' + w.horm]}" alt=""><span><b>${esc(HORM[w.horm].n)}</b> → ${chem(HORM[w.horm].does)}</span></li>` : w.drug ? `<li><img src="${IMG.drug}" alt=""><span><b>${esc(DRUG[w.drug].n)}</b> → ${chem(T[DRUG[w.drug].hit].n)}</span></li>` : `<li><img src="${IMG[w.id]}" alt=""><span><b>${chem(T[w.id].n)}</b> → ${esc(homeOf(w.id))}</span></li>`;
-function finish(win, stars) {
-  if (G.ended) return; G.ended = true; closeRing(); aimOff(); const S = G.S, id = G.stage.id, old = db.stars[id] || 0; ST.end(win ? 'clear' : 'loss', { points: Math.round(S.hp) });
+const wrongLine = w => w.ask ? `<li><img src="${w.ask.opts ? IMG[w.ask.a] || IMG.albumin : IMG[CARE[w.ask.id].img]}" alt=""><span>${w.ask.opts ? chem(w.ask.name) : `${chem(w.state)} → <b>${chem(CARE[w.ask.id].n)}</b> ${verbOf(CARE[w.ask.id], w.ask.a)}`}</span></li>` : w.horm ? `<li><img src="${IMG['h:' + w.horm]}" alt=""><span><b>${esc(HORM[w.horm].n)}</b> → ${chem(HORM[w.horm].does)}</span></li>` : w.drug ? `<li><img src="${IMG.drug}" alt=""><span><b>${esc(DRUG[w.drug].n)}</b> → ${chem(T[DRUG[w.drug].hit].n)}</span></li>` : `<li><img src="${IMG[w.id]}" alt=""><span><b>${chem(T[w.id].n)}</b> → ${esc(homeOf(w.id))}</span></li>`;
+// sick: 물결은 다 막았는데 환자의 바늘이 정상에서 멀다
+function finish(win, stars, sick) {
+  if (G.ended) return; G.ended = true; closeRing(); aimOff(); const S = G.S, id = G.stage.id, old = db.stars[id] || 0, far = G.stage.endless, best = db.best || 0, record = far && S.wave > best, P = G.sick, V = P && P.vital; ST.end(win || record ? 'clear' : 'loss', { points: far ? S.wave : Math.round(S.hp) }); if (record) { db.best = S.wave; save(); }
   if (win) { db.stars[id] = Math.max(old, stars); if (G.blind) db.blind[id] = 1; save(); } snd(win ? 'run' : 'drum', win ? { notes: [5, 7, 9, 10, 12, 14], g: .16, gap: .09 } : { f: 62, g: .8, dur: .9 }); feel(win ? 'gong' : 'lose');
-  const seen = {}, ws = G.wrong.filter(w => { const k = w.horm || w.drug || w.id; if (seen[k]) return false; seen[k] = 1; return true; }), sv = Object.entries(S.saved).sort((a, b) => b[1] - a[1]);
-  setTimeout(() => { if (!G.S || G.S !== S) return; ov('end', `<h2>${win ? '막아 냈습니다' : '체액이 바닥났습니다'}</h2>${win ? `<div class="stars" aria-label="별 ${stars}개">${[1, 2, 3].map(i => `<i class="${i <= stars ? 'on' : ''}" style="--d:${i * .22}s"></i>`).join('')}</div>` : ''}<p class="lead">${win ? `남은 체액 ${Math.ceil(S.hp)}` : `${S.wave}번째 물결까지 버텼습니다`} · 자리 ${S.right + ws.filter(w => w.id && !w.drug).length ? `맞힘 ${S.right} · 틀림 ${S.tried - S.right}` : ''}</p>
+  const seen = {}, ws = G.wrong.filter(w => { const k = w.ask ? w.ask.key : w.horm || w.drug || w.id; if (seen[k]) return false; seen[k] = 1; return true; }), sv = Object.entries(S.saved).sort((a, b) => b[1] - a[1]);
+  setTimeout(() => { if (!G.S || G.S !== S) return; ov('end', `${P ? `<img class="mug" src="${who(win && !S.off())}" alt="">` : ''}<h2>${P ? win ? S.off() ? '고비를 넘겼습니다' : '나았습니다' : sick ? '아직 낫지 않았습니다' : '기력이 다했습니다' : far ? `${S.wave}번째 물결까지 버텼습니다` : win ? '막아 냈습니다' : '체액이 바닥났습니다'}</h2>${far ? `<p class="best${record ? ' new' : ''}">${record ? '새 기록' : '최고 기록'} <b>${Math.max(best, S.wave)}</b></p>` : ''}${win ? `<div class="stars" aria-label="별 ${stars}개">${[1, 2, 3].map(i => `<i class="${i <= stars ? 'on' : ''}" style="--d:${i * .22}s"></i>`).join('')}</div>` : ''}<p class="lead">${P && win ? `${chem(P.ends)}<br>` : ''}${[P ? `${V.n} ${S.vital.v.toFixed(V.fix)}${V.unit ? ' ' + V.unit : ''}${S.off() ? `(정상 ${V.lo} ~ ${V.hi})` : ''}` : '', win ? `남은 ${P ? '기력' : '체액'} ${Math.ceil(S.hp)}` : far ? '' : sick ? '바늘이 초록 칸에 들어오지 못했습니다' : `${S.wave}번째 물결까지 버텼습니다`, S.tried ? `자리 맞힘 ${S.right} · 틀림 ${S.tried - S.right}` : ''].filter(Boolean).join(' · ')}</p>
     <ul class="saved">${sv.map(([k, n]) => `<li><img src="${IMG['i:' + k]}" alt="${esc(ITEM[k].n)}"><b>${n}</b></li>`).join('')}</ul>${ws.length ? `<h3>다시 볼 자리</h3><ul class="wrongs">${ws.map(wrongLine).join('')}</ul>` : win ? '<p class="fine">한 번도 틀리지 않았습니다.</p>' : ''}
-    <div class="row end">${win && id < STAGES.length ? `<button class="big" data-act="stage" data-id="${id + 1}" data-k="nextst">다음 판</button><button class="btn" data-act="go" data-id="${id}" data-k="again">다시</button>` : `<button class="big" data-act="go" data-id="${id}" data-k="again">다시</button>`}<button class="btn" data-act="home" data-k="home">지도</button></div>`); if (win) for (let i = 1; i <= stars; i++) { snd('chime', { f: JU.note(6 + i * 2), g: .2, at: i * .22 }); } }, JU.fast ? 0 : 1300);
+    <div class="row end">${win && P ? `<button class="big" data-act="ward" data-k="nextst">다른 환자</button><button class="btn" data-act="go" data-id="${id}" data-k="again">다시</button>` : win && id < STAGES.length ? `<button class="big" data-act="stage" data-id="${id + 1}" data-k="nextst">다음 판</button><button class="btn" data-act="go" data-id="${id}" data-k="again">다시</button>` : `<button class="big" data-act="go" data-id="${id}" data-k="again">다시</button>`}<button class="btn" data-act="home" data-k="home">지도</button></div>`); if (win) for (let i = 1; i <= stars; i++) { snd('chime', { f: JU.note(6 + i * 2), g: .2, at: i * .22 }); } }, JU.fast ? 0 : 1300);
 }
 
 // ---------- 첫 판 연습 ----------
@@ -6772,14 +7214,14 @@ function tutorial() {
 
 // ---------- 조작 ----------
 const ACT = {
-  stage: b => intro(+b.dataset.id), go: b => start(+b.dataset.id, false), goBlind: b => start(+b.dataset.id, true), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how, book,
+  stage: b => intro(+b.dataset.id), ward, case: b => caseIntro(b.dataset.id), rush, grow, buy: b => buy(b.dataset.id), refund: () => { db.perk = {}; save(); grow(); }, rx: answer, go: b => start(idOf(b.dataset.id), false), goBlind: b => start(idOf(b.dataset.id), true), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how, book,
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); music(); }, music: () => { db.music = !db.music; save(); toggles(); music(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   sock: (b, e) => { if (G.ended) return; let i = +b.dataset.i; if (e && e.detail && e.clientX) { let d = 1e9; G.W.socks.forEach((s, j) => { const q = Math.hypot(s.px.x - e.clientX, s.px.y - e.clientY); if (q < d) { d = q; i = j; } }); } if (G.ring && G.ring.i === i) closeRing(); else openRing(i); }, pick: b => pick(b.dataset.id), upgrade: () => { const s = G.W.socks[G.ring.i]; if (G.S.upgrade(s.ci, s.side, s.si)) closeRing(); else { snd('clack', { g: .3 }); feel('deny'); toast('코인이 모자랍니다', 'bad', 1200); } }, sell: () => { const s = G.W.socks[G.ring.i]; G.S.sell(s.ci, s.side, s.si); closeRing(); },
   horm: b => aim(b.dataset.h), aim: b => cast(+b.dataset.ci), guard: b => guard(b.dataset.id, b.dataset.d), call: callWave,
   speed: () => { G.speed = G.speed === 1 ? 2 : 1; document.querySelector('[data-act="speed"]').textContent = '×' + G.speed; snd('tick', { g: .1 }); }, pause: () => { G.pause = !G.pause; $('hold').hidden = !G.pause; closeRing(); PD.sync(); },
   quit: () => { if (G.ended || !ST.open()) { ST.end('quit'); return title(); } ov('quit', '<h2>판을 그만둘까요?</h2><p class="lead">이 판의 별은 남지 않습니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">이어 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); }, quitOk: () => { ST.end('quit'); $('ov').hidden = true; G.ovId = ''; title(); },
 };
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b || b.disabled) return; JU.unlock(); music(); if (!['sock', 'pick', 'upgrade', 'sell', 'horm', 'aim', 'call', 'speed', 'guard'].includes(b.dataset.act)) { snd('wood', { g: .22 }); feel('tap'); } const f = ACT[b.dataset.act]; if (f) f(b, e); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b || b.disabled) return; JU.unlock(); music(); if (!['sock', 'pick', 'upgrade', 'sell', 'horm', 'aim', 'call', 'speed', 'guard', 'rx', 'buy'].includes(b.dataset.act)) { snd('wood', { g: .22 }); feel('tap'); } const f = ACT[b.dataset.act]; if (f) f(b, e); });
 $('shade').addEventListener('pointerdown', () => closeRing());
 $('scrGame').addEventListener('pointerdown', e => { JU.unlock(); if (G.aim && !e.target.closest('button')) aimOff(); });
 // 자판: 화살표는 그쪽에 있는 가장 가까운 단추로
@@ -6787,18 +7229,18 @@ const rootEl = () => !$('ov').hidden ? $('ovBody') : !G.S ? $('scrTitle') : G.pa
 function step(dx, dy) { const ls = [...rootEl().querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent), cur = ls.includes(document.activeElement) ? document.activeElement : null; if (!ls.length) return; if (!cur) return ls[0].focus(); const m = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = m(cur); let best = null, bs = 1e9; for (const e of ls) { if (e === cur) continue; const [a, b] = m(e), f = (a - x) * dx + (b - y) * dy, s = Math.abs((a - x) * dy) + Math.abs((b - y) * dx); if (f < 6) continue; const k = f + s * 2.2; if (k < bs) { bs = k; best = e; } } if (best) best.focus(); }
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key, ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; document.body.classList.add('keys'); if (ar) { e.preventDefault(); return step(...ar); }
-  if (k === 'Escape') { if (!$('ov').hidden) { if (!['end', 'guard'].includes(G.ovId)) { e.preventDefault(); ovClose(); } } else if (G.ring) { e.preventDefault(); closeRing(); } else if (G.aim) { e.preventDefault(); aimOff(); } else if (G.S) { e.preventDefault(); ACT.quit(); } return; }
+  if (k === 'Escape') { if (!$('ov').hidden) { if (!['end', 'guard', 'rx'].includes(G.ovId)) { e.preventDefault(); ovClose(); } } else if (G.ring) { e.preventDefault(); closeRing(); } else if (G.aim) { e.preventDefault(); aimOff(); } else if (G.S) { e.preventDefault(); ACT.quit(); } return; }
   if (!G.S || !$('ov').hidden) return;
-  if (k === ' ') { e.preventDefault(); if (!e.repeat) callWave(); } else if (/^[1-8]$/.test(k) && G.ring) { const b = $('ring').querySelectorAll('.ri')[+k - 1]; if (b && !b.disabled) b.click(); } else if (k === 'p' || k === 'P' || k === 'ㅔ') ACT.pause(); else if (k === 'f' || k === 'F' || k === 'ㄹ') ACT.speed(); else if ('qwer'.includes(k.toLowerCase()) && !G.ring) { const h = (G.stage.horm || [])['qwer'.indexOf(k.toLowerCase())]; if (h) aim(h); }
+  if (k === ' ') { e.preventDefault(); if (!e.repeat) callWave(); } else if (/^[1-8]$/.test(k) && G.ring) { const b = $('ring').querySelectorAll('.ri')[+k - 1]; if (b && !b.disabled) b.click(); } else if (k === 'p' || k === 'P' || k === 'ㅔ') ACT.pause(); else if (k === 'f' || k === 'F' || k === 'ㄹ') ACT.speed(); else if ('qwer'.includes(k.toLowerCase()) && !G.ring) { const h = Object.keys(G.S.horm)['qwer'.indexOf(k.toLowerCase())]; if (h) aim(h); }
 });
 document.addEventListener('pointerdown', () => document.body.classList.remove('keys'), true);
-const hormAt = i => () => { const h = G.S && $('ov').hidden && !G.ring && (G.stage.horm || [])[i]; if (h) aim(h); };
+const hormAt = i => () => { const h = G.S && $('ov').hidden && !G.ring && Object.keys(G.S.horm)[i]; if (h) aim(h); };
 PD.init({
   root: rootEl, ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.pause ? 'p' : G.ring ? 'r' + G.ring.i : G.aim ? 'a' : 'g',
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls[0] : ctx === 'g' ? ls.find(e => e.classList.contains('sk')) || ls[0] : ls[0],
-  zone: e => e.closest('#hud') ? 'hud' : e.closest('#horms') ? 'horm' : e.closest('#call') ? 'call' : e.closest('#socks') ? 'socks' : e.closest('.foot') ? 'foot' : '', wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
+  zone: e => e.closest('#hud') ? 'hud' : e.closest('#horms') ? 'horm' : e.closest('#call') ? 'call' : e.closest('#socks') ? 'socks' : e.closest('#ways') ? 'ways' : e.closest('.foot') ? 'foot' : '', wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); }, any: () => { JU.unlock(); music(); },
-  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : G.ovId === 'guard' ? PD.wait : ovClose) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
+  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : ['guard', 'rx'].includes(G.ovId) ? PD.wait : ovClose) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
   on: { x: () => { if (G.S && $('ov').hidden && !G.pause) callWave(); }, y: () => { if (G.S) ACT.speed(); }, zl: hormAt(0), zr: hormAt(1), l: hormAt(2), r: hormAt(3), plus: () => { if (!$('ov').hidden) return; if (G.S) ACT.pause(); else book(); }, minus: () => { if ($('ov').hidden) { if (G.S) book(); else how(); } } },
 });
 
@@ -6809,7 +7251,7 @@ function frame(dt, blank) {
   S3.tick(dt);
   if (G.S) {
     const stop = G.pause || !$('ov').hidden || PD.held() || document.hidden, to = stop ? 0 : G.ring || G.aim ? .18 : 1; G.slow = to ? G.slow + (to - G.slow) * Math.min(1, dt * 9) : 0; let d = dt * G.slow * (G.ring || G.aim ? 1 : G.speed); const whole = d;
-    if (!G.ended || G.S.state === 'win') while (d > 1e-5) { const q = Math.min(d, 1 / 30); G.S.step(q); d -= q; if (G.S.ev.length > 60) break; } G.S.take().forEach(on); if (G.S) { G.W.step(whole, stop && !G.ended ? 0 : dt); hud(); }
+    if (!G.ended || G.S.state === 'win') while (d > 1e-5) { const q = Math.min(d, 1 / 30); G.S.step(q); d -= q; if (G.S.ev.length > 60) break; } G.S.take().forEach(on); if (G.worn && G.worn.length) { toast(`${G.worn.map(id => `<img src="${IMG[id]}" alt="">`).join('')}<span>낡아서 빠졌습니다. 빈자리를 다시 채우세요</span>`, 'bad', 3200); G.worn = []; } if (!stop) G.openT -= dt; if (due()) prompt(); if (G.S) { G.W.step(whole, stop && !G.ended ? 0 : dt); hud(); }
   } else if (G.M) G.M.step(dt);
   if (!blank) st.draw(dt);
 }
@@ -6818,11 +7260,12 @@ function loop(t) { if (!window.KP.stop) requestAnimationFrame(loop); const dt = 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
   try { st = S3.stage($('cv'), { back: '#a64a4a', tilt: 58, keep: Q.has('keep') }); } catch (e) { $('scrTitle').innerHTML = '<p class="lead">이 브라우저에서는 입체 화면을 열 수 없습니다. 크롬이나 사파리의 최신 판에서 열어 주세요.</p>'; return; }
-  st.size(); IMG = WORLD.shots(st, [...Object.keys(T).map(id => [id, WORLD.towerParts(id)]), ...Object.keys(PROPS.cargo).map(k => ['i:' + k, [[PROPS.cargo[k].bare]]]), ...Object.keys(PROPS.horm).map(h => ['h:' + h, [[PROPS.horm[h]]]]), ['drug', [[PROPS.drug]]], ['shield', [[PROPS.shield]]]]);
-  title(); if (Q.has('go')) start(+Q.get('go') || 1, Q.has('blind')); requestAnimationFrame(loop); addEventListener('resize', () => { if (st.size()) layout(); });
+  st.size(); IMG = WORLD.shots(st, [...Object.keys(T).map(id => [id, WORLD.towerParts(id)]), ...Object.keys(PROPS.cargo).map(k => ['i:' + k, [[PROPS.cargo[k].bare]]]), ...Object.keys(PROPS.horm).map(h => ['h:' + h, [[PROPS.horm[h]]]]), ...Object.keys(PROPS.cards).map(k => ['c:' + k, [[PROPS.cards[k]]]]), ['drug', [[PROPS.drug]]], ['shield', [[PROPS.shield]]], ['albumin', [[PROPS.albumin]]], ['raft', [[PROPS.barge], [PROPS.flag], [PROPS.cargo.na.bare, [-.3, .27, -.2]], [PROPS.cargo.glu.bare, [.3, .27, .1]], [PROPS.cargo.na.bare, [-.2, .27, .4]]]]]);
+  for (const d in DRUG) IMG['h:' + d] = IMG.drug; IMG.coin = IMG['c:coin']; faces(['c3']);
+  title(); if (Q.has('go')) start(idOf(Q.get('go') || '1'), Q.has('blind')); requestAnimationFrame(loop); addEventListener('resize', () => { if (st.size()) layout(); });
 }
 const skip = s => { for (let i = 0; i < s * 25; i++) frame(.04, true); frame(.04); };      // 시험용: 그리지 않고 빨리 감기
-window.K = window.KP = { G, skip, st: () => st, db: () => db, frame, start, title, intro, openRing, closeRing, pick, callWave, askGuard, stop: Q.has('stop'), CORE, DATA };
+window.K = window.KP = { G, skip, st: () => st, db: () => db, frame, start, title, intro, openRing, closeRing, pick, callWave, askGuard, prompt, answer, caseIntro, purse, stop: Q.has('stop'), CORE, DATA };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 

@@ -251,6 +251,8 @@ const books=[
 // Our other games: pages of their own in ../games/<dir>/. A game goes by its number in the play log (sideGames below).
 // key is where it keeps its settings, like the deck whose colours it wears. free: the page leaves M and − alone.
 const sides={
+ 112:{title:'콩팥 수비대',subject:'생물 · 배설계',dir:'kongpat',key:'kongpat.v1',accent:'#ffc1b0',tones:['#8f3f4b','#5a2638','#2e1526'],life:true,note:'세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 내고, 환자 여섯을 돌보는 타워 디펜스'},
+ 113:{title:'캘빈 주방',subject:'생물 · 광합성',dir:'calvin',key:'calvin.v1',accent:'#d3ef94',tones:['#4a7a34','#2d5230','#162c22'],life:true,note:'이산화 탄소 꼬치를 굽고 되살려 포도당 주문을 내는 요리 게임. 캘빈 회로 · C4 · CAM'},
  100:{title:'약령시 화투',subject:'본초',dir:'hwatu',key:'yakhwatu.v1',like:2,note:'약재 이름만 적힌 패를 같은 약군끼리 먹는 화투'},
  101:{title:'단로',subject:'정기신혈진액',dir:'danro',key:'danro.v1',like:3,note:'재료를 맞는 화로에 넣어 氣 · 血 · 津液을 짓고 주문서를 채우는 화로'},
  102:{title:'천기 물레',subject:'오운육기',dir:'mulle',key:'mulle.v1',like:6,note:'도는 물레 둘을 그해의 大運과 司天에 딱 세우는 물레'},
@@ -262,9 +264,7 @@ const sides={
  108:{title:'사암진법',subject:'사암침법',dir:'jinbeop',key:'jinbeop.v1',like:7,note:'오수혈 표에서 처방의 네 혈로 사기를 밀고 뽑으며 새벽까지 버티는 싸움'},
  109:{title:'구리 사람',subject:'사암침법',dir:'guri',key:'guri.v1',like:7,note:'침을 놓고 대롱의 물을 보며 숨은 처방을 먼저 알아맞히는 추리'},
  110:{title:'열두 물길',subject:'오수혈',dir:'mulgil',key:'mulgil.v1',accent:'#a4dcff',tones:['#1f6480','#164866','#0b2643'],note:'혈 패를 제 경의 강과 제 오행의 못에 놓아 손을 먼저 비우는 패놀이'},
- 111:{title:'살아 있는 활자',subject:'정기신혈진액',dir:'hwalja',key:'hwalja.v1',like:3,note:'나무 활자를 밀어 교재의 문장을 맞추면 몸이 그대로 움직이는 퍼즐'},
- 112:{title:'콩팥 수비대',subject:'생물 · 배설계',dir:'kongpat',key:'kongpat.v1',accent:'#ffc1b0',tones:['#8f3f4b','#5a2638','#2e1526'],life:true,note:'세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 내는 타워 디펜스'},
- 113:{title:'캘빈 주방',subject:'생물 · 광합성',dir:'calvin',key:'calvin.v1',accent:'#d3ef94',tones:['#4a7a34','#2d5230','#162c22'],life:true,note:'이산화 탄소 꼬치를 굽고 되살려 포도당 주문을 내는 요리 게임. 캘빈 회로 · C4 · CAM'}
+ 111:{title:'살아 있는 활자',subject:'정기신혈진액',dir:'hwalja',key:'hwalja.v1',like:3,note:'나무 활자를 밀어 교재의 문장을 맞추면 몸이 그대로 움직이는 퍼즐'}
 };
 for(const g of Object.values(sides))if(g.like!=null)[g.accent,g.tones]=[books[g.like].accent,books[g.like].tones];
 const item=i=>books[i]||sides[i];
