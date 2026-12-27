@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => require('path').resolve(__dirname, p)).find(p => require('fs').existsSync(p));
 const URL = 'file://' + PAGE + '?fast=1';
-const STORE = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, buzz: true, seen: true, seen2: true, it: {} };
+const STORE = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, buzz: true, seen: true, seen2: true, seen3: true, it: {} };
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log('  ✗ ' + m); } };
 const SHOW = process.argv.includes('--show');
@@ -98,8 +98,9 @@ const SHOW = process.argv.includes('--show');
 
   // 5. 진동 표: 값이 제 범위이고 박자가 소리와 같다
   const { felt, feels } = require('../../kit/test/measure.cjs'), feel = await page.evaluate(() => window.__yk.FEEL);
-  const names = ['pick', 'slap', 'take', 'big', 'missed', 'wrong', 'bad', 'flip', 'ask', 'go', 'oppGo', 'win', 'lose', 'deal', 'opp', 'oppTake'];
-  ok(names.every(k => feel[k]) && Object.keys(feel).length === names.length, '진동 열여섯 가지');
+  const names = ['pick', 'slap', 'take', 'big', 'missed', 'wrong', 'bad', 'flip', 'ask', 'go', 'oppGo', 'win', 'lose', 'deal', 'opp', 'oppTake',
+    'jjok', 'ttadak', 'sseul', 'ppeok', 'eat', 'shake', 'bomb', 'chong', 'shakeNo', 'oppBig', 'oppPpeok', 'oppBomb', 'robbed'];      // 뒤의 열셋은 고스톱의 사건(2026-12-27)
+  ok(names.every(k => feel[k]) && Object.keys(feel).length === names.length, '진동 스물아홉 가지');
   { const m = feels(feel, 1100); ok(!m.length, '진동의 악보: ' + m.join(' / ')); }
   const F = Object.fromEntries(names.map(k => [k, felt(feel[k])])), at = (k, i) => feel[k][i].t;
   ok(['wrong', 'lose', 'ask'].every(k => !F[k].snap && F[k].low > .8) && ['pick', 'slap', 'take', 'big', 'go', 'win'].every(k => F[k].snap), '틀림 · 짐은 묵직한 결만, 맞음에는 「딱」이 있음'); ok(F.bad.low > .8 && F.missed.low > .7, '나쁜 짝 · 놓친 짝은 치고 나서 묵직하게 남음');
@@ -107,6 +108,18 @@ const SHOW = process.argv.includes('--show');
   ok(F.opp.sum < F.slap.sum / 2 && F.oppTake.sum < F.take.sum / 2 && !F.opp.snap && !F.oppTake.snap, '상대 수는 내 수보다 훨씬 여리고 「딱」이 없음');
   ok(F.big.sum > F.take.sum && F.take.sum > F.slap.sum && F.slap.sum > F.pick.sum, '세기 차례: 집기 < 내려놓기 < 먹기 < 크게 먹기'); ok(F.deal.beats === 7 && F.deal.low < .2, '섞고 돌리기: 세 번 섞고 네 장 돌린다 ' + F.deal.beats);
 
+  // 5-2. 고스톱의 사건: 맞은 일에는 「딱」, 뻑 · 헛흔들기에는 없음 · 폭탄이 가장 셈 · 상대의 사건은 여리게 · 박자가 소리와 같음
+  ok(['jjok', 'ttadak', 'sseul', 'eat', 'shake', 'bomb', 'chong'].every(k => F[k].snap) && ['ppeok', 'shakeNo', 'oppPpeok'].every(k => !F[k].snap && F[k].low > .8) && !F.robbed.snap && F.robbed.low > .6, '사건: 맞은 일에는 「딱」, 뻑 · 헛흔들기는 묵직한 결만, 뺏김은 쓱 빠지고 툭');
+  ok(F.bomb.sum > F.eat.sum && F.eat.sum > F.big.sum && F.ttadak.sum > F.take.sum && F.jjok.sum > F.slap.sum && F.ppeok.sum > F.wrong.sum, '사건의 세기: 폭탄 > 뻑 먹기 > 크게 먹기 · 따닥 > 먹기 · 쪽 > 내려놓기 · 뻑 > 헛손질');
+  ok(F.oppBig.sum < F.ttadak.sum / 2 && F.oppBomb.sum < F.bomb.sum * .7 && F.oppPpeok.sum < F.ppeok.sum / 2, '상대의 사건은 내 것보다 여림');
+  ok(at('jjok', 1) === 70 && at('ttadak', 1) === 75 && at('eat', 1) === 90 && at('eat', 2) === 180 && at('bomb', 1) === 60 && at('bomb', 2) === 120 && at('bomb', 3) === 200 && at('sseul', 2) === 340 && at('shake', 2) === 440, '사건의 박자가 소리와 같음');
+  { const ev = {}; for (const k of ['jjok', 'ttadak', 'sseul', 'ppeok', 'eat', 'shake', 'bomb', 'chong', 'shakeNo', 'oppBig', 'oppBomb']) { const out = []; for (let i = 0; i < 4; i++) out.push(await R(k)); ev[k] = out; const w = out.reduce((a, b) => a.peak > b.peak ? a : b);
+      ok(out.every(r => r.rec >= 2 && r.first <= 8), '사건의 소리 ' + k + ': 녹음을 겹쳐서, 누르자마자'); ok(w.peak < .98, `사건의 소리 ${k}: 꼭대기 ${w.peak.toFixed(2)} (넘치려면 1)`);
+      if (SHOW) console.log(`  ${k.padEnd(8)} 꼭대기 ${w.peak.toFixed(2)} · 가장 센 5ms ${(out.reduce((a, b) => a + b.loud, 0) / 4).toFixed(3)} · ${w.first}~${w.last} ms · 터짐 ${w.hits.join(' ')} · 녹음 ${w.rec} 전자음 ${w.osc}`); }
+    const L = k => ev[k].reduce((a, b) => a + b.loud, 0) / 4, T = k => Math.max(...ev[k].map(r => r.last));
+    ok(L('bomb') > loud('take') && L('ttadak') >= loud('take') * .95 && L('oppBig') < L('ttadak') && L('oppBomb') < L('bomb'), '사건의 소리: 폭탄 · 따닥은 먹기보다 작지 않고, 상대의 것은 내 것보다 작음');
+    ok(ev.bomb.every(r => r.rec >= 6 && r.osc >= 2) && T('bomb') > 700 && ev.ttadak.every(r => r.hits.some(h => near(h, 75, 30))) && ev.ppeok.every(r => r.osc >= 2), '폭탄은 탁 탁 탁 쿠웅(0.7초 넘게 울림) · 따닥은 0.075초에 둘째 타격 · 뻑은 가라앉는 음');
+  }
   // 6. 판을 실제로 쳐 본다: 사건마다 진동이 나가고(컨트롤러 없이도 기록됨), 진동을 끄면 안 나간다
   const got = () => page.evaluate(() => { const f = window.__feel.slice(); window.__feel.length = 0; return f; });
   await page.click('[data-act="start"]'); await page.waitForFunction(() => { const { G } = window.__yk; return G.S && G.S.turn === 0 && !G.busy; });

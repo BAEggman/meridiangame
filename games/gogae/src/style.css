@@ -203,7 +203,78 @@ h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.
 .ju-float.red { color: #ff6b57; }
 .flycoin { position: fixed; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6e3a4, var(--brass) 55%, #7d5f1f); box-shadow: 0 0 6px rgba(207, 168, 79, .7); pointer-events: none; z-index: 92; }
 
+/* 六經 한 판: 病歷 쪽지 · 六經 판 · 提綱 가리기 */
+#chapters li.six { grid-column: 1 / -1; }
+#chapters li.six .chap { border-left-color: var(--seal); padding: 14px 16px; }
+#chapters li.six .chap b { font-size: 24px; }
+#hist { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 6px 8px; background: var(--paper2); border-left: 4px solid var(--seal); font-size: 12.5px; line-height: 1.35; color: var(--ink); }
+#hist .lab { font: 700 12px/1 var(--f-han); color: var(--paper); background: var(--seal); padding: 4px 5px; border-radius: 1px; }
+#hist .path { display: inline-flex; align-items: center; gap: 5px; }
+#hist .ft { font: 700 15px/1 var(--f-han); border-bottom: 2px solid var(--rule); padding: 2px 3px; }
+#hist .ft.none { font-size: 12.5px; color: var(--ink2); border-bottom-style: dashed; }
+#hist .ft.now { min-width: 1.6em; text-align: center; color: var(--seal); border-color: var(--seal); }
+#hist .arr, #hist .plus { color: var(--ink2); font-size: 13px; }
+#hist .wy { display: inline-flex; align-items: baseline; gap: 4px; }
+#hist .wy em, #hist .cz em { font-style: normal; font-weight: 600; font-size: 11px; color: var(--rule); }
+#hist .wy b { font: 700 15px/1 var(--f-han); color: var(--seal); }
+#hist .wy i { font-size: 10.5px; color: var(--ink2); }
+#hist .wy.q b { color: var(--ink2); }
+#hist .cz { flex: 1 1 14em; min-width: 0; }
+#hist .cz em.mine { color: var(--bad); border: 1px solid var(--bad); padding: 1px 4px; margin-right: 5px; border-radius: 1px; }
+#seats { display: flex; flex-direction: column; gap: 5px; }
+#seats .yy { display: flex; gap: 5px; align-items: stretch; }
+#seats .yl { flex: none; width: 20px; writing-mode: vertical-rl; text-align: center; font: 700 12px/20px var(--f-han); color: var(--brass); letter-spacing: .1em; border-right: 1px solid #4a3a2f; }
+.seat { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: linear-gradient(#45352b, #33271f); border: 1px solid #120d0b; border-bottom: 3px solid var(--brass); border-radius: 2px; text-align: center; transition: transform .09s, filter .12s, opacity .15s; }
+.seat b { font: 900 clamp(16px, 1.7vw, 20px)/1.1 var(--f-han); color: var(--paper); }
+.seat i { font-size: 10px; line-height: 1.1; color: #a99b8e; }
+.seat small { font: 600 10.5px/1.15 var(--f-han); color: var(--brass); text-wrap: balance; }
+.seat:hover:not(:disabled) { filter: brightness(1.2); }
+.seat:active:not(:disabled) { transform: translateY(2px) scale(.97); }
+.seat:disabled { cursor: default; opacity: .34; }
+.seat.on { opacity: 1; background: var(--seal); border-bottom-color: #7d1f18; }
+.seat.on small { color: #ffe0d6; }
+.seat.x { opacity: .5; }
+.seat.x b { text-decoration: line-through; text-decoration-color: #9aa7cf; text-decoration-thickness: 2px; }
+.seat.out { opacity: .12; }
+#seats.open .seat { min-height: 34px; }
+#seats.open .seat i, #seats.open .seat small { display: none; }
+#cab.six #drawers:empty::before { content: "經을 맞게 짚으면 그 經의 서랍이 여기에 열린다"; grid-column: 1 / -1; padding: 18px 8px; text-align: center; font: 500 13px/1.4 var(--f-han); color: #8d7d6f; border: 1px dashed #4a3a2f; border-radius: 2px; }
+#slip .ln .wayn { color: var(--seal); }
+#slip .ln .say, #slip .ln .src { font-size: 11.5px; color: var(--ink2); }
+#slip .ln .src::before { content: "· "; }
+#slip .ln.turn { border-left: 3px solid var(--bad); padding-left: 7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 12px; background: var(--paper2); border: 1.5px solid var(--rule); border-radius: 2px; transition: transform .08s; }
+.chip b { font: 700 18px/1.15 var(--f-han); color: var(--ink); }
+.chip i { font-size: 10.5px; color: var(--ink2); }
+.chip small { font-size: 10.5px; font-weight: 600; color: var(--ink2); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.chip[aria-pressed="true"] b, .chip[aria-pressed="true"] i, .chip[aria-pressed="true"] small { color: var(--paper); }
+.chip:active:not(:disabled) { transform: scale(.95); }
+.chip:disabled { cursor: default; }
+.chip.yes { border-color: var(--seal); }
+.chip.yes small { color: var(--seal); }
+.chip.yes[aria-pressed="true"] { background: var(--seal); border-color: var(--seal); }
+.chip.yes[aria-pressed="true"] small { color: #ffe0d6; }
+.chip.no:not(.miss) { opacity: .55; }
+.chip.miss { border-width: 3.5px; }
+.chip.no.miss { background: var(--bad); border-color: var(--bad); }
+#ovBody h3 { margin: 6px 0 0; font: 700 15px/1.2 var(--f-han); }
+.book.ways th { width: 1%; }
+.roads { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.roads b { font-family: var(--f-han); color: var(--seal); }
+.roads .rx { font-family: var(--f-han); font-weight: 700; }
+.roads .src { color: var(--ink2); font-size: 11px; }
+
 @media (max-width: 760px) {
+  #hist { padding: 4px 6px; font-size: 11.5px; gap: 3px 7px; }
+  #hist .ft, #hist .wy b { font-size: 13.5px; }
+  .seat { min-height: 44px; padding: 3px 2px; }
+  .seat b { font-size: 15px; }
+  .seat small { font-size: 9.5px; }
+  #seats.open .seat { min-height: 28px; }
+  .chip { padding: 6px 9px; }
+  .chip b { font-size: 16px; }
   #hud kbd { display: none !important; }
   #desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
   #sheet { overflow: visible; padding: 8px 8px 9px; gap: 5px; }

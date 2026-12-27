@@ -149,7 +149,7 @@ body.n4 .side.op .set{padding:0 calc(4 * var(--u));gap:calc(2 * var(--u));border
 body.n4 .side.op .set .gl{font-size:calc(13 * var(--u))}
 body.n4 .side.op .set .gl u{font-size:calc(10.5 * var(--u))}
 body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
-#table{flex:1;min-height:0;display:flex;gap:calc(16 * var(--u));align-items:center;justify-content:center;padding:calc(4 * var(--u)) calc(6 * var(--u))}
+#table{position:relative;flex:1;min-height:0;display:flex;gap:calc(16 * var(--u));align-items:center;justify-content:center;padding:calc(4 * var(--u)) calc(6 * var(--u))}
 #left{display:flex;gap:calc(12 * var(--u));align-items:center;flex:none}
 #stockBox{display:flex;flex-direction:column;align-items:center;gap:calc(4 * var(--u));font-size:calc(11.5 * var(--u));color:var(--dim)}
 #stock{width:var(--cw);height:var(--ch)}
@@ -177,6 +177,60 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
 #hand{display:flex;gap:calc(6 * var(--u));justify-content:center;flex-wrap:wrap;padding-top:calc(8 * var(--u))}
 #acts{display:flex;gap:calc(8 * var(--u));justify-content:center}
 #btnPut.go{background:var(--gold);color:#2a1d05;border-color:transparent}
+
+/* 고스톱의 사건: 판 한가운데에 찍히는 도장 글자 · 판 흔들림 · 뻑으로 묶인 패 · 뺏어 온 패 */
+#boom{position:absolute;left:50%;top:46%;z-index:6;pointer-events:none;opacity:0;white-space:nowrap;font:900 calc(88 * var(--u))/1 var(--serif);letter-spacing:.04em;padding:calc(10 * var(--u)) calc(26 * var(--u)) calc(14 * var(--u));border:calc(6 * var(--u)) double currentColor;border-radius:calc(14 * var(--u));transform:translate(-50%,-50%) rotate(-7deg);background:rgba(10,24,18,.55);text-shadow:0 calc(4 * var(--u)) 0 rgba(0,0,0,.45)}
+#boom.good{color:var(--gold)}#boom.bad{color:var(--bad)}#boom.opp{color:#f3f1ea}
+#boom.on{animation:boom 1.05s cubic-bezier(.2,.9,.25,1) both}
+#boom.on.big{font-size:calc(124 * var(--u));animation-name:boom2}
+@keyframes boom{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2.6)}13%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.92)}22%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.04)}30%,72%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) rotate(-7deg) scale(1)}}
+@keyframes boom2{0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(3.4)}11%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(.86)}19%{transform:translate(-50%,-50%) rotate(-9deg) scale(1.08)}27%,76%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) rotate(-9deg) scale(1)}}
+#scrGame.quake{animation:quake .28s .1s}
+#scrGame.quake2{animation:quake2 .5s .09s}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(calc(-4 * var(--u)),calc(3 * var(--u)))}45%{transform:translate(calc(4 * var(--u)),calc(-3 * var(--u)))}70%{transform:translate(calc(-2 * var(--u)),calc(2 * var(--u)))}}
+@keyframes quake2{0%,100%{transform:none}10%{transform:translate(calc(-9 * var(--u)),calc(6 * var(--u))) rotate(-.35deg)}25%{transform:translate(calc(9 * var(--u)),calc(-6 * var(--u))) rotate(.35deg)}40%{transform:translate(calc(-7 * var(--u)),calc(4 * var(--u)))}55%{transform:translate(calc(6 * var(--u)),calc(-4 * var(--u)))}70%{transform:translate(calc(-4 * var(--u)),calc(2 * var(--u)))}85%{transform:translate(calc(2 * var(--u)),calc(-1 * var(--u)))}}
+.card.lock{box-shadow:0 0 0 calc(3 * var(--u)) var(--bad),0 calc(3 * var(--u)) calc(7 * var(--u)) rgba(0,0,0,.4)}
+.card .lk{position:absolute;left:calc(-5 * var(--u));top:calc(-7 * var(--u));z-index:2;background:var(--bad);color:#2a0a06;font:800 calc(var(--cw) * .17)/1.3 var(--serif);border-radius:calc(6 * var(--u));padding:0 calc(5 * var(--u));transform:rotate(-9deg);box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.5)}
+.m.got{animation:got 1.6s}
+@keyframes got{0%,60%{box-shadow:0 0 0 calc(3 * var(--u)) var(--gold),0 0 calc(14 * var(--u)) calc(4 * var(--u)) var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.evn{display:inline-block;font:900 1.25em var(--serif);color:var(--gold);transform:rotate(-4deg)}
+.who .shk{background:var(--gold);color:#2a1d05;font-weight:800;border-radius:calc(4 * var(--u));padding:0 calc(5 * var(--u))}
+#btnShake.go{background:var(--gold);color:#2a1d05;border-color:transparent}
+body.shaking #hand .card:not(.sel){filter:brightness(.82)}
+.lg.ev{background:rgba(240,198,83,.2);border-left-color:var(--gold)}
+.lg.evo{background:rgba(160,40,30,.3)}
+
+/* 기록: 손패 위에 떴다 지나가는 글을 차례대로 모아 둔 것. 넓은 창에서는 오른쪽 칸, 좁은 창에서는 「기록」을 누르면 뜨는 창 */
+#log{display:none}
+#btnLog.on{background:var(--gold);color:#2a1d05;border-color:transparent}
+.loglist{display:flex;flex-direction:column;gap:calc(5 * var(--u));font-size:calc(15.5 * var(--u));line-height:1.5;color:#e9f1ec}
+.lg{border-left:calc(4 * var(--u)) solid transparent;border-radius:calc(8 * var(--u));padding:calc(4 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u));background:rgba(0,0,0,.2)}
+.lg.hd{margin-top:calc(5 * var(--u))}
+.lg p{margin:0}
+.lg .lf{font-size:calc(17 * var(--u));margin-right:calc(4 * var(--u))}
+.lg .ln{font-size:calc(13 * var(--u));color:var(--dim);font-weight:600}
+.lg.w0{border-left-color:#8fd69a}.lg.w1{border-left-color:#e58f80}.lg.w2{border-left-color:#8fb0e5}.lg.w3{border-left-color:#e0c96a}
+.lg.wx{background:none;border:calc(1 * var(--u)) dashed var(--line);font-size:calc(13.5 * var(--u));color:var(--dim)}
+.lg.tk{background:rgba(255,255,255,.1)}
+.lg.mn,.lg.bd{background:rgba(160,40,30,.3)}
+.lg .sr{font-style:normal;font-size:calc(11.5 * var(--u));font-weight:700;border-radius:calc(4 * var(--u));padding:0 calc(5 * var(--u));margin-right:calc(2 * var(--u));background:rgba(255,255,255,.16);color:#fff;vertical-align:calc(1 * var(--u))}
+.lg .sc{text-decoration:none;white-space:nowrap;font-size:calc(13 * var(--u));color:var(--gold);font-weight:700}
+.loglist .lg b{color:var(--gold);font-size:1.12em}
+.loglist .lg .ln{color:var(--dim);font-size:calc(13 * var(--u))}
+.lg .bad{color:var(--bad);font-weight:700}.lg .good{color:var(--good);font-weight:700}
+.lg .lnw{display:flex;flex-wrap:wrap;gap:calc(3 * var(--u)) calc(4 * var(--u));margin-top:calc(3 * var(--u))}
+.lg .nw{font-size:calc(13 * var(--u));line-height:calc(20 * var(--u))}
+.lg .nw.au b{color:#8a2500}
+@media (min-width:1100px) and (min-height:560px){
+  body.logon{--cw:min(max(calc(62 * var(--u)),calc((100vh - calc(338 * var(--u))) / 5.1)),calc((min(100vw,calc(1240 * var(--u))) - calc(388 * var(--u))) / 10));--ch:calc(var(--cw) * 1.5)}      /* 기록 칸만큼 좁아진 자리에 손패 열 장이 한 줄로 */
+  body.logon #app{max-width:calc(calc(1240 * var(--u)) + min(calc(130 * var(--u)),max(0px,100vw - calc(1250 * var(--u)))))}
+  body.logon #scrGame{display:grid;grid-template-columns:minmax(0,1fr) calc(calc(300 * var(--u)) + min(calc(130 * var(--u)),max(0px,100vw - calc(1250 * var(--u)))));grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;gap:calc(6 * var(--u)) calc(10 * var(--u))}
+  body.logon #scrGame>*{grid-column:1;min-width:0}
+  body.logon #scrGame>#hud{grid-column:1 / -1}
+  body.logon #scrGame>#log{grid-column:2;grid-row:2 / span 6;display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.2);border:calc(1 * var(--u)) solid var(--line);border-radius:calc(12 * var(--u));padding:calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u))}
+  #log h3{margin:0 calc(2 * var(--u)) calc(2 * var(--u));font-size:calc(13 * var(--u));font-weight:600;color:var(--dim)}
+  #log .loglist{flex:1;min-height:0;overflow:auto;padding-right:calc(4 * var(--u))}
+}
 
 /* 겹쳐 뜨는 창 */
 #ov{position:fixed;inset:0;background:rgba(6,18,13,.72);display:flex;align-items:center;justify-content:center;padding:calc(14 * var(--u));z-index:20}
@@ -258,6 +312,7 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
   .card.sel{transform:translateY(calc(-6 * var(--u)))}
   #acts .pill{padding:calc(7 * var(--u)) calc(12 * var(--u));font-size:calc(13 * var(--u))}
   .tally{grid-template-columns:1fr}
+  #boom{font-size:calc(52 * var(--u));border-width:calc(4 * var(--u));padding:calc(6 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u))}#boom.on.big{font-size:calc(68 * var(--u))}
   #opps{gap:calc(4 * var(--u))}
   body.n4 .side.op{padding:calc(3 * var(--u)) calc(5 * var(--u));gap:calc(2 * var(--u))}
   body.n4 .side.op .who{gap:calc(4 * var(--u))}
@@ -289,7 +344,7 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
   #hand{padding-top:calc(4 * var(--u))}.card.sel{transform:translateY(calc(-5 * var(--u)))}
   #acts .pill{padding:calc(3 * var(--u)) calc(12 * var(--u));font-size:calc(12 * var(--u))}
 }
-@media (prefers-reduced-motion:reduce){.card.turn{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.turn{animation:none}#scrGame.quake,#scrGame.quake2{animation:none}}
 
 </style>
 </head>
@@ -315,7 +370,7 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
   </section>
 
   <section id="scrGame" hidden>
-    <header id="hud"><span id="hudRound"></span><span id="hudStake"></span><span class="sp"></span><span id="hudMoney"></span><button class="mini" id="btnJok" data-act="groups">이번 판 족보</button><button class="mini" data-act="quit">그만</button></header>
+    <header id="hud"><span id="hudRound"></span><span id="hudStake"></span><span class="sp"></span><span id="hudMoney"></span><button class="mini" id="btnJok" data-act="groups">이번 판 족보</button><button class="mini" id="btnLog" data-act="log">기록</button><button class="mini" data-act="quit">그만</button></header>
     <div id="opps">
       <div id="opp" class="side op">
         <div class="who"><span class="face">🦝</span><div><b>너구리 거간</b><span id="oppHand" class="nt"></span></div><span class="pts" id="pts1">0점</span></div>
@@ -333,6 +388,7 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
     <div id="table">
       <div id="left"><div id="stockBox"><div id="stock" class="cardback"></div><span id="stockN"></span></div><div id="flipBox"></div></div>
       <div id="floor"></div>
+      <div id="boom" aria-hidden="true"></div>
     </div>
     <p id="msg" aria-live="polite"><span id="msgRes"></span><span id="msgNews"></span><span id="msgAsk"></span></p>
     <div id="mine" class="side">
@@ -340,7 +396,8 @@ body.n4 .side.op .m{font-size:calc(12.5 * var(--u))}
       <div class="pile" id="pile0"></div>
     </div>
     <div id="hand"></div>
-    <div id="acts"><button class="pill" id="btnPut" data-act="put">짝 없음 · 내려놓기</button><button class="pill" id="btnHelp" data-act="help">이름표 잠깐 보기</button></div>
+    <aside id="log" aria-label="이번 판 기록"><h3>이번 판 기록</h3><div id="logList" class="loglist"></div></aside>
+    <div id="acts"><button class="pill" id="btnPut" data-act="put">짝 없음 · 내려놓기</button><button class="pill" id="btnHelp" data-act="help">이름표 잠깐 보기</button><button class="pill" id="btnShake" data-act="shake">흔들기 · 폭탄</button><button class="pill" id="btnShakeNo" data-act="shakeNo" hidden>그만</button></div>
   </section>
 
   <div id="ov" hidden><div id="ovBody" class="panel"></div></div>
@@ -848,6 +905,22 @@ const FEEL = (({ H, G, U, THUMP, coinAt }) => ({
   deal: [0, 210, 420].map(t => G(t, 112, { n: 14, a: .36, d: 2.5, lo: 0, wild: .25, jit: .2, env: 'bell', pan: [-.5, .5] })).concat([660, 735, 810, 885].map((t, i) => H(t, .42 + i * .04, { d: 5, lo: .15, snap: .6, pan: i % 2 ? .7 : -.7 }))),
   opp: [H(0, .26, { d: 7, lo: .4 })],
   oppTake: [H(0, .36, { d: 12, lo: .55 }), U(60, 90, { a: .16, lo: .1, env: 'bell', rough: 1, pan: [-.6, .8] })],
+  // 고스톱의 사건. 쪽은 가볍게 두 번 튀고, 따닥은 같은 세기로 두 번 치고 쿵 내려앉고, 쓸은 왼손에서 오른손으로 쓸고 가서 턱, 뻑은 딱 없이 둔하게 두 번 주저앉는다
+  jjok: [H(0, .86, { d: 7, lo: .3, snap: 1 }), H(70, 1, { d: 5, lo: .05, snap: 1, pan: .5 }), ...coinAt(200, .5, .5)],
+  ttadak: [H(0, 1, { d: 16, lo: .7, snap: 1, pan: -.5 }), H(75, 1, { d: 16, lo: .7, snap: 1, pan: .5 }), U(110, 190, { a: .8, lo: .95, env: 'down' })],
+  sseul: [G(0, 330, { n: 28, a: .62, d: 3, lo: .05, wild: .5, jit: .6, env: 'up', pan: [-.9, .9] }), U(0, 330, { a: .3, lo: .2, env: 'up', rough: 1, pan: [-.9, .9] }), H(340, 1, { d: 15, lo: .5, snap: 1 }), ...coinAt(460, .66, -.4), ...coinAt(540, .56, .4)],
+  ppeok: [H(0, 1, { d: 36, lo: 1 }), U(30, 250, { a: .82, lo: 1, env: 'down', rough: .6 }), H(130, .8, { d: 34, lo: 1 }), U(300, 460, { a: .5, lo: 1, env: 'down', beat: 7, depth: 1 })],
+  eat: [H(0, .8, { d: 10, lo: .4, snap: 1, pan: -.6 }), H(90, .9, { d: 12, lo: .5, snap: 1 }), H(180, 1, { d: 17, lo: .6, snap: 1, pan: .6 }), U(300, 240, { a: .6, lo: .1, env: 'bell', rough: .9, pan: [.8, -.8] }), ...coinAt(460, .7, -.4), ...coinAt(540, .62, .1), ...coinAt(620, .56, .5), ...coinAt(700, .5, -.2)],
+  // 흔들기는 손안의 패 석 장이 달그락거리다 탁, 폭탄은 탁 탁 탁 뒤에 판이 통째로 울린다
+  shake: [G(0, 420, { n: 30, a: .7, d: 4, lo: .2, wild: .9, jit: 1, pace: 1.2, env: 'bell', pan: 'wander' }), U(0, 420, { a: .3, lo: .5, env: 'bell', beat: 14, depth: 1 }), H(440, .95, { d: 12, lo: .4, snap: 1 })],
+  bomb: [H(0, 1, { d: 12, lo: .5, snap: 1, pan: -.6 }), H(60, 1, { d: 12, lo: .5, snap: 1 }), H(120, 1, { d: 14, lo: .6, snap: 1, pan: .6 }), H(200, 1, { d: 46, lo: 1, snap: .5 }), U(210, 660, { a: 1, lo: 1, env: 'down', beat: 11, depth: .8, rough: .6 }), G(260, 520, { n: 24, a: .5, d: 3, lo: .1, wild: 1, jit: 1, env: 'down', pan: 'wander' }), ...coinAt(700, .6, -.3), ...coinAt(790, .5, .3)],
+  chong: [H(0, 1, { d: 46, lo: 1, snap: .6 }), U(10, 900, { a: .9, lo: .8, env: 'down', beat: 3.2, depth: .75 }), ...[500, 580, 660, 740, 820, 900].flatMap((t, i) => coinAt(t, .7 - i * .05, i % 2 ? .5 : -.5))],
+  shakeNo: [H(0, .7, { d: 24, lo: 1 }), H(120, .55, { d: 24, lo: 1 }), U(150, 240, { a: .4, lo: 1, env: 'down' })],
+  // 상대의 사건은 판이 울리는 만큼만(상대의 뻑은 석 장이 툭 툭 툭). 내 패를 뺏기면 오른손에서 쓱 빠져나간다
+  oppBig: [H(0, .5, { d: 14, lo: .6 }), H(80, .5, { d: 14, lo: .6 }), U(100, 200, { a: .3, lo: .8, env: 'down' })],
+  oppPpeok: [H(0, .3, { d: 30, lo: 1 }), H(150, .3, { d: 30, lo: 1 }), H(300, .44, { d: 34, lo: 1 })],
+  oppBomb: [H(0, .55, { d: 10, lo: .5 }), H(60, .55, { d: 10, lo: .5 }), H(120, .55, { d: 10, lo: .5 }), H(200, .8, { d: 40, lo: 1 }), U(210, 500, { a: .6, lo: 1, env: 'down', beat: 11, depth: .8 })],
+  robbed: [U(0, 180, { a: .5, lo: 1, env: 'up', rough: .9, pan: [.2, 1] }), H(190, .55, { d: 22, lo: 1, hi: 0, pan: .8 })],
 }))(GR.bits);
 
 </script>
@@ -867,11 +940,13 @@ const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 //   light: 光 한 장 / chan: 한 經의 光을 다 모은 덤 / danN · dan: 같은 빛깔 띠 danN 장에 dan 점(그 뒤 한 장에 1점)
 //   good · bad: 좋은 짝 · 나쁜 짝 / goodSeed: 좋은 짝을 일부러 넣는 판의 몫
 //   cross: 같은 빛깔 띠끼리 · 光끼리도 먹게 할지(false 면 같은 약군끼리만 먹고 족보는 점수로만 남는다)
+//   events: 고스톱의 사건(쪽 · 따닥 · 쓸 · 뻑 · 흔들기 · 폭탄 · 총통)을 켤지. 판을 만들 때 opt.events 를 false 로 주면 그 판만 끈다(2026-12-27 이전의 규칙)
+//   rob: 쪽 · 따닥 · 쓸 · 뻑 먹기 · 폭탄으로 상대마다 뺏는 맨 패 수(제 뻑을 제가 먹으면 두 배) / shakeX: 흔들기 · 폭탄 한 번의 배수 / fine: 헛흔들기 감점 / chong: 총통으로 나는 점수
 YK.RULE = { hand: 10, floor: 8, total: 48, goMin: 8, full4: 3, full2: 1, three: 1, countFrom: 16,
-  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true };
+  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true, events: true, rob: 1, shakeX: 2, fine: 1, chong: 10 };
 // 사람 수마다 달라지는 숫자(나머지는 RULE 그대로). 손패 × 사람 + 바닥 + 더미 = 48 이고, 더미는 낸 패 수와 같다(한 차례에 한 장 내고 한 장 뒤집는다).
 //   lean: 덜 이은 약재를 한 판에 몇 장까지 내 앞(손패 · 바닥)으로 옮겨 짝을 맞춰 두나(YK.lean)
-YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2 } };
+YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3, chong: 10 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2, chong: 7 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2, chong: 5 } };
 YK.ruleOf = n => Object.assign({}, YK.RULE, YK.TABLE[n] || YK.TABLE[2]);
 // 자리마다의 거간. 1번은 맞고의 너구리(판의 솜씨 그대로)이고, 넷이 칠 때 앉는 둘은 아는 것이 조금씩 다르다(d: 약군 · d2: 光 띠 짝).
 YK.SEAT = [{ d: 0, d2: 0 }, { d: 0, d2: 0 }, { d: -.1, d2: .15 }, { d: .1, d2: -.1 }];
@@ -980,14 +1055,17 @@ YK.newRound = function (D, seed, opt) {
   opt = opt || {};
   const n = opt.players === 3 || opt.players === 4 ? opt.players : 2, each = () => Array.from({ length: n }, () => []), zero = () => Array.from({ length: n }, () => 0);
   const rng = YK.rng(seed), deck = YK.buildDeck(D, rng, opt.need, opt), R = YK.ruleOf(n);
+  if (opt.events === false) R.events = false;
   const taste = YK.TASTE[opt.taste || 0], room = YK.ROOMS[opt.room || 0] || YK.ROOMS[0], up = v => v + (1 - v) * room.k;
   const S = { D, seed, rng, opt, taste, n, R, room: YK.ROOMS.indexOf(room), unit: opt.unit || room.unit, skill: up(opt.skill === undefined ? taste.skill : opt.skill),
     skill2: up(opt.skill2 !== undefined ? opt.skill2 : taste.skill2 !== undefined ? taste.skill2 : opt.skill === undefined ? taste.skill : opt.skill), gOf: deck.gOf, sets: deck.sets, members: {},
     six: deck.six, lights: deck.lights, light: {},
     stock: [], floor: [], hands: each(), piles: each(), turn: (opt.first || 0) % n, phase: 'play', flip: null, goes: zero(), goAt: zero(),
-    over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [] };
+    over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [],
+    lock: {}, stuck: {}, tm: { took: [] }, shakes: zero(), shook: each(), fines: zero(), chong: -1, pair: {} };
   deck.sets.forEach(s => S.members[s.g] = s.cards.slice());
   deck.lights.forEach(h => { S.light[h] = 1; });
+  D.good.concat(D.bad).forEach(b => { if (deck.gOf[b.a] !== undefined && deck.gOf[b.b] !== undefined) S.pair[b.a] = S.pair[b.b] = 1; });      // 이 판에 짝이 함께 든 패(뺏는 패에서 뺀다)
   for (let tries = 0; tries < 50; tries++) {                       // 한 약군이 통째로 바닥에 깔리면 아무도 못 먹으니 다시 섞는다
     const c = YK.shuffle(deck.cards.slice(), rng);
     S.floor = c.slice(0, R.floor); S.hands = S.hands.map((h, i) => c.slice(R.floor + i * R.hand, R.floor + (i + 1) * R.hand)); S.stock = c.slice(R.floor + n * R.hand);
@@ -1047,10 +1125,42 @@ YK.roundInfo = function (S) {
 
 // 두 패가 짝이 되는 까닭. 같은 약군(g) · 같은 빛깔 띠(dan: 빛깔 번호들) · 이번 판의 光끼리(light). 아무것도 아니면 null.
 YK.link = function (S, a, b) {
+  if ((S.lock[a] || S.lock[b]) && S.gOf[a] !== S.gOf[b]) return null;            // 뻑으로 묶인 패는 같은 약군의 넷째 장으로만 먹는다
   const D = S.D, pa = D.herbs[a].p || [], pb = D.herbs[b].p || [];
   const ca = pa.map(m => D.methods[m].c), dan = pb.map(m => D.methods[m].c).filter((c, i, arr) => ca.includes(c) && arr.indexOf(c) === i);
   const X = YK.RULE.cross, w = { g: S.gOf[a] === S.gOf[b], dan: X ? dan : [], light: !!(X && S.light[a] && S.light[b]) };
   return w.g || w.dan.length || w.light ? w : null;
+};
+// 이번에 새로 났거나 달라진 점수
+const diff = (before, after) => after.items.map(i => { const b = before.items.find(x => x.key === i.key); return b && b.pts === i.pts ? null : Object.assign({ d: i.pts - (b ? b.pts : 0) }, i); }).filter(Boolean);
+// ---------- 고스톱의 사건: 쪽 · 따닥 · 쓸 · 뻑 ----------
+// 맨 패: 띠도 光도 없고 이 판에 짝(七情)도 없는 패. 화투의 피 자리다. 사건이 나면 상대마다 가장 나중에 먹은 맨 패를 n 장씩 뺏는다(없으면 못 뺏는다).
+YK.plain = (S, c) => !S.D.herbs[c].p && !S.light[c] && !S.pair[c];
+YK.rob = function (S, who, n) {
+  const out = [];
+  S.piles.forEach((p, i) => {
+    if (i === who) return;
+    for (let k = 0; k < n; k++) {
+      let j = p.length - 1; while (j >= 0 && !YK.plain(S, p[j])) j--;
+      if (j < 0) break;
+      const c = p.splice(j, 1)[0]; S.piles[who].push(c); out.push({ from: i, card: c });
+    }
+  });
+  return out;
+};
+const event = (S, who, r, kind, n) => { if (S.R.events) r.ev.push({ kind, robbed: YK.rob(S, who, n === undefined ? S.R.rob : n) }); };
+// 뻑으로 묶인 석 장을 넷째 장으로 먹었는가(제가 낸 뻑이면 두 배로 뺏는다)
+const eat = function (S, who, r) {
+  if (!S.R.events || !r.took.length || !r.why.g || S.stuck[r.g] === undefined || !r.sweep) return;
+  const mine = S.stuck[r.g] === who; delete S.stuck[r.g]; r.took.forEach(c => { delete S.lock[c]; });
+  event(S, who, r, mine ? 'eatOwn' : 'eat', S.R.rob * (mine ? 2 : 1));
+};
+const lastTurn = S => S.hands.every(h => !h.length) && !S.stock.length;
+// 지금 뒤집힌 패가 뻑인가: 이번 차례에 손패로 같은 약군 두 장을 먹었고, 그 약군의 넷째 장이 바닥에 없다. 뻑은 짚을 것 없이 난다
+YK.forced = function (S) {
+  if (!S.R.events || S.phase !== 'flip' || S.flip === null) return false;
+  const g = S.gOf[S.flip], tm = S.tm;
+  return tm.g === g && tm.took.length === 2 && S.members[g].length === 4 && !S.floor.some(c => S.gOf[c] === g);
 };
 // 낸 패(또는 뒤집힌 패) card 로 바닥의 target 을 짚는다. target 이 null 이면 그냥 내려놓는다.
 YK.tryTake = function (S, who, card, target) {
@@ -1068,8 +1178,7 @@ YK.tryTake = function (S, who, card, target) {
   const took = [card].concat(take), before = YK.score(S, who);
   S.piles[who].push(...took);
   const after = YK.score(S, who);
-  // 이번에 새로 났거나 달라진 점수
-  const news = after.items.map(i => { const b = before.items.find(x => x.key === i.key); return b && b.pts === i.pts ? null : Object.assign({ d: i.pts - (b ? b.pts : 0) }, i); }).filter(Boolean);
+  const news = diff(before, after);
   return { took, g: why.g ? g : undefined, why, card, full: why.g && YK.count(S, who, g) === size, sweep: take.length > 1, news };
 };
 YK.play = function (S, who, card, target) {
@@ -1077,18 +1186,70 @@ YK.play = function (S, who, card, target) {
   const i = S.hands[who].indexOf(card); if (i < 0) throw new Error('손에 없는 패');
   if (target !== null && target !== undefined && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
   S.hands[who].splice(i, 1);
-  const r = YK.tryTake(S, who, card, target);
-  S.turnNo++;
+  const before = YK.score(S, who), r = YK.tryTake(S, who, card, target);
+  S.turnNo++; r.ev = [];
+  S.tm = { laid: r.took.length ? null : card, g: r.took.length && r.why.g ? r.g : undefined, took: r.took.slice() };      // 이번 차례에 손패로 한 일(뒤집은 패와 맞물려 쪽 · 따닥 · 뻑이 난다)
+  eat(S, who, r);
+  if (r.ev.length) r.news = diff(before, YK.score(S, who));
   if (S.stock.length) { S.flip = S.stock.pop(); S.phase = 'flip'; } else YK.afterTurn(S, who);
   return r;
 };
 YK.resolve = function (S, who, target) {
   if (S.over || S.phase !== 'flip' || S.turn !== who) throw new Error('지금은 뒤집을 수 없음');
   if (target !== null && target !== undefined && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
-  const f = S.flip; S.flip = null;
-  const r = YK.tryTake(S, who, f, target);
+  const f = S.flip, tm = S.tm, before = YK.score(S, who);
+  let r;
+  if (YK.forced(S)) {                                    // 뻑: 먹었던 두 장을 도로 내놓고 석 장이 바닥에 묶인다
+    const g = S.gOf[f], cards = tm.took.concat([f]);
+    S.flip = null;
+    S.piles[who] = S.piles[who].filter(c => !tm.took.includes(c)); S.floor.push(...cards); cards.forEach(c => { S.lock[c] = 1; }); S.stuck[g] = who;
+    r = { took: [], card: f, ppeok: { g, cards }, could: [], also: [], ev: [{ kind: 'ppeok', robbed: [] }] };
+  } else {
+    S.flip = null;
+    r = YK.tryTake(S, who, f, target); r.ev = [];
+    if (r.took.length) {
+      if (tm.laid !== null && tm.laid !== undefined && r.took.includes(tm.laid)) event(S, who, r, 'jjok');                              // 쪽: 방금 내려놓은 패를 뒤집은 패로 바로 먹음
+      else if (r.why.g && tm.g === r.g && tm.took.length === 2 && r.took.length === 2 && S.members[r.g].length === 4) event(S, who, r, 'ttadak');   // 따닥: 손패로 둘, 뒤집은 패로 둘, 한 차례에 넉 장
+      eat(S, who, r);
+    }
+    if (!S.floor.length && (r.took.length || tm.took.length) && !lastTurn(S)) event(S, who, r, 'sseul');                                 // 쓸: 바닥을 비움(마지막 차례는 치지 않는다)
+  }
+  if (r.ev.length) r.news = diff(before, YK.score(S, who));
+  S.tm = { took: [] }; S.solo = 0;
   YK.afterTurn(S, who);
   return r;
+};
+// ---------- 흔들기 · 폭탄 · 총통 ----------
+// 손패의 같은 약군(넉 장짜리) 석 장을 스스로 짚어 보인다. cards 석 장 = 흔들기, 석 장 + 바닥의 넷째 장(target) = 폭탄, 넉 장 = 총통.
+//   흔들기: 이기면 shakeX 배(약군마다 한 번). 그 차례는 이어서 패를 낸다.
+//   폭탄: 석 장을 한꺼번에 내고 넉 장을 다 먹는다 · 맨 패를 뺏는다 · 흔들기와 같은 배수(이미 흔든 약군이면 배수는 그대로). 손패가 두 장 모자라게 되므로 끝에 두 번은 뒤집기만 한다.
+//   총통: 그 자리에서 chong 점으로 난다.
+//   틀리면(같은 약군이 아니거나 넷째 장이 아니면) 아무 일도 없고 fine 점이 깎인다.
+YK.shake = function (S, who, cards, target) {
+  if (!S.R.events || S.over || S.phase !== 'play' || S.turn !== who) throw new Error('지금은 흔들 수 없음');
+  const hand = S.hands[who], bomb = target !== null && target !== undefined;
+  if (!(cards.length === 3 || (cards.length === 4 && !bomb)) || new Set(cards).size !== cards.length || !cards.every(c => hand.includes(c))) throw new Error('손패 석 장(총통은 넉 장)을 골라야 함');
+  if (bomb && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
+  const g = S.gOf[cards[0]], kind = cards.length === 4 ? 'chong' : bomb ? 'bomb' : 'shake';
+  const same = cards.every(c => S.gOf[c] === g) && S.members[g].length === 4, done = S.shook[who].includes(g);
+  if (same && kind === 'shake' && done) return { ok: false, again: true, kind, g, cards };            // 이미 흔든 약군: 벌은 없다
+  if (!same || (bomb && S.gOf[target] !== g)) { S.fines[who]++; return { ok: false, kind, cards, target: bomb ? target : null }; }
+  if (kind === 'chong') { S.chong = who; YK.end(S, who); return { ok: true, kind, g, cards }; }
+  if (!done) { S.shook[who].push(g); S.shakes[who]++; }
+  if (kind === 'shake') return { ok: true, kind, g, cards };
+  const before = YK.score(S, who), took = cards.concat([target]);
+  S.hands[who] = hand.filter(c => !cards.includes(c)); S.floor = S.floor.filter(c => c !== target); S.piles[who].push(...took);
+  const r = { ok: true, kind, g, cards, target, took, ev: [], full: true };
+  event(S, who, r, 'bomb');
+  r.news = diff(before, YK.score(S, who));
+  S.turnNo++; S.tm = { took: took.slice() };
+  if (S.stock.length) { S.flip = S.stock.pop(); S.phase = 'flip'; } else YK.afterTurn(S, who);
+  return r;
+};
+// 손패에서 흔들 수 있는 묶음(검사 · 상대가 쓴다): [{ g, cards, target }] — target 은 바닥에 있는 넷째 장(없으면 null)
+YK.shakeable = function (S, who) {
+  const by = {}; S.hands[who].forEach(c => { (by[S.gOf[c]] = by[S.gOf[c]] || []).push(c); });
+  return Object.keys(by).map(Number).filter(g => by[g].length >= 3 && S.members[g].length === 4).map(g => { const t = S.floor.find(c => S.gOf[c] === g); return { g, cards: by[g], target: t === undefined ? null : t }; });
 };
 YK.afterTurn = function (S, who) {
   const sc = YK.score(S, who).total;
@@ -1101,8 +1262,11 @@ YK.decide = function (S, who, go) {
   S.goes[who]++; S.goAt[who] = YK.score(S, who).total; YK.next(S, who);
 };
 YK.next = function (S, who) {
-  if (S.hands.every(h => !h.length)) return YK.end(S, -1);
-  S.turn = (who + 1) % S.n; S.phase = 'play';
+  if (lastTurn(S)) return YK.end(S, -1);
+  S.turn = (who + 1) % S.n;
+  if (S.hands[S.turn].length) { S.phase = 'play'; return; }
+  if (!S.stock.length) return YK.end(S, -1);
+  S.tm = { took: [] }; S.flip = S.stock.pop(); S.phase = 'flip'; S.turnNo++; S.solo = 1;            // 폭탄으로 손패가 먼저 떨어진 사람은 뒤집기만 한다
 };
 YK.end = function (S, winner) { S.over = true; S.phase = 'over'; S.winner = winner; };
 
@@ -1129,6 +1293,7 @@ YK.score = function (S, who, hide) {
   const pl = b => b.kind + (b.kind.includes('·') ? ' (' + b.say + ')' : ' ' + b.say);          // 「相須 麻黃 · 桂枝」 · 「十八反 甘草 反 甘遂」
   goods.forEach(b => add('good', 'good' + D.good.indexOf(b), pl(b), R.good, [b.a, b.b]));
   bads.forEach(b => add('bad', 'bad' + D.bad.indexOf(b), pl(b), -R.bad, [b.a, b.b]));
+  if (S.fines[who]) add('fine', 'fine', '헛흔들기 ' + S.fines[who] + '번', -S.fines[who] * R.fine, []);
   return { total, items, lights: lights.length, dan: dan.map(x => x.length), n: pile.length, bads, goods };
 };
 // 이긴 쪽이 받는 것: 점수 + 고 한 번에 1 · 세 번 고면 두 배 · 나가리 다음 판은 판돈 두 배. 진 사람마다 그만큼 물고, 고를 불렀던 사람은 두 배로 문다.
@@ -1136,10 +1301,11 @@ YK.score = function (S, who, hide) {
 YK.payout = function (S) {
   const unit = S.unit || 1, each = S.hands.map(() => 0);
   if (S.winner < 0) return { pts: 0, base: 0, each, coins: each.slice(), unit, lines: ['아무도 못 났어. 다음 판은 판돈이 두 배.'] };
-  const w = S.winner, sc = YK.score(S, w).total, lines = ['점수 ' + sc];
+  const w = S.winner, chong = S.chong === w, sc = chong ? S.R.chong : YK.score(S, w).total, lines = [chong ? '총통 ' + sc + '점' : '점수 ' + sc];
   let base = sc;
   if (S.goes[w]) { base += S.goes[w]; lines.push('고 ' + S.goes[w] + '번 +' + S.goes[w]); }
   if (S.goes[w] >= 3) { base *= 2; lines.push('세 번 고 ×2'); }
+  if (S.shakes[w]) { const k = Math.pow(S.R.shakeX, S.shakes[w]); base *= k; lines.push('흔들기 ×' + k); }
   const caught = each.map((x, i) => i !== w && S.goes[i] > 0);
   if (S.n === 2 && caught.some(Boolean)) lines.push('고를 부른 상대를 잡음 ×2');
   if (S.stake > 1) { base *= S.stake; lines.push('판돈 ×' + S.stake); }
@@ -1156,7 +1322,7 @@ YK.payout = function (S) {
 //   가늠할 때만: opt.mind(card, 1 | 2) 를 주면 who 0 은 그 함수가 참인 패만 안다(아는 약재가 정해진 사람을 흉내 낸다).
 const seat = (S, who, k) => { const st = YK.SEAT[who] || YK.SEAT[1]; return Math.max(0, Math.min(1, (k === 'know' ? S.skill + st.d : S.skill2 + st.d2))); };
 const lvl = (S, who, a, b) => who === 0 ? (S.opt[a] === undefined ? (b && S.opt[b] !== undefined ? S.opt[b] : 1) : S.opt[a]) : seat(S, who, a);
-YK.knows = (S, who, card) => who === 0 && S.opt.mind ? !!S.opt.mind(card, 1) : YK.hash(S.seed * 31 + who * 977 + 7, card) < lvl(S, who, 'know');
+YK.knows = (S, who, card) => S.lock[card] ? true : who === 0 && S.opt.mind ? !!S.opt.mind(card, 1) : YK.hash(S.seed * 31 + who * 977 + 7, card) < lvl(S, who, 'know');
 YK.knows2 = (S, who, card) => who === 0 && S.opt.mind ? !!S.opt.mind(card, 2) : YK.hash(S.seed * 37 + who * 613 + 11, card) < lvl(S, who, 'know2', 'know');
 YK.gain = function (S, who, card, target) {          // 이 수를 두면 점수가 얼마나 달라지나(패 수 · 띠는 작은 덤으로)
   const g = S.gOf[card], same = S.floor.filter(c => S.gOf[c] === g), size = S.members[g].length;
@@ -1186,6 +1352,25 @@ YK.aiPlay = function (S, who) {
   const lonely = hand.filter(c => !S.floor.some(t => YK.link(S, c, t)));
   return { card: pick(unknown.length ? unknown : lonely.length ? lonely : hand, S.rng), target: null };
 };
+// 흔들 것이 있고 그 석 장(넉 장)을 모두 알면 흔든다. 바닥의 넷째 장도 알면 폭탄. 모르는 것을 찍어서 흔들지는 않는다.
+YK.aiShake = function (S, who) {
+  if (!S.R.events) return null;
+  for (const x of YK.shakeable(S, who)) {
+    const cs = x.cards.filter(c => YK.knows(S, who, c));
+    if (cs.length === 4) return { cards: cs, target: null };
+    if (cs.length < 3) continue;
+    if (x.target !== null && YK.knows(S, who, x.target)) return { cards: cs.slice(0, 3), target: x.target };
+    if (!S.shook[who].includes(x.g)) return { cards: cs.slice(0, 3), target: null };
+  }
+  return null;
+};
+// 한 차례의 「내기」를 상대처럼 둔다(흔들기 · 폭탄 · 총통까지). 돌려주는 것: [흔든 결과 또는 null, 낸 결과 또는 null]
+YK.aiTurn = function (S, who) {
+  const sh = YK.aiShake(S, who), a = sh ? YK.shake(S, who, sh.cards, sh.target) : null;
+  if (a && a.ok && a.kind !== 'shake') return [a, null];
+  const m = YK.aiPlay(S, who);
+  return [a, YK.play(S, who, m.card, m.target)];
+};
 YK.aiFlip = function (S, who) { const b = YK.bestTake(S, who, S.flip); return b && b.v > 0 ? b.t : null; };
 YK.aiGo = function (S, who) {
   const opp = Math.max(...S.hands.map((h, i) => i === who ? -99 : YK.score(S, i).total)), left = S.hands[who].length;      // 가장 앞선 상대를 본다
@@ -1196,7 +1381,7 @@ YK.autoRound = function (D, seed, opt) {
   const S = YK.newRound(D, seed, opt); let guard = 0;
   while (!S.over && guard++ < 200) {
     const w = S.turn;
-    if (S.phase === 'play') { const m = YK.aiPlay(S, w); YK.play(S, w, m.card, m.target); }
+    if (S.phase === 'play') YK.aiTurn(S, w);
     else if (S.phase === 'flip') YK.resolve(S, w, YK.aiFlip(S, w));
     else if (S.phase === 'go') YK.decide(S, w, YK.aiGo(S, w));
   }
@@ -1240,12 +1425,12 @@ const kindsOf = (c, pairs) => (pairs || []).filter(b => b.a === c || b.b === c).
 // 먹은 패 · 끝 화면의 작은 패: 금테 = 光 · 빛깔 꼬리표 = 띠 · 풀빛 / 붉은 꼬리표 = 좋은 짝 / 나쁜 짝
 function chipHtml(c, o) {
   o = o || {};
-  return `<span class="m${o.own || ''}${G.S.light[c] ? ' j' : ''}">${esc(nm(c))}${o.small ? `<small>${esc(D.herbs[c].k)}</small>` : ''}${ribTags(c)}${kindsOf(c, o.good).map(k => `<i class="pg">${esc(k)}</i>`).join('')}${kindsOf(c, o.bad).map(k => `<i class="pb">${esc(k)}</i>`).join('')}</span>`;
+  return `<span class="m${o.own || ''}${G.S.light[c] ? ' j' : ''}${G.robbed.has(c) ? ' got' : ''}">${esc(nm(c))}${o.small ? `<small>${esc(D.herbs[c].k)}</small>` : ''}${ribTags(c)}${kindsOf(c, o.good).map(k => `<i class="pg">${esc(k)}</i>`).join('')}${kindsOf(c, o.bad).map(k => `<i class="pb">${esc(k)}</i>`).join('')}</span>`;
 }
 
 // ---------- 저장 ----------
 const KEY = 'yakhwatu.v1', PURSE = 50;
-let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, mode: 2, room: 0, sound: true, buzz: true, seen: false, seen2: false, it: {}, six: [], last6: -1, aBelow: false };
+let db = { v: 1, money: PURSE, rounds: 0, wins: 0, loans: 0, taste: 0, mode: 2, room: 0, sound: true, buzz: true, seen: false, seen2: false, seen3: false, it: {}, six: [], last6: -1, aBelow: false };
 function load(extra) {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
@@ -1328,7 +1513,9 @@ function auInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
   try {
     const C = window.AudioContext || window.webkitAudioContext;
-    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .6; AU.out.connect(AU.ctx.destination);
+    AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = .6;
+    try { const lim = AU.ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; AU.out.connect(lim); lim.connect(AU.ctx.destination); }      // 큰 사건은 소리를 여럿 겹친다. 넘치지 않게 누른다
+    catch (e) { AU.out.connect(AU.ctx.destination); }
     const n = AU.ctx.sampleRate * .3, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     AU.noise = b;
@@ -1405,12 +1592,38 @@ const SFX = {
     if (!rec(SWEEP, { vol: .65, rate: .9 })) return OLD.lose();
     rec(['coin2'], { dly: .22, vol: .35, rate: .82 }); [392, 330, 262].forEach((f, i) => tone(f, .1 + i * .14, .25, 'triangle', .12));
   },
-  deal: () => { if (!rec(['shuf'], { vol: .9 })) return; for (let i = 0; i < 4; i++) rec(TAP, { dly: .66 + i * .075, vol: .35 + i * .05 }); }   // 판 시작: 섞고 돌린다
+  deal: () => { if (!rec(['shuf'], { vol: .9 })) return; for (let i = 0; i < 4; i++) rec(TAP, { dly: .66 + i * .075, vol: .35 + i * .05 }); },   // 판 시작: 섞고 돌린다
+  // ---------- 고스톱의 사건: 여러 벌을 겹쳐 크게 ----------
+  jjok: () => { if (!rec(SLAP, { vol: 1, rate: 1.22 })) return OLD.take(); rec(['pick'], { dly: .07, vol: .9, rate: 1.5 }); tone(1245, .07, .07, 'sine', .16, 2490); rec(['coin2'], { dly: .2, vol: .6, rate: 1.1 }); },      // 쪽: 착, 쪽(높게 튄다), 짤랑
+  ttadak: () => { if (!rec(SLAP, { vol: 1, rate: .94 })) return OLD.full(); rec(SLAP, { dly: .075, vol: 1, rate: 1.1 }); rec(['thud'], { dly: .11, vol: .7, rate: .7 }); tone(147, .11, .2, 'sine', .2, 73); rec(SWEEP, { dly: .29, vol: .55 }); rec(['coin1'], { dly: .5, vol: .75 }); [784, 1175].forEach((f, i) => tone(f, .08 + i * .075, .12, 'triangle', .12)); },   // 따닥: 같은 세기로 두 번, 쿵 하고 내려앉은 뒤 쓸어 온다
+  sseul: () => { if (!rec(SWEEP, { vol: .9, rate: .8 })) return OLD.full(); rec(SWEEP, { dly: .14, vol: .8, rate: 1.05 }); hiss(0, .42, .35, 2600); rec(SLAP, { dly: .34, vol: 1, rate: .9 }); rec(['coin1'], { dly: .46, vol: .8 }); },   // 쓸: 길게 쓸고 턱
+  ppeok: () => { if (!rec(['thud'], { vol: 1, rate: .72 })) return OLD.bad(); rec(SLAP, { vol: .9, rate: .7 }); rec(['thud'], { dly: .13, vol: .8, rate: .6 }); tone(196, .02, .55, 'triangle', .2, 62); tone(98, .02, .5, 'sine', .28, 41); },   // 뻑: 낮고 둔하게 주저앉는다
+  eat: () => {                                                                                 // 뻑 먹기: 착 착 쾅, 쓸어 오고 엽전이 쏟아진다
+    if (!rec(SLAP, { vol: .8, rate: .95 })) return OLD.full();
+    rec(SLAP, { dly: .09, vol: .9, rate: 1.02 }); rec(SLAP, { dly: .18, vol: 1, rate: .86 }); rec(SWEEP, { dly: .3, vol: .6 }); rec(['coin1'], { dly: .46, vol: .85 }); rec(['coin2'], { dly: .7, vol: .6 });
+    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3 + i * .07, .2, 'sine', .1));
+  },
+  shake: () => {                                                                               // 흔들기: 손안에서 달그락거리다 탁
+    if (!rec(['shuf'], { vol: .9, rate: 1.5 })) return OLD.go();
+    for (let i = 0; i < 7; i++) rec(TAP, { dly: i * .055, vol: .4 + i * .06, rate: 1.1 + i * .03 });
+    rec(SLAP, { dly: .44, vol: 1, rate: .9 }); tone(330, 0, .42, 'triangle', .1, 880);
+  },
+  bomb: () => {                                                                                // 폭탄: 탁 탁 탁, 쿠웅(낮은 울림과 터지는 소리), 엽전
+    if (!rec(SLAP, { vol: 1, rate: .86 })) return OLD.full();
+    rec(SLAP, { dly: .06, vol: 1, rate: .94 }); rec(SLAP, { dly: .12, vol: 1, rate: 1.02 }); rec(['thud'], { dly: .2, vol: 1, rate: .55 });
+    tone(110, .2, .75, 'sine', .42, 34); tone(70, .2, .5, 'triangle', .25, 30); hiss(.2, .5, .5, 260); hiss(.22, .22, .3, 3200);
+    rec(SWEEP, { dly: .5, vol: .6 }); rec(['coin1'], { dly: .68, vol: .8 });
+  },
+  chong: () => { SFX.bomb(); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .7 + i * .09, .3, 'triangle', .12)); rec(['coin1'], { dly: 1, vol: .9 }); rec(['coin2'], { dly: 1.3, vol: .7 }); },
+  shakeNo: () => { if (!rec(['thud'], { vol: .8 })) return OLD.wrong(); rec(['thud'], { dly: .12, vol: .6, rate: .8 }); tone(175, .03, .35, 'triangle', .14, 98); },      // 헛흔들기
+  oppBig: () => { if (!rec(SLAP, { vol: .7, rate: .9 })) return OLD.take(); rec(SLAP, { dly: .08, vol: .6, rate: 1.05 }); rec(SWEEP, { dly: .22, vol: .4, rate: .9 }); tone(233, .1, .3, 'triangle', .08, 175); },   // 상대의 쪽 · 따닥 · 쓸 · 뻑 먹기
+  oppBomb: () => { if (!rec(SLAP, { vol: .7, rate: .86 })) return OLD.bad(); rec(SLAP, { dly: .06, vol: .7, rate: .94 }); rec(SLAP, { dly: .12, vol: .7, rate: 1.02 }); rec(['thud'], { dly: .2, vol: .8, rate: .55 }); tone(110, .2, .6, 'sine', .3, 34); hiss(.2, .4, .3, 260); },
+  robbed: dly => { rec(SWEEP, { dly, vol: .6, rate: 1.3 }); tone(392, dly + .04, .22, 'triangle', .1, 196); }      // 내 패를 뺏김: 쓱 빠져나간다
 };
 
 // ---------- 손맛(진동) ----------
 // 떨림의 악보는 feel.js(FEEL), 떠는 일은 ../kit/grain.js(GR)가 한다. 소리와 같은 박자다. 내가 한 일은 컨트롤러가 짚고 있던 패 쪽 손에 조금 더 온다.
-const NEAR = { pick: .9, slap: .5, take: .5, big: .5, missed: .5, wrong: .5, bad: .5 };
+const NEAR = { pick: .9, slap: .5, take: .5, big: .5, missed: .5, wrong: .5, bad: .5, jjok: .5, ttadak: .5, ppeok: .5, eat: .5, shakeNo: .5 };
 let felt = 0;
 function feel(name, dly = 0) {
   if (!db.buzz) return;
@@ -1420,8 +1633,37 @@ function feel(name, dly = 0) {
 }
 
 // ---------- 상태 ----------
-const G = { S: null, sel: null, known: new Set(), met: new Set(), wr: new Set(), firsts: [], peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, ovKeys: null, ovId: '', ovTab: 0 };
+const G = { S: null, sel: null, known: new Set(), met: new Set(), wr: new Set(), firsts: [], peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, log: [], logN: -1, shk: null, robbed: new Set(), big: false, ovKeys: null, ovId: '', ovTab: 0 };
 const myTurn = () => G.S && !G.S.over && G.S.turn === 0 && !G.busy;
+
+// ---------- 기록 ----------
+// 손패 위에 떴다 지나가는 글(누가 무엇을 먹었는지 · 헛손질 · 놓친 짝 · 붙거나 깎인 점수)을 그 판 동안 차례대로 모아 둔다.
+// 넓은 창에서는 오른쪽 칸에 늘 보이고(머리줄의 「기록」으로 접는다), 좁은 창 · 휴대폰에서는 「기록」을 누르면 창으로 뜬다.
+const LOGW = '(min-width:1100px) and (min-height:560px)';          // style.css 의 기록 칸 조건과 같은 값
+const logWide = () => matchMedia(LOGW).matches;
+function logAdd(who, html, news, kind) { G.log.push({ who, html, news: news || '', kind: kind || '', turn: G.S ? G.S.turn : 0 }); }
+function logHtml() {
+  return G.log.map((e, i) => {
+    const head = !i || G.log[i - 1].who !== e.who;
+    return `<div class="lg w${e.who < 0 ? 'x' : e.who}${e.kind ? ' ' + e.kind : ''}${head ? ' hd' : ''}">${head && e.who >= 0 ? `<span class="lf">${WHO[e.who].f}</span><b class="ln">${esc(WHO[e.who].n)}</b>` : ''}<p>${e.html}</p>${e.news ? `<p class="lnw">${e.news}</p>` : ''}</div>`;
+  }).join('') || '<p class="fine">아직 기록이 없어.</p>';
+}
+function logDraw() {
+  document.body.classList.toggle('logon', !db.logOff);
+  const b = $('btnLog'); if (b) b.classList.toggle('on', !db.logOff && logWide());
+  if (G.logN === G.log.length) return;
+  G.logN = G.log.length;
+  const el = $('logList'); el.innerHTML = logHtml(); el.scrollTop = el.scrollHeight;          // 새 줄이 아래에 붙고, 늘 맨 아래가 보인다
+}
+function ovLog() {
+  openOv(`<h2>이번 판 기록</h2><div class="loglist">${logHtml()}</div>
+    <div class="next">${PADV}<span class="keyonly"></span><button class="big" data-act="close">닫기${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv }, 'log');
+  $('ovBody').scrollTop = $('ovBody').scrollHeight;
+}
+function logToggle() {
+  if (!logWide()) return ovLog();
+  db.logOff = !db.logOff; save(); G.logN = -1; render();
+}
 
 // 약군 이름표: 뜻으로 끊어 두 줄. 세 글자는 한 줄, 다섯 글자는 둘 + 셋(發散 / 風寒藥), 일곱 글자는 셋 + 넷(澁精縮尿 / 止帶藥만 넷 + 셋)
 const cutGroup = h => h.length < 4 ? [h] : h.length < 6 ? [h.slice(0, 2), h.slice(2)] : h[3] === '尿' ? [h.slice(0, 4), h.slice(4)] : [h.slice(0, 3), h.slice(3)];
@@ -1430,10 +1672,10 @@ const emHtml = h => `<em${h.length >= 6 ? ' class="lg"' : ''}>${cutGroup(h).map(
 function cardHtml(c, o) {
   o = o || {};
   const h = D.herbs[c], show = o.show || G.known.has(c) || (o.hand && G.peek), cats = show ? catsOf(c) : [], lit = show && G.S.light[c];
-  const cls = ['card', 'l' + Math.min(5, h.h.length), show ? 'show' : '', cats.length ? 'hasrb' : '', lit ? 'lit' : '', o.cls || '', G.flash[c] || ''].filter(Boolean).join(' ');
+  const cls = ['card', 'l' + Math.min(5, h.h.length), show ? 'show' : '', cats.length ? 'hasrb' : '', lit ? 'lit' : '', G.S.lock[c] ? 'lock' : '', o.cls || '', G.flash[c] || ''].filter(Boolean).join(' ');
   const tag = o.btn === false ? 'div' : 'button';
   const rb = cats.length ? `<span class="rb">${cats.map(ct => { const t = ribText(c, ct); return `<u class="c${ct}${t.length > 3 || cats.length > 1 ? ' lg' : ''}">${esc(t)}</u>`; }).join('')}</span>` : '';
-  return `<${tag} class="${cls}" data-c="${c}"${o.dis && tag === 'button' ? ' disabled' : ''}>${rb}${lit ? '<span class="lt">光</span>' : ''}<b>${esc(h.h)}</b><i>${esc(h.k)}</i>${emHtml(grp(c).h)}</${tag}>`;
+  return `<${tag} class="${cls}" data-c="${c}"${o.dis && tag === 'button' ? ' disabled' : ''}>${rb}${lit ? '<span class="lt">光</span>' : ''}${G.S.lock[c] ? '<span class="lk">뻑</span>' : ''}<b>${esc(h.h)}</b><i>${esc(h.k)}</i>${emHtml(grp(c).h)}</${tag}>`;
 }
 function pileHtml(who) {
   const S = G.S, pile = S.piles[who], sc = YK.score(S, who);
@@ -1446,7 +1688,8 @@ function prompt() {
   const S = G.S;
   if (S.over) return '';
   if (S.turn !== 0) return `${WHO[S.turn].n}의 차례야.`;
-  if (S.phase === 'flip') return `더미에서 <b>${hk(S.flip)}</b>${pt(S.flip, '이')} 나왔어. 짝이 되는 바닥 패를 짚어 <span class="ways">(${WAYS})</span>. 없으면 「짝 없음」.`;
+  if (G.shk) return `<b>흔들기</b>: 같은 약군 석 장을 골라. 바닥의 넷째 장을 짚으면 <b>폭탄</b>, 넉 장이면 <b>총통</b>. <span class="ways">틀리면 −${S.R.fine}점</span>`;
+  if (S.phase === 'flip') return `${S.solo ? '손패가 없어 뒤집기만 해. ' : ''}더미에서 <b>${hk(S.flip)}</b>${pt(S.flip, '이')} 나왔어. 짝이 되는 바닥 패를 짚어 <span class="ways">(${WAYS})</span>. 없으면 「짝 없음」.`;
   if (S.phase === 'play') return G.sel === null ? '네 차례야. 손패 한 장을 골라.' : `<b>${hk(G.sel)}</b>${pt(G.sel, '과')} 짝이 되는 바닥 패를 짚어 <span class="ways">(${WAYS})</span>. 없으면 「짝 없음 · 내려놓기」.`;
   return '';
 }
@@ -1461,11 +1704,11 @@ function render() {
   for (let i = 1; i < WHO.length; i++) {                         // 거간들의 칸(넷이 칠 때는 셋이 나란히)
     const box = $(i === 1 ? 'opp' : 'opp' + i); box.hidden = i >= S.n; if (i >= S.n) continue;
     box.classList.toggle('turn', !S.over && S.turn === i);
-    $(i === 1 ? 'oppHand' : 'oppHand' + i).innerHTML = `<span>손패 ${S.hands[i].length} · 먹은${S.n > 2 ? '<i class="wide"> 패</i>' : ' 패'} ${S.piles[i].length}</span><span>光 ${sc[i].lights} · 띠 ${dots(sc[i].dan)}</span>`;
+    $(i === 1 ? 'oppHand' : 'oppHand' + i).innerHTML = `${S.n > 2 ? shkTag(i) : ''}<span>손패 ${S.hands[i].length} · 먹은${S.n > 2 ? '<i class="wide"> 패</i>' : ' 패'} ${S.piles[i].length}</span><span>光 ${sc[i].lights} · 띠 ${dots(sc[i].dan)}</span>${S.n > 2 ? '' : shkTag(i)}`;
     $('pts' + i).textContent = sc[i].total + '점'; $('pile' + i).innerHTML = pileHtml(i);
   }
   $('mine').classList.toggle('turn', !S.over && S.turn === 0);
-  $('myNote').innerHTML = `<span>먹은 패 ${S.piles[0].length}</span><span>光 ${sc[0].lights} · 띠 ${dots(sc[0].dan)}</span>`;
+  $('myNote').innerHTML = `<span>먹은 패 ${S.piles[0].length}</span><span>光 ${sc[0].lights} · 띠 ${dots(sc[0].dan)}</span>${shkTag(0)}`;
   $('pts0').textContent = sc[0].total + '점';
   $('pile0').innerHTML = pileHtml(0);
   $('stockN').textContent = `더미 ${S.stock.length}장`; $('stock').style.visibility = S.stock.length ? 'visible' : 'hidden';
@@ -1474,17 +1717,31 @@ function render() {
   const fl = $('flipBox').firstElementChild, gone = performance.now() - G.turnT;      // 뒤집은 패는 소리와 같은 때에 넘어가며 나타난다. 그사이 화면을 다시 그려도 이어서 돈다
   if (fl && !FAST && gone < FLIP_AT * 1000 + 160) { fl.classList.add('turn'); fl.style.animationDelay = Math.round(FLIP_AT * 1000 - gone) + 'ms'; }
   if (me) { S.hands[0].forEach(c => G.met.add(c)); S.floor.forEach(c => G.met.add(c)); if (S.flip !== null) G.met.add(S.flip); }      // 내 차례에 내 앞에 있던 패(장부의 「깔렸는데 못 이음」)
-  const canFloor = me && (S.phase === 'flip' || (S.phase === 'play' && G.sel !== null));
+  if (!me || S.phase !== 'play') G.shk = null;
+  const shk = G.shk, canFloor = me && (S.phase === 'flip' || (S.phase === 'play' && (shk ? shk.size === 3 : G.sel !== null)));
   $('floor').innerHTML = S.floor.map(c => cardHtml(c, { show: label, dis: !canFloor })).join('');
-  $('hand').innerHTML = S.hands[0].map(c => cardHtml(c, { hand: true, cls: c === G.sel ? 'sel' : '', dis: !(me && S.phase === 'play') })).join('');
-  const put = $('btnPut'); put.disabled = !canFloor; put.innerHTML = (S.phase === 'flip' ? '짝 없음' : '짝 없음 · 내려놓기') + '<kbd class="padonly">X</kbd>'; put.classList.toggle('go', canFloor);
-  const help = $('btnHelp'); help.disabled = !me || G.helps <= 0 || G.peek; help.innerHTML = `이름표 잠깐 보기 (${G.helps})<kbd class="padonly">Y</kbd>`;
+  $('hand').innerHTML = S.hands[0].map(c => cardHtml(c, { hand: true, cls: c === G.sel || (shk && shk.has(c)) ? 'sel' : '', dis: !(me && S.phase === 'play') })).join('');
+  const sb = $('btnShake'), sn = $('btnShakeNo'), canShake = me && S.phase === 'play' && S.R.events && S.hands[0].length >= 3;
+  sb.hidden = !S.R.events; sb.disabled = !canShake || (shk && shk.size < 3); sb.classList.toggle('go', !!(shk && shk.size >= 3));
+  sb.innerHTML = shk ? (shk.size === 4 ? '총통!' : `흔들기! (${shk.size}/3)`) : '흔들기<span class="wide"> · 폭탄</span>'; sn.hidden = !shk;
+  document.body.classList.toggle('shaking', !!shk);
+  const put = $('btnPut'); put.hidden = !!shk; put.disabled = !canFloor || !!shk; put.innerHTML = (S.phase === 'flip' ? '짝 없음' : '짝 없음 · 내려놓기') + '<kbd class="padonly">X</kbd>'; put.classList.toggle('go', canFloor);
+  const help = $('btnHelp'); help.disabled = !me || G.helps <= 0 || G.peek; help.innerHTML = `이름표 <span class="wide">잠깐 </span>보기 (${G.helps})<kbd class="padonly">Y</kbd>`;
   $('msgRes').innerHTML = G.res || ''; $('msgNews').innerHTML = G.news || ''; $('msgAsk').innerHTML = G.busy && S.turn === 0 ? '' : prompt();
+  logDraw();
   fitFloor();
   G.flash = {};
   padSync();
 }
 
+const shkTag = i => G.S.shakes[i] ? `<span class="shk">흔듦 ×${Math.pow(G.S.R.shakeX, G.S.shakes[i])}</span>` : '';
+// 큰 사건: 판 한가운데에 도장 글자가 찍히고 판이 흔들린다. 놀이는 멈추지 않는다(글자는 1초쯤 뒤에 스스로 사라진다)
+function boom(txt, tone, big) {
+  const el = $('boom'), sc = $('scrGame'); if (!el) return;
+  el.textContent = txt; el.className = ''; sc.classList.remove('quake', 'quake2'); void el.offsetWidth;
+  el.className = 'on ' + tone + (big ? ' big' : ''); if (!FAST) sc.classList.add(big ? 'quake2' : 'quake');
+  clearTimeout(boom.t); boom.t = setTimeout(() => { el.className = ''; sc.classList.remove('quake', 'quake2'); }, 1150);
+}
 // 바닥 패를 자리가 허락하는 만큼 크게. 줄 수를 바꿔 가며 가장 커지는 칸 수를 고른다.
 // 패가 몇 장 늘고 주는 것 · 쪽지가 뜨고 지는 것으로는 크기가 바뀌지 않게, 열네 장(휴대폰은 열 장)까지는 같은 크기로 두고 글 칸은 가장 낮을 때의 높이로 셈한다.
 function fitFloor() {
@@ -1499,7 +1756,7 @@ function fitFloor() {
   for (let c = 3; c <= 12; c++) { const rows = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, (H - gap * (rows - 1)) / rows / 1.5, base * 1.4); if (w > best + .5) { best = w; cols = c; } }
   fl.style.setProperty('--cw', Math.max(best, Math.min(base, 46)).toFixed(1) + 'px'); fl.style.setProperty('--ch', 'calc(var(--cw) * 1.5)'); fl.style.setProperty('--cols', cols || 7);
 }
-addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) fitFloor(); });
+addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) { logDraw(); fitFloor(); } });
 
 // 이 짝을 먹으면 나쁜 짝이 새로 생기는가(일부러 피한 것을 「놓쳤다」고 하지 않으려고)
 const poison = (who, a, b) => { const S = G.S, have = new Set(S.piles[who].concat([a, b])); return D.bad.some(x => have.has(x.a) && have.has(x.b) && [a, b].some(c => c === x.a || c === x.b)); };
@@ -1530,8 +1787,39 @@ const stWhy = (r, cs) => r.why.g ? cs.map(stG) : r.why.dan.length ? cs.map(c => 
 
 // 한 수의 결과를 글 · 소리 · 진동으로
 const FLIP_AT = .34;                                              // 내려친 뒤 이만큼(초) 있다가 더미의 패가 뒤집힌다(style.css 의 .card.turn 과 같은 값)
-function note(who, r) {
-  const S = G.S, mine = who === 0, by = mine ? '' : sub(who, '이') + ' ';
+const EVN = { jjok: '쪽', ttadak: '따닥', sseul: '쓸', eat: '뻑 먹기', eatOwn: '자뻑', bomb: '폭탄' };
+const EVS = { jjok: () => { SFX.jjok(); feel('jjok'); }, ttadak: () => { SFX.ttadak(); feel('ttadak'); }, sseul: () => { SFX.sseul(); feel('sseul'); }, eat: () => { SFX.eat(); feel('eat'); }, eatOwn: () => { SFX.eat(); feel('eat'); }, bomb: () => { SFX.bomb(); feel('bomb'); } };
+// 사건의 이름과 뺏은 패를 글로. 뺏긴 패는 이름표가 드러나고, 먹은 패 칸에서 잠깐 빛난다
+function evHtml(who, evs) {
+  const mine = who === 0;
+  return evs.map(e => {
+    const rb = e.robbed; rb.forEach(x => { G.known.add(x.card); G.robbed.add(x.card); });
+    const whose = x => x.from === 0 ? '네' : esc(WHO[x.from].s) + '의', last = rb.length ? rb[rb.length - 1].card : null;
+    return ` <span class="evn">${EVN[e.kind]}!</span> ` + (rb.length ? rb.map(x => `${whose(x)} <b>${esc(nm(x.card))}</b>`).join(' · ') + pt(last, '을') + (mine ? ' 뺏어 왔어.' : ' 뺏어 갔어.') : '뺏을 맨 패가 없었어.');
+  }).join('');
+}
+// 사건의 소리 · 떨림 · 도장. 내 것은 크게, 상대 것은 판이 울리는 만큼. 내 패를 뺏기면 쓱 빠져나가는 소리가 뒤따른다
+function evFx(who, evs) {
+  const mine = who === 0, e = evs[evs.length - 1], big = evs.length > 1 || e.kind !== 'jjok';
+  G.big = true;
+  if (mine) EVS[e.kind](); else if (e.kind === 'bomb') { SFX.oppBomb(); feel('oppBomb'); } else { SFX.oppBig(); feel('oppBig'); }
+  if (!mine && evs.some(x => x.robbed.some(y => y.from === 0))) { SFX.robbed(.38); feel('robbed', 380); }
+  boom(evs.map(x => EVN[x.kind]).join(' · '), mine ? 'good' : 'opp', big);
+}
+function note(who, r, flip) {
+  const S = G.S, mine = who === 0, by = mine ? '' : sub(who, '이') + ' ', evs = (r.ev || []).filter(e => e.kind !== 'ppeok');
+  G.robbed = new Set(); G.big = false;
+  if (r.ppeok) {                                                  // 뻑: 먹었던 두 장과 뒤집은 패가 바닥에 묶인다
+    const cs = r.ppeok.cards, g = D.groups[r.ppeok.g];
+    cs.forEach(c => { G.known.add(c); G.flash[c] = 'miss'; });
+    G.news = ''; G.big = true;
+    G.res = `<span class="bad">${by}뻑!</span> ${cs.map(c => esc(nm(c))).join(' · ')} = <b>${esc(g.h)}</b>(${esc(g.k)}). 석 장이 바닥에 묶였어. 넷째 장을 내면 다 가져가.`;
+    SFX.ppeok(); feel(mine ? 'ppeok' : 'oppPpeok'); boom('뻑', mine ? 'bad' : 'opp', true);
+    ST.show(cs.map(stG));
+    logAdd(who, `<i class="sr">더미</i> ${G.res}`, '', mine ? 'bd' : 'ev');
+    if (mine) G.peeked = false;
+    return;
+  }
   const read = G.peeked || (r.took.length > 1 && r.took.slice(0, 2).every(c => G.known.has(c)));      // 이름표를 보고 낸 수는 통계에 도움으로 남는다
   G.news = '';
   if (r.took.length) {
@@ -1540,10 +1828,11 @@ function note(who, r) {
     let why;
     if (r.why.g) { const g = D.groups[r.g]; why = `= <b>${esc(g.h)}</b>(${esc(g.k)})` + (r.full ? ' · 다 모았어!' : r.sweep ? ' · 한꺼번에!' : ''); }
     else why = '· ' + r.why.dan.map(ct => `<b>띠끼리</b> (${esc(ribText(r.card, ct))} · ${esc(ribText(t, ct))} = ${esc(danName(ct))})`).concat(r.why.light ? [`<b>光끼리</b> (둘 다 ${esc(six.h)} 引經藥)`] : []).join(' · ');
-    G.res = `<span class="${mine ? 'good' : ''}">${mine ? '먹었다!' : by + '먹었어.'}</span> ${r.took.map(c => esc(nm(c))).join(' · ')} ${why}`;
+    G.res = `<span class="${mine ? 'good' : ''}">${mine ? '먹었다!' : by + '먹었어.'}</span> ${r.took.map(c => esc(nm(c))).join(' · ')} ${why}` + evHtml(who, evs);
     G.news = newsHtml(r);
     const big = r.full || r.news.some(i => i.kind === 'dan' || i.kind === 'chan' || i.kind === 'good');
-    if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); feel(mine ? 'bad' : 'oppTake'); }
+    if (evs.length) evFx(who, evs);
+    else if (r.news.some(i => i.kind === 'bad')) { SFX.bad(); feel(mine ? 'bad' : 'oppTake'); }
     else if (big) { SFX.full(); feel(mine ? 'big' : 'oppTake'); } else { SFX.take(); feel(mine ? 'take' : 'oppTake'); }
     if (mine) r.took.slice(0, 2).forEach(c => mark(c, read ? 'h' : 'd'));
     const pair = stWhy(r, r.took.slice(0, 2));
@@ -1569,8 +1858,57 @@ function note(who, r) {
       ST.ask(w.dan.length ? { wrong: [stD(c, w.dan[0])], shown: [stD(x, w.dan[0])], hint: G.peeked, q: nm(c), a: '내려놓음' } : { wrong: [stL(c)], shown: [stL(x)], hint: G.peeked, q: nm(c), a: '내려놓음' });
     } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); feel('slap'); }
   }
+  // 기록 칸: 손패로 낸 것인지 더미에서 뒤집힌 것인지, 낸 패 이름, 먹은 뒤의 점수를 덧붙인다
+  const bare = !r.took.length && !r.wrong;
+  logAdd(who, `<i class="sr">${flip ? '더미' : '손패'}</i> ${bare && mine ? `<b>${esc(nm(r.card))}</b>${pt(r.card, '을')} ` : ''}${G.res}${r.took.length ? ` <u class="sc">${mine ? '내' : esc(WHO[who].s)} 점수 ${YK.score(S, who).total}점</u>` : ''}`,
+    G.news, evs.length ? (mine ? 'ev' : 'evo') : r.took.length ? (r.news.some(i => i.kind === 'bad') ? 'mn' : 'tk') : r.wrong || (mine && (r.could.length || r.also.length) && /class="bad"/.test(G.res)) ? 'bd' : '');
   if (S.phase === 'flip') { SFX.flip(FLIP_AT); if (mine) feel('flip', FLIP_AT * 1000); }      // 낸 다음에는 더미에서 한 장이 뒤집힌다
   if (mine && S.phase !== 'flip') G.peeked = false;                                          // 도움(패 엿보기)은 그 차례의 기록에만 남는다
+}
+
+// 흔들기 · 폭탄 · 총통의 결과를 글 · 소리 · 진동으로
+function noteShake(who, r) {
+  const S = G.S, mine = who === 0, by = mine ? '' : sub(who, '이') + ' ', names = cs => cs.map(c => esc(nm(c))).join(' · ');
+  G.robbed = new Set(); G.big = false; G.news = '';
+  if (r.again) { G.res = '그 약군은 이미 흔들었어.'; return; }
+  const read = G.peeked;
+  if (!r.ok) {                                                    // 헛흔들기: 고른 패의 약군이 드러난다
+    const cs = r.cards.concat(r.target === null || r.target === undefined ? [] : [r.target]);
+    cs.forEach(c => { G.known.add(c); G.flash[c] = 'miss'; });
+    G.res = `<span class="bad">${by}헛흔들기 −${S.R.fine}점.</span> 같은 약군이 아니야: ${cs.map(c => `${esc(nm(c))}${pt(c, '은')} <b>${esc(grp(c).h)}</b>`).join(', ')}.`;
+    SFX.shakeNo(); feel('shakeNo');
+    if (mine) { cs.forEach(c => mark(c, 'w')); const b = cs.find(c => S.gOf[c] !== S.gOf[cs[0]]); S.slips.push({ kind: 'wrong', a: cs[0], b: b === undefined ? cs[1] : b }); ST.ask({ wrong: cs.map(stG), hint: read, q: nm(cs[0]), a: '흔들기' }); }
+    logAdd(who, G.res, '', 'bd');
+    return;
+  }
+  const g = D.groups[r.g], is = `= <b>${esc(g.h)}</b>(${esc(g.k)})`, x2 = `이기면 <b>${S.R.shakeX}배</b>`;
+  (r.took || r.cards).forEach(c => G.known.add(c));
+  if (mine) { r.cards.forEach(c => mark(c, read ? 'h' : 'd')); ST.ask({ right: r.cards.map(stG), hint: read, q: nm(r.cards[0]), a: EVN[r.kind] || (r.kind === 'chong' ? '총통' : '흔들기') }); } else ST.show(r.cards.map(stG));
+  G.big = true;
+  if (r.kind === 'shake') {
+    G.res = `<span class="${mine ? 'good' : 'bad'}">${by}흔들었${mine ? '다!' : '어.'}</span> ${names(r.cards)} ${is}. ${mine ? x2 + '.' : sub(who, '이') + ' ' + x2 + '로 받아 가.'}`;
+    SFX.shake(); feel(mine ? 'shake' : 'oppBig'); boom('흔들기', mine ? 'good' : 'opp', false);
+  } else if (r.kind === 'bomb') {
+    G.res = `<span class="${mine ? 'good' : 'bad'}">${by}폭탄!</span> ${names(r.cards)} + ${esc(nm(r.target))} ${is}.` + evHtml(who, r.ev).replace(/ <span class="evn">폭탄!<\/span>/, '') + ` ${x2}.`;
+    G.news = newsHtml(r);
+    if (mine) { SFX.bomb(); feel('bomb'); } else { SFX.oppBomb(); feel('oppBomb'); if (r.ev.some(e => e.robbed.some(y => y.from === 0))) { SFX.robbed(.5); feel('robbed', 500); } }
+    boom('폭탄', mine ? 'good' : 'opp', true);
+    SFX.flip(FLIP_AT);
+  } else {
+    G.res = `<span class="${mine ? 'good' : 'bad'}">${by}총통!</span> ${names(r.cards)} ${is}. 넉 장을 다 들어서 그 자리에서 ${S.R.chong}점으로 났어.`;
+    if (mine) { SFX.chong(); feel('chong'); } else { SFX.oppBomb(); feel('oppBomb'); }
+    boom('총통', mine ? 'good' : 'opp', true);
+  }
+  logAdd(who, `<i class="sr">손패</i> ${G.res}`, G.news, mine ? 'ev' : 'evo');
+  if (mine) G.peeked = false;
+}
+function doShake(target) {
+  const S = G.S; if (!myTurn() || S.phase !== 'play' || !G.shk || G.shk.size < 3) return;
+  const cards = [...G.shk]; G.shk = null; G.sel = null; G.busy = true;
+  const r = YK.shake(S, 0, cards.length === 4 ? cards : cards.slice(0, 3), cards.length === 4 ? null : target);
+  noteShake(0, r);
+  if (r.ok && r.kind !== 'shake') return advance();
+  G.busy = false; render();
 }
 
 // ---------- 차례 진행 ----------
@@ -1580,24 +1918,42 @@ async function advance() {
   if (S.over) { await wait(1000); if (run === G.run) ovEnd(); return; }
   if (S.turn === 0) {
     if (S.phase === 'go') { await wait(500); if (run === G.run) ovGo(); return; }
+    if (YK.forced(S)) {                                           // 뻑은 짚을 것 없이 난다
+      G.busy = true; render(); await wait(FLIP_AT * 1000 + 420); if (run !== G.run) return;
+      note(0, YK.resolve(S, 0, null), true); return advance();
+    }
+    if (S.solo === 1) { S.solo = 2; SFX.flip(0); feel('flip'); }      // 폭탄 뒤에 손패가 먼저 떨어지면 뒤집기만 한다
     G.busy = false; render(); return;
   }
   const w = S.turn, T = S.n > 2 ? [1300, 800, 650] : [1800, 1100, 900];      // 넷이 칠 때는 거간 셋이 이어 두니 조금 빠르게
   G.busy = true; render();
-  await wait(G.news ? T[0] : S.phase === 'play' ? T[1] : T[2]); if (run !== G.run) return;      // 읽을 쪽지가 있으면 조금 더 기다린다
-  if (S.phase === 'play') { const m = YK.aiPlay(S, w); note(w, YK.play(S, w, m.card, m.target)); }
-  else if (S.phase === 'flip') { note(w, YK.resolve(S, w, YK.aiFlip(S, w))); }
-  else if (S.phase === 'go') { const go = YK.aiGo(S, w); YK.decide(S, w, go); G.news = ''; G.res = go ? `<span class="bad">${WHO[w].s}: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.` : `<span class="bad">${WHO[w].s}: 스톱!</span>`; if (go) { SFX.go(); feel('oppGo'); } }
+  await wait(G.news || G.big ? T[0] : S.phase === 'play' ? T[1] : T[2]); if (run !== G.run) return;      // 읽을 쪽지가 있으면 조금 더 기다린다
+  if (S.phase === 'play') {
+    const sh = YK.aiShake(S, w);
+    if (sh) {                                                     // 거간도 흔든다. 폭탄 · 총통이면 그것으로 낸 것이다
+      const a = YK.shake(S, w, sh.cards, sh.target); noteShake(w, a);
+      if (a.ok && a.kind !== 'shake') return advance();
+      render(); await wait(T[1]); if (run !== G.run) return;
+    }
+    const m = YK.aiPlay(S, w); note(w, YK.play(S, w, m.card, m.target), false);
+  }
+  else if (S.phase === 'flip') { note(w, YK.resolve(S, w, YK.aiFlip(S, w)), true); }
+  else if (S.phase === 'go') { const go = YK.aiGo(S, w); YK.decide(S, w, go); G.news = ''; G.res = go ? `<span class="bad">${WHO[w].s}: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.` : `<span class="bad">${WHO[w].s}: 스톱!</span>`; logAdd(w, G.res, '', 'go'); if (go) { SFX.go(); feel('oppGo'); } }
   return advance();
 }
 function pickHand(c) {
   if (!myTurn() || G.S.phase !== 'play') return;
+  if (G.shk) {                                                    // 흔들 석 장(총통은 넉 장)을 고르는 중
+    if (G.shk.has(c)) G.shk.delete(c); else if (G.shk.size < 4) G.shk.add(c); else return;
+    SFX.pick(); feel('pick'); render(); return;
+  }
   G.sel = G.sel === c ? null : c; G.res = ''; G.news = ''; SFX.pick(); feel('pick'); render();
 }
 function pickFloor(t) {
   const S = G.S; if (!myTurn()) return;
-  if (S.phase === 'play' && G.sel !== null) { const c = G.sel; G.sel = null; G.busy = true; note(0, YK.play(S, 0, c, t)); advance(); }
-  else if (S.phase === 'flip') { G.busy = true; note(0, YK.resolve(S, 0, t)); advance(); }
+  if (S.phase === 'play' && G.shk) { if (t !== null && G.shk.size === 3) doShake(t); return; }
+  if (S.phase === 'play' && G.sel !== null) { const c = G.sel; G.sel = null; G.busy = true; note(0, YK.play(S, 0, c, t), false); advance(); }
+  else if (S.phase === 'flip') { G.busy = true; note(0, YK.resolve(S, 0, t), true); advance(); }
 }
 function useHelp() {
   if (!myTurn() || G.helps <= 0 || G.peek) return;
@@ -1606,13 +1962,14 @@ function useHelp() {
 }
 function startRound() {
   auInit(); closeOv();
-  GR.stop(); G.run++; G.sel = null; G.known = new Set(); G.met = new Set(); G.wr = new Set(); G.firsts = []; G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
+  GR.stop(); G.run++; G.sel = null; G.known = new Set(); G.met = new Set(); G.wr = new Set(); G.firsts = []; G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; G.log = []; G.logN = -1; G.shk = null; G.robbed = new Set(); G.big = false; PAD.hi = 0;
   const seed = (Date.now() ^ (db.rounds * 2654435761)) >>> 0;
   const S = G.S = YK.newRound(D, FAST && window.__seed ? window.__seed : seed, { taste: db.taste, first: G.first, stake: G.stake, need: need(), six: nextSix(), players: db.mode, room: roomNow() });
   const six = D.six[S.six];
   G.res = `이번 판의 <b>光</b>은 <b>${esc(six.h)}</b> 引經藥 ${S.lights.length}장이야 (${six.ch.map(i => esc(D.chans[i].h)).join(' · ')}).` + (S.focus.length ? ` 덜 이은 약재 ${S.focus.length}장을 짝과 함께 네 손패와 바닥에 놓았어.` : ''); G.news = '';
+  logAdd(-1, `<b>${db.rounds + 1}번째 판</b> · ${G.res}`);
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
-  if (!db.seen || !db.seen2) { db.seen = db.seen2 = true; save(); }
+  if (!db.seen || !db.seen2 || !db.seen3) { db.seen = db.seen2 = db.seen3 = true; save(); }
   ST.begin('hwatu', { mode: S.n > 2 ? '넷이' : '맞고', name: `${six.h} 引經藥 판`, n: db.rounds + 1, level: YK.ROOMS[S.room].name });
   SFX.deal(); feel('deal');
   advance();
@@ -1626,8 +1983,8 @@ const PADV = '<span class="fine padonly">▲▼ 글 넘기기 · B 닫기</span>
 const tallyHtml = (who, title) => { const sc = YK.score(G.S, who); return `<div><h4>${title}</h4><ul>${sc.items.map(i => `<li class="${i.pts < 0 ? 'minus' : ''}"><span>${esc(i.label)}</span><span>${i.pts > 0 ? '+' : ''}${i.pts}</span></li>`).join('') || '<li><span>아직 점수 없음</span><span></span></li>'}<li class="sum"><span>합계</span><span>${sc.total}점</span></li></ul></div>`; };
 function ovGo() {
   const S = G.S, sc = YK.score(S, 0).total, left = S.hands[0].length;
-  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; SFX.go(); feel('go'); advance(); };
-  const stop = () => { closeOv(); YK.decide(S, 0, false); advance(); };
+  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; logAdd(0, G.res, '', 'go'); SFX.go(); feel('go'); advance(); };
+  const stop = () => { closeOv(); YK.decide(S, 0, false); logAdd(0, '<span class="good">스톱!</span>', '', 'go'); advance(); };
   openOv(`<h2>${sc}점이 났어 · <span class="em">고? 스톱?</span></h2>
     <p><b>스톱</b>하면 지금 점수대로 이겨. <b>고</b>하면 판을 이어 가서 더 크게 먹을 수 있지만(고 한 번에 +1점), 그 사이 ${S.n > 2 ? '다른 사람이' : '너구리가'} 먼저 나면 두 배로 물어 줘야 해. 남은 손패 ${left}장.</p>
     <div class="tally">${tallies()}</div>
@@ -1709,8 +2066,11 @@ function ovGroups() {
 }
 function ovHow(again) {
   const R = YK.ruleOf(db.mode), R4 = YK.ruleOf(4), rooms = YK.ROOMS;
-  openOv(`<h2>${again ? '족보가 늘었어' : '놀이법'} · <span class="em">${again ? '띠 · 光 · 짝' : '약군이 화투의 달'}</span></h2>
-    ${again ? `<p>${R.cross ? '먹는 길이 둘 늘었고(띠끼리 · 光끼리) ' : ''}점수 족보가 셋 생겼어. 고 · 스톱은 이제 ${R.goMin}점부터야.</p>` : ''}
+  const GS = `<li><b>쪽 · 따닥 · 쓸.</b> 내려놓은 패를 뒤집은 패로 바로 먹으면 <b>쪽</b>, 한 차례에 손패와 뒤집은 패로 한 약군 넉 장을 다 먹으면 <b>따닥</b>, 바닥을 비우면 <b>쓸</b>. 그때마다 상대가 먹은 <b>맨 패</b>(띠 · 光 · 짝이 없는 패) 한 장을 뺏어 와.</li>
+    <li><b>뻑.</b> 손패로 두 장을 먹었는데 뒤집은 패가 또 그 약군이면 먹은 것을 도로 내놓고 석 장이 바닥에 묶여. 넷째 장을 내는 사람이 넉 장을 다 가져가며 한 장을 뺏어(제 뻑을 제가 먹으면 두 장).</li>
+    <li><b>흔들기 · 폭탄 · 총통.</b> 손패에 같은 약군 석 장이 있으면 「흔들기 · 폭탄」을 누르고 그 석 장을 골라 보여 줘. 맞으면 그 판을 이길 때 <b>${R.shakeX}배</b>. 바닥에 넷째 장이 있으면 그 패까지 짚어 <b>폭탄</b>: 넉 장을 다 먹고 한 장을 뺏고 ${R.shakeX}배, 그 뒤 두 번은 뒤집기만 해. 넉 장을 다 들었으면 넉 장을 골라 <b>총통</b>, 그 자리에서 ${R.chong}점으로 나. 틀리게 고르면 헛흔들기로 −${R.fine}점.</li>`;
+  openOv(`<h2>${again === 2 ? '고스톱 규칙이 들어왔어' : again ? '족보가 늘었어' : '놀이법'} · <span class="em">${again === 2 ? '뻑 · 따닥 · 쪽 · 쓸 · 흔들기' : again ? '띠 · 光 · 짝' : '약군이 화투의 달'}</span></h2>
+    ${again === 2 ? `<p>판을 뒤집는 사건 넷과 흔들기 · 폭탄 · 총통이 생겼어. 아래 놀이법의 <b>고스톱</b> 줄을 봐.</p>` : again ? `<p>${R.cross ? '먹는 길이 둘 늘었고(띠끼리 · 光끼리) ' : ''}점수 족보가 셋 생겼어. 고 · 스톱은 이제 ${R.goMin}점부터야.</p>` : ''}
     <ol><li>패에는 약재 이름만 적혀 있어. <b>같은 약군</b>이면 같은 달이야. 한 판에는 약군 열두어 개가 나오고, 약군마다 넉 장(작은 약군은 두 장)이야.</li>
     <li>네 차례에 <b>손패 한 장</b>을 고르고 짝이 되는 <b>바닥 패</b>를 짚으면 둘 다 먹어. 짝이 아니면 헛손질이라 손패만 바닥에 남아. 짝이 없으면 「짝 없음 · 내려놓기」. 그다음 <b>더미에서 한 장</b>이 뒤집히고, 이것도 똑같이 짚어.</li>
     ${R.cross ? '<li>짝이 되는 길은 셋이야. <b>같은 약군</b>이거나, <b>같은 빛깔 띠</b>끼리거나, <b>光</b>끼리.</li>' : '<li>짝은 <b>같은 약군</b>끼리만 돼. 띠 · 光 · 짝은 먹은 뒤의 점수야.</li>'}
@@ -1718,6 +2078,7 @@ function ovHow(again) {
     <li><b>光 = 引經藥.</b> 판마다 六經 하나(이를테면 陽明 = 手陽明大腸 · 足陽明胃)가 정해지고, 그 經의 引經藥이 그 판의 光이야. 光 한 장에 ${R.light}점, 한 經의 光을 다 모으면 덤 ${R.chan}점.</li>
     <li><b>짝 = 七情.</b> 相須 · 相使 · 相畏 · 相殺 짝을 함께 먹으면 +${R.good}점. <b>十八反 · 十九畏 · 相惡</b> 짝을 함께 먹으면 독이 들거나 효능이 깎여서 −${R.bad}점. 甘草를 먹었으면 甘遂는 피해.</li>
     <li>그 밖의 점수: 한 약군 넉 장 ${R.full4}점(석 장 ${R.three}점 · 두 장짜리 약군 ${R.full2}점) · 먹은 패 ${R.countFrom}장부터 한 장에 1점. <b>${R.goMin}점</b>이 넘으면 <b>고</b>(이어 가기)와 <b>스톱</b>(이기고 끝)을 골라. 고를 부르고 지면 두 배로 물어.</li>
+    ${GS}
     <li><b>넷이 칠 때</b>는 너구리 · 여우 · 오소리 거간과 함께 쳐. 손패가 다섯 장이고 <b>${R4.goMin}점</b>부터 고 · 스톱, 먹은 패는 ${R4.countFrom}장부터 점수야. 이기면 셋에게서 저마다 받고, 지면 이긴 사람에게 내 몫만 물어. 여우는 띠 · 光 · 짝에, 오소리는 약군에 밝아.</li>
     <li><b>자리</b>마다 점당 엽전이 달라: ${rooms.map(r => `${esc(r.name)} ${r.unit}냥`).join(' · ')}. 가진 엽전이 ${rooms.slice(1).map(r => won(r.open)).join(' · ')}냥이 되면 차례로 열리고, 모자라면 다시 닫혀. 큰 자리일수록 거간들이 패를 잘 알아.</li></ol>
     <p class="fine">띠와 光은 이름표가 보이는 패(이름표 판의 바닥 패 · 먹은 패 · 헛손질한 패)에만 보여. 어느 약재끼리 짝인지는 함께 먹었을 때 알려 줘. 처음 화면의 「족보 표」에서 포제 · 引經 · 七情 표를 통째로 볼 수 있고, 판이 끝나면 그 판의 光 · 띠 · 짝을 모두 펼쳐 보여 줘.</p>
@@ -1797,14 +2158,15 @@ document.addEventListener('click', e => {
   if (b.dataset.book !== undefined) return ovBook(+b.dataset.book);
   const a = b.dataset.act;
   if (a === 'start') {
-    if ((!db.seen || !db.seen2) && $('ov').hidden) {                      // 처음이거나 족보가 늘어난 뒤 처음이면 놀이법을 먼저 보여 준다
-      ovHow(db.seen); G.ovKeys = { Enter: startRound, Space: startRound, Escape: closeOv }; $('ovBody').querySelector('[data-act="close"]').dataset.act = 'start'; db.seen = db.seen2 = true; save(); padSync();
+    if ((!db.seen || !db.seen2 || !db.seen3) && $('ov').hidden) {                      // 처음이거나 족보가 늘어난 뒤 처음이면 놀이법을 먼저 보여 준다
+      ovHow(!db.seen ? 0 : !db.seen2 ? 1 : 2); G.ovKeys = { Enter: startRound, Space: startRound, Escape: closeOv }; $('ovBody').querySelector('[data-act="close"]').dataset.act = 'start'; db.seen = db.seen2 = db.seen3 = true; save(); padSync();
     } else startRound();
   }
   else if (a === 'how') ovHow();
   else if (a === 'book') ovBook(0);
   else if (a === 'ledger') ovLedger();
   else if (a === 'groups') ovGroups();
+  else if (a === 'log') logToggle();
   else if (a === 'close') closeOv();
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); }
   else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.slap(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
@@ -1812,6 +2174,11 @@ document.addEventListener('click', e => {
   else if (a === 'dual') DS.go();
   else if (a === 'put') { if (myTurn() && (G.S.phase === 'flip' || G.sel !== null)) pickFloor(null); }
   else if (a === 'help') useHelp();
+  else if (a === 'shake') {
+    if (!myTurn() || G.S.phase !== 'play') return;
+    if (!G.shk) { G.shk = new Set(G.sel !== null ? [G.sel] : []); G.sel = null; G.res = ''; G.news = ''; SFX.pick(); render(); } else doShake(null);
+  }
+  else if (a === 'shakeNo') { G.shk = null; render(); }
   else if (a === 'go') G.go && G.go();
   else if (a === 'stop') G.stop && G.stop();
   else if (a === 'up') { db.room = +b.dataset.to; save(); startRound(); }
@@ -1826,6 +2193,7 @@ document.addEventListener('keydown', e => {
   if (tabbed && (e.code === 'Enter' || e.code === 'Space') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
   if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys[e.code]; if (f) { e.preventDefault(); auInit(); f(); } return; }
   if (!G.S) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); } return; }
+  if (e.code === 'Escape' && G.shk) { e.preventDefault(); G.shk = null; render(); return; }
   const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
   if (m && myTurn() && G.S.phase === 'play') { const i = (+m[1] + 9) % 10, c = G.S.hands[0][i]; if (c !== undefined) { e.preventDefault(); auInit(); pickHand(c); } }
 });
@@ -1926,7 +2294,7 @@ function padPress() { const el = padShow(); if (el) el.click(); }
 // 첫 화면(cards/)이 이 게임을 제 머리줄 아래에 띄우면 그 틀로 말을 주고받는다(../kit/pad.js 의 stepBack · asking 과 같은 약속).
 // padBack: 지금 B 로 되돌릴 일(창 닫기 · 고른 패 물리기). 없으면 null 이고, 그때 B 는 첫 화면으로 나가는 단추다
 const padFrame = window.frameElement;
-const padBack = () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : G.sel !== null && myTurn() ? () => pickHand(G.sel) : null;
+const padBack = () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : G.shk && myTurn() ? () => { G.shk = null; render(); } : G.sel !== null && myTurn() ? () => pickHand(G.sel) : null;
 if (padFrame) padFrame.stepBack = () => !!padBack();
 function padEsc() { const f = G.ovKeys && G.ovKeys.Escape; if (f) { auInit(); f(); } }
 // 한 번 읽고 움직인다. t 는 지금 시각(ms)
@@ -1975,7 +2343,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 if (!PAD.blocked && !FAST) requestAnimationFrame(padLoop);       // 검사할 때는 검사가 한 걸음씩 부른다
-window.__yk = { G, YK, D, WHO, cardHtml, db: () => db, need, absorb, ledStat, ovEnd, PAD, padStep, AU, SFX, FEEL, FLIP_AT, auLoad };          // 검사용 창구
+window.__yk = { G, YK, D, WHO, cardHtml, db: () => db, need, absorb, ledStat, ovEnd, PAD, padStep, AU, SFX, FEEL, FLIP_AT, auLoad, render, advance, closeOv };          // 검사용 창구
 })();
 
 </script>

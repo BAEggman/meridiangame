@@ -319,6 +319,15 @@ h1::after { content: "合"; display: inline-block; margin-left: .22em; width: 1.
 }
 html.fast * { transition: none !important; animation: none !important; }
 
+/* 난이도 */
+.pill[aria-pressed="true"] { background: var(--brass, #cfa84f); color: #1a1a1a; border-color: var(--brass, #cfa84f); }
+#lvRow .lbl { font-size: calc(12 * var(--u)); color: var(--dim); margin-right: calc(2 * var(--u)); }
+.lvtag { font: 600 calc(11 * var(--u))/1 var(--f-body); font-style: normal; color: var(--seal, #c8372d); letter-spacing: 0; }
+.sh .tell { font: 600 calc(11 * var(--u))/1 var(--f-body); letter-spacing: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(999 * var(--u)); border: calc(1 * var(--u)) solid currentColor; color: var(--ink2); }
+.sh .tell.bad { color: #24356f; }
+@media (max-width: 600px) { #hudDay small .pc { display: none; } }
+@media (max-width: 600px) { #hudStrikes.many { gap: calc(2 * var(--u)); } #hudStrikes.many i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); font-size: calc(8 * var(--u)); } #hudRun .pips i { } #hud { column-gap: calc(5 * var(--u)); } #hud .mini { padding: calc(5 * var(--u)) calc(7 * var(--u)); } }
+
 </style>
 </head>
 <body>
@@ -329,6 +338,8 @@ html.fast * { transition: none !important; animation: none !important; }
       <h1>처방전 검수대</h1>
       <p class="lead">손님이 처방전을 내민다. 틀린 데가 없으면 <b class="hap">合</b>, 틀린 값이 있으면 짚고 <b class="toe">退</b>. 날마다 규정이 하나씩 늘고, 손님은 기다려 주지 않는다.</p>
     </header>
+    <div class="row" id="lvRow" role="group" aria-label="난이도"></div>
+    <p class="fine" id="lvNote"></p>
     <ol id="days" aria-label="날 고르기"></ol>
     <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" id="btnSolo" data-act="solo" data-k="solo"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
     <p class="fine" id="optNote"></p>
@@ -1388,6 +1399,21 @@ const ST = (() => {
     pass: 70,         // 하루 벌이가 이만큼이고 문을 닫지 않았으면 그 규정을 뗀 것(연습은 치지 않는다)
   };
 
+  // 난이도 다섯 단. 다섯째 단이 본디 규칙이고, 아래 단일수록 처방전의 줄이 적고(lines · 0 = 본디 줄 수) 손님이 느리게 오며(gap = 간격에 곱하는 수)
+  // 틀린 값이 든 장인지 아닌지를 처방전 머리에 적어 주고(tell) 규정집을 펴 놓은 동안 시계가 서고(pause) 벌점이 넉넉하다(strikes). 손님 수 · 삯 · 통과 기준은 어느 단이나 같다.
+  GS.LEVELS = [
+    { n: 1, name: '입문', tell: true, lines: 2, gap: 2, pause: true, strikes: 5 },
+    { n: 2, name: '초급', tell: true, lines: 3, gap: 1.6, pause: true, strikes: 4 },
+    { n: 3, name: '중급', tell: false, lines: 3, gap: 1.3, pause: true, strikes: 4 },
+    { n: 4, name: '상급', tell: false, lines: 0, gap: 1.15, pause: true, strikes: 3 },
+    { n: 5, name: '명의', tell: false, lines: 0, gap: 1, pause: false, strikes: 3 },
+  ];
+  GS.TOP = GS.LEVELS.length;
+  GS.level = lv => GS.LEVELS[Math.max(1, Math.min(GS.TOP, Math.round(+lv) || GS.TOP)) - 1];
+  // 맞춤 난이도: 하루 장부를 보고 다음 날의 단을 정한다. 통과하면 한 단 위로, 문을 닫았거나 통과 기준의 반도 못 벌었으면 한 단 아래로, 그 사이면 그대로. 연습 날은 안 움직인다
+  GS.FIT = { down: .5 };
+  GS.adapt = (lv, r) => { const n = GS.level(lv).n; return r.practice ? n : r.pass ? Math.min(GS.TOP, n + 1) : (r.closed || r.profit < GS.RULE.pass * GS.FIT.down) ? Math.max(1, n - 1) : n; };
+
   // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
   GS.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const pickW = (rnd, items, w) => {
@@ -1421,8 +1447,8 @@ const ST = (() => {
 
   // ---------- 처방전 한 장 ----------
   // act 지금 쓰는 규정들 · newest 오늘 새로 든 규정 · used 오늘 이미 나온 대상
-  function makeSlip(D, act, newest, rnd, stats, used, no, wantBad) {
-    const R = GS.RULE, inAct = r => act.indexOf(r.reg) >= 0, fresh = r => !used[r.si], w = r => GS.weight(stats, r);
+  function makeSlip(D, act, newest, rnd, stats, used, no, wantBad, cap) {
+    const R = GS.RULE, top = cap || R.lines[1], inAct = r => act.indexOf(r.reg) >= 0, fresh = r => !used[r.si], w = r => GS.weight(stats, r);
     const wantNew = act.length === 1 || rnd() < R.newShare;
     let cand = D.rows.filter(r => inAct(r) && fresh(r) && (r.reg === newest) === wantNew);
     if (!cand.length) cand = D.rows.filter(r => inAct(r) && fresh(r));
@@ -1430,10 +1456,10 @@ const ST = (() => {
     const seed = pickW(rnd, cand, w), own = D.subs[seed.si].rows.filter(inAct);
     let rows, one = own.length >= 2;
     if (one) {                                              // 한 대상을 여러 규정 · 여러 항목으로 본다
-      rows = own.length <= R.lines[1] ? own.slice() : [seed].concat(take(rnd, own.filter(r => r !== seed), R.lines[1] - 1, w));
+      rows = own.length <= top ? own.slice() : [seed].concat(take(rnd, own.filter(r => r !== seed), top - 1, w));
       rows.sort((a, b) => a.i - b.i);
     } else {                                                // 같은 항목의 여러 대상을 한 장에 묶는다
-      const n = R.lines[0] + Math.floor(rnd() * (R.lines[1] - R.lines[0] + 1)), got = {};
+      const n = Math.min(top, R.lines[0] + Math.floor(rnd() * (R.lines[1] - R.lines[0] + 1))), got = {};
       rows = [seed]; got[seed.si] = 1;
       // 같은 항목의 아직 안 나온 대상 → 같은 규정의 안 나온 대상 → (규정이 작아 다 나왔으면) 이미 나온 대상. 한 장 안에서는 대상이 겹치지 않는다
       const fill = f => { const pool = D.rows.filter(r => r.reg === seed.reg && !got[r.si] && f(r)); while (rows.length < n && pool.length) { const p = pickW(rnd, pool, w); rows.push(p); got[p.si] = 1; for (let i = pool.length - 1; i >= 0; i--) if (pool[i].si === p.si) pool.splice(i, 1); } };
@@ -1462,15 +1488,15 @@ const ST = (() => {
   // ---------- 하루 ----------
   // di 날(0부터). 그날은 규정 0 ~ di 를 쓴다(opt.solo 면 그날 것만). opt.pace 는 slow · mid · fast
   GS.day = (di, seed, stats, opt) => {
-    const R = GS.RULE, D = GS.D, rnd = GS.rng(seed), o = opt || {};
+    const R = GS.RULE, D = GS.D, rnd = GS.rng(seed), o = opt || {}, L = GS.level(o.lv);
     const act = o.solo ? [di] : Array.from({ length: di + 1 }, (_, i) => i), used = {}, all = [], n = o.n || R.day;
     // 틀린 값이 든 장의 수를 먼저 정하고 차례를 섞는다(운 좋게 틀린 장이 거의 없는 날이 없도록)
     const nb = Math.max(0, Math.min(n, Math.round(n * R.bad) + Math.floor(rnd() * 3) - 1)), plan = shuffle(rnd, Array.from({ length: n }, (_, i) => i < nb));
-    for (let k = 0; k < n; k++) all.push(makeSlip(D, act, di, rnd, stats, used, k + 1, plan[k]));
-    return { di, act, solo: !!o.solo, seed, pace: o.pace in R.pace ? o.pace : 'mid', all, n: all.length, arrived: 0, served: 0, lost: 0, wait: [], desk: null, deskAt: 0, mark: null,
+    for (let k = 0; k < n; k++) all.push(makeSlip(D, act, di, rnd, stats, used, k + 1, plan[k], L.lines));
+    return { di, act, solo: !!o.solo, seed, lv: L.n, L, pace: o.pace in R.pace ? o.pace : 'mid', all, n: all.length, arrived: 0, served: 0, lost: 0, wait: [], desk: null, deskAt: 0, mark: null,
       phase: 'idle', t: 0, nextAt: R.idle, coins: 0, fees: 0, bonus: 0, fixes: 0, fixed: 0, strikes: 0, streak: 0, top: 0, closed: false, log: [], res: null };
   };
-  GS.gap = S => { const g = GS.RULE.pace[S.pace]; return g ? g[0] + (g[1] - g[0]) * Math.min(1, S.arrived / Math.max(1, S.n - 1)) : GS.RULE.idle; };
+  GS.gap = S => { const g = GS.RULE.pace[S.pace]; return g ? (g[0] + (g[1] - g[0]) * Math.min(1, S.arrived / Math.max(1, S.n - 1))) * S.L.gap : GS.RULE.idle; };
   // 시계를 dt 초 돌린다. 일어난 일을 차례로 돌려준다: arrive 손님이 옴 · leave 기다리다 감 · desk 검수대에 올라옴 · end 하루 끝
   // 고쳐 적는 동안 · 틀린 것을 되짚는 동안은 시계가 선다
   GS.tick = (S, dt) => {
@@ -1539,7 +1565,7 @@ const ST = (() => {
   GS.next = S => {
     if (S.phase !== 'done') return null;
     S.desk = null; S.mark = null;
-    if (S.strikes >= GS.RULE.strikes) { S.closed = true; S.phase = 'end'; return 'end'; }
+    if (S.strikes >= S.L.strikes) { S.closed = true; S.phase = 'end'; return 'end'; }
     if (S.served + S.lost >= S.n) { S.phase = 'end'; return 'end'; }
     S.phase = 'idle'; return 'idle';
   };
@@ -1547,7 +1573,7 @@ const ST = (() => {
   GS.result = S => {
     const ok = S.log.filter(r => r.ok).length, practice = !GS.RULE.pace[S.pace] || (S.solo && S.di > 0);
     return { n: S.n, served: S.served, ok, miss: S.served - ok, lost: S.lost, left: S.n - S.served - S.lost, caught: S.log.filter(r => r.type === 'caught').length, fixed: S.fixed,
-      fees: S.fees, bonus: S.bonus, fixes: S.fixes, profit: S.coins, top: S.top, closed: S.closed, practice, pass: !S.closed && !practice && S.coins >= GS.RULE.pass };
+      fees: S.fees, bonus: S.bonus, fixes: S.fixes, profit: S.coins, top: S.top, closed: S.closed, practice, lv: S.lv, pass: !S.closed && !practice && S.coins >= GS.RULE.pass };
   };
   // 틀린 것을 되짚을 때 보여 줄 것: 어느 값이 틀렸고 바른 값은 무엇이며, 틀린 값은 본디 누구의 것인가
   GS.review = res => {
@@ -1580,8 +1606,9 @@ const ST = (() => {
       if (S.phase === 'check') {
         const sl = S.desk; let need = (o.base === undefined ? 2 : o.base), mark = null;
         const known = sl.lines.map(l => knows(D.rows[l.row]));
-        sl.lines.forEach((l, i) => { need += l.vals.length * (o.read === undefined ? 1.1 : o.read); if (!known[i] && rnd() < (o.look || 0)) { known[i] = true; need += (o.lookT === undefined ? 9 : o.lookT); } });
+        sl.lines.forEach((l, i) => { need += l.vals.length * (o.read === undefined ? 1.1 : o.read); if (!known[i] && rnd() < (o.look || 0)) { known[i] = true; if (!S.L.pause) need += (o.lookT === undefined ? 9 : o.lookT); } });
         if (sl.bad && known[sl.bad.l]) mark = sl.bad.k;
+        else if (S.L.tell) { if (sl.bad) { const unk = known.map((k, i) => k ? -1 : i).filter(i => i >= 0), li = unk[Math.floor(rnd() * unk.length)]; mark = li + '-' + Math.floor(rnd() * sl.lines[li].vals.length); } }   // 틀린 값이 있다고 적힌 장: 모르는 줄에서 찍는다. 없다고 적힌 장은 통과
         else { const unk = known.map((k, i) => k ? -1 : i).filter(i => i >= 0); if (unk.length && rnd() < (o.q || 0)) { const li = unk[Math.floor(rnd() * unk.length)]; mark = li + '-' + Math.floor(rnd() * sl.lines[li].vals.length); } }
         if (R_clock(S)) { let left = need; while (left > 0) { GS.tick(S, Math.min(step, left)); left -= step; } }
         if (mark) { GS.mark(S, mark); GS.stamp(S, 'reject'); } else GS.stamp(S, 'pass');
@@ -1604,7 +1631,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = GS.load(DATA), R = GS.RULE, KO = D.ko, LAB = D.lab, REGS = D.regs;
 const KEY = 'geomsu.v1';
-let db = { sound: true, buzz: true, aBelow: false, pace: 'mid', solo: false, day: {}, f: {} };
+let db = { sound: true, buzz: true, aBelow: false, pace: 'mid', solo: false, day: {}, f: {}, lvMode: 'auto', lv: {} };      // lvMode: 'auto'(맞춤) 또는 1~5 · lv[규정] = 맞춤이 지금 잡고 있는 단
 const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, shown: 0, lv: 0, mute: 0, last: 0, tabs: [], tab: 0, say: 0, beat: 0 };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
@@ -1618,6 +1645,7 @@ function load(d) {
   delete db.padSwap;                                    // 예전 판의 값. 패드 이름을 보고 뒤집어 읽던 때의 것이라 뜻이 달라졌으므로 지운다
   if (d && d.db) db = Object.assign(db, d.db);
   if (!(db.pace in R.pace)) db.pace = 'mid';
+  if (db.lvMode !== 'auto' && !(db.lvMode >= 1 && db.lvMode <= GS.TOP)) db.lvMode = 'auto'; if (!db.lv || typeof db.lv !== 'object') db.lv = {};
   JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
@@ -1629,15 +1657,32 @@ const pp = (w, a, b) => { const r = String(KO[w] || w).replace(/[^가-힣]/g, ''
 const lab = rel => LAB[rel][0];
 const level = n => n >= 9 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;      // 연속이 길수록 깔린 가락이 한 겹씩 는다
 
+// ---------- 난이도 ----------
+// 주소에 lv 가 있으면 그 단(검사 · 사진용), 단을 직접 골랐으면 그 단, 맞춤이면 날마다 따로 잡힌 단. 맞춤은 1단에서 시작한다(예전 규칙으로 이미 뗀 날은 3단에서)
+const fixedLv = () => Q.has('lv') ? GS.level(Q.get('lv')).n : db.lvMode === 'auto' ? 0 : GS.level(db.lvMode).n;
+const autoLv = reg => { const r = db.day[reg.id]; return GS.level(db.lv[reg.id] || (r && r.pass ? 3 : 1)).n; };
+const lvOf = reg => fixedLv() || autoLv(reg);
+const lvName = n => `${n}단 ${GS.level(n).name}`;
+const lvText = L => `${L.tell ? '틀린 값이 든 장인지 적어 줌' : '틀린 값이 있는지는 안 알려 줌'} · 처방전 ${L.lines ? `${L.lines}줄까지` : `${R.lines[1]}줄까지`} · 손님 간격 ${L.gap === 1 ? '그대로' : `${L.gap}배`} · 규정집을 펴면 시계가 ${L.pause ? '선다' : '간다'} · 벌점 ${L.strikes}`;
+function drawLv() {
+  const m = fixedLv();
+  $('lvRow').innerHTML = '<span class="lbl">난이도</span>' + [0].concat(GS.LEVELS.map(L => L.n)).map(n => `<button class="pill lv" data-act="lv" data-lv="${n || 'auto'}" data-k="lv${n}" aria-pressed="${n === m}">${n ? lvName(n) : '맞춤'}</button>`).join('');
+  $('lvNote').innerHTML = m ? `<b>${lvName(m)}</b> · ${lvText(GS.level(m))}${m === GS.TOP ? ' (본디 규칙)' : ''}` : `<b>맞춤</b> · 날마다 1단에서 시작한다. 하루에 ${R.pass}냥을 넘기면 다음에 한 단 오르고, 문을 닫거나 ${Math.ceil(R.pass * GS.FIT.down)}냥을 못 벌면 한 단 내린다. 지금 단은 날 이름 옆에 적혀 있다. 연습 날에는 안 움직인다.`;
+}
+function drawDays() {
+  const m = fixedLv();
+  $('days').innerHTML = REGS.map((r, i) => {
+    const rec = db.day[r.id], top = rec && (rec.top || (rec.pass ? GS.TOP : 0));
+    return `<li><button class="dayc${rec && rec.pass ? ' done' : ''}" data-day="${i}" data-k="day${i}"><span class="nth">${NTH[i]} 날</span><b>${esc(r.han)}</b><i>${esc(r.ko)}</i><span class="rec">${m ? '' : `<em class="lvtag">${lvName(autoLv(r))}</em> · `}${rec && rec.days ? `${rec.days}일 · 최고 ${rec.best}냥${rec.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : `규정 ${i + 1}장`}</span></button><button class="mini" data-bookday="${i}" data-k="bk${i}" aria-label="${esc(r.han)} 규정집 읽기">규정집</button></li>`;
+  }).join('');
+}
+
 // ---------- 처음 화면 ----------
 function title() {
   ST.end('quit');                                          // 하루를 마감하기 전에 나오면 그만둔 판으로 남는다
   bedStop(); G.S = null; G.run = false; G.busy = false; JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
-  $('days').innerHTML = REGS.map((r, i) => {
-    const rec = db.day[r.id];
-    return `<li><button class="dayc${rec && rec.pass ? ' done' : ''}" data-day="${i}" data-k="day${i}"><span class="nth">${NTH[i]} 날</span><b>${esc(r.han)}</b><i>${esc(r.ko)}</i><span class="rec">${rec && rec.days ? `${rec.days}일 · 최고 ${rec.best}냥${rec.pass ? ' · 뗌' : ''}` : `규정 ${i + 1}장`}</span></button><button class="mini" data-bookday="${i}" data-k="bk${i}" aria-label="${esc(r.han)} 규정집 읽기">규정집</button></li>`;
-  }).join('');
+  drawLv(); drawDays();
   setOpts(); PD.note(); PD.sync();
 }
 function setOpts() {
@@ -1662,7 +1707,7 @@ const ST_SAID = { 'pass-ok': '合', missed: '合 (틀린 값을 놓침)', caught
 function start(di) {
   JU.unlock();
   const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  G.S = GS.day(di, seed, db.f, { pace: db.pace, solo: db.solo });
+  G.S = GS.day(di, seed, db.f, { pace: db.pace, solo: db.solo, lv: lvOf(REGS[di]) });
   ST.begin('geomsu', { mode: db.solo ? '그날 규정만' : '검수', name: REGS[di].han, n: di + 1 });
   G.shown = 0; G.run = false; G.busy = false; G.ended = false; G.lv = 0; G.mute = 0; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
@@ -1670,13 +1715,15 @@ function start(di) {
   drawHud(); drawSeats(); drawRegs(); drawDue(); note('');
   intro();
 }
+const secs = x => String(Math.round(x * 10) / 10);
 function intro() {
   const S = G.S, r = REGS[S.di], g = R.pace[S.pace], old = S.act.filter(x => x !== S.di);
   JU.play('paper', { g: .26 }); JU.feel('page');
   ov('intro', `<h2>${NTH[S.di]} 날 · ${esc(r.han)} <small>${esc(r.ko)}</small></h2>
     <p>오늘 새로 드는 규정: <b>${esc(r.sub)}</b>.</p>
     ${old.length ? `<p>지난 규정 ${old.map(x => `<b class="han">${esc(REGS[x].han)}</b>`).join(' · ')}도 섞여 나온다. 같은 처방이 여러 규정에 걸려 있으면 한 장에 함께 적혀 온다.</p>` : ''}
-    <p class="fine">${g ? `빠르기 ${PACE[S.pace]}: 손님 ${S.n}명이 ${g[0]}초에서 ${g[1]}초 간격으로 온다. 기다리는 자리는 ${R.seats}개. 규정집을 펴 보는 동안에도 손님은 온다.` : `빠르기 느긋: 시계가 없는 연습이다. 손님 ${S.n}명이 기다려 준다. 뗀 것으로 치지는 않는다.`}${S.solo && S.di ? ' 그날 규정만 나오는 연습이다.' : ''}</p>
+    <p class="fine">${g ? `빠르기 ${PACE[S.pace]}: 손님 ${S.n}명이 ${secs(g[0] * S.L.gap)}초에서 ${secs(g[1] * S.L.gap)}초 간격으로 온다. 기다리는 자리는 ${R.seats}개. ${S.L.pause ? '규정집을 펴 보는 동안에는 시계가 선다.' : '규정집을 펴 보는 동안에도 손님은 온다.'}` : `빠르기 느긋: 시계가 없는 연습이다. 손님 ${S.n}명이 기다려 준다. 뗀 것으로 치지는 않는다.`}${S.solo && S.di ? ' 그날 규정만 나오는 연습이다.' : ''}</p>
+    <p class="fine" id="introLv">난이도 <b>${lvName(S.lv)}</b>${fixedLv() ? '' : '(맞춤)'} · ${lvText(S.L)}.</p>
     <div class="row"><button class="big" data-act="open" data-k="open">문을 연다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">규정집 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function openShop() {
@@ -1689,10 +1736,10 @@ function openShop() {
 // ---------- 그리기 ----------
 function drawHud() {
   const S = G.S, r = REGS[S.di];
-  $('hudDay').innerHTML = `${NTH[S.di]} 날<span class="reg"> · ${esc(r.han)}</span><small>${PACE[S.pace]}${S.solo && S.di ? ' · 이 규정만' : ''}</small>`;
+  $('hudDay').innerHTML = `${NTH[S.di]} 날<span class="reg"> · ${esc(r.han)}</span><small>${S.lv}단<span class="pc"> · ${PACE[S.pace]}${S.solo && S.di ? ' · 이 규정만' : ''}</span></small>`;
   $('hudWho').textContent = `손님 ${Math.min(S.n, S.served + S.lost + (S.desk && S.phase !== 'done' ? 1 : 0))} / ${S.n}`;
   $('hudRun').innerHTML = `<span class="lbl">연속</span><b id="runN">${S.streak}</b><span class="pips">${[1, 2, 3, 4].map(i => `<i class="${G.lv >= i ? 'on' : ''}"></i>`).join('')}</span>`;
-  $('hudStrikes').innerHTML = '<span class="lbl">벌점</span>' + Array.from({ length: R.strikes }, (_, i) => `<i class="${i < S.strikes ? 'on' : ''}">罰</i>`).join('');
+  $('hudStrikes').classList.toggle('many', S.L.strikes > 3); $('hudStrikes').innerHTML = '<span class="lbl">벌점</span>' + Array.from({ length: S.L.strikes }, (_, i) => `<i class="${i < S.strikes ? 'on' : ''}">罰</i>`).join('');
   $('coinN').textContent = G.shown;
 }
 function drawSeats() {
@@ -1708,7 +1755,7 @@ function drawDue() {
 }
 function drawRegs() {
   const S = G.S;
-  $('regs').innerHTML = '<div class="rlab">오늘의 규정</div>' + S.act.map(r => `<button class="regb${r === S.di && S.act.length > 1 ? ' new' : ''}" data-reg="${r}" data-k="reg${r}"><u>${SHORT[r]}</u><b>${esc(REGS[r].han)}</b><i>${esc(REGS[r].ko)}</i></button>`).join('') + `<p class="fine">누르면 규정집이 그 장으로 펴진다${clocked(S) ? '. 펴 보는 동안에도 손님은 온다' : ''}.</p>`;
+  $('regs').innerHTML = '<div class="rlab">오늘의 규정</div>' + S.act.map(r => `<button class="regb${r === S.di && S.act.length > 1 ? ' new' : ''}" data-reg="${r}" data-k="reg${r}"><u>${SHORT[r]}</u><b>${esc(REGS[r].han)}</b><i>${esc(REGS[r].ko)}</i></button>`).join('') + `<p class="fine">누르면 규정집이 그 장으로 펴진다${clocked(S) ? (S.L.pause ? '. 펴 보는 동안에는 시계가 선다' : '. 펴 보는 동안에도 손님은 온다') : ''}.</p>`;
 }
 // 도장 사이의 한마디. msg 가 없으면 지금 할 일을 적는다
 function note(msg, warn) {
@@ -1734,7 +1781,8 @@ function slipHTML(sl, m) {
     }).join('');
     return `<div class="ln${l.isNew ? ' new' : ''}"><span class="lcell">${multi ? `<u>${SHORT[l.reg]}</u>` : ''}${left}</span><span class="toks">${toks}</span></div>`;
   }).join('');
-  return `<div class="sh"><span>處方箋</span><span class="no">第 ${sl.no} 號</span></div>${head}<div class="lines">${lines}</div>`;
+  const tell = S.L.tell ? `<span class="tell${sl.bad ? ' bad' : ''}">${sl.bad ? '틀린 값 하나' : '틀린 값 없음'}</span>` : '';      // 아랫단: 틀린 값이 든 장인지 적어 준다
+  return `<div class="sh"><span>處方箋</span>${tell}<span class="no">第 ${sl.no} 號</span></div>${head}<div class="lines">${lines}</div>`;
 }
 function redraw(m) { const sl = G.S.desk; if (sl) $('slip').innerHTML = slipHTML(sl, m); }
 
@@ -1793,10 +1841,10 @@ function showSlip(sl) {
   PD.sync();
 }
 function handle(evs) { for (const e of evs) { if (e.type === 'arrive') onArrive(e.slip); else if (e.type === 'leave') onLeave(e.slip); else if (e.type === 'desk') showSlip(e.slip); else if (e.type === 'end') endDay(); } }
-// 시계를 dt 초 돌린다. 놀이법 · 그만두기 창이 떠 있는 동안과 첫 화면이 그만둘지 묻는 동안은 선다. 규정집은 펴 놓아도 간다
+// 시계를 dt 초 돌린다. 놀이법 · 그만두기 창이 떠 있는 동안과 첫 화면이 그만둘지 묻는 동안은 선다. 규정집은 펴 놓아도 간다(아랫단에서는 선다)
 function step(dt) {
   const S = G.S; if (!S || !G.run || S.phase === 'end') return;
-  if (PD.held() || (!$('ov').hidden && G.ovId !== 'book')) return;
+  if (PD.held() || (!$('ov').hidden && (G.ovId !== 'book' || S.L.pause))) return;
   handle(GS.tick(S, dt));
   drawDue();
 }
@@ -1901,7 +1949,7 @@ function showReview(res) {
     msg = `<b class="head">${res.type === 'missed' ? '틀린 값을 놓쳤다.' : '틀린 곳은 거기가 아니었다.'}</b> <b>${esc(b.s)}</b>의 ${esc(lab(b.rel))}: <b>${b.all.map(esc).join(' · ')}</b>.` +
       (b.home.length ? ` <b>${esc(b.now)}</b>${pp(b.now, '은', '는')} <b>${b.home.slice(0, 3).map(esc).join(' · ')}</b>${b.home.length > 3 ? ' 들' : ''}의 것이다.` : '');
   }
-  say(`<div class="rev"><div><p>${msg}</p><p class="pen">벌점 ${S.strikes} / ${R.strikes}${S.strikes >= R.strikes ? ' · 오늘은 문을 닫는다' : ''}</p></div><button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button></div>`);
+  say(`<div class="rev"><div><p>${msg}</p><p class="pen">벌점 ${S.strikes} / ${S.L.strikes}${S.strikes >= S.L.strikes ? ' · 오늘은 문을 닫는다' : ''}</p></div><button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button></div>`);
   JU.enter($('say').firstElementChild, { y: 16, ms: 190 }); JU.play('paper', { g: .2, at: .08 }); JU.feel('page', { at: .08 });
   note('');
   $('bench').scrollTop = $('bench').scrollHeight;
@@ -1946,17 +1994,23 @@ async function endDay() {
   const r = GS.result(S), reg = REGS[S.di];
   GS.note(db, S); ST.end(r.closed ? 'loss' : r.pass || r.practice ? 'clear' : 'loss', { points: r.profit });      // 연습 날은 끝까지 가면 마친 것으로
   const rec = db.day[reg.id] || (db.day[reg.id] = { best: 0, days: 0, pass: false }), isBest = !rec.days || r.profit > rec.best, firstPass = r.pass && !rec.pass;
-  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || r.pass; save();
+  // 「뗌」은 본디 규칙(맨 윗단)으로 통과했을 때만. 아랫단 통과는 가장 높이 통과한 단으로 남는다
+  const lv0 = S.lv, auto = !fixedLv(), lv1 = auto ? GS.adapt(lv0, r) : lv0;
+  if (r.pass) rec.top = Math.max(rec.top || (rec.pass ? GS.TOP : 0), lv0);
+  if (auto) db.lv[reg.id] = lv1;
+  rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || (r.pass && lv0 === GS.TOP); save();
+  const lvLine = !auto ? `난이도 ${lvName(lv0)}(직접 고름).` : r.practice ? `맞춤 난이도: 연습 날이라 ${lvName(lv0)} 그대로.` : lv1 > lv0 ? `맞춤 난이도: 다음에는 <b>${lvName(lv1)}</b>으로 오른다. ${lvText(GS.level(lv1))}.` : lv1 < lv0 ? `맞춤 난이도: 다음에는 <b>${lvName(lv1)}</b>으로 내린다. ${lvText(GS.level(lv1))}.` : `맞춤 난이도: 다음에도 ${lvName(lv0)} 그대로${r.pass ? '(맨 윗단)' : ''}.`;
   $('slip').innerHTML = ''; say(''); note('');
   const missed = S.log.filter(x => !x.ok).map(x => GS.review(x)).map(v => v.bad
     ? `<tr><th>${esc(v.bad.s)}</th><td>${esc(lab(v.bad.rel))}</td><td><s>${esc(v.bad.now)}</s> → <b>${v.bad.all.map(esc).join(' · ')}</b></td></tr>`
     : `<tr><th>${esc(v.mark.s)}</th><td>${esc(lab(v.mark.rel))}</td><td><b>${esc(v.mark.v)}</b> · 맞는 값인데 돌려보냈다</td></tr>`).join('');
   const nextDay = REGS[S.di + 1];
-  const verdict = r.pass ? `${R.pass}냥을 넘겼다. ${esc(reg.han)}까지 뗐다.` : r.closed ? '벌점이 다 차서 문을 닫았다.' : r.practice ? (r.profit >= R.pass ? `연습이라 뗀 것으로 치지는 않는다. 빠르기 보통이나 장날에 지난 규정을 섞어서 ${R.pass}냥을 넘기면 뗀다.` : `연습. ${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`) : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`;
+  const verdict = r.pass ? `${R.pass}냥을 넘겼다. ${lv0 === GS.TOP ? `${esc(reg.han)}까지 뗐다.` : `${lvName(lv0)} 통과.`}` : r.closed ? '벌점이 다 차서 문을 닫았다.' : r.practice ? (r.profit >= R.pass ? `연습이라 뗀 것으로 치지는 않는다. 빠르기 보통이나 장날에 지난 규정을 섞어서 ${R.pass}냥을 넘기면 뗀다.` : `연습. ${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`) : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`;
   ov('end', `<h2>하루 마감 · ${NTH[S.di]} 날 <small>${esc(reg.han)} · ${PACE[S.pace]}</small></h2>
     <p>손님 ${r.n}명 가운데 <b>${r.ok}장</b>을 바르게 검수했다${r.miss ? `. 잘못 찍은 것 ${r.miss}장` : ''}${r.lost ? `. 기다리다 간 손님 ${r.lost}명` : ''}${r.left ? `. 문을 닫아 못 본 손님 ${r.left}명` : ''}.</p>
     <dl class="ledger"><dt>검수 삯</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>고쳐 적은 덤${r.caught ? ` (잡아낸 ${r.caught}개 가운데 ${r.fixed}개)` : ''}</dt><dd id="ldFix">0</dd><dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
     <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${verdict}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
+    <p class="fine" id="ldLv">${lvLine}</p>
     ${missed ? `<h3>오늘 잘못 본 것</h3><table class="missed">${missed}</table>` : ''}
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${nextDay ? `<button class="big ghost" data-act="nextday" data-k="nextday">다음 날 · ${esc(nextDay.han)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">날 고르기</button></div>`);
   // 장부가 한 줄씩 적힌다: 북 한 번 → 숫자가 차르르 → 합계에 쾅
@@ -1995,7 +2049,7 @@ function bookBody() {
   const tables = D.tables.filter(t => t.reg === reg).map(t => `<h3>${esc(t.title)}</h3><table class="book"><tr><th></th>${t.cols.map(c => `<th>${esc(LAB[c][0])}${LAB[c][1] ? `<i>${esc(LAB[c][1])}</i>` : ''}</th>`).join('')}</tr>${t.rows.map(r => `<tr><th><b>${esc(r[0])}</b>${KO[r[0]] ? `<i>${esc(KO[r[0]])}</i>` : ''}</th>${r.slice(1).map(vs => `<td>${vs.map(v => `<span class="tv"><b>${esc(v)}</b>${KO[v] ? `<i>${esc(KO[v])}</i>` : ''}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</table>`).join('');
   return `<h2>규정집 <small id="bookQ"></small></h2>
     <div class="tabs">${G.tabs.map((r, i) => `<button class="tabb${i === G.tab ? ' on' : ''}" data-tab="${i}" data-k="tab${i}">${esc(REGS[r].han)}</button>`).join('')}${G.tabs.length > 1 ? '<kbd class="padonly">L</kbd><kbd class="padonly">R</kbd>' : ''}</div>
-    <p class="fine">${esc(REGS[reg].sub)}.${S && G.run && clocked(S) ? ' 펴 보는 동안에도 손님은 온다.' : ''}</p>${tables}
+    <p class="fine">${esc(REGS[reg].sub)}.${S && G.run && clocked(S) ? (S.L.pause ? ' 펴 보는 동안에는 시계가 선다.' : ' 펴 보는 동안에도 손님은 온다.') : ''}</p>${tables}
     <div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
 }
 // reg 를 주면 그 장으로 편다. 안 주면 지금 짚은(짚고 있는) 줄의 규정, 없으면 처방전 첫 줄의 규정, 그것도 없으면 오늘 새 규정
@@ -2029,9 +2083,10 @@ function openHow() {
       <li>틀린 데가 없으면 <b class="han hap">合</b>(통과). 틀린 값이 있으면 그 값을 <b>짚고</b> <b class="han toe">退</b>(돌려보냄).</li>
       <li>바르게 검수하면 삯 ${R.fee}냥. 연달아 맞히면 덤이 ${R.combo}냥까지 붙고, 깔린 가락이 한 겹씩 두꺼워진다.</li>
       <li>틀린 값을 잡아내면 <b>바른 값</b>을 묻는다. 맞히면 덤 ${R.fix}냥, 틀려도 벌은 없다.</li>
-      <li>잘못 찍으면 벌점. 벌점 ${R.strikes}개면 그날은 문을 닫는다.</li>
-      <li>손님은 계속 온다. 기다리는 자리는 ${R.seats}개이고, 넘치면 가장 오래 기다린 손님이 그냥 간다(벌점은 없고 삯만 놓친다). <b>규정집</b>은 언제든 펴 볼 수 있지만 그동안에도 손님은 온다.</li>
-      <li>하루에 손님 ${R.day}명. 문을 닫지 않고 <b>${R.pass}냥</b>을 벌면 그날의 규정까지 뗀 것이다.</li>
+      <li>잘못 찍으면 벌점. 벌점이 다 차면 그날은 문을 닫는다.</li>
+      <li>손님은 계속 온다. 기다리는 자리는 ${R.seats}개이고, 넘치면 가장 오래 기다린 손님이 그냥 간다(벌점은 없고 삯만 놓친다). <b>규정집</b>은 언제든 펴 볼 수 있다(윗단에서는 그동안에도 손님이 온다).</li>
+      <li>하루에 손님 ${R.day}명. 문을 닫지 않고 <b>${R.pass}냥</b>을 벌면 그 단을 통과한 것이고, 맨 윗단에서 벌면 그날의 규정까지 뗀 것이다.</li>
+      <li><b>난이도</b>는 다섯 단이다. 처음 화면에서 「맞춤」을 고르면 날마다 1단에서 시작해 통과할 때마다 한 단씩 오르고, 크게 못 벌면 한 단 내린다. 단을 직접 골라 둘 수도 있다.${GS.LEVELS.map(L => `<br><b>${lvName(L.n)}</b> ${lvText(L)}`).join('')}</li>
     </ol>
     <p class="fine">빠르기: <b>느긋</b>은 시계가 없는 연습(뗀 것으로 치지 않는다), <b>보통</b>은 손님이 ${m[0]}초에서 ${m[1]}초 간격, <b>장날</b>은 ${f[0]}초에서 ${f[1]}초 간격으로 온다. 「그날 규정만」도 연습으로 친다(첫째 날은 빼고).</p>
     <p class="fine">글쇠: 값을 누르면 짚는다. <b>F</b> 退 · <b>J</b> 合 · <b>R</b> 규정집 · 화살표로 값을 옮기고 Enter 로 짚는다 · 바른 값 고르기는 1 2 3.</p>
@@ -2054,6 +2109,7 @@ const ACT = {
   dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   pace() { const o = ['slow', 'mid', 'fast']; db.pace = o[(o.indexOf(db.pace) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + o.indexOf(db.pace) * 2), g: .16 }); JU.feel('tap'); },
+  lv(t) { const v = t.dataset.lv; db.lvMode = v === 'auto' ? 'auto' : GS.level(v).n; save(); JU.play('tick', { g: .14 }); JU.feel('tap'); drawLv(); drawDays(); PD.sync(); },
   solo() { db.solo = !db.solo; save(); setOpts(); JU.play('tick', { g: .14 }); JU.feel('tap'); },
   again() { const di = G.S.di; $('ov').hidden = true; G.ovId = ''; start(di); },
   nextday() { const di = G.S.di + 1; $('ov').hidden = true; G.ovId = ''; start(di); },

@@ -15,7 +15,7 @@ async function run(browser, kind) {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   // 연출을 끈 채로는 기다림이 없어 중간 화면이 곧바로 지워진다 → 기다림이 시작될 때의 화면을 적어 두고 그것을 본다
-  const open = async q => { await page.goto('file://' + PAGE + '?fast=1' + (q || '')); await page.evaluate(() => { const w = JU.wait; window.__snaps = []; JU.wait = function (ms) { window.__snaps.push({ ms, say: document.getElementById('say').innerHTML, slip: document.getElementById('slip').innerHTML, mid: document.getElementById('padMid').textContent }); if (window.__snaps.length > 40) window.__snaps.shift(); return w.apply(this, arguments); }; }); };
+  const open = async q => { await page.goto('file://' + PAGE + '?fast=1&lv=5' + (q || '')); await page.evaluate(() => { const w = JU.wait; window.__snaps = []; JU.wait = function (ms) { window.__snaps.push({ ms, say: document.getElementById('say').innerHTML, slip: document.getElementById('slip').innerHTML, mid: document.getElementById('padMid').textContent }); if (window.__snaps.length > 40) window.__snaps.shift(); return w.apply(this, arguments); }; }); };
   const snap = ms => page.evaluate(ms => { const x = window.__snaps.filter(s => s.ms === ms).pop(); if (!x) return null; const d = document.createElement('div'); d.innerHTML = x.say; const e = document.createElement('div'); e.innerHTML = x.slip; return { chips: Array.from(d.querySelectorAll('.chip')).map(c => ({ cls: c.className, dis: c.disabled })), truth: (e.querySelector('.truth b') || {}).textContent || '', mid: x.mid }; }, ms);
   const T = sel => page.$eval(sel, e => e.textContent);
   const P = m => `[${kind}] ${m}`;
@@ -49,7 +49,7 @@ async function run(browser, kind) {
   await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 끔' && (await db()).sound === false, P('소리 끄기가 저장된다'));
   await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 켬', P('소리 다시 켜기'));
   await page.click('[data-act="how"]');
-  ok(!(await page.$eval('#ov', e => e.hidden)) && /딱 하나/.test(await T('#ovBody')) && (await page.$$('#ovBody ol li')).length === 7, P('놀이법 창'));
+  ok(!(await page.$eval('#ov', e => e.hidden)) && /딱 하나/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 8, P('놀이법 창'));
   ok(await page.$eval('#ovBox', e => e.getBoundingClientRect().bottom <= window.innerHeight && e.getBoundingClientRect().top >= 0), P('창이 화면 안에 든다'));
   await page.keyboard.press('Escape'); ok(await page.$eval('#ov', e => e.hidden), P('Esc 로 창을 닫는다'));
   await page.click('[data-bookday="3"]');

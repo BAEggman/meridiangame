@@ -1,11 +1,11 @@
-// 진맥 스무고개 규칙 검사 + 가상 의원으로 균형 재기
+// 진단 스무고개 규칙 검사(앞 아홉 장. 六經 한 판은 test/six.cjs) + 가상 의원으로 균형 재기
 //   node test/core.test.cjs [하루 수]        규칙 검사
 //   node test/core.test.cjs sim [하루 수]    가상 의원 표
 const fs = require('fs'), path = require('path');
 const HERE = path.join(__dirname, '..');
 require(path.join(HERE, 'src', 'core.js'));
 const GG = globalThis.GG, data = JSON.parse(fs.readFileSync(path.join(HERE, 'data.json'), 'utf8'));
-const D = GG.load(data), R = GG.RULE;
+const D = GG.load(data), R = GG.RULE, NINE = D.chapters.filter(ch => !ch.six);      // 여기서는 앞 아홉 장만 본다
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 30) console.log('  ✗ ' + msg); } };
 const key = a => a.slice().sort().join('|');
@@ -24,7 +24,7 @@ if (process.argv[2] === 'sim') {
     return `${(profit / N).toFixed(1).padStart(6)} ${(pass / N * 100).toFixed(0).padStart(4)}% ${(closed / N * 100).toFixed(0).padStart(4)}% ${(asked / pts).toFixed(1).padStart(5)} ${(right / pts * 100).toFixed(0).padStart(4)}% ${(out / N * 100).toFixed(0).padStart(4)}%`;
   };
   console.log('장            의원              벌이   통과  문닫음  물음  맞힘  구슬 바닥');
-  D.chapters.forEach(ch => {
+  NINE.forEach(ch => {
     [['ask', 1], ['ask', .8], ['ask', .6], ['ask', .4], ['why', 1], ['why', .6], ['all', 1], ['guess', 1]].forEach(([st, p]) => console.log(`${(ch.title + ' '.repeat(12)).slice(0, 10)} ${(st + ' ' + Math.round(p * 100) + '%').padEnd(10)} ${row(ch, st, p)}`));
   });
   process.exit(0);
@@ -33,8 +33,8 @@ if (process.argv[2] === 'sim') {
 const DAYS = +process.argv[2] || 200;
 // ---------- 자료 ----------
 ok(D.buckets.length === 12, '칸은 열둘');
-ok(D.chapters.length === 9, '장은 아홉');
-D.chapters.forEach(ch => {
+ok(NINE.length === 9 && D.chapters.length === 10 && D.chapters[9].six, '장은 아홉 + 六經 한 판(맨 뒤)');
+NINE.forEach(ch => {
   ok(ch.cases.length >= 4, ch.title + ': 서랍이 넷 이상');
   ch.cases.forEach(c => {
     ok(c.signs.length >= 1, `${ch.title} ${c.main}: 증상이 있다`);
@@ -71,7 +71,7 @@ ok(P(['脈弦']).string && P(['脈浮滑']).roll, '弦 은 줄 · 滑 은 구른
 Object.keys(D.signs).filter(s => /脈/.test(s)).forEach(s => { const p = P([s]); ok(!p.plain && p.bpm >= 40 && p.bpm <= 120 && p.g > 0 && p.depth >= 0 && p.depth <= 1 && p.tight >= 0 && p.tight <= 1, s + ': 맥 소리 값이 범위 안'); });
 
 // ---------- 하루 ----------
-D.chapters.forEach(ch => {
+NINE.forEach(ch => {
   for (let d = 0; d < DAYS; d++) {
     const seed = 77 + d * 13 + ch.i * 1009, rnd = GG.rng(seed ^ 0x5bd1), free = d % 5 === 0, S = GG.day(ch.i, seed, null, { freeBook: free });
     const S2 = GG.day(ch.i, seed, null, { freeBook: free });
@@ -146,7 +146,7 @@ D.chapters.forEach(ch => {
   { const T = GG.level(5); ok(!T.cand && !T.free && T.why === R.why && T.book === R.book && T.rep === R.rep, '맨 윗단은 본디 규칙'); }
   ok(GG.level(undefined).n === 5 && GG.level(0).n === 5 && GG.level(9).n === 5 && GG.level('2').n === 2 && GG.level(-3).n === 1, '단을 안 주면 맨 윗단 · 범위 밖은 끝 단으로');
   for (let i = 1; i < 5; i++) { const a = GG.LEVELS[i - 1], b = GG.LEVELS[i]; ok((a.cand || 99) <= (b.cand || 99) && a.free >= b.free && a.why <= b.why && a.book <= b.book && a.rep >= b.rep, `${a.n}단은 ${b.n}단보다 어렵지 않다`); }
-  D.chapters.forEach(ch => {
+  NINE.forEach(ch => {
     for (let lv = 1; lv <= 5; lv++) for (let d = 0; d < Math.min(DAYS, 40); d++) {
       const seed = 31 + d * 7 + ch.i * 501, L = GG.level(lv), S = GG.day(ch.i, seed, null, { lv }), T5 = GG.day(ch.i, seed, null, {});
       ok(S.lv === lv && S.rep === L.rep && S.beads === R.beads, `${lv}단: 평판 · 구슬`);
@@ -184,7 +184,7 @@ D.chapters.forEach(ch => {
   ok(GG.adapt(3, { pass: false, closed: true, profit: 55 }) === 2 && GG.adapt(3, { pass: false, closed: false, profit: half - 1 }) === 2 && GG.adapt(1, { pass: false, closed: true, profit: 0 }) === 1, '맞춤: 문을 닫거나 반을 못 벌면 한 단 내린다(1단에서 멈춤)');
   ok(GG.adapt(3, { pass: false, closed: false, profit: half }) === 3 && GG.adapt(3, { pass: false, closed: false, profit: R.pass - 1 }) === 3, '맞춤: 그 사이면 그대로');
   // 쉬운 단일수록 덜 아는 의원이 더 번다(가상 의원 60% · 장마다 평균)
-  D.chapters.forEach(ch => {
+  NINE.forEach(ch => {
     const avg = lv => { let p = 0; const N = 120; for (let d = 0; d < N; d++) { const rnd = GG.rng(400 + d * 3 + ch.i), know = new Set(ch.cases.filter(() => rnd() < .6).map(c => c.i)), S = GG.day(ch.i, 2000 + d, null, { lv }); while (S.phase !== 'end') { GG.bot(S, know, rnd, 'ask'); GG.next(S); } p += GG.result(S).profit; } return p / N; };
     const a = [1, 2, 3, 4, 5].map(avg);
     ok(a[0] > a[1] && a[1] >= a[2] - 1 && a[2] >= a[3] - 1 && a[3] >= a[4] - 1 && a[0] > a[4] + 10, `${ch.title}: 아랫단일수록 벌이가 는다 (${a.map(x => x.toFixed(0)).join(' · ')})`);
