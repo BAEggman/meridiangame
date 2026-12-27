@@ -31,5 +31,5 @@ const FAKE = () => {
 };
 const room = async browser => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 } }); await ctx.addInitScript(FAKE); await ctx.route('https://games.test/**', r => { const [, id, rest] = new URL(r.request().url()).pathname.split('/'); if (id === 'kit') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', rest), 'utf8') }); const f = ALL.includes(id) && (!rest || rest === 'index.html') ? file(id) : null, g = ALL.includes(id) && rest && path.join(__dirname, '../..', id, rest); return f ? r.fulfill({ contentType: 'text/html', body: fs.readFileSync(f, 'utf8') }) : g && fs.existsSync(g) ? r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(g, 'utf8') }) : r.fulfill({ contentType: 'text/html', body: '<p>빈 쪽</p>' }); }); await ctx.route(/fonts\.g/, r => r.abort()); return ctx; };
 // 처음 들어오면 첫 화면 대신 연습 판을 바로 여는 게임: 「연습을 이미 했다」는 저장(게임의 저장 열쇠 · 값). 첫 화면의 단추를 보는 검사가 미리 넣는다
-const SEEN = { jinbeop: ['jinbeop.v1', { prac: true, pdone: 2 }], guri: ['guri.v1', { prac: true, pdone: true }] };
+const SEEN = { jinbeop: ['jinbeop.v1', { prac: true, pdone: 2 }], guri: ['guri.v1', { prac: true, pdone: true }], mulgil: ['mulgil.v1', { prac: true, pdone: 2 }] };
 module.exports = { ALL, FAKE, room, SEEN };
