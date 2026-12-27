@@ -135,7 +135,7 @@ const pad = () => {
   // ---------- 3. 판 도중의 B ----------
   // 게임마다 [B 로 되돌릴 것을 만드는 단추, 그것이 있는지 게임에 묻는 말]. 적지 않은 게임은 놀이법 창으로 본다
   const undo = {
-    hwatu: [A, '__yk.G.sel !== null'], danro: [A, '__dr.G.sel.length'], geomsu: [A, 'G.S.mark'], jinbeop: [A, 'G.aim'], guri: [A, 'G.phase === "aim"'], mulgil: [A, 'G.sel >= 0'], hwalja: [RIGHT, 'G.hist.length'],
+    hwatu: [A, '__yk.G.sel !== null'], danro: [A, '__dr.G.sel.length'], geomsu: [A, 'G.S.mark'], jinbeop: [A, 'G.aim'], guri: [A, '!!G.cur'], mulgil: [A, 'G.sel >= 0'], hwalja: [RIGHT, 'G.hist.length'],
     gogae: [o => o.eval('document.getElementById("btnMark").click()'), 'G.mark']
   };
   // 시간이 가는 게임: [시계가 가는 자리까지, 시계]
