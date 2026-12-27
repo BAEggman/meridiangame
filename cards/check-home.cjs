@@ -17,16 +17,42 @@ const A=1,B=0,X=3,Y=2,MINUS=8,PLUS=9,LEFT=14,RIGHT=15,UP=12,DOWN=13;
 
 // The shelf.
 const shelfCode=between('const books=[\n','function artwork(');
-const {books,sides,item,rows,shown}=vm.runInNewContext(shelfCode+';({books,sides,item,rows,shown})');
+const {books,sides,item,rows,place,shown}=vm.runInNewContext(shelfCode+';({books,sides,item,rows,place,shown})');
 const sideGames=vm.runInNewContext('('+html.match(/^const sideGames=(\{.*?\});?$/m)[1]+')');
 const ours=Object.keys(sides).map(Number);
 assert.equal(books.length,8);
 same([...rows.wide].sort((a,b)=>a-b),[0,1,2,4,5,6,...ours],'six decks and every one of our games, once each');
 same([...rows.tall].sort((a,b)=>a-b),[...rows.wide].sort((a,b)=>a-b),'the tall order has the same tiles');
-assert.equal(rows.wide.length%6,0);assert.equal(rows.tall.length%3,0);
 same(rows.wide.slice(0,6),[0,1,2,4,5,6],'digits 1 to 6 open the decks');
-// Under each deck, in both orders, is the game that wears its colours.
-for(const [list,cols] of [[rows.wide,6],[rows.tall,3]])for(const i of [0,1,2,4,5,6])assert.equal(sides[list[list.indexOf(i)+cols]].like,i,books[i].title);
+// Where the tiles stand, on a wide screen and on tall ones, and with fewer or more biology games than now.
+const walk=vm.runInNewContext('('+between('function directionRoute(){','// One press per flick.')+')');
+same(ours.filter(i=>sides[i].life),[112,113],'the biology games');
+for(const [order,W,H] of [[rows.wide,1600,900],[rows.tall,820,1480],[rows.tall,820,1640],[rows.tall,820,1780]])for(const more of [-1,0,1,2]){
+ const cols=H>W?3:6,ids=more<0?order.slice(0,more):[...order,...['x','y'].slice(0,more)],list=ids.map(i=>item(i)||{life:true});
+ const {boxes,panel,title,name}=place(list,W,H),at=(i,say='')=>W+'x'+H+' '+(list[i].title||ids[i])+' '+say;
+ const within=(a,b,by)=>a.x-b.x>=by&&a.y-b.y>=by&&b.x+b.w-a.x-a.w>=by&&b.y+b.h-a.y-a.h>=by,apart=(a,b,by)=>a.x+a.w+by<=b.x||b.x+b.w+by<=a.x||a.y+a.h+by<=b.y||b.y+b.h+by<=a.y;
+ const shelf={x:0,y:0,w:W,h:H-96},rest=boxes.filter((_,i)=>!list[i].life);
+ assert.equal(boxes.length,list.length);assert(within(panel,shelf,4),W+'x'+H+' the panel is on the screen, clear of the foot');
+ boxes.forEach((p,i)=>{
+  assert(p.w>150&&p.h>110,at(i,'large enough'));assert(within(p,shelf,8),at(i,'on the screen'));
+  boxes.forEach((q,j)=>{if(j>i)assert(apart(p,q,10),at(i,'and ')+at(j,'do not touch'))});
+  // The biology games are in the panel and nothing else is.
+  assert(list[i].life?within(p,panel,9):apart(p,panel,9),at(i,list[i].life?'in the panel':'outside the panel'));
+  assert(apart(p,{x:name.x-60,y:name.y-20,w:120,h:40},4),at(i,'leaves the heading free'));
+ });
+ assert(within({x:name.x-60,y:name.y-20,w:120,h:40},panel,20),'the heading is in the panel');
+ // The others are in even rows under their own title.
+ rest.forEach((p,i)=>{assert(Math.abs(p.x-rest[i%cols].x)<.01&&Math.abs(p.y-rest[i-i%cols].y)<.01,at(i,'in line'));if(i%cols)assert(p.x>rest[i-1].x)});
+ assert(rest.length%cols===0&&Math.abs(title-(rest[0].x+rest[cols-1].x+rest[0].w)/2)<.01,'the title is over them');
+ // Under each deck is the game that wears its colours.
+ for(const i of [0,1,2,4,5,6]){const p=boxes[ids.indexOf(i)],under=boxes.findIndex(q=>Math.abs(q.x-p.x)<.01&&q.y>p.y);assert.equal(list[under].like,i,books[i].title)}
+ // The arrows reach every tile, and going back leads where one came from, into the panel and out of it too.
+ const nodes=boxes.map((b,j)=>({id:ids[j],...b})),seen=new Set([0]);
+ for(const j of seen)for(let d=1;d<=4;d++){const route=walk(),k=route.find(nodes,j,d);if(k!==j){seen.add(k);assert.equal(route.find(nodes,k,d%2?d+1:d-1),j,at(j)+'→ '+at(k)+'and back')}}
+ assert.equal(seen.size,list.length,W+'x'+H+' every tile by the arrows');
+ const last=rest.length-1,go=(j,d)=>list[walk().find(nodes,j,d)].life;
+ if(H>W)for(let j=0;j<cols;j++)assert(go(last-j,4),'down into the panel');else for(let j=cols-1;j<=last;j+=cols)assert(go(j,2),'right into the panel');
+}
 for(const i of rows.wide)assert.equal(shown(i),i);
 for(const i of [3,7]){assert(!rows.wide.includes(i));assert(rows.wide.includes(shown(i)),'a tile to land on after '+books[i].title);assert.equal(item(shown(i)).subject,books[i].subject)}
 same(ours,Object.keys(sideGames).map(Number),'the same games as in the statistics');

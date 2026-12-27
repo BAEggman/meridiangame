@@ -2,10 +2,11 @@
 //   room(브라우저)  https://games.test/<게임>/ 에 게임들을 한 사이트처럼 올린 창. FAKE 가 미리 들어 있다      창 안의 기록: __sent 두 모터로 보낸 것 · __started 떨림판으로 보낸 것 [장치, 왼손의 힘, 오른손의 힘, 앞 셋째 왼 · 오른, 뒤 셋째 왼 · 오른, 떨림판이 쉬고 있었나] · __asked 마이크를 물은 수 · __hidAsked 컨트롤러를 고르라고 물은 수 · __woke 깨우는 보고
 //   듀얼센스는 모터 떨림을 받으면 떨림판이 쉰다(fake.flipped). 깨우는 보고를 받거나 케이블을 뺐다 꽂으면 돌아온다. 소리 틀은 이 창이나 이 창을 품은 창을 마우스로 누른 뒤에만 열린다(진짜 크롬에서 확인 · 2026-12-26)
 const path = require('path'), fs = require('fs');
-const ALL = ['danro', 'mulle', 'gogae', 'geomsu', 'jaepan', 'munjigi', 'jinbeop', 'guri', 'mulgil', 'hwalja', 'hwatu', 'maek'];
+const ALL = ['danro', 'mulle', 'gogae', 'geomsu', 'jaepan', 'munjigi', 'jinbeop', 'guri', 'mulgil', 'hwalja', 'kongpat', 'calvin', 'hwatu', 'maek'];
 const file = id => ['dist/index.html', 'index.html'].map(p => path.join(__dirname, '../..', id, p)).find(p => fs.existsSync(p));
 // 가짜: 소리 장치 목록 · 네 채널 소리 틀 · 듀얼센스 패드. localStorage 의 fake.* 로 바꾼다(게임을 옮겨 가도 남는다)
 const FAKE = () => {
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (window.WebGL2RenderingContext) WebGL2RenderingContext.prototype[k] = () => {};      // 입체 게임의 붓질은 뺀다(그림 장치가 없는 기계에서 몇 초씩 걸린다)
   const F = k => localStorage.getItem('fake.' + k); window.__sent = []; window.__started = []; window.__asked = 0; window.__hidAsked = 0; window.__woke = [];
   const list = () => { if (F('out')) localStorage.removeItem('fake.flipped'); return [['default', 'Default - MacBook Pro Speakers'], ['a', 'MacBook Pro Speakers']].concat(F('out') ? [] : [['d5', 'DualSense Wireless Controller']]); };
   const touched = () => { try { for (let w = window; ; w = w.parent) { if (w.__touched) return true; if (w === w.parent) return false; } } catch (e) { return false; } };
