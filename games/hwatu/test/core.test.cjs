@@ -123,11 +123,13 @@ const all = S => S.floor.length + S.hands[0].length + S.hands[1].length + S.pile
 }
 
 // 3-2. 맞고는 그대로: 통계 없는 맞고 300판의 나눔 · 끝난 모습 · 정산이 사람 수 · 자리 · 장부를 넣기 전(2026-12-25 이전)의 규칙 파일과 한 장도 다르지 않다
+//      (고스톱의 사건은 2026-12-27 에 더했다. events: false 로 끄면 예전 그대로다. 나눔은 켜든 끄든 같다)
 {
   const h = require('crypto').createHash('sha256');
   for (let i = 0; i < 300; i++) {
-    const opt = { taste: i % 2, know: [1, .8, .6, .4][i % 4], know2: [1, 0, .8, .4][(i >> 2) % 4], first: i % 2, stake: 1 + (i % 3 === 0), six: i % 7 === 0 ? undefined : i % 6 };
-    const S0 = YK.newRound(D, 5000 + i * 17, opt);
+    const opt = { taste: i % 2, know: [1, .8, .6, .4][i % 4], know2: [1, 0, .8, .4][(i >> 2) % 4], first: i % 2, stake: 1 + (i % 3 === 0), six: i % 7 === 0 ? undefined : i % 6, events: false };
+    const S0 = YK.newRound(D, 5000 + i * 17, opt), S1 = YK.newRound(D, 5000 + i * 17, Object.assign({}, opt, { events: true }));
+    ok(JSON.stringify([S0.floor, S0.hands, S0.stock, S0.six]) === JSON.stringify([S1.floor, S1.hands, S1.stock, S1.six]) && S1.R.events && !S0.R.events, '사건을 켜도 나눔은 같음');
     h.update(JSON.stringify([S0.floor, S0.hands, S0.stock, S0.six]));
     const S = YK.autoRound(D, 5000 + i * 17, opt);
     h.update(JSON.stringify([S.winner, S.turnNo, S.piles, S.goes, YK.payout(S).pts]));
@@ -170,7 +172,7 @@ for (const n of [2, 3, 4]) {
   S.winner = -1; p = YK.payout(S); ok(p.pts === 0 && p.coins.every(x => x === 0), '나가리: 아무도 안 냄');
   // 둘이 칠 때는 예전 셈과 같다
   for (let i = 0; i < 200; i++) {
-    const R2 = YK.autoRound(D, 7000 + i * 3, { taste: i % 2, first: i % 2, stake: 1 + i % 3, know: .7 });
+    const R2 = YK.autoRound(D, 7000 + i * 3, { taste: i % 2, first: i % 2, stake: 1 + i % 3, know: .7, events: false });
     if (R2.winner < 0) continue;
     const w = R2.winner, old = Math.max(1, (YK.score(R2, w).total + R2.goes[w]) * (R2.goes[w] >= 3 ? 2 : 1) * (R2.goes[1 - w] ? 2 : 1) * R2.stake), q = YK.payout(R2);
     ok(q.pts === old && q.coins[w] === old && q.coins[1 - w] === -old, '둘이: 정산이 예전 셈과 같음');
@@ -231,6 +233,129 @@ for (const n of [2, 3, 4]) {
   // need 에 0 보다 큰 것이 없으면 나눔은 건드리지 않는다
   const neg = {}; D.herbs.forEach((h, i) => { if (i % 2) neg[h.h] = -.3; });
   for (let s = 1; s <= 40; s++) { const A = YK.newRound(D, s * 5, { need: neg }), B = YK.newRound(D, s * 5, { need: neg, lean: 0 }); ok(JSON.stringify([A.floor, A.hands, A.stock]) === JSON.stringify([B.floor, B.hands, B.stock]) && !A.focus.length, '덜 이은 약재가 없으면 나눔은 그대로'); }
+}
+
+// 3-5. 고스톱의 사건(2026-12-27): 쪽 · 따닥 · 쓸 · 뻑 → 상대의 맨 패를 뺏는다 / 흔들기 · 폭탄 · 총통
+{
+  // 넉 장짜리 약군 하나(a b c d)를 판에서 걷어 내고 원하는 자리에 놓는다. 나머지 패는 건드리지 않는다
+  const setup = (seed, opt) => { const S = YK.newRound(D, seed, Object.assign({ first: 0 }, opt)); const st = S.sets.find(x => x.cards.length === 4); st.cards.forEach(x => strip(S, x)); return [S, st.cards, st.g]; };
+  const top = (S, c) => S.stock.push(c), deep = (S, ...cs) => S.stock.unshift(...cs);          // 더미의 맨 위(다음에 뒤집힐 패) · 맨 아래
+  // 상대(1)가 먹어 둔 패: 맨 패 둘 사이에 띠(또는 光) 한 장. 뺏기는 것은 가장 나중에 먹은 「맨 패」다
+  const feed = (S, not) => { const free = S.stock.filter(c => !not.includes(S.gOf[c])), pl = free.filter(c => YK.plain(S, c)).slice(0, 2), sp = free.find(c => !YK.plain(S, c)); [pl[0], pl[1], sp].forEach(c => { strip(S, c); S.piles[1].push(c); }); return { old: pl[0], late: pl[1], sp }; };
+  const finish = S => { let g = 0, solo = 0; while (!S.over && g++ < 200) { const w = S.turn; if (S.phase === 'play') YK.aiTurn(S, w); else if (S.phase === 'flip') { if (S.solo) solo++; YK.resolve(S, w, YK.aiFlip(S, w)); } else YK.decide(S, w, false); } return solo; };
+  ok(YK.RULE.events && YK.RULE.rob === 1 && YK.RULE.shakeX === 2 && YK.RULE.fine === 1 && YK.TABLE[2].chong === 10 && YK.TABLE[4].chong === 5, '사건의 값: 한 장 뺏기 · 흔들면 두 배 · 헛흔들기 −1 · 총통 10점(넷이 5점)');
+
+  { // 쪽: 내려놓은 패를 뒤집은 패로 바로 먹는다
+    const [S, [a, b, c, d], g] = setup(4101); S.hands[0].push(a); deep(S, c, d); const f = feed(S, [g]); top(S, b);
+    let r = YK.play(S, 0, a, null); ok(r.put && r.ev.length === 0 && S.tm.laid === a && S.flip === b, '쪽: 손패를 그냥 내려놓음');
+    r = YK.resolve(S, 0, a); ok(r.took.length === 2 && r.ev.length === 1 && r.ev[0].kind === 'jjok', '쪽');
+    ok(r.ev[0].robbed.length === 1 && r.ev[0].robbed[0].from === 1 && r.ev[0].robbed[0].card === f.late && S.piles[0].includes(f.late) && S.piles[1].includes(f.old) && S.piles[1].includes(f.sp), '쪽: 상대가 가장 나중에 먹은 맨 패 한 장을 뺏음(띠 · 光은 안 뺏음)');
+    ok(all(S) === 48 && S.tm.took.length === 0, '쪽: 패 수 보존 · 차례의 기억을 비움');
+  }
+  { // 쪽이 아닌 것: 내려놓은 패가 아니라 다른 패를 먹으면 사건 없음 / 뺏을 맨 패가 없으면 못 뺏는다
+    const [S, [a, b, c, d], g] = setup(4102); S.hands[0].push(a); deep(S, c, d); top(S, b);
+    S.piles[1].filter(x => YK.plain(S, x)).forEach(x => { strip(S, x); deep(S, x); });
+    YK.play(S, 0, a, null); const r = YK.resolve(S, 0, a); ok(r.ev[0].kind === 'jjok' && r.ev[0].robbed.length === 0, '쪽: 상대에게 맨 패가 없으면 못 뺏음');
+  }
+  { // 따닥: 손패로 둘, 뒤집은 패로 둘
+    const [S, [a, b, c, d], g] = setup(4103); S.hands[0].push(a); S.floor.push(b, c); const f = feed(S, [g]); top(S, d);
+    let r = YK.play(S, 0, a, b); ok(r.took.length === 2 && S.floor.includes(c) && r.ev.length === 0 && !YK.forced(S), '따닥: 먼저 둘');
+    r = YK.resolve(S, 0, c); ok(r.took.length === 2 && r.ev.some(e => e.kind === 'ttadak') && r.full && S.piles[0].includes(f.late), '따닥: 한 차례에 넉 장 · 맨 패 뺏음');
+    ok(r.news.some(i => i.kind === 'full'), '따닥: 다 모음 점수가 새로 남');
+  }
+  { // 뻑: 손패로 둘을 먹었는데 뒤집은 패가 같은 약군이고 넷째 장이 바닥에 없다 → 석 장이 바닥에 묶인다
+    const [S, [a, b, c, d], g] = setup(4104); S.hands[0].push(a); S.floor.push(b); S.hands[1].push(c); const f = feed(S, [g]); top(S, d);
+    const fl = S.floor.length; let r = YK.play(S, 0, a, b); ok(r.took.length === 2 && YK.forced(S), '뻑: 뒤집힌 패가 뻑');
+    r = YK.resolve(S, 0, S.floor[0]); ok(r.ppeok && r.ppeok.g === g && r.took.length === 0 && r.ev[0].kind === 'ppeok' && r.ev[0].robbed.length === 0, '뻑(무엇을 짚든 뻑)');
+    ok([a, b, d].every(x => S.floor.includes(x) && S.lock[x] && !S.piles[0].includes(x)) && S.stuck[g] === 0 && S.floor.length === fl + 2 && all(S) === 48, '뻑: 먹었던 두 장을 도로 내놓고 석 장이 묶임');
+    const other = S.floor.concat(S.hands[1]).filter(x => S.gOf[x] !== g); ok(other.every(x => !YK.link(S, a, x) && !YK.link(S, x, d)) && YK.link(S, c, a).g, '뻑: 묶인 패는 띠 · 光으로 못 먹고 넷째 장으로만');
+    ok(YK.knows(S, 1, a) && YK.knows(S, 0, d), '뻑: 묶인 패는 모두가 안다');
+    ok(S.turn === 1 && S.phase === 'play', '뻑: 차례가 넘어감');
+    r = YK.play(S, 1, c, d); ok(r.took.length === 4 && r.sweep && r.ev.length === 1 && r.ev[0].kind === 'eat' && r.ev[0].robbed.length === 0, '뻑 먹기: 넷째 장으로 넉 장(뺏을 맨 패가 상대에게 없음)');
+    ok([a, b, c, d].every(x => S.piles[1].includes(x) && !S.lock[x]) && S.stuck[g] === undefined && all(S) + 0 === 48, '뻑 먹기: 묶음이 풀림');
+  }
+  { // 제가 낸 뻑을 제가 먹으면 두 장을 뺏는다
+    const [S, [a, b, c, d], g] = setup(4105); S.hands[0].push(a, c); S.floor.push(b); const f = feed(S, [g]); top(S, d);
+    YK.play(S, 0, a, b); YK.resolve(S, 0, null); ok(S.stuck[g] === 0, '자뻑: 뻑을 냄'); S.turn = 0; S.phase = 'play'; S.flip = null;
+    const r = YK.play(S, 0, c, a); ok(r.ev[0].kind === 'eatOwn' && r.ev[0].robbed.length === 2 && S.piles[0].includes(f.old) && S.piles[0].includes(f.late) && S.piles[1].includes(f.sp), '자뻑: 제 뻑을 먹으면 맨 패 두 장');
+  }
+  { // 뒤집은 패로 뻑을 먹어도 같다 · 두 장짜리 약군은 뻑이 없다
+    const [S, [a, b, c, d], g] = setup(4106); [a, b, c].forEach(x => { S.floor.push(x); S.lock[x] = 1; }); S.stuck[g] = 1; const f = feed(S, [g]); top(S, d);
+    const x = S.hands[0].find(h => !S.floor.some(t => YK.link(S, h, t))) || S.hands[0][0]; YK.play(S, 0, x, null);
+    const r = S.flip === d ? YK.resolve(S, 0, b) : null; ok(r && r.took.length === 4 && r.ev.some(e => e.kind === 'eat') && S.piles[0].includes(f.late), '뒤집은 패로 뻑 먹기');
+    const S2 = YK.newRound(D, 4107, { first: 0 }), s2 = S2.sets.find(q => q.cards.length === 2);
+    if (s2) { s2.cards.forEach(q => strip(S2, q)); S2.hands[0].push(s2.cards[0]); S2.floor.push(s2.cards[1]); const r2 = YK.play(S2, 0, s2.cards[0], s2.cards[1]); ok(r2.took.length === 2 && !YK.forced(S2), '두 장짜리 약군: 뻑 없음'); }
+  }
+  { // 쓸: 바닥을 비운다(마지막 차례는 치지 않는다)
+    const mk = seed => { const [S, [a, b, c, d], g] = setup(seed); const s2 = S.sets.find(x => x.g !== g), [y, z] = s2.cards; [y, z].forEach(x => strip(S, x)); deep(S, c, d, ...S.floor); S.floor = [b, y]; S.hands[0].push(a); const f = feed(S, [g, s2.g]); top(S, z); return [S, a, b, y, f]; };
+    let [S, a, b, y, f] = mk(4108); YK.play(S, 0, a, b); let r = YK.resolve(S, 0, y);
+    ok(S.floor.length === 0 && r.ev.some(e => e.kind === 'sseul') && S.piles[0].includes(f.late) && all(S) === 48, '쓸: 바닥을 비우면 맨 패 한 장');
+    [S, a, b, y, f] = mk(4109); S.piles[1].push(...S.hands[0].filter(x => x !== a), ...S.hands[1], ...S.stock.slice(0, -1)); S.hands = [[a], []]; S.stock = S.stock.slice(-1);
+    YK.play(S, 0, a, b); r = YK.resolve(S, 0, y); ok(S.floor.length === 0 && !r.ev.length && S.over && all(S) === 48, '쓸: 마지막 차례에 비운 것은 치지 않음');
+  }
+  { // 흔들기: 손패의 같은 약군 석 장을 짚어 보인다 → 이기면 두 배. 틀리면 감점
+    const [S, [a, b, c, d], g] = setup(4110); S.hands[0].push(a, b, c); deep(S, d);
+    const sh = YK.shakeable(S, 0).find(x => x.g === g); ok(sh && sh.cards.length === 3 && sh.target === null, '흔들 수 있는 묶음을 찾음');
+    const n0 = S.hands[0].length; let r = YK.shake(S, 0, [a, b, c]); ok(r.ok && r.kind === 'shake' && r.g === g && S.shakes[0] === 1 && S.shook[0].includes(g) && S.hands[0].length === n0 && S.phase === 'play' && S.turn === 0, '흔들기: 패는 그대로, 차례도 그대로');
+    r = YK.shake(S, 0, [c, a, b]); ok(!r.ok && r.again && S.shakes[0] === 1 && S.fines[0] === 0, '같은 약군을 또 흔들면 아무 일 없음');
+    const x = S.hands[0].find(h => S.gOf[h] !== g); r = YK.shake(S, 0, [a, b, x]); ok(!r.ok && !r.again && S.fines[0] === 1 && S.shakes[0] === 1, '헛흔들기: 같은 약군이 아님');
+    ok(YK.score(S, 0).items.some(i => i.kind === 'fine' && i.pts === -1) && YK.score(S, 1).items.every(i => i.kind !== 'fine'), '헛흔들기 −1점');
+    assert.throws(() => YK.shake(S, 0, [a, b]), /석 장/); assert.throws(() => YK.shake(S, 0, [a, b, S.hands[1][0]]), /석 장/); assert.throws(() => YK.shake(S, 0, [a, a, b]), /석 장/); assert.throws(() => YK.shake(S, 1, S.hands[1].slice(0, 3)), /지금은/); n += 4;
+    const base = YK.score(S, 0).total; YK.end(S, 0); const p = YK.payout(S); ok(p.lines.includes('흔들기 ×2') && p.base === Math.max(1, base * 2), '흔들고 이기면 두 배: ' + p.lines.join(' / '));
+    S.shakes[0] = 2; ok(YK.payout(S).base === Math.max(1, base * 4) && YK.payout(S).lines.includes('흔들기 ×4'), '두 약군을 흔들면 네 배');
+    const [T, [e, f2, h, i], g2] = setup(4111); T.hands[0].push(e, f2, h); deep(T, i); YK.shake(T, 0, [e, f2, h]); YK.end(T, 1); ok(!YK.payout(T).lines.some(l => /흔들기/.test(l)), '흔든 사람이 지면 배수 없음');
+  }
+  { // 폭탄: 석 장을 한꺼번에 내고 바닥의 넷째 장까지 넉 장 · 맨 패를 뺏음 · 두 배. 손패가 두 장 모자라 끝에 뒤집기만 한다
+    const [S, [a, b, c, d], g] = setup(4112); S.hands[0].push(a, b, c); S.floor.push(d); const f = feed(S, [g]);
+    ok(YK.shakeable(S, 0).find(x => x.g === g).target === d, '폭탄: 바닥의 넷째 장을 찾음');
+    const wrong = S.floor.find(x => S.gOf[x] !== g); let r = YK.shake(S, 0, [a, b, c], wrong); ok(!r.ok && S.fines[0] === 1 && S.hands[0].includes(a) && S.floor.includes(wrong), '폭탄: 넷째 장이 아닌 패를 짚으면 감점');
+    const n0 = S.hands[0].length, st = S.stock.length; r = YK.shake(S, 0, [a, b, c], d);
+    ok(r.ok && r.kind === 'bomb' && r.took.length === 4 && r.full && [a, b, c, d].every(x => S.piles[0].includes(x)) && S.hands[0].length === n0 - 3 && S.shakes[0] === 1, '폭탄: 넉 장을 먹고 두 배');
+    ok(r.ev[0].kind === 'bomb' && r.ev[0].robbed[0].card === f.late && S.piles[0].includes(f.late) && r.news.some(i => i.kind === 'full'), '폭탄: 맨 패를 뺏고 다 모음 점수');
+    ok(S.phase === 'flip' && S.stock.length === st - 1 && all(S) === 48, '폭탄: 이어서 더미를 뒤집음');
+    YK.resolve(S, 0, YK.aiFlip(S, 0)); if (S.phase === 'go') YK.decide(S, 0, true);
+    const solo = finish(S); ok(S.over && all(S) === 48 && (S.winner >= 0 || solo === 2), '폭탄 뒤: 판이 끝까지 돌고, 손패가 떨어진 사람은 뒤집기만 함(' + solo + '번)');
+    const [T, [e, f2, h, i]] = setup(4113); T.hands[0].push(e, f2, h); T.floor.push(i); YK.shake(T, 0, [e, f2, h]); YK.shake(T, 0, [e, f2, h], i); ok(T.shakes[0] === 1, '흔든 약군으로 폭탄을 내도 배수는 한 번');
+  }
+  { // 총통: 넉 장을 다 쥐면 그 자리에서 난다
+    const [S, [a, b, c, d], g] = setup(4114); S.hands[0].push(a, b, c, d);
+    const r = YK.shake(S, 0, [a, b, c, d]); ok(r.ok && r.kind === 'chong' && S.over && S.winner === 0 && S.chong === 0, '총통');
+    const p = YK.payout(S); ok(p.pts === 10 && p.lines[0] === '총통 10점' && p.coins[0] === 10 && p.coins[1] === -10, '총통 10점: ' + p.lines.join(' / '));
+    const [T, [e, f2, h, i]] = setup(4115, { players: 4 }); T.hands[0].push(e, f2, h, i); YK.shake(T, 0, [e, f2, h, i]); const q = YK.payout(T); ok(q.base === 5 && q.pts === 15, '넷이 칠 때 총통 5점씩 셋에게');
+    const [U, [k, l, m, o]] = setup(4116); const x = U.hands[0][0]; U.hands[0].push(k, l, m); ok(!YK.shake(U, 0, [k, l, m, x]).ok && U.fines[0] === 1 && !U.over, '총통: 넉 장이 한 약군이 아니면 감점');
+  }
+  { // 상대: 석 장을 다 알 때만 흔든다 · 넷째 장이 바닥에 있으면 폭탄 · 넉 장이면 총통. 모르면 찍지 않는다
+    const mk = (seed, k) => { for (;; seed += 1000) { const [S, cs, g] = setup(seed, { first: 1, skill: k, skill2: k }); if (!YK.shakeable(S, 1).length) return [S, cs, g]; } };      // 손패에 다른 석 장이 우연히 없는 판
+    let [S, [a, b, c, d], g] = mk(4117, 1); S.hands[1].push(a, b, c); deep(S, d);
+    let m = YK.aiShake(S, 1); ok(m && m.cards.length === 3 && m.target === null && m.cards.every(x => [a, b, c].includes(x)), '상대: 흔들기');
+    let r = YK.aiTurn(S, 1); ok(r[0].ok && r[0].kind === 'shake' && r[1] && S.shakes[1] === 1 && S.phase !== 'play', '상대: 흔들고 이어서 패를 냄');
+    [S, [a, b, c, d], g] = mk(4118, 1); S.hands[1].push(a, b, c); S.floor.push(d); r = YK.aiTurn(S, 1); ok(r[0].ok && r[0].kind === 'bomb' && r[1] === null && S.piles[1].includes(d), '상대: 폭탄');
+    [S, [a, b, c, d], g] = mk(4119, 1); S.hands[1].push(a, b, c, d); r = YK.aiTurn(S, 1); ok(r[0].kind === 'chong' && S.over && S.winner === 1, '상대: 총통');
+    [S, [a, b, c, d], g] = mk(4120, 0); S.hands[1].push(a, b, c); S.floor.push(d); ok(YK.aiShake(S, 1) === null, '상대: 모르는 패로는 안 흔듦');
+    let fines = 0; for (let i = 0; i < 60; i++) { const Z = YK.autoRound(D, 9000 + i, { know: .5, know2: .5 }); fines += Z.fines[0] + Z.fines[1]; } ok(fines === 0, '가상 대국: 헛흔들기를 하지 않음');
+  }
+  { // 끄면 예전 그대로: 사건도, 뺏기도, 흔들기도 없다
+    const [S, [a, b, c, d], g] = setup(4101, { events: false }); S.hands[0].push(a); deep(S, c, d); const f = feed(S, [g]); top(S, b);
+    YK.play(S, 0, a, null); const r = YK.resolve(S, 0, a); ok(r.took.length === 2 && r.ev.length === 0 && S.piles[1].includes(f.late), '끔: 쪽이 없음');
+    const [T, [e, f2, h, i], g2] = setup(4104, { events: false }); T.hands[0].push(e, f2, h); T.floor.push(i); assert.throws(() => YK.shake(T, 0, [e, f2, h]), /지금은/); n++;
+    ok(YK.aiShake(T, 0) === null, '끔: 상대도 안 흔듦');
+    const [V, [k, l, m, o], g3] = setup(4104, { events: false }); V.hands[0].push(k); V.floor.push(l); V.hands[1].push(m); top(V, o); YK.play(V, 0, k, l); ok(!YK.forced(V), '끔: 뻑이 없음');
+  }
+  // 가상 대국 600판: 사건이 실제로 나고, 패 수가 늘 맞고, 묶인 패가 남지 않거나 바닥에만 남는다
+  { const cnt = {}; let robbed = 0, solo = 0;
+    for (let i = 0; i < 600; i++) {
+      const S = YK.newRound(D, 20000 + i * 17, { know: i % 3 ? 1 : .7, know2: 1, players: i % 5 === 0 ? 4 : 2, first: i % 2 }); let guard = 0;
+      const see = r => { if (r && r.ev) r.ev.forEach(e => { cnt[e.kind] = (cnt[e.kind] || 0) + 1; robbed += e.robbed.length; e.robbed.forEach(x => ok(YK.plain(S, x.card), '뺏긴 패는 맨 패')); }); };
+      while (!S.over && guard++ < 300) { const w = S.turn;
+        if (S.phase === 'play') { const [sh, pl] = YK.aiTurn(S, w); if (sh && sh.ok) cnt[sh.kind] = (cnt[sh.kind] || 0) + (sh.kind === 'bomb' ? 0 : 1); see(sh); see(pl); }
+        else if (S.phase === 'flip') { if (S.solo) solo++; see(YK.resolve(S, w, YK.aiFlip(S, w))); }
+        else YK.decide(S, w, YK.aiGo(S, w)); }
+      ok(S.over && S.floor.length + S.hands.reduce((a, h) => a + h.length, 0) + S.piles.reduce((a, h) => a + h.length, 0) + S.stock.length + (S.flip === null ? 0 : 1) === 48, '사건이 있는 판: 패 수 보존');
+      ok(Object.keys(S.lock).every(c => S.floor.includes(+c)) && S.piles.every(p => new Set(p).size === p.length), '묶인 패는 바닥에만 · 먹은 패에 겹침 없음');
+    }
+    ok(['jjok', 'ppeok', 'eat', 'shake', 'bomb'].every(k => cnt[k] > 0) && robbed > 0 && solo > 0, '가상 대국에서 사건이 실제로 남: ' + JSON.stringify(cnt) + ' 뺏음 ' + robbed + ' 뒤집기만 ' + solo);
+    console.log('  고스톱의 사건(600판): ' + Object.entries(cnt).map(([k, v]) => k + ' ' + v).join(' · ') + ' · 뺏은 맨 패 ' + robbed + ' · 뒤집기만 한 차례 ' + solo);
+  }
 }
 
 // 4. 가상 대국: 끝까지 돌고, 패 수가 늘 맞는다. (약군을 아는 정도, 족보를 아는 정도)

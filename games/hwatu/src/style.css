@@ -139,7 +139,7 @@ body.n4 .side.op .set{padding:0 4px;gap:2px;border-radius:6px}
 body.n4 .side.op .set .gl{font-size:13px}
 body.n4 .side.op .set .gl u{font-size:10.5px}
 body.n4 .side.op .m{font-size:12.5px}
-#table{flex:1;min-height:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:4px 6px}
+#table{position:relative;flex:1;min-height:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:4px 6px}
 #left{display:flex;gap:12px;align-items:center;flex:none}
 #stockBox{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--dim)}
 #stock{width:var(--cw);height:var(--ch)}
@@ -167,6 +167,28 @@ body.n4 .side.op .m{font-size:12.5px}
 #hand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding-top:8px}
 #acts{display:flex;gap:8px;justify-content:center}
 #btnPut.go{background:var(--gold);color:#2a1d05;border-color:transparent}
+
+/* 고스톱의 사건: 판 한가운데에 찍히는 도장 글자 · 판 흔들림 · 뻑으로 묶인 패 · 뺏어 온 패 */
+#boom{position:absolute;left:50%;top:46%;z-index:6;pointer-events:none;opacity:0;white-space:nowrap;font:900 88px/1 var(--serif);letter-spacing:.04em;padding:10px 26px 14px;border:6px double currentColor;border-radius:14px;transform:translate(-50%,-50%) rotate(-7deg);background:rgba(10,24,18,.55);text-shadow:0 4px 0 rgba(0,0,0,.45)}
+#boom.good{color:var(--gold)}#boom.bad{color:var(--bad)}#boom.opp{color:#f3f1ea}
+#boom.on{animation:boom 1.05s cubic-bezier(.2,.9,.25,1) both}
+#boom.on.big{font-size:124px;animation-name:boom2}
+@keyframes boom{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2.6)}13%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.92)}22%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.04)}30%,72%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) rotate(-7deg) scale(1)}}
+@keyframes boom2{0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(3.4)}11%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(.86)}19%{transform:translate(-50%,-50%) rotate(-9deg) scale(1.08)}27%,76%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) rotate(-9deg) scale(1)}}
+#scrGame.quake{animation:quake .28s .1s}
+#scrGame.quake2{animation:quake2 .5s .09s}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(-4px,3px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}}
+@keyframes quake2{0%,100%{transform:none}10%{transform:translate(-9px,6px) rotate(-.35deg)}25%{transform:translate(9px,-6px) rotate(.35deg)}40%{transform:translate(-7px,4px)}55%{transform:translate(6px,-4px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}
+.card.lock{box-shadow:0 0 0 3px var(--bad),0 3px 7px rgba(0,0,0,.4)}
+.card .lk{position:absolute;left:-5px;top:-7px;z-index:2;background:var(--bad);color:#2a0a06;font:800 calc(var(--cw) * .17)/1.3 var(--serif);border-radius:6px;padding:0 5px;transform:rotate(-9deg);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.m.got{animation:got 1.6s}
+@keyframes got{0%,60%{box-shadow:0 0 0 3px var(--gold),0 0 14px 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+.evn{display:inline-block;font:900 1.25em var(--serif);color:var(--gold);transform:rotate(-4deg)}
+.who .shk{background:var(--gold);color:#2a1d05;font-weight:800;border-radius:4px;padding:0 5px}
+#btnShake.go{background:var(--gold);color:#2a1d05;border-color:transparent}
+body.shaking #hand .card:not(.sel){filter:brightness(.82)}
+.lg.ev{background:rgba(240,198,83,.2);border-left-color:var(--gold)}
+.lg.evo{background:rgba(160,40,30,.3)}
 
 /* 기록: 손패 위에 떴다 지나가는 글을 차례대로 모아 둔 것. 넓은 창에서는 오른쪽 칸, 좁은 창에서는 「기록」을 누르면 뜨는 창 */
 #log{display:none}
@@ -280,6 +302,7 @@ body.n4 .side.op .m{font-size:12.5px}
   .card.sel{transform:translateY(-6px)}
   #acts .pill{padding:7px 12px;font-size:13px}
   .tally{grid-template-columns:1fr}
+  #boom{font-size:52px;border-width:4px;padding:6px 14px 8px}#boom.on.big{font-size:68px}
   #opps{gap:4px}
   body.n4 .side.op{padding:3px 5px;gap:2px}
   body.n4 .side.op .who{gap:4px}
@@ -311,4 +334,4 @@ body.n4 .side.op .m{font-size:12.5px}
   #hand{padding-top:4px}.card.sel{transform:translateY(-5px)}
   #acts .pill{padding:3px 12px;font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){.card.turn{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.turn{animation:none}#scrGame.quake,#scrGame.quake2{animation:none}}

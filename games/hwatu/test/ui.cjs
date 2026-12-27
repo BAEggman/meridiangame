@@ -5,7 +5,7 @@ const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p =
 require('../src/core.js');
 const YK = globalThis.YK, D = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
 const URL = 'file://' + PAGE + '?fast=1';
-const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, it: {} };
+const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, seen3: true, it: {} };
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log('  ✗ ' + m); } };
 
@@ -572,6 +572,108 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
     ok(await page.isVisible('#ov') && /이번 판 기록/.test(await page.textContent('#ovBody h2')) && await page.locator('#ovBody .lg').count() >= 2, '기록: 단추를 누르면 창으로 뜸');
     await page.click('#ovBody [data-act="close"]');
     ok(await page.isHidden('#ov') && page.errs.length === 0, '기록: 창이 닫힘 · 오류 없음');
+    await page.context().close();
+  }
+
+  // 17. 고스톱의 사건(2026-12-27): 흔들기 · 헛흔들기 · 폭탄 · 뻑 · 자뻑 · 쪽 · 총통 · 거간의 폭탄 · 뒤집기만 하는 차례
+  {
+    const page = await open(browser, { viewport: { width: 1280, height: 760 } }, 7001, { ...FRESH, seen3: false });
+    await page.click('[data-act="start"]');
+    ok(await page.isVisible('#ov') && /고스톱 규칙이 들어왔어/.test(await page.textContent('#ovBody h2')) && /뻑\./.test(await page.textContent('#ovBody')) && /흔들기 · 폭탄 · 총통\./.test(await page.textContent('#ovBody')), '사건: 예전에 치던 사람에게 새 규칙을 한 번 알림');
+    await page.click('#ovBody [data-act="start"]'); await idle(page);
+    ok(await page.evaluate(() => window.__yk.db().seen3 === true), '사건: 알림은 한 번만');
+    // 넉 장짜리 약군 하나(a b c d)를 걷어 내고 원하는 자리에 놓는다. who 의 차례로 만든다.
+    //   돌고 있던 차례(거간의 수 · 끝 화면)는 멈추고(G.run), 떠 있던 창은 닫고, 거간의 손패에 우연히 든 석 장은 더미로 보낸다. keep: 묶인 패(뻑)를 그대로 둔다
+    const rig = (where, who, keep) => page.evaluate(([where, who, keep]) => { const { G, YK, render, closeOv } = window.__yk, S = G.S, st = S.sets.find(x => x.cards.length === 4), cs = st.cards;
+      const strip = x => { S.floor = S.floor.filter(y => y !== x); S.hands = S.hands.map(h => h.filter(y => y !== x)); S.stock = S.stock.filter(y => y !== x); S.piles = S.piles.map(h => h.filter(y => y !== x)); };
+      G.run++; if (!document.getElementById('ov').hidden) closeOv();
+      if (S.flip !== null) { S.stock.unshift(S.flip); S.flip = null; }
+      if (keep !== true) { cs.forEach(strip); S.lock = {}; S.stuck = {}; }
+      S.shakes = S.shakes.map(() => 0); S.shook = S.shook.map(() => []); S.fines = S.fines.map(() => 0); S.goes = S.goes.map(() => 0); S.goAt = S.goAt.map(() => 99); S.tm = { took: [] }; S.solo = 0; S.skill = 1; S.skill2 = 1;
+      for (const x of YK.shakeable(S, 1)) x.cards.slice(2).forEach(c => { strip(c); S.stock.unshift(c); });
+      const okc = c => S.gOf[c] !== st.g && !S.lock[c], back = S.piles[0].concat(S.piles[1]).filter(c => okc(c) && !YK.plain(S, c));
+      // 더미와 손패가 바닥나지 않게, 먹은 패에서 도로 채운다
+      while (S.stock.length < 14 && back.length) { const c = back.pop(); strip(c); S.stock.unshift(c); }
+      for (const h of S.hands) while (h.length < 3 && S.stock.length > 8) h.push(S.stock.shift());      // 손패가 떨어지지 않게
+      const free = S.piles[1].concat(S.piles[0], S.stock, S.floor).filter(c => okc(c) && YK.plain(S, c)), pl = free.slice(0, 2), mine = free.slice(2, 4);
+      pl.forEach(c => { strip(c); S.piles[1].push(c); }); mine.forEach(c => { strip(c); S.piles[0].push(c); });      // 뺏고 뺏길 맨 패를 두 장씩(가장 나중에 먹은 자리에)
+      where.split('').forEach((w, i) => { const c = cs[i]; if (w === '-') return; strip(c); if (w === 'h') S.hands[0].push(c); else if (w === 'o') S.hands[1].push(c); else if (w === 'f') S.floor.push(c); else if (w === 't') S.stock.push(c); else S.stock.unshift(c); });
+      if (keep === 'only') { const a = cs[0]; S.stock.unshift(...S.hands[1].filter(x => x !== a)); S.hands[1] = [a]; }      // 너구리의 손패를 그 한 장만 남긴다
+      S.turn = who || 0; S.phase = 'play'; S.over = false; S.winner = -1; S.chong = -1; G.busy = false; G.sel = null; G.shk = null; G.res = ''; G.news = ''; render();
+      return { cs, g: st.g, other: S.hands[0].find(c => S.gOf[c] !== st.g), pl, mine }; }, [where, who || 0, keep || false]);
+    const see = () => page.evaluate(() => { const { G } = window.__yk, S = G.S, b = document.getElementById('boom'), sb = document.getElementById('btnShake'); return { shakes: S.shakes.slice(), fines: S.fines.slice(), shk: G.shk ? G.shk.size : -1, shaking: document.body.classList.contains('shaking'), lbl: sb.textContent, dis: sb.disabled, go: sb.classList.contains('go'), no: !document.getElementById('btnShakeNo').hidden, put: document.getElementById('btnPut').disabled, boom: b.textContent, boomCls: b.className, res: document.getElementById('msgRes').textContent, ask: document.getElementById('msgAsk').textContent, my: document.getElementById('myNote').textContent, opp: document.getElementById('oppHand').textContent, sel: document.querySelectorAll('#hand .card.sel').length, hand: S.hands[0].length, turn: S.turn, phase: S.phase, over: S.over, pts: +document.getElementById('pts0').textContent.replace('점', ''), slips: S.slips.length, floorOn: [...document.querySelectorAll('#floor .card')].filter(e => !e.disabled).length, lock: [...document.querySelectorAll('#floor .card.lock')].map(e => +e.dataset.c), lk: [...document.querySelectorAll('#floor .card.lock .lk')].map(e => e.textContent).join(''), pile0: S.piles[0].slice(), pile1: S.piles[1].slice(), log: G.log.map(l => [l.who, l.kind || '', l.html.replace(/<[^>]+>/g, '')]), solo: S.solo, all: S.floor.length + S.stock.length + S.hands.reduce((a, h) => a + h.length, 0) + S.piles.reduce((a, h) => a + h.length, 0) + (S.flip === null ? 0 : 1) }; });
+    const hand = c => page.click(`#hand .card[data-c="${c}"]`), floor = c => page.click(`#floor .card[data-c="${c}"]`), lastLog = v => v.log[v.log.length - 1] || [0, '', ''];
+
+    // 흔들기
+    let q = await rig('hhhb'), [a, b, c, d] = q.cs, v = await see();
+    ok(await page.isVisible('#btnShake') && await page.isVisible('#btnPut') && v.lbl.startsWith('흔들기 · 폭탄') && !v.dis && !v.no && !v.shaking, '흔들기: 단추가 보임');
+    await page.click('#btnShake'); v = await see();
+    ok(v.shaking && v.shk === 0 && v.no && v.dis && v.put && await page.isHidden('#btnPut') && /흔들기! \(0\/3\)/.test(v.lbl) && /같은 약군 석 장/.test(v.ask) && /틀리면 −1점/.test(v.ask), '흔들기: 고르는 중(안내 · 그만두기 단추 · 내려놓기는 숨음) ' + v.lbl);
+    await hand(a); await hand(b); v = await see(); ok(v.shk === 2 && v.sel === 2 && v.dis && v.floorOn === 0, '흔들기: 두 장으로는 못 흔듦');
+    await hand(c); v = await see(); ok(v.shk === 3 && v.sel === 3 && !v.dis && v.go && /\(3\/3\)/.test(v.lbl) && v.floorOn > 0, '흔들기: 석 장을 고르면 단추가 켜지고 바닥도 짚을 수 있음(폭탄)');
+    const h0 = v.hand, l0 = v.log.length; await page.click('#btnShake'); v = await see();
+    ok(v.shakes[0] === 1 && !v.shaking && v.shk === -1 && /흔들었다!/.test(v.res) && /이기면 2배/.test(v.res) && v.hand === h0 && v.turn === 0 && v.phase === 'play', '흔들기: 맞으면 두 배, 패와 차례는 그대로: ' + v.res);
+    ok(v.boom === '흔들기' && /on good/.test(v.boomCls) && !/big/.test(v.boomCls) && /흔듦 ×2/.test(v.my), '흔들기: 판에 도장 · 내 칸에 「흔듦 ×2」');
+    ok(v.log.length === l0 + 1 && lastLog(v)[1] === 'ev' && /흔들었다!/.test(lastLog(v)[2]) && await page.locator('#logList .lg.ev').count() >= 1, '흔들기: 기록 칸에 남음');
+    ok(await page.evaluate(() => getComputedStyle(document.getElementById('boom')).pointerEvents === 'none'), '도장은 누르는 것을 가리지 않음');
+    await page.click('#btnShake'); await hand(a); await hand(b); await hand(c); await page.click('#btnShake'); v = await see();
+    ok(v.shakes[0] === 1 && v.fines[0] === 0 && /이미 흔들었어/.test(v.res), '흔들기: 같은 약군은 한 번만');
+    // 그만두기: 단추 · Esc
+    await page.click('#btnShake'); await hand(a); await page.click('#btnShakeNo'); v = await see(); ok(!v.shaking && v.shk === -1 && v.sel === 0, '흔들기: 「그만」으로 물림');
+    await page.click('#btnShake'); await hand(a); await page.keyboard.press('Escape'); v = await see(); ok(!v.shaking && v.shk === -1, '흔들기: Esc 로 물림');
+    // 헛흔들기
+    const p0 = v.pts, s0 = v.slips; await page.click('#btnShake'); await hand(a); await hand(b); await hand(q.other); await page.click('#btnShake'); v = await see();
+    ok(v.fines[0] === 1 && v.shakes[0] === 1 && /헛흔들기 −1점/.test(v.res) && /같은 약군이 아니야/.test(v.res) && v.pts === p0 - 1 && v.slips === s0 + 1, '헛흔들기: −1점, 고른 패의 약군을 알려 줌: ' + v.res);
+    ok(lastLog(v)[1] === 'bd' && /헛흔들기/.test(lastLog(v)[2]) && v.turn === 0 && v.phase === 'play', '헛흔들기: 기록 칸의 붉은 줄 · 차례는 그대로');
+
+    // 폭탄
+    q = await rig('hhhf'); [a, b, c, d] = q.cs;
+    await page.click('#btnShake'); await hand(a); await hand(b); await hand(c); const hb = (await see()).hand; await floor(d); await page.waitForFunction(() => window.__yk.G.S.phase === 'flip' && !window.__yk.G.busy, null, { timeout: 3000 }); v = await see();
+    ok([a, b, c, d].every(x => v.pile0.includes(x)) && v.hand === hb - 3 && v.shakes[0] === 1 && v.turn === 0, '폭탄: 석 장을 내고 넉 장을 먹음 · 이어서 더미를 뒤집음');
+    ok(v.boom === '폭탄' && /on good big/.test(v.boomCls) && /폭탄!/.test(v.res) && /뺏어 왔어/.test(v.res) && /이기면 2배/.test(v.res) && q.pl.some(x => v.pile0.includes(x)), '폭탄: 큰 도장 · 맨 패를 뺏음: ' + v.res);
+    ok(v.log.some(l => l[1] === 'ev' && /폭탄!/.test(l[2])) && v.all === 48 && /흔듦 ×2/.test(v.my), '폭탄: 기록 칸 · 패 수 보존 · 「흔듦 ×2」');
+
+    // 뻑: 석 장이 바닥에 묶인다. 너구리가 한 번 둔 뒤에도 그대로다
+    q = await rig('hfbt'); [a, b, c, d] = q.cs;
+    await hand(a); await floor(b); await page.waitForFunction(g => window.__yk.G.S.stuck[g] !== undefined, q.g, { timeout: 3000 }); await idle(page); v = await see();
+    ok(v.lock.length === 3 && [a, b, d].every(x => v.lock.includes(x)) && v.lk === '뻑뻑뻑' && ![a, b].some(x => v.pile0.includes(x)), '뻑: 석 장이 바닥에 묶이고 「뻑」 표가 붙음 ' + JSON.stringify([v.lock, v.lk, [a, b, c, d]]));
+    ok(v.log.some(l => l[0] === 0 && l[1] === 'bd' && /뻑!/.test(l[2]) && /석 장이 바닥에 묶였어/.test(l[2])), '뻑: 기록 칸의 붉은 줄');
+    ok(v.all === 48 && [a, b, d].every(x => !v.pile1.includes(x)), '뻑: 너구리는 띠 · 光으로 묶인 패를 못 먹음');
+    // 자뻑: 넷째 장을 내가 내면 넉 장을 다 가져오고 맨 패 두 장을 뺏는다
+    q = await rig('--h-', 0, true); v = await see(); ok(v.lock.length === 3 && v.turn === 0 && v.phase === 'play', '자뻑: 묶음이 아직 바닥에 있음');
+    await hand(c); await floor(a); await page.waitForFunction(g => window.__yk.G.S.stuck[g] === undefined, q.g, { timeout: 3000 }); v = await see();
+    ok([a, b, c, d].every(x => v.pile0.includes(x)) && v.lock.length === 0 && q.pl.every(x => v.pile0.includes(x)) && v.log.some(l => l[1] === 'ev' && /자뻑!/.test(l[2]) && /뺏어 왔어/.test(l[2])), '자뻑: 넉 장을 다 가져오고 맨 패 두 장을 뺏음');
+    ok(v.boom === '자뻑' && /on good big/.test(v.boomCls), '자뻑: 큰 도장');
+
+    // 쪽
+    q = await rig('htbb'); [a, b, c, d] = q.cs;
+    await hand(a); await page.click('#btnPut'); await page.waitForFunction(() => window.__yk.G.S.phase === 'flip' && !window.__yk.G.busy, null, { timeout: 3000 });
+    ok(await page.evaluate(b => window.__yk.G.S.flip === b, b), '쪽: 같은 약군이 뒤집힘'); await floor(a); await page.waitForFunction(b => window.__yk.G.S.piles[0].includes(b), b, { timeout: 3000 }); v = await see();
+    ok([a, b].every(x => v.pile0.includes(x)) && v.log.some(l => l[0] === 0 && l[1] === 'ev' && /쪽!/.test(l[2]) && /뺏어 왔어/.test(l[2])), '쪽: 내려놓은 패를 바로 먹고 맨 패를 뺏음 · 기록 칸');
+
+    // 거간의 폭탄: 내 맨 패를 뺏어 간다
+    q = await rig('ooof', 1); [a, b, c, d] = q.cs; await page.evaluate(() => window.__yk.advance());
+    await page.waitForFunction(() => window.__yk.G.S.shakes[1] === 1, null, { timeout: 3000 }); await idle(page); v = await see();
+    ok([a, b, c, d].every(x => v.pile1.includes(x)) && q.mine.some(x => v.pile1.includes(x)) && v.log.some(l => l[0] === 1 && l[1] === 'evo' && /너구리가 폭탄!/.test(l[2]) && /네 .+ 뺏어 갔어/.test(l[2])), '거간의 폭탄: 기록 칸에 누가 무엇을 뺏어 갔는지 ' + JSON.stringify([q.cs, q.mine, q.pl, v.pile1, v.pile0]));
+    ok(/흔듦 ×2/.test(v.opp) && v.all === 48, '거간의 폭탄: 너구리 칸에 「흔듦 ×2」');
+
+    // 거간의 뻑: 기록 칸에 남고 묶인 패가 보인다
+    q = await rig('ofbt', 1, 'only'); [a, b, c, d] = q.cs; await page.evaluate(() => window.__yk.advance());
+    await page.waitForFunction(g => window.__yk.G.S.stuck[g] !== undefined || window.__yk.G.S.turn === 0, q.g, { timeout: 3000 }); await idle(page); v = await see();
+    ok(v.lock.length === 3 && v.log.some(l => l[0] === 1 && /너구리가 뻑!/.test(l[2])), '거간의 뻑: 다 아는 너구리가 제 짝을 먹다 뻑을 냄 ' + JSON.stringify(v.log.slice(-2)));
+
+    // 뒤집기만 하는 차례: 내 손패가 먼저 떨어졌을 때
+    await rig('bbbb', 1); await page.evaluate(() => { const { G, advance } = window.__yk, S = G.S; S.stock.unshift(...S.hands[0]); S.hands[0] = []; advance(); });
+    await page.waitForFunction(() => { const { G } = window.__yk, S = G.S; return S.over || (S.turn === 0 && S.phase === 'flip' && !G.busy); }, null, { timeout: 4000 }); v = await see();
+    if (!v.over) { ok(v.solo > 0 && /손패가 없어 뒤집기만 해/.test(v.ask) && v.hand === 0, '뒤집기만: 안내가 뜸'); await page.click('#btnPut'); await page.waitForFunction(() => window.__yk.G.S.turn !== 0 || window.__yk.G.S.over || !window.__yk.G.busy, null, { timeout: 3000 }); ok((await see()).all === 48, '뒤집기만: 패 수 보존'); }
+
+    // 총통
+    q = await rig('hhhh'); [a, b, c, d] = q.cs;
+    await page.click('#btnShake'); for (const x of [a, b, c, d]) await hand(x); v = await see(); ok(v.shk === 4 && v.lbl.startsWith('총통!') && !v.dis, '총통: 넉 장을 고르면 단추가 「총통!」');
+    const m0 = await page.evaluate(() => window.__yk.db().money), want = await page.evaluate(() => { const S = window.__yk.G.S; return S.R.chong * S.stake * S.unit; });
+    await page.click('#btnShake'); await page.waitForSelector('#ov:not([hidden])', { timeout: 4000 }); v = await see();
+    ok(v.over && v.boom === '총통' && /총통 10점/.test(await page.textContent('#ovBody')) && await page.evaluate(([m, w]) => window.__yk.db().money === m + w, [m0, want]), '총통: 그 자리에서 10점으로 남 · 엽전이 그만큼 늚');
+    ok(page.errs.length === 0, '사건: 콘솔 오류 없음: ' + page.errs.join(' | '));
     await page.context().close();
   }
 
