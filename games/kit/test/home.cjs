@@ -151,6 +151,8 @@ const pad = () => {
       const grab = async () => { for (let i = 0; i < 30; i++) { typeof key === 'function' ? await key(o) : await o.press(key === A ? yes : key); if (await o.till(is, true, 250)) return o.takes(true); } return false; };
       const enter = async () => { await o.tile(g); await o.press(yes); await o.ready(); await o.first(true); for (let i = 0; i < 6 && !(await o.eval('!!ST.peek() && document.getElementById("ov").hidden')); i++) await o.press(yes); return o.game(); };
       if (swap) await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), aBelow: true })), g.key);
+      // 약령시 화투의 판 시작 문답은 끄고 본다: 답을 짚어야 넘어가는 창이라 A 만 눌러서는 판에 못 들어선다(문답과 컨트롤러는 hwatu/test/pad.cjs 가 본다)
+      if (g.dir === 'hwatu') await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), quiz: false })), g.key);
       if (swap || await o.game()) { await page.reload(); await page.waitForSelector('.pick'); }
       ok(await enter() && await o.eval('!!ST.peek()'), P('컨트롤러만으로 판에 들어선다'));
       if (!['geomsu', 'jaepan', 'munjigi'].includes(g.dir)) { await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 B 로 묻지 않고 돌아온다')); await enter(); }

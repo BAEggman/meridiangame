@@ -11,7 +11,7 @@ const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p =
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   await page.addInitScript(() => {
     window.__seed = 12345; window.__six = 1;
-    localStorage.setItem('yakhwatu.v1', JSON.stringify({ v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, seen3: true, it: {} }));
+    localStorage.setItem('yakhwatu.v1', JSON.stringify({ v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, seen3: true, seen4: true, it: {} }));
     window.__pads = [null, null, null, null];
     window.__mkpad = id => ({ id, index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, touched: false, value: 0 })) });
     navigator.getGamepads = () => window.__pads;

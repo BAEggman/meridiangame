@@ -5,7 +5,7 @@ const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p =
 require('../src/core.js');
 const YK = globalThis.YK, D = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
 const URL = 'file://' + PAGE + '?fast=1';
-const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, seen3: true, it: {} };
+const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: false, seen: true, seen2: true, seen3: true, seen4: true, it: {} };
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log('  ✗ ' + m); } };
 
@@ -118,7 +118,7 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   await page.click('[data-act="groups"]');
   const gl = await page.locator('.glist div').count();
   ok(gl >= 12 && gl <= 14, '이번 판 족보 창: 약군 ' + gl + '가지');
-  ok(await page.locator('.jok > div').count() === 3 && /陽明 引經藥 4장/.test(await page.textContent('.jok')), '이번 판 족보 창: 光 · 띠 · 짝 세 칸');
+  ok(await page.locator('.jok > div').count() === 4 && /陽明 引經藥 4장/.test(await page.textContent('.jok')) && /본초 족보.*같은 제법 3장.*같은 대분류/.test(await page.textContent('.jok')), '이번 판 족보 창: 光 · 띠 · 짝 · 본초 족보 네 칸');
   ok(await page.locator('#ovBody .m').count() === 0, '이번 판 족보 창은 약재 이름을 알려 주지 않음');
   await page.keyboard.press('Escape');
   ok(!(await st(page)).ov, 'Esc 로 닫힘');
@@ -396,7 +396,7 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   ok(await page.locator('#ovBody .tally > div').count() === 4 && await page.locator('#ovBody .legend .m').count() === 4 && await page.locator('#ovBody .board .m').count() === 48, '넷이: 끝 창에 네 사람의 점수 · 먹은 사람 빛깔 넷 · 마흔여덟 장');
   const pay4 = await page.evaluate(() => window.__yk.YK.payout(window.__yk.G.S)), dbn = await page.evaluate(() => window.__yk.db());
   ok(pay4.coins.reduce((a, b) => a + b, 0) === 0 && (dbn.money === 120 + pay4.coins[0] || dbn.loans === 1), `넷이: 엽전 120 → ${dbn.money} (${pay4.lines.join(' · ')})`);
-  ok(r.s.winner !== 0 || (pay4.coins[0] === pay4.base * 3 && new RegExp('\\+' + pay4.coins[0] + '냥').test(head4)), '넷이: 내가 나면 셋에게서 받음');
+  ok(r.s.winner !== 0 || (pay4.coins[0] === pay4.each.reduce((a, b) => a + b, 0) && pay4.each.every((x, i) => i === 0 || x === pay4.base * (pay4.bak[i].light ? 2 : 1) * (pay4.bak[i].pile ? 2 : 1) * (r.s.goes && r.s.goes[i] > 0 ? 2 : 1) || x >= pay4.base) && new RegExp('\\+' + pay4.coins[0] + '냥').test(head4)), '넷이: 내가 나면 셋에게서 받음(박을 쓴 사람은 두 배)');
   const rows4 = await page.evaluate(() => ST.all());
   ok(rows4.some(x => x.side === 'hwatu' && x.mode === '넷이' && x.level === '난전' && x.outcome), '넷이: 플레이 통계에 「넷이 · 난전」 판으로 남음');
   ok(page.errs.length === 0, '넷이: 콘솔 오류 없음: ' + page.errs.join(' | '));
@@ -416,18 +416,21 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
 
   // 14. 자리: 가진 엽전으로 열리고 · 점당 엽전과 거간 솜씨가 달라지고 · 모자라면 내려가고 · 다시 모으면 돌아간다
   page = await open(browser, desk, 4242, Object.assign({}, FRESH, { money: 1730, rounds: 31, wins: 19, room: 2 }), YANG);
-  ok(await page.locator('#rooms [data-room]').count() === 4 && (await page.locator('#rooms [data-room]:disabled').evaluateAll(a => a.map(e => e.dataset.room))).join() === '3' && await page.getAttribute('#rooms .on', 'data-room') === '2', '자리: 1,730냥이면 객주까지 열리고 도가는 닫힘');
+  ok(await page.locator('#rooms [data-room]').count() === 5 && (await page.locator('#rooms [data-room]:disabled').evaluateAll(a => a.map(e => e.dataset.room))).join() === '3,4' && await page.getAttribute('#rooms .on', 'data-room') === '2', '자리: 다섯 자리 · 1,730냥이면 객주까지 열리고 도가 · 감영은 닫힘');
+  ok(/감영 500냥/.test(await page.textContent('[data-room="4"]')) && /30,000냥부터/.test(await page.textContent('[data-room="4"]')), '자리: 다섯째 자리 감영(점당 500냥 · 30,000냥부터): ' + await page.textContent('[data-room="4"]'));
+  ok(await page.evaluate(() => { const r = document.getElementById('rooms'); return r.scrollWidth <= r.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; }), '자리: 다섯 단추가 옆으로 넘치지 않음');
   ok(/6,000냥부터/.test(await page.textContent('[data-room="3"]')) && /6,000냥/.test(await page.textContent('#roomNote')) && /엽전 1,730냥 · 31판 19승/.test(await page.textContent('#best')), '자리: 다음 자리가 열리는 엽전을 알려 줌: ' + await page.textContent('#roomNote'));
   await page.click('[data-room="1"]');
   ok(await page.evaluate(() => window.__yk.db().room) === 1 && await page.getAttribute('#rooms .on', 'data-room') === '1', '자리: 약전 골목을 고름');
   await page.click('[data-act="start"]'); await idle(page);
-  let rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, skill: S.skill, skill2: S.skill2, hud: document.getElementById('hudStake').textContent, money: document.getElementById('hudMoney').textContent }; });
-  ok(rm.room === 1 && rm.unit === 5 && Math.abs(rm.skill - .72) < 1e-9 && Math.abs(rm.skill2 - .51) < 1e-9 && /약전 골목 · 점당 5냥/.test(rm.hud) && /1,730냥/.test(rm.money), '자리: 약전 골목 판(점당 5냥 · 거간 솜씨 .72 / .51) ' + JSON.stringify(rm));
+  let rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, skill: S.skill, skill2: S.skill2, wit: S.wit, hud: document.getElementById('hudStake').textContent, money: document.getElementById('hudMoney').textContent }; });
+  ok(rm.room === 1 && rm.unit === 5 && Math.abs(rm.skill - .772) < 1e-9 && Math.abs(rm.skill2 - .601) < 1e-9 && rm.wit === .43 && /약전 골목 · 점당 5냥/.test(rm.hud) && /1,730냥/.test(rm.money), '자리: 약전 골목 판(점당 5냥 · 거간 솜씨 .772 / .601 · 꾀 .43) ' + JSON.stringify(rm));
   // 판을 이 결과로 끝낸다: who 가 한 약군을 다 모아 났다
   const finish = (who, money, pick) => page.evaluate(([who, money, pick]) => {
     const { G, YK, db, ovEnd } = window.__yk, S = G.S, set = S.sets.find(x => x.cards.length === 4).cards;
     [S.stock, S.floor].concat(S.hands, S.piles).forEach(a => { for (let i = a.length - 1; i >= 0; i--) if (set.includes(a[i])) a.splice(i, 1); });
     S.piles.forEach(p => { p.length = 0; }); S.piles[who].push(...set);
+    ['shakes', 'goes', 'fines', 'mission'].forEach(k => { S[k] = S[k].map(() => 0); });      // 거간이 먼저 두다 흔들었거나 고를 불렀어도 이 결과만 남긴다
     db().money = money; if (pick !== null) db().room = pick;
     YK.end(S, who); G.run++; ovEnd();
     const p = YK.payout(S), o = document.getElementById('ovBody');
@@ -449,15 +452,32 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   e = await finish(0, 5990);
   ok(e.money === 6005 && /도가/.test(e.note) && e.up, '자리: 6,000냥을 넘기면 도가가 열림');
   await page.click('#ovBody [data-act="up"]'); await idle(page);
-  rm = await page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room, skill: S.skill, hud: document.getElementById('hudStake').textContent }; });
-  ok(rm.room === 3 && rm.unit === 100 && rm.pick === 3 && Math.abs(rm.skill - .94) < 1e-9 && /도가 · 점당 100냥/.test(rm.hud), '자리: 옮기기를 누르면 도가(점당 100냥)에서 새 판 ' + JSON.stringify(rm));
+  const seat = () => page.evaluate(() => { const S = window.__yk.G.S; return { room: S.room, unit: S.unit, pick: window.__yk.db().room, skill: S.skill, skill2: S.skill2, wit: S.wit, hud: document.getElementById('hudStake').textContent }; });
+  rm = await seat();
+  ok(rm.room === 3 && rm.unit === 100 && rm.pick === 3 && Math.abs(rm.skill - .944) < 1e-9 && rm.wit === .86 && /도가 · 점당 100냥/.test(rm.hud), '자리: 옮기기를 누르면 도가(점당 100냥)에서 새 판 ' + JSON.stringify(rm));
+  // 다섯째 자리 감영: 30,000냥에 열리고, 거간이 모든 패를 알고 늘 수를 읽는다
+  e = await finish(0, 29900);
+  ok(e.money === 30200 && /감영/.test(e.note) && /열렸어/.test(e.note) && e.up, '자리: 30,000냥을 넘기면 감영이 열림: ' + e.note);
+  await page.click('#ovBody [data-act="up"]'); await idle(page);
+  rm = await seat();
+  ok(rm.room === 4 && rm.unit === 500 && rm.pick === 4 && rm.skill === 1 && rm.skill2 === 1 && rm.wit === 1 && /감영 · 점당 500냥/.test(rm.hud), '자리: 감영(점당 500냥 · 거간이 모든 패를 앎 · 늘 수를 읽음) ' + JSON.stringify(rm));
+  e = await finish(1, 30200);
+  ok(e.coins[0] === -1500 && e.money === 28700 && /도가/.test(e.note), '자리: 감영에서 3점을 지면 1,500냥 · 도가로 내려감: ' + e.note);
+  rm = await nextRound(); ok(rm.room === 3 && rm.unit === 100 && rm.pick === 4, '자리: 다음 판은 도가 · 골라 둔 자리는 감영 그대로');
   e = await finish(1, 6005);
   ok(e.coins[0] === -300 && e.money === 5705 && /객주/.test(e.note), '자리: 도가에서 3점을 지면 300냥 · 객주로 내려감: ' + e.note);
   rm = await nextRound(); ok(rm.room === 2 && rm.unit === 20, '자리: 다음 판은 객주');
   e = await finish(1, 40);
   ok(e.money === 50 && e.loans === 1 && /꿔 줬어/.test(e.text) && /난전/.test(e.note), '자리: 밑천이 떨어지면 50냥을 꾸고 난전으로');
   await page.click('#ovBody [data-act="title"]');
-  ok((await page.locator('#rooms [data-room]:disabled').count()) === 3 && await page.getAttribute('#rooms .on', 'data-room') === '0', '자리: 처음 화면에 난전만 열려 있음');
+  ok((await page.locator('#rooms [data-room]:disabled').count()) === 4 && await page.getAttribute('#rooms .on', 'data-room') === '0', '자리: 처음 화면에 난전만 열려 있음');
+  // 묶은 파일(index.html) 안에서도 수를 읽는 거간이 돈다: 감영에서 다 아는 가상 플레이어와 서른 판. 한 수를 고르는 데 걸리는 시간도 본다(느려지면 차례가 굼떠 보인다)
+  const sim = await page.evaluate(() => {
+    const { YK, D } = window.__yk, t0 = performance.now(); let w = 0, l = 0, turns = 0, go = 0;
+    for (let i = 0; i < 30; i++) { const S = YK.autoRound(D, 880 + i * 7, { room: 4, know: 1, know2: 1, wit: 1, first: i % 2 }); turns += S.turnNo; go = Math.max(go, S.goes[1]); if (S.winner === 0) w++; else if (S.winner > 0) l++; }
+    return { w, l, go, ms: (performance.now() - t0) / turns };
+  });
+  ok(sim.w + sim.l >= 27 && sim.w >= 7 && sim.l >= 7 && sim.go <= 3 && sim.ms < 25, `감영: 다 아는 사람과 거간이 서른 판을 비슷하게 나눠 가짐(${sim.w} 대 ${sim.l}) · 고는 세 번까지 · 한 차례에 ${sim.ms.toFixed(1)}ms`);
   ok(page.errs.length === 0, '자리: 콘솔 오류 없음: ' + page.errs.join(' | '));
   await page.context().close();
 
@@ -467,7 +487,7 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   page = await open(browser, desk, 4242, Object.assign({}, FRESH, { it: book, ledAt: Date.now() }), YANG);
   ok(/약재 387가지 가운데 혼자 이어 본 것 1 · 아직 못 이은 것 2 · 틀린 것이 남은 것 2/.test(await page.textContent('#ledNote')), '장부: 첫 화면의 한 줄: ' + await page.textContent('#ledNote'));
   const nd = await page.evaluate(() => window.__yk.need());
-  ok(Math.abs(nd[H(0)] + .35) < .01 && Math.abs(nd[H(1)] - .6) < 1e-9 && nd[H(2)] === 2 && Math.abs(nd[H(3)] - .5) < 1e-9 && nd[H(4)] === 2 && Object.keys(nd).length === 5, '장부: 혼자 이은 약재는 덜(−.35) · 못 이은 약재 · 틀린 약재는 더 ' + JSON.stringify(nd));
+  ok(Math.abs(nd[H(0)] + .75) < .01 && Math.abs(nd[H(1)] - .6) < 1e-9 && nd[H(2)] === 2 && Math.abs(nd[H(3)] - .5) < 1e-9 && nd[H(4)] === 2 && Object.keys(nd).length === 5, '장부: 세 번 혼자 이은 약재는 덜(−.75 = 넷에 한 번꼴) · 못 이은 약재 · 틀린 약재는 더 ' + JSON.stringify(nd));
   await page.click('[data-act="ledger"]');
   ok(/약재 장부/.test(await page.textContent('#ovBody h2')) && /1\/387/.test(await page.textContent('#ovBody h2')), '장부 창 제목: ' + await page.textContent('#ovBody h2'));
   ok(await page.locator('#ovBody .bk.led > div').count() === D.groups.length && await page.locator('#ovBody .bk.led .m').count() === D.groups.reduce((a, g) => a + g.herbs.length, 0), '장부 창: 약군 ' + D.groups.length + ' · 약재 자리 ' + D.groups.reduce((a, g) => a + g.herbs.length, 0));
@@ -676,6 +696,144 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
     ok(page.errs.length === 0, '사건: 콘솔 오류 없음: ' + page.errs.join(' | '));
     await page.context().close();
   }
+  // 18. 박 · 고 배수 · 본초 족보 · 판 시작 문답(2026-12-27)
+  {
+    const page = await open(browser, { viewport: { width: 1280, height: 760 } }, 7101, { ...FRESH, seen4: false });
+    ok(await page.textContent('#btnQuiz') === '문답 켬', '문답: 처음 화면에 「문답 켬」 단추');
+    await page.click('[data-act="start"]');
+    let body = await page.textContent('#ovBody');
+    ok(await page.isVisible('#ov') && /박과 본초 족보가 들어왔어/.test(await page.textContent('#ovBody h2')) && /光박/.test(body) && /피박/.test(body) && /六陳/.test(body) && /판 시작 문답/.test(body) && /네 번째에 4배/.test(body), '박 · 본초 족보: 예전에 치던 사람에게 새 규칙을 한 번 알림');
+    await page.click('#ovBody [data-act="start"]'); await idle(page);
+    ok(await page.evaluate(() => window.__yk.db().seen4 === true && !!window.__yk.G.S && document.getElementById('ov').hidden), '검사에서는 켜 달라고 하지 않으면 문답 없이 바로 판이 시작됨');
+    await page.evaluate(() => { window.__quiz = 1; window.__booms = []; const b = document.getElementById('boom'); new MutationObserver(() => { window.__booms.push(b.textContent + '|' + b.className); }).observe(b, { childList: true, attributes: true, characterData: true, subtree: true }); });
+    const booms = () => page.evaluate(() => window.__booms.slice());      // 도장은 곧 다음 사건에 덮이니, 뜬 것을 모두 적어 둔다
+    // 판을 이 결과로 끝낸다: w 가 光을 모두 + 스무 장, 나머지는 光 없는 두 장(光박 · 피박)
+    const end = (w, goes) => page.evaluate(([w, goes]) => {
+      const { G, YK, db, ovEnd, closeOv } = window.__yk, S = G.S; G.run++; if (!document.getElementById('ov').hidden) closeOv();
+      if (S.flip !== null) { S.stock.push(S.flip); S.flip = null; }
+      const pool = [].concat(S.hands.flat(), S.floor, S.stock, S.piles.flat()), lights = pool.filter(c => S.light[c]), rest = pool.filter(c => !S.light[c]);
+      S.hands = S.hands.map(() => []); S.floor = []; S.stock = rest.slice(22); S.piles = S.piles.map((p, i) => i === w ? lights.concat(rest.slice(0, 20)) : i === (w ? 0 : 1) ? rest.slice(20, 22) : []);
+      S.goes = S.goes.map((x, i) => i === w ? goes : 0); S.shakes = S.shakes.map(() => 0); S.fines = S.fines.map(() => 0); S.over = false;
+      const m0 = db().money; YK.end(S, w); ovEnd();
+      const p = YK.payout(S), o = document.getElementById('ovBody'), st = o.querySelector('.bakst'), log = [...document.querySelectorAll('#logList .lg')].map(e => e.textContent);
+      return { lines: p.lines, coins: p.coins, base: p.base, bak: p.bak, m0, money: db().money, loans: db().loans, head: o.querySelector('h2').textContent, text: o.textContent, st: st ? st.textContent : '', stCls: st ? st.className : '', log, sw: o.scrollWidth, cw: o.clientWidth, cn: o.querySelectorAll('.board .cn').length };
+    }, [w, goes || 0]);
+    // 문답 창을 읽는다: 먼저 나온 책의 자리 · 미션의 정답 자리
+    const quiz = () => page.evaluate(() => { const { G, D } = window.__yk, o = document.getElementById('ovBody'), t = e => e.querySelector('b').textContent;
+      const A = [...o.querySelectorAll('[data-quiz^="a"]')], Bq = [...o.querySelectorAll('[data-quiz^="b"]')].filter(e => e.dataset.quiz !== 'b-1'), ia = A.map(e => D.books.findIndex(x => x.h === t(e)));
+      const qq = [...o.querySelectorAll('.qq')].map(e => e.textContent), opts = Bq.map(t), q = D.quiz.find(x => qq[1] && qq[1].includes(window.__yk.quizText(x.q)) && opts.includes(x.a) && x.x.every(y => opts.includes(y)));
+      return { id: G.ovId, open: !document.getElementById('ov').hidden, h2: o.querySelector('h2') ? o.querySelector('h2').textContent : '', nA: A.length, nB: Bq.length, skip: !!o.querySelector('[data-quiz="b-1"]'), early: ia[0] < ia[1] ? 0 : 1, eras: ia.map(i => D.books[i].era), disA: A.every(e => e.disabled), clsA: A.map(e => e.className), right: q ? opts.indexOf(q.a) : -1, res: [...o.querySelectorAll('.qres')].map(e => e.textContent), qq, src: q ? q.src : '' }; });
+    const game = () => page.evaluate(() => { const { G, db } = window.__yk, S = G.S; return { first: G.first, optFirst: S.opt.first, mission: S.mission.slice(), tag: [...document.querySelectorAll('.shk.msn')].map(e => e.textContent), res: document.getElementById('msgRes').textContent, log: [...document.querySelectorAll('#logList .lg')].map(e => e.textContent), turn: S.turn, turnNo: S.turnNo, ov: !document.getElementById('ov').hidden, quiz: (ST.peek() ? ST.peek().events : []).filter(e => e.kind === 'quiz'), goes: S.goes.slice(), boom: document.getElementById('boom').textContent, boomCls: document.getElementById('boom').className, news: document.getElementById('msgNews').textContent }; });
+
+    const started = async pg => { await pg.waitForFunction(() => document.getElementById('ov').hidden && !!window.__yk.G.S && !window.__yk.G.S.over, null, { timeout: 5000 }); await idle(pg); };      // 문답 창이 닫히고 판이 시작될 때까지
+    ok(await page.evaluate(() => { const { D, quizText } = window.__yk, t = D.quiz.map(q => quizText(q.q)); return new Set(t).size === 80 && t.every(x => /\?$/.test(x) && !/ · .+\?$/.test(x.replace(/《九鍼論》/, ''))) && t.filter(x => /五味所走\(《九鍼論》이 아닌 표\)\?$/.test(x)).length === 5 && quizText('腎 · 苦?') === '腎의 苦?'; }), '문답: 여든 물음이 서로 다르고 「腎의 苦?」 꼴로 읽힘');
+    // 내가 光박 · 피박을 씌우고 이김
+    let e = await end(0);
+    ok(e.bak[1].light && e.bak[1].pile && e.lines.includes('光박 ×2') && e.lines.includes('피박 ×2') && e.coins[0] === e.base * 4 && e.money === e.m0 + e.coins[0], `박: 光박 · 피박이면 네 배(+${e.coins[0]}냥)`);
+    ok(e.st === '光박 · 피박' && /good/.test(e.stCls) && /光박 ×2 · 피박 ×2/.test(e.text) && e.log.some(l => /光박 · 피박!.*너구리가 두 배로 물어/.test(l)), '박: 끝 창에 금빛 도장 · 까닭 · 기록 한 줄');
+    ok(e.sw <= e.cw, '박: 도장이 끝 창을 옆으로 넘치게 하지 않음');
+
+    // 다음 판: 문답 창. 먼저 나온 책을 맞히면 내가 선, 미션을 맞히면 두 배
+    await page.click('#ovBody [data-act="start"]');
+    let z = await quiz();
+    ok(z.open && z.id === 'quiz' && /선 정하기/.test(z.h2) && z.nA === 2 && z.nB === 0 && z.eras[0] !== z.eras[1] && /어느 책이 먼저/.test(z.qq[0]), '문답: 판 시작에 시대가 다른 책 두 권');
+    ok(await page.evaluate(() => !window.__yk.G.S || window.__yk.G.S.over), '문답: 답하기 전에는 판이 시작되지 않음');
+    await page.click(`[data-quiz="a${z.early}"]`); z = await quiz();
+    ok(z.open && /미션/.test(z.h2) && z.disA && /right/.test(z.clsA[z.early]) && /wrongp/.test(z.clsA[1 - z.early]) && /맞았어, 네가 선/.test(z.res[0]) && /보다 먼저야/.test(z.res[0]), '문답: 먼저 나온 책을 맞히면 내가 선 · 두 책의 시대와 저자를 보여 줌');
+    ok(z.nB === 3 && z.skip && z.right >= 0 && /맞히면 이 판을 이길 때 2배/.test(z.qq[1]) && z.src.length > 0, '문답: 이어서 氣味 총론 한 문제(보기 셋 · 건너뛰기)');
+    await page.click(`[data-quiz="b${z.right}"]`); await started(page);
+    let g = await game();
+    ok(!g.ov && g.first === 0 && g.optFirst === 0 && g.turn === 0 && g.mission[0] === 1 && g.mission[1] === 0, '문답: 둘 다 맞히면 내가 선이고 미션이 걸림');
+    ok(g.tag.length === 1 && g.tag[0] === '미션 ×2' && /네가 선/.test(g.res) && /이 판을 이기면 2배/.test(g.res) && g.log.some(l => /선 정하기/.test(l)) && g.log.some(l => /^미션|미션 ·/.test(l)), '문답: 「미션 ×2」 꼬리표 · 결과가 말칸과 기록에 남음');
+    ok(g.quiz.length === 2 && g.quiz[0].direct.length === 1 && /^h\//.test(g.quiz[0].direct[0]) && /^q\//.test(g.quiz[1].direct[0]) && !g.quiz[0].wrong && !g.quiz[1].wrong, '문답: 플레이 통계에 두 문제로 남음');
+    e = await end(0);
+    ok(e.lines.includes('미션 ×2') && e.coins[0] === e.base * 4, '미션: 맞힌 판을 이기면 두 배(박과 겹침)');
+
+    // 틀리면 너구리가 선 · 미션은 건너뛸 수 있다
+    await page.click('#ovBody [data-act="start"]'); z = await quiz();
+    await page.click(`[data-quiz="a${1 - z.early}"]`); z = await quiz();
+    ok(/틀렸어, 너구리가 선/.test(z.res[0]) && /right/.test(z.clsA[z.early]) && /wrongp/.test(z.clsA[1 - z.early]), '문답: 틀리면 너구리가 선 · 맞는 책을 알려 줌');
+    await page.click('[data-quiz="b-1"]'); await started(page); g = await game();
+    ok(!g.ov && g.first === 1 && g.optFirst === 1 && g.mission[0] === 0 && g.tag.length === 0 && g.turnNo >= 1 && /너구리가 선/.test(g.log.join(' ')) && g.quiz.length === 1 && g.quiz[0].wrong, '문답: 너구리가 먼저 둠 · 건너뛰면 미션 없음');
+
+    // 내가 박을 쓴다 · 글쇠로 답하기(1 · 2 · 3 · 0)
+    e = await end(1);
+    ok(e.bak[0].light && e.bak[0].pile && e.st === '光박 · 피박' && /bad/.test(e.stCls) && e.coins[0] === -e.base * 4 && e.log.some(l => /光박 · 피박!.*내가 두 배로 물어/.test(l)) && (e.money === e.m0 + e.coins[0] || e.loans > 0), `박: 내가 쓰면 붉은 도장(${e.coins[0]}냥)`);
+    await page.keyboard.press('Enter'); z = await quiz();
+    ok(z.open && z.id === 'quiz', '문답: Enter 로 다음 판을 눌러도 문답부터');
+    await page.keyboard.press('Digit' + (z.early + 1)); z = await quiz();
+    ok(/네가 선/.test(z.res[0]) && z.nB === 3, '문답: 숫자 글쇠로 책을 고름');
+    await page.keyboard.press('Digit' + ((z.right + 1) % 3 + 1)); await started(page); g = await game();
+    ok(!g.ov && g.first === 0 && g.mission[0] === 0 && g.tag.length === 0 && /틀렸어/.test(g.res) && g.quiz.length === 2 && g.quiz[1].wrong && g.quiz[1].errors.length === 1, '문답: 미션을 틀리면 두 배는 없음(깎이지도 않음) · 정답을 알려 줌');
+
+    // 고: 두 번째는 「2고」, 세 번째부터는 두 배를 크게 알린다
+    const askGo = goes => page.evaluate(goes => { const { G, advance, closeOv } = window.__yk, S = G.S; G.run++; if (!document.getElementById('ov').hidden) closeOv(); S.goes[0] = goes; S.turn = 0; S.phase = 'go'; S.over = false; G.busy = false; advance(); }, goes);
+    await askGo(1); await page.waitForSelector('#ovBody [data-act="go"]');
+    ok(/세 번째는 2배 · 네 번째는 4배/.test(await page.textContent('#ovBody')), '고: 고 · 스톱 창이 배수를 알려 줌');
+    await page.click('#ovBody [data-act="go"]'); g = await game(); let bs = await booms();
+    ok(g.goes[0] === 2 && g.log.some(l => /2고!.*한 번 더 부르면 두 배/.test(l)) && bs.some(x => x.startsWith('2고|')) && bs.filter(x => x.startsWith('2고|')).every(x => !/big/.test(x)), '고: 두 번째는 「2고」');
+    await idle(page); await askGo(2); await page.waitForSelector('#ovBody [data-act="go"]'); await page.click('#ovBody [data-act="go"]'); g = await game(); bs = await booms();
+    ok(g.goes[0] === 3 && g.log.some(l => /3고!.*이기면 2배/.test(l)) && bs.some(x => x.startsWith('3고|') && /big/.test(x) && /good/.test(x)), '고: 세 번째는 「3고 · 이기면 2배」를 크게');
+    await idle(page); await askGo(3); await page.waitForSelector('#ovBody [data-act="go"]'); await page.click('#ovBody [data-act="go"]'); g = await game(); bs = await booms();
+    ok(g.goes[0] === 4 && g.log.some(l => /4고!.*이기면 4배/.test(l)) && bs.some(x => x.startsWith('4고|') && /big/.test(x)), '고: 네 번째는 4배');
+    await idle(page);
+
+    // 본초 족보의 쪽지와 도장: 六陳 석 장 · 같은 제법 석 장
+    const take = kind => page.evaluate(kind => { const { G, YK, D, render, closeOv } = window.__yk, S = G.S; G.run++; if (!document.getElementById('ov').hidden) closeOv();
+      const strip = x => { S.floor = S.floor.filter(y => y !== x); S.hands = S.hands.map(h => h.filter(y => y !== x)); S.stock = S.stock.filter(y => y !== x); S.piles = S.piles.map(h => h.filter(y => y !== x)); };
+      if (S.flip !== null) { S.stock.unshift(S.flip); S.flip = null; }
+      S.stock = S.stock.concat(S.piles.flat()); S.piles = S.piles.map(() => []); S.lock = {}; S.stuck = {}; S.goes = S.goes.map(() => 0); S.tm = { took: [] }; S.solo = 0; S.chen = {}; S.chenOn = false;
+      const every = [].concat(S.stock, S.floor, S.hands.flat());
+      let a, b, pile;
+      if (kind === 'chen') { const st = S.sets.find(x => x.cards.length === 4 && x.cards.every(c => !S.light[c] && !(D.herbs[c].p || []).length)); [a, b] = st.cards; pile = every.filter(c => S.gOf[c] !== st.g && !S.light[c] && !(D.herbs[c].p || []).length).slice(0, 2); S.chenOn = true; [b].concat(pile).forEach(c => { S.chen[c] = 1; }); }
+      else { let hs = []; const lone = c => S.members[S.gOf[c]].find(x => x !== c && !hs.includes(x) && !S.light[x]); D.methods.some((m, mi) => { hs = every.filter(h => (D.herbs[h].p || []).includes(mi) && !S.light[h]); return hs.length >= 3 && hs.some(lone); }); b = hs.find(lone); a = lone(b); pile = hs.filter(c => c !== b).slice(0, 2); }
+      [a, b].concat(pile).forEach(strip); S.hands[0].push(a); S.floor = S.floor.filter(c => S.gOf[c] !== S.gOf[a]); S.floor.push(b); S.piles[0].push(...pile);
+      while (S.hands[1].length < 3) S.hands[1].push(S.stock.shift()); while (S.stock.length < 10 && S.hands[0].length > 3) S.stock.unshift(S.hands[0].shift());
+      S.turn = 0; S.phase = 'play'; S.over = false; S.winner = -1; G.busy = false; G.sel = null; G.shk = null; G.res = ''; G.news = ''; document.getElementById('boom').textContent = ''; render();
+      return { a, b, n: pile.length }; }, kind);
+    let t = await take('chen');
+    await page.click(`#hand .card[data-c="${t.a}"]`); await page.click(`#floor .card[data-c="${t.b}"]`);
+    await page.waitForFunction(() => document.getElementById('boom').textContent === '六陳', null, { timeout: 4000 }); g = await game();
+    ok(/六陳 3장 \+5/.test(g.news) && /吳茱萸·陳皮·半夏·枳實·麻黃·狼毒/.test(g.news) && /big/.test(g.boomCls) && /good/.test(g.boomCls), '六陳: 석 장을 모으면 쪽지(+5 · 여섯 약 이름)와 큰 도장');
+    ok(await page.evaluate(() => window.__yk.YK.score(window.__yk.G.S, 0).items.some(i => i.kind === 'chen' && i.pts === 5)), '六陳: 점수 5점');
+    await idle(page);
+    // 같은 제법의 띠가 석 장 든 판을 찾아서(없는 판도 있다) 한다
+    const seedM = await page.evaluate(() => { const { G, D, begin, closeOv } = window.__yk, q = window.__quiz; window.__quiz = 0; let hit = 0;
+      for (let s = 7200; s < 7300 && !hit; s++) { window.__seed = s; G.run++; if (!document.getElementById('ov').hidden) closeOv(); begin(); const S = G.S, every = [].concat(S.stock, S.floor, S.hands.flat());
+        if (D.methods.some((m, mi) => { const hs = every.filter(h => (D.herbs[h].p || []).includes(mi) && !S.light[h]); return hs.length >= 3 && hs.some(c => S.members[S.gOf[c]].some(x => x !== c && !hs.includes(x) && !S.light[x])); })) hit = s; }
+      window.__quiz = q; return hit; });
+    await idle(page); t = await take('meth');
+    ok(seedM > 0 && t.n === 2, '같은 제법: 두 장을 먹어 둠');
+    await page.evaluate(() => { window.__booms.length = 0; });
+    await page.click(`#hand .card[data-c="${t.a}"]`); await page.click(`#floor .card[data-c="${t.b}"]`);
+    await page.waitForFunction(() => window.__booms.some(x => / 석 장\|/.test(x)), null, { timeout: 4000 }); bs = await booms();
+    ok(await page.evaluate(() => window.__yk.G.log.some(e => /같은 제법 .+ 3장 \+2/.test(e.news.replace(/<[^>]+>/g, '')))) && bs.some(x => / 석 장\|/.test(x) && /good/.test(x)), '같은 제법: 석 장을 모으면 쪽지(+2)와 도장 ' + bs.find(x => / 석 장\|/.test(x)));
+    await idle(page);
+
+    // 문답 끄기: 처음 화면의 단추
+    e = await end(0); await page.click('#ovBody [data-act="title"]');
+    await page.click('#btnQuiz');
+    ok(await page.textContent('#btnQuiz') === '문답 끔' && await page.evaluate(() => window.__yk.db().quiz === false), '문답: 처음 화면에서 끌 수 있음');
+    await page.click('[data-act="start"]'); await idle(page);
+    ok(await page.evaluate(() => document.getElementById('ov').hidden && !window.__yk.G.S.over && window.__yk.G.S.mission[0] === 0), '문답: 끄면 바로 판이 시작됨');
+    ok(page.errs.length === 0, '박 · 문답: 콘솔 오류 없음: ' + page.errs.join(' | '));
+    await page.context().close();
+
+    // 휴대폰: 문답 창과 박 도장이 화면 안
+    const ph = await open(browser, { ...devices['iPhone 14'] }, 7102, FRESH);
+    await ph.evaluate(() => { window.__quiz = 1; });
+    await ph.tap('[data-act="start"]');
+    const fit = () => ph.evaluate(() => { const o = document.getElementById('ovBody'), r = o.getBoundingClientRect(), bs = [...o.querySelectorAll('button')].map(b => b.getBoundingClientRect()); return o.scrollWidth <= o.clientWidth && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + .5 && bs.every(b => b.left >= r.left - .5 && b.right <= r.right + .5 && b.height >= 36); });
+    ok(await ph.evaluate(() => window.__yk.G.ovId === 'quiz') && await fit(), '휴대폰: 문답 창(책 두 권)이 화면 안');
+    await ph.tap('[data-quiz="a0"]');
+    ok(await ph.locator('[data-quiz^="b"]').count() === 4 && await fit(), '휴대폰: 미션 보기 셋과 건너뛰기가 화면 안');
+    await ph.screenshot({ path: path.resolve(__dirname, '../shots/ui-phone-quiz.png') });
+    await ph.tap('[data-quiz="b-1"]'); await started(ph);
+    ok(await ph.evaluate(() => document.getElementById('ov').hidden && !!window.__yk.G.S && !window.__yk.G.S.over), '휴대폰: 건너뛰면 판이 시작됨');
+    ok(ph.errs.length === 0, '휴대폰 · 문답: 콘솔 오류 없음: ' + ph.errs.join(' | '));
+    await ph.context().close();
+  }
+
 
   await browser.close();
   console.log(fails.length ? `ui 실패 ${fails.length} / ${n}` : `ui ok · 확인 ${n}개`);

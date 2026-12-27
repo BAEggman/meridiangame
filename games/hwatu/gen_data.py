@@ -148,6 +148,38 @@ for s7 in seven:
 
 for x in ban: x['kind'] = '十八反' if x['kind'] == '십팔반' else '十九畏'
 out = {'groups': groups, 'herbs': herbs, 'bad': bad, 'good': good, 'cats': cats, 'methods': methods, 'chans': chans, 'six': six, 'seven': seven, 'ban': ban}
+# ---------- 본초사 · 氣味 총론(pack 5 · bank) — 선 정하기와 미션 문답(2026-12-27) ----------
+# 책: pack 5 의 「본초서」를 실린 차례(= 시대순)로. 시대 · 저자는 links, 풀이는 bank 의 풀이 줄.
+P5 = d['packs'][5]; C5 = P5['cards']; K5 = P5['kinds']
+eras = [c[0] for c in C5 if c[2] == '시대']                     # 秦漢 → 魏晉南北朝 → 隋唐 → 宋 → 金元 → 明 → 淸
+books = []; bi = {}
+for c in C5:
+    if c[2] == '본초서': bi[c[0]] = len(books); books.append({'h': c[0], 'k': c[1]})
+for a, b, k in P5['links']:
+    x, y = C5[a], C5[b]
+    if x[2] == '본초서' and K5[k] == '시대': books[bi[x[0]]]['era'] = eras.index(y[0])
+    if x[2] == '본초서' and K5[k] == '저자': books[bi[x[0]]]['by'] = y[0]
+chain = []                                                       # 대표 일곱 저술의 차례(계보)
+for a, b, k in P5['links']:
+    if K5[k] == '계보':
+        if not chain: chain.append(bi[C5[a][0]])
+        chain.append(bi[C5[b][0]])
+for b in bank:
+    if d['topics'][b[0]][1] == 3 and ' · ' in b[3]:
+        nm0 = b[3].split(' · ')[0].split('(')[0]                 # 「新修本草(唐本草) · …」
+        if nm0 in bi and 'note' not in books[bi[nm0]]: books[bi[nm0]]['note'] = b[3]
+assert all('era' in b and 'by' in b and 'note' in b for b in books), [b for b in books if not ('era' in b and 'by' in b and 'note' in b)]
+assert [b['era'] for b in books] == sorted(b['era'] for b in books), '책이 시대순이 아님'
+# 문답: 개론 10장(기미 · 총론)의 문답 80. [물음, 답, 틀린 보기 …] 은 bank 의 보기 그대로
+quiz = []
+for b in bank:
+    if d['topics'][b[0]][1] == 4 and b[4].startswith('개론 10장'):
+        quiz.append({'q': b[7][0].replace('  ·  ', ' · '), 'a': b[7][1], 'x': b[7][2:], 'note': b[3], 'src': b[4].split(' · ', 1)[1]})
+# 六陳: 묵을수록 좋은 여섯. 이름은 문답의 풀이 줄에서, 패가 있는 것만 번호로
+chen_say = next(b[3] for b in bank if b[1].startswith('六陳에 속하는') and '·' in b[3])
+chen = [hi[x] for x in chen_say.split('·') if x in hi]
+out['eras'] = eras; out['books'] = books; out['chain'] = chain; out['quiz'] = quiz; out['chen'] = chen; out['chenSay'] = chen_say
+
 json.dump(out, open(os.path.join(HERE, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
 nm = lambda x: herbs[x]['h']
@@ -169,4 +201,7 @@ for x in ban: print('  표', x['kind'], x['a'], x['ak'], '|', ' '.join(b[0] + ('
 for m in methods:
     if m['rest']: print('  패 없는 예시', m['h'], m['rest'])
 print('넉 장이 안 되는 약군:', [(g['h'], len(g['herbs'])) for g in groups if len(g['herbs']) < 4])
+print('책', len(books), '· 시대', eras, '· 일곱 저술', [books[i]['h'] for i in chain])
+print('문답', len(quiz), sorted({q['src'] for q in quiz}))
+print('六陳', chen_say, '→ 패가 있는 것', [nm(x) for x in chen])
 print('data.json', os.path.getsize(os.path.join(HERE, 'data.json')), 'bytes')
