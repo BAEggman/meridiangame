@@ -226,6 +226,44 @@ for (const pace of ['mid', 'fast']) {
   eq(p0, 0, '모르면서 다 통과시키면 한 번도 못 넘긴다');
 }
 
+// ---------- 난이도 다섯 단 · 맞춤 난이도 ----------
+{
+  ok(GS.LEVELS.length === 5 && GS.TOP === 5 && GS.LEVELS.every((L, i) => L.n === i + 1), '난이도는 다섯 단');
+  { const T = GS.level(5); ok(!T.tell && !T.lines && T.gap === 1 && !T.pause && T.strikes === R.strikes, '맨 윗단은 본디 규칙'); }
+  ok(GS.level(undefined).n === 5 && GS.level(0).n === 5 && GS.level(9).n === 5 && GS.level('2').n === 2 && GS.level(-3).n === 1, '단을 안 주면 맨 윗단 · 범위 밖은 끝 단으로');
+  for (let i = 1; i < 5; i++) { const a = GS.LEVELS[i - 1], b = GS.LEVELS[i]; ok((a.tell || !b.tell) && (a.lines || 9) <= (b.lines || 9) && a.gap >= b.gap && (a.pause || !b.pause) && a.strikes >= b.strikes, `${a.n}단은 ${b.n}단보다 어렵지 않다`); }
+  for (let lv = 1; lv <= 5; lv++) for (let di = 0; di < 6; di++) for (let s = 1; s <= 25; s++) {
+    const L = GS.level(lv), S = GS.day(di, s * 17 + di, null, { pace: 'mid', lv }), T5 = GS.day(di, s * 17 + di, null, { pace: 'mid' });
+    ok(S.lv === lv && S.L === L && S.n === R.day, `${lv}단: 손님 수는 그대로`);
+    if (lv === 5) ok(JSON.stringify(S.all) === JSON.stringify(T5.all), '5단은 단을 안 준 날과 같은 처방전');
+    const nb = S.all.filter(x => x.bad).length;
+    S.all.forEach(sl => {
+      ok(sl.lines.length >= 2 && sl.lines.length <= (L.lines || R.lines[1]), `${lv}단: 줄 수 ${sl.lines.length}`);
+      if (sl.bad) ok(sl.lines[sl.bad.l].vals[sl.bad.t] === sl.bad.now && GS.D.rows[sl.lines[sl.bad.l].row].v.indexOf(sl.bad.now) < 0, `${lv}단: 틀린 값은 정말 틀린 값`);
+    });
+    ok(nb >= Math.round(R.day * R.bad) - 2 && nb <= Math.round(R.day * R.bad) + 1, `${lv}단: 틀린 장의 수 ${nb}`);
+    const g0 = GS.gap(S), g5 = GS.gap(T5); ok(Math.abs(g0 - g5 * L.gap) < 1e-9, `${lv}단: 손님 간격 ${L.gap}배`);
+    // 벌점: 그 단의 수만큼 차야 문을 닫는다
+    let k = 0, guard = 0;
+    while (S.phase !== 'end' && guard++ < 5000) {
+      if (S.phase === 'idle') { GS.tick(S, .25); continue; }
+      if (S.phase === 'check') { const sl = S.desk; if (sl.bad) GS.stamp(S, 'pass'); else { GS.mark(S, '0-0'); GS.stamp(S, 'reject'); } k++; continue; }
+      if (S.phase === 'review') { GS.ack(S); continue; }
+      if (S.phase === 'done') { const nx = GS.next(S); ok((nx === 'end') === (k >= L.strikes), `${lv}단: 벌점 ${L.strikes}에서 문을 닫는다`); }
+    }
+    const r = GS.result(S); ok(r.closed && r.lv === lv && S.strikes === L.strikes, `${lv}단: 장부에 단이 남는다`);
+  }
+  // 다 아는 사람은 어느 단에서나 통과한다 · 덜 아는 사람은 아랫단에서 더 번다
+  const avg = (lv, o) => { let p = 0, c = 0; for (let di = 0; di < 6; di++) { const rnd = GS.rng(50 + di); for (let s = 1; s <= 40; s++) { const r = GS.bot(GS.day(di, s * 31 + di, null, { pace: 'mid', lv }), Object.assign({ salt: s }, o), rnd); if (o.p >= 1) ok(r.pass, `${lv}단: 다 아는 사람은 통과한다`); p += r.profit; c++; } } return p / c; };
+  for (let lv = 1; lv <= 5; lv++) avg(lv, { p: 1 });
+  const a = [1, 2, 3, 4, 5].map(lv => avg(lv, { p: .5, q: .1 }));
+  ok(a[0] >= a[1] && a[1] > a[2] + 5 && a[2] >= a[3] && a[3] >= a[4] - 1 && a[0] > a[4] + 15, `반쯤 아는 사람: 아랫단일수록 벌이가 는다 (${a.map(x => x.toFixed(0)).join(' · ')})`);
+  const half = R.pass * GS.FIT.down;
+  ok(GS.adapt(1, { pass: true, profit: 80 }) === 2 && GS.adapt(4, { pass: true, profit: 70 }) === 5 && GS.adapt(5, { pass: true, profit: 99 }) === 5, '맞춤: 통과하면 한 단 오른다(맨 윗단에서 멈춤)');
+  ok(GS.adapt(3, { pass: false, closed: true, profit: 60 }) === 2 && GS.adapt(3, { pass: false, closed: false, profit: half - 1 }) === 2 && GS.adapt(1, { pass: false, closed: true, profit: 0 }) === 1, '맞춤: 문을 닫거나 반을 못 벌면 한 단 내린다(1단에서 멈춤)');
+  ok(GS.adapt(3, { pass: false, closed: false, profit: half }) === 3 && GS.adapt(3, { pass: false, closed: false, profit: R.pass - 1 }) === 3, '맞춤: 그 사이면 그대로');
+  ok(GS.adapt(2, { practice: true, pass: false, closed: true, profit: 0 }) === 2 && GS.adapt(2, { practice: true, pass: false, profit: 99 }) === 2, '맞춤: 연습 날은 안 움직인다');
+}
 console.log(bad.length ? `core 실패 ${bad.length} / ${n}` : `core ok · 확인 ${n}개`);
 process.exit(bad.length ? 1 : 0);
 

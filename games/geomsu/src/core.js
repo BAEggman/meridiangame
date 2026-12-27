@@ -23,6 +23,21 @@
     pass: 70,         // 하루 벌이가 이만큼이고 문을 닫지 않았으면 그 규정을 뗀 것(연습은 치지 않는다)
   };
 
+  // 난이도 다섯 단. 다섯째 단이 본디 규칙이고, 아래 단일수록 처방전의 줄이 적고(lines · 0 = 본디 줄 수) 손님이 느리게 오며(gap = 간격에 곱하는 수)
+  // 틀린 값이 든 장인지 아닌지를 처방전 머리에 적어 주고(tell) 규정집을 펴 놓은 동안 시계가 서고(pause) 벌점이 넉넉하다(strikes). 손님 수 · 삯 · 통과 기준은 어느 단이나 같다.
+  GS.LEVELS = [
+    { n: 1, name: '입문', tell: true, lines: 2, gap: 2, pause: true, strikes: 5 },
+    { n: 2, name: '초급', tell: true, lines: 3, gap: 1.6, pause: true, strikes: 4 },
+    { n: 3, name: '중급', tell: false, lines: 3, gap: 1.3, pause: true, strikes: 4 },
+    { n: 4, name: '상급', tell: false, lines: 0, gap: 1.15, pause: true, strikes: 3 },
+    { n: 5, name: '명의', tell: false, lines: 0, gap: 1, pause: false, strikes: 3 },
+  ];
+  GS.TOP = GS.LEVELS.length;
+  GS.level = lv => GS.LEVELS[Math.max(1, Math.min(GS.TOP, Math.round(+lv) || GS.TOP)) - 1];
+  // 맞춤 난이도: 하루 장부를 보고 다음 날의 단을 정한다. 통과하면 한 단 위로, 문을 닫았거나 통과 기준의 반도 못 벌었으면 한 단 아래로, 그 사이면 그대로. 연습 날은 안 움직인다
+  GS.FIT = { down: .5 };
+  GS.adapt = (lv, r) => { const n = GS.level(lv).n; return r.practice ? n : r.pass ? Math.min(GS.TOP, n + 1) : (r.closed || r.profit < GS.RULE.pass * GS.FIT.down) ? Math.max(1, n - 1) : n; };
+
   // 씨앗이 정해진 난수(같은 씨앗이면 같은 하루)
   GS.rng = seed => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const pickW = (rnd, items, w) => {
@@ -56,8 +71,8 @@
 
   // ---------- 처방전 한 장 ----------
   // act 지금 쓰는 규정들 · newest 오늘 새로 든 규정 · used 오늘 이미 나온 대상
-  function makeSlip(D, act, newest, rnd, stats, used, no, wantBad) {
-    const R = GS.RULE, inAct = r => act.indexOf(r.reg) >= 0, fresh = r => !used[r.si], w = r => GS.weight(stats, r);
+  function makeSlip(D, act, newest, rnd, stats, used, no, wantBad, cap) {
+    const R = GS.RULE, top = cap || R.lines[1], inAct = r => act.indexOf(r.reg) >= 0, fresh = r => !used[r.si], w = r => GS.weight(stats, r);
     const wantNew = act.length === 1 || rnd() < R.newShare;
     let cand = D.rows.filter(r => inAct(r) && fresh(r) && (r.reg === newest) === wantNew);
     if (!cand.length) cand = D.rows.filter(r => inAct(r) && fresh(r));
@@ -65,10 +80,10 @@
     const seed = pickW(rnd, cand, w), own = D.subs[seed.si].rows.filter(inAct);
     let rows, one = own.length >= 2;
     if (one) {                                              // 한 대상을 여러 규정 · 여러 항목으로 본다
-      rows = own.length <= R.lines[1] ? own.slice() : [seed].concat(take(rnd, own.filter(r => r !== seed), R.lines[1] - 1, w));
+      rows = own.length <= top ? own.slice() : [seed].concat(take(rnd, own.filter(r => r !== seed), top - 1, w));
       rows.sort((a, b) => a.i - b.i);
     } else {                                                // 같은 항목의 여러 대상을 한 장에 묶는다
-      const n = R.lines[0] + Math.floor(rnd() * (R.lines[1] - R.lines[0] + 1)), got = {};
+      const n = Math.min(top, R.lines[0] + Math.floor(rnd() * (R.lines[1] - R.lines[0] + 1))), got = {};
       rows = [seed]; got[seed.si] = 1;
       // 같은 항목의 아직 안 나온 대상 → 같은 규정의 안 나온 대상 → (규정이 작아 다 나왔으면) 이미 나온 대상. 한 장 안에서는 대상이 겹치지 않는다
       const fill = f => { const pool = D.rows.filter(r => r.reg === seed.reg && !got[r.si] && f(r)); while (rows.length < n && pool.length) { const p = pickW(rnd, pool, w); rows.push(p); got[p.si] = 1; for (let i = pool.length - 1; i >= 0; i--) if (pool[i].si === p.si) pool.splice(i, 1); } };
@@ -97,15 +112,15 @@
   // ---------- 하루 ----------
   // di 날(0부터). 그날은 규정 0 ~ di 를 쓴다(opt.solo 면 그날 것만). opt.pace 는 slow · mid · fast
   GS.day = (di, seed, stats, opt) => {
-    const R = GS.RULE, D = GS.D, rnd = GS.rng(seed), o = opt || {};
+    const R = GS.RULE, D = GS.D, rnd = GS.rng(seed), o = opt || {}, L = GS.level(o.lv);
     const act = o.solo ? [di] : Array.from({ length: di + 1 }, (_, i) => i), used = {}, all = [], n = o.n || R.day;
     // 틀린 값이 든 장의 수를 먼저 정하고 차례를 섞는다(운 좋게 틀린 장이 거의 없는 날이 없도록)
     const nb = Math.max(0, Math.min(n, Math.round(n * R.bad) + Math.floor(rnd() * 3) - 1)), plan = shuffle(rnd, Array.from({ length: n }, (_, i) => i < nb));
-    for (let k = 0; k < n; k++) all.push(makeSlip(D, act, di, rnd, stats, used, k + 1, plan[k]));
-    return { di, act, solo: !!o.solo, seed, pace: o.pace in R.pace ? o.pace : 'mid', all, n: all.length, arrived: 0, served: 0, lost: 0, wait: [], desk: null, deskAt: 0, mark: null,
+    for (let k = 0; k < n; k++) all.push(makeSlip(D, act, di, rnd, stats, used, k + 1, plan[k], L.lines));
+    return { di, act, solo: !!o.solo, seed, lv: L.n, L, pace: o.pace in R.pace ? o.pace : 'mid', all, n: all.length, arrived: 0, served: 0, lost: 0, wait: [], desk: null, deskAt: 0, mark: null,
       phase: 'idle', t: 0, nextAt: R.idle, coins: 0, fees: 0, bonus: 0, fixes: 0, fixed: 0, strikes: 0, streak: 0, top: 0, closed: false, log: [], res: null };
   };
-  GS.gap = S => { const g = GS.RULE.pace[S.pace]; return g ? g[0] + (g[1] - g[0]) * Math.min(1, S.arrived / Math.max(1, S.n - 1)) : GS.RULE.idle; };
+  GS.gap = S => { const g = GS.RULE.pace[S.pace]; return g ? (g[0] + (g[1] - g[0]) * Math.min(1, S.arrived / Math.max(1, S.n - 1))) * S.L.gap : GS.RULE.idle; };
   // 시계를 dt 초 돌린다. 일어난 일을 차례로 돌려준다: arrive 손님이 옴 · leave 기다리다 감 · desk 검수대에 올라옴 · end 하루 끝
   // 고쳐 적는 동안 · 틀린 것을 되짚는 동안은 시계가 선다
   GS.tick = (S, dt) => {
@@ -174,7 +189,7 @@
   GS.next = S => {
     if (S.phase !== 'done') return null;
     S.desk = null; S.mark = null;
-    if (S.strikes >= GS.RULE.strikes) { S.closed = true; S.phase = 'end'; return 'end'; }
+    if (S.strikes >= S.L.strikes) { S.closed = true; S.phase = 'end'; return 'end'; }
     if (S.served + S.lost >= S.n) { S.phase = 'end'; return 'end'; }
     S.phase = 'idle'; return 'idle';
   };
@@ -182,7 +197,7 @@
   GS.result = S => {
     const ok = S.log.filter(r => r.ok).length, practice = !GS.RULE.pace[S.pace] || (S.solo && S.di > 0);
     return { n: S.n, served: S.served, ok, miss: S.served - ok, lost: S.lost, left: S.n - S.served - S.lost, caught: S.log.filter(r => r.type === 'caught').length, fixed: S.fixed,
-      fees: S.fees, bonus: S.bonus, fixes: S.fixes, profit: S.coins, top: S.top, closed: S.closed, practice, pass: !S.closed && !practice && S.coins >= GS.RULE.pass };
+      fees: S.fees, bonus: S.bonus, fixes: S.fixes, profit: S.coins, top: S.top, closed: S.closed, practice, lv: S.lv, pass: !S.closed && !practice && S.coins >= GS.RULE.pass };
   };
   // 틀린 것을 되짚을 때 보여 줄 것: 어느 값이 틀렸고 바른 값은 무엇이며, 틀린 값은 본디 누구의 것인가
   GS.review = res => {
@@ -215,8 +230,9 @@
       if (S.phase === 'check') {
         const sl = S.desk; let need = (o.base === undefined ? 2 : o.base), mark = null;
         const known = sl.lines.map(l => knows(D.rows[l.row]));
-        sl.lines.forEach((l, i) => { need += l.vals.length * (o.read === undefined ? 1.1 : o.read); if (!known[i] && rnd() < (o.look || 0)) { known[i] = true; need += (o.lookT === undefined ? 9 : o.lookT); } });
+        sl.lines.forEach((l, i) => { need += l.vals.length * (o.read === undefined ? 1.1 : o.read); if (!known[i] && rnd() < (o.look || 0)) { known[i] = true; if (!S.L.pause) need += (o.lookT === undefined ? 9 : o.lookT); } });
         if (sl.bad && known[sl.bad.l]) mark = sl.bad.k;
+        else if (S.L.tell) { if (sl.bad) { const unk = known.map((k, i) => k ? -1 : i).filter(i => i >= 0), li = unk[Math.floor(rnd() * unk.length)]; mark = li + '-' + Math.floor(rnd() * sl.lines[li].vals.length); } }   // 틀린 값이 있다고 적힌 장: 모르는 줄에서 찍는다. 없다고 적힌 장은 통과
         else { const unk = known.map((k, i) => k ? -1 : i).filter(i => i >= 0); if (unk.length && rnd() < (o.q || 0)) { const li = unk[Math.floor(rnd() * unk.length)]; mark = li + '-' + Math.floor(rnd() * sl.lines[li].vals.length); } }
         if (R_clock(S)) { let left = need; while (left > 0) { GS.tick(S, Math.min(step, left)); left -= step; } }
         if (mark) { GS.mark(S, mark); GS.stamp(S, 'reject'); } else GS.stamp(S, 'pass');
