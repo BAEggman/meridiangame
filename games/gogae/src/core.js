@@ -1,4 +1,4 @@
-/* 진맥 스무고개 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다)
+/* 진단 스무고개 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다)
    환자 하나 = 서랍(처방) 하나. 환자는 증상을 숨기고 있고, 열두 칸 가운데 하나를 물을 때마다 그 칸의 증상을 모두 말한다.
    물음은 하루에 구슬 스무 알. 맞히면 약값을 받고, 남긴 구슬도 값을 쳐 준다. */
 (function (root) {
@@ -18,16 +18,22 @@
     rep: 3,        // 평판. 틀릴 때마다 하나 깎이고, 다 깎이면 그날은 문을 닫는다
     day: 7,        // 하루에 오는 환자
     pass: 60,      // 하루 벌이가 이만큼이면 그 장을 뗀 것으로 친다
+    // 아래는 「六經 한 판」에서만 쓴다
+    seat: 1,       // 經을 잘못 짚었을 때 잃는 구슬(陰陽은 맞았을 때)
+    seatFar: 2,    // 陰陽부터 틀렸을 때 잃는 구슬
+    peek: 1,       // 차트를 하나도 묻지 않고 病歷만으로 經을 한 번에 짚었을 때의 덤(냥)
+    gang: 2,       // 提綱 가리기를 다 맞혔을 때의 덤(냥)
   };
 
+  // 「六經 한 판」에서는 seat = 六經 판에 나오는 자리 수(0 = 일곱 자리 전부) · note = 病歷 쪽지에 적히는 것('both' 까닭과 길 이름 둘 다 · 'one' 둘 가운데 하나).
   // 난이도 다섯 단. 다섯째 단이 본디 규칙이고, 아래 단일수록 약장에 서랍이 덜 나오고(cand · 0 = 그 장의 서랍 전부) 차트의 칸이 거저 열려 있으며(free)
   // 스승 · 의서가 싸고(why · book) 평판이 넉넉하다(rep). 구슬 수 · 약값 · 통과 기준은 어느 단이나 같다.
   GG.LEVELS = [
-    { n: 1, name: '입문', cand: 3, free: 2, why: 0, book: 0, rep: 5 },
-    { n: 2, name: '초급', cand: 5, free: 1, why: 1, book: 2, rep: 4 },
-    { n: 3, name: '중급', cand: 8, free: 1, why: 1, book: 2, rep: 3 },
-    { n: 4, name: '상급', cand: 0, free: 1, why: 2, book: 4, rep: 3 },
-    { n: 5, name: '명의', cand: 0, free: 0, why: 2, book: 4, rep: 3 },
+    { n: 1, name: '입문', cand: 3, free: 2, why: 0, book: 0, rep: 5, seat: 3, note: 'both' },
+    { n: 2, name: '초급', cand: 5, free: 1, why: 1, book: 2, rep: 4, seat: 4, note: 'both' },
+    { n: 3, name: '중급', cand: 8, free: 1, why: 1, book: 2, rep: 3, seat: 5, note: 'one' },
+    { n: 4, name: '상급', cand: 0, free: 1, why: 2, book: 4, rep: 3, seat: 0, note: 'one' },
+    { n: 5, name: '명의', cand: 0, free: 0, why: 2, book: 4, rep: 3, seat: 0, note: 'one' },
   ];
   GG.TOP = GG.LEVELS.length;
   GG.level = lv => GG.LEVELS[Math.max(1, Math.min(GG.TOP, Math.round(+lv) || GG.TOP)) - 1];
@@ -40,18 +46,19 @@
 
   // ---------- 자료 ----------
   GG.load = data => {
-    const D = GG.D = { buckets: data.buckets, ko: data.ko, signs: data.signs, chapters: [] };
+    const D = GG.D = { buckets: data.buckets, ko: data.ko, signs: data.signs, chapters: [], six: data.six || null };
+    if (D.six) { D.six.si = {}; D.six.shelves.forEach((s, i) => { D.six.si[s.id] = i; }); }
     D.bi = {}; data.buckets.forEach((b, i) => { D.bi[b.id] = i; });
     data.chapters.forEach((ch, ci) => {
       const cases = ch.cases.map((c, i) => {
         const cells = {};
         data.buckets.forEach(b => { cells[b.id] = []; });
         c.signs.forEach(s => (data.signs[s] || ['etc']).forEach(b => cells[b].push(s)));
-        return { i, rx: c.rx.concat(c.alt || []), main: c.rx[0], signs: c.signs.slice(), why: c.why || [], cure: c.cure || [], dis: c.dis || [], cells };
+        return { i, rx: c.rx.concat(c.alt || []), main: c.rx[0], key: c.key || c.rx[0], shelf: c.shelf || '', signs: c.signs.slice(), why: c.why || [], cure: c.cure || [], dis: c.dis || [], cells };
       });
       const common = {};                                  // 증상마다: 이 장의 서랍 몇 개에 나오는가
       cases.forEach(c => c.signs.forEach(s => { common[s] = (common[s] || 0) + 1; }));
-      D.chapters.push({ i: ci, id: ch.id, title: ch.title, sub: ch.sub, tip: ch.tip, free: ch.free || null, cases, common });
+      D.chapters.push({ i: ci, id: ch.id, title: ch.title, sub: ch.sub, tip: ch.tip, free: ch.free || null, six: !!ch.six, cases, common });
     });
     return D;
   };
@@ -64,7 +71,7 @@
     const R = GG.RULE, ch = GG.D.chapters[ci], rnd = GG.rng(seed), rx = (stats && stats.rx) || {};
     const n = Math.min((opt && opt.day) || R.day, Math.max(4, ch.cases.length + 2));
     const L = GG.level(opt && opt.lv), all = !L.cand || L.cand >= ch.cases.length;
-    const weight = c => { const s = rx[ch.id + '/' + c.main]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
+    const weight = c => { const s = rx[ch.id + '/' + c.key]; if (!s || !s[0]) return 2; return 1 + 2.5 * (1 - s[1] / s[0]); };
     const queue = []; let pool = [];
     while (queue.length < n) {
       if (!pool.length) pool = ch.cases.map(c => c.i);
@@ -78,29 +85,113 @@
     }
     // 낮은 단의 손질은 환자 차례를 다 짠 뒤에 한다(같은 씨앗이면 어느 단이든 같은 환자가 같은 차례로 온다)
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    const trim = q => {                                   // 약장에 나올 서랍: 맞는 서랍 + 가장 닮은 서랍 하나(셋째 단부터 둘) + 나머지는 아무거나. 六經 한 판에서는 그 환자의 시렁 안에서 고른다
+      const t = ch.cases[q.c], pool = ch.cases.filter(c => c.i !== q.c && (!ch.six || c.shelf === t.shelf));
+      if (!L.cand || L.cand > pool.length) return null;
+      const others = pool.map(c => ({ i: c.i, d: GG.diff(ch, q.c, c.i).length, r: rnd() }));
+      const near = others.slice().sort((a, b) => a.d - b.d || a.r - b.r).slice(0, L.n >= 3 ? 2 : 1).map(o => o.i);
+      const rest = shuffle(others.map(o => o.i).filter(i => near.indexOf(i) < 0));
+      return [q.c].concat(near, rest).slice(0, L.cand).sort((a, b) => a - b);
+    };
     queue.forEach(q => {
       const t = ch.cases[q.c];
-      if (!all) {                                         // 약장에 나올 서랍: 맞는 서랍 + 가장 닮은 서랍 하나(셋째 단부터 둘) + 나머지는 아무거나
-        const others = ch.cases.filter(c => c.i !== q.c).map(c => ({ i: c.i, d: GG.diff(ch, q.c, c.i).length, r: rnd() }));
-        const near = others.slice().sort((a, b) => a.d - b.d || a.r - b.r).slice(0, L.n >= 3 ? 2 : 1).map(o => o.i);
-        const rest = shuffle(others.map(o => o.i).filter(i => near.indexOf(i) < 0));
-        q.cand = [q.c].concat(near, rest).slice(0, L.cand).sort((a, b) => a - b);
+      if (!all || ch.six) q.cand = trim(q);
+      if (ch.six) {                                       // 病歷 쪽지와 六經 판에 나올 자리
+        const rs = GG.D.six.routes.map((r, i) => i).filter(i => GG.D.six.routes[i].c.indexOf(q.c) >= 0);
+        q.note = { r: rs[Math.floor(rnd() * rs.length)], show: L.note === 'both' ? 'both' : rnd() < .5 ? 'way' : 'cause' };
+        q.seats = seats(q.c, q.note, L, rnd, shuffle);
       }
       if (L.free) shuffle(GG.D.buckets.map(b => b.id).filter(b => t.cells[b].length)).slice(0, L.free).forEach(b => { q.asked[b] = true; });   // 거저 열려 있는 칸(증상이 있는 칸 가운데서)
     });
-    const S = { ci, seed, lv: L.n, L, queue, pos: 0, beads: R.beads, coins: 0, rep: L.rep, streak: 0, top: 0, freeBook: !!(opt && opt.freeBook), phase: 'ask', log: [], cur: null };
+    const S = { ci, seed, lv: L.n, L, queue, pos: 0, beads: R.beads, coins: 0, rep: L.rep, streak: 0, top: 0, freeBook: !!(opt && opt.freeBook), phase: 'ask', log: [], cur: null, six: ch.six, peek: 0, gang: 0, gangSeen: {}, trim, rnd };
     seat(S);
     return S;
   };
   function seat(S) {
     const q = S.queue[S.pos];
-    S.cur = { c: q.c, again: q.again, cand: q.cand, asked: Object.assign({}, q.asked), why: q.why, book: false, helped: q.again, spent: 0, picked: -1, ok: null, earn: 0, bonus: 0 };
+    S.cur = { c: q.c, again: q.again, cand: q.cand, asked: Object.assign({}, q.asked), why: q.why, book: false, helped: q.again, spent: 0, picked: -1, ok: null, earn: 0, bonus: 0,
+      note: q.note || null, seats: q.seats || null, shelf: '', tried: {}, peek: false, gang: null };
     S.phase = 'ask';
   }
+
+  // ---------- 六經 한 판: 病歷 쪽지 · 六經 판 ----------
+  // 쪽지에 보이는 것만으로는 갈 곳이 여럿일 수 있다. 같은 쪽지(앞 經 + 보이는 까닭 · 길 이름)를 가진 길이 가는 시렁들
+  const multi = r => r.from.length > 1;
+  // 쪽지의 「앞」 칸에 무엇이 보이는가: 까닭만 보일 때 여러 經이 함께 든 길(合病 · 倂病 · 兩感)은 經 이름을 감춘다(이름이 곧 답이라서)
+  GG.noteFrom = (r, show) => !r.from.length ? [] : multi(r) && show === 'cause' ? ['?'] : r.from.slice();
+  GG.noteFits = note => {
+    if (note.mis) return [note.mis];
+    const X = GG.D.six, r = X.routes[note.r], f = GG.noteFrom(r, note.show).join('+');
+    return X.routes.filter(o => GG.noteFrom(o, note.show).join('+') === f && (note.show === 'way' || o.cause === r.cause) && (note.show === 'cause' || o.way === r.way));
+  };
+  function seats(c, note, L, rnd, shuffle) {
+    const X = GG.D.six, all = X.shelves.map(s => s.id), own = GG.D.chapters.find(ch => ch.six).cases[c].shelf;
+    if (!L.seat || L.seat >= all.length) return all;
+    const fit = shuffle(GG.noteFits(note).map(r => r.to).filter((s, i, a) => s !== own && a.indexOf(s) === i));      // 쪽지로는 못 가르는 자리를 먼저 넣는다
+    const rest = shuffle(all.filter(s => s !== own && fit.indexOf(s) < 0));
+    const pick = [own].concat(fit, rest).slice(0, L.seat);
+    return all.filter(s => pick.indexOf(s) >= 0);
+  }
+  GG.shelf = id => GG.D.six.shelves[GG.D.six.si[id]];
+  // 지금 환자의 病歷 쪽지: 앞 經들 · 까닭 · 길 이름 · (맞힌 뒤에 보일) 속내와 근거. show = 쪽지에 적힌 것('both' · 'way' · 'cause')
+  GG.noteView = S => {
+    const n = S.cur && S.cur.note; if (!n) return null;
+    const r = n.mis || GG.D.six.routes[n.r];
+    return { from: r.from, seen: GG.noteFrom(r, n.show), to: r.to, way: r.way, cause: n.mis ? r.text : GG.D.six.cause[r.cause], more: r.more, src: r.src, show: n.show, mine: !!n.mis, by: n.mis ? r.by : '' };
+  };
+  GG.canSeat = (S, id) => !!S.six && S.phase === 'ask' && !S.cur.shelf && !S.cur.tried[id] && S.cur.seats.indexOf(id) >= 0;
+  // 經을 짚는다. 맞으면 그 시렁이 열린다. 틀리면 구슬을 잃는다(陰陽부터 틀리면 더). 구슬이 없으면 평판을 잃는다
+  GG.seat = (S, id) => {
+    if (!GG.canSeat(S, id)) return null;
+    const R = GG.RULE, cur = S.cur, t = GG.truth(S), mine = GG.shelf(t.shelf), you = GG.shelf(id);
+    if (id === t.shelf) {
+      cur.shelf = id;
+      const peek = !cur.again && !cur.helped && !cur.spent && !Object.keys(cur.tried).length;      // 차트를 묻지 않고 病歷만으로 한 번에
+      if (peek) { cur.peek = true; S.peek += R.peek; S.coins += R.peek; }
+      return { ok: true, id, peek: peek ? R.peek : 0, cost: 0, yy: true, rep: S.rep };
+    }
+    const yy = mine.yy === you.yy, want = yy ? R.seat : R.seatFar, cost = Math.min(S.beads, want);
+    cur.tried[id] = true; S.beads -= cost; cur.spent += cost;
+    let lost = false;
+    if (!cost) { S.rep--; lost = true; S.streak = 0; }
+    const res = { ok: false, id, cost, yy, rep: S.rep, lost, closed: false };
+    if (S.rep <= 0) {                                      // 평판을 다 잃었다: 이 환자는 못 보고 문을 닫는다
+      cur.ok = false; S.phase = 'verdict'; res.closed = true;
+      S.log.push({ rx: t.key, c: t.i, ok: false, again: cur.again, spent: cur.spent, earn: 0, bonus: 0, asked: Object.keys(cur.asked).length, helped: cur.helped, picked: -1 });
+    }
+    return res;
+  };
+  // 提綱 가리기: 그날 그 經의 첫 환자를 본 뒤에 한 번. 그 經의 提綱 구절 + 이 환자의 증상(提綱 이 아닌 것) + 다른 經의 提綱 구절을 섞어 놓고 提綱 만 고르게 한다
+  const same = (a, b) => a.replace(/饑/g, '飢') === b.replace(/饑/g, '飢');
+  GG.gangDue = S => !!(S.six && S.phase === 'verdict' && S.rep > 0 && S.cur && !S.cur.gang && GG.shelf(GG.truth(S).shelf).gang.length && !S.gangSeen[GG.truth(S).shelf]);
+  GG.gangOpen = S => {
+    if (!GG.gangDue(S)) return null;
+    const X = GG.D.six, t = GG.truth(S), sh = GG.shelf(t.shelf), rnd = GG.rng((S.seed ^ (S.pos * 7919 + 13)) >>> 0);
+    const pickN = (a, n) => { a = a.slice(); const o = []; while (a.length && o.length < n) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o; };
+    const yes = sh.gang.slice();
+    const mine = pickN(t.signs.filter(s => !yes.some(g => same(g, s))), 3);
+    const far = pickN(X.shelves.filter(o => o.id !== sh.id).reduce((a, o) => a.concat(o.gang), []).filter(g => !t.signs.some(s => same(g, s))), 2);
+    const items = pickN(yes.map(x => ({ t: x, yes: true, of: sh.id })).concat(mine.map(x => ({ t: x, yes: false, of: '' })), far.map(x => ({ t: x, yes: false, of: X.shelves.find(o => o.gang.indexOf(x) >= 0).id }))), 99);
+    S.gangSeen[sh.id] = true;
+    S.cur.gang = { shelf: sh.id, items, done: false, ok: false, earn: 0 };
+    return S.cur.gang;
+  };
+  GG.gangAnswer = (S, picks) => {
+    const g = S.cur && S.cur.gang; if (!g || g.done) return null;
+    g.done = true; g.picks = picks.slice();
+    g.ok = g.items.every((it, i) => it.yes === (picks.indexOf(i) >= 0));
+    if (g.ok) { g.earn = GG.RULE.gang; S.gang += g.earn; S.coins += g.earn; }
+    return g;
+  };
   GG.chapter = S => GG.D.chapters[S.ci];
   GG.truth = S => GG.chapter(S).cases[S.cur.c];
   // 지금 환자에게 약장에 나와 있는 서랍들
-  GG.cands = S => { const ch = GG.chapter(S); return S.cur.cand ? S.cur.cand.map(i => ch.cases[i]) : ch.cases; };
+  GG.cands = S => {
+    const ch = GG.chapter(S), cur = S.cur;
+    if (S.six && !cur.shelf && S.phase === 'ask') return [];                      // 經을 짚기 전에는 서랍이 없다
+    const sh = S.six ? GG.truth(S).shelf : '';
+    return cur.cand ? cur.cand.map(i => ch.cases[i]) : S.six ? ch.cases.filter(c => c.shelf === sh) : ch.cases;
+  };
   GG.whyCost = S => S.L.why;
   // 지금 차트에 보이는 것: 칸마다 { open: 물었는가, signs: 물은 칸의 증상 }
   GG.chart = S => {
@@ -134,6 +225,7 @@
     if (S.phase !== 'ask') return null;
     const R = GG.RULE, ch = GG.chapter(S), cur = S.cur, t = ch.cases[cur.c];
     if (!ch.cases[di] || (cur.cand && cur.cand.indexOf(di) < 0)) return null;
+    if (S.six && (!cur.shelf || ch.cases[di].shelf !== cur.shelf)) return null;
     cur.picked = di; cur.ok = di === cur.c; S.phase = 'verdict';
     const res = { ok: cur.ok, truth: t, picked: ch.cases[di], earn: 0, bonus: 0, again: cur.again, back: false, streak: S.streak, rep: S.rep, diff: [] };
     if (cur.ok) {
@@ -144,14 +236,21 @@
     } else {
       S.streak = 0; S.rep--;
       res.diff = GG.diff(ch, cur.c, di);
-      if (!cur.again && S.rep > 0) {                         // 덧나서 하루 끝에 다시 온다. 물어 둔 칸은 기록에 남아 있다
+      const mis = S.six && !cur.again && S.rep > 0 ? GG.D.six.mis.find(m => m.shelf === t.shelf && m.truth.indexOf(t.i) >= 0 && m.picked.indexOf(di) >= 0) : null;
+      if (mis) {                                             // 잘못 다스려 병이 옮아갔다: 다른 병이 되어 하루 끝에 다시 온다(차트는 새로 묻는다)
+        const k = Math.floor(S.rnd() * mis.to.length), q = { c: mis.to[k], again: true, asked: {}, why: false, cand: null };
+        q.cand = S.trim(q);
+        q.note = { r: -1, show: 'both', mis: { id: mis.id, from: [t.shelf], to: ch.cases[q.c].shelf, way: mis.way[k], cause: mis.id, text: mis.cause, more: mis.more, src: mis.src, by: ch.cases[di].main } };
+        q.seats = GG.D.six.shelves.map(s => s.id);
+        S.queue.push(q); res.back = true; res.turn = q.note.mis;
+      } else if (!cur.again && S.rep > 0) {                  // 덧나서 하루 끝에 다시 온다. 물어 둔 칸은 기록에 남아 있다
         const asked = Object.assign({}, cur.asked);
-        S.queue.push({ c: cur.c, again: true, asked, why: cur.why, cand: cur.cand });
+        S.queue.push({ c: cur.c, again: true, asked, why: cur.why, cand: cur.cand, note: cur.note, seats: cur.seats });
         res.back = true;
       }
     }
     cur.earn = res.earn; cur.bonus = res.bonus; res.streak = S.streak; res.rep = S.rep;
-    S.log.push({ rx: t.main, c: t.i, ok: cur.ok, again: cur.again, spent: cur.spent, earn: res.earn, bonus: res.bonus, asked: Object.keys(cur.asked).length, helped: cur.helped, picked: di });
+    S.log.push({ rx: t.key, c: t.i, ok: cur.ok, again: cur.again, spent: cur.spent, earn: res.earn, bonus: res.bonus, asked: Object.keys(cur.asked).length, helped: cur.helped, picked: di });
     res.over = S.rep <= 0 || S.pos + 1 >= S.queue.length;
     return res;
   };
@@ -163,9 +262,9 @@
   GG.result = S => {
     const R = GG.RULE, L = S.log, first = L.filter(l => !l.again);
     const fees = L.reduce((a, l) => a + l.earn - l.bonus, 0), bonus = L.reduce((a, l) => a + l.bonus, 0), left = S.rep > 0 ? S.beads * R.left : 0;   // 문을 닫은 날은 남은 구슬을 안 쳐 준다
-    const profit = fees + bonus + left;
+    const peek = S.peek || 0, gang = S.gang || 0, profit = fees + bonus + left + peek + gang;
     return {
-      profit, fees, bonus, left, beads: S.beads, used: L.reduce((a, l) => a + l.spent, 0),
+      profit, fees, bonus, left, peek, gang, beads: S.beads, used: L.reduce((a, l) => a + l.spent, 0),
       seen: L.length, cured: L.filter(l => l.ok).length, wrong: L.filter(l => !l.ok).length,
       first: first.length, firstOk: first.filter(l => l.ok).length, solo: L.filter(l => l.ok && !l.helped).length,
       top: S.top, closed: S.rep <= 0, pass: S.rep > 0 && profit >= R.pass, lv: S.lv,
@@ -199,6 +298,7 @@
   // ---------- 가상 의원(균형을 재는 데 쓴다) ----------
   // know: 이 의원이 아는 서랍 번호들. style: 'ask'(싸게 물어 가린다) · 'all'(다 묻는다) · 'why'(스승께 여쭙는다) · 'guess'(안 묻는다)
   GG.bot = (S, know, rnd, style) => {
+    if (S.six) return bot6(S, know, rnd, style);
     const ch = GG.chapter(S), B = GG.D.buckets.map(b => b.id);
     const fits = c => { const v = GG.chart(S); return B.every(b => !v[b].open || key(v[b].signs) === key(c.cells[b])) && (!ch.free || c.dis.some(d => GG.truth(S).dis.indexOf(d) >= 0)); };
     const known = () => GG.cands(S).filter(c => know.has(c.i) && fits(c));
@@ -223,4 +323,35 @@
     const K = known(), U = unknown();
     return GG.pick(S, (K.length ? any(K) : U.length ? any(U) : any(GG.cands(S))).i);
   };
+  // 六經 한 판의 가상 의원: 길(病歷)은 다 안다고 치고, 서랍은 know 에 든 것만 안다. 쪽지로 시렁을 좁히고, 갈리지 않으면 칸을 물어 가른 뒤 經을 짚는다
+  function bot6(S, know, rnd, style) {
+    const ch = GG.chapter(S), B = GG.D.buckets.map(b => b.id), cur = S.cur, any = a => a[Math.floor(rnd() * a.length)];
+    const fitsChart = c => { const v = GG.chart(S); return B.every(b => !v[b].open || key(v[b].signs) === key(c.cells[b])); };
+    const byNote = {}; GG.noteFits(cur.note).forEach(r => { (r.c || [ch.cases.findIndex(c => c.shelf === r.to)]).forEach(i => { byNote[i] = true; }); });
+    const live = () => ch.cases.filter(c => know.has(c.i) && !cur.tried[c.shelf] && cur.seats.indexOf(c.shelf) >= 0 && (cur.note.mis ? c.shelf === cur.note.mis.to : byNote[c.i]) && fitsChart(c) && (!cur.shelf || (c.shelf === cur.shelf && (!cur.cand || cur.cand.indexOf(c.i) >= 0))));
+    const split = (K, f) => {                                // K 를 f 로 가장 잘게 나누는 칸을 하나 묻는다. 못 나누면 false
+      let best = null, bestV = K.length - 1e-9;
+      B.forEach(b => {
+        if (!GG.canAsk(S, b)) return;
+        const part = {}; K.forEach(c => { const k = f(c, b); part[k] = (part[k] || 0) + 1; });
+        const v = Object.values(part).reduce((a, x) => a + x * x, 0) / K.length;
+        if (v < bestV) { bestV = v; best = b; }
+      });
+      if (!best) return false; GG.ask(S, best); return true;
+    };
+    if (style === 'why') GG.why(S);
+    if (style === 'all') B.forEach(b => GG.ask(S, b));
+    while (!cur.shelf && S.phase === 'ask') {                // 經 짚기
+      let K = live();
+      if (style === 'ask') while (new Set(K.map(c => c.shelf)).size > 1 && split(K, (c, b) => key(c.cells[b]))) K = live();
+      const left = cur.seats.filter(id => !cur.tried[id]);
+      const id = style === 'why' && know.has(cur.c) ? GG.truth(S).shelf : K.length ? any(K).shelf : any(left);
+      GG.seat(S, id);
+    }
+    if (S.phase !== 'ask') return null;                      // 짚다가 평판을 다 잃었다
+    if (style === 'why') return GG.pick(S, know.has(cur.c) ? cur.c : any(GG.cands(S)).i);
+    if (style === 'ask') { let K = live(); while (K.length > 1 && split(K, (c, b) => key(c.cells[b]))) K = live(); }
+    const K = live(), U = GG.cands(S).filter(c => !know.has(c.i));
+    return GG.pick(S, (K.length ? any(K) : U.length ? any(U) : any(GG.cands(S))).i);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

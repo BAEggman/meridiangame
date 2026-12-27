@@ -1,8 +1,8 @@
-/* 진맥 스무고개 — 화면 · 소리 · 조작. 규칙은 core.js(GG), 손맛과 소리는 kit/juice.js(JU), 컨트롤러는 kit/pad.js(PD). */
+/* 진단 스무고개 — 화면 · 소리 · 조작. 규칙은 core.js(GG), 손맛과 소리는 kit/juice.js(JU), 컨트롤러는 kit/pad.js(PD). */
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets;
+const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets, X = D.six;
 const KEY = 'gogae.v1';
 let db = { sound: true, buzz: true, aBelow: false, ch: {}, rx: {}, lvMode: 'auto', lv: {} };      // lvMode: 'auto'(맞춤) 또는 1~5 · lv[장] = 맞춤이 지금 잡고 있는 단
 const G = { S: null, busy: false, mark: false, off: {}, ovId: '', ovDone: null, res: null, pulse: GG.pulse([]), front: 0, pt: 0, shown: 0, say: 0 };
@@ -38,9 +38,9 @@ function drawLv() {
 }
 function drawChapters() {
   const m = fixedLv();
-  $('chapters').innerHTML = D.chapters.map(ch => {
+  $('chapters').innerHTML = D.chapters.filter(ch => ch.six).concat(D.chapters.filter(ch => !ch.six)).map(ch => {      // 六經 한 판이 맨 앞
     const r = db.ch[ch.id], top = r && (r.top || (r.pass ? GG.TOP : 0));
-    return `<li><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">${m ? '' : `<em class="lvtag">${lvName(autoLv(ch))}</em> · `}서랍 ${ch.cases.length}</span><span class="rec">${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
+    return `<li${ch.six ? ' class="six"' : ''}><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">${m ? '' : `<em class="lvtag">${lvName(autoLv(ch))}</em> · `}${ch.six ? `시렁 ${X.shelves.length} · ` : ''}서랍 ${ch.cases.length}</span><span class="rec">${ch.six ? '太陽에서 厥陰까지 · 病歷을 읽고 經부터 짚는다 · ' : ''}${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
   }).join('');
 }
 
@@ -65,7 +65,7 @@ function start(ci) {
   JU.unlock();
   const ch = D.chapters[ci], rec = db.ch[ch.id], seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   G.S = GG.day(ci, seed, db, { freeBook: !(rec && rec.days), lv: lvOf(ch) });
-  ST.begin('gogae', { mode: ch.sub || '진료', name: ch.title, n: ci + 1 });      // 한의카드 플레이 통계(../kit/stats.js): 하루가 한 판
+  ST.begin('gogae', { mode: ch.sub || '진료', name: ch.title, n: ch.six ? 0 : ci + 1 });      // 한의카드 플레이 통계(../kit/stats.js): 하루가 한 판
   G.shown = 0; G.busy = false; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   $('beads').innerHTML = Array.from({ length: R.beads }, () => '<span class="bead"></span>').join('');
@@ -92,7 +92,7 @@ function drawHud() {
 }
 function drawWho() {
   const S = G.S, t = GG.truth(S), ch = GG.chapter(S);
-  $('whoText').innerHTML = `<b>환자 ${S.pos + 1}</b> / ${S.queue.length}` + (S.cur.again ? ' <span class="tag">덧나서 다시 옴</span>' : '') + (ch.free ? ' ' + t.dis.map(d => `<span class="dis">${esc(d)}</span> ${esc(KO[d] || '')}`).join(' ') : '') + ' ' + runHTML(S);
+  $('whoText').innerHTML = `<b>환자 ${S.pos + 1}</b> / ${S.queue.length}` + (S.cur.again ? ` <span class="tag">${S.cur.note && S.cur.note.mis ? '병이 옮아가 다시 옴' : '덧나서 다시 옴'}</span>` : '') + (ch.free ? ' ' + t.dis.map(d => `<span class="dis">${esc(d)}</span> ${esc(KO[d] || '')}`).join(' ') : '') + ' ' + runHTML(S);
 }
 function cellHTML(b, st) {
   const body = !st.open && !st.late ? '<span class="q">묻기</span>' : st.signs.length ? st.signs.map(s => `<span class="sg">${hk(s)}</span>`).join('') : '<span class="none">별말 없음</span>';
@@ -122,13 +122,59 @@ function drawDrawers() {
   $('btnMark').setAttribute('aria-pressed', G.mark ? 'true' : 'false'); $('btnMark').disabled = end;
   note();
 }
-function note(msg) {
+function note(msg, ms) {
   clearTimeout(G.say);
-  const S = G.S, base = !S ? '' : S.phase === 'verdict' ? '' : G.mark ? '제쳐 둘 서랍을 누른다' : S.beads < R.ask ? '구슬이 떨어졌다. 서랍을 열어야 한다' : '알겠으면 서랍을 연다';
+  const S = G.S, seat = S && S.six && S.cur && !S.cur.shelf, base = !S ? '' : S.phase === 'verdict' ? '' : G.mark ? '제쳐 둘 서랍을 누른다' : seat ? '病歷을 읽고 經을 짚는다. 맞아야 서랍이 열린다' : S.beads < R.ask ? '구슬이 떨어졌다. 서랍을 열어야 한다' : '알겠으면 서랍을 연다';
   $('cabNote').textContent = msg || base;
-  if (msg) { JU.punch($('cabNote'), { s: 1.08 }); G.say = setTimeout(() => note(), 2200); }
+  if (msg) { JU.punch($('cabNote'), { s: 1.08 }); G.say = setTimeout(() => note(), ms || 2200); }
 }
-function drawAll() { drawHud(); drawWho(); drawChart(); drawWhy(); drawDrawers(); }
+// ---------- 六經 한 판: 病歷 쪽지 · 六經 판 ----------
+const shHan = id => id === '?' ? '여러 經' : id === 'bz' ? '太陽 變證' : GG.shelf(id).han + '病';
+const wayKo = w => { const o = X.ways.find(x => x.han === w); return o ? o.ko : ''; };
+const waySay = w => { const o = X.ways.find(x => x.han === w); return o ? o.say : ''; };
+// 쪽지에는 앞 經 · 까닭 · 길 이름 가운데 그 단에서 보여 주는 것만 적힌다. 經을 맞게 짚으면 가려진 것이 마저 적힌다
+function drawHist(pop) {
+  const S = G.S, el = $('hist'), v = S && S.cur ? GG.noteView(S) : null;
+  el.hidden = !v; if (!v) return;
+  const open = !!S.cur.shelf || S.phase === 'verdict', from = open ? v.from : v.seen;
+  const path = (from.length ? from.map(f => `<b class="ft">${esc(shHan(f))}</b>`).join('<i class="plus">+</i>') : '<b class="ft none">앞선 병 없음</b>') + `<i class="arr">→</i><b class="ft now${open ? ' on' : ''}">${open ? esc(shHan(v.to)) : '?'}</b>`;
+  const cause = v.show !== 'way' || open ? `<span class="cz">${v.mine ? `<em class="mine">내가 연 ${esc(v.by)}</em>` : ''}${esc(v.cause)}</span>` : '';
+  const way = v.show !== 'cause' || open ? `<span class="wy${open && v.show === 'cause' ? ' new' : ''}"><em>길</em><b>${esc(v.way)}</b><i>${esc(wayKo(v.way))}</i></span>` : '<span class="wy q"><em>길</em><b>?</b></span>';
+  el.innerHTML = `<span class="lab">病歷</span><span class="path">${path}</span>${way}${cause}`;
+  if (pop) { JU.punch(el.querySelector('.now'), { s: 1.35 }); const w = el.querySelector('.wy.new'); if (w) JU.enter(w, { y: 0, s: 1.4, ms: 220 }); }
+}
+function drawSeats() {
+  const S = G.S, el = $('seats'); el.hidden = !(S && S.six); $('cab').classList.toggle('six', !!(S && S.six)); if (el.hidden) return;
+  const cur = S.cur, end = S.phase === 'verdict', t = GG.truth(S);
+  const row = yy => `<div class="yy"><span class="yl">${yy === '陽' ? '三陽' : '三陰'}</span>${X.shelves.filter(s => s.yy === yy).map(s => {
+    const on = cur.shelf === s.id || (end && t.shelf === s.id), x = !!cur.tried[s.id], out = cur.seats.indexOf(s.id) < 0;
+    return `<button class="seat${on ? ' on' : ''}${x ? ' x' : ''}${out ? ' out' : ''}" data-seat="${s.id}" data-k="s-${s.id}"${on || x || out || end || cur.shelf ? ' disabled' : ''} aria-label="${s.han} ${s.ko}"><b>${s.han}</b><i>${s.ko}</i><small>${esc(s.nat)}</small></button>`;
+  }).join('')}</div>`;
+  el.innerHTML = row('陽') + row('陰');
+  el.classList.toggle('open', !!cur.shelf || end);
+}
+function drawAll() { drawHud(); drawWho(); drawHist(); drawChart(); drawWhy(); drawSeats(); drawDrawers(); }
+// 經을 짚는다: 맞으면 시렁이 열리고 서랍이 쏟아진다. 틀리면 구슬이 튄다
+function seatPick(id) {
+  const S = G.S; if (!S || !S.six || S.phase !== 'ask' || G.busy) return;
+  if (!GG.canSeat(S, id)) { JU.play('rim', { g: .16 }); JU.feel('tap'); return; }
+  const r = GG.seat(S, id), sh = GG.shelf(id), el = $('seats').querySelector(`[data-seat="${id}"]`);
+  if (r.ok) {
+    JU.play('slide', { g: .3 }); JU.play('wood', { f: JU.note(7), g: .4, at: .05 }); JU.play('run', { notes: [5, 9, 12], at: .1, gap: .06, g: .16 }); JU.feel('press'); JU.feel('slide', { at: .05 });
+    drawHist(true); drawSeats(); drawDrawers(); drawHud();
+    Array.from($('drawers').children).forEach((d, i) => JU.enter(d, { y: -10, s: .94, ms: 170, delay: 40 + i * 24 }));
+    if (r.peek) { G.shown = S.coins; $('coinN').textContent = G.shown; const m = JU.mid($('seats').querySelector('.seat.on')); JU.float(m.x, m.y - 24 * JU.unit(), `한눈에 +${r.peek}냥`, { rise: 150 }); JU.play('coin', { g: .2, at: .16 }); JU.feel('coin', { at: .16 }); }
+    note(`${sh.han}${id === 'bz' ? '' : '病'}이 맞다. 서랍을 연다`);
+    PD.sync(); return;
+  }
+  JU.play('thud', { g: .42 }); JU.feel('deny'); JU.shake($('cab'), { power: r.yy ? 5 : 9, ms: 220 }); if (el) JU.punch(el, { s: .9 });
+  if (r.cost) { JU.play('clack', { g: .22, at: .04 }); JU.shake($('rod'), { power: 4 }); JU.punch($('beadN'), { s: 1.25, ms: 180 }); }
+  const gang = sh.gang.length ? ` ${sh.han}病의 提綱은 ${sh.gang.slice(0, sh.id === 'ti' || sh.id === 'gy' ? 4 : 9).join(' ')}.` : '';
+  if (r.closed) { pulseStop(); G.res = { ok: false, truth: GG.truth(S), picked: null, diff: [], earn: 0, bonus: 0, back: false, over: true, shut: true }; drawAll(); $('sheet').classList.add('done'); showSlip(G.res); PD.sync(); return; }
+  drawSeats(); drawHud(); drawWho(); drawWhy();
+  note(`${r.yy ? '陰陽은 맞았다. 經이 다르다' : '陰陽부터 다르다'} · ${r.cost ? `구슬 −${r.cost}` : '구슬이 없어 평판 −1'}.${gang}`, 5200);
+  PD.sync();
+}
 
 // ---------- 맥박(놀이 내내 깔리는 박) ----------
 // 맥 칸을 묻기 전에는 보통 맥이 뛴다. 물으면 그 환자의 맥으로 바뀌고 네 번은 크게 들린다.
@@ -175,7 +221,7 @@ function enter() {
 function ask(b) {
   const S = G.S; if (!S || S.phase !== 'ask') return;
   if (S.cur.asked[b]) { JU.play('rim', { g: .16 }); JU.feel('tap'); return; }
-  if (!GG.canAsk(S, b)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note('구슬이 떨어졌다. 서랍을 열어야 한다'); return; }
+  if (!GG.canAsk(S, b)) { JU.play('thud', { g: .3 }); JU.feel('deny'); JU.shake($('rod'), { power: 5 }); note(S.six && !S.cur.shelf ? '구슬이 떨어졌다. 經을 짚어야 한다' : '구슬이 떨어졌다. 서랍을 열어야 한다'); return; }
   const r = GG.ask(S, b), bk = BK[D.bi[b]], el = $('chart').querySelector(`[data-b="${b}"]`);
   // 누른 순간: 목탁(그 칸의 음) + 구슬이 튕겨 나가는 딱 + 칸이 눌린다. 기다리지 않는다
   JU.play('wood', { f: cellNote(b), g: .42 }); JU.play('clack', { g: .2, at: .028, f: 1500 }); JU.feel('press');
@@ -217,7 +263,7 @@ async function pick(di) {
   const st0 = S.streak, res = GG.pick(S, di), ok = res.ok, el = $('drawers').querySelector(`[data-d="${di}"]`), stamp = $('stamp');
   G.res = res;
   { // 통계의 열쇠: rx/처방 = 이 증상 묶음의 처방. 스승 · 의서를 썼거나 덧나서 다시 온 환자는 도움으로 남는다
-    const t = res.truth, k = ['rx/' + t.main, `${(t.why.length ? t.why : t.signs.slice(0, 3)).join(' · ')} → ${t.main}`];
+    const t = res.truth, k = ['rx/' + t.key, `${(t.why.length ? t.why : t.signs.slice(0, 3)).join(' · ')} → ${t.main}`];
     ST.ask({ right: ok ? [k] : [], wrong: ok ? [] : [k], hint: !!S.cur.helped, q: t.signs.join(' · '), a: res.picked.main }); }
   pulseStop();
   JU.play('slide', { g: .34 }); JU.feel('slide', { on: document.querySelector('.padc') });
@@ -229,7 +275,7 @@ async function pick(di) {
   await JU.wait(160);
   if (!ok) JU.play('thud', { g: .55, at: .01 });
   await JU.bang(stamp, { color: ok ? SEAL : BAD, colors: ok ? [SEAL, '#7d1f18', '#e9b9a8'] : [BAD, '#141c33', '#9aa7cf'], shake: $('desk'), power: ok ? 8 : 12, feel: ok ? 'stamp' : 'stampBad', g: ok ? 1 : .8 });
-  drawChart(); drawDrawers(); drawWhy();
+  drawChart(); drawSeats(); drawDrawers(); drawWhy(); drawHist();
   drawRep();
   if (ok) {
     // 맞혔다: 밝은 가락. 연속이 길수록 한 음씩 높은 데서 시작하고 음이 하나 더 붙는다
@@ -267,28 +313,66 @@ function showSlip(res) {
   let h = `<h2><span class="verd">${res.ok ? '맞혔다' : '틀렸다 · 맞는 약'}</span>${names(t.rx)} <i>${esc(reads(t.rx))}</i></h2>`, foot = '';
   if (t.why.length) h += `<p class="ln"><em>병증</em>${names(t.why)} ${esc(reads(t.why))}</p>`;
   if (t.cure.length) h += `<p class="ln"><em>치법</em>${names(t.cure)} ${esc(reads(t.cure))}</p>`;
-  if (!res.ok) {
+  const nv = S.six ? GG.noteView(S) : null;
+  if (nv) h += `<p class="ln road"><em>온 길</em>${nv.from.length ? nv.from.map(f => `<b>${esc(shHan(f))}</b>`).join(' + ') : '<b>앞선 병 없음</b>'} → <b>${esc(shHan(nv.to))}</b> · <b class="wayn">${esc(nv.way)}</b> ${esc(wayKo(nv.way))} <span class="say">${esc(waySay(nv.way))}</span></p><p class="ln"><em>속내</em>${esc(nv.more)} <span class="src">${esc(nv.src)}</span></p>`;
+  if (res.shut) {
+    h += '<p class="ln">經을 짚지 못한 채 구슬도 평판도 다 떨어졌다.</p>'; foot = '<p class="ln">평판을 다 잃어서 오늘은 문을 닫는다.</p>';
+  } else if (!res.ok) {
     const sameDis = !ch.free || t.dis.some(d => p.dis.indexOf(d) >= 0);
     if (!sameDis) h += `<p class="ln">병부터 다르다. 이 환자는 ${names(t.dis)}, 네가 연 ${names(p.rx.slice(0, 1))}은 ${names(p.dis)}의 약이다.</p>`;
     const cellTxt = a => a.length ? a.map(s => `<b>${esc(s)}</b>`).join(' ') : '';
     h += `<table><tr><th>갈리는 칸</th><th>이 환자</th><th>${esc(p.rx[0])}이라면</th></tr>${res.diff.slice(0, 6).map(x => `<tr><th>${BK[D.bi[x.b]].han} ${BK[D.bi[x.b]].ko}</th><td class="${x.a.length ? '' : 'no'}">${cellTxt(x.a) || '없음'}</td><td class="${x.x.length ? '' : 'no'}">${cellTxt(x.x) || '없음'}</td></tr>`).join('')}</table>`;
-    foot = `<p class="ln">평판이 하나 깎였다.${S.rep <= 0 ? ' 다 잃어서 오늘은 문을 닫는다.' : res.back ? ' 이 환자는 덧나서 하루 끝에 다시 온다.' : ''}</p>`;
+    if (res.turn) h += `<p class="ln turn"><em>잘못 다스림</em>${esc(res.turn.text)} ${esc(res.turn.more)} <span class="src">${esc(res.turn.src)}</span></p>`;
+    foot = `<p class="ln">평판이 하나 깎였다.${S.rep <= 0 ? ' 다 잃어서 오늘은 문을 닫는다.' : res.turn ? ' <b>병이 옮아갔다.</b> 이 환자는 다른 병이 되어 하루 끝에 다시 온다.' : res.back ? ' 이 환자는 덧나서 하루 끝에 다시 온다.' : ''}</p>`;
   } else {
     foot = `<p class="gain">약값 <span class="plus">+${res.earn - res.bonus}냥</span>${res.bonus ? `연속 덤 <span class="plus">+${res.bonus}냥</span>` : ''}${S.cur.helped ? `<small>${res.again ? '다시 온 환자는 연속에 안 든다' : '도움을 받아 맞힌 것은 연속에 안 든다'}</small>` : ''}</p>`;
   }
   h += '<p class="ln">차트의 흐린 글씨는 묻지 않은 칸이다.</p>';
   sl.className = res.ok ? '' : 'bad';
-  sl.innerHTML = `<div id="slipBody">${h}</div><div id="slipFoot"><button class="big" id="btnNext" data-act="next" data-k="next">${res.over ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>${foot}</div>`;
+  sl.innerHTML = `<div id="slipBody">${h}</div><div id="slipFoot"><button class="big" id="btnNext" data-act="next" data-k="next">${GG.gangDue(S) ? '提綱 가리기' : res.over ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>${foot}</div>`;
   sl.hidden = false; $('slipBody').scrollTop = 0;
   JU.enter(sl, { y: 46, ms: 230, s: 1 }); JU.play('paper', { g: .22 }); JU.feel('page');
   if (!PD.on) { const nb = $('btnNext'); if (nb && nb.focus) nb.focus({ preventScroll: true }); }
 }
 function next() {
   const S = G.S; if (!S || S.phase !== 'verdict' || G.busy) return;
+  if (GG.gangDue(S)) return openGang();
   G.shown = S.coins;
   if (GG.next(S) === 'end') return endDay();
   enter();
 }
+// ---------- 提綱 가리기(그날 그 經의 첫 환자 뒤에 한 번) ----------
+function openGang() {
+  const S = G.S, g = GG.gangOpen(S); if (!g) return;
+  const sh = GG.shelf(g.shelf);
+  JU.play('paper', { g: .3 }); JU.feel('page');
+  ov('gang', `<h2>提綱 가리기 · ${sh.han}病</h2>
+    <p>아래에서 <b>${sh.han}病의 提綱</b>에 드는 구절만 모두 고른다. 나머지는 방금 본 환자의 증상이거나 다른 經의 提綱이다. 다 맞히면 <b>+${R.gang}냥</b>. 틀려도 잃는 것은 없다.</p>
+    <div class="chips" id="gangChips">${g.items.map((it, i) => `<button class="chip" data-g="${i}" data-k="g${i}" aria-pressed="false"><b>${esc(it.t)}</b><i>${esc(KO[it.t] || '')}</i></button>`).join('')}</div>
+    <p class="fine" id="gangOut"></p>
+    <div class="row"><button class="big" data-act="gangGo" data-k="ggo" id="btnGang">다 골랐다</button></div>`);
+}
+function gangTap(t) {
+  const g = G.S && G.S.cur && G.S.cur.gang; if (!g || g.done) return;
+  const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on ? 'true' : 'false');
+  JU.play(on ? 'wood' : 'tick', { f: JU.note(6 + (+t.dataset.g % 5)), g: on ? .3 : .14 }); JU.feel('tap'); JU.squash(t, { k: .06, ms: 160 });
+}
+function gangGo() {
+  const S = G.S, g0 = S && S.cur && S.cur.gang; if (!g0 || g0.done) return;
+  const chips = Array.from($('gangChips').children), picks = chips.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => +c.dataset.g);
+  const g = GG.gangAnswer(S, picks), sh = GG.shelf(g.shelf);
+  chips.forEach((c, i) => {
+    const it = g.items[i], on = picks.indexOf(i) >= 0;
+    c.disabled = true; c.classList.add(it.yes ? 'yes' : 'no'); if (on !== it.yes) c.classList.add('miss');
+    c.insertAdjacentHTML('beforeend', `<small>${it.yes ? '提綱' : it.of ? `${GG.shelf(it.of).han}病의 提綱` : '이 환자의 증상'}</small>`);
+  });
+  $('gangOut').innerHTML = `<b class="han">${sh.han}之爲病 ${sh.gang.map(esc).join(' ')}</b> · ${g.ok ? `다 맞혔다. <b>+${g.earn}냥</b>` : '다 맞히지는 못했다. 테두리가 굵은 것이 놓쳤거나 잘못 고른 것이다.'}`;
+  $('btnGang').outerHTML = `<button class="big" data-act="gangNext" data-k="gnx" id="btnGang">${S.pos + 1 >= S.queue.length ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>`;
+  if (g.ok) { JU.play('run', { notes: [7, 9, 12, 14], gap: .07 }); JU.play('coin', { at: .2 }); JU.feel('stamp'); G.shown = S.coins; $('coinN').textContent = G.shown; }
+  else { JU.play('run', { notes: [7, 5], dark: true, inst: 'pluck', gap: .12, g: .17 }); JU.feel('deny'); }
+  PD.sync(); if (!PD.on) { const b = $('btnGang'); if (b && b.focus) b.focus({ preventScroll: true }); }
+}
+function gangNext() { $('ov').hidden = true; G.ovId = ''; next(); }
 
 // ---------- 하루 마감 ----------
 async function endDay() {
@@ -303,10 +387,10 @@ async function endDay() {
   rec.days++; rec.best = Math.max(rec.best, r.profit); rec.pass = rec.pass || (r.pass && lv0 === GG.TOP); save();
   const lvLine = !auto ? `난이도 ${lvName(lv0)}(직접 고름).` : lv1 > lv0 ? `맞춤 난이도: 내일은 <b>${lvName(lv1)}</b>으로 오른다. ${lvText(GG.level(lv1))}.` : lv1 < lv0 ? `맞춤 난이도: 내일은 <b>${lvName(lv1)}</b>으로 내린다. ${lvText(GG.level(lv1))}.` : `맞춤 난이도: 내일도 ${lvName(lv0)} 그대로${r.pass ? '(맨 윗단)' : ''}.`;
   $('slip').hidden = true; G.busy = true; JU.rush = false;
-  const nextCh = D.chapters[ch.i + 1];
+  const nextCh = ch.six || (D.chapters[ch.i + 1] || {}).six ? null : D.chapters[ch.i + 1];
   ov('end', `<h2>하루 마감 · ${esc(ch.title)}</h2>
     <p>환자 ${r.seen}명 가운데 <b>${r.cured}명</b>을 맞혔다${r.wrong ? `. 틀린 것 ${r.wrong}번` : ''}. 구슬은 ${r.used}알을 썼다.</p>
-    <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd><dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
+    <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd>${S.six ? `<dt>한눈에 짚은 덤 · 提綱 가리기</dt><dd id="ldSix">${r.peek + r.gang}</dd>` : ''}<dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
     <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${r.pass ? `${R.pass}냥을 넘겼다. ${lv0 === GG.TOP ? '이 장을 뗐다.' : `${lvName(lv0)} 통과.`}` : r.closed ? '평판을 다 잃어 문을 닫았다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
     <p class="fine" id="ldLv">${lvLine}</p>
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${r.pass && nextCh ? `<button class="big ghost" data-act="nextch" data-k="nextch">다음 장 · ${esc(nextCh.title)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">장 고르기</button></div>`);
@@ -335,12 +419,23 @@ function ov(id, html, done) {
   if (!PD.on) { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
 function ovClose() {
-  if ($('ov').hidden || G.ovId === 'end') return;          // 하루 마감 창은 제 단추로만 닫힌다
+  if ($('ov').hidden || G.ovId === 'end' || G.ovId === 'gang') return;          // 하루 마감 · 提綱 가리기 창은 제 단추로만 닫힌다
   $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 });
   const f = G.ovDone; G.ovDone = null; if (f) f();
   PD.sync();
 }
+// 六經 한 판의 의서: 옮아가는 길의 이름 풀이 → 시렁마다 提綱 · 오는 길 · 서랍
+function bookSix(ch) {
+  const row = c => `<tr><th><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></th><td>${BK.filter(b => c.cells[b.id].length).map(b => `<span class="tg"><em>${b.han}</em>${c.cells[b.id].map(s => `<b>${esc(s)}</b>`).join(' ')}</span>`).join('')}</td></tr>`;
+  const ways = `<table class="book ways">${X.ways.map(w => `<tr><th><b>${esc(w.han)}</b><i>${esc(w.ko)}</i></th><td>${esc(w.say)}</td></tr>`).join('')}</table>`;
+  const body = X.shelves.map(s => {
+    const roads = X.routes.filter(r => r.to === s.id).map(r => `<li>${r.from.length ? r.from.map(f => esc(shHan(f))).join(' + ') : '앞선 병 없음'} → <b>${esc(r.way)}</b> · ${esc(X.cause[r.cause])} <span class="rx">${r.c.map(i => esc(ch.cases[i].main)).join(' · ')}</span> <span class="src">${esc(r.src)}</span></li>`).join('');
+    return `<tr class="grp"><td colspan="2">${s.id === 'bz' ? '太陽 變證' : s.han + '病'} ${esc(s.ko)} · ${s.yy} · ${esc(s.nat)}${s.gang.length ? ` · 提綱 ${s.gang.map(esc).join(' ')}` : ''}</td></tr><tr><td colspan="2"><ul class="roads">${roads}</ul></td></tr>` + ch.cases.filter(c => c.shelf === s.id).map(row).join('');
+  }).join('');
+  return `<h3>옮아가는 길의 이름</h3>${ways}<h3>시렁마다: 提綱 · 오는 길 · 서랍</h3><table class="book">${body}</table>`;
+}
 function bookHTML(ch) {
+  if (ch.six) return bookSix(ch);
   let h = '', last = null;
   ch.cases.forEach(c => {
     const dk = c.dis.join('·');
@@ -373,12 +468,14 @@ function openHow() {
       <li>틀리면 평판이 하나 깎이고, 그 환자는 덧나서 하루 끝에 다시 온다(이때 약값은 ${R.again}냥). 평판을 다 잃으면 그날은 문을 닫는다.</li>
       <li>모르겠으면 <b>스승께 병증을 여쭙거나</b>(병증 이름과 치법을 알려 준다) <b>의서를 편다</b>(그 장의 표를 다 본다. 장마다 첫날은 거저). 드는 구슬은 난이도에 따라 다르다.</li>
       <li>하루가 끝나면 남은 구슬도 한 알에 ${R.left}냥. <b>${R.pass}냥</b>을 벌면 그 단을 통과한 것이고, 맨 윗단에서 벌면 그 장을 뗀 것이다.</li>
+      <li><b>六經 한 판</b>은 傷寒 다섯 장을 하나로 합친 판이다. 환자마다 <b>病歷 쪽지</b>(어느 經에서 왔는지 · 까닭 · 길 이름)가 붙어 온다. 약장 위 <b>六經 판</b>에서 經을 맞게 짚어야 그 經의 서랍이 열린다. 틀리면 구슬 ${R.seat}알(陰陽부터 틀리면 ${R.seatFar}알)을 잃고, 구슬이 없으면 평판을 잃는다. 구슬을 한 알도 안 쓰고 한 번에 짚으면 +${R.peek}냥.</li>
+      <li>六經 한 판에서 <b>약을 잘못 쓰면 병이 옮아간다</b>. 表虛에 센 發汗劑를 쓰면 過汗으로 陽明이나 少陰으로, 表가 안 풀렸는데 下法을 쓰면 結胸 · 痞나 太陰으로 가는 식이다. 그 환자는 다른 병이 되어 하루 끝에 다시 온다. 그날 처음 본 經마다 <b>提綱 가리기</b>가 한 번 나온다(다 맞히면 +${R.gang}냥).</li>
       <li><b>난이도</b>는 다섯 단이다. 처음 화면에서 「맞춤」을 고르면 장마다 1단에서 시작해 통과할 때마다 한 단씩 오르고, 크게 못 벌면 한 단 내린다. 단을 직접 골라 둘 수도 있다.${GG.LEVELS.map(L => `<br><b>${lvName(L.n)}</b> ${lvText(L)}`).join('')}</li>
     </ol>
     <p class="fine">서랍을 제쳐 두려면 「제쳐 두기」를 켜고 누르거나 마우스 오른쪽 단추를 누른다. 표시일 뿐 점수와는 상관없다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기, <b>B</b> 창 닫기, <b>X</b> 서랍 제쳐 두기, <b>Y</b> 스승께 여쭙기, <b>L</b> 차트로, <b>R</b> 약장으로, <b>+</b> 의서, <b>−</b> 놀이법. 차트 오른쪽 끝에서 더 가면 옆의 약장으로 건너간다.</p>
     <p class="fine">맥 칸을 물으면 깔려 있던 맥박 소리가 그 환자의 맥으로 바뀐다. <span class="han">浮</span>는 얕게, <span class="han">沈</span>은 깊게, <span class="han">數</span>은 빠르게, <span class="han">遲 · 緩</span>은 느리게, <span class="han">緊 · 弦</span>은 팽팽하게, <span class="han">洪 · 大</span>는 크게, <span class="han">微 · 細</span>는 작게, <span class="han">結 · 代</span>는 거르며 뛴다. 글자 뜻을 소리로 옮긴 꾸밈이고 교재 내용은 아니다.</p>
-    <p class="fine">열두 칸은 증상 이름의 글자로 나눈 이 놀이의 칸이다. 증상과 처방, 병증, 치법은 모두 한의카드 설한패(傷寒 · 溫病) 덱에서 가져왔다.</p>
+    <p class="fine">열두 칸은 증상 이름의 글자로 나눈 이 놀이의 칸이다. 증상과 처방, 병증, 치법, 提綱은 모두 한의카드 설한패(傷寒 · 溫病) 덱에서 가져왔다. 六經 한 판의 病歷과 옮아가는 길은 총강 654~668쪽 · 개론 178~179쪽의 글과 傷寒論 조문에서 가져왔고, 쪽지마다 근거를 적었다. 循經傳 · 越經傳 · 表裏傳의 풀이와 倂病은 교재 본문에 없어 통설과 傷寒論 조문을 따랐다.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
@@ -387,7 +484,7 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next,
+  how: openHow, book: () => openBook(), quit: openQuit, close: ovClose, why: askWhy, next, gangGo, gangNext,
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); if (db.sound) { JU.unlock(); JU.play('wood'); } if (G.S && G.S.phase === 'ask') pulseStart(); },
   lv(t) { const v = t.dataset.lv; db.lvMode = v === 'auto' ? 'auto' : GG.level(v).n; save(); JU.play('tick', { g: .14 }); JU.feel('tap'); drawLv(); drawChapters(); PD.sync(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); },
@@ -395,7 +492,7 @@ const ACT = {
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   mark() { if (!G.S || G.S.phase !== 'ask') return; G.mark = !G.mark; JU.play('tick', { g: .14 }); JU.feel('tap'); drawDrawers(); PD.sync(); },
   again() { const ci = G.S.ci; $('ov').hidden = true; G.ovId = ''; start(ci); },
-  nextch() { const ci = G.S.ci + 1; $('ov').hidden = true; G.ovId = ''; start(ci); },
+  nextch() { const ci = G.S.ci + 1; if (!D.chapters[ci] || D.chapters[ci].six) return title(); $('ov').hidden = true; G.ovId = ''; start(ci); },
   home() { title(); },
 };
 document.addEventListener('click', e => {
@@ -404,6 +501,8 @@ document.addEventListener('click', e => {
   JU.unlock();
   if (t.dataset.b) return ask(t.dataset.b);
   if (t.dataset.d !== undefined) return G.mark ? toggleOff(+t.dataset.d) : pick(+t.dataset.d);
+  if (t.dataset.seat) return seatPick(t.dataset.seat);
+  if (t.dataset.g !== undefined) return gangTap(t);
   if (t.dataset.ch !== undefined) return start(+t.dataset.ch);
   if (t.dataset.bookch !== undefined) return openBook(+t.dataset.bookch);
   const f = ACT[t.dataset.act]; if (f) f(t);
@@ -420,27 +519,27 @@ document.addEventListener('keydown', e => {
 // ---------- 컨트롤러 ----------
 PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle'),
-  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.S.phase === 'verdict' ? 'v' + G.S.pos : 'g' + G.S.pos,
-  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.ch !== undefined) || null : ctx[0] === 'v' ? ls.find(e => e.id === 'btnNext') || null : ls.find(e => e.classList.contains('cell')) || null,
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.S.phase === 'verdict' ? 'v' + G.S.pos : 'g' + G.S.pos + (G.S.cur.shelf ? 's' : ''),      // 시렁이 열리면 그 서랍으로 옮겨 짚는다
+  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.ch !== undefined) || null : ctx[0] === 'v' ? ls.find(e => e.id === 'btnNext') || null : /s$/.test(ctx) ? ls.find(e => e.classList.contains('drawer')) || null : ls.find(e => e.classList.contains('cell')) || null,
   zone: el => el.closest('#hud') ? 'hud' : el.closest('#sheet') ? 'chart' : el.closest('#cab') ? 'cab' : '',
-  wrap: el => el.classList.contains('cell') || el.classList.contains('drawer'),
+  wrap: el => el.classList.contains('cell') || el.classList.contains('drawer') || el.classList.contains('seat') || el.classList.contains('chip'),
   scroll: () => !$('ov').hidden ? $('ovBody') : G.S && G.S.phase === 'verdict' ? $('slipBody') : null,
   swap: () => db.aBelow, note: padNote,
   move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
-  back: () => !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && G.mark ? ACT.mark : null,      // 하루 마감 창은 제 단추로만 닫힌다
+  back: () => !$('ov').hidden && G.ovId !== 'end' && G.ovId !== 'gang' ? ovClose : G.busy ? PD.wait : $('ov').hidden && G.S && G.mark ? ACT.mark : null,      // 하루 마감 창은 제 단추로만 닫힌다
   on: {
     x: () => { const el = PD.cur(); if (G.S && $('ov').hidden && el && el.classList.contains('drawer')) toggleOff(+el.dataset.d); },
     y: () => { if (G.S && $('ov').hidden) askWhy(); },
     plus: () => { if (!$('ov').hidden) { if (G.ovId === 'book') ovClose(); } else if (G.S) openBook(); },
     minus: () => { if (!$('ov').hidden) { if (G.ovId === 'how') ovClose(); } else openHow(); },
     l: () => { if (G.S && $('ov').hidden && PD.jump('chart', ls => ls.find(e => e.classList.contains('cell')))) JU.play('tick', { g: .05, f: JU.note(8) }); },
-    r: () => { if (G.S && $('ov').hidden && PD.jump('cab', ls => ls.find(e => e.id === 'btnNext') || ls.find(e => e.classList.contains('drawer')))) JU.play('tick', { g: .05, f: JU.note(8) }); },
+    r: () => { if (G.S && $('ov').hidden && PD.jump('cab', ls => ls.find(e => e.id === 'btnNext') || ls.find(e => e.classList.contains('drawer')) || ls.find(e => e.classList.contains('seat') && !e.disabled))) JU.play('tick', { g: .05, f: JU.note(8) }); },
   },
 });
 
 // ---------- 시작 ----------
-function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('ch')) start(Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
+function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('ch')) start(Q.get('ch') === 'six' ? D.chapters.findIndex(c => c.six) : Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
 window.GOGAE = { G, D, R };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

@@ -1,4 +1,4 @@
-// 진맥 스무고개 컨트롤러 검사: 가짜 컨트롤러로 하루를 끝까지 본다(연출 끔).   node test/pad.cjs
+// 진단 스무고개 컨트롤러 검사: 가짜 컨트롤러로 하루를 끝까지 본다(연출 끔).   node test/pad.cjs
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
@@ -61,15 +61,16 @@ async function run(browser, kind, id) {
   // ---------- 연결 ----------
   ok(/연결한 뒤/.test(await page.$eval('#padNote', e => e.textContent)) && !(await page.$eval('body', e => e.classList.contains('padon'))), P('컨트롤러가 없을 때의 안내'));
   await plug(id); await hold(BTN.A, true); await step(20); await step(20); await step(20);      // 누른 채로 몇 번 더 읽어도 시작되지 않아야 한다
-  ok(await page.$eval('body', e => e.classList.contains('padon')) && await cur() === 'ch0' && await page.evaluate(() => window.GOGAE.G.S === null), P('처음 잡힐 때 눌려 있던 A 는 누른 것으로 안 친다 · 첫 장을 짚는다'));
+  ok(await page.$eval('body', e => e.classList.contains('padon')) && await cur() === 'ch9' && await page.evaluate(() => window.GOGAE.G.S === null), P('처음 잡힐 때 눌려 있던 A 는 누른 것으로 안 친다 · 맨 앞의 六經 한 판을 짚는다'));
   await hold(BTN.A, false); await step(20);
   ok(/A<\/b> 묻기/.test(await page.$eval('#padNote', e => e.innerHTML)) && (await page.$$('.padc')).length === 1, P('안내가 바뀌고 짚은 자리가 하나 보인다'));
   ok(/지금은 오른쪽 단추가 A, 아래쪽이 B/.test(await page.$eval('#padNote', e => e.textContent)), P('어느 단추가 A 인지 알려 준다: 패드 이름과 상관없이 오른쪽'));
   // 처음 화면에서 옮기기
   await reach('처음 화면');
-  await press('right'); ok(await cur() === 'bk0', P('오른쪽: 그 장의 의서 단추'));
-  const under = kind === 'phone' ? 'ch1' : 'ch3';      // 책상 크기에서는 장이 세 줄로 놓인다
-  await press('left'); await press('down'); ok(await cur() === under, P('아래: 바로 아래 장'));
+  await press('right'); ok(await cur() === 'bk9', P('오른쪽: 그 장의 의서 단추'));
+  await press('left'); await press('down'); ok(await cur() === (kind === 'phone' ? 'ch0' : 'ch1'), P('아래: 六經 한 판 바로 아래의 장(책상 크기에서는 넓은 단추의 가운데 아래)'));
+  const under = kind === 'phone' ? 'ch1' : 'ch4';      // 책상 크기에서는 장이 세 줄로 놓인다
+  await press('down'); ok(await cur() === under, P('아래: 바로 아래 장'));
   await press('L'); await press('R'); ok(await cur() === under && await page.evaluate(() => window.GOGAE.G.S === null), P('처음 화면에서 L · R 은 아무 일도 없다'));
   await press('minus'); ok(await ovId() === 'how' && await cur() === 'close', P('− 로 놀이법 · 닫기 단추를 짚는다'));
   await reach('놀이법 창');

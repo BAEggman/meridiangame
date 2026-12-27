@@ -13,11 +13,13 @@ const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 //   light: 光 한 장 / chan: 한 經의 光을 다 모은 덤 / danN · dan: 같은 빛깔 띠 danN 장에 dan 점(그 뒤 한 장에 1점)
 //   good · bad: 좋은 짝 · 나쁜 짝 / goodSeed: 좋은 짝을 일부러 넣는 판의 몫
 //   cross: 같은 빛깔 띠끼리 · 光끼리도 먹게 할지(false 면 같은 약군끼리만 먹고 족보는 점수로만 남는다)
+//   events: 고스톱의 사건(쪽 · 따닥 · 쓸 · 뻑 · 흔들기 · 폭탄 · 총통)을 켤지. 판을 만들 때 opt.events 를 false 로 주면 그 판만 끈다(2026-12-27 이전의 규칙)
+//   rob: 쪽 · 따닥 · 쓸 · 뻑 먹기 · 폭탄으로 상대마다 뺏는 맨 패 수(제 뻑을 제가 먹으면 두 배) / shakeX: 흔들기 · 폭탄 한 번의 배수 / fine: 헛흔들기 감점 / chong: 총통으로 나는 점수
 YK.RULE = { hand: 10, floor: 8, total: 48, goMin: 8, full4: 3, full2: 1, three: 1, countFrom: 16,
-  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true };
+  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true, events: true, rob: 1, shakeX: 2, fine: 1, chong: 10 };
 // 사람 수마다 달라지는 숫자(나머지는 RULE 그대로). 손패 × 사람 + 바닥 + 더미 = 48 이고, 더미는 낸 패 수와 같다(한 차례에 한 장 내고 한 장 뒤집는다).
 //   lean: 덜 이은 약재를 한 판에 몇 장까지 내 앞(손패 · 바닥)으로 옮겨 짝을 맞춰 두나(YK.lean)
-YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2 } };
+YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3, chong: 10 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2, chong: 7 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2, chong: 5 } };
 YK.ruleOf = n => Object.assign({}, YK.RULE, YK.TABLE[n] || YK.TABLE[2]);
 // 자리마다의 거간. 1번은 맞고의 너구리(판의 솜씨 그대로)이고, 넷이 칠 때 앉는 둘은 아는 것이 조금씩 다르다(d: 약군 · d2: 光 띠 짝).
 YK.SEAT = [{ d: 0, d2: 0 }, { d: 0, d2: 0 }, { d: -.1, d2: .15 }, { d: .1, d2: -.1 }];
@@ -126,14 +128,17 @@ YK.newRound = function (D, seed, opt) {
   opt = opt || {};
   const n = opt.players === 3 || opt.players === 4 ? opt.players : 2, each = () => Array.from({ length: n }, () => []), zero = () => Array.from({ length: n }, () => 0);
   const rng = YK.rng(seed), deck = YK.buildDeck(D, rng, opt.need, opt), R = YK.ruleOf(n);
+  if (opt.events === false) R.events = false;
   const taste = YK.TASTE[opt.taste || 0], room = YK.ROOMS[opt.room || 0] || YK.ROOMS[0], up = v => v + (1 - v) * room.k;
   const S = { D, seed, rng, opt, taste, n, R, room: YK.ROOMS.indexOf(room), unit: opt.unit || room.unit, skill: up(opt.skill === undefined ? taste.skill : opt.skill),
     skill2: up(opt.skill2 !== undefined ? opt.skill2 : taste.skill2 !== undefined ? taste.skill2 : opt.skill === undefined ? taste.skill : opt.skill), gOf: deck.gOf, sets: deck.sets, members: {},
     six: deck.six, lights: deck.lights, light: {},
     stock: [], floor: [], hands: each(), piles: each(), turn: (opt.first || 0) % n, phase: 'play', flip: null, goes: zero(), goAt: zero(),
-    over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [] };
+    over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [],
+    lock: {}, stuck: {}, tm: { took: [] }, shakes: zero(), shook: each(), fines: zero(), chong: -1, pair: {} };
   deck.sets.forEach(s => S.members[s.g] = s.cards.slice());
   deck.lights.forEach(h => { S.light[h] = 1; });
+  D.good.concat(D.bad).forEach(b => { if (deck.gOf[b.a] !== undefined && deck.gOf[b.b] !== undefined) S.pair[b.a] = S.pair[b.b] = 1; });      // 이 판에 짝이 함께 든 패(뺏는 패에서 뺀다)
   for (let tries = 0; tries < 50; tries++) {                       // 한 약군이 통째로 바닥에 깔리면 아무도 못 먹으니 다시 섞는다
     const c = YK.shuffle(deck.cards.slice(), rng);
     S.floor = c.slice(0, R.floor); S.hands = S.hands.map((h, i) => c.slice(R.floor + i * R.hand, R.floor + (i + 1) * R.hand)); S.stock = c.slice(R.floor + n * R.hand);
@@ -193,10 +198,42 @@ YK.roundInfo = function (S) {
 
 // 두 패가 짝이 되는 까닭. 같은 약군(g) · 같은 빛깔 띠(dan: 빛깔 번호들) · 이번 판의 光끼리(light). 아무것도 아니면 null.
 YK.link = function (S, a, b) {
+  if ((S.lock[a] || S.lock[b]) && S.gOf[a] !== S.gOf[b]) return null;            // 뻑으로 묶인 패는 같은 약군의 넷째 장으로만 먹는다
   const D = S.D, pa = D.herbs[a].p || [], pb = D.herbs[b].p || [];
   const ca = pa.map(m => D.methods[m].c), dan = pb.map(m => D.methods[m].c).filter((c, i, arr) => ca.includes(c) && arr.indexOf(c) === i);
   const X = YK.RULE.cross, w = { g: S.gOf[a] === S.gOf[b], dan: X ? dan : [], light: !!(X && S.light[a] && S.light[b]) };
   return w.g || w.dan.length || w.light ? w : null;
+};
+// 이번에 새로 났거나 달라진 점수
+const diff = (before, after) => after.items.map(i => { const b = before.items.find(x => x.key === i.key); return b && b.pts === i.pts ? null : Object.assign({ d: i.pts - (b ? b.pts : 0) }, i); }).filter(Boolean);
+// ---------- 고스톱의 사건: 쪽 · 따닥 · 쓸 · 뻑 ----------
+// 맨 패: 띠도 光도 없고 이 판에 짝(七情)도 없는 패. 화투의 피 자리다. 사건이 나면 상대마다 가장 나중에 먹은 맨 패를 n 장씩 뺏는다(없으면 못 뺏는다).
+YK.plain = (S, c) => !S.D.herbs[c].p && !S.light[c] && !S.pair[c];
+YK.rob = function (S, who, n) {
+  const out = [];
+  S.piles.forEach((p, i) => {
+    if (i === who) return;
+    for (let k = 0; k < n; k++) {
+      let j = p.length - 1; while (j >= 0 && !YK.plain(S, p[j])) j--;
+      if (j < 0) break;
+      const c = p.splice(j, 1)[0]; S.piles[who].push(c); out.push({ from: i, card: c });
+    }
+  });
+  return out;
+};
+const event = (S, who, r, kind, n) => { if (S.R.events) r.ev.push({ kind, robbed: YK.rob(S, who, n === undefined ? S.R.rob : n) }); };
+// 뻑으로 묶인 석 장을 넷째 장으로 먹었는가(제가 낸 뻑이면 두 배로 뺏는다)
+const eat = function (S, who, r) {
+  if (!S.R.events || !r.took.length || !r.why.g || S.stuck[r.g] === undefined || !r.sweep) return;
+  const mine = S.stuck[r.g] === who; delete S.stuck[r.g]; r.took.forEach(c => { delete S.lock[c]; });
+  event(S, who, r, mine ? 'eatOwn' : 'eat', S.R.rob * (mine ? 2 : 1));
+};
+const lastTurn = S => S.hands.every(h => !h.length) && !S.stock.length;
+// 지금 뒤집힌 패가 뻑인가: 이번 차례에 손패로 같은 약군 두 장을 먹었고, 그 약군의 넷째 장이 바닥에 없다. 뻑은 짚을 것 없이 난다
+YK.forced = function (S) {
+  if (!S.R.events || S.phase !== 'flip' || S.flip === null) return false;
+  const g = S.gOf[S.flip], tm = S.tm;
+  return tm.g === g && tm.took.length === 2 && S.members[g].length === 4 && !S.floor.some(c => S.gOf[c] === g);
 };
 // 낸 패(또는 뒤집힌 패) card 로 바닥의 target 을 짚는다. target 이 null 이면 그냥 내려놓는다.
 YK.tryTake = function (S, who, card, target) {
@@ -214,8 +251,7 @@ YK.tryTake = function (S, who, card, target) {
   const took = [card].concat(take), before = YK.score(S, who);
   S.piles[who].push(...took);
   const after = YK.score(S, who);
-  // 이번에 새로 났거나 달라진 점수
-  const news = after.items.map(i => { const b = before.items.find(x => x.key === i.key); return b && b.pts === i.pts ? null : Object.assign({ d: i.pts - (b ? b.pts : 0) }, i); }).filter(Boolean);
+  const news = diff(before, after);
   return { took, g: why.g ? g : undefined, why, card, full: why.g && YK.count(S, who, g) === size, sweep: take.length > 1, news };
 };
 YK.play = function (S, who, card, target) {
@@ -223,18 +259,70 @@ YK.play = function (S, who, card, target) {
   const i = S.hands[who].indexOf(card); if (i < 0) throw new Error('손에 없는 패');
   if (target !== null && target !== undefined && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
   S.hands[who].splice(i, 1);
-  const r = YK.tryTake(S, who, card, target);
-  S.turnNo++;
+  const before = YK.score(S, who), r = YK.tryTake(S, who, card, target);
+  S.turnNo++; r.ev = [];
+  S.tm = { laid: r.took.length ? null : card, g: r.took.length && r.why.g ? r.g : undefined, took: r.took.slice() };      // 이번 차례에 손패로 한 일(뒤집은 패와 맞물려 쪽 · 따닥 · 뻑이 난다)
+  eat(S, who, r);
+  if (r.ev.length) r.news = diff(before, YK.score(S, who));
   if (S.stock.length) { S.flip = S.stock.pop(); S.phase = 'flip'; } else YK.afterTurn(S, who);
   return r;
 };
 YK.resolve = function (S, who, target) {
   if (S.over || S.phase !== 'flip' || S.turn !== who) throw new Error('지금은 뒤집을 수 없음');
   if (target !== null && target !== undefined && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
-  const f = S.flip; S.flip = null;
-  const r = YK.tryTake(S, who, f, target);
+  const f = S.flip, tm = S.tm, before = YK.score(S, who);
+  let r;
+  if (YK.forced(S)) {                                    // 뻑: 먹었던 두 장을 도로 내놓고 석 장이 바닥에 묶인다
+    const g = S.gOf[f], cards = tm.took.concat([f]);
+    S.flip = null;
+    S.piles[who] = S.piles[who].filter(c => !tm.took.includes(c)); S.floor.push(...cards); cards.forEach(c => { S.lock[c] = 1; }); S.stuck[g] = who;
+    r = { took: [], card: f, ppeok: { g, cards }, could: [], also: [], ev: [{ kind: 'ppeok', robbed: [] }] };
+  } else {
+    S.flip = null;
+    r = YK.tryTake(S, who, f, target); r.ev = [];
+    if (r.took.length) {
+      if (tm.laid !== null && tm.laid !== undefined && r.took.includes(tm.laid)) event(S, who, r, 'jjok');                              // 쪽: 방금 내려놓은 패를 뒤집은 패로 바로 먹음
+      else if (r.why.g && tm.g === r.g && tm.took.length === 2 && r.took.length === 2 && S.members[r.g].length === 4) event(S, who, r, 'ttadak');   // 따닥: 손패로 둘, 뒤집은 패로 둘, 한 차례에 넉 장
+      eat(S, who, r);
+    }
+    if (!S.floor.length && (r.took.length || tm.took.length) && !lastTurn(S)) event(S, who, r, 'sseul');                                 // 쓸: 바닥을 비움(마지막 차례는 치지 않는다)
+  }
+  if (r.ev.length) r.news = diff(before, YK.score(S, who));
+  S.tm = { took: [] }; S.solo = 0;
   YK.afterTurn(S, who);
   return r;
+};
+// ---------- 흔들기 · 폭탄 · 총통 ----------
+// 손패의 같은 약군(넉 장짜리) 석 장을 스스로 짚어 보인다. cards 석 장 = 흔들기, 석 장 + 바닥의 넷째 장(target) = 폭탄, 넉 장 = 총통.
+//   흔들기: 이기면 shakeX 배(약군마다 한 번). 그 차례는 이어서 패를 낸다.
+//   폭탄: 석 장을 한꺼번에 내고 넉 장을 다 먹는다 · 맨 패를 뺏는다 · 흔들기와 같은 배수(이미 흔든 약군이면 배수는 그대로). 손패가 두 장 모자라게 되므로 끝에 두 번은 뒤집기만 한다.
+//   총통: 그 자리에서 chong 점으로 난다.
+//   틀리면(같은 약군이 아니거나 넷째 장이 아니면) 아무 일도 없고 fine 점이 깎인다.
+YK.shake = function (S, who, cards, target) {
+  if (!S.R.events || S.over || S.phase !== 'play' || S.turn !== who) throw new Error('지금은 흔들 수 없음');
+  const hand = S.hands[who], bomb = target !== null && target !== undefined;
+  if (!(cards.length === 3 || (cards.length === 4 && !bomb)) || new Set(cards).size !== cards.length || !cards.every(c => hand.includes(c))) throw new Error('손패 석 장(총통은 넉 장)을 골라야 함');
+  if (bomb && !S.floor.includes(target)) throw new Error('바닥에 없는 패');
+  const g = S.gOf[cards[0]], kind = cards.length === 4 ? 'chong' : bomb ? 'bomb' : 'shake';
+  const same = cards.every(c => S.gOf[c] === g) && S.members[g].length === 4, done = S.shook[who].includes(g);
+  if (same && kind === 'shake' && done) return { ok: false, again: true, kind, g, cards };            // 이미 흔든 약군: 벌은 없다
+  if (!same || (bomb && S.gOf[target] !== g)) { S.fines[who]++; return { ok: false, kind, cards, target: bomb ? target : null }; }
+  if (kind === 'chong') { S.chong = who; YK.end(S, who); return { ok: true, kind, g, cards }; }
+  if (!done) { S.shook[who].push(g); S.shakes[who]++; }
+  if (kind === 'shake') return { ok: true, kind, g, cards };
+  const before = YK.score(S, who), took = cards.concat([target]);
+  S.hands[who] = hand.filter(c => !cards.includes(c)); S.floor = S.floor.filter(c => c !== target); S.piles[who].push(...took);
+  const r = { ok: true, kind, g, cards, target, took, ev: [], full: true };
+  event(S, who, r, 'bomb');
+  r.news = diff(before, YK.score(S, who));
+  S.turnNo++; S.tm = { took: took.slice() };
+  if (S.stock.length) { S.flip = S.stock.pop(); S.phase = 'flip'; } else YK.afterTurn(S, who);
+  return r;
+};
+// 손패에서 흔들 수 있는 묶음(검사 · 상대가 쓴다): [{ g, cards, target }] — target 은 바닥에 있는 넷째 장(없으면 null)
+YK.shakeable = function (S, who) {
+  const by = {}; S.hands[who].forEach(c => { (by[S.gOf[c]] = by[S.gOf[c]] || []).push(c); });
+  return Object.keys(by).map(Number).filter(g => by[g].length >= 3 && S.members[g].length === 4).map(g => { const t = S.floor.find(c => S.gOf[c] === g); return { g, cards: by[g], target: t === undefined ? null : t }; });
 };
 YK.afterTurn = function (S, who) {
   const sc = YK.score(S, who).total;
@@ -247,8 +335,11 @@ YK.decide = function (S, who, go) {
   S.goes[who]++; S.goAt[who] = YK.score(S, who).total; YK.next(S, who);
 };
 YK.next = function (S, who) {
-  if (S.hands.every(h => !h.length)) return YK.end(S, -1);
-  S.turn = (who + 1) % S.n; S.phase = 'play';
+  if (lastTurn(S)) return YK.end(S, -1);
+  S.turn = (who + 1) % S.n;
+  if (S.hands[S.turn].length) { S.phase = 'play'; return; }
+  if (!S.stock.length) return YK.end(S, -1);
+  S.tm = { took: [] }; S.flip = S.stock.pop(); S.phase = 'flip'; S.turnNo++; S.solo = 1;            // 폭탄으로 손패가 먼저 떨어진 사람은 뒤집기만 한다
 };
 YK.end = function (S, winner) { S.over = true; S.phase = 'over'; S.winner = winner; };
 
@@ -275,6 +366,7 @@ YK.score = function (S, who, hide) {
   const pl = b => b.kind + (b.kind.includes('·') ? ' (' + b.say + ')' : ' ' + b.say);          // 「相須 麻黃 · 桂枝」 · 「十八反 甘草 反 甘遂」
   goods.forEach(b => add('good', 'good' + D.good.indexOf(b), pl(b), R.good, [b.a, b.b]));
   bads.forEach(b => add('bad', 'bad' + D.bad.indexOf(b), pl(b), -R.bad, [b.a, b.b]));
+  if (S.fines[who]) add('fine', 'fine', '헛흔들기 ' + S.fines[who] + '번', -S.fines[who] * R.fine, []);
   return { total, items, lights: lights.length, dan: dan.map(x => x.length), n: pile.length, bads, goods };
 };
 // 이긴 쪽이 받는 것: 점수 + 고 한 번에 1 · 세 번 고면 두 배 · 나가리 다음 판은 판돈 두 배. 진 사람마다 그만큼 물고, 고를 불렀던 사람은 두 배로 문다.
@@ -282,10 +374,11 @@ YK.score = function (S, who, hide) {
 YK.payout = function (S) {
   const unit = S.unit || 1, each = S.hands.map(() => 0);
   if (S.winner < 0) return { pts: 0, base: 0, each, coins: each.slice(), unit, lines: ['아무도 못 났어. 다음 판은 판돈이 두 배.'] };
-  const w = S.winner, sc = YK.score(S, w).total, lines = ['점수 ' + sc];
+  const w = S.winner, chong = S.chong === w, sc = chong ? S.R.chong : YK.score(S, w).total, lines = [chong ? '총통 ' + sc + '점' : '점수 ' + sc];
   let base = sc;
   if (S.goes[w]) { base += S.goes[w]; lines.push('고 ' + S.goes[w] + '번 +' + S.goes[w]); }
   if (S.goes[w] >= 3) { base *= 2; lines.push('세 번 고 ×2'); }
+  if (S.shakes[w]) { const k = Math.pow(S.R.shakeX, S.shakes[w]); base *= k; lines.push('흔들기 ×' + k); }
   const caught = each.map((x, i) => i !== w && S.goes[i] > 0);
   if (S.n === 2 && caught.some(Boolean)) lines.push('고를 부른 상대를 잡음 ×2');
   if (S.stake > 1) { base *= S.stake; lines.push('판돈 ×' + S.stake); }
@@ -302,7 +395,7 @@ YK.payout = function (S) {
 //   가늠할 때만: opt.mind(card, 1 | 2) 를 주면 who 0 은 그 함수가 참인 패만 안다(아는 약재가 정해진 사람을 흉내 낸다).
 const seat = (S, who, k) => { const st = YK.SEAT[who] || YK.SEAT[1]; return Math.max(0, Math.min(1, (k === 'know' ? S.skill + st.d : S.skill2 + st.d2))); };
 const lvl = (S, who, a, b) => who === 0 ? (S.opt[a] === undefined ? (b && S.opt[b] !== undefined ? S.opt[b] : 1) : S.opt[a]) : seat(S, who, a);
-YK.knows = (S, who, card) => who === 0 && S.opt.mind ? !!S.opt.mind(card, 1) : YK.hash(S.seed * 31 + who * 977 + 7, card) < lvl(S, who, 'know');
+YK.knows = (S, who, card) => S.lock[card] ? true : who === 0 && S.opt.mind ? !!S.opt.mind(card, 1) : YK.hash(S.seed * 31 + who * 977 + 7, card) < lvl(S, who, 'know');
 YK.knows2 = (S, who, card) => who === 0 && S.opt.mind ? !!S.opt.mind(card, 2) : YK.hash(S.seed * 37 + who * 613 + 11, card) < lvl(S, who, 'know2', 'know');
 YK.gain = function (S, who, card, target) {          // 이 수를 두면 점수가 얼마나 달라지나(패 수 · 띠는 작은 덤으로)
   const g = S.gOf[card], same = S.floor.filter(c => S.gOf[c] === g), size = S.members[g].length;
@@ -332,6 +425,25 @@ YK.aiPlay = function (S, who) {
   const lonely = hand.filter(c => !S.floor.some(t => YK.link(S, c, t)));
   return { card: pick(unknown.length ? unknown : lonely.length ? lonely : hand, S.rng), target: null };
 };
+// 흔들 것이 있고 그 석 장(넉 장)을 모두 알면 흔든다. 바닥의 넷째 장도 알면 폭탄. 모르는 것을 찍어서 흔들지는 않는다.
+YK.aiShake = function (S, who) {
+  if (!S.R.events) return null;
+  for (const x of YK.shakeable(S, who)) {
+    const cs = x.cards.filter(c => YK.knows(S, who, c));
+    if (cs.length === 4) return { cards: cs, target: null };
+    if (cs.length < 3) continue;
+    if (x.target !== null && YK.knows(S, who, x.target)) return { cards: cs.slice(0, 3), target: x.target };
+    if (!S.shook[who].includes(x.g)) return { cards: cs.slice(0, 3), target: null };
+  }
+  return null;
+};
+// 한 차례의 「내기」를 상대처럼 둔다(흔들기 · 폭탄 · 총통까지). 돌려주는 것: [흔든 결과 또는 null, 낸 결과 또는 null]
+YK.aiTurn = function (S, who) {
+  const sh = YK.aiShake(S, who), a = sh ? YK.shake(S, who, sh.cards, sh.target) : null;
+  if (a && a.ok && a.kind !== 'shake') return [a, null];
+  const m = YK.aiPlay(S, who);
+  return [a, YK.play(S, who, m.card, m.target)];
+};
 YK.aiFlip = function (S, who) { const b = YK.bestTake(S, who, S.flip); return b && b.v > 0 ? b.t : null; };
 YK.aiGo = function (S, who) {
   const opp = Math.max(...S.hands.map((h, i) => i === who ? -99 : YK.score(S, i).total)), left = S.hands[who].length;      // 가장 앞선 상대를 본다
@@ -342,7 +454,7 @@ YK.autoRound = function (D, seed, opt) {
   const S = YK.newRound(D, seed, opt); let guard = 0;
   while (!S.over && guard++ < 200) {
     const w = S.turn;
-    if (S.phase === 'play') { const m = YK.aiPlay(S, w); YK.play(S, w, m.card, m.target); }
+    if (S.phase === 'play') YK.aiTurn(S, w);
     else if (S.phase === 'flip') YK.resolve(S, w, YK.aiFlip(S, w));
     else if (S.phase === 'go') YK.decide(S, w, YK.aiGo(S, w));
   }

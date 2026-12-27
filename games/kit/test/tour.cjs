@@ -34,6 +34,7 @@ const TOURS = {
     const desk = async () => { for (let i = 0; i < 300; i++) { const s = await st(); if (!s || s.phase !== 'idle') return s; await page.evaluate(() => window.GEOMSU.step(.2)); } return st(); };
     const other = s => { for (let i = 0; i < s.lines.length; i++) for (let j = 0; j < s.lines[i]; j++) if (!s.bad || s.bad.k !== i + '-' + j) return i + '-' + j; };
     yield 'title';
+    await page.click('#lvRow [data-lv="5"]');      // 줄이 다 나오는 맨 윗단에서 잰다
     await page.click('[data-bookday="5"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
     for (const di of [0, 5]) {
       await page.click(`[data-day="${di}"]`); yield `d${di}-intro`; await page.click('[data-act="open"]');

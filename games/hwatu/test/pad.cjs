@@ -7,7 +7,7 @@ const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p =
 require('../src/core.js');
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
 const FILE = 'file://' + PAGE;
-const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: true, seen2: true, it: {} };
+const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: true, seen2: true, seen3: true, it: {} };
 const PRO = 'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', DUAL = 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)';
 // 표준 배열의 자리(닌텐도 글자로): 아래 B · 오른쪽 A · 왼쪽 Y · 위 X
 const BTN = { B: 0, A: 1, Y: 2, X: 3, L: 4, R: 5, minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15 };
