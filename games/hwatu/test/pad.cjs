@@ -242,7 +242,11 @@ async function padRound(page, wantGo) {
   await page.evaluate(() => { window.__yk.db().sound = false; window.__buzz.length = 0; });
   await padTurn(page); await padTurn(page);
   ok(await page.evaluate(() => window.__buzz.length) > 0, '소리를 꺼도 떪');
-  await page.evaluate(() => { window.__yk.db().buzz = false; }); await page.waitForTimeout(700);      // 이미 걸어 둔 떨림이 지나가기를 기다린다
+  // 이미 걸어 둔 떨림이 지나가기를 기다린다: 가장 긴 떨림(총통 1.05초)보다 길게.
+  //   0.7초만 기다리던 때에는 바로 앞 수가 긴 떨림(뻑 먹기 · 폭탄 · 패 돌리기 0.85 ~ 1.05초)이면 그 끝이 걸려 가끔 실패했다(2026-12-27).
+  //   게임의 「진동 끔」 단추는 울리던 것도 멈춘다(GR.stop). 여기서는 단추가 아니라 값을 바로 바꾸므로 기다려야 한다
+  const longest = await page.evaluate(() => Math.max(...Object.values(window.__yk.FEEL).map(sc => Math.max(...sc.map(x => (x.t || 0) + (x.d || x.ms || 0))))));
+  await page.evaluate(() => { window.__yk.db().buzz = false; }); await page.waitForTimeout(longest + 300);
   await page.evaluate(() => { window.__buzz.length = 0; });
   await padTurn(page); await padTurn(page); await page.waitForTimeout(700);
   ok(await page.evaluate(() => window.__buzz.length) === 0, '진동을 끄면 떨지 않음');
@@ -393,6 +397,12 @@ async function padRound(page, wantGo) {
   // 판 시작 문답(2026-12-27): 미리 짚어 두지 않고(잘못 눌러 답하지 않게), 방향 단추로 책 · 보기를 짚고 A 로 고른다
   page = await open(browser, desk, 8181, FRESH, 0);
   await plug(page, 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'); await step(page);
+  // 「진동 끔」 단추: 울리던 긴 떨림(총통 1.05초)도 그 자리에서 멈춘다
+  await page.evaluate(() => { window.__buzz.length = 0; GR.play(window.__yk.FEEL.chong, { at: 0, seed: 1 }); }); await page.waitForTimeout(150);
+  const rang = await page.evaluate(() => window.__buzz.length);
+  await page.click('#btnBuzz'); await page.waitForTimeout(60); await page.evaluate(() => { window.__buzz.length = 0; }); await page.waitForTimeout(1100);
+  ok(rang > 0 && await page.evaluate(() => window.__yk.db().buzz === false && window.__buzz.length === 0) && await page.textContent('#btnBuzz') === '진동 끔', '「진동 끔」 단추를 누르면 울리던 떨림도 바로 멈춤(울리던 것 ' + rang + '번)');
+  await page.click('#btnBuzz'); ok(await page.evaluate(() => window.__yk.db().buzz === true), '다시 누르면 켜짐');
   await page.evaluate(() => { window.__quiz = 1; });
   ok(await goTo(page, '[data-act="start"]') >= 0, '문답: 시작 단추를 짚음'); await tap(page, 'A');
   let qz = await page.evaluate(() => ({ id: window.__yk.G.ovId, ring: document.querySelectorAll('#ovBody .padc').length, n: document.querySelectorAll('[data-quiz^="a"]').length }));
