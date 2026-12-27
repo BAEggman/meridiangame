@@ -74,6 +74,7 @@ python3 -I build.py && python3 -I build.py --site
 node test/core.test.cjs; node test/ui.cjs; node test/pad.cjs; node test/lines.cjs; node test/sound.cjs; node ../kit/test/fit.cjs mulgil
 ```
 - `core` 물이 드는지를 따로 셈해 견주고, 가장 많이 내는 길이 모두 훑은 답과 같은지 · 상대가 급마다 세지는지 · 묶음 하나씩의 판정 · 연습 두 장면(1127109번: 폐경 넉 장 · 손패 열 → 폐경 석 장 · 金 넉 장 · 손패 일곱 · 겹치거나 빠진 패 없음)과 도전판 예순 · 원문의 한자와 독음. `ui` 책상 · 휴대폰에서 연습 둘 · 도전 · 네 판을 끝까지(묶음 · 꼬리표 · 단추가 판과 같은지, 취소와 복원, 확정할 때의 기록, 상대 수의 테와 다시 보기). `pad` 가짜 컨트롤러 셋(`node test/pad.cjs phone` 처럼 하나만도 된다). `lines` 예순 혈이 놓일 수 있는 묶음과 놀이가 하는 말 모두 × 열한 가지 창(`node test/lines.cjs '눕힌'` 처럼 창 이름의 일부만도 된다). `sound` 소리와 떨림.
+- 새 바닥을 28군데 일부러 망가뜨려 보았다. 다섯을 놓쳐서 모두 확인을 더했다(같은 오행 두 장씩 두 묶음일 때의 단추 · 바닥에 있던 패를 손으로 · 못 둘이 하나로 · 다시 볼 때 흐린 묶음 · 좁힌 창의 글쇠 표시).
 
 ## 주소에 붙이는 것 (검사 · 확인용)
 `?go=eum|yang|dul|mun` 그 판으로 바로 · `?prac=1|2` 연습 · `?cha` 도전 · `?seed=숫자` 같은 판 · `?fast=1` 연출 끔.
