@@ -8,7 +8,9 @@
 //  4. 패 여덟의 B: 고른 패부터 놓고, 더 없으면 묻는다. 나가도 그 판은 남는다. 「잠시 멈춤」은 + 로 뜬다.
 //  5. 판 도중에 나가면 「그만둠」으로 남는다. 브라우저 「뒤로」도 같다.
 //  6. 예전 목록 주소(games/)는 첫 화면으로 온다.
-const { chromium } = require('playwright');
+//  7. 처음 들어온 사람에게 연습 판을 바로 여는 게임(sense.cjs 의 SEEN): 놀이법 창 없이 연습이 열리고, 아직 한 것이 없으면 B 로 묻지 않고 돌아오고, 다시 열면 처음 화면이다.
+//     다른 검사는 「연습을 이미 했다」는 저장을 넣고 처음 화면에서 시작한다.
+const { chromium } = require('playwright'), { SEEN } = require('./sense.cjs');
 const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '../../..'), only = process.argv.slice(2);
 // 첫 화면에 서는 칸들은 한의카드에 적힌 그대로 읽는다
@@ -33,7 +35,7 @@ const pad = () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), errs = [];
 
-  async function hub(opt = {}) {
+  async function hub(opt = {}, seen = true) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...opt }), page = await ctx.newPage(), o = { ctx, page };
     await ctx.addInitScript(pad);
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|favicon/.test(m.text())) errs.push(m.text()); });
@@ -61,6 +63,7 @@ const pad = () => {
     o.log = () => page.evaluate(() => new Promise(res => { const q = indexedDB.open('hanui.play.v1', 1); q.onsuccess = () => { const g = q.result.transaction('segments').objectStore('segments').getAll(); g.onsuccess = () => res(g.result); }; }));
     page.setDefaultTimeout(8000);
     await page.goto(base + '/cards/'); await page.waitForSelector('.pick');
+    if (seen) await page.evaluate(S => { for (const [k, v] of Object.values(S)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, SEEN);
     return o;
   }
 
@@ -243,11 +246,25 @@ const pad = () => {
     await o.ctx.close();
   };
 
+  // ---------- 7. 처음 들어온 사람: 연습 판이 바로 열린다 ----------
+  const fresh = async games => {
+    for (const g of games.filter(g => SEEN[g.dir])) {
+      const o = await hub({}, false), P = m => `[${g.title} · 처음 들어옴] ${m}`;
+      await o.tile(g); await o.press(A, 700); await o.ready();
+      ok(await o.till('document.getElementById("scrTitle").hidden && document.getElementById("ov").hidden && !!ST.peek()') && await o.first(false), P('놀이법 창 없이 연습 판이 바로 열린다'));
+      ok(await o.takes(false), P('칸을 연 A 를 누르고 있어도 연습에서 아무것도 고르지 않는다'));
+      await o.press(B); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 B 로 묻지 않고 돌아온다'));
+      await o.press(A); await o.ready(); ok(await o.first(true), P('다시 열면 처음 화면이다'));
+      await o.page.keyboard.press('Escape'); ok(await o.home() && await o.at(g), P('거기서 Esc 로 제 칸에 돌아온다'));
+      await o.ctx.close();
+    }
+  };
+
   const part = (a, k) => Array.from({ length: k }, (_, j) => a.filter((_, i) => i % k === j)).filter(x => x.length);
   const named = [...rows.wide.filter(i => books[i]), 3, 7].filter(i => !only.length || only.includes(books[i].title)), all = !only.length;
   await Promise.all([...part(list, 3).map(visit), sideways(list), ...all ? [(async () => { for (const s of [[1512, 860], [1920, 1080], [844, 390], [390, 844], [360, 640], [820, 1180]]) await places(s); await leaving(); await old(); })()] : []]);
   const mid = list.filter(g => !g.free);
-  await Promise.all([...part([...mid.map(g => [g]), ...mid.filter(g => ['hwatu', 'danro'].includes(g.dir)).map(g => [g, true])], 3).map(plays), ...part(named, 2).map(x => decks(x)), ...all ? [decks([0, 6, 7], false)] : []]);
+  await Promise.all([...part([...mid.map(g => [g]), ...mid.filter(g => ['hwatu', 'danro'].includes(g.dir)).map(g => [g, true])], 3).map(plays), ...part(named, 2).map(x => decks(x)), fresh(list), ...all ? [decks([0, 6, 7], false)] : []]);
   ok(errs.length === 0, '콘솔 오류 없음: ' + errs.slice(0, 3).join(' | '));
   await browser.close(); server.close();
   console.log(bad.length ? `home 실패 ${bad.length}개 / 확인 ${n}개` : `home ok · 확인 ${n}개`);
