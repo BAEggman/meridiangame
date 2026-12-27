@@ -113,6 +113,17 @@
     if (!sharp) return weak;
     return weak.filter(i => { const rec = (k, laws) => { if (k === L.length) return solve(P.pool, laws).length === 1; return L[k].some(o => GU.fits(o, i) && rec(k + 1, laws.concat(o))); }; return rec(0, []); });
   };
+  // 이 처방으로 이 대롱을 열면 남은 처방이 어떻게 갈리나: 물이 나올 때 · 마를 때 남는 수. 지금까지 나온 물만 본다(품은 처방도 진짜 조건도 안 본다). 그 물이 나올 수 없으면 0
+  GU.split = (P, log, i, k) => { const n = wet => { const lg = log.concat({ f: i, k, wet }); return GU.left(P, lg)[k].length ? GU.cands(P, lg, false).length : 0; }; return { wet: n(true), dry: n(false) }; };
+  // 처방마다 지워진 까닭: n 몇 번째 물 때문에(log 의 자리. 처음부터면 -1), k 어느 대롱에서, os 그 처방이 그 대롱에서 맞는 조건들(모두 아닌 것으로 드러났다), law 그때 진짜 조건이 드러났으면 그것
+  GU.gone = (P, log) => {
+    const out = {};
+    for (let n = 0; n <= log.length; n++) {
+      const L = GU.left(P, log.slice(0, n));
+      P.pool.forEach(i => { if (out[i]) return; const k = L.findIndex(os => !os.some(o => GU.fits(o, i))); if (k >= 0) out[i] = { n: n - 1, k, os: P.tubes[k].o.filter(o => GU.fits(o, i)), law: L[k].length === 1 ? L[k][0] : null }; });
+    }
+    return out;
+  };
   // 물어볼 만한 것: 남은 처방을 가장 고르게 가르는 처방과 대롱들. n = 여는 대롱 수
   GU.best = (P, log, n, rnd, slip) => {
     const C = GU.cands(P, log, false), L = GU.left(P, log); if (C.length < 2) return null;
@@ -134,12 +145,13 @@
     return best;
   };
   // 상대의 하루: 차례마다 남은 처방의 수. 마지막 차례에 답을 댄다
-  GU.rival = (P, foe) => {
+  // same = 물어서 하나가 남으면 그 차례에 바로 답을 낸다(나도 답안을 따로 낼 수 있는 방식). 아니면 다음 차례에 낸다(답도 침을 놓아야 내는 자침 수련)
+  GU.rival = (P, foe, same) => {
     const Z = GU.FOES[foe], open = Math.max(1, GU.exam(P.exam).open - Z.less), rnd = GU.rng(P.seed ^ 0x5bd1e995), log = [], out = [];
     for (let t = 0; t < GU.RULE.long; t++) {
       const C = GU.cands(P, log, false); if (C.length === 1) { out.push({ left: 1, say: true }); return out; }
       const b = GU.best(P, log, open, rnd, Z.slip); if (!b || !b.ks.length) { out.push({ left: 1, say: true }); return out; }
-      b.ks.forEach(k => log.push({ f: b.f, k, wet: GU.water(P, b.f, k) })); out.push({ f: b.f, ks: b.ks, left: GU.cands(P, log, false).length });
+      b.ks.forEach(k => log.push({ f: b.f, k, wet: GU.water(P, b.f, k) })); const left = GU.cands(P, log, false).length; out.push({ f: b.f, ks: b.ks, left, say: !!same && left === 1 }); if (same && left === 1) return out;
     }
     return out;
   };

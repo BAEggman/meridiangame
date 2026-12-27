@@ -13,6 +13,8 @@ async function run(browser, kind, id, night, dan) {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
   await page.addInitScript(() => { window.__pads = []; window.__t = 1000; navigator.getGamepads = () => window.__pads; });
+  // 처음 온 사람에게는 연습이 바로 열린다(test/ui.cjs 가 본다). 여기서는 연습을 마친 사람으로 연다
+  await page.goto('file://' + PAGE + '?fast=1&seed=37'); await page.evaluate(() => localStorage.setItem('jinbeop.v1', JSON.stringify({ prac: true, pdone: 2 })));
   await page.goto('file://' + PAGE + '?fast=1&seed=37');
   const P = m => `[${kind}] ${m}`;
   // 단추 이름 → 표준 배열 번호(자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 패드 이름과 상관없다
@@ -67,7 +69,10 @@ async function run(browser, kind, id, night, dan) {
   const tip = await page.evaluate(() => window.JINBEOP.G.tip), home = tip ? (tip.g > 0 ? 'j' : 's') + tip.r : 'j0'; ok(await cur() === home && !!tip === (night === 'yin'), P('첫 줄의 정격을 짚고 있다(첫 밤에는 짚어 준 처방)')); await reach('판'); ok((await page.$$eval('kbd.padonly', e => e.filter(k => k.offsetParent).length)) > 0 && (await page.$$eval('kbd.keyonly', e => e.filter(k => k.offsetParent).length)) === 0, P('컨트롤러가 잡히면 글쇠 표시가 단추 표시로 바뀐다'));
   await go('j0'); await press('down'); s = await st(); ok(await cur() === 'j1' && (await ring()).seen && s.pre && s.pre.r === 1 && s.pre.g === 1, P('아래: 다음 줄 · 테가 보이고 그 처방을 미리 보여 준다')); await press('right'); ok(await cur() === 's1' && (await st()).pre.g === -1, P('오른쪽: 승격')); await press('up'); ok(await cur() === 's0', P('위')); await press('left'); ok(await cur() === 'j0', P('왼쪽: 정격'));
   // L · R 은 짚은 줄의 정격 · 승격
-  await press('down', 'down', 'L'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === 1, P('L: 짚은 줄의 정격')); await reach('처방을 고른 화면(표 +, 놀이법 −, 거두기 B, 네 자리 ZR 은 제 단추가 있고 그만은 거둔 뒤에)', ['htable', 'hhow', 'hquit', 'drop', 'shape']); await press('B'); s = await st(); ok(!s.aim && s.acts === 2 && await cur() === 'j2', P('B 로 거두면 그 줄로 돌아온다')); await press('R'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === -1, P('R: 짚은 줄의 승격')); await press('B');
+  await press('down', 'down', 'L'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === 1, P('L: 짚은 줄의 정격')); await reach('처방을 고른 화면(표 +, 놀이법 −, 거두기 B, 네 자리 ZR 은 제 단추가 있고 그만은 거둔 뒤에)', ['htable', 'hhow', 'hquit', 'drop', 'shape']); await press('B'); s = await st(); ok(!s.aim && s.acts === 2 && await cur() === 'j2', P('B 로 거두면 그 줄로 돌아온다'));
+  // 침을 놓은 뒤의 B 는 마지막 침 하나를 거둔다. 다 거두면 그다음 B 가 처방을 거둔다. 네 침을 놓으면 진 확정을 짚고, X 로도 확정한다
+  await press('L'); s = await st(); const c9 = await cur(); await press('A'); ok((await st()).aim.taps === 1, P('A 로 침 하나')); await press('B'); ok((await st()).aim.taps === 0 && await cur() === c9, P('B: 마지막 침을 거두고 그 칸에 남는다')); await press('X'); ok((await st()).aim && (await st()).turn === 0, P('침을 놓는 동안 X 는 경을 끝내지 않는다')); await press('B'); ok(!(await st()).aim && await cur() === 'j2', P('한 번 더 B: 처방을 거둔다'));
+  await press('R'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === -1, P('R: 짚은 줄의 승격')); await press('B');
   await press('X'); ok((await st()).turn === 1 || (await idle(), (await st()).turn === 1), P('X 로 경을 끝낸다')); await idle(); s = await st(); ok(s.acts === 2 && s.run, P('다음 경'));
 
   // ---------- 침 놓기: 두 번째 밤은 버티는 길로 끝까지 ----------
@@ -80,10 +85,12 @@ async function run(browser, kind, id, night, dan) {
       // 정격 · 승격마다 어느 줄에서나 같은 길: 제 줄의 제 오행 칸에서 떠난다(다섯 줄 밤)
       ok(await cur() === `c${r}_${await page.evaluate(r => JINBEOP.G.S.el[r], r)}`, P('제 줄의 제 오행 칸에서 떠난다'));
       const way = []; for (let k = 0; k < 4; k++) { const want = s.aim.cs[k]; for (let i = 0; i < 12 && await cur() !== want; i++) { const [r0, c0] = (await cur()).slice(1).split('_').map(Number), [r1, c1] = want.slice(1).split('_').map(Number); const dx = ((c1 - c0) % 5 + 5) % 5, dy = ((r1 - r0) % s.n + s.n) % s.n, d = dx ? (dx > 2 ? 'left' : 'right') : dy > s.n / 2 ? 'up' : 'down'; way.push(d); await press(d); } if (bend === k) { await press('right'); await press('A'); await press('left'); continue; } way.push('A'); await press('A'); }
+      ok(await cur() === '#btnFire' && (await st()).aim.taps === 4, P('네 침을 놓으면 진 확정을 짚는다')); way.push('X'); await press(r % 2 ? 'A' : 'X');
       if (bend == null) { const key = g > 0 ? '정격' : '승격'; (trail[key] = trail[key] || new Set()).add(way.join(' ')); }
     } else {
       if (!s.aim.show && bend == null) { await press('ZR'); ok((await st()).aim.show, P('ZR 로 네 자리 보기')); }
       for (let k = 0; k < 4; k++) { const want = s.aim.at[k]; ok(await go(want) >= 0 && await inView(), P(`이름 ${want} 까지 간다`)); await press('A'); }
+      ok(await cur() === '#btnFire' && await inView(), P('네 이름을 고르면 진 확정을 짚는다')); await press(r % 2 ? 'X' : 'A');
     }
     await idle();
   };

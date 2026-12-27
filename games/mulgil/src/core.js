@@ -12,7 +12,6 @@
   MG.RULE = {
     run: 3,          // 강 하나에 이어 놓아야 하는 수
     gate: 2,         // 수문을 채우면 상대가 더 뜨는 패
-    slip: 1,         // 틀린 데에 놓아 본 차례의 끝에 더 뜨는 패
   };
   // 판 넷: side 나오는 경(0 음경 · 1 양경 · -1 모두), hand 처음 드는 패, pond 못에 물이 드는 수, gate 수문이 있는가
   MG.MAPS = [
@@ -140,6 +139,38 @@
   MG.over = S => {
     const a = MG.hand(S.loc, 'A').length, b = MG.hand(S.loc, 'B').length; if (!a) return { win: 'A', why: 'out' }; if (!b) return { win: 'B', why: 'out' };
     return S.pass >= 2 ? { win: a < b ? 'A' : b < a ? 'B' : '', why: 'stuck' } : null;
+  };
+  // 눈에 보이는 묶음 하나를 따로 본다: 같은 경이면 강(R) · 같은 오행이면 못(P) · 한 장(1) · 섞였으면 X.
+  // 판 전체의 셈(MG.check)은 못을 오행마다 더하므로 같은 오행이 두 장씩 두 묶음이어도 넉 장으로 친다. 바닥의 묶음은 이것으로 하나씩 본다: ok · need 모자란 장수 · gap 가운데가 끊김
+  MG.kind = t => { const T = MG.D.T; return t.length < 2 ? (t.length ? '1' : '') : t.every(i => T[i].r === T[t[0]].r) ? 'R' : t.every(i => T[i].e === T[t[0]].e) ? 'P' : 'X'; };
+  MG.group = (t, id) => {
+    const T = MG.D.T, k = MG.kind(t), pond = MG.map(id).pond;
+    if (k === 'R') { const cs = t.map(i => T[i].c), v = MG.river(cs); return { k, ok: v.ok, need: v.need, gap: Math.max(...cs) - Math.min(...cs) + 1 !== cs.length }; }
+    if (k === 'P') return { k, ok: t.length >= pond, need: Math.max(0, pond - t.length), gap: false };
+    return { k, ok: false, need: Math.max(0, MG.RULE.run - t.length), gap: false };
+  };
+  // ---------- 정해 둔 장면 ----------
+  // 연습 1: 열두 강 1127109번. 내가 폐경 넉 장(少商 魚際 太淵 經渠)을 냈고 상대가 한 장 떴다. 손에는 金이 석 장뿐이라 그대로는 낼 것이 없다: 강 끝의 經渠를 빼 오면 金 넉 장이 된다
+  // 연습 2: 상대가 金 다섯 장(經渠 商丘 關衝 商陽 中封)을 놓았다. 손의 太淵 · 尺澤은 폐경의 兪 · 合이라 가운데 經이 빈다: 못에서 經渠를 꺼내 오면 강이 이어진다
+  MG.SCENES = [null, { seed: 1127109 }, { seed: 20261227, pond: ['經渠', '商丘', '關衝', '商陽', '中封'], hand: ['太淵', '尺澤', '少府', '大陵', '陰谷', '陽輔', '後谿'], foe: 9 }];
+  MG.scene = n => {
+    const D = MG.D, Z = MG.SCENES[n]; if (!Z) return null; const S = MG.deal('dul', Z.seed);
+    if (n === 1) { MG.apply(S, 'A', MG.plain(S.loc, 'A', 'dul')); S.t++; MG.draw(S, 'B', 1); S.t++; return S; }
+    const by = h => D.T.find(t => t.han === h).i, fix = {}; Z.pond.forEach(h => { fix[by(h)] = 'P'; }); Z.hand.forEach(h => { fix[by(h)] = 'A'; });
+    S.loc = D.T.map(t => fix[t.i] || 'D'); S.deck = S.deck.concat(MG.hand(MG.deal('dul', Z.seed).loc, 'A'), MG.hand(MG.deal('dul', Z.seed).loc, 'B')).filter(i => !fix[i]).sort((a, b) => a - b);
+    S.deck = mix(S.deck, MG.rng(Z.seed)); MG.draw(S, 'B', Z.foe); S.t = 4; return S;
+  };
+  // 도전판: 둘 다 제 손만으로 두다가(실수 없이), 내 차례에 「놓인 패를 안 건드리면 낼 것이 없고, 다시 짜면 둘 이상 낼 수 있는」 때가 오면 거기서 멈춘다. 같은 씨면 늘 같은 판
+  MG.puzzle = (seed, tries) => {
+    for (let k = 0; k < (tries || 60); k++) {
+      const s = (seed + k * 7919) >>> 0, S = MG.deal('dul', s);
+      for (let t = 0; t < 60 && !MG.over(S); t++) {
+        const who = t % 2 ? 'B' : 'A', p = MG.plain(S.loc, who, 'dul');
+        if (!p && who === 'A') { const b = MG.best(S.loc, 'A', 'dul', false); if (b && b.n >= 2) { S.seed = s; return { S, n: b.n, moves: b.moves }; } }
+        S.t++; if (p) { MG.apply(S, who, p); S.pass = 0; } else { S.pass = MG.draw(S, who, 1).length ? 0 : S.pass + 1; }
+      }
+    }
+    return null;
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 if (typeof module !== 'undefined') module.exports = globalThis.MG;

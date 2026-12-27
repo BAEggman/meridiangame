@@ -7,7 +7,7 @@ let n = 0; const ok = (c, m) => { n++; assert(c, m); }, eq = (a, b, m) => { n++;
 const mer = id => DATA.mer.find(m => m.id === id), rxn = x => `${D.mer[x.m].ko} ${x.g > 0 ? '정격' : '승격'}`;
 
 // ---------- 정해 둔 숫자 ----------
-eq([R.run, R.gate, R.slip], [3, 2, 1], '강 셋 · 수문 둘 · 벌 하나'); eq(MG.MAPS.map(m => [m.id, m.side, m.hand, m.pond, m.gate]), [['eum', 0, 9, 3, false], ['yang', 1, 9, 3, false], ['dul', -1, 14, 4, false], ['mun', -1, 14, 4, true]], '판 넷'); eq(MG.FOES.map(f => [f.see, f.miss]), [[0, .5], [.12, .15], [1, 0]], '상대 셋');
+eq([R.run, R.gate, R.slip], [3, 2, undefined], '강 셋 · 수문 둘 · 벌로 뜨는 패는 없다'); eq(MG.MAPS.map(m => [m.id, m.side, m.hand, m.pond, m.gate]), [['eum', 0, 9, 3, false], ['yang', 1, 9, 3, false], ['dul', -1, 14, 4, false], ['mun', -1, 14, 4, true]], '판 넷'); eq(MG.FOES.map(f => [f.see, f.miss]), [[0, .5], [.12, .15], [1, 0]], '상대 셋');
 
 // ---------- 패 예순 ----------
 eq(T.length, 60, '패 예순'); eq(D.row.map(m => m.ko), ['간', '심', '심포', '비', '폐', '신', '담', '소장', '삼초', '위', '대장', '방광'], '강의 차례'); eq(new Set(D.at.flat()).size, 60, '자리 예순에 패가 하나씩');
@@ -79,4 +79,30 @@ eq(MG.deal('mun', 42), MG.deal('mun', 42), '같은 씨앗이면 같은 판'); ok
   // Noto Serif KR 은 KS X 1001 의 한자만 있다: 거기에 없는 글자는 Noto Serif TC 를 부르는 줄에 들어 있어야 한다
   const src = rd('../src/index.tpl.html'), kr = new TextDecoder('euc-kr'), has = new Set(); for (let a = 0xCA; a <= 0xFD; a++) for (let b = 0xA1; b <= 0xFE; b++) has.add(kr.decode(new Uint8Array([a, b])).normalize('NFC'));
   const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + JSON.stringify(DATA) + rd('../src/icons.js') + rd('../src/core.js')).filter(c => HAN.test(c))), miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); }
+// ---------- 눈에 보이는 묶음 하나씩 ----------
+{ const by = h => T.find(t => t.han === h).i, g = (hs, id) => MG.group(hs.map(by), id || 'dul'), lung = ['少商', '魚際', '太淵', '經渠', '尺澤'], gold = ['經渠', '商丘', '關衝', '商陽', '中封'];
+  eq(lung.map(h => [T[by(h)].m, T[by(h)].c]), [0, 1, 2, 3, 4].map(c => ['LU', c]), '폐경의 井 · 滎 · 兪 · 經 · 合'); eq(gold.map(h => [T[by(h)].e, T[by(h)].yy, T[by(h)].c]), [[3, 0, 3], [3, 0, 3], [3, 1, 0], [3, 1, 0], [3, 0, 3]], '金 다섯: 음경의 經 셋 · 양경의 井 둘');
+  eq([MG.kind([]), MG.kind([by('經渠')]), MG.kind(lung.map(by)), MG.kind(gold.map(by)), MG.kind([by('少商'), by('商丘')])], ['', '1', 'R', 'P', 'X'], '묶음의 갈래');
+  eq(g(lung.slice(0, 4)), { k: 'R', ok: true, need: 0, gap: false }, '폐경 넉 장'); eq(g(lung.slice(0, 3)), { k: 'R', ok: true, need: 0, gap: false }, '폐경 석 장'); eq(g(lung.slice(0, 2)), { k: 'R', ok: false, need: 1, gap: false }, '폐경 두 장: 1장 부족'); eq(g(['太淵', '尺澤']), { k: 'R', ok: false, need: 1, gap: true }, '兪와 合: 가운데가 끊김'); eq(g(['少商', '太淵', '經渠', '尺澤']), { k: 'R', ok: false, need: 1, gap: true }, '滎이 빠진 넉 장: 가운데가 끊김');
+  eq(g(gold.slice(0, 4)), { k: 'P', ok: true, need: 0, gap: false }, '金 넉 장'); eq(g(gold.slice(0, 3)), { k: 'P', ok: false, need: 1, gap: false }, '열두 강에서 金 석 장: 1장 부족'); eq(g(['經渠', '商丘', '中封'], 'eum'), { k: 'P', ok: true, need: 0, gap: false }, '여섯 강에서는 못이 석 장부터'); eq(g(['經渠']), { k: '1', ok: false, need: 2, gap: false }, '한 장: 2장 부족');
+  // 같은 오행이 두 장씩 두 묶음이면: 판 전체의 셈은 넉 장으로 치지만 묶음은 둘 다 덜 됐다
+  const loc = T.map(() => 'D'); gold.slice(0, 4).forEach(h => { loc[by(h)] = 'P'; }); ok(MG.check(loc, 'dul').ok, '판 전체의 셈으로는 金 넉 장'); const two = [gold.slice(0, 2), gold.slice(2, 4)].map(q => g(q)); eq(two.map(x => [x.ok, x.need]), [[false, 2], [false, 2]], '두 장씩 두 묶음은 둘 다 2장 부족');
+  // 묶음마다 다 됐으면 판 전체의 셈도 늘 된다(거꾸로는 아니다)
+  const rnd = MG.rng(41); let full = 0; for (let k = 0; k < 300; k++) { const id = ids[k % 4], M = MG.map(id), pool = MG.mix(T.filter(t => M.side < 0 || t.yy === M.side).map(t => t.i), rnd), melds = [], L = T.map(() => 'D');
+    for (let q = 0; q < 5 && pool.length; q++) { const i = pool.pop(), same = rnd() < .5 ? pool.filter(j => T[j].r === T[i].r) : pool.filter(j => T[j].e === T[i].e), t = [i].concat(same.slice(0, 1 + Math.floor(rnd() * 4))); if (melds.some(m => MG.kind(m.concat(t)) !== 'X')) continue; t.slice(1).forEach(j => { pool.splice(pool.indexOf(j), 1); }); melds.push(t); }
+    if (!melds.length || !melds.every(t => MG.group(t, id).ok)) continue; full++; melds.forEach(t => t.forEach(i => { L[i] = MG.kind(t) === 'P' ? 'P' : 'R'; })); ok(MG.check(L, id).ok, '묶음이 다 됐으면 판도 된다 ' + k); } ok(full >= 10, '다 된 판이 여럿 나왔다 ' + full); }
+
+// ---------- 첫 연습 두 장면 · 도전판 ----------
+{ const by = h => T.find(t => t.han === h).i, on = (S, v) => T.filter(t => S.loc[t.i] === v).map(t => t.han), whole = S => { eq(S.loc.filter(v => 'DABRP'.includes(v) && v).length, 60, '패 예순이 다 있다'); eq(S.loc.filter(v => v === 'D').length, S.deck.length, '쌓인 패의 수'); eq(new Set(S.deck).size, S.deck.length, '쌓인 패에 겹친 것이 없다'); ok(S.deck.every(i => S.loc[i] === 'D'), '쌓인 패의 자리'); };
+  eq(MG.SCENES[1].seed, 1127109, '첫 장면은 열두 강 1127109번');
+  const S = MG.scene(1); whole(S); eq(on(S, 'R'), ['少商', '魚際', '太淵', '經渠'], '바닥에 폐경 넉 장'); eq([on(S, 'P').length, on(S, 'A').length, on(S, 'B').length, S.deck.length, S.t], [0, 10, 15, 31, 2], '내 손 열 · 사공 열다섯(한 장 뜸) · 쌓인 패 서른하나'); eq(MG.plain(S.loc, 'A', 'dul'), null, '손에 든 패끼리는 낼 것이 없다');
+  const b = MG.best(S.loc, 'A', 'dul', false); eq([b.n, b.moves.map(m => [T[m.i].han, m.from, m.to])], [3, [['經渠', 'R', 'P'], ['商丘', 'A', 'P'], ['關衝', 'A', 'P'], ['商陽', 'A', 'P']]], '經渠를 빼 金 넉 장: 석 장을 낸다');
+  const L = play(S.loc, b.moves), S2 = Object.assign({}, S, { loc: L }); eq([on(S2, 'R'), on(S2, 'P').sort(), on(S2, 'A').length], [['少商', '魚際', '太淵'], ['經渠', '商丘', '關衝', '商陽'].sort(), 7], '성공: 폐경 석 장 · 金 넉 장 · 손패 일곱'); ok(MG.check(L, 'dul').ok && MG.group(on(S2, 'R').map(by), 'dul').ok && MG.group(on(S2, 'P').map(by), 'dul').ok, '두 묶음이 다 됐다'); eq(L.filter(v => v).length, 60, '겹치거나 빠진 패가 없다');
+  eq(['經渠', '商丘'].map(h => [T[by(h)].yy, T[by(h)].c]).concat(['關衝', '商陽'].map(h => [T[by(h)].yy, T[by(h)].c])), [[0, 3], [0, 3], [1, 0], [1, 0]], '陰經의 經金 두 장 · 陽經의 井金 두 장');
+  eq(JSON.stringify(MG.scene(1)), JSON.stringify(S), '같은 장면은 늘 같다(취소하면 폐경 넉 장 · 손패 열 장으로)');
+  const Z = MG.scene(2); whole(Z); eq(on(Z, 'P').sort(), ['經渠', '商丘', '關衝', '商陽', '中封'].sort(), '둘째 장면: 상대가 만든 金 다섯 장'); eq(on(Z, 'A').sort(), ['太淵', '尺澤', '少府', '大陵', '陰谷', '陽輔', '後谿'].sort(), '둘째 장면의 손패 일곱'); eq([on(Z, 'R').length, on(Z, 'B').length, S.deck.length > 0], [0, 9, true], '상대 손 아홉'); eq(MG.plain(Z.loc, 'A', 'dul'), null, '둘째 장면도 손만으로는 낼 것이 없다');
+  const c = MG.best(Z.loc, 'A', 'dul', false); eq([c.n, c.moves.map(m => [T[m.i].han, m.from, m.to]).sort()], [2, [['經渠', 'P', 'R'], ['太淵', 'A', 'R'], ['尺澤', 'A', 'R']].sort()], '經渠를 꺼내 太淵 · 尺澤과 잇는다'); const LZ = play(Z.loc, c.moves); eq([T.filter(t => LZ[t.i] === 'R').map(t => t.han), T.filter(t => LZ[t.i] === 'P').length], [['太淵', '經渠', '尺澤'], 4], '肺經의 兪 · 經 · 合 · 金 넉 장'); ok(MG.check(LZ, 'dul').ok, '둘째 장면의 답도 된다'); eq(MG.scene(3), null, '장면은 둘');
+  // 도전판: 제 손만으로는 낼 것이 없고, 다시 짜면 둘 이상. 같은 씨면 같은 판
+  let moved = 0, most = 0; for (let k = 1; k <= 60; k++) { const P = MG.puzzle(k * 104729); ok(P, '도전판이 나온다 ' + k); whole(P.S); eq(MG.plain(P.S.loc, 'A', 'dul'), null, '도전판 ' + k + ': 손만으로는 낼 것이 없다'); const q = MG.best(P.S.loc, 'A', 'dul', false); eq([q.n, q.n >= 2], [P.n, true], '도전판 ' + k + ': 다시 짜면 둘 이상'); ok(MG.check(P.S.loc, 'dul').ok && !MG.over(P.S), '도전판의 바닥은 다 된 채로 시작한다'); ok(q.moves.some(m => m.from !== 'A'), '바닥의 패를 옮겨야 한다'); const LP = play(P.S.loc, q.moves); ok(MG.check(LP, 'dul').ok, '도전판의 답도 된다'); moved += q.moves.filter(m => m.from !== 'A').length; most = Math.max(most, q.n); if (k <= 6) eq(JSON.stringify(MG.puzzle(k * 104729).S), JSON.stringify(P.S), '같은 씨면 같은 도전판'); }
+  ok(moved >= 60 && most >= 3, `도전판 예순: 옮긴 바닥 패 ${moved} · 가장 많이 낸 수 ${most}`); }
 console.log(`core ok · 확인 ${n}개 · 가상으로 둔 판 ${games}개(가장 긴 판 ${long}차례) · 낮은 급이 이긴 % ${Object.keys(win).map(k => k + ' ' + win[k]).join(' · ')}`);

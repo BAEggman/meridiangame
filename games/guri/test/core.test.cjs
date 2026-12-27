@@ -66,6 +66,29 @@ ok(GU.CARDS.every(c => [...Object.values(cards)].some(s => s.has(c.id)) || /^yuk
 // ---------- 상대 ----------
 { const mean = {}; for (const E of GU.EXAMS) { mean[E.id] = [0, 1, 2].map(foe => { let sum = 0; const N = 24; for (let s = 1; s <= N; s++) { const P = GU.make(E.id, s * 104729), rv = GU.rival(P, foe); eq(GU.rival(P, foe), rv, '같은 문제에는 같은 상대'); ok(rv.every((x, i) => !i || x.left <= rv[i - 1].left) && rv.length <= GU.RULE.long && rv.slice(0, -1).every(x => !x.say && x.ks.length <= Math.max(1, E.open - GU.FOES[foe].less)), `${E.id} 상대 ${foe}: 남은 처방이 늘지 않고, 여는 대롱 수를 지킨다`); const at = rv.findIndex(x => x.say); if (at >= 0) eq(rv[at].left, 1, '답을 낼 때는 하나'); sum += at < 0 ? GU.RULE.long + 1 : at + 1; } return sum / N; }); ok(mean[E.id][0] > mean[E.id][2] && mean[E.id][1] >= mean[E.id][2] - .01, `${E.id}: 어의가 가장 빠르다 ${mean[E.id].map(x => x.toFixed(1))}`); } console.log('상대가 걸리는 차례(의생 · 의관 · 어의): ' + Object.keys(mean).map(k => k + ' ' + mean[k].map(x => x.toFixed(1)).join(' / ')).join(' · ')); }
 
+// ---------- 질문과 답안을 나눈 방식: 갈림 수 · 지워진 까닭 · 같은 차례에 답하는 상대 ----------
+{ const fi = (m, g) => F.findIndex(f => f.m === m && f.g === g), LR = fi('LR', 1), LU = fi('LU', 1), PC = fi('PC', 1), LRs = fi('LR', -1);
+  // 연습 문제 = 초시 음경 68번: 열둘 → 넷 → 둘 → 하나 · 질문 셋 · 시험 처방 둘
+  const P = GU.make('eum', 68), log = []; eq([P.secret, P.tubes.length, P.pool.length], [PC, 3, 12], '68번: 품은 처방은 心包 正格 · 대롱 셋 · 처방 열둘');
+  eq([0, 1, 2].map(k => GU.split(P, log, LR, k)), [{ wet: 4, dry: 8 }, { wet: 3, dry: 9 }, { wet: 2, dry: 10 }], '68번: 肝 正格으로 물으면 A 가 가장 고르게 나눈다');
+  const ask = (i, k) => { const s = GU.split(P, log, i, k), wet = GU.water(P, i, k); log.push({ f: i, k, wet }); eq(GU.cands(P, log, false).length, wet ? s.wet : s.dry, `68번: 미리 말한 수와 실제로 남는 수가 같다 ${i}·${k}`); return wet; };
+  eq(ask(LR, 0), true, '68번: A 는 물이 나온다'); eq(GU.cands(P, log, false).length, 4, '68번: 열둘이 넷'); eq(GU.split(P, log, LR, 1), { wet: 2, dry: 2 }, '68번: B 는 넷을 둘씩 나눈다'); eq(GU.split(P, log, LR, 2), { wet: 1, dry: 3 }, '68번: C 는 1 대 3');
+  eq(ask(LR, 1), false, '68번: B 는 마른다'); eq(GU.cands(P, log, false), [LRs, PC], '68번: 肝 勝格과 心包 正格이 남는다');
+  ok(GU.gone(P, log)[LU] && !GU.cands(P, log, false).includes(LU), '68번: 肺 正格은 이미 지워졌다'); eq(GU.split(P, log, LU, 2), { wet: 1, dry: 1 }, '68번: 지워진 肺 正格으로 C 를 열어도 남은 둘이 하나씩 갈린다');
+  eq(ask(LU, 2), false, '68번: C 는 마른다'); eq(GU.cands(P, log, false), [PC], '68번: 하나가 남는다'); eq([log.length, new Set(log.map(l => l.f)).size], [3, 2], '68번: 질문 셋 · 시험 처방 둘');
+  const g = GU.gone(P, log); eq(Object.keys(g).length, 11, '68번: 열하나가 지워진다'); eq([g[LRs].n, g[LRs].k], [2, 2], '68번: 肝 勝格은 셋째 질문의 C 에서 지워진다'); ok(P.pool.every(i => i === PC || (g[i].n >= 0 && g[i].n < 3 && g[i].k === log[g[i].n].k)), '68번: 지워진 까닭은 그 질문의 대롱이다');
+  eq(GU.rival(P, 0, true).map(x => x.left), [4, 2, 1], '68번: 의생도 세 차례에 하나로 줄인다'); ok(GU.rival(P, 0, true).slice(-1)[0].say, '68번: 의생은 하나가 남은 그 차례에 답한다');
+  // 어느 문제에서나: 갈림 수는 드러난 기록으로만 센다 · 미리 말한 수가 실제와 같다 · 지워진 까닭이 옳다
+  for (const E of GU.EXAMS) for (let s = 1; s <= 12; s++) { const P = GU.make(E.id, s * 7919 + 3), log = [], rnd = (() => { let a = s * 97 + 1; return () => (a = a * 1103515245 + 12345 & 0x7fffffff) / 0x7fffffff; })();
+    for (let q = 0; q < 6; q++) { const i = P.pool[Math.floor(rnd() * P.pool.length)], k = Math.floor(rnd() * P.tubes.length), before = GU.cands(P, log, false).length, sp = GU.split(P, log, i, k);
+      const Q = { exam: P.exam, seed: P.seed, pool: P.pool, secret: P.pool[(P.pool.indexOf(P.secret) + 5) % P.pool.length], tubes: P.tubes.map(t => ({ card: t.card, o: t.o, act: t.o[0] })) }; eq(GU.split(Q, log, i, k), sp, `${E.id} ${s}: 갈림 수는 품은 처방과 진짜 조건을 안 본다`);
+      ok(sp.wet + sp.dry >= before && sp.wet <= before && sp.dry <= before, `${E.id} ${s}: 갈린 두 쪽은 남은 후보를 넘지 않는다 ${before} → ${sp.wet}·${sp.dry}`);
+      const wet = GU.water(P, i, k); log.push({ f: i, k, wet }); const C = GU.cands(P, log, false); eq(C.length, wet ? sp.wet : sp.dry, `${E.id} ${s}: 미리 말한 수와 실제`); ok(C.includes(P.secret) && (wet ? sp.wet : sp.dry) > 0, `${E.id} ${s}: 품은 처방은 안 지워진다`);
+      const g = GU.gone(P, log), L = GU.left(P, log); P.pool.forEach(j => { const weak = L.every(os => os.some(o => GU.fits(o, j))); eq(!!g[j], !weak, `${E.id} ${s}: 지워진 처방 = 어느 대롱에도 맞는 조건이 안 남은 처방`); if (g[j] && g[j].n < 0) ok(g[j].n === -1 && !P.tubes[g[j].k].o.some(o => GU.fits(o, j)) && !g[j].os.length, `${E.id} ${s}: 묻기 전부터 지워진 처방은 그 대롱의 어느 조건에도 안 맞는다`); else if (g[j]) { ok(g[j].n < log.length && log[g[j].n].k === g[j].k, `${E.id} ${s}: 까닭은 그 질문이 연 대롱`); const L0 = GU.left(P, log.slice(0, g[j].n)), L1 = GU.left(P, log.slice(0, g[j].n + 1)); ok(L0.every(os => os.some(o => GU.fits(o, j))) && !L1[g[j].k].some(o => GU.fits(o, j)), `${E.id} ${s}: 그 질문 앞에는 살아 있었다`); if (g[j].law) ok(!GU.fits(g[j].law, j), `${E.id} ${s}: 확정된 조건에 안 맞아 지워졌다`); } }); }
+    // 같은 차례에 답하는 상대: 하나로 줄인 그 차례에 답하고, 줄이는 길은 예전 상대와 같다
+    for (let foe = 0; foe < 3; foe++) { const a = GU.rival(P, foe), b = GU.rival(P, foe, true), at = b.findIndex(x => x.left === 1); eq(b.map(x => [x.f, x.ks, x.left]), a.slice(0, b.length).map(x => [x.f, x.ks, x.left]), `${E.id} ${s}: 줄이는 길은 같다`); ok(b.length <= a.length && b.slice(0, -1).every(x => !x.say) && (at < 0 ? b.length === a.length : at === b.length - 1 && b[at].say), `${E.id} ${s} 상대 ${foe}: 하나가 남은 그 차례에 답한다`); } }
+}
+
 // ---------- 그림: 구멍 예순 ----------
 { const icons = vm.runInContext(rd('../src/icons.js') + '; ({ HOLE, MAN, PIN, JET, FOEF, STAR })', vm.createContext({})), H = icons.HOLE, all = [];
   DATA.pts.forEach(p => { const h = H[p.m] && H[p.m][p.pos]; ok(h && h[0] > 5 && h[0] < 335 && h[1] > 130 && h[1] < 565, `${p.ko}의 구멍이 그림 안에 있다`); all.push([p, h]); });

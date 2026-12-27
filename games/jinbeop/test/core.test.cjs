@@ -72,6 +72,62 @@ for (const N of SJ.NIGHTS) for (let seed = 1; seed <= 12; seed++) {
   ok(S.foes.concat(...S.plan).every(f => !SJ.wood(S, f.r, f.c)), `${N.id} ${seed}: 풀 난 칸에서는 안 솟는다`); eq(JSON.stringify(SJ.open(N.id, seed * 7777).foes), JSON.stringify(S.foes), `${N.id} ${seed}: 같은 씨앗이면 같은 밤`);
 }
 
+// ---------- 예고(SJ.preview) = 진짜 판정 ----------
+// 예고는 「이 처방을 놓고 경을 끝내면」 벌어질 일이다. 베낀 판에서 진짜로 놓고 끝낸 것과 한 수도 다르면 안 된다
+{ const snap = S => JSON.stringify([S.g, S.foes, S.marks, S.turn, S.acts, S.lamps, S.lost, S.kills, S.blocked, S.used, S.over]);
+  const real = (S, mv, hit) => { const T = SJ.clone(S); T.lamps = 99; T.lost = 0; if (mv) SJ.strike(T, mv[0], mv[1], hit); const mid = T.g.slice(), pre = T.lost; SJ.end(T); return { loss: T.lost, pre, mid, g: T.g, next: T.foes.length }; };
+  const same = (S, mv, hit, m) => {
+    const before = snap(S), P = SJ.preview(S, mv ? mv[0] : null, mv ? mv[1] : 0, hit), W = real(S, mv, hit);
+    eq(snap(S), before, m + ': 예고는 진짜 판을 안 건드린다');
+    eq([P.loss, P.now, P.end, P.next], [W.loss, W.pre, W.loss - W.pre, W.next], m + ': 꺼질 원기 · 다음 경의 사기');
+    eq(P.rows.map(r => [r.now, r.to]), W.mid.map((v, r) => [v, W.g[r]]), m + ': 줄마다 처방 뒤 · 경 끝');
+    eq(P.rows.reduce((a, r) => a + r.loss, 0), W.loss, m + ': 줄마다 잃는 원기를 더하면 모두와 같다');
+    return P;
+  };
+  // 수정안이 잰 그 1,000수: 음경의 밤 씨 1 ~ 100 의 초경에 처방 열 가지를 네 침 다 맞혀 놓고 경을 끝낸다. 옛 예고(제 줄만 기울이고 사기는 제자리에 둠)는 이 가운데 202수가 달랐다
+  let moves = 0, old = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const S = SJ.open('yin', seed);
+    S.rows.forEach((_, r) => [1, -1].forEach(g => {
+      const P = same(S, [r, g], undefined, `음경 ${seed}번 ${S.rows[r]}${g > 0 ? '+' : '-'}`); moves++;
+      let was = 0; S.rows.forEach((_, q) => { let v = S.g[q], t = v; if (q === r) { v += g; t = Math.max(-1, Math.min(1, v)); was += Math.abs(v - t); } v = t + S.foes.reduce((a, f) => a + (f.r === q ? f.kind : 0), 0); was += Math.abs(v - Math.max(-1, Math.min(1, v))); });
+      if (was !== P.loss) old++;
+    }));
+    same(S, null, undefined, `음경 ${seed}번 그냥 끝내기`);
+  }
+  eq([moves, old], [1000, 202], '1,000수 가운데 옛 예고가 달랐던 수(새 예고는 위에서 하나하나 진짜 판정과 견주었다)');
+  // 다른 밤 · 일부만 맞은 침 · 둘째 수(첫 수를 놓은 뒤의 판에서) · 뒤의 경
+  const rnd = SJ.rng(77); let more = 0;
+  for (const N of SJ.NIGHTS) for (let seed = 1; seed <= 12; seed++) {
+    const S = SJ.open(N.id, seed);
+    for (let t = 0; t < 4 && !S.over; t++) {
+      const pick = () => [Math.floor(rnd() * S.rows.length), rnd() < .5 ? 1 : -1], hit = () => rnd() < .5 ? undefined : [0, 1, 2, 3].map(() => rnd() < .7 ? 1 : 0);
+      const a = pick(), h = hit(); same(S, a, h, `${N.id} ${seed}번 ${t + 1}경 첫 수`); SJ.strike(S, a[0], a[1], h); more++;
+      const b = pick(), h2 = hit(); same(S, b, h2, `${N.id} ${seed}번 ${t + 1}경 둘째 수`); same(S, null, undefined, `${N.id} ${seed}번 ${t + 1}경 한 수 뒤 끝내기`); more += 2;
+      SJ.strike(S, b[0], b[1], h2); eq(SJ.preview(S, 0, 1).ev, [], '처방을 다 놓았으면 예고에 더 놓이는 것이 없다'); S.lamps = 99; SJ.end(S);
+    }
+  }
+  ok(more > 500, '다른 밤 · 일부만 맞은 침 · 둘째 수도 견주었다 ' + more);
+}
+// ---------- 연습 판 ----------
+// 연습 1 = 음경의 밤 95번 초경을 한 수로. 그냥 끝내면 원기 하나, 腎 정격과 肝 승격은 둘 다 0. 다음 경의 사기는 5 · 5 · 3
+{ const S = SJ.open('yin', 95), row = m => S.rows.indexOf(m), nm = f => D.pts[S.pt[f.r][f.c]].han + (f.kind < 0 ? '허' : '실') + f.hp;
+  eq(S.seed, 95, '95번은 그 씨 그대로 열린다'); eq(S.foes.map(nm).sort(), ['復溜허1', '湧泉허1', '經渠허1'].sort(), '95번에 서 있는 사기');
+  const idle = SJ.preview(S), ki = SJ.preview(S, row('KI'), 1), lr = SJ.preview(S, row('LR'), -1);
+  eq([idle.loss, idle.next, ki.loss, ki.next, lr.loss, lr.next], [1, 5, 0, 5, 0, 3], '95번: 꺼질 원기와 다음 경의 사기');
+  eq(ki.ev.filter(x => x.t === 'push').map(x => [S.rows[x.from], S.rows[x.to], D.el[x.c]]), [['KI', 'LR', '金'], ['LU', 'KI', '金']], '腎 정격: 復溜의 사기가 中封으로, 經渠의 사기가 復溜로 밀려난다');
+  eq([lr.ev.filter(x => x.t === 'bump').length, lr.ev.filter(x => x.t === 'hurt' && x.dead).length], [1, 2], '肝 승격: 經渠의 사기가 復溜의 사기와 부딪쳐 둘 다 사라진다');
+  eq(SJ.rxOf(S, row('LR'), -1).p.map(i => D.pts[i].han), ['經渠', '中封', '少府', '行間'], '肝 승격의 네 혈');
+}
+// 연습 2 = 1443번 초경을 두 수로. 한 수로는 「원기도 지키고 솟을 자리도 막기」가 안 되고, 腎 승격과 心 정격을 함께 놓아야 된다
+{ const S = SJ.open('yin', 1443), row = m => S.rows.indexOf(m), run = mv => { const T = SJ.clone(S); T.lamps = 99; mv.forEach(m => SJ.strike(T, m[0], m[1])); SJ.end(T); return [T.lost, T.blocked]; };
+  eq(S.seed, 1443, '1443번은 그 씨 그대로 열린다'); eq(run([])[0], 1, '그냥 끝내면 원기 하나');
+  const one = []; S.rows.forEach((_, r) => [1, -1].forEach(g => one.push([r, g])));
+  ok(one.every(m => { const [lost, blocked] = run([m]); return lost > 0 || !blocked; }), '한 수로는 둘 다 못 한다');
+  eq(run([[row('KI'), -1]]), [0, 0], '腎 승격만: 원기는 지키지만 솟는다'); eq(run([[row('HT'), 1]])[1], 1, '心 정격은 솟을 자리를 막는다'); ok(run([[row('HT'), 1]])[0] > 0, '心 정격만: 원기가 꺼진다');
+  eq(run([[row('KI'), -1], [row('HT'), 1]]), [0, 1], '두 수면 원기를 지키고 솟을 자리 하나를 막는다'); eq(run([[row('HT'), 1], [row('KI'), -1]]), [0, 1], '차례를 바꿔도 같다');
+}
+
 // ---------- 화면에 쓰는 글 ----------
 { const app = rd('../src/app.js'), HAN = /[\u3400-\u9fff\uf900-\ufaff]/, C = vm.runInNewContext('(' + app.slice(app.indexOf('const CLASSIC = ') + 16, app.indexOf('};\nfunction classic') + 1) + ')'), src = rd('../src/index.tpl.html');
   Object.keys(C).forEach(k => { const q = C[k], h = Array.from(q.h).filter(c => HAN.test(c)).length; eq(Array.from(q.k.replace(/ /g, '')).length, h, `원문 ${k}: 글자 수와 독음 수`); eq(Array.from(q.book.replace(/ /g, '')).length, Array.from(q.bko.replace(/ /g, '')).length, `원문 ${k}: 책 이름의 독음 수`); });

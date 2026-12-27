@@ -88,51 +88,99 @@ const TOURS = {
   },
   async *jinbeop(page) {
     const idle = () => page.waitForFunction(() => !window.JINBEOP.G.busy, null, { timeout: 9000 }), stab = k => page.evaluate(k => { const { G, stab } = window.JINBEOP; stab(k < 0 ? G.aim.tray.find(i => !G.aim.cs.some(c => c.pt === i)) : G.aim.cs[k].pt); }, k);
+    const fire = async () => { await page.click('#btnFire'); await idle(); };
+    // 처음 들어오면 첫 연습 판이 바로 열린다: 대어 보기 · 침 넷 · 진 확정 · 끝낸 뒤의 물음 · 둘째 연습
+    await page.waitForSelector('#scrGame:not([hidden])'); await idle(); yield 'prac-turn';
+    const rx = await page.evaluate(() => window.JINBEOP.G.prac.rx.map(x => x.join()));
+    await page.hover(`[data-rx="${rx[0]}"]`); yield 'prac-peek';
+    await page.click(`[data-rx="${rx[0]}"]`); yield 'prac-aim'; for (const k of [0, 1, 2, 3]) await stab(k); yield 'prac-four'; await fire(); yield 'prac-done';
+    await page.click('#btnEnd'); await page.waitForFunction(() => window.JINBEOP.G.ovId === 'prac' && !window.JINBEOP.G.busy, null, { timeout: 9000 }); yield 'prac-ask';
+    await page.click('#ovBody [data-act="pq"][data-v="2"]'); yield 'prac-answer';
+    await page.click('#ovBody [data-act="pnext"]'); await idle(); yield 'prac2-turn';
+    await page.click('[data-act="pskip"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     yield 'title';
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
     for (const [night, dan] of [['yin', 1], ['te', 2]]) {
       await page.click(`[data-night="${night}"][data-dan="${dan}"]`); yield night + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield night + '-turn';
-      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } await idle(); yield night + '-done';
-      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); await idle(); yield night + '-two-done';
+      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } yield night + '-four'; await fire(); yield night + '-done';
+      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); if (night === 'te') yield night + '-miss-four'; await fire(); yield night + '-two-done';
       if (night === 'yin') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
       else { for (let i = 0; i < 6; i++) { await idle(); if (await page.evaluate(() => window.JINBEOP.G.ended)) break; await page.click('#btnEnd'); await page.waitForTimeout(30); } await page.waitForFunction(() => window.JINBEOP.G.ovId === 'end' && !window.JINBEOP.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
   async *guri(page) {
-    const idle = () => page.waitForFunction(() => !GURI.G.busy, null, { timeout: 9000 }), put = (i, wrong) => page.evaluate(([i, wrong]) => { const { G, D, choose, stab } = GURI; if (!G.cur) choose(i); const p = D.F[i].p, off = G.cur.tray.find(q => !p.includes(q)); for (let k = G.cur.taps; k < 4; k++) stab(k === wrong ? off : p[k]); }, [i, wrong]);
+    const idle = () => page.waitForFunction(() => !GURI.G.busy, null, { timeout: 9000 }), tube = async k => { await page.evaluate(k => GURI.openTube(k), k); await idle(); }, live = () => page.evaluate(() => { const e = document.querySelector('.tube.can'); return e ? +e.dataset.tube : -1; });
+    // 답안의 네 혈(wrong 째는 일부러 다른 혈) · 자침 수련에서는 고른 처방의 네 혈
+    const put = wrong => page.evaluate(wrong => { const { G, D, stab, aimOf } = GURI, c = aimOf(), p = D.F[c.f].p, off = c.tray.find(q => !p.includes(q)); for (let k = 0; k < 4; k++) if (!c.put[k]) stab(k === wrong ? off : p[k]); }, wrong);
+    // 처음 들어오면 연습 문제(초시 음경 68번)가 바로 열린다: 견주기 · 대롱 셋 · 물음 · 답안
+    await page.waitForSelector('#scrGame:not([hidden])'); await idle(); yield 'prac-turn';
+    const [LR, LU, PC] = await page.evaluate(() => [['LR', 1], ['LU', 1], ['PC', 1]].map(([m, g]) => GURI.D.F.findIndex(f => f.m === m && f.g === g)));
+    await page.click(`[data-f="${LR}"]`); yield 'prac-compare'; await page.click('[data-tube="1"]'); yield 'prac-refuse';
+    await tube(0); yield 'prac-a'; await tube(1); yield 'prac-b';
+    await page.evaluate(() => { GURI.next(); }); await page.waitForFunction(() => GURI.G.ovId === 'pq' && !GURI.G.busy, null, { timeout: 9000 }); yield 'prac-ask';
+    await page.click('#ovBody [data-act="pqa"][data-v="1"]'); yield 'prac-answer'; await page.click('#ovBody [data-act="pqok"]'); yield 'prac2-turn';
+    await page.click(`[data-f="${LU}"]`); yield 'prac-gone'; await tube(2); yield 'prac-c';
+    await page.click('[data-act="answer"]'); yield 'prac-pick'; await page.click(`[data-f="${PC}"]`); yield 'prac-aim'; await put(-1);
+    await page.waitForFunction(() => GURI.G.ovId === 'end' && !GURI.G.busy, null, { timeout: 9000 }); yield 'prac-end'; await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     yield 'title';
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
+    // 추리: 처방을 올리고 대롱을 연다 · 답안은 따로
     for (const exam of ['yang', 'chwi']) {
       await page.click(`[data-exam="${exam}"]`); yield exam + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield exam + '-turn';
       const [pool, secret] = await page.evaluate(() => [GURI.G.P.pool.filter(i => i !== GURI.G.P.secret), GURI.G.P.secret]);
-      for (let t = 0; t < (exam === 'chwi' ? 7 : 2); t++) {
-        await page.click(`[data-f="${pool[t * 2 + 1]}"]`); if (!t) yield exam + '-aim'; await put(pool[t * 2 + 1], t % 3 === 1 ? 2 : -1); await idle(); if (t < 2) yield `${exam}-open${t}`;
-        for (let q = 0; q < 2; q++) { const k = await page.evaluate(() => { const e = document.querySelector('.tube.can'); return e ? +e.dataset.tube : -1; }); if (k < 0) break; await page.evaluate(k => GURI.openTube(k), k); await idle(); if (t < 2) yield `${exam}-tube${t}${q}`; }
-        await page.evaluate(() => GURI.next()); await idle();
+      for (let t = 0; t < (exam === 'chwi' ? 6 : 2); t++) {
+        await page.click(`[data-f="${pool[t * 2 + 1]}"]`); if (t < 2) yield `${exam}-test${t}`;
+        for (let q = 0; q < 2; q++) { const k = await live(); if (k < 0) break; await tube(k); if (t < 2) yield `${exam}-tube${t}${q}`; }
+        await page.evaluate(() => { GURI.next(); }); await idle(); if (t < 2) yield `${exam}-next${t}`;
       }
       await page.evaluate(() => GURI.advise()); yield exam + '-late';
-      if (exam === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
-      else { await put(secret, -1); await idle(); yield 'last'; await page.click('[data-act="answer"]'); await page.waitForFunction(() => GURI.G.ovId === 'end' && !GURI.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      if (exam === 'yang') {
+        // 틀린 답안을 한 번 낸다
+        await page.click('[data-act="answer"]'); yield 'pick'; await page.click(`[data-f="${pool[0]}"]`); yield 'answer-aim'; await put(-1); await page.waitForFunction(() => !GURI.G.busy && GURI.G.phase === 'idle', null, { timeout: 9000 }); yield 'answer-wrong';
+        await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]');
+      } else {
+        // 처방은 맞고 혈 하나가 틀린다: 그 혈만 다시
+        await page.click('[data-act="answer"]'); await page.click(`[data-f="${secret}"]`); await put(2); await page.waitForFunction(() => !GURI.G.busy && GURI.G.phase === 'fix', null, { timeout: 9000 }); yield 'fix';
+        await put(-1); await page.waitForFunction(() => GURI.G.ovId === 'end' && !GURI.G.busy, null, { timeout: 9000 }); yield 'end'; await page.click('#ovBody [data-act="home"]');
+      }
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
+    // 자침 수련: 물을 때마다 네 혈을 짚는다
+    await page.click('#btnWay'); yield 'title-drill';
+    await page.click('[data-exam="eum"]'); yield 'drill-intro'; await page.click('[data-act="enter"]'); await idle(); yield 'drill-turn';
+    { const pool = await page.evaluate(() => GURI.G.P.pool.filter(i => i !== GURI.G.P.secret));
+      for (let t = 0; t < 2; t++) { await page.click(`[data-f="${pool[t * 2 + 1]}"]`); if (!t) yield 'drill-aim'; await put(t ? 2 : -1); await idle(); yield `drill-open${t}`; for (let q = 0; q < 2; q++) { const k = await live(); if (k < 0) break; await tube(k); yield `drill-tube${t}${q}`; } await page.evaluate(() => { GURI.next(); }); await idle(); } }
+    await page.click('#hud [data-act="quit"]'); await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); await page.click('#btnWay');
   },
   async *mulgil(page) {
-    const idle = () => page.waitForFunction(() => { const G = MULGIL.G; return !G.busy && (G.turn === 'A' || G.ended || !G.run); }, null, { timeout: 9000 });
-    // 가장 많이 놓는 수를 둔다. 놓을 것이 없으면 패를 뜬다
-    const lay = () => page.evaluate(() => { const { G, T, MG, put, drawOne } = MULGIL, b = MG.best(G.S.loc, 'A', G.map, false); if (!b) { drawOne(); return false; } b.moves.forEach(m => put(m.i, m.to, m.to === 'R' ? { r: T[m.i].r, c: T[m.i].c } : { e: T[m.i].e })); return true; });
-    yield 'title';
+    const idle = () => page.waitForFunction(() => { const G = MULGIL.G; return !G.busy && (G.turn === 'A' || G.ended || !G.run); }, null, { timeout: 9000 }), by = h => page.evaluate(h => MULGIL.T.find(t => t.han === h).i, h), end = () => page.waitForFunction(() => MULGIL.G.ovId === 'end' && !MULGIL.G.busy);
+    // 가장 많이 내는 수를 둔다(바닥의 패를 옮겨 다시 짜는 것까지). 낼 것이 없으면 패를 뜬다
+    const lay = () => page.evaluate(() => { const { G, T, MG, join, drawOne, kindOf, meldOf } = MULGIL, b = MG.best(G.S.loc, 'A', G.map, false); if (!b) { drawOne(); return false; }
+      b.moves.forEach((m, k) => { const i = m.i, own = meldOf(i); if (own && kindOf(own.t) === m.to) return; const rest = b.moves.slice(k + 1).map(q => q.i), fit = x => x.t.indexOf(i) < 0 && x.t.every(j => m.to === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e), x = G.melds.find(x => fit(x) && kindOf(x.t) === m.to) || G.melds.find(x => fit(x) && x.t.length === 1 && rest.indexOf(x.t[0]) < 0); if (!x && own && own.t.length === 1) return; join(i, x ? x.id : -1); }); return true; });
+    // 처음 들어오면 첫 연습(열두 강 1127109번)이 바로 열린다: 도움 두 번 · 한 장 빌리기 · 안 붙는 묶음 · 다 됨
+    await page.waitForSelector('#scrGame:not([hidden])'); await idle(); yield 'prac-turn';
+    const kg = await by('經渠'); await page.click('#bar [data-act="tip"]'); yield 'prac-help1'; await page.click('#bar [data-act="tip"]'); yield 'prac-help2';
+    await page.click(`#table .tile[data-i="${kg}"]`); yield 'prac-pick'; await page.click('#table .newm'); yield 'prac-lend';
+    await page.click(`#tray [data-i="${await by('曲泉')}"]`); await page.click(`#table .tile[data-i="${kg}"]`); yield 'prac-refuse'; await page.keyboard.press('Escape');
+    for (const h of ['商丘', '關衝', '商陽']) { await page.click(`#tray [data-i="${await by(h)}"]`); await page.click(`#table .tile[data-i="${kg}"]`); if (h === '關衝') yield 'prac-short'; } yield 'prac-done';
+    await page.click('#bar [data-act="end"]'); await end(); yield 'prac-end'; await page.click('#ovBody [data-act="prac2"]'); await idle(); yield 'prac2-turn';
+    await page.click(`#tray [data-i="${await by('太淵')}"]`); await page.click('#table .newm'); await page.click(`#tray [data-i="${await by('尺澤')}"]`); await page.click(`#table .tile[data-i="${await by('太淵')}"]`); yield 'prac2-gap';
+    await page.click(`#table .tile[data-i="${kg}"]`); await page.click(`#table .tile[data-i="${await by('太淵')}"]`); yield 'prac2-done'; await page.click('#bar [data-act="end"]'); await end(); yield 'prac2-end';
+    await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])'); yield 'title';
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('[data-tab="rx"]'); yield 'table-rx'; await page.click('#ovBody [data-act="close"]');
+    // 도전: 다시 짜야 풀리는 한 차례
+    await page.click('#pracRow [data-act="cha"]'); await idle(); yield 'cha-turn'; await page.click('#bar [data-act="tip"]'); yield 'cha-tip'; await lay(); yield 'cha-laid'; await page.evaluate(() => MULGIL.endTurn()); await end(); yield 'cha-end'; await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     for (const map of ['yang', 'mun']) {
       await page.click(`[data-map="${map}"]`); yield map + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield map + '-turn';
-      await page.evaluate(() => MULGIL.pick(MULGIL.G.order[0])); yield map + '-aim'; await page.evaluate(() => MULGIL.undo());
-      for (let t = 0; t < 5; t++) { const own = await lay(); if (own) { if (t < 3) yield `${map}-laid${t}`; await page.evaluate(() => MULGIL.endTurn()); } await idle(); }
+      await page.evaluate(() => MULGIL.pick(MULGIL.G.order[0])); yield map + '-aim'; await page.click('#table .newm'); yield map + '-single'; await page.evaluate(() => MULGIL.resetTurn());
+      for (let t = 0; t < 5; t++) { const own = await lay(); if (own) { if (t < 3) yield `${map}-laid${t}`; await page.evaluate(() => MULGIL.endTurn()); } await idle(); if (t < 3) yield `${map}-foe${t}`; }
       await page.evaluate(() => MULGIL.advise()); yield map + '-late';
       if (map === 'yang') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
-      else { for (let t = 0; t < 60 && !(await page.evaluate(() => MULGIL.G.ended)); t++) { if (await lay()) await page.evaluate(() => MULGIL.endTurn()); await idle(); } await page.waitForFunction(() => MULGIL.G.ovId === 'end' && !MULGIL.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
+      else { for (let t = 0; t < 60 && !(await page.evaluate(() => MULGIL.G.ended)); t++) { if (await lay()) await page.evaluate(() => MULGIL.endTurn()); await idle(); } await end(); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },

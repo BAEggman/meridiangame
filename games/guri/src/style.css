@@ -428,3 +428,52 @@ body.kb :focus-visible { outline: 3px solid #e08a1c; outline-offset: 2px; }
   .name { font-size: 16.5px; }
 }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
+
+/* ---------- 2026-12-27 수정안: 질문과 답안을 나눈다 · 까닭이 남는 표 · 첫 연습 ---------- */
+.tube .tl { position: absolute; left: 6px; top: 30px; font: 900 15px/1 var(--f-head); font-style: normal; color: var(--br1); background: var(--sheet); border: 1.5px solid var(--br1); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; }
+.tube .fork { display: block; min-height: 0; font-size: 12px; line-height: 1.3; color: var(--ink2); text-align: center; }
+.tube .fork:not(:empty) { margin-top: 3px; padding: 2px 4px; background: #eef6fa; border-radius: 4px; color: #15608c; }
+.tube .fork b { font: 900 14px/1 var(--f-head); } .tube .fork em { font-style: normal; color: var(--seal); }
+#log li { height: 21px; } #log .fn i { margin-right: 5px; } #log .fn i:only-child { margin: 0; }
+#log .fn.none { grid-column: 1 / -1; }
+#log .right { position: absolute; right: 6px; font-style: normal; font-size: 11.5px; font-weight: 600; color: #fff; background: #15608c; border-radius: 3px; padding: 0 5px; }
+.bar h2 .tag { display: block; font: 600 11px/1.1 var(--f-body); letter-spacing: .02em; color: var(--br1); margin-bottom: 2px; }
+.bar .coach { font-size: 14.5px; line-height: 1.45; font-weight: 500; } .bar .coach .say { font-weight: 700; }
+.bar .coach .rb, .bar .coach .c { font-size: 16px; }
+.bar .todo .ok { color: #15608c; }
+#desk.prac .bar { min-height: 66px; align-items: flex-start; } #desk.prac .bar h2, #desk.prac .bar .btns { align-self: center; }
+#notes { max-height: 362px; } #notes.r2 { max-height: 250px; }
+#notes.pick .fc:not(.gone):not(.out) { border-color: var(--seal); }
+.fc .fn { flex-direction: column; gap: 1px; min-width: 0; }
+.fc .why { font: 500 10.5px/1.1 var(--f-body); color: #6a5a40; max-width: 100%; text-align: center; padding: 0; }
+.fc .why span { white-space: nowrap; display: inline-block; } .fc .why span:last-child { white-space: normal; word-break: keep-all; }
+.fc.gone { background: #dfe2d8; border-style: dashed; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .fc.gone .fn .rb { opacity: .42; }
+.fc.gone .x { display: none; }      /* 조건으로 지워진 칸은 까닭을 적을 자리가 먼저다. 내 줄은 Y · 끌기로 그대로 긋는다 */
+.fc.out .fn { opacity: 1; } .fc.out .fn .rb { opacity: .5; }
+.pracrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 10px; margin: 2px 0 0; }
+.pracrow .pl { flex: 1 0 100%; font: 900 15px/1.2 var(--f-head); color: var(--br1); }
+.pbtn { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 9px; text-align: left; padding: 8px 14px; border-radius: 6px; background: var(--seal); color: #fff; box-shadow: 0 3px 0 #74150f; transition: transform .07s; }
+.pbtn:active { transform: translateY(3px); }
+.pbtn b { font: 900 15px/1.3 var(--f-head); } .pbtn span { font-size: 14.5px; } .pbtn small { font-size: 12px; opacity: .85; }
+.pracrow.done .pl { flex: 0 0 auto; align-self: center; font: 500 13.5px/1.2 var(--f-body); color: var(--ink2); }
+.pracrow.done { margin: 0; } .pracrow.done .pbtn { padding: 1px 10px; background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.exam.last { box-shadow: 0 0 0 3px var(--br1); }
+#ovBody .pq { font-size: 17px; font-weight: 600; } #ovBody .pq .yes { color: #15608c; } #ovBody .pq .no { color: var(--seal); }
+#ovBody .recap { margin: 6px 0 10px; padding-left: 22px; line-height: 1.6; } #ovBody .recap li { margin: 2px 0; }
+#hudFoe .ft b small { margin-right: 5px; font-weight: 500; opacity: .8; }
+@media (max-width: 860px) {
+  #notes, #notes.r2 { max-height: none; grid-auto-rows: 78px; }
+  .fc .why { font-size: 10px; line-height: 1.1; letter-spacing: -.02em; } .fc .why span { display: block; }
+  #log .fn i { margin-right: 2px; } #log li { height: auto; min-height: 21px; }
+  .tube .tl { left: 2px; top: 24px; width: 19px; height: 19px; font-size: 13px; } .tube .fork { font-size: 11px; }
+  .bar .coach { font-size: 13.5px; } .pracrow { gap: 6px; } #desk.prac .bar { min-height: 0; }
+  .pick .btns, #desk.idle .btns { margin-left: auto; }
+}
+@media (max-height: 559px) and (min-width: 560px) {
+  #notes, #notes.r2 { max-height: none; grid-auto-rows: 52px; }
+  .fc .why { font-size: 10px; line-height: 1.1; } .fc .why span { display: inline-block; }
+  .tube .tl { left: 1px; top: 18px; width: 17px; height: 17px; font-size: 12px; }
+}
+@media (max-height: 559px) and (min-width: 560px) and (max-width: 759px) {
+  #notes, #notes.r2 { grid-auto-rows: 62px; }      /* 칸이 좁아 까닭이 석 줄이 되기도 한다 */
+}

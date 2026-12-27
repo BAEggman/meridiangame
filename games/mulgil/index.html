@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>열두 물길</title>
-<meta name="description" content="열두 경의 오수혈 예순을 외우는 패 놓기 놀이. 패에는 혈 이름만 적혀 있다. 같은 경의 혈을 정 형 수 경 합 차례로 이어 강을 만들거나, 같은 오행의 혈을 모아 못을 채운다. 이미 놓인 패를 옮겨 가며 상대보다 먼저 다 놓으면 이긴다. 정격과 승격의 네 혈을 모으면 수문이 열린다. 혈 이름마다 한자와 독음, 동의보감과 영추의 원문이 붙어 있고 컨트롤러와 진동을 쓴다.">
+<meta name="description" content="열두 경의 오수혈 예순을 외우는 패 놓기 놀이. 패에는 혈 이름만 적혀 있다. 같은 경의 혈을 정 형 수 경 합 차례로 이어 강으로 내거나, 같은 오행의 혈을 모아 못으로 낸다. 바닥에 놓인 묶음을 풀고 다시 짜서 상대보다 먼저 손을 비우면 이긴다. 처음에는 정해 둔 연습 두 판으로 익힌다. 정격과 승격의 네 혈을 모으면 수문이 열린다. 혈 이름마다 한자와 독음, 동의보감과 영추의 원문이 붙어 있고 컨트롤러와 진동을 쓴다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -13,7 +13,7 @@
 /* 설계 크기 1024 × 700. 창이 이보다 크면 --u 가 1px 보다 커져 화면이 통째로 커진다(kit/fit.py 가 px 를 바꿔 넣었다). */
 :root { --u: max(1px, min(100vw / 1024, 100vh / 700)); }
 @media (min-width: 861px) and (min-height: 560px) { :root { --u: min(100vw / 1024, 100vh / 700); } }
-/* 열두 물길 — 청록산수. 비단 바탕 한가운데로 석청 · 석록의 산줄기가 내려오고, 강이 양쪽 바다로 흐른다. 패는 백자에 청화로 이름을 쓴 것.
+/* 열두 물길 — 청록산수. 처음 화면에는 석청 · 석록의 산줄기와 강이 있고, 판의 바닥에는 놓인 묶음만 있다. 패는 백자에 청화로 이름을 쓴 것.
    px 는 설계 크기(1024 × 700)의 값이다. build.py 가 kit/fit.py 로 창 크기에 비례하는 길이로 바꾼다. */
 :root {
   --f-han: "Noto Serif KR", "Noto Serif TC", serif; --f-body: "IBM Plex Sans KR", sans-serif; --f-head: "Song Myung", "Noto Serif KR", serif;
@@ -68,18 +68,27 @@ body.padon .keyonly { display: none; }
 #scrTitle { position: relative; min-height: 100vh; display: grid; }
 #hero { position: absolute; inset: 0; overflow: hidden; }
 #hero svg { display: block; width: 100%; height: 100%; }
-#front { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(20 * var(--u)) calc(34 * var(--u)) calc(14 * var(--u)); }
+#front { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: calc(20 * var(--u)) calc(34 * var(--u)) calc(14 * var(--u)); }
 #front header { max-width: calc(430 * var(--u)); }
 h1 { margin: 0; font: 400 calc(68 * var(--u))/1.02 var(--f-head); letter-spacing: -.02em; color: var(--deep); }
 .lead { margin: calc(6 * var(--u)) 0 0; font-size: calc(15 * var(--u)); line-height: 1.55; }
 #motto { position: absolute; right: calc(34 * var(--u)); top: calc(26 * var(--u)); }
-#maps { list-style: none; align-self: end; margin: 0 0 calc(12 * var(--u)); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
+#maps { list-style: none; margin: 0 0 calc(12 * var(--u)); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
 .mapc { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: calc(1 * var(--u)); text-align: left; padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u)); color: var(--co); background: linear-gradient(170deg, #fff, var(--po) 45%, #e6eef7); border: calc(1.5 * var(--u)) solid var(--coM); border-bottom-width: calc(5 * var(--u)); border-radius: calc(10 * var(--u)); box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff, inset 0 0 0 calc(4 * var(--u)) var(--coL), 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(9, 38, 58, .35); transition: transform .12s, box-shadow .12s; }
 .mapc:hover { transform: translateY(calc(-4 * var(--u))); box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff, inset 0 0 0 calc(4 * var(--u)) var(--coM), 0 calc(12 * var(--u)) calc(20 * var(--u)) rgba(9, 38, 58, .4); }
 .mapc b { font: 400 calc(27 * var(--u))/1.15 var(--f-head); }
 .mapc > small { font-size: calc(13 * var(--u)); font-weight: 600; color: var(--co2); }
 .mapc .eq { font-size: calc(13 * var(--u)); line-height: 1.4; color: var(--ink); margin-top: calc(3 * var(--u)); flex: 1; }
 .mapc .rec { font-size: calc(12 * var(--u)); color: var(--ink2); }
+.mapc.last { border-color: #8d5a12; box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff, inset 0 0 0 calc(4 * var(--u)) var(--coL), 0 0 0 calc(3 * var(--u)) var(--goldL), 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(9, 38, 58, .35); }
+.pracrow { align-self: end; display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(6 * var(--u)) calc(10 * var(--u)); margin: 0 0 calc(10 * var(--u)); }
+.pracrow .pl { flex: 0 0 auto; align-self: center; padding: calc(5 * var(--u)) calc(12 * var(--u)); border-radius: calc(999 * var(--u)); background: rgba(250, 245, 230, .94); font: 600 calc(14 * var(--u))/1.2 var(--f-body); color: var(--deep); }
+.pbtn { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; gap: calc(1 * var(--u)) calc(9 * var(--u)); text-align: left; padding: calc(8 * var(--u)) calc(15 * var(--u)) calc(7 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--seal); color: #fff; box-shadow: 0 calc(3 * var(--u)) 0 #74150f, 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(9, 38, 58, .3); transition: transform .07s; }
+.pbtn:active { transform: translateY(calc(3 * var(--u))); }
+.pbtn b { font: 400 calc(20 * var(--u))/1.2 var(--f-head); } .pbtn span { font-size: calc(14 * var(--u)); } .pbtn small { grid-column: 1 / -1; font-size: calc(12 * var(--u)); opacity: .9; }
+.pbtn.cha { background: var(--deep); box-shadow: 0 calc(3 * var(--u)) 0 #0b2330, 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(9, 38, 58, .3); }
+.pbtn.last { outline: calc(3 * var(--u)) solid var(--goldL); outline-offset: calc(1 * var(--u)); }
+.pracrow.done .pbtn:not(.cha) { padding: calc(5 * var(--u)) calc(12 * var(--u)); background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--line), 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(9, 38, 58, .25); } .pracrow.done .pbtn:not(.cha) b { font-size: calc(16 * var(--u)); } .pracrow.done .pbtn:not(.cha) small { display: none; }
 .ss { display: inline-flex; gap: calc(3 * var(--u)); margin: calc(4 * var(--u)) 0 calc(2 * var(--u)); }
 .star { width: calc(19 * var(--u)); height: calc(19 * var(--u)); fill: none; stroke: var(--coM); stroke-width: 2.4; stroke-linejoin: round; }
 .star.on { fill: var(--goldL); stroke: #8d5a12; }
@@ -96,12 +105,12 @@ h1 { margin: 0; font: 400 calc(68 * var(--u))/1.02 var(--f-head); letter-spacing
 .tile .c i { font-weight: 600; }
 button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 .tile.sel { box-shadow: 0 0 0 calc(3 * var(--u)) var(--goldL), 0 0 0 calc(4 * var(--u)) #8d5a12; z-index: 3; }
-.tile.tip, .cell.tip .tile { box-shadow: 0 0 0 calc(3 * var(--u)) var(--goldL); animation: glow 1s ease-in-out infinite alternate; }
+.tile.tip { box-shadow: 0 0 0 calc(3 * var(--u)) var(--goldL); animation: glow 1s ease-in-out infinite alternate; }
 @keyframes glow { to { box-shadow: 0 0 0 calc(5 * var(--u)) rgba(236, 200, 102, .55); } }
 .tile.ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; font-size: calc(21 * var(--u)); box-shadow: 0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(10, 30, 50, .4), 0 0 0 calc(3 * var(--u)) var(--goldL); }
 
 /* ---------- 한 판 ---------- */
-#scrGame { min-height: 100vh; display: grid; grid-template-rows: calc(44 * var(--u)) minmax(0, 1fr); }
+#scrGame { height: 100vh; display: grid; grid-template-rows: calc(44 * var(--u)) minmax(0, 1fr); }
 #hud { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: 0 calc(14 * var(--u)); background: var(--deep); color: #f3ecd8; --ro: #c5d2d3; }
 #hudName { font: 400 calc(23 * var(--u))/1 var(--f-head); white-space: nowrap; }
 #hudName small { font: 500 calc(13 * var(--u))/1 var(--f-body); margin-left: calc(8 * var(--u)); color: #c5d2d3; }
@@ -124,82 +133,61 @@ button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 #hudDeck b { font-size: calc(15 * var(--u)); color: #ffe08a; display: inline-block; min-width: 1.2em; }
 .mini { padding: calc(5 * var(--u)) calc(11 * var(--u)); border-radius: calc(5 * var(--u)); border: calc(1 * var(--u)) solid #55798a; font-size: calc(13 * var(--u)); white-space: nowrap; }
 .mini:hover { background: #245068; }
-#field { position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: calc(7 * var(--u)); padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)); min-height: 0; }
+#field { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(7 * var(--u)); padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)); min-height: 0; }
 
-/* 지도: 가운데가 산, 바깥이 바다 */
-#map { position: relative; display: grid; border: calc(1 * var(--u)) solid var(--sandD); border-radius: calc(5 * var(--u)); overflow: hidden; background: #f6edd4; }
-#map.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.half { display: grid; grid-template-rows: calc(29 * var(--u)) repeat(6, calc(45 * var(--u))); min-width: 0; }
-.half.eum { grid-template-columns: calc(84 * var(--u)) repeat(5, minmax(0, 1fr)) calc(36 * var(--u)); } .half.yang { grid-template-columns: calc(36 * var(--u)) repeat(5, minmax(0, 1fr)) calc(84 * var(--u)); }
-.one .half.eum { grid-template-columns: calc(136 * var(--u)) repeat(5, minmax(0, 1fr)) calc(128 * var(--u)); } .one .half.yang { grid-template-columns: calc(128 * var(--u)) repeat(5, minmax(0, 1fr)) calc(136 * var(--u)); }
-.ridge { position: relative; grid-row: 1 / 8; grid-column: 7; background: #e9dbb2; overflow: hidden; } .yang .ridge { grid-column: 1; }
-.ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hd { display: flex; align-items: center; justify-content: center; gap: calc(3 * var(--u)); font-size: calc(15 * var(--u)); background: #efe3c0; }
-.hd .fl { width: calc(11 * var(--u)); height: calc(11 * var(--u)); margin-left: calc(3 * var(--u)); }
-.hd .el { font-size: calc(13 * var(--u)); }
-.cell { position: relative; display: grid; place-items: center; min-width: 0; border-top: calc(1 * var(--u)) solid rgba(160, 134, 74, .35); --l: 30%; --r: 30%; }
-.yang .p0 { --l: 20%; --r: 32%; } .yang .p1 { --l: 32%; --r: 46%; } .yang .p2 { --l: 46%; --r: 62%; } .yang .p3 { --l: 62%; --r: 80%; } .yang .p4 { --l: 80%; --r: 100%; }
-.eum .p0 { --r: 20%; --l: 32%; } .eum .p1 { --r: 32%; --l: 46%; } .eum .p2 { --r: 46%; --l: 62%; } .eum .p3 { --r: 62%; --l: 80%; } .eum .p4 { --r: 80%; --l: 100%; }
-.p0 { --i: 0; --w: 9%; } .p1 { --i: 1; --w: -9%; } .p2 { --i: 2; --w: 8%; } .p3 { --i: 3; --w: -6%; } .p4 { --i: 4; --w: 3%; }      /* --w: 물길이 위아래로 굽는 정도 */
-.bed { position: absolute; inset: 0 calc(-1 * var(--u)); clip-path: polygon(0 calc(50% - var(--l) / 2), 25% calc(50% - var(--l) * .375 - var(--r) * .125 + var(--w) * .7), 50% calc(50% - var(--l) / 4 - var(--r) / 4 + var(--w)), 75% calc(50% - var(--l) * .125 - var(--r) * .375 + var(--w) * .7), 100% calc(50% - var(--r) / 2),
-    100% calc(50% + var(--r) / 2), 75% calc(50% + var(--l) * .125 + var(--r) * .375 + var(--w) * .7), 50% calc(50% + var(--l) / 4 + var(--r) / 4 + var(--w)), 25% calc(50% + var(--l) * .375 + var(--r) * .125 + var(--w) * .7), 0 calc(50% + var(--l) / 2)); background: var(--sand); }
-.wa { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0) 0 calc(15 * var(--u)), rgba(255, 255, 255, .34) calc(17 * var(--u)) calc(18 * var(--u)), rgba(255, 255, 255, 0) calc(20 * var(--u)) calc(30 * var(--u))), linear-gradient(180deg, #5fb0d6, var(--wa1) 55%, #3d92c4); background-size: calc(30 * var(--u)) 100%, 100% 100%; transform: scaleX(0); transform-origin: 0 50%; transition: transform .24s linear; transition-delay: calc(var(--i) * .07s); }
-.eum .wa { transform-origin: 100% 50%; }
-.wet .wa { transform: none; animation: run 2.4s steps(15) infinite; } .eum .wet .wa { animation-direction: reverse; }
-@keyframes run { to { background-position: calc(30 * var(--u)) 0, 0 0; } }
-.cell > .on { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; }
-.cell .tile { width: calc(100% - calc(11 * var(--u))); max-width: calc(98 * var(--u)); height: calc(37 * var(--u)); font-size: calc(18 * var(--u)); }
-.cell:hover:not(:disabled) .tile { background: #fff; border-color: var(--az); }
-.cell.dry .tile { border-color: var(--seal); border-style: dashed; border-bottom-style: solid; }
-.cell.sel .tile { box-shadow: 0 0 0 calc(3 * var(--u)) var(--goldL), 0 0 0 calc(4 * var(--u)) #8d5a12; }
-.cell.free::after { content: ""; position: absolute; inset: calc(4 * var(--u)) calc(5 * var(--u)); border: calc(1.5 * var(--u)) dashed rgba(93, 75, 32, .45); border-radius: calc(6 * var(--u)); }
-.cell.free:hover::after { border-color: var(--az); background: rgba(255, 255, 255, .6); }
-.cell.aim::after, .pond.aim::after, .gs.aim::after { content: ""; position: absolute; inset: calc(3 * var(--u)) calc(4 * var(--u)); border: calc(3 * var(--u)) solid #d99a17; border-radius: calc(7 * var(--u)); background: rgba(255, 236, 170, .5); animation: aim .7s ease-in-out infinite alternate; pointer-events: none; }
-.pond.aim::after, .gs.aim::after { inset: calc(-3 * var(--u)); background: none; border-radius: inherit; }
+/* 바닥: 실제로 놓인 묶음만 있다. 강(같은 경)과 못(같은 오행)이 놓인 차례대로 늘어선다. 다 찬 묶음은 물빛, 덜 된 묶음은 붉은 점선 */
+#table { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: stretch; gap: calc(14 * var(--u)) calc(9 * var(--u)); min-height: 0; padding: calc(15 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); overflow-y: auto; border: calc(1 * var(--u)) solid var(--sandD); border-radius: calc(5 * var(--u)); background: repeating-linear-gradient(96deg, rgba(160, 134, 74, 0) 0 calc(22 * var(--u)), rgba(160, 134, 74, .07) calc(23 * var(--u)) calc(24 * var(--u))), #f6edd4; }
+.meld { position: relative; display: grid; grid-template-columns: auto minmax(0, auto); align-items: center; gap: calc(2 * var(--u)) calc(7 * var(--u)); max-width: 100%; padding: calc(5 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)); border: calc(2 * var(--u)) solid var(--sandD); border-radius: calc(9 * var(--u)); background: var(--sand); }
+.meld.wet { background: linear-gradient(180deg, #b3dcec, #7cbcdb); border-color: #2b6f98; }
+.meld.dry { border-color: var(--seal); border-style: dashed; background: #f1e5c3; }
+.mh { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1 * var(--u)); min-width: calc(32 * var(--u)); font-size: calc(19 * var(--u)); --ro: #123a52; }
+.mh small { font-size: calc(11 * var(--u)); font-weight: 600; line-height: 1.1; color: #123a52; } .mh .fl { width: calc(11 * var(--u)); height: calc(11 * var(--u)); } .mh.q small { color: var(--ink2); font-weight: 500; }
+.mtl { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); min-width: 0; }
+.meld .tile { width: calc(62 * var(--u)); height: calc(54 * var(--u)); font-size: calc(19 * var(--u)); gap: calc(1 * var(--u)); touch-action: none; } .meld .tile.l3 { font-size: calc(17 * var(--u)); }
+.meld .tile .c i { font-size: calc(10 * var(--u)); } .meld .mk { font-size: calc(10 * var(--u)); gap: calc(2 * var(--u)); }
+.ms { position: absolute; right: calc(7 * var(--u)); top: calc(-12 * var(--u)); z-index: 2; padding: calc(2 * var(--u)) calc(7 * var(--u)); border-radius: calc(999 * var(--u)); background: var(--seal); color: #fff; font: 600 calc(11.5 * var(--u))/1 var(--f-body); font-style: normal; white-space: nowrap; }
+.ms.ok { display: none; }
+.memo { grid-column: 1 / -1; margin: calc(4 * var(--u)) 0 calc(1 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; line-height: 1.3; color: #0f3349; --ro: #0f3349; }
+.meld.free { cursor: pointer; } .meld.free:hover, .meld.over, .newm.over { box-shadow: 0 0 0 calc(3 * var(--u)) var(--az); }
+.meld.aim::after, .newm.aim::after, .gs.aim::after { content: ""; position: absolute; inset: calc(-4 * var(--u)); border: calc(3 * var(--u)) solid #d99a17; border-radius: calc(11 * var(--u)); animation: aim .7s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes aim { to { border-color: #ffd866; } }
-.cell.over::after { border: calc(2.5 * var(--u)) solid var(--az); background: rgba(255, 255, 255, .75); }
-.sea { position: relative; display: flex; align-items: center; justify-content: center; gap: calc(7 * var(--u)); border-top: calc(1 * var(--u)) solid rgba(255, 255, 255, .5); background: #cfe2ea; font-size: calc(17 * var(--u)); }
-.sea .rn { font-size: calc(13.5 * var(--u)); color: #28556f; --ro: #28556f; }
-.one .sea { font-size: calc(20 * var(--u)); gap: calc(12 * var(--u)); } .one .sea .rn { font-size: calc(16 * var(--u)); }
-.sea.wet { background: #22638f; color: #fff; --ro: #e8f3f8; } .sea.wet .rn { color: #d3eaf5; --ro: #d3eaf5; }
-.sea:not([data-need=""]) .rn { display: none; }
-.sea:not([data-need=""])::after { content: attr(data-need); font: 600 calc(11.5 * var(--u))/1.2 var(--f-body); color: var(--seal); }
-.boat { position: absolute; z-index: 5; left: 50%; top: 50%; width: calc(34 * var(--u)); height: calc(22 * var(--u)); margin: calc(-13 * var(--u)) 0 0 calc(-17 * var(--u)); opacity: 0; pointer-events: none; }
-.boat .b0 { fill: #7a4b1f; stroke: #2a1808; } .boat .b1 { stroke: #2a1808; stroke-width: 1.4; } .boat .b2 { fill: #fbf6e6; stroke: #6b5a35; stroke-width: .8; }
-.sea.full { background: #174c72; }
-
-/* 못과 수문 */
-#low { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: calc(8 * var(--u)); height: calc(123 * var(--u)); }
-#low.gated { grid-template-columns: repeat(5, minmax(0, 1fr)) calc(204 * var(--u)); }
-.pond { position: relative; display: grid; grid-template-rows: calc(30 * var(--u)) minmax(0, 1fr); min-width: 0; padding: calc(1 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--sandD); border-radius: calc(24 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)) calc(32 * var(--u)) / calc(22 * var(--u)) calc(26 * var(--u)) calc(28 * var(--u)) calc(24 * var(--u)); background: radial-gradient(ellipse at 50% 60%, #efe3c0, var(--sand)); transition: background .3s; }
-.pond.wet { background: radial-gradient(ellipse at 50% 60%, #9bd2e8, #5aa9cf); border-color: #2b6f98; }
-.pond.dry { border-color: var(--seal); border-style: dashed; }
-.pond.free { border-color: #8f7434; } .pond.free .pt:hover, .pond.over { background: rgba(255, 255, 255, .5); }
-.pond.over { border-color: var(--az); }
-.pt { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); font-size: calc(17 * var(--u)); border-radius: calc(20 * var(--u)); }
-.pt em { font-style: normal; font-size: calc(12 * var(--u)); font-weight: 500; color: var(--ink2); } .pond.dry .pt em { color: var(--seal); font-weight: 600; } .pond.wet .pt { --ro: #123a52; } .pond.wet .pt em { color: #123a52; font-weight: 600; }
-.in { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(3 * var(--u)) calc(4 * var(--u)); min-height: 0; }
-.in .tile { height: calc(39 * var(--u)); padding: 0 calc(6 * var(--u)); font-size: calc(18 * var(--u)); }
-.in.n2 .tile { height: calc(38 * var(--u)); padding: 0 calc(3 * var(--u)); font-size: calc(15.5 * var(--u)); }
-.in.n3, .in.n4 { gap: calc(2 * var(--u)) calc(3 * var(--u)); } .in.n3 .tile, .in.n4 .tile { height: calc(26 * var(--u)); padding: 0 calc(2 * var(--u)); font-size: calc(12.5 * var(--u)); border-bottom-width: calc(1 * var(--u)); } .in.n4 .tile { font-size: calc(11.5 * var(--u)); padding: 0 calc(1 * var(--u)); }
-.gated .in .tile { padding: 0 calc(4 * var(--u)); font-size: calc(16 * var(--u)); } .gated .in.n2 .tile { padding: 0 calc(2 * var(--u)); font-size: calc(14.5 * var(--u)); } .gated .in.n3 .tile { font-size: calc(12.5 * var(--u)); } .gated .in.n4 .tile { font-size: calc(11 * var(--u)); padding: 0 calc(1 * var(--u)); }
-#gate { display: grid; grid-template-columns: calc(42 * var(--u)) minmax(0, 1fr); grid-template-rows: calc(28 * var(--u)) repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--u)) calc(7 * var(--u)); padding: calc(3 * var(--u)) calc(7 * var(--u)) calc(6 * var(--u)); background: #eadcb8; border: calc(2 * var(--u)) solid #7a5a35; border-radius: calc(5 * var(--u)); min-width: 0; }
-.gate { width: calc(42 * var(--u)); height: calc(28 * var(--u)); }
+.meld.tip { box-shadow: 0 0 0 calc(4 * var(--u)) var(--goldL); animation: glow 1s ease-in-out infinite alternate; }
+.meld.still { opacity: .32; }
+/* 상대가 방금 건드린 패(주황 테)와 패가 떠난 자리(빈 윤곽) */
+.tile.mv { box-shadow: 0 0 0 calc(2.5 * var(--u)) #e0761c; }
+.meld .tile.was { border: calc(1.5 * var(--u)) dashed #7a6a45; background: rgba(255, 255, 255, .18); color: #5d4f30; font: 500 calc(11.5 * var(--u))/1.1 var(--f-body); white-space: normal; text-align: center; }
+.newm { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); min-width: calc(112 * var(--u)); min-height: calc(68 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) dashed rgba(93, 75, 32, .5); border-radius: calc(9 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; color: var(--ink2); }
+.newm small { font-size: calc(11.5 * var(--u)); font-weight: 400; } .newm:disabled { opacity: .5; }
+.newm.free { border-color: var(--az); color: var(--ink); background: rgba(255, 255, 255, .6); } .newm.free:hover { background: #fff; }
+#table .none { align-self: center; margin: 0 calc(8 * var(--u)); color: var(--ink2); }
+#table.few .meld .tile { width: calc(74 * var(--u)); height: calc(62 * var(--u)); font-size: calc(22 * var(--u)); } #table.few .meld .tile.l3 { font-size: calc(19 * var(--u)); } #table.few .meld .tile .c i { font-size: calc(10.5 * var(--u)); } #table.few .meld .mk { font-size: calc(11 * var(--u)); } #table.few .mh { font-size: calc(22 * var(--u)); min-width: calc(38 * var(--u)); } #table.few .mh small { font-size: calc(12 * var(--u)); } #table.few .newm { min-height: calc(76 * var(--u)); }
+#table.some .meld .tile { width: calc(56 * var(--u)); height: calc(50 * var(--u)); font-size: calc(17.5 * var(--u)); } #table.some .meld .tile.l3 { font-size: calc(15.5 * var(--u)); }
+#table.many { gap: calc(14 * var(--u)) calc(7 * var(--u)); } #table.many .meld { padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); gap: calc(2 * var(--u)) calc(5 * var(--u)); } #table.many .mh { min-width: calc(28 * var(--u)); font-size: calc(17 * var(--u)); } #table.many .mtl { gap: calc(3 * var(--u)); }
+#table.many .meld .tile { width: calc(49 * var(--u)); height: calc(43 * var(--u)); font-size: calc(15 * var(--u)); border-bottom-width: calc(2 * var(--u)); } #table.many .meld .tile.l3 { font-size: calc(13.5 * var(--u)); } #table.many .meld .tile .c i { font-size: calc(9.5 * var(--u)); } #table.many .meld .mk { font-size: calc(9.5 * var(--u)); gap: calc(1 * var(--u)); } #table.many .mk .fl { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+#table.many .newm { min-height: calc(55 * var(--u)); min-width: calc(96 * var(--u)); font-size: calc(13 * var(--u)); }
+#table.tiny { gap: calc(14 * var(--u)) calc(6 * var(--u)); } #table.tiny .meld { padding: calc(4 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); gap: calc(2 * var(--u)) calc(4 * var(--u)); } #table.tiny .mh { min-width: calc(25 * var(--u)); font-size: calc(15.5 * var(--u)); } #table.tiny .mh small { font-size: calc(10.5 * var(--u)); } #table.tiny .mtl { gap: calc(3 * var(--u)); }
+#table.tiny .meld .tile { width: calc(44 * var(--u)); height: calc(39 * var(--u)); font-size: calc(13.5 * var(--u)); border-bottom-width: calc(2 * var(--u)); } #table.tiny .meld .tile.l3 { font-size: calc(12.5 * var(--u)); } #table.tiny .meld .tile .c i { font-size: calc(9.5 * var(--u)); } #table.tiny .meld .mk { font-size: calc(9.5 * var(--u)); gap: calc(1 * var(--u)); letter-spacing: -.03em; } #table.tiny .mk .fl { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+#table.tiny .newm { min-height: calc(50 * var(--u)); min-width: calc(90 * var(--u)); font-size: calc(13 * var(--u)); }
+#table.flood .meld { background: linear-gradient(180deg, #b3dcec, #7cbcdb); border-color: #2b6f98; border-style: solid; }
+/* 수문: 바닥 끝에 한 줄로 */
+#gate { display: grid; grid-template-columns: calc(38 * var(--u)) calc(96 * var(--u)) calc(150 * var(--u)) calc(150 * var(--u)); align-items: center; gap: calc(6 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); background: #eadcb8; border: calc(2 * var(--u)) solid #7a5a35; border-radius: calc(7 * var(--u)); min-width: 0; }
+.gate { width: calc(38 * var(--u)); height: calc(26 * var(--u)); }
 .g0 { fill: #8b6a43; stroke: #3b2a16; } .g1 { fill: #b98f56; stroke: #3b2a16; } .g2 { fill: none; stroke: #6b4d28; stroke-width: 1.2; }
 .door { transition: transform .55s steps(6); } #gate.go .door { transform: translateY(calc(-17 * var(--u))); }
-.gh { display: flex; flex-direction: column; justify-content: center; line-height: 1.15; min-width: 0; } .gh b { font: 400 calc(16 * var(--u))/1 var(--f-head); } .gh small { font-size: calc(11 * var(--u)); color: var(--ink2); white-space: nowrap; }
-.gs { position: relative; grid-column: 1 / 3; display: flex; align-items: center; gap: calc(5 * var(--u)); padding: 0 calc(4 * var(--u)) 0 calc(6 * var(--u)); font-size: calc(16 * var(--u)); border-radius: calc(5 * var(--u)); border: calc(1.5 * var(--u)) solid var(--seal); --ro: var(--seal); background: rgba(255, 255, 255, .35); } .gs.xi { border-color: var(--blue); --ro: var(--blue); }
-.gs > .sl { flex: 1; min-width: 0; height: calc(33 * var(--u)); display: grid; border: calc(1 * var(--u)) dashed currentColor; border-radius: calc(5 * var(--u)); } .gs .tile { height: 100%; font-size: calc(15 * var(--u)); border-bottom-width: calc(1 * var(--u)); }
+.gh { display: flex; flex-direction: column; justify-content: center; line-height: 1.15; min-width: 0; } .gh b { font: 400 calc(16 * var(--u))/1 var(--f-head); } .gh small { font-size: calc(11 * var(--u)); line-height: 1.15; color: var(--ink2); }
+.gs { position: relative; height: 100%; min-height: calc(44 * var(--u)); display: flex; align-items: center; gap: calc(5 * var(--u)); padding: 0 calc(4 * var(--u)) 0 calc(6 * var(--u)); font-size: calc(16 * var(--u)); border-radius: calc(5 * var(--u)); border: calc(1.5 * var(--u)) solid var(--seal); --ro: var(--seal); background: rgba(255, 255, 255, .35); } .gs.xi { border-color: var(--blue); --ro: var(--blue); }
+.gs > .sl { flex: 1; min-width: 0; height: calc(38 * var(--u)); display: grid; border: calc(1 * var(--u)) dashed currentColor; border-radius: calc(5 * var(--u)); } .gs .tile { height: 100%; font-size: calc(15 * var(--u)); border-bottom-width: calc(1 * var(--u)); }
 .gs.free:hover, .gs.over { background: #fff; }
 
 /* 말하는 줄과 단추 */
 #desk { min-height: 0; display: flex; flex-direction: column; gap: calc(5 * var(--u)); }
-#bar { display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: calc(45 * var(--u)); }
+#bar { display: grid; grid-template-rows: minmax(calc(40 * var(--u)), auto) auto; align-items: center; gap: calc(4 * var(--u)); }
+#bar.prac .say { font-size: calc(16 * var(--u)); font-weight: 500; }
 .say { margin: 0; flex: 1; min-width: 0; font-size: calc(14.5 * var(--u)); line-height: 1.38; }
 .say b { font-weight: 600; } .say.warn { color: #a3261b; font-weight: 500; font-size: calc(13.5 * var(--u)); } .say.news { font-size: calc(13.5 * var(--u)); }
 .say.q { display: flex; align-items: center; gap: calc(13 * var(--u)); } .cq { font-size: calc(21 * var(--u)); flex: none; max-width: 62%; } .cq .qt { margin: 0; gap: calc(1 * var(--u)); } .cq .ln { font-size: calc(17 * var(--u)); } .cq .src { font-size: calc(12.5 * var(--u)); } .cq.lg .ln { font-size: calc(15 * var(--u)); } .cm { font-size: calc(13 * var(--u)); line-height: 1.38; }
 .rs { font-weight: 500; } .rs em, .mn em { font-style: normal; font-weight: 600; } .k0, .k1 { color: var(--seal); } .k2, .k3 { color: var(--blue); }
-.btns { display: flex; gap: calc(6 * var(--u)); align-items: center; flex: none; }
+.btns { display: flex; gap: calc(6 * var(--u)); align-items: center; justify-content: space-between; } .bl, .br { display: flex; gap: calc(6 * var(--u)); align-items: center; }
 .big { background: var(--deep); color: #fff; border-radius: calc(6 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); font: 600 calc(14.5 * var(--u))/1.2 var(--f-body); white-space: nowrap; }
 .big:hover:not(:disabled) { background: #26566f; }
 .big.ghost { background: rgba(255, 255, 255, .75); color: var(--ink); box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ink2); }
@@ -212,14 +200,13 @@ button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 #tray { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: calc(6 * var(--u)); align-content: center; justify-content: center; height: calc(138 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)); border-radius: calc(7 * var(--u)); background: linear-gradient(180deg, #1d4458, #15323f); box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--gold), inset 0 0 0 calc(4 * var(--u)) #15323f; }
 #tray .tile { height: calc(60 * var(--u)); font-size: calc(23 * var(--u)); gap: calc(1 * var(--u)); touch-action: none; }
 #tray .tile .c i { font-size: calc(10.5 * var(--u)); }
-.mk { display: inline-flex; align-items: center; gap: calc(3 * var(--u)); font-size: calc(10.5 * var(--u)); line-height: 1.1; font-weight: 500; color: #3a4a55; } .mk .fl { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
+.mk { display: inline-flex; align-items: center; gap: calc(3 * var(--u)); font-size: calc(10.5 * var(--u)); line-height: 1.1; font-weight: 500; color: #3a4a55; } .mk .fl { width: calc(9 * var(--u)); height: calc(9 * var(--u)); } .mk b { font-weight: 700; color: #1b2d38; margin-right: calc(1 * var(--u)); }
 #tray .tile.op { font-size: calc(19.5 * var(--u)); } #tray .tile.op .c i { font-size: calc(10 * var(--u)); }
 #tray.r1 .tile { height: calc(78 * var(--u)); font-size: calc(27 * var(--u)); } #tray.r1 .tile.op { font-size: calc(24 * var(--u)); } #tray.r1 .mk { font-size: calc(12 * var(--u)); } #tray.r1 .tile .c i { font-size: calc(11.5 * var(--u)); }
-#tray.r3 { gap: calc(4 * var(--u)); } #tray.r3 .tile { height: calc(40 * var(--u)); font-size: calc(17 * var(--u)); flex-direction: row; gap: calc(4 * var(--u)); } #tray.r3 .tile.op { font-size: calc(14.5 * var(--u)); gap: calc(2 * var(--u)); } #tray.r3 .tile.op.l3 { font-size: calc(13.5 * var(--u)); } #tray.r3 .tile .c i { font-size: calc(9.5 * var(--u)); } #tray.r3 .mk { flex-direction: column; gap: calc(1 * var(--u)); font-size: calc(9.5 * var(--u)); white-space: normal; width: 1.9em; }
+#tray.r3 { gap: calc(4 * var(--u)); } #tray.r3 .tile { height: calc(40 * var(--u)); font-size: calc(17 * var(--u)); flex-direction: row; gap: calc(4 * var(--u)); } #tray.r3 .tile.op { font-size: calc(14.5 * var(--u)); gap: calc(2 * var(--u)); } #tray.r3 .tile.op.l3 { font-size: calc(13.5 * var(--u)); } #tray.r3 .tile .c i { font-size: calc(9.5 * var(--u)); } #tray.r3 .mk { flex-direction: column; gap: calc(1 * var(--u)); font-size: calc(9.5 * var(--u)); white-space: normal; width: 1.9em; } #tray.r3 .mk .fl { display: none; }
 .tile.fresh::before { content: ""; position: absolute; right: calc(4 * var(--u)); top: calc(4 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--seal); }
 .none { grid-column: 1 / -1; margin: 0; text-align: center; color: #e6ecea; }
 .ju-float { font: 700 calc(18 * var(--u))/1.2 var(--f-han); color: var(--ink); text-shadow: 0 0 calc(5 * var(--u)) #fff, 0 0 calc(5 * var(--u)) #fff; }
-#map.flood .wa { transform: none; } #map.flood .sea { background: #174c72; color: #fff; --ro: #fff; } #map.flood .sea .rn { color: #fff; --ro: #fff; }
 
 /* 원문 한 줄 */
 .qt { display: flex; flex-direction: column; gap: calc(3 * var(--u)); margin-top: calc(8 * var(--u)); }
@@ -246,6 +233,7 @@ button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 #ovBody ol { margin: calc(9 * var(--u)) 0; padding-left: 1.5em; }
 #ovBody li { margin: calc(5 * var(--u)) 0; }
 #ovBody li .qt { margin: calc(5 * var(--u)) 0 calc(3 * var(--u)); }
+#ovBody .recap li { font-size: calc(15 * var(--u)); }
 #ovBody .row { margin-top: calc(14 * var(--u)); }
 .tabs { display: flex; gap: calc(6 * var(--u)); margin: calc(8 * var(--u)) 0; }
 .tabs button { padding: calc(6 * var(--u)) calc(17 * var(--u)); border-radius: calc(5 * var(--u)); border: calc(1.5 * var(--u)) solid var(--line); font-weight: 600; background: #fff; }
@@ -254,6 +242,7 @@ button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 .oh { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); font-size: calc(19 * var(--u)); padding: calc(3 * var(--u)) 0; border-radius: calc(4 * var(--u)); background: #efe3c0; }
 .om { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(21 * var(--u)); border-radius: calc(4 * var(--u)); background: #22638f; color: #fff; --ro: #e8f3f8; } .om small { font-size: calc(15 * var(--u)); color: #d3eaf5; --ro: #d3eaf5; }
 .ot { display: grid; place-items: center; font-size: calc(21 * var(--u)); min-height: calc(45 * var(--u)); color: var(--co); --ro: var(--co2); background: var(--po); border: calc(1 * var(--u)) solid var(--coL); border-radius: calc(5 * var(--u)); }
+.ot.on { background: #bfe1f0; border-color: #2b6f98; box-shadow: inset 0 0 0 calc(1 * var(--u)) #2b6f98; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(7 * var(--u)); }
 .rxc { background: #fff; border-radius: calc(5 * var(--u)); padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); } .rxc .hd { background: none; justify-content: flex-start; font-size: calc(18 * var(--u)); }
 #ovBody .four { display: flex; flex-wrap: wrap; gap: calc(3 * var(--u)) calc(12 * var(--u)); margin: calc(4 * var(--u)) 0 0; } .four .bu, .four .xi { display: inline-flex; gap: calc(6 * var(--u)); font-size: calc(16.5 * var(--u)); } .four .bu { --ro: var(--seal); } .four .xi { --ro: var(--blue); }
@@ -270,7 +259,6 @@ button.tile:hover:not(:disabled) { background: #fff; border-color: var(--az); }
 body.kb :focus-visible { outline: calc(3 * var(--u)) solid #e0761c; outline-offset: calc(2 * var(--u)); z-index: 4; }
 :focus { outline: none; }
 .padc { outline: calc(4 * var(--u)) solid #e0761c !important; outline-offset: calc(2 * var(--u)); z-index: 4; }
-body.kb .cell:focus-visible, .cell.padc { outline-offset: calc(-4 * var(--u)); }
 #hud .padc, #hud :focus-visible, #tray .padc, body.kb #tray :focus-visible { outline-color: #ffb84d !important; }
 
 /* ---------- 좁은 창 · 휴대폰: 음경 지도 밑에 양경 지도, 못은 줄로. 말하는 줄과 내 패는 늘 밑에 붙어 있다 ---------- */
@@ -285,31 +273,25 @@ body.kb .cell:focus-visible, .cell.padc { outline-offset: calc(-4 * var(--u)); }
   .mapc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(1 * var(--u)) calc(9 * var(--u)); align-items: baseline; padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u)); box-shadow: inset 0 0 0 calc(2 * var(--u)) #fff, inset 0 0 0 calc(3 * var(--u)) var(--coL), 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(9, 38, 58, .2); }
   .mapc b { font-size: calc(24 * var(--u)); } .mapc .ss { grid-row: 1; grid-column: 3; margin: 0; align-self: center; } .mapc .eq { grid-column: 1 / 4; margin: 0; } .mapc .rec { grid-column: 1 / 4; }
   .opts { margin: 0 calc(-14 * var(--u)) calc(-16 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); } .opts .plat { position: static; margin-top: calc(8 * var(--u)); }
-  #scrGame { grid-template-rows: calc(44 * var(--u)) auto; align-content: start; }
+  #scrGame { height: auto; min-height: 100vh; grid-template-rows: calc(44 * var(--u)) auto; align-content: start; }
   #hud { position: sticky; top: 0; z-index: 8; padding: 0 calc(8 * var(--u)); gap: calc(7 * var(--u)); }
   #hudName { font-size: calc(18 * var(--u)); } #hudName small, #hudDeck small, #hudFoe .bk { display: none; }
   #hudFoe { margin-left: 0; padding: calc(1 * var(--u)) calc(11 * var(--u)) calc(1 * var(--u)) calc(3 * var(--u)); gap: calc(5 * var(--u)); height: calc(36 * var(--u)); } .foe { width: calc(29 * var(--u)); height: calc(29 * var(--u)); } #hudFoe b { font-size: calc(12.5 * var(--u)); } #hudFoe small { font-size: calc(11.5 * var(--u)); }
   #hudDeck { padding: calc(4 * var(--u)) 0 calc(4 * var(--u)) calc(23 * var(--u)); } #hudDeck::before { left: calc(1 * var(--u)); }
   .mini { padding: calc(6 * var(--u)) calc(7 * var(--u)); font-size: calc(12 * var(--u)); }
   #field { grid-template-rows: auto; align-content: start; gap: calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(6 * var(--u)) 0; }
-  #map.both { grid-template-columns: minmax(0, 1fr); } .both .half.yang { border-top: calc(2 * var(--u)) solid var(--gold); }
-  .half { grid-template-rows: calc(26 * var(--u)) repeat(6, calc(36 * var(--u))); } .one .half { grid-template-rows: calc(27 * var(--u)) repeat(6, calc(42 * var(--u))); }
-  .half.eum, .one .half.eum { grid-template-columns: calc(60 * var(--u)) repeat(5, minmax(0, 1fr)) calc(20 * var(--u)); } .half.yang, .one .half.yang { grid-template-columns: calc(20 * var(--u)) repeat(5, minmax(0, 1fr)) calc(60 * var(--u)); }
-  .hd { font-size: calc(13.5 * var(--u)); gap: calc(2 * var(--u)); } .hd .fl { width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(1 * var(--u)); } .hd .el { font-size: calc(12 * var(--u)); }
-  .cell .tile { width: calc(100% - calc(4 * var(--u))); height: calc(31 * var(--u)); font-size: calc(14 * var(--u)); border-bottom-width: calc(2 * var(--u)); border-radius: calc(5 * var(--u)); touch-action: pan-y; } .one .cell .tile { height: calc(35 * var(--u)); font-size: calc(15.5 * var(--u)); }
-  .cell.free::after { inset: calc(2 * var(--u)) calc(2 * var(--u)); }
-  .sea, .one .sea { font-size: calc(14 * var(--u)); gap: calc(3 * var(--u)); } .sea .rn, .one .sea .rn { font-size: calc(11.5 * var(--u)); } .sea:not([data-need=""])::after { font-size: calc(10.5 * var(--u)); }
-  #low, #low.gated { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: calc(4 * var(--u)); height: auto; }
-  .pond { grid-template-columns: calc(86 * var(--u)) minmax(0, 1fr); grid-template-rows: auto; align-items: stretch; min-height: calc(38 * var(--u)); padding: calc(1 * var(--u)) calc(5 * var(--u)) calc(1 * var(--u)) calc(6 * var(--u)); border-radius: calc(17 * var(--u)) calc(19 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); }
-  .pt { font-size: calc(15.5 * var(--u)); gap: calc(4 * var(--u)); justify-content: flex-start; } .pt em { font-size: calc(11.5 * var(--u)); }
-  .in { justify-content: flex-start; align-content: center; gap: calc(2 * var(--u)) calc(3 * var(--u)); } .in .tile, .in.n2 .tile, .in.n3 .tile, .gated .in .tile, .gated .in.n2 .tile, .gated .in.n3 .tile { height: calc(31 * var(--u)); padding: 0 calc(3 * var(--u)); font-size: calc(14 * var(--u)); border-bottom-width: calc(2 * var(--u)); touch-action: pan-y; }
-  #gate { grid-template-columns: calc(78 * var(--u)) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: calc(38 * var(--u)); align-items: center; gap: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); } .gate { display: none; } .gh b { font-size: calc(15 * var(--u)); } .gh small { white-space: normal; font-size: calc(10 * var(--u)); line-height: 1.1; }
-  .gs { grid-column: auto; height: 100%; padding: 0 calc(3 * var(--u)) 0 calc(4 * var(--u)); gap: calc(3 * var(--u)); font-size: calc(14.5 * var(--u)); } .gs > .sl { height: calc(32 * var(--u)); } .gs .tile { font-size: calc(13.5 * var(--u)); }
+  #table { flex-direction: column; flex-wrap: nowrap; align-items: stretch; overflow: visible; gap: calc(14 * var(--u)); padding: calc(15 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u)); }
+  .meld, #table.many .meld { grid-template-columns: calc(38 * var(--u)) minmax(0, 1fr); gap: calc(2 * var(--u)) calc(5 * var(--u)); padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u)); } .mh, #table.many .mh { min-width: 0; font-size: calc(17 * var(--u)); } .mtl, #table.many .mtl { gap: calc(3 * var(--u)); }
+  .meld .tile, #table.some .meld .tile, #table.many .meld .tile { width: calc((100% - calc(12 * var(--u))) / 5); height: calc(46 * var(--u)); font-size: calc(16 * var(--u)); border-bottom-width: calc(2 * var(--u)); border-radius: calc(5 * var(--u)); touch-action: pan-y; } .meld .tile.l3, #table.some .meld .tile.l3, #table.many .meld .tile.l3 { font-size: calc(14 * var(--u)); }
+  .meld .tile .c i, #table.many .meld .tile .c i { font-size: calc(9.5 * var(--u)); } .meld .mk, #table.many .meld .mk { font-size: calc(9.5 * var(--u)); gap: calc(1 * var(--u)); letter-spacing: -.03em; }
+  .memo { font-size: calc(13 * var(--u)); }
+  .newm, #table.many .newm { flex-direction: row; gap: calc(8 * var(--u)); min-height: calc(46 * var(--u)); font-size: calc(13.5 * var(--u)); }
+  #gate { grid-template-columns: calc(78 * var(--u)) minmax(0, 1fr) minmax(0, 1fr); gap: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); } .gate { display: none; } .gh b { font-size: calc(15 * var(--u)); } .gh small { font-size: calc(10 * var(--u)); line-height: 1.1; }
+  .gs { padding: 0 calc(3 * var(--u)) 0 calc(4 * var(--u)); gap: calc(3 * var(--u)); font-size: calc(14.5 * var(--u)); min-height: calc(40 * var(--u)); } .gs > .sl { height: calc(34 * var(--u)); } .gs .tile { font-size: calc(13.5 * var(--u)); }
   #desk { position: sticky; bottom: 0; z-index: 7; margin: 0 calc(-6 * var(--u)); padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); gap: calc(5 * var(--u)); background: var(--bg2); border-top: calc(2 * var(--u)) solid var(--gold); }
-  #bar { flex-direction: column; align-items: stretch; gap: calc(5 * var(--u)); min-height: 0; }
+  #bar { grid-template-rows: auto auto; gap: calc(5 * var(--u)); } #bar.prac .say { font-size: calc(14 * var(--u)); }
   .say, .say.news, .say.warn { font-size: calc(13 * var(--u)); line-height: 1.32; min-height: calc(35 * var(--u)); } .say.q { gap: calc(9 * var(--u)); } .cq { font-size: calc(18 * var(--u)); } .cq .ln { font-size: calc(14.5 * var(--u)); } .cm { font-size: calc(12 * var(--u)); line-height: 1.3; }
-  .btns { gap: calc(5 * var(--u)); } .btns .help { padding: calc(9 * var(--u)) calc(7 * var(--u)); font-size: calc(12.5 * var(--u)); } .btns .big { flex: 1; padding: calc(10 * var(--u)) calc(6 * var(--u)); font-size: calc(13.5 * var(--u)); }
-  .btns:has([data-act="peek"]) [data-act="sort"] { display: none; }
+  .btns { flex-direction: column; align-items: stretch; gap: calc(5 * var(--u)); } .bl, .br { gap: calc(5 * var(--u)); } .btns .help { flex: 1; padding: calc(9 * var(--u)) calc(4 * var(--u)); font-size: calc(12.5 * var(--u)); } .btns .big { flex: 1.4; padding: calc(10 * var(--u)) calc(6 * var(--u)); font-size: calc(13.5 * var(--u)); }
   #tray, #tray.r3 { grid-template-columns: repeat(7, minmax(0, 1fr)); height: auto; min-height: calc(57 * var(--u)); max-height: calc(158 * var(--u)); overflow-y: auto; gap: calc(4 * var(--u)); padding: calc(5 * var(--u)); align-content: start; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--gold); }
   #tray .tile, #tray.r1 .tile, #tray.r3 .tile { height: calc(47 * var(--u)); font-size: calc(17 * var(--u)); gap: 0; border-radius: calc(5 * var(--u)); border-bottom-width: calc(2 * var(--u)); flex-direction: column; } #tray .tile.op, #tray.r1 .tile.op, #tray.r3 .tile.op { font-size: calc(14.5 * var(--u)); }
   #tray .tile.l3, #tray.r1 .tile.l3, #tray.r3 .tile.l3, #tray.r3 .tile.op.l3 { font-size: calc(14.5 * var(--u)); }
@@ -322,41 +304,38 @@ body.kb .cell:focus-visible, .cell.padc { outline-offset: calc(-4 * var(--u)); }
   .ln { font-size: calc(20 * var(--u)); } .ln .c i { font-size: calc(10.5 * var(--u)); }
   .stars { gap: calc(14 * var(--u)); } .stars small { font-size: calc(11.5 * var(--u)); text-align: center; }
 }
-@media (max-width: 480px) { #hudName { display: none; } }
+/* 휴대폰만큼 좁힌 창에는 글쇠 표시를 둘 자리가 없다 */
+@media (max-width: 480px) { #hudName { display: none; } #hud { gap: calc(5 * var(--u)); padding: 0 calc(6 * var(--u)); } .mini { padding: calc(6 * var(--u)) calc(6 * var(--u)); font-size: calc(11.5 * var(--u)); } #hud .keyonly, #bar .keyonly { display: none; } }
 @media (max-width: 374px) {
-  .half.eum, .one .half.eum { grid-template-columns: calc(56 * var(--u)) repeat(5, minmax(0, 1fr)) calc(12 * var(--u)); } .half.yang, .one .half.yang { grid-template-columns: calc(12 * var(--u)) repeat(5, minmax(0, 1fr)) calc(56 * var(--u)); }
-  .cell .tile { font-size: calc(13.5 * var(--u)); } .one .cell .tile { font-size: calc(14.5 * var(--u)); } .hd { font-size: calc(12.5 * var(--u)); } .hd .el { font-size: calc(11 * var(--u)); }
-  .btns { gap: calc(4 * var(--u)); } .btns .help { padding: calc(9 * var(--u)) calc(5 * var(--u)); font-size: calc(12 * var(--u)); } .btns .big { font-size: calc(12.5 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); }
+  .meld .tile, #table.some .meld .tile, #table.many .meld .tile { font-size: calc(14.5 * var(--u)); } .meld .tile.l3, #table.some .meld .tile.l3, #table.many .meld .tile.l3 { font-size: calc(12.5 * var(--u)); }
+  .bl, .br { gap: calc(4 * var(--u)); } .btns .help { padding: calc(9 * var(--u)) calc(2 * var(--u)); font-size: calc(12 * var(--u)); } .btns .big { font-size: calc(12.5 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   #tray, #tray.r3 { grid-template-columns: repeat(6, minmax(0, 1fr)); } #tray .tile.op, #tray.r1 .tile.op, #tray.r3 .tile.op { font-size: calc(14 * var(--u)); } #tray .tile.l3, #tray.r1 .tile.l3, #tray.r3 .tile.l3, #tray.r3 .tile.op.l3 { font-size: calc(14 * var(--u)); }
-  .gs .tile { font-size: calc(12.5 * var(--u)); }
+  .gs .tile { font-size: calc(12.5 * var(--u)); } .gs .tile.l3 { font-size: calc(11 * var(--u)); letter-spacing: -.03em; } #hudFoe b small { display: none; }
   .os { grid-template-columns: calc(52 * var(--u)) repeat(5, minmax(0, 1fr)); } .ot.l3 { font-size: calc(12.5 * var(--u)); }
 }
-/* 눕힌 휴대폰: 지도 둘이 나란히, 내 패는 한 줄 */
+/* 눕힌 휴대폰: 묶음은 작게, 내 패는 한 줄 */
 @media (max-height: 559px) and (min-width: 560px) {
   #scrTitle { display: grid; grid-template-columns: calc(240 * var(--u)) minmax(0, 1fr); } #hero { position: sticky; top: 0; height: 100vh; border-bottom: 0; border-right: calc(2 * var(--u)) solid var(--gold); } #hero svg { height: 100%; aspect-ratio: auto; }
   #front { display: block; padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); } #front header { max-width: none; } h1 { font-size: calc(40 * var(--u)); } .lead { font-size: calc(14 * var(--u)); } #motto { position: static; margin-top: calc(6 * var(--u)); } #motto .qt { align-items: flex-start; } #motto .mean { max-width: none; text-align: left; } #motto .ln { font-size: calc(17 * var(--u)); }
   #maps { grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)); margin: calc(10 * var(--u)) 0; } .mapc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(1 * var(--u)) calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); } .mapc b { font-size: calc(21 * var(--u)); } .mapc > small { grid-row: 2; } .mapc .ss { grid-row: 1; grid-column: 2; margin: 0; } .mapc .ss .star { width: calc(16 * var(--u)); height: calc(16 * var(--u)); } .mapc .eq, .mapc .rec { grid-column: 1 / 3; margin: 0; }
   .opts { margin: 0 calc(-16 * var(--u)) calc(-14 * var(--u)); padding: calc(9 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)); } .opts .plat { position: static; margin-top: calc(8 * var(--u)); }
-  #scrGame { grid-template-rows: calc(38 * var(--u)) auto; min-height: 0; } #hud { position: static; padding: 0 calc(12 * var(--u)); } #hudFoe { height: calc(33 * var(--u)); }
+  #scrGame { height: auto; grid-template-rows: calc(38 * var(--u)) auto; min-height: 0; } #hud { position: static; padding: 0 calc(12 * var(--u)); } #hudFoe { height: calc(33 * var(--u)); }
   #field { grid-template-rows: auto; align-content: start; gap: calc(5 * var(--u)); padding: calc(5 * var(--u)) calc(10 * var(--u)) 0; }
-  #map.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .both .half.yang { border-top: 0; }
-  .half, .one .half { grid-template-rows: calc(25 * var(--u)) repeat(6, calc(32 * var(--u))); }
-  .half.eum { grid-template-columns: calc(58 * var(--u)) repeat(5, minmax(0, 1fr)) calc(18 * var(--u)); } .half.yang { grid-template-columns: calc(18 * var(--u)) repeat(5, minmax(0, 1fr)) calc(58 * var(--u)); } .one .half.eum { grid-template-columns: calc(96 * var(--u)) repeat(5, minmax(0, 1fr)) calc(80 * var(--u)); } .one .half.yang { grid-template-columns: calc(80 * var(--u)) repeat(5, minmax(0, 1fr)) calc(96 * var(--u)); }
-  .hd { font-size: calc(13 * var(--u)); } .cell .tile, .one .cell .tile { width: calc(100% - calc(5 * var(--u))); height: calc(28 * var(--u)); font-size: calc(13.5 * var(--u)); border-bottom-width: calc(1 * var(--u)); border-radius: calc(4 * var(--u)); touch-action: pan-y; } .one .cell .tile { max-width: calc(92 * var(--u)); }
-  .sea { font-size: calc(13.5 * var(--u)); gap: calc(3 * var(--u)); } .sea .rn { font-size: calc(11.5 * var(--u)); } .one .sea { font-size: calc(16 * var(--u)); gap: calc(8 * var(--u)); } .one .sea .rn { font-size: calc(13 * var(--u)); }
-  #low { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; height: auto; gap: calc(5 * var(--u)); } #low.gated { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .pond { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(26 * var(--u)) minmax(calc(30 * var(--u)), auto); padding: 0 calc(4 * var(--u)) calc(3 * var(--u)); } .pt { justify-content: center; font-size: calc(14.5 * var(--u)); } .in { justify-content: center; } .in .tile, .in.n2 .tile, .in.n3 .tile, .gated .in .tile, .gated .in.n2 .tile, .gated .in.n3 .tile { height: calc(28 * var(--u)); font-size: calc(13 * var(--u)); padding: 0 calc(2 * var(--u)); border-bottom-width: calc(1 * var(--u)); touch-action: pan-y; }
-  #gate { grid-column: 1 / 6; grid-template-columns: calc(34 * var(--u)) calc(110 * var(--u)) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: calc(36 * var(--u)); align-items: center; } .gate { display: block; width: calc(34 * var(--u)); height: calc(23 * var(--u)); } .gs { grid-column: auto; height: 100%; } .gs > .sl { height: calc(30 * var(--u)); }
+  #table { flex-direction: row; flex-wrap: wrap; overflow: visible; gap: calc(14 * var(--u)) calc(6 * var(--u)); padding: calc(15 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)); }
+  .meld, #table.many .meld { grid-template-columns: auto minmax(0, auto); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); gap: calc(2 * var(--u)) calc(4 * var(--u)); } .mh, #table.many .mh { min-width: calc(26 * var(--u)); font-size: calc(16 * var(--u)); }
+  .meld .tile, #table.some .meld .tile, #table.many .meld .tile { width: calc(49 * var(--u)); height: calc(41 * var(--u)); font-size: calc(14.5 * var(--u)); border-bottom-width: calc(2 * var(--u)); border-radius: calc(5 * var(--u)); touch-action: pan-y; } .meld .tile.l3, #table.some .meld .tile.l3, #table.many .meld .tile.l3 { font-size: calc(13 * var(--u)); }
+  .newm, #table.many .newm { flex-direction: column; min-height: calc(51 * var(--u)); min-width: calc(96 * var(--u)); font-size: calc(13 * var(--u)); gap: calc(1 * var(--u)); }
+  #gate { grid-template-columns: calc(34 * var(--u)) calc(96 * var(--u)) calc(132 * var(--u)) calc(132 * var(--u)); } .gate { display: block; width: calc(34 * var(--u)); height: calc(23 * var(--u)); } .gs .tile.l3 { font-size: calc(13.5 * var(--u)); } .gs { min-height: calc(40 * var(--u)); } .gs > .sl { height: calc(34 * var(--u)); }
   #desk { position: sticky; bottom: 0; z-index: 7; margin: 0 calc(-10 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(5 * var(--u)); gap: calc(4 * var(--u)); background: var(--bg2); border-top: calc(2 * var(--u)) solid var(--gold); }
-  #bar { flex-direction: row; align-items: center; min-height: calc(34 * var(--u)); gap: calc(8 * var(--u)); } .say, .say.news, .say.warn { font-size: calc(12.5 * var(--u)); line-height: 1.3; min-height: 0; } .cq { font-size: calc(17 * var(--u)); } .cq .ln { font-size: calc(13.5 * var(--u)); } .cm { font-size: calc(11.5 * var(--u)); line-height: 1.25; }
-  .btns { gap: calc(5 * var(--u)); } .btns .help { padding: calc(7 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); } .btns .big { flex: none; padding: calc(8 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
+  #bar { grid-template-rows: auto auto; gap: calc(3 * var(--u)); } .say, .say.news, .say.warn { font-size: calc(12.5 * var(--u)); line-height: 1.3; min-height: 0; } .cq { font-size: calc(17 * var(--u)); } .cq .ln { font-size: calc(13.5 * var(--u)); } .cm { font-size: calc(11.5 * var(--u)); line-height: 1.25; }
+  .btns { flex-direction: row; align-items: center; gap: calc(5 * var(--u)); } .btns .help { flex: none; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); } .btns .big { flex: none; padding: calc(7 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
   #tray, #tray.r3 { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(calc(50 * var(--u)), calc(84 * var(--u))); justify-content: safe center; height: calc(54 * var(--u)); min-height: 0; max-height: none; overflow-x: auto; overflow-y: hidden; gap: calc(4 * var(--u)); padding: calc(4 * var(--u)) calc(5 * var(--u)); align-content: center; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--gold); }
   #tray .tile, #tray.r1 .tile, #tray.r3 .tile { height: calc(45 * var(--u)); font-size: calc(17 * var(--u)); gap: 0; border-radius: calc(5 * var(--u)); border-bottom-width: calc(2 * var(--u)); flex-direction: column; touch-action: pan-x; } #tray .tile.op, #tray.r1 .tile.op, #tray.r3 .tile.op { font-size: calc(14.5 * var(--u)); } #tray .tile.l3, #tray.r1 .tile.l3, #tray.r3 .tile.l3, #tray.r3 .tile.op.l3 { font-size: calc(15 * var(--u)); } #tray .tile.op.l3, #tray.r1 .tile.op.l3 { font-size: calc(14.5 * var(--u)); }
   #tray .tile .c i, #tray.r1 .tile .c i { font-size: calc(10 * var(--u)); } #tray .tile.op .c i { font-size: calc(9.5 * var(--u)); } #tray .mk, #tray.r1 .mk, #tray.r3 .mk { font-size: calc(9.5 * var(--u)); gap: calc(2 * var(--u)); flex-direction: row; width: auto; white-space: nowrap; }
   #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } #ovBody h2 { font-size: calc(24 * var(--u)); } .os { grid-template-columns: calc(104 * var(--u)) repeat(5, minmax(0, 1fr)); } .om { flex-direction: row; justify-content: space-between; padding: calc(1 * var(--u)) calc(8 * var(--u)); font-size: calc(16 * var(--u)); } .om small { font-size: calc(13 * var(--u)); } .ot { min-height: calc(34 * var(--u)); font-size: calc(16 * var(--u)); }
 }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .wa, .tile.tip, .cell.tip .tile, .cell.aim::after, .pond.aim::after, .gs.aim::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tile.tip, .meld.tip, .meld.aim::after, .newm.aim::after, .gs.aim::after { animation: none !important; } }
 
 </style>
 </head>
@@ -367,12 +346,13 @@ body.kb .cell:focus-visible, .cell.padc { outline-offset: calc(-4 * var(--u)); }
     <div id="front">
       <header>
         <h1>열두 물길</h1>
-        <p class="lead">혈 이름이 적힌 패를 제 강의 제 자리에 이어 놓거나 제 오행의 못에 모은다. 놓인 패를 이리저리 옮겨 가며 상대보다 먼저 다 놓는다.</p>
+        <p class="lead"><b>바닥 패를 다시 짜서 손 비우기.</b> 혈 이름이 적힌 패를 같은 경끼리 이어 강으로, 같은 오행끼리 모아 못으로 낸다. 바닥에 놓인 묶음은 풀어서 다시 짤 수 있다.</p>
       </header>
       <div id="motto"></div>
+      <div id="pracRow" class="pracrow"></div>
       <ol id="maps" aria-label="판 고르기"></ol>
       <div class="opts">
-        <div class="row"><button class="pill" id="btnGuide" data-act="guide" data-k="guide"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="table" data-k="table">오수혈 표<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+        <div class="row"><button class="pill" id="btnGuide" data-act="guide" data-k="guide"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="table" data-k="table">오수혈 지도<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
         <p class="fine" id="optNote"></p>
         <p class="fine" id="padNote"></p>
         <p class="fine" id="dualNote" hidden></p>
@@ -387,13 +367,12 @@ body.kb .cell:focus-visible, .cell.padc { outline-offset: calc(-4 * var(--u)); }
       <span id="hudFoe"></span>
       <span class="sp"></span>
       <span id="hudDeck"></span>
-      <button class="mini" data-act="table" data-k="htable">오수혈 표<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>
+      <button class="mini" data-act="table" data-k="htable">오수혈 지도<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>
       <button class="mini" data-act="how" data-k="hhow">놀이법<kbd class="padonly">−</kbd></button>
       <button class="mini" data-act="quit" data-k="hquit">그만</button>
     </header>
     <main id="field">
-      <div id="map"></div>
-      <div id="low"></div>
+      <div id="table"></div>
       <section id="desk">
         <div id="bar"></div>
         <div id="tray"></div>
@@ -1526,7 +1505,6 @@ const [SHU, PHASE] = (({ H, G, U, THUMP, BU, XI, FLOW }) => {
   MG.RULE = {
     run: 3,          // 강 하나에 이어 놓아야 하는 수
     gate: 2,         // 수문을 채우면 상대가 더 뜨는 패
-    slip: 1,         // 틀린 데에 놓아 본 차례의 끝에 더 뜨는 패
   };
   // 판 넷: side 나오는 경(0 음경 · 1 양경 · -1 모두), hand 처음 드는 패, pond 못에 물이 드는 수, gate 수문이 있는가
   MG.MAPS = [
@@ -1655,6 +1633,38 @@ const [SHU, PHASE] = (({ H, G, U, THUMP, BU, XI, FLOW }) => {
     const a = MG.hand(S.loc, 'A').length, b = MG.hand(S.loc, 'B').length; if (!a) return { win: 'A', why: 'out' }; if (!b) return { win: 'B', why: 'out' };
     return S.pass >= 2 ? { win: a < b ? 'A' : b < a ? 'B' : '', why: 'stuck' } : null;
   };
+  // 눈에 보이는 묶음 하나를 따로 본다: 같은 경이면 강(R) · 같은 오행이면 못(P) · 한 장(1) · 섞였으면 X.
+  // 판 전체의 셈(MG.check)은 못을 오행마다 더하므로 같은 오행이 두 장씩 두 묶음이어도 넉 장으로 친다. 바닥의 묶음은 이것으로 하나씩 본다: ok · need 모자란 장수 · gap 가운데가 끊김
+  MG.kind = t => { const T = MG.D.T; return t.length < 2 ? (t.length ? '1' : '') : t.every(i => T[i].r === T[t[0]].r) ? 'R' : t.every(i => T[i].e === T[t[0]].e) ? 'P' : 'X'; };
+  MG.group = (t, id) => {
+    const T = MG.D.T, k = MG.kind(t), pond = MG.map(id).pond;
+    if (k === 'R') { const cs = t.map(i => T[i].c), v = MG.river(cs); return { k, ok: v.ok, need: v.need, gap: Math.max(...cs) - Math.min(...cs) + 1 !== cs.length }; }
+    if (k === 'P') return { k, ok: t.length >= pond, need: Math.max(0, pond - t.length), gap: false };
+    return { k, ok: false, need: Math.max(0, MG.RULE.run - t.length), gap: false };
+  };
+  // ---------- 정해 둔 장면 ----------
+  // 연습 1: 열두 강 1127109번. 내가 폐경 넉 장(少商 魚際 太淵 經渠)을 냈고 상대가 한 장 떴다. 손에는 金이 석 장뿐이라 그대로는 낼 것이 없다: 강 끝의 經渠를 빼 오면 金 넉 장이 된다
+  // 연습 2: 상대가 金 다섯 장(經渠 商丘 關衝 商陽 中封)을 놓았다. 손의 太淵 · 尺澤은 폐경의 兪 · 合이라 가운데 經이 빈다: 못에서 經渠를 꺼내 오면 강이 이어진다
+  MG.SCENES = [null, { seed: 1127109 }, { seed: 20261227, pond: ['經渠', '商丘', '關衝', '商陽', '中封'], hand: ['太淵', '尺澤', '少府', '大陵', '陰谷', '陽輔', '後谿'], foe: 9 }];
+  MG.scene = n => {
+    const D = MG.D, Z = MG.SCENES[n]; if (!Z) return null; const S = MG.deal('dul', Z.seed);
+    if (n === 1) { MG.apply(S, 'A', MG.plain(S.loc, 'A', 'dul')); S.t++; MG.draw(S, 'B', 1); S.t++; return S; }
+    const by = h => D.T.find(t => t.han === h).i, fix = {}; Z.pond.forEach(h => { fix[by(h)] = 'P'; }); Z.hand.forEach(h => { fix[by(h)] = 'A'; });
+    S.loc = D.T.map(t => fix[t.i] || 'D'); S.deck = S.deck.concat(MG.hand(MG.deal('dul', Z.seed).loc, 'A'), MG.hand(MG.deal('dul', Z.seed).loc, 'B')).filter(i => !fix[i]).sort((a, b) => a - b);
+    S.deck = mix(S.deck, MG.rng(Z.seed)); MG.draw(S, 'B', Z.foe); S.t = 4; return S;
+  };
+  // 도전판: 둘 다 제 손만으로 두다가(실수 없이), 내 차례에 「놓인 패를 안 건드리면 낼 것이 없고, 다시 짜면 둘 이상 낼 수 있는」 때가 오면 거기서 멈춘다. 같은 씨면 늘 같은 판
+  MG.puzzle = (seed, tries) => {
+    for (let k = 0; k < (tries || 60); k++) {
+      const s = (seed + k * 7919) >>> 0, S = MG.deal('dul', s);
+      for (let t = 0; t < 60 && !MG.over(S); t++) {
+        const who = t % 2 ? 'B' : 'A', p = MG.plain(S.loc, who, 'dul');
+        if (!p && who === 'A') { const b = MG.best(S.loc, 'A', 'dul', false); if (b && b.n >= 2) { S.seed = s; return { S, n: b.n, moves: b.moves }; } }
+        S.t++; if (p) { MG.apply(S, who, p); S.pass = 0; } else { S.pass = MG.draw(S, who, 1).length ? 0 : S.pass + 1; }
+      }
+    }
+    return null;
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 if (typeof module !== 'undefined') module.exports = globalThis.MG;
 
@@ -1705,13 +1715,13 @@ const BOAT = '<svg class="boat" viewBox="0 0 40 26" aria-hidden="true"><path cla
 const FOEF = k => `<svg class="foe" viewBox="0 0 40 40" aria-hidden="true"><path class="rb1" d="M6 40c1-9 7-12 14-12s13 3 14 12z"/><path class="rb2" d="M15 28l5 6 5-6"/><ellipse class="skin" cx="20" cy="19" rx="8.5" ry="10"/><path class="ey" d="M15.5 19h3M21.5 19h3M17.5 24.5c2 1 3 1 5 0"/>${['<path class="straw" d="M20 1L36 15.500c-9-4-23-4-32 0z"/><path class="sl" d="M20 1l-9 13M20 1l9 13M20 1v12"/>', '<path class="hat" d="M10.5 15.500C10 7 14 4 20 4s10 3 9.500 11.500c-6-3-13-3-19 0z"/><path class="hat" d="M28 13l7 6-2 1.500-6-4z"/>', '<path class="hat" d="M11 14.500V9c0-1 1.500-2 3-2V4.500C14 3 26 3 26 4.500V7c1.500 0 3 1 3 2v5.500c-6-2.500-12-2.500-18 0z"/><path class="hat" d="M11 11C5 8 2 9 1.500 11.500S6 14 11 13zM29 11c6-3 9-2 9.500.5S34 14 29 13z"/>'][k]}</svg>`;
 const STAR = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29.8 9.1 36.3l2.8-12.300-9.400-8.300L15 14.5z"/></svg>`;
 
-/* 열두 물길 — 화면 · 소리 · 조작. 규칙은 core.js(MG), 그림은 icons.js, 손맛과 소리는 kit/juice.js(JU) + kit/water.js, 컨트롤러는 kit/pad.js(PD), 한자와 독음은 kit/hanja.js(HN). */
+/* 열두 물길 — 화면 · 소리 · 조작. 바닥에는 실제로 놓인 묶음만 있다(G.melds). 규칙은 core.js(MG), 그림은 icons.js, 손맛과 소리는 kit/juice.js(JU) + kit/water.js, 컨트롤러는 kit/pad.js(PD), 한자와 독음은 kit/hanja.js(HN). */
 const $ = id => document.getElementById(id);
 const { esc, pp, cell, rb } = HN;
 const D = MG.load(DATA), T = D.T, R = MG.RULE, N = T.length;
 const KEY = 'mulgil.v1';
-let db = { sound: true, buzz: true, aBelow: false, guide: 'slow', best: {}, p: {} };
-const G = { S: null, map: '', seed: 0, foe: 0, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, slip: false, miss: 0, helps: 0, tip: null, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '' };
+let db = { sound: true, buzz: true, aBelow: false, guide: 'slow', best: {}, p: {}, prac: false, pdone: 0, lastX: '' };      // prac 연습을 열어 봤나 · pdone 마친 연습 · lastX 마지막에 고른 판
+const G = { S: null, map: '', seed: 0, foe: 0, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '', melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
 const MAPX = {
@@ -1779,12 +1789,12 @@ const lineHTML = q => { const a = Array.from(q.h), b = Array.from(q.k); return `
 
 // ---------- 패의 이름 ----------
 const merKo = r => D.row[r].ko + '경', posKo = c => D.posko[c] + '혈';
-const markHTML = i => `<small class="mk">${FLAG(T[i].e)}${D.row[T[i].r].ko} ${D.posko[T[i].c]}</small>`;
+const markHTML = i => `<small class="mk">${FLAG(T[i].e)}<b>${D.elko[T[i].e]}</b>${D.row[T[i].r].ko} ${D.posko[T[i].c]}</small>`;
 const stKey = (i, to) => { const t = T[i]; return to === 'P' ? [`os/${t.han}/행`, `${t.han} ${t.ko} → ${D.el[t.e]} ${D.elko[t.e]}`] : [`os/${t.han}/강`, `${t.han} ${t.ko} → ${D.row[t.r].han} ${merKo(t.r)} · ${D.pos[t.c]} ${posKo(t.c)}`]; };
 const rxName = x => `${D.mer[x.m].ko} ${x.g > 0 ? '정격' : '승격'}`, rxHTML = x => `<span class="nb">${rb(D.mer[x.m].han, D.mer[x.m].ko)}${rb(x.g > 0 ? '正格' : '勝格', x.g > 0 ? '정격' : '승격', x.g > 0 ? 'jg' : 'sg')}</span>`;
 const sayHTML = x => x.say.map(s => s.length > 1 ? `<em class="k${s[1]}">${esc(s[0])}</em>` : esc(s[0])).join('');
 const rxKeys = x => x.p.map((i, k) => [`sj/${x.m}${x.g > 0 ? '+' : '-'}/${T[i].han}`, `${rxName(x)} ${k < 2 ? '보' : '사'} → ${T[i].han} ${T[i].ko}`]);      // 사암진법 · 구리 사람과 같은 열쇠
-// 아직 안 익은 혈인가(제 강과 자리를 적어 보여 준다)
+// 아직 안 익은 혈인가(제 경과 자리를 적어 보여 준다)
 const green = i => db.guide === 'keep' ? true : db.guide === 'bare' ? false : !(db.p[T[i].han] && db.p[T[i].han].g === 0);
 const open = i => !!(G.show[i] || G.flip[i]);
 
@@ -1793,132 +1803,163 @@ const starsOf = id => (db.best[id] && db.best[id].stars) || [false, false, false
 const known = () => T.filter(t => db.p[t.han] && db.p[t.han].ok > 0).length;
 function title() {
   ST.end('quit');                                          // 끝나기 전에 나오면 그만둔 판으로 남는다
-  bedStop(); Object.assign(G, { S: null, run: false, busy: false, sel: -1, turn: '', ovId: '', tip: null }); JU.rush = false;
+  bedStop(); Object.assign(G, { S: null, run: false, busy: false, sel: -1, turn: '', ovId: '', tip: null, prac: null, cha: null }); JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; document.body.classList.remove('has');
   if (!$('hero').firstChild) $('hero').innerHTML = HERO();
   $('motto').innerHTML = classic('sui');
-  $('maps').innerHTML = MG.MAPS.map(M => { const x = MAPX[M.id], b = db.best[M.id]; return `<li><button class="mapc" data-map="${M.id}" data-k="x${M.id}"><b>${x.name}</b><small>${x.sub}</small><span class="eq">${x.q}</span><span class="ss">${starsOf(M.id).map(STAR).join('')}</span><span class="rec">${b && b.runs ? `${b.runs}번 가운데 ${b.wins}번 이김 · ` : ''}상대 ${FOE[foeOf(M.id)]}</span></button></li>`; }).join('');
+  const c = db.best.cha, last = k => db.lastX === k ? ' last' : '';
+  $('pracRow').className = 'pracrow' + (db.pdone >= 2 ? ' done' : ''); $('pracRow').innerHTML = `<span class="pl">${db.pdone >= 2 ? '연습 다시 하기' : '처음이면 연습부터'}</span>`
+    + `<button class="pbtn" data-act="prac1" data-k="prac1"><b>연습 1</b><span>바닥에서 한 장 빌리기</span>${db.pdone >= 1 ? '<small>해 봄</small>' : ''}</button><button class="pbtn" data-act="prac2" data-k="prac2"><b>연습 2</b><span>상대 묶음에서 꺼내기</span>${db.pdone >= 2 ? '<small>해 봄</small>' : ''}</button>`
+    + `<button class="pbtn cha${last('cha')}" data-act="cha" data-k="cha"><b>도전</b><span>다시 짜야 풀리는 한 차례</span>${c && c.runs ? `<small>${c.runs}번 가운데 ${c.wins}번</small>` : ''}</button>`;
+  $('maps').innerHTML = MG.MAPS.map(M => { const x = MAPX[M.id], b = db.best[M.id]; return `<li><button class="mapc${last(M.id)}" data-map="${M.id}" data-k="x${M.id}"><b>${x.name}</b><small>${x.sub}</small><span class="eq">${x.q}</span><span class="ss">${starsOf(M.id).map(STAR).join('')}</span><span class="rec">${b && b.runs ? `${b.runs}번 가운데 ${b.wins}번 이김 · ` : ''}상대 ${FOE[foeOf(M.id)]}</span></button></li>`; }).join('');
   setOpts(); PD.note(); sync();
 }
 function setOpts() {
   $('btnGuide').textContent = '패의 자리: ' + GUIDE[db.guide];
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
-  $('optNote').textContent = { slow: '처음 보는 혈은 패에 제 강과 자리를 적어 준다. 한 번 바르게 놓으면 다음 판부터 가리고, 틀리면 다시 적어 준다.', keep: '패마다 제 강과 자리를 늘 적어 준다.', bare: '처음 보는 혈도 제 강과 자리를 안 적어 준다.' }[db.guide] + ` 안 보고 맞힌 혈 ${known()} / ${N}`;
+  $('optNote').textContent = { slow: '처음 보는 혈은 패에 제 경과 자리를 적어 준다. 한 번 바르게 내면 다음 판부터 가리고, 헷갈리면 다시 적어 준다.', keep: '패마다 제 경과 자리를 늘 적어 준다.', bare: '처음 보는 혈도 제 경과 자리를 안 적어 준다.' }[db.guide] + ` 안 보고 낸 혈 ${known()} / ${N}`;
 }
 function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 되돌리기 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 지도와 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 표. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
 }
 
 // ---------- 한 판 ----------
 const M = () => MG.map(G.map), loc = i => G.S.loc[i], hand = w => MG.hand(G.S.loc, w), chk = () => MG.check(G.S.loc, G.map);
 const mine = () => !!(G.S && G.run && !G.busy && !G.ended && G.turn === 'A' && $('ov').hidden);
-// 이번 차례에 놓은 패를 도로 손에 든 셈으로 본 자리들(훈수 · 수문이 쓴다)
-const base = () => { const L = G.S.loc.slice(); L.forEach((v, i) => { if (v === 'K') L[i] = (G.from && G.from[i]) || 'A'; }); G.start.forEach(i => { if (L[i] === 'R' || L[i] === 'P') L[i] = 'A'; }); return L; };
 // 이번 차례에 내 손에서 나간 패의 수
 const putN = () => G.start ? G.start.filter(i => loc(i) !== 'A').length : 0;
+// 판마다 새로 시작하는 것들
+const fresh = () => ({ run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, note: null, turns: 0, lost: 0, draws: 0, won: '', start: null, from: {}, peeked: false, fresh: -1, sorted: '', spot: '', at: '', idx: 0, news: [], melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null });
 function start(id, seed) {
   JU.unlock();
   const s = seed !== undefined ? seed : Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  Object.assign(G, { S: MG.deal(id, s), map: id, seed: s, foe: foeOf(id), run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, slip: false, miss: 0, helps: 0, tip: null, note: null, turns: 0, lost: 0, draws: 0, won: '', start: null, from: {}, peeked: false, fresh: -1, sorted: '', spot: '', at: '', idx: 0, news: [] });
-  G.order = hand('A'); G.order.forEach(i => { G.show[i] = green(i); }); JU.rush = false;
+  Object.assign(G, fresh(), { S: MG.deal(id, s), map: id, seed: s, foe: foeOf(id) });
+  G.order = hand('A'); G.order.forEach(i => { G.show[i] = green(i); }); JU.rush = false; if (db.lastX !== id || !db.prac) { db.lastX = id; db.prac = true; save(); }
   $('scrTitle').hidden = true; $('scrGame').hidden = false; $('scrGame').className = id;
-  drawMap(); sortBy('r', true); paint(); intro();
+  sortBy('r', true); paint(); intro();
 }
+const RULES = m => `<li>패에는 혈 이름만 적혀 있다. <b>먼저 손을 비우는 쪽</b>이 이긴다.</li>
+    <li><b>강</b>: 같은 경의 혈을 ${an('井 · 滎 · 兪 · 經 · 合')} 차례로 <b>빈틈없이 석 장 이상</b>.</li>
+    <li><b>못</b>: 같은 오행의 혈을 <b>${m ? jang(m.pond) : '넉 장(여섯 강의 판에서는 석 장)'} 이상</b>.</li>
+    <li>손에 든 패끼리 묶어 빈 바닥에 놓거나, 바닥의 묶음에 붙인다. <b>바닥의 묶음은 누가 놓았든 풀어서 다시 짤 수 있다.</b></li>
+    <li>차례를 끝낼 때 <b>바닥의 묶음이 모두 다 차 있고</b> 내 패가 한 장 이상 나갔으면 된다. 그 전에는 마음껏 옮겨 보고 되돌린다(틀려도 벌이 없다).</li>
+    <li>낼 것이 없으면 패를 한 장 뜬다.</li>`;
 function intro() {
   const x = MAPX[G.map], m = M(), who = m.side === 0 ? '음경의 오수혈 서른' : m.side === 1 ? '양경의 오수혈 서른' : '열두 경의 오수혈 예순';
   JU.play('paper', { g: .26 }); JU.feel('page');
-  ov('intro', `<h2>${x.name} <small>${x.sub}</small></h2><ol>
-    <li>패는 ${who}이다. 저마다 <b>${jang(m.hand)}</b>씩 들고 시작해, 먼저 다 놓는 쪽이 이긴다.</li>
-    <li><b>강</b>: 같은 경의 혈을 정 · 형 · 수 · 경 · 합 차례로 <b>이어서 셋</b> 이상 놓으면 물이 흐른다.</li>
-    <li><b>못</b>: 같은 오행의 혈을 <b>${num(m.pond)}</b> 이상 모으면 물이 고인다.</li>
-    <li>이미 놓인 패도 강과 못 사이로 옮길 수 있다. 차례가 끝날 때 <b>모든 강과 못에 물이 들어 있으면</b> 된다.</li>
-    <li>놓을 것이 없으면 패를 하나 뜬다. 엉뚱한 자리에 놓아 보면 그 차례 끝에 하나 더 뜬다.</li>
-    ${m.gate ? `<li><b>수문</b>: 정격이나 승격의 네 혈을 모아 넣으면 넷이 한꺼번에 나가고 상대가 패를 ${num(R.gate)} 더 뜬다. 지도에 놓인 패를 써도 된다.</li>` : ''}</ol>${classic(x.cl)}
-    <div class="row"><button class="big" data-act="enter" data-k="enter">시작한다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">오수혈 표 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
+  ov('intro', `<h2>${x.name} <small>${x.sub} · 패는 ${who} · 저마다 ${jang(m.hand)}씩 들고 시작</small></h2><ol class="rules">${RULES(m)}
+    ${m.gate ? `<li><b>수문</b>: 정격이나 승격의 네 혈을 모아 넣으면 넷이 한꺼번에 나가고 상대가 패를 ${num(R.gate)} 더 뜬다. 바닥에 놓인 패를 써도 된다.</li>` : ''}</ol>${classic(x.cl)}
+    <div class="row"><button class="big" data-act="enter" data-k="enter">시작한다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="table" data-k="table">오수혈 지도 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
 function enter() {
   if (!G.S || G.run) return;
   $('ov').hidden = true; G.ovId = ''; G.run = true;
-  ST.begin('mulgil', { mode: MAPX[G.map].sub, name: MAPX[G.map].name, n: MG.MAPS.indexOf(M()) + 1, level: '상대 ' + FOE[G.foe] });
+  ST.begin('mulgil', G.prac ? { mode: '연습', name: G.prac.n === 1 ? '바닥에서 한 장 빌리기' : '상대 묶음에서 꺼내기', n: G.prac.n } : G.cha ? { mode: '도전', name: '다시 짜야 풀리는 한 차례', n: 1 } : { mode: MAPX[G.map].sub, name: MAPX[G.map].name, n: MG.MAPS.indexOf(M()) + 1, level: '상대 ' + FOE[G.foe] });
   bedStart(); document.querySelectorAll('#tray .tile').forEach((e, i) => JU.enter(e, { y: 26, ms: 200, delay: i * 24 })); JU.play('jagi', { g: .24 }); [.07, .14, .21].forEach((at, i) => JU.play('jagi', { g: .16, f: 1500 + i * 160, at })); JU.feel('spread');
   myTurn();
 }
 function myTurn() {
   if (!G.S || G.ended) return;
-  Object.assign(G, { turn: 'A', busy: false, hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, slip: false, tip: null, peeked: false, from: {}, start: hand('A') }); G.turns++; JU.rush = false; G.note = null; if (G.news.length) tell(G.news.join(' ') + ' 내 차례.', 'news'); G.news = [];
+  Object.assign(G, { turn: 'A', busy: false, hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, tip: null, peeked: false, from: {}, start: hand('A'), dim: null }); G.turns++; JU.rush = false; G.note = null; if (G.news.length) tell(G.news.join(' ') + ' 내 차례.', 'news'); G.news = [];
   paint(); if (JU.bed.on) JU.bed.bpm = tempo();
   look(); focusGo(); sync();
 }
 
-// ---------- 그리기: 지도 ----------
-const halves = () => M().side < 0 ? [0, 1] : [M().side];
-const COLS = y => y ? [0, 1, 2, 3, 4] : [4, 3, 2, 1, 0];      // 음경은 산에서 왼쪽으로, 양경은 오른쪽으로 흐른다
-const bed = '<span class="bed"><i class="wa"></i></span>';
-function drawMap() {
-  const h = halves();
-  const half = y => {
-    const sea = '<span class="hd"></span>', hd = COLS(y).map(c => { const e = T[D.at[y * 6][c]].e; return `<span class="hd e${e}">${cell(D.pos[c], D.posko[c])}${FLAG(e)}${cell(D.el[e], D.elko[e], 'el')}</span>`; }).join('');
-    const rows = [0, 1, 2, 3, 4, 5].map(q => { const r = y * 6 + q, m = D.row[r], v = RIVER[m.id], lab = `<span class="sea" data-sea="${r}"><span class="mr">${rb(m.han, m.ko)}</span><span class="rn">${rb(v[0], v[1])}</span>${BOAT}</span>`; const cs = COLS(y).map(c => `<button class="cell p${c}" data-cell="${r}-${c}" data-k="c${r}-${c}" disabled>${bed}<span class="on"></span></button>`).join(''); return y ? cs + lab : lab + cs; }).join('');
-    return `<div class="half ${y ? 'yang' : 'eum'}"><div class="ridge">${RIDGE(h.length > 1 ? y : undefined)}</div>${y ? hd + sea : sea + hd}${rows}</div>`;
-  };
-  $('map').className = h.length > 1 ? 'both' : 'one'; $('map').innerHTML = h.map(half).join('');
-}
-const cellEl = (r, c) => $('map').querySelector(`[data-cell="${r}-${c}"]`);
+// ---------- 바닥의 묶음 ----------
+// G.melds = [{ id, t: [패 …] }]. 바닥에 놓인 패는 모두 어느 묶음에 든다. 묶음의 갈래는 든 패가 정한다: 같은 경이면 강(R), 같은 오행이면 못(P), 한 장이면 아직 모른다(1)
+const kindOf = t => MG.kind(t);
+const meldOf = i => G.melds.find(m => m.t.indexOf(i) >= 0) || null, meldBy = id => G.melds.find(m => m.id === id) || null;
+const meldEl = id => $('table').querySelector(`.meld[data-meld="${id}"]`);
+// 묶음 하나가 다 됐나. 눈에 보이는 묶음마다 따로 본다(같은 오행이 두 장씩 두 묶음이면 둘 다 덜 된 것이다): ok · need 모자란 장수 · gap 가운데가 끊김
+const stateOf = t => MG.group(t, G.map);
+const lack = s => s.ok ? '' : s.gap ? '가운데가 끊김' : `${s.need}장 부족`;
+const ordered = t => { const k = kindOf(t); return t.slice().sort((a, b) => k === 'R' ? T[a].c - T[b].c : T[a].r - T[b].r); };
+const meldName = t => { const k = kindOf(t); return k === 'R' ? `${merKo(T[t[0]].r)} 강` : k === 'P' ? `${D.elko[T[t[0]].e]} 못` : '새 묶음'; };
+// 패가 그 묶음에 붙을 수 있나: 같은 경이거나 같은 오행
+const fits = (i, t) => { const u = t.filter(j => j !== i); return !u.length || kindOf(u.concat(i)) !== 'X'; };
+// 묶음에서 자리(loc)를 다시 적는다: 강의 패는 R, 못의 패는 P(한 장짜리는 R). 규칙(core.js)은 이 자리로 판을 읽는다
+const syncLoc = () => { G.melds = G.melds.filter(m => m.t.length); G.melds.forEach(m => { const k = kindOf(m.t) === 'P' ? 'P' : 'R'; m.t.forEach(i => { G.S.loc[i] = k; }); }); };
+const allOk = () => G.melds.every(m => stateOf(m.t).ok);
+// 자리만 있는 판에서 묶음을 짓는다: 강마다 하나, 못마다 하나
+const meldsFrom = L => { const out = []; D.at.forEach(ls => { const t = ls.filter(i => L[i] === 'R'); if (t.length) out.push({ id: ++G.mid, t }); }); [0, 1, 2, 3, 4].forEach(e => { const t = T.filter(x => x.e === e && L[x.i] === 'P').map(x => x.i); if (t.length) out.push({ id: ++G.mid, t }); }); return out; };
+const copyMelds = ms => ms.map(m => ({ id: m.id, t: m.t.slice() }));
+
+// ---------- 그리기: 바닥 ----------
 const L3 = i => T[i].han.length > 2 ? ' l3' : '';      // 이름이 세 글자인 혈(陰陵泉 …)은 좁은 칸에서 조금 작게 쓴다
-const tileIn = i => `<span class="tile" data-i="${i}">${rb(T[i].han, T[i].ko)}</span>`;
-// 집은 패가 갈 수 있는 데인가. 이름이 적혀 있거나(안 익은 혈) 지도에 놓였던 패, 훈수에 든 패는 갈 데가 빛난다
+const tileIn = i => `<span class="tile${L3(i)}" data-i="${i}">${rb(T[i].han, T[i].ko)}</span>`;
+// 집은 패가 갈 수 있는 묶음을 빛내도 되는가. 자리가 적혀 있거나(안 익은 혈) 바닥에 놓였던 패, 훈수에 든 패만 빛낸다(가린 패는 스스로 떠올린다)
 const lit = i => i >= 0 && (loc(i) !== 'A' || open(i) || !!(G.tip && G.tip.on[i]));
-function paintMap(C) {
-  const s = G.sel, me = mine(), moved = s >= 0 && loc(s) === 'R';
-  C.rivers.forEach((v, r) => {
-    if (!cellEl(r, 0)) return; const ok = v.ok && v.on.length > 0, full = v.on.length === 5;
-    for (let c = 0; c < 5; c++) {
-      const el = cellEl(r, c), i = D.at[r][c], on = loc(i) === 'R', want = on ? String(i) : '';
-      if (el.dataset.has !== want) { el.dataset.has = want; el.querySelector('.on').innerHTML = on ? tileIn(i) : ''; }
-      el.classList.toggle('wet', ok && on); el.classList.toggle('dry', !ok && on); el.classList.toggle('sel', on && i === s); el.classList.toggle('aim', s >= 0 && !on && i === s && lit(s)); el.classList.toggle('tip', !!(on && G.tip && G.tip.on[i]));
-      el.disabled = !me || (on ? s >= 0 && i !== s && loc(s) === 'A' : s < 0); el.classList.toggle('free', me && s >= 0 && !on && !moved);
-      el.setAttribute('aria-label', on ? `${T[i].ko}, ${merKo(r)} ${posKo(c)}` : `${merKo(r)} ${posKo(c)} 자리`);
-    }
-    const sea = $('map').querySelector(`[data-sea="${r}"]`); sea.classList.toggle('wet', ok); sea.classList.toggle('full', full); sea.dataset.need = !v.ok ? `${num(v.need)} 더` : '';
-  });
-}
-// ---------- 그리기: 못과 수문 ----------
-function paintLow(C) {
-  const s = G.sel, me = mine(), m = M(), gate = m.gate, el = $('low'); el.className = gate ? 'gated' : '';
-  const pond = p => { const e = p.e, ok = p.ok && p.on.length > 0, free = me && s >= 0 && loc(s) !== 'P', aim = free && T[s].e === e && lit(s);
-    return `<div class="pond e${e}${ok ? ' wet' : p.on.length ? ' dry' : ''}${free ? ' free' : ''}${aim ? ' aim' : ''}" data-pond="${e}"><button class="pt" data-pond="${e}" data-k="p${e}"${free ? '' : ' disabled'} aria-label="${D.elko[e]} 못">${FLAG(e)}${cell(D.el[e], D.elko[e])}<em>${!p.on.length ? `${num(m.pond)}부터` : p.ok ? `${p.on.length}` : `${num(p.need)} 더`}</em></button><div class="in n1">${p.on.map(i => `<button class="tile${i === s ? ' sel' : ''}${G.tip && G.tip.on[i] ? ' tip' : ''}" data-i="${i}" data-k="i${i}"${me && (s < 0 || i === s || loc(s) !== 'A') ? '' : ' disabled'}>${rb(T[i].han, T[i].ko)}</button>`).join('')}</div></div>`; };
+// 훈수가 가리키는 묶음: 있으면 그 번호, 새로 지어야 하면 -1, 훈수에 없으면 null
+const tipMeld = i => {
+  const w = G.tip && G.tip.on[i]; if (w !== 'R' && w !== 'P') return null; const same = x => x.t.indexOf(i) < 0 && x.t.every(j => w === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e);
+  const m = G.melds.find(x => same(x) && kindOf(x.t) === w) || G.melds.find(x => same(x) && x.t.length === 1 && G.tip.on[x.t[0]] === undefined); return m ? m.id : -1;      // 한 장짜리 묶음은 제자리에 간 패일 때만(아직 옮길 패가 아닐 때만)
+};
+const aims = (i, m) => { if (i < 0 || m.t.indexOf(i) >= 0 || !lit(i)) return false; const tm = tipMeld(i); return tm === null ? fits(i, m.t) : tm === m.id; };
+function paintTable() {
+  const s = G.sel, me = mine(), el = $('table'), tch = G.touch || {}, dim = G.dim, gate = M().gate;
+  const tile = (i, st) => `<button class="tile${L3(i)}${i === s ? ' sel' : ''}${G.tip && G.tip.on[i] ? ' tip' : ''}${tch[i] ? ' mv' : ''}" data-i="${i}" data-k="i${i}"${me ? '' : ' disabled'} aria-label="${T[i].ko}, ${merKo(T[i].r)} ${posKo(T[i].c)}, ${D.elko[T[i].e]}">${rb(T[i].han, T[i].ko)}${st.k === 'P' ? `<small class="mk">${D.row[T[i].r].ko} ${D.posko[T[i].c]}</small>` : `<small class="mk">${FLAG(T[i].e)}<b>${D.elko[T[i].e]}</b>${D.posko[T[i].c]}</small>`}</button>`;
+  const meld = m => {
+    const st = stateOf(m.t), ls = ordered(m.t), a = ls[0], was = Object.keys(tch).map(Number).filter(i => tch[i].from === m.id && m.t.indexOf(i) < 0);
+    const head = st.k === 'R' ? `<span class="mh">${rb(D.row[T[a].r].han, D.row[T[a].r].ko)}<small>강</small></span>` : st.k === 'P' ? `<span class="mh e${T[a].e}">${FLAG(T[a].e)}${cell(D.el[T[a].e], D.elko[T[a].e])}<small>못</small></span>` : '<span class="mh q"><small>한 장</small></span>';
+    return `<div class="meld k${st.k}${st.ok ? ' wet' : ' dry'}${me && s >= 0 && m.t.indexOf(s) < 0 ? ' free' : ''}${aims(s, m) ? ' aim' : ''}${G.tip && G.tip.meld === m.id ? ' tip' : ''}${dim && !dim[m.id] ? ' still' : ''}" data-meld="${m.id}" aria-label="${meldName(m.t)} ${m.t.length}장${st.ok ? '' : ', ' + lack(st)}">${head}<div class="mtl">${ls.map(i => tile(i, st)).join('')}${was.map(i => `<span class="tile was" aria-hidden="true">${esc(T[i].ko)}</span>`).join('')}</div><em class="ms${st.ok ? ' ok' : ''}">${st.ok ? '✓' : lack(st)}</em>${G.memo && G.memo[m.id] ? `<p class="memo">${G.memo[m.id]}</p>` : ''}</div>`;
+  };
   const side = k => { const ls = G.gate[k], bu = k === 'bo', free = me && s >= 0 && loc(s) !== 'K' && ls.length < 2, aim = free && !!(G.tip && G.tip.rx && G.tip.rx.p.indexOf(s) >= 0) && G.tip.rx.p.indexOf(s) < 2 === bu; return `<button class="gs ${bu ? 'bu' : 'xi'}${free ? ' free' : ''}${aim ? ' aim' : ''}" data-gate="${k}" data-k="g${k}"${free || (me && s < 0 && ls.length) ? '' : ' disabled'}>${cell(bu ? '補' : '瀉', bu ? '보' : '사')}${[0, 1].map(j => `<span class="sl">${ls[j] === undefined ? '' : tileIn(ls[j])}</span>`).join('')}</button>`; };
-  const seals = G.S.gates, last = seals[seals.length - 1];
-  el.innerHTML = C.ponds.map(pond).join('') + (gate ? `<div id="gate" class="${G.gate.bo.length + G.gate.sa.length ? 'ing' : ''}">${GATE}<div class="gh"><b>수문</b><small>${last ? `${last.who === 'A' ? '내가' : FOE[G.foe] + pp(FOE[G.foe], '이', '가')} 연 ${rxName(D.rx[last.k])}` : '정격 · 승격의 네 혈'}</small></div>${side('bo')}${side('sa')}</div>` : '');
-  el.querySelectorAll('.in').forEach(b => { for (let k = 2; k < 5 && b.scrollHeight > b.clientHeight + 1; k++) b.className = 'in n' + k; });      // 많이 모이면 패를 한 단계씩 줄인다
+  const seals = G.S.gates, last = seals[seals.length - 1], fresh = me && s >= 0 && !(meldOf(s) && meldOf(s).t.length === 1);
+  el.innerHTML = (G.melds.length ? G.melds.map(meld).join('') : '<p class="none">바닥에 놓인 묶음이 아직 없다.</p>')
+    + `<button class="newm${fresh ? ' free' : ''}${fresh && tipMeld(s) === -1 ? ' aim' : ''}" data-new="1" data-k="new"${fresh ? '' : ' disabled'}>빈 바닥<small>여기에 놓으면 새 묶음</small></button>`
+    + (gate ? `<div id="gate" class="${G.gate.bo.length + G.gate.sa.length ? 'ing' : ''}">${GATE}<div class="gh"><b>수문</b><small>${last ? `${last.who === 'A' ? '내가' : FOE[G.foe] + pp(FOE[G.foe], '이', '가')} 연 ${rxName(D.rx[last.k])}` : '정격 · 승격의 네 혈'}</small></div>${side('bo')}${side('sa')}</div>` : '');
+  fitTable();
 }
+// 바닥이 칸을 넘치지 않을 때까지 패를 한 단씩 줄인다(큼 · 보통 · 촘촘 · 아주 촘촘). 그래도 넘치면 칸 안에서 밀어 본다. 휴대폰은 화면 전체가 밀리므로 한 가지 크기다
+const DENSE = ['few', 'some', 'many', 'tiny'];
+function fitTable() {
+  const el = $('table'), flood = el.classList.contains('flood') ? ' flood' : ''; el.className = 'few';
+  if (getComputedStyle(el).overflowY === 'visible') { el.className = 'flow' + flood; return; }
+  for (let k = G.melds.length > 8 ? 2 : G.melds.length > 5 ? 1 : 0; k < 4; k++) { el.className = DENSE[k]; if (el.scrollHeight <= el.clientHeight + 1) break; }
+  if (flood) el.classList.add('flood');
+}
+addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) fitTable(); });
 // ---------- 그리기: 내 패 ----------
 function paintTray() {
   const s = G.sel, me = mine(), ls = G.order, n = ls.length, el = $('tray'), cols = Math.max(n > 24 ? Math.ceil(n / 3) : Math.ceil(n / 2), n > 9 ? 9 : n || 1);
   el.style.setProperty('--n', Math.max(cols, 7)); el.className = n > 24 ? 'r3' : n > 9 ? 'r2' : 'r1';
   el.innerHTML = ls.map(i => `<button class="tile${L3(i)}${open(i) ? ' op' : ''}${i === s ? ' sel' : ''}${G.tip && G.tip.on[i] ? ' tip' : ''}${G.fresh === i ? ' fresh' : ''}" data-i="${i}" data-k="i${i}"${me ? '' : ' disabled'} aria-label="${T[i].ko}${open(i) ? `, ${merKo(T[i].r)} ${posKo(T[i].c)}, ${D.elko[T[i].e]}` : ''}">${rb(T[i].han, T[i].ko)}${open(i) ? markHTML(i) : ''}</button>`).join('') || '<p class="none">내 패를 다 놓았다.</p>';
 }
-function paintBar(C) {
-  const me = mine(), s = G.sel, n = putN(), g = G.gate.bo.length + G.gate.sa.length, can = me && n > 0 && C.ok && !g, sel = s >= 0 && loc(s) === 'A' && !open(s), deck = G.S.deck.length;
-  const thin = C.rivers.filter(v => !v.ok).map(v => `${D.row[v.r].ko}경 강에 ${num(v.need)}`).concat(C.ponds.filter(p => !p.ok).map(p => `${D.elko[p.e]} 못에 ${num(p.need)}`));
+function paintBar() {
+  const me = mine(), s = G.sel, n = putN(), g = G.gate.bo.length + G.gate.sa.length, bad = G.melds.filter(m => !stateOf(m.t).ok), can = me && n > 0 && !bad.length && !g && (!G.prac || pracOk()), sel = s >= 0 && loc(s) === 'A' && !open(s), deck = G.S.deck.length, solo = !!(G.prac || G.cha);
   let say = G.note ? G.note.html : '', cls = G.note ? G.note.cls || '' : '';
-  if (!say) say = !G.run || G.turn !== 'A' ? (G.turn === 'B' ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 놓을 데를 살핀다.` : '') : s >= 0 ? (loc(s) === 'A' ? `<b>${T[s].ko}</b>${pp(T[s].ko, '을', '를')} 어디에 놓을까. 제 강의 제 자리 또는 제 오행의 못.` : `<b>${T[s].ko}</b>${pp(T[s].ko, '은', '는')} ${merKo(T[s].r)}의 ${posKo(T[s].c)}, ${D.elko[T[s].e]}이다. 한 번 더 누르면 ${loc(s) === 'R' ? `${D.elko[T[s].e]} 못` : '제 강'}으로 간다.`) : thin.length ? `덜 찼다: ${thin.slice(0, 3).join(', ')}${thin.length > 3 ? ' …' : ''} 더.` : g ? '수문에 넷을 다 넣거나 빼야 한다.' : n ? `${jang(n)} 놓았다. 더 놓거나 차례를 끝낸다.` : '내 차례. 놓을 패를 고른다.';
-  $('bar').innerHTML = `<p class="say ${cls}" aria-live="polite">${say}</p><div class="btns">${sel ? '<button class="help" data-act="peek" data-k="peek">이 패 알아보기<kbd class="keyonly">G</kbd><kbd class="padonly">ZR</kbd></button>' : ''}<button class="help" data-act="tip" data-k="tip"${me ? '' : ' disabled'}>훈수<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd></button><button class="help" data-act="sort" data-k="sort"${me ? '' : ' disabled'}>정리<kbd class="keyonly">T</kbd><kbd class="padonly">R</kbd></button><button class="help" data-act="undo" data-k="undo"${me && G.hist.length ? '' : ' disabled'}>되돌리기<kbd class="keyonly">Z</kbd><kbd class="padonly">B</kbd></button><button class="big ghost" data-act="draw" data-k="draw"${me && !G.sealed ? '' : ' disabled'}>${deck ? '패 뜨기' : '넘기기'}<kbd class="keyonly">D</kbd><kbd class="padonly">Y</kbd></button><button class="big" data-act="end" data-k="end"${can ? '' : ' disabled'}>차례 끝내기<kbd class="keyonly">Space</kbd><kbd class="padonly">X</kbd></button></div>`;
+  if (!say) say = !G.run || G.turn !== 'A' ? (G.turn === 'B' ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 바닥을 살핀다.` : '')
+    : s >= 0 ? (loc(s) === 'A' ? `<b>${T[s].ko}</b>${pp(T[s].ko, '을', '를')} 어디에 붙일까. 같은 경의 강, 같은 오행의 못, 아니면 빈 바닥.` : `<b>${T[s].ko}</b>${pp(T[s].ko, '은', '는')} ${merKo(T[s].r)}의 ${posKo(T[s].c)}, ${D.elko[T[s].e]}이다. 다른 묶음이나 빈 바닥으로 옮길 수 있다.`)
+    : G.prac ? pracSay() : bad.length ? `덜 된 묶음: ${bad.slice(0, 3).map(m => `${meldName(m.t)} ${lack(stateOf(m.t))}`).join(' · ')}${bad.length > 3 ? ' …' : ''}`
+    : g ? '수문에 넷을 다 넣거나 빼야 한다.' : G.cha ? `바닥을 다시 짜서 <b>두 장 이상</b> 낸다. ${n ? `지금 ${jang(n)} 냈다.` : '손에 든 패끼리는 묶이지 않는다.'}` : n ? `${jang(n)} 냈다. 더 내거나 차례를 끝낸다.` : '내 차례. 낼 패를 고르거나, 바닥의 패를 집어 다시 짠다.';
+  const B = (act, k, label, on, cls2, keys) => `<button class="${cls2}" data-act="${act}" data-k="${k}"${on ? '' : ' disabled'}>${label}${keys || ''}</button>`;
+  $('bar').className = G.prac ? 'prac' : '';
+  $('bar').innerHTML = `<p class="say ${cls}" aria-live="polite">${say}</p><div class="btns"><span class="bl">`
+    + (G.replay && !G.hist.length && me ? B('replay', 'replay', '방금 수 다시 보기', true, 'help', '<kbd class="keyonly">V</kbd>') : '')
+    + (sel ? B('peek', 'peek', '이 패 알아보기', true, 'help', '<kbd class="keyonly">G</kbd><kbd class="padonly">ZR</kbd>') : '')
+    + B('tip', 'tip', G.prac ? '도움' : '훈수', me, 'help', '<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd>')
+    + B('sort', 'sort', '정리', me, 'help', '<kbd class="keyonly">T</kbd><kbd class="padonly">R</kbd>') + '</span><span class="br">'
+    + B('undo', 'undo', '한 수 취소', me && G.hist.length > 0, 'help', '<kbd class="keyonly">Z</kbd><kbd class="padonly">B</kbd>')
+    + B('reset', 'reset', '차례 전체 복원', me && G.hist.length > 0, 'help', '<kbd class="keyonly">C</kbd>')
+    + (solo ? '' : B('draw', 'draw', deck ? '패 뜨기' : '넘기기', me && !G.sealed, 'big ghost', '<kbd class="keyonly">D</kbd><kbd class="padonly">Y</kbd>'))
+    + B('end', 'end', solo ? '확정' : '차례 끝내기', can, 'big', '<kbd class="keyonly">Space</kbd><kbd class="padonly">X</kbd>') + '</span></div>';
 }
 function hud() {
   const x = MAPX[G.map], n = hand('B').length;
-  $('hudName').innerHTML = `${x.name}<small>${x.sub}</small>`;
-  $('hudFoe').innerHTML = `${FOEF(G.foe)}<span class="ft"><b>${FOE[G.foe]}</b><small>남은 패 <u>${n}</u></small></span><span class="bk">${'<i></i>'.repeat(Math.min(n, 16))}</span>`; $('hudFoe').classList.toggle('turn', G.turn === 'B');
-  $('hudDeck').innerHTML = `<small>쌓인 패</small> <b>${G.S.deck.length}</b>`; $('hudDeck').setAttribute('aria-label', `쌓인 패 ${G.S.deck.length}장`);
+  $('hudName').innerHTML = G.prac ? `연습 ${G.prac.n}<small>${G.prac.n === 1 ? '바닥에서 한 장 빌리기' : '상대 묶음에서 꺼내기'}</small>` : G.cha ? `도전<small>바닥을 다시 짜야 풀리는 판</small>` : `${x.name}<small>${x.sub}</small>`;
+  $('hudFoe').innerHTML = `${FOEF(G.foe)}<span class="ft"><b><small>상대</small> ${FOE[G.foe]}</b><small>남은 패 <u>${n}</u></small></span><span class="bk">${'<i></i>'.repeat(Math.min(n, 16))}</span>`; $('hudFoe').classList.toggle('turn', G.turn === 'B');
+  $('hudDeck').hidden = !!(G.prac || G.cha); $('hudDeck').innerHTML = `<small>쌓인 패</small> <b>${G.S.deck.length}</b>`; $('hudDeck').setAttribute('aria-label', `쌓인 패 ${G.S.deck.length}장`);
+  const q = $('hud').querySelector('[data-act="quit"]'), h = $('hud').querySelector('[data-act="how"]'); q.firstChild.nodeValue = G.prac ? '연습 건너뛰기' : '그만'; h.firstChild.nodeValue = G.prac ? '규칙 보기' : '놀이법';
 }
-function paint() { const C = chk(); document.body.classList.toggle('has', G.sel >= 0); hud(); paintMap(C); paintLow(C); paintTray(); paintBar(C); return C; }
+function paint() { document.body.classList.toggle('has', G.sel >= 0); hud(); paintTable(); paintTray(); paintBar(); }
 // 끌기 시작할 때: 패를 다시 그리지 않고 표시만 바꾼다(손가락이 짚은 단추가 사라지면 끌기가 끊긴다)
 function paintSel() {
-  const s = G.sel, me = mine(); document.body.classList.toggle('has', s >= 0); paintMap(chk()); document.querySelectorAll('#tray .tile, #low .tile').forEach(e => e.classList.toggle('sel', +e.dataset.i === s));
-  document.querySelectorAll('.pond').forEach(p => { const free = me && s >= 0 && loc(s) !== 'P'; p.classList.toggle('free', free); p.classList.toggle('aim', free && T[s].e === +p.dataset.pond && lit(s)); p.querySelector('.pt').disabled = !free; });
+  const s = G.sel, me = mine(); document.body.classList.toggle('has', s >= 0); document.querySelectorAll('#tray .tile, #table .tile[data-i]').forEach(e => e.classList.toggle('sel', +e.dataset.i === s));
+  G.melds.forEach(m => { const e = meldEl(m.id); if (!e) return; e.classList.toggle('free', me && s >= 0 && m.t.indexOf(s) < 0); e.classList.toggle('aim', aims(s, m)); });
+  const nw = $('table').querySelector('.newm'), fresh = me && s >= 0 && !(meldOf(s) && meldOf(s).t.length === 1); if (nw) { nw.disabled = !fresh; nw.classList.toggle('free', fresh); }
   document.querySelectorAll('.gs').forEach(g => { const free = me && s >= 0 && loc(s) !== 'K' && G.gate[g.dataset.gate].length < 2; g.classList.toggle('free', free); g.disabled = !free; });
 }
 const tell = (html, cls) => { G.note = html ? { html, cls } : null; };
@@ -1933,10 +1974,10 @@ function slide(render, o = {}) {
   return out;
 }
 // 내 차례가 끝난 뒤부터 다음 차례까지 있었던 일. 막대에 이어 적고, 내 차례가 와도 패를 고를 때까지 남는다
-const news = html => { G.news.push(html); tell(G.news.join(' '), 'news'); paintBar(chk()); };
+const news = html => { G.news.push(html); tell(G.news.join(' '), 'news'); paintBar(); };
 // 화면이 창보다 길 때(휴대폰): 지금 볼 데로 굴린다
 function look(el) {
-  const s = document.scrollingElement; if (!$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('map'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
+  const s = document.scrollingElement; if (!$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('table'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
   const by = a.top < top ? a.top - top : a.bottom > bottom ? Math.min(a.top - top, a.bottom - bottom) : 0; if (Math.abs(by) > 4) s.scrollBy({ top: by, behavior: JU.fast || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -1967,165 +2008,247 @@ function bedStart() {
 function bedStop() { JU.bed.stop(); }
 
 // ---------- 집기와 놓기 ----------
-const mem = () => { G.hist.push({ loc: G.S.loc.slice(), gate: { bo: G.gate.bo.slice(), sa: G.gate.sa.slice() }, order: G.order.slice() }); };
+// 한 수마다 판을 통째로 적어 둔다: 「한 수 취소」는 하나를, 「차례 전체 복원」은 처음 것을 되살린다
+const mem = () => { G.hist.push({ loc: G.S.loc.slice(), melds: copyMelds(G.melds), gate: { bo: G.gate.bo.slice(), sa: G.gate.sa.slice() }, order: G.order.slice(), from: Object.assign({}, G.from) }); G.touch = {}; };
+const back = h => { G.S.loc = h.loc; G.melds = h.melds; G.gate = h.gate; G.order = h.order; G.from = h.from; };
 function pick(i) {
   if (!mine()) return;
   const w = loc(i); tell('');
-  if (G.sel === i) { if (w === 'R' || w === 'P') return send(i); if (w === 'K') return unhook(i); G.sel = -1; JU.play('jagi', { g: .1, f: 1200 }); JU.feel('tap'); paint(); focusGo(); sync(); return; }
+  if (G.sel === i) { if (w === 'K') return unhook(i); G.sel = -1; JU.play('jagi', { g: .1, f: 1200 }); JU.feel('tap'); paint(); focusGo(); sync(); return; }
   G.sel = i; G.fresh = -1; JU.play('jagi', { g: .16, f: 1900 }); JU.feel('lift', { on: document.querySelector(`#field .tile[data-i="${i}"]`) }); paint();
-  if (w !== 'A' || lit(i)) { const t = w === 'R' ? $('low').querySelector(`.pond[data-pond="${T[i].e}"]`) : cellEl(T[i].r, T[i].c); if (t) { JU.punch(t, { s: 1.05, ms: 200 }); look(t); } }
+  if (lit(i)) { const m = G.melds.find(x => aims(i, x)), t = m ? meldEl(m.id) : null; if (t) { JU.punch(t, { s: 1.03, ms: 200 }); look(t); } }
   focusGo(); sync();
 }
-// 지도에 놓인 패를 한 번 더 누르면 제 다른 자리로 간다
-const send = i => loc(i) === 'R' ? put(i, 'P', { e: T[i].e }) : put(i, 'R', { r: T[i].r, c: T[i].c });
 // 수문에 넣었던 패를 도로 뺀다
-function unhook(i) { const h = G.from[i]; mem(); ['bo', 'sa'].forEach(k => { G.gate[k] = G.gate[k].filter(j => j !== i); }); G.S.loc[i] = h || 'A'; if (G.S.loc[i] === 'A' && G.order.indexOf(i) < 0) G.order.push(i); G.sel = -1; slide(paint); JU.play('jagi', { g: .16, f: 1200 }); JU.feel('tap'); focusGo(); sync(); }
-// 놓는다. to = 'R'(강: r 줄 · c 자리) · 'P'(못: e 오행) · 'K'(수문: k 보 bo · 사 sa) · 'A'(내 손으로 거둔다)
-function put(i, to, at = {}) {
-  if (!mine() || i < 0) return; const t = T[i], w = loc(i), own = w === 'A';
-  if (to === 'A') { if (w === 'A' || G.start.indexOf(i) < 0) { G.sel = -1; paint(); sync(); return; } mem(); takeOut(i); G.S.loc[i] = 'A'; G.order.push(i); G.sel = -1; tell(''); slide(paint); JU.play('jagi', { g: .14, f: 1200 }); JU.feel('tap'); focusGo(); sync(); return; }
-  if (to === 'K') { if (!M().gate || G.gate[at.k].length > 1 || w === 'K') return; mem(); G.from[i] = w; takeOut(i); G.S.loc[i] = 'K'; G.gate[at.k].push(i); G.sel = -1; tell(''); slide(paint); JU.play('jagi', { g: .26, f: 1400 }); JU.play('clack', { g: .16, at: .03 }); JU.feel(at.k === 'bo' ? 'bu' : 'xi'); if (G.gate.bo.length + G.gate.sa.length === 4) return unlock(); focusGo(); sync(); return; }
-  if (to === 'R' && loc(D.at[at.r][at.c]) === 'R') return;      // 이미 찬 칸
-  const ok = to === 'R' ? at.r === t.r && at.c === t.c : at.e === t.e;
-  if (!ok) return own ? slip(i, to, at) : refuse(i, to, at);
-  const C0 = chk(); mem(); takeOut(i); G.S.loc[i] = to; G.sel = -1; if (own) learn(i, to); if (G.tip) delete G.tip.on[i];
-  const q = clause(i, to); tell(`<span class="cq">${lineHTML(q)}</span><span class="cm"><b>${t.ko}</b> ${q.mean}</span>`, 'q');
-  const C = slide(paint), el = to === 'R' ? cellEl(t.r, t.c) : $('low'), on = to === 'R' ? el : $('low').querySelector(`.pond[data-pond="${t.e}"]`); clink(i); JU.feel('set', { on }); if (!splash(C0, C)) stream(to === 'R' ? SHU[t.c] : PHASE[t.e], on, 50 + i); look(el); focusGo(); sync();
+function unhook(i) { mem(); const h = G.from[i]; ['bo', 'sa'].forEach(k => { G.gate[k] = G.gate[k].filter(j => j !== i); }); homeOf(i, h); G.sel = -1; syncLoc(); slide(paint); JU.play('jagi', { g: .16, f: 1200 }); JU.feel('tap'); focusGo(); sync(); }
+// 수문에서 나온 패가 돌아갈 데: 손, 또는 있던 묶음(그새 없어졌으면 새 묶음)
+const homeOf = (i, h) => { if (!h || h === 'A') { G.S.loc[i] = 'A'; if (G.order.indexOf(i) < 0) G.order.push(i); return; } const m = meldBy(h); if (m && fits(i, m.t)) m.t.push(i); else G.melds.push({ id: ++G.mid, t: [i] }); G.S.loc[i] = 'R'; };
+const takeOut = i => { G.order = G.order.filter(j => j !== i); ['bo', 'sa'].forEach(k => { G.gate[k] = G.gate[k].filter(j => j !== i); }); const m = meldOf(i); if (m) m.t = m.t.filter(j => j !== i); };
+// 묶음에 붙인다(id < 0 이면 빈 바닥에 새 묶음). 붙일 수 없는 묶음이면 까닭을 말하고 그대로 둔다. 임시로 옮기는 것은 아무 데도 안 적는다: 기록은 차례를 끝낼 때 한다
+function join(i, id) {
+  if (!mine() || i < 0) return; const t = T[i], own = loc(i) === 'A', from = meldOf(i), to = id < 0 ? null : meldBy(id);
+  if (id >= 0 && !to) return; if ((to && to === from) || (!to && from && from.t.length === 1)) { G.sel = -1; paint(); focusGo(); sync(); return; }      // 제 묶음에 다시 놓았다
+  if (to && !fits(i, to.t)) return miss(i, to);
+  const ok0 = to ? stateOf(to.t).ok : false, n0 = to ? to.t.length : 0; mem(); if (loc(i) === 'K') delete G.from[i]; takeOut(i);
+  const m = to || { id: ++G.mid, t: [] }; if (!to) G.melds.push(m); m.t.push(i); syncLoc(); G.sel = -1; if (G.tip) { delete G.tip.on[i]; G.tip.meld = 0; }
+  const st = stateOf(m.t); if (own && st.k !== '1' && !G.prac) { const q = clause(i, st.k); tell(`<span class="cq">${lineHTML(q)}</span><span class="cm"><b>${t.ko}</b> ${q.mean}</span>`, 'q'); } else tell('');
+  slide(paint); const el = meldEl(m.id); clink(i); JU.feel('set', { on: el });
+  if (st.ok && st.k === 'R' && m.t.length === 5 && n0 < 5) { JU.play('pour', { g: .36, dur: 1.7, seed: 21 + t.r, at: .06 }); JU.play('run', { notes: [2, 4, 5, 7, 9], gap: .08, g: .14, at: .1 }); JU.feel('sea'); const c = JU.mid(el); JU.burst(c.x, c.y, { n: 18, colors: SPARK, speed: 240, grav: 300, life: 620, size: 3.5 }); tell(seaSay(t.r), 'q'); paintBar(); }
+  else if (st.ok && !ok0) { JU.play('pour', { g: .28, dur: .9, seed: 40 + m.id, at: .05 }); JU.feel('flow', { on: el }); }
+  else if (st.k !== '1') stream(st.k === 'R' ? SHU[t.c] : PHASE[t.e], el, 50 + i);
+  if (from && from.t.length && !stateOf(from.t).ok) JU.play('gurgle', { g: .14, seed: 9 });
+  look(el); focusGo(); sync();
 }
-const takeOut = i => { G.order = G.order.filter(j => j !== i); ['bo', 'sa'].forEach(k => { G.gate[k] = G.gate[k].filter(j => j !== i); }); };
-// 다섯이 다 이어진 강: 돛배가 산에서 바다까지 떠내려간다
-function sail(r, delay = 0) {
-  const s = $('map').querySelector(`[data-sea="${r}"]`), b = s && s.querySelector('.boat'); if (!b) return;
-  const dx = JU.mid(s.closest('.half').querySelector('.ridge')).x - JU.mid(s).x, at = (k, y, opacity, offset) => ({ transform: `translate(${dx * k}px, ${y * JU.unit()}px)`, opacity, offset });
-  anim(b, [at(1, 0, 0, 0), at(.88, -3, 1, .1), at(.6, 3, 1, .36), at(.3, -3, 1, .64), at(0, 0, 1, .92), at(0, 0, 0, 1)], { duration: 1900, delay, easing: 'linear', fill: 'backwards' });
+// 내 손으로 거둔다. 이번 차례에 내 손에서 나간 패만 된다(바닥에 있던 패는 바닥에 남아야 한다)
+function toHand(i) {
+  if (!mine() || i < 0) return; if (loc(i) === 'A') { G.sel = -1; paint(); sync(); return; }
+  if (G.start.indexOf(i) < 0) { JU.play('tick', { g: .1 }); JU.feel('nope'); tell(`<b>${T[i].ko}</b>${pp(T[i].ko, '은', '는')} 바닥에 있던 패다. 손으로는 못 가져온다. 다른 묶음에 붙이거나 제 묶음에 돌려놓는다.`, 'warn'); paint(); focusGo(); sync(); return; }
+  mem(); if (loc(i) === 'K') delete G.from[i]; takeOut(i); G.S.loc[i] = 'A'; G.order.push(i); syncLoc(); G.sel = -1; if (G.tip) delete G.tip.on[i]; tell(''); slide(paint); JU.play('jagi', { g: .14, f: 1200 }); JU.feel('tap'); focusGo(); sync();
+}
+// 수문에 넣는다
+function toGate(i, k) {
+  if (!mine() || i < 0 || !M().gate || G.gate[k].length > 1 || loc(i) === 'K') return; const m = meldOf(i);
+  mem(); G.from[i] = m ? m.id : 'A'; takeOut(i); G.S.loc[i] = 'K'; G.gate[k].push(i); syncLoc(); G.sel = -1; if (G.tip) delete G.tip.on[i]; tell(''); slide(paint); JU.play('jagi', { g: .26, f: 1400 }); JU.play('clack', { g: .16, at: .03 }); JU.feel(k === 'bo' ? 'bu' : 'xi'); if (G.gate.bo.length + G.gate.sa.length === 4) return unlock(); focusGo(); sync();
+}
+// 놓는 것을 맞는 것으로 적는다. 차례를 끝낼 때 부른다. 한 판에 혈마다 강 · 못 한 번씩만 센다
+function learn(i, to) {
+  const k = i + to; if (G.asked[k]) return; G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || G.tipped[i]);
+  if (free) ST.show([stKey(i, to)]); else ST.ask({ right: [stKey(i, to)], hint, q: t.ko, a: to === 'R' ? `${merKo(t.r)} ${posKo(t.c)}` : D.elko[t.e] });
+  if (G.prac) return;      // 연습에서 본 것은 「본 것」으로만 남는다
+  const p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 }); p.n++; if (!G.bad[i]) p.g = 0; if (!free && !hint && !G.bad[i]) p.ok++; save();
+}
+// 붙지 않는 묶음. 패는 그대로 있고, 벌로 뜨는 패도 통계의 오답도 없다. 자리를 가린 패였으면 그 혈의 자리를 알려 준다(그 패는 이제 도움을 받은 패다 · 다음 판에는 자리를 적어 준다)
+function miss(i, m) {
+  const t = T[i], st = stateOf(m.t), el = meldEl(m.id), blind = loc(i) === 'A' && !open(i), a = m.t[0];
+  if (blind) { const p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 }); G.miss++; G.bad[i] = 1; G.flip[i] = 1; p.miss++; p.g = 1; save(); ST.hint('안 붙는 묶음'); JU.play('crumble', { g: .4 }); JU.play('hollow', { f: 180, g: .2 }); JU.feel('dam', { on: el }); }
+  else { JU.play('tick', { g: .1 }); JU.feel('nope'); }
+  if (el) JU.shake(el, { power: blind ? 5 : 3, ms: 220 });
+  tell(`<b>${t.ko}</b>${pp(t.ko, '은', '는')} ${merKo(t.r)}의 ${posKo(t.c)}, <b>${D.elko[t.e]}</b>이다. ${st.k === 'P' ? `${D.elko[T[a].e]} 못` : st.k === 'R' ? `${merKo(T[a].r)} 강` : `${T[a].ko}(${merKo(T[a].r)} · ${D.elko[T[a].e]})`}에는 안 붙는다.`, 'warn'); paint(); focusGo(); sync();
 }
 // 놓은 자리의 물(강 · SHU)이나 오행(못 · PHASE)이 소리와 떨림으로 온다(feel.js). 떨림의 알갱이와 소리의 알갱이는 같은 씨로 푼다
 function stream(q, on, seed) { const at = .13; q.snd.forEach(([n, x]) => JU.play(n, Object.assign({}, x, { at: (x.at || 0) + at }))); if (q.tone) JU.play('grain', { score: q.score, tone: q.tone, seed, g: q.g, at }); JU.touch(q.score, { at, on, seed }, 'stream'); }
-// 새로 물이 든 강과 못: 다섯이 다 이어지면 바다까지(그때는 참을 돌려준다). soft 는 상대가 놓은 것: 물이 드는 소리와 떨림만
-function splash(a, b, soft) {
-  let full = -1, wet = 0, dry = 0; b.rivers.forEach((v, r) => { const u = a.rivers[r], on = v.ok && v.on.length, was = u.ok && u.on.length; if (on && v.on.length === 5 && u.on.length < 5) full = r; else if (on && (!was || v.on.length > u.on.length)) wet++; if (was && !v.ok) dry++; }); b.ponds.forEach((p, e) => { const q = a.ponds[e]; if (p.ok && p.on.length && !(q.ok && q.on.length)) wet++; if (q.ok && q.on.length && !p.ok) dry++; });
-  if (full >= 0) { JU.play('pour', { g: .36, dur: 1.7, seed: 21 + full, at: .06 }); JU.play('run', { notes: [2, 4, 5, 7, 9], gap: .08, g: .14, at: .1 }); JU.feel('sea'); sail(full, 200); const e = $('map').querySelector(`[data-sea="${full}"]`), m = JU.mid(e); JU.burst(m.x, m.y, { n: 18, colors: SPARK, speed: 240, grav: 300, life: 620, size: 3.5 }); if (!soft) { tell(seaSay(full), 'q'); paintBar(b); } }
-  else if (wet && soft) { JU.play('pour', { g: .24, dur: .8, seed: 40 + wet, at: .05 }); JU.feel('flow'); }
-  else if (dry) JU.play('gurgle', { g: .16, seed: 9 });
-  return full >= 0;
-}
-// 맞게 놓은 것을 적는다. 한 판에 혈마다 강 · 못 한 번씩만 센다
-function learn(i, to) {
-  const k = i + to; if (G.asked[k]) return; G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || (G.tip && G.tip.on[i]));
-  if (free) ST.show([stKey(i, to)]); else ST.ask({ right: [stKey(i, to)], hint, q: t.ko, a: to === 'R' ? `${merKo(t.r)} ${posKo(t.c)}` : D.elko[t.e] });
-  const p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 }); p.n++; if (!G.bad[i]) p.g = 0; if (!free && !hint && !G.bad[i]) p.ok++; save();
-}
-// 엉뚱한 자리: 둑이 무너진다. 바른 자리를 알려 주고, 이번 차례 끝에 패를 하나 더 뜬다
-function slip(i, to, at) {
-  const t = T[i], el = to === 'R' ? cellEl(at.r, at.c) : $('low').querySelector(`.pond[data-pond="${at.e}"]`), p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 });
-  G.miss++; G.slip = true; G.bad[i] = 1; G.flip[i] = 1; p.n++; p.miss++; p.g = 1; save(); ST.ask({ wrong: [stKey(i, to)], q: t.ko, a: to === 'R' ? `${merKo(at.r)} ${posKo(at.c)}` : D.elko[at.e] });
-  JU.play('crumble', { g: .5 }); JU.play('hollow', { f: 180, g: .2 }); JU.feel('dam', { on: el }); if (el) { JU.shake(el, { power: 5, ms: 260 }); const m = JU.mid(el); JU.burst(m.x, m.y, { n: 10, colors: ['#b9a37c', '#8f7a55', '#d8c9a5'], speed: 130, grav: 500, life: 460, size: 3 }); }
-  tell(whyNot(i, to, at), 'warn'); paint(); focusGo(); sync();
-}
-function whyNot(i, to, at) {
-  const t = T[i], n = t.ko, tail = ` 이번 차례 끝에 패를 하나 더 뜬다.`;
-  if (to === 'P') return `<b>${n}</b>${pp(n, '은', '는')} ${merKo(t.r)}의 ${posKo(t.c)}이다. ${t.yy ? '양경' : '음경'}의 ${posKo(t.c)}은 ${D.elko[at.e]}${pp(D.elko[at.e], '이', '가')} 아니라 <b>${D.elko[t.e]}</b>.${tail}`;
-  return `<b>${n}</b>${pp(n, '은', '는')} ${at.r === t.r ? `${merKo(t.r)}이 맞지만 ${posKo(at.c)}이 아니라 <b>${posKo(t.c)}</b>이다.` : at.c === t.c ? `${posKo(t.c)}이 맞지만 ${merKo(at.r)}이 아니라 <b>${merKo(t.r)}</b>이다.` : `<b>${merKo(t.r)}의 ${posKo(t.c)}</b>이다.`}${tail}`;
-}
-// 지도에 놓였던 패는 제 자리가 다 드러나 있다. 엉뚱한 데를 누르면 그냥 안 간다
-function refuse(i) { JU.play('tick', { g: .1 }); JU.feel('nope'); const e = document.querySelector(`#field .tile[data-i="${i}"]`); if (e) JU.shake(e, { power: 3, ms: 180 }); }
 
 // ---------- 수문 ----------
 const gateSay = (x, tail) => `<span class="cq">${rxHTML(x)}</span><span class="cm">${tail} <span class="rs">${sayHTML(x)}</span></span>`;
 async function unlock() {
   const { bo, sa } = G.gate, rx = MG.formula(bo, sa), all = bo.concat(sa), P = G.S; G.busy = true; paint(); await JU.wait(320); if (G.S !== P) return; G.busy = false;
-  // 넷을 저마다 있던 데로 돌려보낸다
-  const back = (html, bad) => {
-    all.forEach(i => { G.S.loc[i] = G.from[i]; if (G.from[i] === 'A' && G.order.indexOf(i) < 0) G.order.push(i); }); G.gate = { bo: [], sa: [] }; G.sel = -1; G.hist = G.hist.filter(h => !h.gate.bo.length && !h.gate.sa.length); while (G.hist.length && G.hist[G.hist.length - 1].loc.every((v, i) => v === G.S.loc[i])) G.hist.pop();
-    if (bad) { G.miss++; G.slip = true; JU.play('crumble', { g: .5 }); JU.feel('dam'); } else { JU.play('hollow', { f: 220, g: .3 }); JU.feel('nope'); }
+  // 넷을 저마다 있던 데로 돌려보낸다(수문에 넣기 전의 판으로)
+  const undoGate = (html, bad) => {
+    let at = G.hist.length - 1; while (at >= 0 && G.hist[at].gate.bo.length + G.hist[at].gate.sa.length) at--; if (at >= 0) { back(G.hist[at]); G.hist = G.hist.slice(0, at); } G.sel = -1; syncLoc();
+    if (bad) { G.miss++; JU.play('crumble', { g: .5 }); JU.feel('dam'); } else { JU.play('hollow', { f: 220, g: .3 }); JU.feel('nope'); }
     JU.shake($('gate'), { power: 5, ms: 260 }); tell(html, 'warn'); slide(paint); focusGo(); sync();
   };
   if (!rx) {
     const same = (a, b) => a.every(i => b.indexOf(i) >= 0), x = D.rx.find(q => same(bo, q.p.slice(0, 2))), y = D.rx.find(q => same(sa, q.p.slice(2)));
     if (x) ST.ask({ wrong: rxKeys(x).slice(2), q: rxName(x), a: sa.map(i => T[i].ko).join(' ') });
-    const tail = ' 이번 차례 끝에 패를 하나 더 뜬다.', pair = (z, k) => `${T[z.p[k]].ko}${pp(T[z.p[k]].ko, '과', '와')} ${T[z.p[k + 1]].ko}`;
-    return back((x ? `보하는 둘은 <b>${rxName(x)}</b>의 것이다. 사할 혈은 ${pair(x, 2)}.` : y ? `사하는 둘은 <b>${rxName(y)}</b>의 것이다. 보할 혈은 ${pair(y, 0)}.` : '이 넷으로 되는 처방은 없다. 보할 혈 둘과 사할 혈 둘이라야 한다.') + tail, true);
+    const pair = (z, k) => `${T[z.p[k]].ko}${pp(T[z.p[k]].ko, '과', '와')} ${T[z.p[k + 1]].ko}`;
+    return undoGate(x ? `보하는 둘은 <b>${rxName(x)}</b>의 것이다. 사할 혈은 ${pair(x, 2)}.` : y ? `사하는 둘은 <b>${rxName(y)}</b>의 것이다. 보할 혈은 ${pair(y, 0)}.` : '이 넷으로 되는 처방은 없다. 보할 혈 둘과 사할 혈 둘이라야 한다.', true);
   }
-  if (!all.some(i => G.from[i] === 'A')) return back('지도의 패만으로는 수문이 안 열린다. 내 패가 하나는 들어가야 한다.');
-  if (!MG.fix(base(), 'A', G.map, all)) return back(`<b>${rxName(rx)}</b>이 맞지만, 이 넷을 빼면 지도에 남은 패에 물이 들 길이 없다.`);
+  if (!all.some(i => G.start.indexOf(i) >= 0)) return undoGate('바닥의 패만으로는 수문이 안 열린다. 내 패가 하나는 들어가야 한다.');
+  if (!MG.fix(base(), 'A', G.map, all)) return undoGate(`<b>${rxName(rx)}</b>이 맞지만, 이 넷을 빼면 바닥에 남은 패로 묶음을 다 채울 길이 없다.`);
   G.busy = true; const hint = !!(G.peeked || (G.tip && G.tip.rx && G.tip.rx.k === rx.k)); if (hint) ST.ask({ right: rxKeys(rx), hint: true, q: rxName(rx), a: all.map(i => T[i].ko).join(' ') }); else ST.ask({ right: rxKeys(rx), q: rxName(rx), a: all.map(i => T[i].ko).join(' ') });
   const g = $('gate'); g.classList.add('go'); JU.play('winch', { g: .4 }); JU.play('gong', { g: .4, at: .42 }); JU.play('pour', { g: .4, dur: 1.6, seed: 5, at: .46 }); JU.play('run', { notes: rx.g > 0 ? [2, 5, 7, 9] : [9, 7, 5, 2], gap: .09, g: .14, at: .5 }); JU.feel('gate');
   await JU.wait(620); if (G.S !== P) return; const m = JU.mid(g); JU.burst(m.x, m.y, { n: 26, colors: WATER, speed: 340, grav: 600, life: 700, size: 4 }); JU.flash('#dff4fb', { a: .3, ms: 320 });
-  MG.seal(G.S, 'A', rx); G.sealed++; G.gate = { bo: [], sa: [] }; G.hist = []; G.tip = null; const n = MG.draw(G.S, 'B', R.gate).length; tell(gateSay(rx, `수문이 열렸다.${n ? ` ${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 패를 ${num(n)} 더 떴다.` : ''}`), 'q'); G.busy = false; paint(); JU.punch($('hudFoe'), { s: 1.12, ms: 300 }); focusGo(); sync();
+  // 수문으로 나간 넷은 이제 못 돌아온다: 되돌릴 기록을 비우고, 이 차례의 처음을 지금으로 삼는다
+  MG.seal(G.S, 'A', rx); G.sealed++; G.gate = { bo: [], sa: [] }; G.hist = []; G.from = {}; G.tip = null;
+  const n = MG.draw(G.S, 'B', R.gate).length; tell(gateSay(rx, `수문이 열렸다.${n ? ` ${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 패를 ${num(n)} 더 떴다.` : ''}`), 'q'); G.busy = false; paint(); JU.punch($('hudFoe'), { s: 1.12, ms: 300 }); focusGo(); sync();
 }
 
 // ---------- 되돌리기 · 정리 · 도움 ----------
+// 한 수 취소: 집은 패가 있으면 그것부터 놓는다
 function undo() {
   if (!mine()) return; if (G.sel >= 0) { G.sel = -1; tell(''); JU.play('jagi', { g: .1, f: 1200 }); JU.feel('tap'); paint(); focusGo(); sync(); return; }
-  const h = G.hist.pop(); if (!h) return; G.S.loc = h.loc; G.gate = h.gate; G.order = h.order; tell(''); slide(paint); JU.play('jagi', { g: .16, f: 1200 }); JU.feel('tap'); focusGo(); sync();
+  const h = G.hist.pop(); if (!h) return; back(h); tell(''); slide(paint); JU.play('jagi', { g: .16, f: 1200 }); JU.feel('tap'); focusGo(); sync();
+}
+// 차례 전체 복원: 이번 차례에 옮긴 것을 모두 되돌린다(수문을 연 뒤라면 그 뒤의 것만)
+function resetTurn() {
+  if (!mine() || !G.hist.length) return; back(G.hist[0]); G.hist = []; G.sel = -1; tell('이번 차례를 처음으로 되돌렸다.'); slide(paint); JU.play('jagi', { g: .16, f: 1200 }); JU.play('jagi', { g: .12, f: 1000, at: .06 }); JU.feel('spread'); focusGo(); sync();
 }
 // 자리가 적힌 패만 가지런히 한다. 가려진 패는 뒤에 그대로 둔다(정리가 답을 알려 주지 않게)
-function sortBy(k, quiet) { const v = i => k === 'r' ? T[i].r * 10 + T[i].c : T[i].e * 100 + T[i].r, a = G.order.filter(open).sort((x, y) => v(x) - v(y)), b = G.order.filter(i => !open(i)); G.order = a.concat(b); G.sorted = k; if (!quiet) { tell(a.length ? `자리가 적힌 패를 ${k === 'r' ? '강' : '오행'} 차례로 놓았다.${b.length ? ' 가려진 패는 뒤에 두었다.' : ''}` : '자리가 적힌 패가 없다. 패를 끌어 옮겨 차례를 바꿀 수 있다.'); slide(paint); JU.play('jagi', { g: .16, f: 1500 }); JU.play('jagi', { g: .12, f: 1700, at: .05 }); JU.feel('spread'); focusGo(); sync(); } }
+function sortBy(k, quiet) { const v = i => k === 'r' ? T[i].r * 10 + T[i].c : T[i].e * 100 + T[i].r, a = G.order.filter(open).sort((x, y) => v(x) - v(y)), b = G.order.filter(i => !open(i)); G.order = a.concat(b); G.sorted = k; if (!quiet) { tell(a.length ? `자리가 적힌 패를 ${k === 'r' ? '경' : '오행'} 차례로 놓았다.${b.length ? ' 가려진 패는 뒤에 두었다.' : ''}` : '자리가 적힌 패가 없다. 패를 끌어 옮겨 차례를 바꿀 수 있다.'); slide(paint); JU.play('jagi', { g: .16, f: 1500 }); JU.play('jagi', { g: .12, f: 1700, at: .05 }); JU.feel('spread'); focusGo(); sync(); } }
 function sort() { if (!mine()) return; G.sel = -1; sortBy(G.sorted === 'r' ? 'e' : 'r'); }
 function peek(i) {
   const k = i === undefined || i.nodeType ? G.sel : i; if (!mine() || k < 0 || loc(k) !== 'A' || open(k)) return;
   G.flip[k] = 1; G.helps++; ST.hint('이 패 알아보기'); JU.play('paper', { g: .26 }); JU.feel('page'); tell(`<b>${T[k].ko}</b>${pp(T[k].ko, '은', '는')} ${merKo(T[k].r)}의 ${posKo(T[k].c)}, ${D.elko[T[k].e]}이다.`, 'tip'); paint(); focusGo(); sync();
 }
-// 훈수: 지금 놓을 수 있는 가장 좋은 길에 드는 패를 빛낸다
+// 이번 차례를 시작할 때의 자리(훈수 · 수문이 쓴다)
+const base = () => (G.hist.length ? G.hist[0].loc : G.S.loc).slice();
+// 훈수: 지금 낼 수 있는 가장 좋은 길에 드는 패를 빛낸다. 빛나는 패를 집으면 갈 묶음(없으면 빈 바닥)이 빛난다. 옮겨 보던 것이 있으면 차례의 처음으로 되돌리고 보여 준다
 function advise() {
-  if (!mine()) return; G.sel = -1; const L = base(), b = MG.best(L, 'A', G.map, !G.sealed), f = b ? null : MG.fix(L, 'A', G.map), on = {}; G.helps++; ST.hint('훈수'); JU.play('bell', { g: .1 }); JU.feel('bell');
-  // 지금 있는 데와 가야 할 데가 다른 패만 빛낸다. 이번 차례에 놓았지만 길에 안 드는 패는 손으로 거둔다
-  const to = L.slice(); (b ? b.moves : f || []).forEach(m => { to[m.i] = m.to; }); if (b && b.rx) b.rx.p.forEach(i => { to[i] = 'K'; }); to.forEach((w, i) => { if (w !== loc(i)) on[i] = w; });
-  const n = Object.keys(on).length, mv = Object.keys(on).filter(i => L[i] !== 'A').length, take = Object.keys(on).some(i => on[i] === 'A'); G.tip = n ? { on, rx: b && b.rx } : null;
-  tell(!b && !n ? `지금은 놓을 패가 없다. ${G.S.deck.length ? '패를 뜬다' : '차례를 넘긴다'}.` : !n ? '더 놓을 것이 없다. 차례를 끝낸다.' : !b ? '지금은 놓을 패가 없다. 빛나는 패를 도로 거둔다.' : `${b.rx ? `<b>${rxName(b.rx)}</b>의 네 혈이 다 있다. ` : ''}이번 차례에 ${jang(b.n)}까지 놓을 수 있다.${mv ? ` 지도의 패를 ${jang(mv)} 옮겨야 한다.` : ''}${take ? ' 잘못 놓은 패는 도로 거둔다.' : ''} 빛나는 패를 고르면 갈 데가 보인다.`, 'tip'); paint(); focusGo(); sync();
+  if (!mine()) return; if (G.prac) return pracHelp(); const undone = G.hist.length > 0; if (undone) { back(G.hist[0]); G.hist = []; } G.sel = -1;
+  const L = G.S.loc.slice(), b = MG.best(L, 'A', G.map, !G.sealed && !G.cha), f = b ? null : MG.fix(L, 'A', G.map), on = {}; G.helps++; ST.hint('훈수'); JU.play('bell', { g: .1 }); JU.feel('bell');
+  (b ? b.moves : f || []).forEach(m => { on[m.i] = m.to; }); if (b && b.rx) b.rx.p.forEach(i => { on[i] = 'K'; });
+  const n = Object.keys(on).length, mv = (b ? b.moves : f || []).filter(m => m.from !== 'A').length; G.tip = n ? { on, rx: b && b.rx } : null; Object.keys(on).forEach(i => { G.tipped[i] = 1; });
+  tell((undone ? '차례를 처음으로 되돌렸다. ' : '') + (!b && !n ? `지금은 낼 패가 없다. ${G.cha ? '' : G.S.deck.length ? '패를 뜬다.' : '차례를 넘긴다.'}` : !b ? '낼 패는 없다. 빛나는 패를 옮겨 덜 된 묶음을 채운다.' : `${b.rx ? `<b>${rxName(b.rx)}</b>의 네 혈이 다 있다. ` : ''}이번 차례에 <b>${jang(b.n)}</b>까지 낼 수 있다.${mv ? ` 바닥의 패를 ${jang(mv)} 옮겨야 한다.` : ''} 빛나는 패를 집으면 갈 데가 빛난다.`), 'tip'); slide(paint); focusGo(); sync();
 }
 
 // ---------- 차례 끝내기 · 패 뜨기 ----------
 async function endTurn() {
-  if (!mine() || G.gate.bo.length + G.gate.sa.length) return; const C = chk(); if (!C.ok || !putN()) return;
-  const n = putN(); G.busy = true; G.sel = -1; G.tip = null; G.S.t++; G.S.pass = 0; G.news = []; tell(''); JU.play('stamp', { g: .34 }); JU.feel('stamp'); wave(); paint();
-  const o = MG.over(G.S); if (o) return finish(o); await penalty(); void n; await foeTurn();
+  if (!mine() || G.gate.bo.length + G.gate.sa.length) return; syncLoc(); if (!allOk() || !putN() || !chk().ok || (G.prac && !pracOk())) return;
+  // 기록은 여기서 한다: 이번 차례에 내 손에서 나가 바닥에 남은 패만
+  G.start.filter(i => loc(i) === 'R' || loc(i) === 'P').forEach(i => learn(i, loc(i)));
+  const n = putN(); G.busy = true; G.sel = -1; G.tip = null; G.hist = []; G.touch = {}; G.replay = null; G.S.t++; G.S.pass = 0; G.news = []; tell(''); JU.play('stamp', { g: .34 }); JU.feel('stamp'); tidy(); slide(paint); wave();
+  if (G.prac) return pracDone(); if (G.cha) return chaDone(n);
+  const o = MG.over(G.S); if (o) return finish(o); await foeTurn();
 }
-// 물이 든 칸을 산에서 바다 쪽으로 한 번 훑는다
-function wave() { document.querySelectorAll('#map .cell.wet .wa').forEach(e => { const c = +e.closest('.cell').dataset.cell.split('-')[1]; anim(e, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: .4 }, { filter: 'brightness(1)' }], { duration: 420, delay: c * 60 }); }); }
-async function penalty() { if (!G.slip) return; const got = MG.draw(G.S, 'A', R.slip); G.slip = false; if (!got.length) return; take(got, '엉뚱한 자리에 놓아 본 값으로 하나 더 떴다'); await JU.wait(520); }
+// 물이 든 묶음을 한 번 훑는다
+function wave() { document.querySelectorAll('#table .meld.wet').forEach((e, k) => anim(e, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.12)', offset: .4 }, { filter: 'brightness(1)' }], { duration: 420, delay: k * 50 })); }
 const names = got => got.map(i => `<b>${T[i].ko}</b>`).join(', ');
 function take(got, why) { got.forEach(i => { G.show[i] = green(i); G.order.push(i); G.fresh = i; }); slide(paint, { from: $('hudDeck').getBoundingClientRect(), ms: 260 }); JU.play('slide', { g: .12 }); JU.play('jagi', { g: .22, f: 1300, at: .12 }); JU.feel('take'); news(`${why}: ${names(got)}.`); }
 async function drawOne() {
-  if (!mine() || G.sealed) return; if (G.hist.length) { const h = G.hist[0]; G.S.loc = h.loc; G.order = h.order; G.gate = { bo: [], sa: [] }; G.hist = []; }
-  G.busy = true; G.sel = -1; G.tip = null; G.news = []; tell(''); if (MG.best(G.S.loc, 'A', G.map, true)) G.lost++; G.S.t++; G.draws++;
+  if (!mine() || G.sealed || G.prac || G.cha) return; if (G.hist.length) { back(G.hist[0]); G.hist = []; }      // 옮겨 보던 것은 되돌리고 뜬다
+  G.busy = true; G.sel = -1; G.tip = null; G.touch = {}; G.replay = null; G.news = []; tell(''); if (MG.best(G.S.loc, 'A', G.map, true)) G.lost++; G.S.t++; G.draws++;
   const got = MG.draw(G.S, 'A', 1); if (got.length) { G.S.pass = 0; take(got, '패를 하나 떴다'); } else { G.S.pass++; paint(); JU.play('paper', { g: .2 }); JU.feel('tap'); news('쌓인 패가 없어 차례를 넘겼다.'); }
-  await JU.wait(420); await penalty(); const o = MG.over(G.S); if (o) return finish(o); await foeTurn();
+  await JU.wait(420); const o = MG.over(G.S); if (o) return finish(o); await foeTurn();
 }
-// 상대의 차례. 지도의 패를 먼저 옮기고, 제 패를 하나씩 놓는다
+// 상대가 패 하나를 옮긴다: 강으로 가면 그 경의 강에, 못으로 가면 그 오행의 못에(없으면 새 묶음). 한 장 남은 묶음은 자리(loc)로 갈래를 안다
+function tableMove(i, to) {
+  const from = meldOf(i); if (from) from.t = from.t.filter(j => j !== i); G.S.loc[i] = to;
+  const m = G.melds.find(x => x.t.length && x.t.every(j => G.S.loc[j] === to && (to === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e)));
+  if (m) m.t.push(i); else G.melds.push({ id: ++G.mid, t: [i] }); G.melds = G.melds.filter(x => x.t.length); return from;
+}
+// 차례가 끝나면 같은 오행의 못은 하나로 모은다(같은 오행은 한 못이다 · 다음 차례의 셈과 훈수가 눈에 보이는 묶음과 늘 같아진다)
+function tidy() {
+  G.melds = G.melds.filter(m => m.t.length);
+  [0, 1, 2, 3, 4].forEach(e => { const ps = G.melds.filter(m => m.t.every(j => G.S.loc[j] === 'P' && T[j].e === e)); ps.slice(1).forEach(m => { ps[0].t = ps[0].t.concat(m.t); m.t = []; }); });
+  syncLoc();
+}
+// 상대의 차례. 바닥의 패를 먼저 옮기고, 제 패를 하나씩 낸다. 건드린 패에는 표를 남기고, 떠난 묶음에는 빈 윤곽을 남긴다
 async function foeTurn() {
   const P = G.S; G.busy = true; G.turn = 'B'; paint(); look(); const face = $('hudFoe'); JU.punch(face, { s: 1.06, ms: 260 });
-  await JU.wait(560); if (G.S !== P) return; const p = MG.think(P, G.foe); P.t++; G.was = P.loc.slice();
-  if (!p) { const got = MG.draw(P, 'B', 1); P.pass = got.length ? 0 : P.pass + 1; hud(); JU.play('slide', { g: .1 }); JU.play('jagi', { g: .12, f: 1100, at: .1 }); news(got.length ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 놓을 것이 없어 패를 하나 떴다.` : `${FOE[G.foe]}${pp(FOE[G.foe], '은', '는')} 놓을 것도 뜰 패도 없다.`); await JU.wait(620); }
+  await JU.wait(560); if (G.S !== P) return; const p = MG.think(P, G.foe); P.t++; G.was = P.loc.slice(); G.touch = {}; G.replay = null;
+  if (!p) { const got = MG.draw(P, 'B', 1); P.pass = got.length ? 0 : P.pass + 1; hud(); JU.play('slide', { g: .1 }); JU.play('jagi', { g: .12, f: 1100, at: .1 }); news(got.length ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 낼 것이 없어 패를 하나 떴다.` : `${FOE[G.foe]}${pp(FOE[G.foe], '은', '는')} 낼 것도 뜰 패도 없다.`); await JU.wait(620); }
   else {
-    const C0 = chk(), from = face.querySelector('.foe').getBoundingClientRect(); P.pass = 0;
+    const from = face.querySelector('.foe').getBoundingClientRect(); P.pass = 0;
     if (p.rx) {
-      const g = $('gate'); G.gate = { bo: p.rx.p.slice(0, 2), sa: p.rx.p.slice(2) }; p.rx.p.forEach(i => { P.loc[i] = 'K'; }); slide(paint, { from, ms: 300 }); JU.play('jagi', { g: .24 }); JU.play('jagi', { g: .2, f: 1400, at: .06 }); look($('gate')); await JU.wait(700); if (G.S !== P) return;
-      $('gate').classList.add('go'); void g; JU.play('winch', { g: .34 }); JU.play('gong', { g: .3, at: .42 }); JU.play('pour', { g: .3, dur: 1.4, seed: 6, at: .46 }); JU.feel('gate'); await JU.wait(760); if (G.S !== P) return; MG.seal(P, 'B', p.rx); G.gate = { bo: [], sa: [] };
+      G.gate = { bo: p.rx.p.slice(0, 2), sa: p.rx.p.slice(2) }; p.rx.p.forEach(i => { const m = meldOf(i); if (m) m.t = m.t.filter(j => j !== i); P.loc[i] = 'K'; }); G.melds = G.melds.filter(m => m.t.length); slide(paint, { from, ms: 300 }); JU.play('jagi', { g: .24 }); JU.play('jagi', { g: .2, f: 1400, at: .06 }); look($('gate')); await JU.wait(700); if (G.S !== P) return;
+      $('gate').classList.add('go'); JU.play('winch', { g: .34 }); JU.play('gong', { g: .3, at: .42 }); JU.play('pour', { g: .3, dur: 1.4, seed: 6, at: .46 }); JU.feel('gate'); await JU.wait(760); if (G.S !== P) return; MG.seal(P, 'B', p.rx); G.gate = { bo: [], sa: [] };
       const got = MG.draw(P, 'A', R.gate); got.forEach(i => { G.show[i] = green(i); G.order.push(i); G.fresh = i; }); slide(paint, { from: $('hudDeck').getBoundingClientRect() }); news(`${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} <b>${rxName(p.rx)}</b>으로 수문을 열었다. <span class="rs">${sayHTML(p.rx)}</span>${got.length ? ` 내가 패를 ${num(got.length)} 더 떴다: ${names(got)}.` : ''}`); await JU.wait(700); if (G.S !== P) return;
     }
-    const step = p.moves.length > 7 ? 130 : 210;
-    for (const m of p.moves) { P.loc[m.i] = m.to; slide(paint, { from, ms: 260 }); clink(m.i, .16, .2); JU.feel('tap'); await JU.wait(step); if (G.S !== P) return; }
-    splash(C0, chk(), true); wave(); news(`${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} ${jang(p.n - (p.rx ? p.rx.p.filter(i => G.was[i] === 'B').length : 0))} 놓았다.`); await JU.wait(480); if (G.S !== P) return;
+    const before = { melds: copyMelds(G.melds), loc: P.loc.slice() }, step = p.moves.length > 7 ? 130 : 210, ok0 = G.melds.filter(m => stateOf(m.t).ok).length;
+    for (const m of p.moves) { const f = tableMove(m.i, m.to); G.touch[m.i] = { from: f ? f.id : 0 }; slide(paint, { from, ms: 260 }); clink(m.i, .16, .2); JU.feel('tap'); await JU.wait(step); if (G.S !== P) return; }
+    tidy(); G.replay = { melds: before.melds, loc: before.loc, moves: p.moves.map(m => ({ i: m.i, to: m.to })) }; paint();
+    if (G.melds.length > ok0 || p.moves.length) { JU.play('pour', { g: .24, dur: .8, seed: 40 + p.moves.length, at: .05 }); JU.feel('flow'); } wave();
+    const mv = p.moves.filter(m => m.from !== 'B').length; news(`${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} ${jang(p.n - (p.rx ? p.rx.p.filter(i => G.was[i] === 'B').length : 0))} 냈다.${mv ? ` 바닥의 패도 ${jang(mv)} 옮겼다.` : ''}`); await JU.wait(480); if (G.S !== P) return;
   }
   const o = MG.over(P); if (o) return finish(o); myTurn();
+}
+// 방금 수 다시 보기: 상대가 두기 전의 바닥으로 돌아가, 바뀐 묶음만 밝힌 채 한 장씩 다시 둔다. 판은 그대로다
+async function replay() {
+  if (!mine() || !G.replay || G.hist.length) return; const P = G.S, now = { melds: copyMelds(G.melds), loc: P.loc.slice(), touch: G.touch }, rp = G.replay, dim = {}, face = $('hudFoe').querySelector('.foe').getBoundingClientRect();
+  const mark = () => rp.moves.forEach(m => { const x = meldOf(m.i); if (x) dim[x.id] = 1; });
+  G.busy = true; G.sel = -1; G.tip = null; tell(`${FOE[G.foe]}의 방금 수를 다시 본다.`); G.melds = copyMelds(rp.melds); P.loc = rp.loc.slice(); G.touch = {}; mark(); G.dim = dim; paint(); JU.play('paper', { g: .2 }); await JU.wait(700);
+  for (const m of rp.moves) { if (G.S !== P) return; const f = tableMove(m.i, m.to); G.touch[m.i] = { from: f ? f.id : 0 }; mark(); slide(paint, { from: face, ms: 320 }); clink(m.i, .16, .2); JU.feel('tap'); await JU.wait(460); }
+  if (G.S !== P) return; await JU.wait(500); if (G.S !== P) return; G.melds = now.melds; P.loc = now.loc; G.touch = now.touch; G.dim = null; G.busy = false; JU.rush = false; tell(''); paint(); focusGo(); sync();
+}
+
+// ---------- 연습 둘 · 도전 ----------
+const PRAC = [null, { goal: ['經渠', '商丘', '關衝', '商陽'], lend: '經渠', k: 'P' }, { goal: ['太淵', '經渠', '尺澤'], lend: '經渠', k: 'R' }];
+const RECAP = [null, ['손에 든 金은 석 장뿐이라 못(넉 장부터)이 안 됐다.', '바닥의 폐경 강은 넉 장이라, 끝의 한 장을 빼도 석 장이 이어진다.', '뺀 經渠가 金이라 金이 넉 장이 됐다.'],
+  ['손의 太淵 · 尺澤은 폐경의 兪 · 合이라 가운데 經이 비었다.', '상대의 金 못은 다섯 장이라, 한 장을 꺼내도 넉 장이 남는다.', '꺼낸 經渠가 폐경의 經혈이라 강이 이어졌다.']];
+const byHan = h => T.find(t => t.han === h).i, nameHTML = i => `<span class="nb">${rb(T[i].han, T[i].ko)}</span>`, an = HN.annot;
+// 정해 둔 묶음이 되었나: 목표의 패가 모두 한 묶음에 있고 그 묶음이 다 찼다
+const pracOk = () => { const z = PRAC[G.prac.n], g = z.goal.map(byHan), m = meldOf(g[0]); return !!m && g.every(i => m.t.indexOf(i) >= 0) && kindOf(m.t) === z.k && allOk(); };
+function pracSay() {
+  const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'), out = putN();
+  if (pracOk()) return '다 됐다. <b>확정</b>을 누른다.';
+  if (n === 1) return !moved ? '손에 든 패끼리는 묶이지 않는다. <b>바닥에서 한 장을 빌려 보자.</b>' : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} ${an('金')}이다. 손에서 <b>${an('金')} 석 장</b>을 찾아 붙인다.${out ? '' : ' 폐경 강은 석 장이 남아 그대로 흐른다.'}`;
+  return !moved ? `상대가 ${an('金')} 다섯 장을 놓았다. <b>여기서 한 장을 꺼내 내 강을 잇는다.</b>` : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} 폐경의 ${an('經')}혈이다. 손에서 폐경의 <b>${an('兪')}혈과 ${an('合')}혈</b>을 찾아 붙인다.${out ? '' : ` ${an('金')} 못은 넉 장이 남아 그대로다.`}`;
+}
+// 도움: 한 번은 「한 장을 빼도 되는 묶음」, 두 번째는 뺄 패와 붙일 패
+function pracHelp() {
+  const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'); G.prac.help++; G.helps++; ST.hint('연습 도움'); JU.play('bell', { g: .1 }); JU.feel('bell'); G.sel = -1;
+  if (G.prac.help === 1 && m && !moved) { G.tip = { on: {}, meld: m.id }; tell(n === 1 ? '<b>한 장을 빼도 석 장이 남는 줄</b>을 찾는다. 강은 빈틈없이 석 장이면 된다.' : '<b>한 장을 빼도 넉 장이 남는 못</b>을 찾는다. 못은 넉 장이면 된다.', 'tip'); }
+  else { const on = {}; if (!moved) on[lend] = z.k; z.goal.map(byHan).forEach(i => { if (i !== lend && loc(i) === 'A') on[i] = z.k; }); G.tip = { on }; tell(moved ? '빛나는 패를 집어 그 묶음에 붙인다.' : `${nameHTML(lend)}${pp(T[lend].ko, '을', '를')} 집어 <b>빈 바닥</b>에 놓는다. 그리고 빛나는 패를 거기에 붙인다.`, 'tip'); }
+  paint(); focusGo(); sync();
+}
+function practice(n) {
+  JU.unlock(); const S = MG.scene(n); if (!S) return;
+  Object.assign(G, fresh(), { S, map: 'dul', seed: S.seed, foe: 0, prac: { n, help: 0 }, cha: null }); G.melds = meldsFrom(S.loc); G.order = hand('A'); G.order.forEach(i => { G.show[i] = true; });
+  if (!db.prac) { db.prac = true; save(); }
+  $('scrTitle').hidden = true; $('scrGame').hidden = false; $('scrGame').className = 'dul prac'; sortBy('r', true); paint(); enter();
+}
+async function pracDone() {
+  const P = G.S, n = G.prac.n, goal = PRAC[n].goal.map(byHan), m = meldOf(goal[0]); G.ended = true; G.run = false; G.turn = ''; bedStop();
+  if (m) { G.memo = {}; G.memo[m.id] = an(n === 1 ? '陰經의 經金 두 장, 陽經의 井金 두 장' : '폐경의 兪 · 經 · 合이 빈틈없이 이어졌다'); }
+  paint(); JU.play('pour', { g: .36, dur: 1.6, seed: 5 }); JU.play('run', { notes: [2, 4, 5, 7, 9], at: .15, gap: .09 }); JU.feel('sea'); if (m && meldEl(m.id)) { const c = JU.mid(meldEl(m.id)); JU.burst(c.x, c.y, { n: 18, colors: SPARK, speed: 240, grav: 300, life: 620, size: 3.5 }); }
+  db.pdone = Math.max(db.pdone || 0, n); save(); ST.end('clear', { points: putN() }); await JU.wait(1500); if (G.S !== P) return;
+  ov('end', `<h2>${n === 1 ? '완성된 강에서 한 장을 빼서 세 장을 냈다' : '상대의 못에서 한 장을 꺼내 두 장을 냈다'}</h2>
+    <ol class="recap">${RECAP[n].map(x => `<li>${an(x)}</li>`).join('')}</ol>
+    <p class="fine">바닥의 묶음은 누가 놓았든 내 차례에 풀어서 다시 짤 수 있다. 차례가 끝날 때 묶음이 모두 다 차 있으면 된다.</p>
+    <div class="row">${n === 1 ? '<button class="big" data-act="prac2" data-k="prac2">둘째 연습</button>' : '<button class="big" data-map="dul" data-k="go">열두 강을 한다</button>'}<button class="big ghost" data-act="pagain" data-k="pagain">다시 해 본다</button><button class="big ghost" data-act="home" data-k="home">처음 화면</button></div>`);
+  G.busy = false; sync();
+}
+// 도전: 바닥을 안 건드리고는 낼 패가 없지만 다시 짜면 둘 이상 낼 수 있는 한 차례
+function challenge(seed) {
+  JU.unlock(); const s = seed !== undefined ? seed : Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0, z = MG.puzzle(s); if (!z) return;
+  Object.assign(G, fresh(), { S: z.S, map: 'dul', seed: s, foe: 0, prac: null, cha: { max: z.n } }); G.melds = meldsFrom(z.S.loc); G.order = hand('A'); G.order.forEach(i => { G.show[i] = green(i); });
+  db.lastX = 'cha'; save(); $('scrTitle').hidden = true; $('scrGame').hidden = false; $('scrGame').className = 'dul cha'; sortBy('r', true); paint(); enter();
+}
+async function chaDone(n) {
+  const P = G.S, max = G.cha.max, win = n >= 2, b = db.best.cha || (db.best.cha = { runs: 0, wins: 0, tops: 0 }); G.ended = true; G.run = false; G.turn = ''; bedStop(); b.runs++; if (win) b.wins++; if (n >= max) b.tops++; save(); ST.end(win ? 'clear' : 'loss', { points: n }); paint();
+  JU.play(win ? 'pour' : 'paper', { g: .3, dur: 1.2, seed: 5 }); if (win) JU.feel('sea'); await JU.wait(900); if (G.S !== P) return;
+  ov('end', `<h2>${n >= max ? `${jang(n)}을 냈다. 가장 많이 낼 수 있는 수다` : win ? `${jang(n)}을 냈다` : `${jang(n)}만 냈다`} <small>가장 많이 낼 수 있는 수 ${max}장${G.helps ? ' · 훈수를 받았다' : ''}</small></h2>
+    <p class="sum">도전 ${b.runs}번 가운데 ${b.wins}번 두 장 이상 · ${b.tops}번 가장 많이</p>${classic('sui')}
+    <div class="row"><button class="big" data-act="cha" data-k="again">다음 도전</button><button class="big ghost" data-act="home" data-k="home">처음 화면</button></div>`);
+  G.busy = false; sync();
 }
 
 // ---------- 끝 ----------
 async function finish(o) {
   const P = G.S; if (!P || G.ended) return; const win = o.win === 'A', draw = !o.win; tell('');
-  Object.assign(G, { ended: true, run: false, busy: true, sel: -1, tip: null, turn: '', won: o.win }); JU.rush = false; bedStop();
+  Object.assign(G, { ended: true, run: false, busy: true, sel: -1, tip: null, turn: '', won: o.win, touch: {}, replay: null }); JU.rush = false; bedStop();
   const clean = !G.miss, alone = !G.helps, st = win ? [true, clean, alone] : [false, false, false], b = db.best[G.map] || (db.best[G.map] = { runs: 0, wins: 0, stars: [false, false, false], foe: 0, lose: 0 }), foe0 = b.foe; b.runs++;
   if (win) { b.wins++; b.lose = 0; b.foe = Math.min(2, Math.max(b.foe, G.foe + 1)); } else if (!draw && ++b.lose >= 2) { b.lose = 0; b.foe = Math.max(0, b.foe - 1); }      // 이기면 한 급 위, 거푸 지면 한 급 아래
   b.stars = b.stars.map((v, i) => v || st[i]); save(); const mineLeft = hand('A').length, foeLeft = hand('B').length; ST.end(win ? 'clear' : draw ? 'draw' : 'loss', { points: win ? foeLeft : 0 });
   paint();
-  if (win) { JU.play('pour', { g: .42, dur: 2.2, seed: 5 }); JU.play('gong', { g: .4, at: .05 }); JU.play('run', { notes: [2, 4, 5, 7, 9, 10, 12], at: .2, gap: .1 }); JU.feel('sea'); $('map').classList.add('flood'); T.filter(t => t.c === 0).forEach((t, k) => sail(t.r, 60 * (k % 6))); JU.flash('#dff4fb', { a: .35, ms: 500 }); await JU.wait(2100); }
+  if (win) { JU.play('pour', { g: .42, dur: 2.2, seed: 5 }); JU.play('gong', { g: .4, at: .05 }); JU.play('run', { notes: [2, 4, 5, 7, 9, 10, 12], at: .2, gap: .1 }); JU.feel('sea'); $('table').classList.add('flood'); wave(); JU.flash('#dff4fb', { a: .35, ms: 500 }); await JU.wait(1700); }
   else { JU.play('crumble', { g: .4 }); JU.play('drum', { f: 52, g: .6, dur: .9 }); JU.feel(draw ? 'tap' : 'lose'); await JU.wait(900); }
   if (G.S !== P) return; const bad = Object.keys(G.bad).map(Number), left = hand('A').filter(i => bad.indexOf(i) < 0), card = i => { const q = clause(i, 'R'); return `<div class="pc"><span class="tile">${rb(T[i].han, T[i].ko)}</span><span class="pi"><b>${merKo(T[i].r)} ${posKo(T[i].c)} · ${D.elko[T[i].e]}</b>${lineHTML(q)}</span></div>`; };
-  ov('end', `<h2>${win ? '내가 먼저 다 놓았다' : draw ? '비겼다' : o.why === 'out' ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 먼저 다 놓았다` : `더 놓을 데가 없다`} <small>${o.why === 'stuck' ? `남은 패 나 ${mineLeft} · ${FOE[G.foe]} ${foeLeft}` : win ? `${FOE[G.foe]}에게 ${foeLeft}장이 남았다` : `내게 ${mineLeft}장이 남았다`}${b.foe !== foe0 ? `. 다음 상대는 ${FOE[b.foe]}` : ''}</small></h2>
-    <div class="stars">${[['상대보다 먼저 다 놓음', st[0]], ['엉뚱한 자리에 안 놓음', st[1]], ['도움을 안 받음', st[2]]].map(([t, on], i) => `<span class="st${on ? ' on' : ''}" data-i="${i}">${STAR(on)}<small>${t}</small></span>`).join('')}</div>
-    <p class="sum">${G.turns}차례 · 패를 뜬 것 ${G.draws}번${G.lost ? `, 그 가운데 ${G.lost}번은 놓을 수 있는 패가 있었다` : ''}</p>
-    ${bad.length ? `<h3>틀린 혈</h3><div class="pcs">${bad.map(card).join('')}</div>` : ''}${left.length && !win ? `<h3>못 놓은 혈</h3><div class="pcs">${left.slice(0, 12).map(card).join('')}</div>` : ''}
+  ov('end', `<h2>${win ? '내가 먼저 손을 비웠다' : draw ? '비겼다' : o.why === 'out' ? `${FOE[G.foe]}${pp(FOE[G.foe], '이', '가')} 먼저 손을 비웠다` : `더 낼 것이 없다`} <small>${o.why === 'stuck' ? `남은 패 나 ${mineLeft} · ${FOE[G.foe]} ${foeLeft}` : win ? `${FOE[G.foe]}에게 ${foeLeft}장이 남았다` : `내게 ${mineLeft}장이 남았다`}${b.foe !== foe0 ? `. 다음 상대는 ${FOE[b.foe]}` : ''}</small></h2>
+    <div class="stars">${[['상대보다 먼저 손을 비움', st[0]], ['가린 패를 엉뚱한 묶음에 안 붙임', st[1]], ['도움을 안 받음', st[2]]].map(([t, on], i) => `<span class="st${on ? ' on' : ''}" data-i="${i}">${STAR(on)}<small>${t}</small></span>`).join('')}</div>
+    <p class="sum">${G.turns}차례 · 패를 뜬 것 ${G.draws}번${G.lost ? `, 그 가운데 ${G.lost}번은 낼 수 있는 패가 있었다` : ''}</p>
+    ${bad.length ? `<h3>헷갈린 혈</h3><div class="pcs">${bad.map(card).join('')}</div>` : ''}${left.length && !win ? `<h3>못 낸 혈</h3><div class="pcs">${left.slice(0, 12).map(card).join('')}</div>` : ''}
     ${classic(win ? 'chul' : 'sui')}
     <div class="row"><button class="big" data-act="again" data-k="again">한 판 더</button><button class="big ghost" data-act="home" data-k="home">판 고르기</button></div>`);
   const ss = Array.from($('ovBody').querySelectorAll('.st'));
@@ -2147,19 +2270,19 @@ function ovClose() {
   const f = G.ovDone; G.ovDone = null; if (f) f(); else { if (G.S && G.run) paint(); focusGo(); }
   sync();
 }
-// 오수혈 표: 지도와 같은 자리에 예순 혈을 다 적는다
+// 오수혈 지도: 강은 경, 칸은 자리. 예순 혈을 제자리에 다 적는다. 판을 하는 동안에는 바닥에 놓인 패에 물빛을 칠한다
 function tableBody(id, warn) {
-  const y = id === 'yang' ? 1 : 0, cs = [0, 1, 2, 3, 4];
+  const y = id === 'yang' ? 1 : 0, cs = [0, 1, 2, 3, 4], on = i => !!(G.S && G.run && (loc(i) === 'R' || loc(i) === 'P'));
   const body = id === 'rx' ? `<div class="cards">${D.rx.map(x => `<div class="rxc"><div class="hd">${rxHTML(x)}</div><p class="four"><span class="bu">${cell('補', '보')}${rb(T[x.p[0]].han, T[x.p[0]].ko)} ${rb(T[x.p[1]].han, T[x.p[1]].ko)}</span><span class="xi">${cell('瀉', '사')}${rb(T[x.p[2]].han, T[x.p[2]].ko)} ${rb(T[x.p[3]].han, T[x.p[3]].ko)}</span></p><p class="mn">${sayHTML(x)}</p></div>`).join('')}</div>`
-    : `<div class="os"><span></span>${cs.map(c => { const e = T[D.at[y * 6][c]].e; return `<span class="oh e${e}">${cell(D.pos[c], D.posko[c])}${FLAG(e)}${cell(D.el[e], D.elko[e])}</span>`; }).join('')}${[0, 1, 2, 3, 4, 5].map(q => { const r = y * 6 + q; return `<span class="om">${rb(D.row[r].han, D.row[r].ko)}<small>${rb(RIVER[D.row[r].id][0], RIVER[D.row[r].id][1])}</small></span>${cs.map(c => `<span class="ot${L3(D.at[r][c])}">${rb(T[D.at[r][c]].han, T[D.at[r][c]].ko)}</span>`).join('')}`; }).join('')}</div>`;
-  return `<h2>오수혈 표 <small>강은 경, 칸은 자리. 음경은 정혈이 목, 양경은 정혈이 금에서 떠난다</small></h2>
-    ${warn ? '<p class="fine red">표를 폈다. 이번 차례에 놓는 패는 도움을 받은 것으로 적힌다.</p>' : ''}
+    : `<div class="os"><span></span>${cs.map(c => { const e = T[D.at[y * 6][c]].e; return `<span class="oh e${e}">${cell(D.pos[c], D.posko[c])}${FLAG(e)}${cell(D.el[e], D.elko[e])}</span>`; }).join('')}${[0, 1, 2, 3, 4, 5].map(q => { const r = y * 6 + q; return `<span class="om">${rb(D.row[r].han, D.row[r].ko)}<small>${rb(RIVER[D.row[r].id][0], RIVER[D.row[r].id][1])}</small></span>${cs.map(c => `<span class="ot${L3(D.at[r][c])}${on(D.at[r][c]) ? ' on' : ''}">${rb(T[D.at[r][c]].han, T[D.at[r][c]].ko)}</span>`).join('')}`; }).join('')}</div>`;
+  return `<h2>오수혈 지도 <small>강은 경, 칸은 자리. 음경은 정혈이 목, 양경은 정혈이 금에서 떠난다${G.S && G.run ? '. 물빛 칸은 바닥에 놓인 패' : ''}</small></h2>
+    ${warn ? '<p class="fine red">지도를 폈다. 이번 차례에 내는 패는 도움을 받은 것으로 적힌다.</p>' : ''}
     <div class="tabs">${[['eum', '음경'], ['yang', '양경'], ['rx', '사암 처방']].map(t => `<button data-tab="${t[0]}" data-k="tab${t[0]}" class="${t[0] === id ? 'on' : ''}">${t[1]}</button>`).join('')}</div>${body}${classic(id === 'rx' ? 'bosa' : 'chul')}
     <div class="row"><button class="big" data-act="close" data-k="close">덮기<kbd class="padonly">B</kbd></button></div>`;
 }
 function openTable() {
   const back = G.ovId === 'intro' && !$('ov').hidden ? intro : null; if ((!$('ov').hidden && !back) || G.busy) return;
-  let warn = false; if (G.run && !back) { if (!G.peeked) { G.helps++; ST.hint('오수혈 표'); } G.peeked = true; warn = true; }
+  let warn = false; if (G.run && !back && !G.prac) { if (!G.peeked) { G.helps++; ST.hint('오수혈 지도'); } G.peeked = true; warn = true; }      // 연습의 패는 처음부터 다 적혀 있다
   JU.play('paper', { g: .3, dur: .16 }); JU.feel('page'); G.warn = warn; const id = G.S && M().side === 1 ? 'yang' : 'eum'; ov('table', tableBody(id, warn), back); G.tab = id;
 }
 function turnTab(id) {
@@ -2168,52 +2291,60 @@ function turnTab(id) {
 }
 function openHow() {
   if (!$('ov').hidden || G.busy) return; JU.play('paper', { g: .3 }); JU.feel('page');
-  ov('how', `<h2>놀이법</h2>
-    <ol>
-      <li>패에는 혈 이름만 적혀 있다. 먼저 다 놓는 쪽이 이긴다.</li>
-      <li><b>강</b>은 경 하나다. 산에서 바다 쪽으로 정 · 형 · 수 · 경 · 합 자리가 있다. 이어서 <b>셋 이상</b> 놓으면 물이 흐른다.${classic('chul')}</li>
-      <li><b>못</b>은 오행 하나다. 같은 오행의 혈을 모은다. 여섯 강의 판에서는 <b>셋</b>, 열두 강의 판에서는 <b>넷</b>부터 물이 고인다.</li>
-      <li>패를 고르고 놓을 데를 누른다(끌어다 놓아도 된다). 이미 놓인 패도 강과 못 사이로 옮길 수 있다. 놓인 패를 두 번 누르면 바로 옮겨 간다. 차례가 끝날 때 <b>모든 강과 못에 물이 들어 있어야</b> 한다.</li>
-      <li>놓을 것이 없으면 <b>패 뜨기</b>. 엉뚱한 자리에 놓아 보면 바른 자리를 알려 주지만, 그 차례 끝에 패를 하나 더 뜬다.</li>
+  ov('how', `<h2>${G.prac ? '규칙' : '놀이법'}</h2>
+    <ol class="rules">${RULES(G.S ? M() : null)}
+      <li>집기와 붙이기: 패를 누르고 붙일 묶음을 누른다(끌어다 놓아도 된다). <b>빈 바닥</b>에 놓으면 새 묶음이 생긴다. 묶음 옆의 「한 장 부족」 · 「가운데가 끊김」은 덜 된 묶음이다.</li>
+      <li><b>한 수 취소</b>는 방금 옮긴 것 하나를, <b>차례 전체 복원</b>은 이번 차례에 옮긴 것을 모두 되돌린다. 바닥에 있던 패는 손으로 못 가져온다.</li>
+      <li>상대가 건드린 패에는 주황 테가 남고, 패가 떠난 자리에는 빈 윤곽이 남는다. <b>방금 수 다시 보기</b>는 바뀐 묶음만 다시 보여 준다.</li>
       <li><b>수문</b>(넷째 판): 정격 · 승격의 네 혈을 보할 것 둘, 사할 것 둘로 나눠 넣는다. 넷이 한꺼번에 나가고 상대가 패를 둘 더 뜬다.</li>
+      <li><b>도전</b>: 바닥을 안 건드리면 낼 패가 없는 한 차례. 다시 짜서 두 장 이상 낸다.</li>
       <li>상대는 사공, 물길잡이, 치수관 차례로 세진다. 이기면 한 급 위가 나온다.</li>
-    </ol>
-    <p class="fine">도움: <b>훈수</b>는 놓을 수 있는 패를 빛내 준다 · <b>이 패 알아보기</b> · <b>오수혈 표</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
-    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 되돌리기 · <b>T</b> 정리 · <b>E</b> 훈수 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 표 · <b>Tab</b> 지도와 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
-    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 되돌리기 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 지도와 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 표 · <b>−</b> 놀이법.</p>
+    </ol>${classic('chul')}
+    <p class="fine">도움: <b>훈수</b>는 낼 수 있는 패를 빛내 준다 · <b>이 패 알아보기</b> · <b>오수혈 지도</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
+    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 한 수 취소 · <b>C</b> 차례 전체 복원 · <b>V</b> 방금 수 다시 보기 · <b>T</b> 정리 · <b>E</b> 훈수 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 지도 · <b>Tab</b> 바닥과 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
+    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도 · <b>−</b> 놀이법.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
-function openQuit() { if (!$('ov').hidden || G.busy) return; ov('quit', `<h2>여기서 돌아갈까</h2><p>돌아가면 이 판은 이긴 것으로 남지 않는다.</p><div class="row"><button class="big" data-act="close" data-k="close">계속 둔다</button><button class="big ghost" data-act="home" data-k="home">돌아간다</button></div>`); }
+function openQuit() {
+  if (!$('ov').hidden || G.busy) return; if (G.prac) return title();      // 연습 건너뛰기: 묻지 않고 처음 화면으로
+  ov('quit', `<h2>여기서 돌아갈까</h2><p>${G.cha ? '돌아가면 이 도전은 푼 것으로 남지 않는다.' : '돌아가면 이 판은 이긴 것으로 남지 않는다.'}</p><div class="row"><button class="big" data-act="close" data-k="close">계속 둔다</button><button class="big ghost" data-act="home" data-k="home">돌아간다</button></div>`);
+}
 
 // ---------- 누르기 ----------
 const ACT = {
-  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, sort, tip: advise, peek: () => peek(),
+  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, reset: resetTurn, replay, sort, tip: advise, peek: () => peek(),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('jagi', { g: .3 }); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
   dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
   guide() { db.guide = GUIDES[(GUIDES.indexOf(db.guide) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + GUIDES.indexOf(db.guide) * 2), g: .16 }); JU.feel('tap'); },
   again() { $('ov').hidden = true; G.ovId = ''; start(G.map, Q.has('seed') ? (G.seed * 31 + 7) >>> 0 : undefined); },
+  prac1() { $('ov').hidden = true; practice(1); }, prac2() { $('ov').hidden = true; practice(2); }, pagain() { $('ov').hidden = true; practice(G.prac ? G.prac.n : 1); },
+  cha() { $('ov').hidden = true; challenge(G.cha && Q.has('seed') ? (G.seed * 31 + 7) >>> 0 : undefined); },
   home() { title(); },
 };
-// 눌린 데가 어디인가: 칸 · 못 · 수문 · 내 패 놓는 곳
+// 눌린 데가 어디인가: 수문 · 묶음 · 빈 바닥 · 내 패 놓는 곳
 function spot(t) {
-  const g = t.closest('[data-gate]'); if (g) return { to: 'K', at: { k: g.dataset.gate } }; const c = t.closest('[data-cell]'); if (c) { const [r, q] = c.dataset.cell.split('-').map(Number); return { to: 'R', at: { r, c: q } }; }
-  const p = t.closest('.pond'); if (p) return { to: 'P', at: { e: +p.dataset.pond } }; return t.closest('#tray') ? { to: 'A', at: {} } : null;
+  const g = t.closest('[data-gate]'); if (g) return { to: 'K', k: g.dataset.gate }; const m = t.closest('.meld'); if (m) return { to: 'M', id: +m.dataset.meld };
+  if (t.closest('#tray')) return { to: 'A' }; return t.closest('#table') && !t.closest('#gate') ? { to: 'N' } : null;
 }
+const drop = (i, s) => s.to === 'K' ? toGate(i, s.k) : s.to === 'M' ? join(i, s.id) : s.to === 'N' ? join(i, -1) : toHand(i);
 document.addEventListener('click', e => {
   if (G.dragged) { G.dragged = false; return; }
   const t = e.target.closest && e.target.closest('button'), any = e.target.closest ? e.target : null;
-  if (!t || t.disabled) { if (e.target === $('ov')) return ovClose(); if (any && mine() && G.sel >= 0) { const s = spot(any); if (s) put(G.sel, s.to, s.at); } return; }
+  if (!t || t.disabled) { if (e.target === $('ov')) return ovClose(); if (any && mine() && G.sel >= 0) { const s = spot(any); if (s) drop(G.sel, s); } return; }
   JU.unlock();
   if (t.dataset.map) return start(t.dataset.map);
   if (t.dataset.tab) return turnTab(t.dataset.tab);
   if (t.dataset.act) { const f = ACT[t.dataset.act]; return f && f(t); }
   if (!mine()) return;
   if (t.dataset.gate && G.sel < 0) { const z = any.closest('.tile'), ls = G.gate[t.dataset.gate], i = z ? +z.dataset.i : ls[ls.length - 1]; return i === undefined ? undefined : unhook(i); }
-  const ti = t.dataset.i !== undefined ? +t.dataset.i : t.dataset.has ? +t.dataset.has : -1, s = spot(t);
-  if (ti >= 0 && (G.sel < 0 || G.sel === ti || loc(ti) === 'A' || loc(G.sel) !== 'A')) return pick(ti);
-  if (G.sel >= 0 && s) put(G.sel, s.to, s.at);
+  if (t.dataset.new) return G.sel >= 0 ? join(G.sel, -1) : undefined;
+  // 패를 눌렀다: 집은 것이 없거나, 집은 패와 같은 묶음의 패면 그 패를 집는다. 다른 묶음의 패면 집은 패를 그 묶음에 붙인다.
+  // 이번 차례에 낸 패를 집은 채 손의 패를 누르면 손으로 거둔다(휴대폰은 내 패 칸에 빈 데가 없다)
+  const ti = t.dataset.i !== undefined ? +t.dataset.i : -1, s = spot(t);
+  if (ti >= 0) { const a = G.sel, mb = meldOf(ti); if (a >= 0 && a !== ti && !mb && meldOf(a) && G.start.indexOf(a) >= 0) return toHand(a); if (a < 0 || a === ti || !mb || mb === meldOf(a)) return pick(ti); return join(a, mb.id); }
+  if (G.sel >= 0 && s) drop(G.sel, s);
 });
 // 끌어다 놓기. 조금이라도 끌면 패가 손가락을 따라오고, 놓은 데가 곧 누른 데다. 내 패끼리는 끌어서 차례를 바꾼다
 let drag = null;
@@ -2224,25 +2355,32 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.g && Math.hypot(dx, dy) < 9) return;
   if (!drag.g) { if (!mine()) { drag = null; return; } if (G.sel !== drag.i) { G.sel = drag.i; tell(''); paintSel(); JU.play('jagi', { g: .16, f: 1900 }); JU.feel('lift'); } const src = document.querySelector(`#field .tile[data-i="${drag.i}"]`), b = src.getBoundingClientRect(), g = src.cloneNode(true); g.className = 'tile ghost'; g.removeAttribute('data-i'); g.removeAttribute('data-k'); g.style.width = b.width + 'px'; g.style.height = b.height + 'px'; document.body.appendChild(g); drag.g = g; drag.w = b.width; drag.h = b.height; }
-  drag.g.style.transform = `translate(${e.clientX - drag.w / 2}px,${e.clientY - drag.h * .7}px)`; const o = document.elementFromPoint(e.clientX, e.clientY), s = o && spot(o), k = s ? JSON.stringify(s) : ''; if (k !== drag.k) { drag.k = k; document.querySelectorAll('.over').forEach(q => q.classList.remove('over')); const q = o && (o.closest('[data-cell],.pond,[data-gate]')); if (q && s.to !== 'A') { q.classList.add('over'); JU.feel('tick'); } }
+  drag.g.style.transform = `translate(${e.clientX - drag.w / 2}px,${e.clientY - drag.h * .7}px)`; const o = document.elementFromPoint(e.clientX, e.clientY), s = o && spot(o), k = s ? JSON.stringify(s) : '';
+  if (k !== drag.k) { drag.k = k; document.querySelectorAll('.over').forEach(q => q.classList.remove('over')); const q = !s || s.to === 'A' ? null : s.to === 'N' ? $('table').querySelector('.newm:not(:disabled)') : o.closest('.meld,[data-gate]'); if (q && !(s.to === 'M' && meldOf(drag.i) && meldOf(drag.i).id === s.id)) { q.classList.add('over'); JU.feel('tick'); } }
   e.preventDefault();
 }, { passive: false });
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, e => {
   if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (!d.g) return; d.g.remove(); document.querySelectorAll('.over').forEach(q => q.classList.remove('over')); G.dragged = ev === 'pointerup'; setTimeout(() => { G.dragged = false; }, 60);
   const o = document.elementFromPoint(e.clientX, e.clientY), s = ev === 'pointerup' && o && spot(o); if (!mine() || G.sel !== d.i) return;
   if (s && s.to === 'A' && loc(d.i) === 'A') { const ls = Array.from($('tray').querySelectorAll('.tile')), k = ls.findIndex(x => { const b = x.getBoundingClientRect(); return e.clientY < b.bottom && e.clientX < b.left + b.width / 2; }), at = k < 0 ? ls.length : k, from = G.order.indexOf(d.i); G.order.splice(from, 1); G.order.splice(at > from ? at - 1 : at, 0, d.i); G.sel = -1; slide(paint); JU.play('jagi', { g: .14, f: 1400 }); JU.feel('tap'); sync(); return; }
-  if (s) put(d.i, s.to, s.at); else { G.sel = -1; paint(); sync(); }
+  if (s) drop(d.i, s); else { G.sel = -1; paint(); sync(); }
 });
 
 // 다음에 누를 데에 미리 가 있는다(마우스 · 손가락으로 노는 동안은 테가 안 보인다)
 function target() {
-  const s = G.sel, q = x => document.querySelector(x); if (s >= 0) { if (G.tip && G.tip.on[s] === 'K') return $('low').querySelector(`[data-gate="${G.tip.rx.p.indexOf(s) < 2 ? 'bo' : 'sa'}"]`); if (lit(s)) return (G.tip && G.tip.on[s] === 'P') || loc(s) === 'R' ? $('low').querySelector(`.pt[data-pond="${T[s].e}"]`) : cellEl(T[s].r, T[s].c); const l = G.spot && q(G.spot); return l && !l.disabled ? l : cellEl(M().side === 1 ? 6 : 0, 2); }
+  const s = G.sel, q = x => document.querySelector(x), nw = () => { const e = q('#table .newm'); return e && !e.disabled ? e : null; };
+  if (s >= 0) {
+    if (G.tip && G.tip.on[s] === 'K') return $('table').querySelector(`[data-gate="${G.tip.rx.p.indexOf(s) < 2 ? 'bo' : 'sa'}"]`);
+    if (lit(s)) { const m = G.melds.find(x => aims(s, x)), e = m && meldEl(m.id); if (e) return e.querySelector('.tile[data-i]'); if (nw()) return nw(); }
+    const l = G.spot && q(G.spot); return l && !l.disabled && +l.dataset.i !== s ? l : nw() || q(`#field .tile[data-i="${s}"]`);
+  }
+  if (G.tip && G.tip.meld) { const e = meldEl(G.tip.meld); if (e) return e.querySelector('.tile[data-i]'); }
   const k = G.at && $('tray').querySelector(`[data-i="${G.at}"]`); if (k) return k; const ls = $('tray').querySelectorAll('.tile'); return ls[Math.min(ls.length - 1, G.idx || 0)] || q('#bar [data-act="end"]');
 }
 function focusGo() {
   if (PD.on || !G.run || !$('ov').hidden || G.busy) return; const e = target(); if (e && e.focus && !e.disabled) e.focus({ preventScroll: true });
 }
-const remember = el => { if (!el || !el.dataset) return; if (el.closest('#tray') && el.dataset.i) { G.at = el.dataset.i; G.idx = G.order.indexOf(+el.dataset.i); } else if (el.dataset.cell) G.spot = `[data-cell="${el.dataset.cell}"]`; else if (el.classList.contains('pt')) G.spot = `.pt[data-pond="${el.dataset.pond}"]`; };
+const remember = el => { if (!el || !el.dataset) return; if (el.closest('#tray') && el.dataset.i) { G.at = el.dataset.i; G.idx = G.order.indexOf(+el.dataset.i); } else if (el.closest('#table') && el.dataset.i) G.spot = `#table .tile[data-i="${el.dataset.i}"]`; else if (el.dataset.new) G.spot = '#table .newm'; };
 // 글쇠로 옮기기: 그 방향에 있는 가장 가까운 단추
 function kbMove(d) {
   const ls = Array.from($('scrGame').querySelectorAll('button[data-k]')).filter(b => !b.disabled && b.offsetParent), cur = ls.indexOf(document.activeElement) >= 0 ? document.activeElement : null; if (!cur) return target();
@@ -2250,7 +2388,7 @@ function kbMove(d) {
   ls.forEach(b => { if (b === cur) return; const q = b.getBoundingClientRect(), dx = q.left + q.width / 2 - px, dy = q.top + q.height / 2 - py, a = ax ? (d === 1 ? -dx : dx) : d === 3 ? -dy : dy, s = Math.abs(ax ? dy : dx); if (a < 5) return; const v = a + s * 2.6; if (v < bs) { bs = v; best = b; } });
   return best;
 }
-const zoneNow = () => { const e = PD.on ? PD.cur() : document.activeElement; return e && e.closest && e.closest('#desk') ? 'desk' : 'map'; };
+const zoneNow = () => { const e = PD.on ? PD.cur() : document.activeElement; return e && e.closest && e.closest('#desk') ? 'desk' : 'table'; };
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   document.body.classList.add('kb');                                   // 짚은 자리의 테는 글쇠로 놀 때만 보인다
@@ -2265,31 +2403,32 @@ document.addEventListener('keydown', e => {
   if (d) { e.preventDefault(); const to = kbMove(d); if (to) { to.focus({ preventScroll: true }); remember(to); look(to); JU.play('tick', { g: .05, f: JU.note(8) }); } return; }
   if (e.repeat) return;
   if (k === ' ') { e.preventDefault(); endTurn(); return; }
-  if (k === 'Tab') { e.preventDefault(); const to = zoneNow() === 'desk' ? $('scrGame').querySelector('#map .cell:not(:disabled), #low button:not(:disabled)') : $('tray').querySelector('.tile'); if (to) { to.focus({ preventScroll: true }); remember(to); } return; }
-  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 't') sort(); else if (k === 'e') advise(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
+  if (k === 'Tab') { e.preventDefault(); const to = zoneNow() === 'desk' ? $('table').querySelector('button:not(:disabled)') : $('tray').querySelector('.tile'); if (to) { to.focus({ preventScroll: true }); remember(to); } return; }
+  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 'c') resetTurn(); else if (k === 'v') replay(); else if (k === 't') sort(); else if (k === 'e') advise(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
 });
 
 // ---------- 컨트롤러 ----------
 const inGame = () => !!(G.S && G.run && $('ov').hidden);
-function sync() { PD.sync(); }
+// 컨트롤러가 짚은 바닥의 자리가 머리줄 · 내 패 칸에 가리지 않게 한다(휴대폰은 바닥이 길어 밀린다)
+function sync() { PD.sync(); if (PD.on && inGame() && !G.busy) { const e = PD.cur(); if (e && e.closest('#table')) look(e); } }
 PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.S ? $('scrGame') : $('scrTitle'),
-  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.busy ? 'b' : 'g' + G.turns + (G.sel >= 0 ? 's' + G.sel + loc(G.sel) + (lit(G.sel) ? '*' : '') + G.miss : ''),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.busy ? 'b' : 'g' + G.turns + 'h' + G.hist.length + (G.sel >= 0 ? 's' + G.sel + loc(G.sel) + (lit(G.sel) ? '*' : '') + G.miss : '') + (G.tip && G.tip.meld ? 'm' : ''),
   pick: (ls, ctx) => {
     if (ctx[0] === 'o' && !$('ov').hidden) return ls.find(e => e.classList.contains('big')) || ls[0] || null;
-    if (ctx === 't') return ls.find(e => e.dataset.map) || null;
+    if (ctx === 't') return ls.find(e => e.classList.contains('last')) || ls.find(e => db.pdone >= 2 ? e.dataset.map : e.dataset.act === 'prac' + ((db.pdone || 0) + 1)) || null;
     if (G.busy) return null; const t = target(); return t && ls.indexOf(t) >= 0 ? t : ls.find(e => e.closest('#tray')) || null;
   },
-  zone: el => el.closest('#hud') ? 'hud' : el.closest('#map') ? 'map' : el.closest('#low') ? 'low' : el.closest('#tray') ? 'tray' : el.closest('#bar') ? 'bar' : '',
+  zone: el => el.closest('#hud') ? 'hud' : el.closest('#table') ? 'table' : el.closest('#tray') ? 'tray' : el.closest('#bar') ? 'bar' : '',
   wrap: el => !!el.closest('#tray'),
   scroll: () => !$('ov').hidden ? $('ovBody') : document.scrollingElement.scrollHeight > innerHeight + 4 ? document.scrollingElement : null,
-  swap: () => db.aBelow, note: st => { padNote(st); if (inGame() && !G.busy) paintBar(chk()); },
+  swap: () => db.aBelow, note: st => { padNote(st); if (inGame() && !G.busy) paintBar(); },
   move: () => { const e = PD.cur(); remember(e); if (inGame() && e) look(e); JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
   back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : mine() && (G.sel >= 0 || G.hist.length) ? undo : null,
   on: {
     x: () => { if (inGame()) endTurn(); }, y: () => { if (inGame()) drawOne(); },
-    l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(-1); } else if (inGame()) { const z = zoneNow() === 'desk' ? 'map' : 'tray'; if (PD.jump(z)) { remember(PD.cur()); JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
+    l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(-1); } else if (inGame()) { const z = zoneNow() === 'desk' ? 'table' : 'tray'; if (PD.jump(z)) { remember(PD.cur()); JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(1); } else if (inGame()) sort(); },
     zl: () => { if (inGame()) advise(); }, zr: () => { if (inGame()) { const e = PD.cur(); peek(G.sel >= 0 ? G.sel : e && e.closest('#tray') && e.dataset.i ? +e.dataset.i : -1); } },
     plus: () => { if (G.ovId === 'table' && !$('ov').hidden) ovClose(); else if ($('ov').hidden || G.ovId === 'intro') openTable(); }, minus: () => { if (G.ovId === 'how' && !$('ov').hidden) ovClose(); else if ($('ov').hidden) openHow(); },
@@ -2298,13 +2437,14 @@ PD.init({
 const tabStep = d => { const ls = ['eum', 'yang', 'rx'], k = ls.indexOf(G.tab) + d; if (ls[k]) turnTab(ls[k]); };
 
 // ---------- 시작 ----------
+// 처음 들어온 사람에게는 규칙 창 없이 첫 연습이 바로 열린다. 그 뒤로는 처음 화면(마지막에 고른 판에 금테)
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast');
   DS.init({ audio: () => JU.A && JU.A.ctx });
   title();
-  if (Q.has('go') && MAPX[Q.get('go')]) start(Q.get('go'));
+  if (Q.has('go') && MAPX[Q.get('go')]) start(Q.get('go')); else if (Q.has('cha')) challenge(); else if (Q.has('prac') || !db.prac) practice(Q.get('prac') === '2' ? 2 : 1);
 }
-window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, put, endTurn, drawOne, undo, advise, sort, peek, chk, hand, base, clause, riverQ, whyNot, open, slide, paint, look };
+window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, join, toHand, toGate, endTurn, drawOne, undo, resetTurn, replay, advise, sort, peek, practice, challenge, chk, hand, base, clause, riverQ, open, slide, paint, look, kindOf, stateOf, meldOf, allOk, pracOk, putN, fits, lit, mine };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
