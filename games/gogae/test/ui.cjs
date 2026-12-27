@@ -1,4 +1,4 @@
-// 진맥 스무고개 화면 검사(연출을 끈 채: ?fast=1). 책상 크기와 휴대폰 크기를 본다.   node test/ui.cjs
+// 진단 스무고개 화면 검사(연출을 끈 채: ?fast=1). 책상 크기와 휴대폰 크기를 본다.   node test/ui.cjs
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
@@ -21,8 +21,8 @@ async function run(browser, kind) {
 
   // ---------- 처음 화면 ----------
   await open('&seed=11');
-  ok(await page.title() === '진맥 스무고개', P('제목'));
-  ok((await page.$$('#chapters [data-ch]')).length === 9 && (await page.$$('#chapters [data-bookch]')).length === 9, P('장 아홉 · 의서 단추 아홉'));
+  ok(await page.title() === '진단 스무고개', P('제목'));
+  ok((await page.$$('#chapters [data-ch]')).length === 10 && (await page.$$('#chapters [data-bookch]')).length === 10 && await page.$eval('#chapters li:first-child [data-ch]', e => e.dataset.ch) === '9', P('장 아홉 + 六經 한 판(맨 앞) · 의서 단추 열'));
   ok(await page.$eval('#scrGame', e => e.hidden) && await page.$eval('#ov', e => e.hidden), P('처음에는 놀이 화면과 창이 닫혀 있다'));
   await noSide('처음 화면');
   ok(/첫날은 의서가 거저/.test(await T('#chapters')), P('기록이 없으면 첫날 안내'));
@@ -32,7 +32,7 @@ async function run(browser, kind) {
   await page.evaluate(([k, code]) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })), ['ㅡ', 'KeyM']); ok((await T('#btnSound')) === '소리 끔', P('한글 자판 상태에서도 M 자리 글쇠로 소리를 끈다'));
   await page.keyboard.press('m'); ok((await T('#btnSound')) === '소리 켬', P('M 글쇠로 다시 켠다'));
   await page.click('[data-act="how"]');
-  ok(!(await page.$eval('#ov', e => e.hidden)) && /구슬 한 알/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 6, P('놀이법 창'));
+  ok(!(await page.$eval('#ov', e => e.hidden)) && /구슬 한 알/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 8, P('놀이법 창'));
   ok(await page.$eval('#ovBody [data-act="close"]', e => { const r = e.getBoundingClientRect(); return r.bottom <= window.innerHeight + 1 || document.getElementById('ovBody').scrollHeight > document.getElementById('ovBody').clientHeight; }), P('놀이법 창: 닫기 단추에 닿을 수 있다'));
   ok(await page.$eval('#ovBox', e => e.getBoundingClientRect().bottom <= window.innerHeight && e.getBoundingClientRect().top >= 0), P('창이 화면 안에 든다'));
   await page.keyboard.press('Escape'); ok(await page.$eval('#ov', e => e.hidden), P('Esc 로 창을 닫는다'));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""진맥 스무고개 — 한 파일로 묶기.
+"""진단 스무고개 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
 src/index.tpl.html 의 다섯 자리에 style.css · data.json · ../kit/sounds.js(녹음) + ../kit/grain.js + feel.js(떨림) + juice.js(소리 · 손맛) + pad.js(컨트롤러) + dual.js(듀얼센스 잇기) + stats.js(플레이 통계) · core.js · app.js 를 그대로 넣는다(줄이지 않음).
