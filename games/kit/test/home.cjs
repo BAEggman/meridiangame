@@ -70,14 +70,15 @@ const pad = () => {
 
   // ---------- 1. 칸의 자리 ----------
   const places = async ([w, h]) => {
-    const o = await hub({ viewport: { width: w, height: h } });
-    const r = await o.page.evaluate(() => {
+    const o = await hub({ viewport: { width: w, height: h } }), order = rows[h > w * 1.09 ? 'tall' : 'wide'];
+    // life = 생물학 칸이 시작하는 차례. 거기까지가 한 묶음, 거기부터가 한 묶음이고 두 묶음은 옆이나 아래로 떨어져 있다
+    const r = await o.page.evaluate(life => {
       const box = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, els = [...document.querySelectorAll('.pick'), document.getElementById('logOpen')], b = els.map(box), out = [], hit = [];
       b.forEach((q, i) => { if (q[0] < -.5 || q[1] < -.5 || q[2] > innerWidth + .5 || q[3] > innerHeight + .5 || q[2] - q[0] < 30) out.push(i); for (let j = 0; j < i; j++) if (Math.min(q[2], b[j][2]) - Math.max(q[0], b[j][0]) > .5 && Math.min(q[3], b[j][3]) - Math.max(q[1], b[j][1]) > .5) hit.push([j, i]); });
-      const read = b.slice(0, -1).every((q, i, a) => !i || q[1] > a[i - 1][1] + 5 || Math.abs(q[1] - a[i - 1][1]) < 5 && q[0] > a[i - 1][0]);
+      const read = b.slice(0, -1).every((q, i, a) => !i || (i === life ? a.slice(0, i).every(p => p[2] + 6 < q[0]) || a.slice(0, i).every(p => p[3] + 6 < q[1]) : q[1] > a[i - 1][1] + 5 || Math.abs(q[1] - a[i - 1][1]) < 5 && q[0] > a[i - 1][0]));
       return { names: els.slice(0, -1).map(e => e.getAttribute('aria-label')), out, hit, read };
-    });
-    ok(r.names.join() === rows[h > w * 1.09 ? 'tall' : 'wide'].map(i => item(i).title + ' ' + item(i).subject).join() && !r.out.length && !r.hit.length && r.read, `${w}×${h}: 칸이 창 안에 · 겹치지 않고 · Tab 차례가 읽는 차례 ` + JSON.stringify(r));
+    }, order.findIndex(i => item(i).life));
+    ok(r.names.join() === order.map(i => item(i).title + ' ' + item(i).subject).join() && !r.out.length && !r.hit.length && r.read, `${w}×${h}: 칸이 창 안에 · 겹치지 않고 · Tab 차례가 읽는 차례 · 생물학 칸은 따로 ` + JSON.stringify(r));
     await o.ctx.close();
   };
 

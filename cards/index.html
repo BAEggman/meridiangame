@@ -263,16 +263,32 @@ const sides={
  109:{title:'구리 사람',subject:'사암침법',dir:'guri',key:'guri.v1',like:7,note:'침을 놓고 대롱의 물을 보며 숨은 처방을 먼저 알아맞히는 추리'},
  110:{title:'열두 물길',subject:'오수혈',dir:'mulgil',key:'mulgil.v1',accent:'#a4dcff',tones:['#1f6480','#164866','#0b2643'],note:'혈 패를 제 경의 강과 제 오행의 못에 놓아 손을 먼저 비우는 패놀이'},
  111:{title:'살아 있는 활자',subject:'정기신혈진액',dir:'hwalja',key:'hwalja.v1',like:3,note:'나무 활자를 밀어 교재의 문장을 맞추면 몸이 그대로 움직이는 퍼즐'},
- 112:{title:'콩팥 수비대',subject:'생물 · 배설계',dir:'kongpat',key:'kongpat.v1',accent:'#ffc1b0',tones:['#8f3f4b','#5a2638','#2e1526'],note:'세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 내는 타워 디펜스'},
- 113:{title:'캘빈 주방',subject:'생물 · 광합성',dir:'calvin',key:'calvin.v1',accent:'#d3ef94',tones:['#4a7a34','#2d5230','#162c22'],note:'이산화 탄소 꼬치를 굽고 되살려 포도당 주문을 내는 요리 게임. 캘빈 회로 · C4 · CAM'}
+ 112:{title:'콩팥 수비대',subject:'생물 · 배설계',dir:'kongpat',key:'kongpat.v1',accent:'#ffc1b0',tones:['#8f3f4b','#5a2638','#2e1526'],life:true,note:'세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 내는 타워 디펜스'},
+ 113:{title:'캘빈 주방',subject:'생물 · 광합성',dir:'calvin',key:'calvin.v1',accent:'#d3ef94',tones:['#4a7a34','#2d5230','#162c22'],life:true,note:'이산화 탄소 꼬치를 굽고 되살려 포도당 주문을 내는 요리 게임. 캘빈 회로 · C4 · CAM'}
 };
 for(const g of Object.values(sides))if(g.like!=null)[g.accent,g.tones]=[books[g.like].accent,books[g.like].tones];
 const item=i=>books[i]||sides[i];
-// The shelf in reading order: seven tiles across, or three on a tall screen; a short last row stands in the middle. A deck
-// has the game on the same subject right under it, and the two biology games are together at the end. 영천패 and 사암패 are not on the shelf; coming back from them lands on the game on their subject.
-const rows={wide:[0,1,2,4,5,6,112,106,105,100,103,104,102,113,101,111,107,108,109,110],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,112,113]};
-// Where tile i of n stands: its row, and how many tile widths right of the middle.
-const seat=(i,n,cols)=>{const row=Math.floor(i/cols);return {row,off:i%cols-(Math.min(cols,n-row*cols)-1)/2}};
+// The shelf in reading order: six tiles across, or three on a tall screen. A deck has the game on the same subject right
+// under it. The biology games (life) come last and stand apart, in a panel of their own. 영천패 and 사암패 are not on the
+// shelf; coming back from them lands on the game on their subject.
+const rows={wide:[0,1,2,4,5,6,106,105,100,103,104,102,101,111,107,108,109,110,112,113],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,112,113]};
+// Where everything stands: a box for each game of list, in its order, and the panel with the place of its heading. On a
+// wide screen the panel is a column at the right whose tiles share the height of the rows beside them; on a tall one it is
+// below the rows, and its heading has the first of the three places.
+function place(list,W,H){
+ const tall=H>W,cols=tall?3:6,w=tall?252:210,gap=tall?17:12,left=tall?15:16,top=tall?146:143,foot=tall?109:116,edge=tall?10:12;
+ const life=list.filter(b=>b.life).length,rest=list.length-life,deep=Math.ceil(rest/cols),low=tall?Math.ceil((life+1)/cols):0;
+ const h=(H-top-foot-gap*(deep+low-1)-(tall?edge*2+4:0))/(deep+low),end=top+deep*(h+gap)-gap,right=left+cols*(w+gap)-gap;
+ const y=end+gap+edge+4,x=right+38,each=(end-top-gap*(life-1))/life;
+ let a=0,b=0;
+ const boxes=list.map(g=>{
+  if(!g.life){const i=a++;return {x:left+i%cols*(w+gap),y:top+Math.floor(i/cols)*(h+gap),w,h}}
+  const i=b++;
+  return tall?{x:left+(i+1)%cols*(w+gap),y:y+Math.floor((i+1)/cols)*(h+gap),w,h}:{x,y:top+i*(each+gap),w:W-left-edge-x,h:each}
+ });
+ const panel=tall?{x:left-edge,y:y-edge,w:right-left+edge*2,h:low*(h+gap)-gap+edge*2}:{x:x-edge,y:22,w:W-left-x+edge,h:end+edge-22};
+ return {boxes,panel,title:(left+right)/2,name:tall?{x:left+w/2,y:y+h/2}:{x:panel.x+panel.w/2,y:74}}
+}
 const shown=i=>({3:101,7:108})[i]??i;
 // Paints the first screen. list holds the games in the order of the tiles and index is the chosen one.
 // Returns the boxes of the tiles in that order.
@@ -306,17 +322,27 @@ function artwork(c,back,list,index,t,W,H,pad,notice) {
  c.fillStyle=grad(0,H,'#060d207d','#08192b26','#0b182a3d','#030b1c87');c.fillRect(0,0,W,H);
  glow(W/2,140,515,'#5485b742');
  for(let i=0;i<68;i++)star((i*607+21)%W,(i*317+6)%H,1+(1+Math.sin(t*.9+i*5))*2.3,'#fff2bba5');
- const cx=W/2,ty=portrait?74:76,name='한의학 게임',size=portrait?55:62,half=wide(name,size,900,classic)/2;
- for(let d of [-1,1])crest(cx+d*(half+66),ty,d,portrait?96:210,'#d3b983');
+ const {boxes,panel,title,name:sign}=place(list,W,H),cx=W/2,ty=portrait?74:76,name='한의학 게임',size=portrait?55:62,half=wide(name,size,900,classic)/2;
+ for(let d of [-1,1])crest(title+d*(half+66),ty,d,portrait?96:140,'#d3b983');
  c.save();c.shadowBlur=14;c.shadowColor='#030915';c.shadowOffsetY=5;
- text(name,cx-21,ty,size,grad(ty-38,78,'#fffbed','#fff0ca','#ebbf6c'),900,classic);c.restore();
- c.save();c.translate(cx+half+6,ty-4);c.rotate(.065);rounded(-20,-21,40,42,5,'#ad4136','#f9c27f',1.4);
+ text(name,title-21,ty,size,grad(ty-38,78,'#fffbed','#fff0ca','#ebbf6c'),900,classic);c.restore();
+ c.save();c.translate(title+half+6,ty-4);c.rotate(.065);rounded(-20,-21,40,42,5,'#ad4136','#f9c27f',1.4);
  rounded(-16,-17,32,34,3,null,'#f4b478',.9);text('戲',0,1,24,'#fff0c4',700,classic);c.restore();
- const cols=portrait?3:7,top=portrait?146:143,w=portrait?252:209,gap=portrait?17:13,deep=Math.ceil(list.length/cols),foot=portrait?109:116;
- const h=(H-top-foot-gap*(deep-1))/deep,n=portrait?33:28;
+ // The biology games' own panel: another colour, another heading, a sprig under it.
+ c.save();c.shadowColor='#02081db5';c.shadowBlur=20;c.shadowOffsetY=6;
+ rounded(panel.x,panel.y,panel.w,panel.h,24,grad(panel.y,panel.h,'#1f6a45ea','#17523cea','#0d3030ea'),'#a9e08a',2.4);c.restore();
+ rounded(panel.x+5,panel.y+5,panel.w-10,panel.h-10,19,null,'#a9e08a5c',1.1);
+ {const [u,v]=portrait?[sign.x,sign.y+58]:[sign.x,sign.y+37],leafy='#c4ec9c',paint=(s,y,n)=>text(s,sign.x,y,n,grad(y-n*.6,n*1.2,'#fdfff2','#e9f9cb','#a8da77'),900,classic,panel.w-26);
+  c.save();c.shadowBlur=10;c.shadowColor='#030915';c.shadowOffsetY=4;
+  if(portrait){paint('생물학',sign.y-34,52);paint('게임',sign.y+20,52)}else paint('생물학 게임',sign.y,36);c.restore();
+  for(let d of [-1,1]){
+   line(u+d*30,v,u+d*(portrait?84:80),v,leafy+'a0',1.3);star(u+d*(portrait?92:88),v,4,leafy,.5);
+   c.save();c.translate(u,v+3);c.scale(d,1);c.rotate(-.42);c.beginPath();c.moveTo(1,0);c.quadraticCurveTo(12,-11,25,0);c.quadraticCurveTo(12,9,1,0);c.fillStyle=leafy;c.fill();c.restore()
+  }
+ }
+ const n=portrait?33:28;
  list.forEach((b,i)=>{
-  const active=index===i,accent=b.accent,at=seat(i,list.length,cols);
-  const x=cx+at.off*(w+gap)-w/2,y=top+at.row*(h+gap);
+  const active=index===i,accent=b.accent,{x,y,w,h}=boxes[i];
   regions.push({x:x-2,y:y-7,w:w+4,h:h+10});
   c.save();c.translate(x,y-(active?6:0));
   c.save();c.shadowColor=active?'#ffd38788':'#02081db5';c.shadowBlur=active?23:14;c.shadowOffsetY=active?2:8;
@@ -329,7 +355,7 @@ function artwork(c,back,list,index,t,W,H,pad,notice) {
    c.beginPath();c.moveTo(-7,h-44+k*8);c.bezierCurveTo(w*.22,h+22,w*.56,h-74+k*12,w+7,h-28+k*7);
    c.strokeStyle=accent+'29';c.lineWidth=1.2;c.stroke()
   }
-  if(a){const k=tall/a.height;c.drawImage(a,m-a.width*k/2,my-tall/2+(active?2.2*Math.sin(t*1.72):0),a.width*k,tall)}
+  if(a){const k=Math.min(tall/a.height,(w-12)/a.width);c.drawImage(a,m-a.width*k/2,my-a.height*k/2+(active?2.2*Math.sin(t*1.72):0),a.width*k,a.height*k)}
   c.fillStyle=grad(h-96,24,b.tones[2]+'00',b.tones[2]+'8c',b.tones[2]);c.fillRect(0,h-96,w,25);
   c.fillStyle=b.tones[2];c.fillRect(0,h-72,w,72);
   c.restore();
@@ -339,7 +365,7 @@ function artwork(c,back,list,index,t,W,H,pad,notice) {
    star(18,18,5,active?gold:accent,.48);line(26,18,40,18,accent+'88');line(18,26,18,40,accent+'88');star(18,h-18,3.2,accent,.53);c.restore()
   }
   c.save();c.shadowColor='#060b1a88';c.shadowOffsetY=3;text(b.title,m,h-52,n,cream,900,classic,w-20);c.restore();
-  text(b.subject,m,h-21,portrait?20:18,accent,700,plain,w-38);
+  text(b.subject,m,h-21,portrait?20:18.5,accent,700,plain,w-44);
   if(b.stage){
    const s=b.stage+'관 진행 중',bw=wide(s,16)+20;
    rounded(w-bw-9,10,bw,27,13.5,'#0a1830e0',accent+'c0',1.3);text(s,w-bw/2-9,24,16,cream)
@@ -354,7 +380,7 @@ function artwork(c,back,list,index,t,W,H,pad,notice) {
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else if(!portrait&&chosen)text(chosen.note||chosen.subject+' 카드를 이어 내며 아홉 관문을 넘는 카드게임',cx,by-42,21,'#fff0cf',600,plain,W-60);
  if(!portrait||pad&&!notice){
-  const keys=pad?[['✥','이동'],['A','열기']]:[['↔ ↕','이동'],['Enter','열기'],['1 – 7','윗줄 바로 열기']];
+  const keys=pad?[['✥','이동'],['A','열기']]:[['↔ ↕','이동'],['Enter','열기'],['1 – 6','윗줄 바로 열기']];
   const boxes=keys.map(([key,desc])=>[key,desc,key.length===1?38:wide(key,18)+26,wide(desc,19,600)]);
   let p=cx-(boxes.reduce((s,[,,a,b])=>s+a+b+12,0)+40*(boxes.length-1))/2;
   for(const [key,desc,kw,tw] of boxes){
@@ -495,7 +521,7 @@ function select(i,focus=false){
  if(focus)tiles[i].focus({preventScroll:true})
 }
 function arrow(n){
- const cols=portrait?3:7,nodes=shelf().map((id,j)=>{const {row,off}=seat(j,shelf().length,cols);return {id,x:off*100,y:row*100,w:95,h:90}});
+ const nodes=place(shelf().map(item),W,H).boxes.map((b,j)=>({id:shelf()[j],...b}));
  const next=nodes[routeCursor.find(nodes,shelf().indexOf(selection),n)].id;
  if(next!==selection)select(next,true)
 }
@@ -2936,7 +2962,7 @@ window.addEventListener('keydown',e=>{
  const d=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.code)+1;
  if(d){e.preventDefault();arrow(d)}
  else if(!e.repeat&&['Enter','Space','NumpadEnter'].includes(e.code)){e.preventDefault();openGame(selection)}
- else if(!e.repeat&&/^(Digit|Numpad)[1-7]$/.test(e.code)){e.preventDefault();openGame(rows.wide[e.code.slice(-1)-1])}
+ else if(!e.repeat&&/^(Digit|Numpad)[1-6]$/.test(e.code)){e.preventDefault();openGame(rows.wide[e.code.slice(-1)-1])}
 },true);
 let hadFocus=true,padIdentity='',entryTilt=false;
 function poll(t){
