@@ -212,8 +212,37 @@ function feel(name, dly = 0) {
 }
 
 // ---------- 상태 ----------
-const G = { S: null, sel: null, known: new Set(), met: new Set(), wr: new Set(), firsts: [], peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, ovKeys: null, ovId: '', ovTab: 0 };
+const G = { S: null, sel: null, known: new Set(), met: new Set(), wr: new Set(), firsts: [], peek: false, busy: false, helps: 3, stake: 1, first: 0, run: 0, res: '', news: '', flash: {}, log: [], logN: -1, ovKeys: null, ovId: '', ovTab: 0 };
 const myTurn = () => G.S && !G.S.over && G.S.turn === 0 && !G.busy;
+
+// ---------- 기록 ----------
+// 손패 위에 떴다 지나가는 글(누가 무엇을 먹었는지 · 헛손질 · 놓친 짝 · 붙거나 깎인 점수)을 그 판 동안 차례대로 모아 둔다.
+// 넓은 창에서는 오른쪽 칸에 늘 보이고(머리줄의 「기록」으로 접는다), 좁은 창 · 휴대폰에서는 「기록」을 누르면 창으로 뜬다.
+const LOGW = '(min-width:1100px) and (min-height:560px)';          // style.css 의 기록 칸 조건과 같은 값
+const logWide = () => matchMedia(LOGW).matches;
+function logAdd(who, html, news, kind) { G.log.push({ who, html, news: news || '', kind: kind || '', turn: G.S ? G.S.turn : 0 }); }
+function logHtml() {
+  return G.log.map((e, i) => {
+    const head = !i || G.log[i - 1].who !== e.who;
+    return `<div class="lg w${e.who < 0 ? 'x' : e.who}${e.kind ? ' ' + e.kind : ''}${head ? ' hd' : ''}">${head && e.who >= 0 ? `<span class="lf">${WHO[e.who].f}</span><b class="ln">${esc(WHO[e.who].n)}</b>` : ''}<p>${e.html}</p>${e.news ? `<p class="lnw">${e.news}</p>` : ''}</div>`;
+  }).join('') || '<p class="fine">아직 기록이 없어.</p>';
+}
+function logDraw() {
+  document.body.classList.toggle('logon', !db.logOff);
+  const b = $('btnLog'); if (b) b.classList.toggle('on', !db.logOff && logWide());
+  if (G.logN === G.log.length) return;
+  G.logN = G.log.length;
+  const el = $('logList'); el.innerHTML = logHtml(); el.scrollTop = el.scrollHeight;          // 새 줄이 아래에 붙고, 늘 맨 아래가 보인다
+}
+function ovLog() {
+  openOv(`<h2>이번 판 기록</h2><div class="loglist">${logHtml()}</div>
+    <div class="next">${PADV}<span class="keyonly"></span><button class="big" data-act="close">닫기${KA}</button></div>`, { Enter: closeOv, Space: closeOv, Escape: closeOv }, 'log');
+  $('ovBody').scrollTop = $('ovBody').scrollHeight;
+}
+function logToggle() {
+  if (!logWide()) return ovLog();
+  db.logOff = !db.logOff; save(); G.logN = -1; render();
+}
 
 // 약군 이름표: 뜻으로 끊어 두 줄. 세 글자는 한 줄, 다섯 글자는 둘 + 셋(發散 / 風寒藥), 일곱 글자는 셋 + 넷(澁精縮尿 / 止帶藥만 넷 + 셋)
 const cutGroup = h => h.length < 4 ? [h] : h.length < 6 ? [h.slice(0, 2), h.slice(2)] : h[3] === '尿' ? [h.slice(0, 4), h.slice(4)] : [h.slice(0, 3), h.slice(3)];
@@ -272,6 +301,7 @@ function render() {
   const put = $('btnPut'); put.disabled = !canFloor; put.innerHTML = (S.phase === 'flip' ? '짝 없음' : '짝 없음 · 내려놓기') + '<kbd class="padonly">X</kbd>'; put.classList.toggle('go', canFloor);
   const help = $('btnHelp'); help.disabled = !me || G.helps <= 0 || G.peek; help.innerHTML = `이름표 잠깐 보기 (${G.helps})<kbd class="padonly">Y</kbd>`;
   $('msgRes').innerHTML = G.res || ''; $('msgNews').innerHTML = G.news || ''; $('msgAsk').innerHTML = G.busy && S.turn === 0 ? '' : prompt();
+  logDraw();
   fitFloor();
   G.flash = {};
   padSync();
@@ -291,7 +321,7 @@ function fitFloor() {
   for (let c = 3; c <= 12; c++) { const rows = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, (H - gap * (rows - 1)) / rows / 1.5, base * 1.4); if (w > best + .5) { best = w; cols = c; } }
   fl.style.setProperty('--cw', Math.max(best, Math.min(base, 46)).toFixed(1) + 'px'); fl.style.setProperty('--ch', 'calc(var(--cw) * 1.5)'); fl.style.setProperty('--cols', cols || 7);
 }
-addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) fitFloor(); });
+addEventListener('resize', () => { if (G.S && !$('scrGame').hidden) { logDraw(); fitFloor(); } });
 
 // 이 짝을 먹으면 나쁜 짝이 새로 생기는가(일부러 피한 것을 「놓쳤다」고 하지 않으려고)
 const poison = (who, a, b) => { const S = G.S, have = new Set(S.piles[who].concat([a, b])); return D.bad.some(x => have.has(x.a) && have.has(x.b) && [a, b].some(c => c === x.a || c === x.b)); };
@@ -322,7 +352,7 @@ const stWhy = (r, cs) => r.why.g ? cs.map(stG) : r.why.dan.length ? cs.map(c => 
 
 // 한 수의 결과를 글 · 소리 · 진동으로
 const FLIP_AT = .34;                                              // 내려친 뒤 이만큼(초) 있다가 더미의 패가 뒤집힌다(style.css 의 .card.turn 과 같은 값)
-function note(who, r) {
+function note(who, r, flip) {
   const S = G.S, mine = who === 0, by = mine ? '' : sub(who, '이') + ' ';
   const read = G.peeked || (r.took.length > 1 && r.took.slice(0, 2).every(c => G.known.has(c)));      // 이름표를 보고 낸 수는 통계에 도움으로 남는다
   G.news = '';
@@ -361,6 +391,10 @@ function note(who, r) {
       ST.ask(w.dan.length ? { wrong: [stD(c, w.dan[0])], shown: [stD(x, w.dan[0])], hint: G.peeked, q: nm(c), a: '내려놓음' } : { wrong: [stL(c)], shown: [stL(x)], hint: G.peeked, q: nm(c), a: '내려놓음' });
     } else { G.res = r.could.length || r.also.length ? '내려놓았어. 나쁜 짝은 잘 피했어.' : '내려놓았어. 바닥에 짝이 없었어.'; SFX.slap(); feel('slap'); }
   }
+  // 기록 칸: 손패로 낸 것인지 더미에서 뒤집힌 것인지, 낸 패 이름, 먹은 뒤의 점수를 덧붙인다
+  const bare = !r.took.length && !r.wrong;
+  logAdd(who, `<i class="sr">${flip ? '더미' : '손패'}</i> ${bare && mine ? `<b>${esc(nm(r.card))}</b>${pt(r.card, '을')} ` : ''}${G.res}${r.took.length ? ` <u class="sc">${mine ? '내' : esc(WHO[who].s)} 점수 ${YK.score(S, who).total}점</u>` : ''}`,
+    G.news, r.took.length ? (r.news.some(i => i.kind === 'bad') ? 'mn' : 'tk') : r.wrong || (mine && (r.could.length || r.also.length) && /class="bad"/.test(G.res)) ? 'bd' : '');
   if (S.phase === 'flip') { SFX.flip(FLIP_AT); if (mine) feel('flip', FLIP_AT * 1000); }      // 낸 다음에는 더미에서 한 장이 뒤집힌다
   if (mine && S.phase !== 'flip') G.peeked = false;                                          // 도움(패 엿보기)은 그 차례의 기록에만 남는다
 }
@@ -377,9 +411,9 @@ async function advance() {
   const w = S.turn, T = S.n > 2 ? [1300, 800, 650] : [1800, 1100, 900];      // 넷이 칠 때는 거간 셋이 이어 두니 조금 빠르게
   G.busy = true; render();
   await wait(G.news ? T[0] : S.phase === 'play' ? T[1] : T[2]); if (run !== G.run) return;      // 읽을 쪽지가 있으면 조금 더 기다린다
-  if (S.phase === 'play') { const m = YK.aiPlay(S, w); note(w, YK.play(S, w, m.card, m.target)); }
-  else if (S.phase === 'flip') { note(w, YK.resolve(S, w, YK.aiFlip(S, w))); }
-  else if (S.phase === 'go') { const go = YK.aiGo(S, w); YK.decide(S, w, go); G.news = ''; G.res = go ? `<span class="bad">${WHO[w].s}: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.` : `<span class="bad">${WHO[w].s}: 스톱!</span>`; if (go) { SFX.go(); feel('oppGo'); } }
+  if (S.phase === 'play') { const m = YK.aiPlay(S, w); note(w, YK.play(S, w, m.card, m.target), false); }
+  else if (S.phase === 'flip') { note(w, YK.resolve(S, w, YK.aiFlip(S, w)), true); }
+  else if (S.phase === 'go') { const go = YK.aiGo(S, w); YK.decide(S, w, go); G.news = ''; G.res = go ? `<span class="bad">${WHO[w].s}: 고!</span> 점수가 더 나기 전에 네가 먼저 나야 해.` : `<span class="bad">${WHO[w].s}: 스톱!</span>`; logAdd(w, G.res, '', 'go'); if (go) { SFX.go(); feel('oppGo'); } }
   return advance();
 }
 function pickHand(c) {
@@ -388,8 +422,8 @@ function pickHand(c) {
 }
 function pickFloor(t) {
   const S = G.S; if (!myTurn()) return;
-  if (S.phase === 'play' && G.sel !== null) { const c = G.sel; G.sel = null; G.busy = true; note(0, YK.play(S, 0, c, t)); advance(); }
-  else if (S.phase === 'flip') { G.busy = true; note(0, YK.resolve(S, 0, t)); advance(); }
+  if (S.phase === 'play' && G.sel !== null) { const c = G.sel; G.sel = null; G.busy = true; note(0, YK.play(S, 0, c, t), false); advance(); }
+  else if (S.phase === 'flip') { G.busy = true; note(0, YK.resolve(S, 0, t), true); advance(); }
 }
 function useHelp() {
   if (!myTurn() || G.helps <= 0 || G.peek) return;
@@ -398,11 +432,12 @@ function useHelp() {
 }
 function startRound() {
   auInit(); closeOv();
-  GR.stop(); G.run++; G.sel = null; G.known = new Set(); G.met = new Set(); G.wr = new Set(); G.firsts = []; G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; PAD.hi = 0;
+  GR.stop(); G.run++; G.sel = null; G.known = new Set(); G.met = new Set(); G.wr = new Set(); G.firsts = []; G.peek = false; G.peeked = false; G.busy = false; G.helps = 3; G.flash = {}; G.log = []; G.logN = -1; PAD.hi = 0;
   const seed = (Date.now() ^ (db.rounds * 2654435761)) >>> 0;
   const S = G.S = YK.newRound(D, FAST && window.__seed ? window.__seed : seed, { taste: db.taste, first: G.first, stake: G.stake, need: need(), six: nextSix(), players: db.mode, room: roomNow() });
   const six = D.six[S.six];
   G.res = `이번 판의 <b>光</b>은 <b>${esc(six.h)}</b> 引經藥 ${S.lights.length}장이야 (${six.ch.map(i => esc(D.chans[i].h)).join(' · ')}).` + (S.focus.length ? ` 덜 이은 약재 ${S.focus.length}장을 짝과 함께 네 손패와 바닥에 놓았어.` : ''); G.news = '';
+  logAdd(-1, `<b>${db.rounds + 1}번째 판</b> · ${G.res}`);
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!db.seen || !db.seen2) { db.seen = db.seen2 = true; save(); }
   ST.begin('hwatu', { mode: S.n > 2 ? '넷이' : '맞고', name: `${six.h} 引經藥 판`, n: db.rounds + 1, level: YK.ROOMS[S.room].name });
@@ -418,8 +453,8 @@ const PADV = '<span class="fine padonly">▲▼ 글 넘기기 · B 닫기</span>
 const tallyHtml = (who, title) => { const sc = YK.score(G.S, who); return `<div><h4>${title}</h4><ul>${sc.items.map(i => `<li class="${i.pts < 0 ? 'minus' : ''}"><span>${esc(i.label)}</span><span>${i.pts > 0 ? '+' : ''}${i.pts}</span></li>`).join('') || '<li><span>아직 점수 없음</span><span></span></li>'}<li class="sum"><span>합계</span><span>${sc.total}점</span></li></ul></div>`; };
 function ovGo() {
   const S = G.S, sc = YK.score(S, 0).total, left = S.hands[0].length;
-  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; SFX.go(); feel('go'); advance(); };
-  const stop = () => { closeOv(); YK.decide(S, 0, false); advance(); };
+  const go = () => { closeOv(); YK.decide(S, 0, true); G.news = ''; G.res = '<span class="good">고!</span> 점수를 더 내야 다시 멈출 수 있어.'; logAdd(0, G.res, '', 'go'); SFX.go(); feel('go'); advance(); };
+  const stop = () => { closeOv(); YK.decide(S, 0, false); logAdd(0, '<span class="good">스톱!</span>', '', 'go'); advance(); };
   openOv(`<h2>${sc}점이 났어 · <span class="em">고? 스톱?</span></h2>
     <p><b>스톱</b>하면 지금 점수대로 이겨. <b>고</b>하면 판을 이어 가서 더 크게 먹을 수 있지만(고 한 번에 +1점), 그 사이 ${S.n > 2 ? '다른 사람이' : '너구리가'} 먼저 나면 두 배로 물어 줘야 해. 남은 손패 ${left}장.</p>
     <div class="tally">${tallies()}</div>
@@ -597,6 +632,7 @@ document.addEventListener('click', e => {
   else if (a === 'book') ovBook(0);
   else if (a === 'ledger') ovLedger();
   else if (a === 'groups') ovGroups();
+  else if (a === 'log') logToggle();
   else if (a === 'close') closeOv();
   else if (a === 'swap') { db.aBelow = !db.aBelow; save(); }
   else if (a === 'sound') { db.sound = !db.sound; save(); if (db.sound) SFX.slap(); $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }

@@ -168,6 +168,38 @@ body.n4 .side.op .m{font-size:12.5px}
 #acts{display:flex;gap:8px;justify-content:center}
 #btnPut.go{background:var(--gold);color:#2a1d05;border-color:transparent}
 
+/* 기록: 손패 위에 떴다 지나가는 글을 차례대로 모아 둔 것. 넓은 창에서는 오른쪽 칸, 좁은 창에서는 「기록」을 누르면 뜨는 창 */
+#log{display:none}
+#btnLog.on{background:var(--gold);color:#2a1d05;border-color:transparent}
+.loglist{display:flex;flex-direction:column;gap:5px;font-size:15.5px;line-height:1.5;color:#e9f1ec}
+.lg{border-left:4px solid transparent;border-radius:8px;padding:4px 8px 5px;background:rgba(0,0,0,.2)}
+.lg.hd{margin-top:5px}
+.lg p{margin:0}
+.lg .lf{font-size:17px;margin-right:4px}
+.lg .ln{font-size:13px;color:var(--dim);font-weight:600}
+.lg.w0{border-left-color:#8fd69a}.lg.w1{border-left-color:#e58f80}.lg.w2{border-left-color:#8fb0e5}.lg.w3{border-left-color:#e0c96a}
+.lg.wx{background:none;border:1px dashed var(--line);font-size:13.5px;color:var(--dim)}
+.lg.tk{background:rgba(255,255,255,.1)}
+.lg.mn,.lg.bd{background:rgba(160,40,30,.3)}
+.lg .sr{font-style:normal;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:2px;background:rgba(255,255,255,.16);color:#fff;vertical-align:1px}
+.lg .sc{text-decoration:none;white-space:nowrap;font-size:13px;color:var(--gold);font-weight:700}
+.loglist .lg b{color:var(--gold);font-size:1.12em}
+.loglist .lg .ln{color:var(--dim);font-size:13px}
+.lg .bad{color:var(--bad);font-weight:700}.lg .good{color:var(--good);font-weight:700}
+.lg .lnw{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
+.lg .nw{font-size:13px;line-height:20px}
+.lg .nw.au b{color:#8a2500}
+@media (min-width:1100px) and (min-height:560px){
+  body.logon{--cw:min(max(62px,calc((100vh - 338px) / 5.1)),calc((min(100vw,1240px) - 388px) / 10));--ch:calc(var(--cw) * 1.5)}      /* 기록 칸만큼 좁아진 자리에 손패 열 장이 한 줄로 */
+  body.logon #app{max-width:calc(1240px + min(130px,max(0px,100vw - 1250px)))}
+  body.logon #scrGame{display:grid;grid-template-columns:minmax(0,1fr) calc(300px + min(130px,max(0px,100vw - 1250px)));grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;gap:6px 10px}
+  body.logon #scrGame>*{grid-column:1;min-width:0}
+  body.logon #scrGame>#hud{grid-column:1 / -1}
+  body.logon #scrGame>#log{grid-column:2;grid-row:2 / span 6;display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 8px}
+  #log h3{margin:0 2px 2px;font-size:13px;font-weight:600;color:var(--dim)}
+  #log .loglist{flex:1;min-height:0;overflow:auto;padding-right:4px}
+}
+
 /* 겹쳐 뜨는 창 */
 #ov{position:fixed;inset:0;background:rgba(6,18,13,.72);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
 [hidden]{display:none !important}
