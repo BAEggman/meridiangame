@@ -527,6 +527,54 @@ const cats = h => (D.herbs[h].p || []).map(m => D.methods[m].c);
   ok(first.n === 5 && first.a.join() === [2, 2, 1, 0, first.min].join() && first.b.slice(0, 2).join() === '1,0', '통계 읽기: 예전 장부와 처음 맞출 때 큰 쪽을 씀 ' + JSON.stringify(first));
   await page.context().close();
 
+  // 기록 칸: 손패 위에 떴던 글이 차례대로 모인다 · 넓은 창은 오른쪽 칸 · 좁은 창은 「기록」 창
+  page = await open(browser, desk, 12345, FRESH, YANG);
+  await page.click('[data-act="start"]'); await idle(page);
+  ok(await page.isVisible('#log') && await page.locator('#logList .lg').count() >= 1 && /1번째 판/.test(await page.textContent('#logList .lg')), '기록 칸: 판을 시작하면 첫 줄이 있음');
+  const seen = [];
+  for (let i = 0; i < 40; i++) {
+    const s = await move(page); const m = await page.evaluate(() => document.getElementById('msgRes').textContent);
+    if (m) seen.push(m);
+    if (s.ov) { if (s.over) break; await page.click('#ovBody [data-act="stop"]'); await page.waitForFunction(() => window.__yk.G.S.over && !document.getElementById('ov').hidden); break; }
+  }
+  const lg = await page.evaluate(() => { const { G } = window.__yk, el = document.getElementById('logList'), r = document.getElementById('log').getBoundingClientRect(), h = [...document.querySelectorAll('#hand .card')].map(e => Math.round(e.getBoundingClientRect().top));
+    return { n: G.log.length, rows: el.querySelectorAll('.lg').length, txt: el.textContent, who: [...new Set(G.log.map(e => e.who))], kinds: [...new Set(G.log.map(e => e.kind))], bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2, fs: parseFloat(getComputedStyle(el).fontSize), w: r.width, right: r.right <= innerWidth, hand: new Set(h).size, src: el.querySelectorAll('.sr').length, sc: el.querySelectorAll('.sc').length, over: document.documentElement.scrollWidth > innerWidth }; });
+  ok(lg.n === lg.rows && lg.n >= 10, '기록 칸: 줄 수가 기록과 같음 ' + lg.n);
+  ok(lg.who.includes(0) && lg.who.includes(1), '기록 칸: 나와 너구리의 수가 모두 있음');
+  ok(/너구리가 먹었어/.test(lg.txt) && /먹었다!/.test(lg.txt) && /너구리 점수 \d+점/.test(lg.txt) && /내 점수 \d+점/.test(lg.txt), '기록 칸: 누가 무엇을 먹었는지와 그 뒤의 점수');
+  ok(seen.length >= 2 && seen.every(m => lg.txt.includes(m)), '기록 칸: 손패 위에 떴던 글이 모두 들어 있음 ' + seen.length);
+  ok(lg.src >= 8 && lg.sc >= 2, '기록 칸: 손패 · 더미 표시');
+  ok(lg.bottom, '기록 칸: 맨 아래(새 줄)가 보임');
+  ok(lg.fs >= 15 && lg.w >= 290 && lg.right && !lg.over && lg.hand <= 1, '기록 칸: 글자 15px 넘음 · 화면 안 · 손패 한 줄 ' + JSON.stringify([lg.fs, lg.w, lg.hand]));
+  await page.keyboard.press('Enter'); await idle(page);
+  ok((await page.evaluate(() => window.__yk.G.log.length)) < 8, '기록 칸: 새 판에서 비워짐');
+  // 헛손질 · 놓친 짝 · 나쁜 짝은 붉은 줄로
+  const bad = await page.evaluate(() => { const { G, YK } = window.__yk, S = G.S; const c = S.hands[0][0], t = S.floor.find(x => !YK.link(S, c, x)); return t === undefined ? null : { c, t }; });
+  if (bad) { await page.click(`#hand .card[data-c="${bad.c}"]`); await page.click(`#floor .card[data-c="${bad.t}"]`); await idle(page);
+    ok(await page.locator('#logList .lg.bd').count() >= 1 && /헛손질/.test(await page.textContent('#logList .lg.bd')), '기록 칸: 헛손질이 붉은 줄로 남고 두 패의 약군이 적힘'); }
+  await page.click('#btnLog');
+  ok(await page.isHidden('#log') && await page.evaluate(() => window.__yk.db().logOff === true), '기록 칸: 「기록」으로 접힘(저장됨)');
+  await page.click('#btnLog');
+  ok(await page.isVisible('#log') && await page.locator('#logList .lg').count() >= 2, '기록 칸: 다시 펴면 그대로');
+  ok(page.errs.length === 0, '기록 칸: 콘솔 오류 없음: ' + page.errs.join(' | '));
+  await page.context().close();
+  // 넷이 · 좁은 창 · 휴대폰
+  page = await open(browser, desk, 777, Object.assign({}, FRESH, { mode: 4 }), YANG);
+  await page.click('[data-act="start"]'); await idle(page); for (let i = 0; i < 3; i++) await move(page);
+  const l4 = await page.evaluate(() => ({ who: [...new Set(window.__yk.G.log.map(e => e.who))].sort().join(), txt: document.getElementById('logList').textContent, over: document.documentElement.scrollWidth > innerWidth }));
+  ok(l4.who === '-1,0,1,2,3' && /여우 거간/.test(l4.txt) && /오소리 거간/.test(l4.txt) && !l4.over, '기록 칸: 넷이 칠 때 거간 셋의 수가 모두 남음 ' + l4.who);
+  await page.context().close();
+  for (const opt of [{ viewport: { width: 900, height: 700 } }, { ...devices['iPhone 14'] }]) {
+    page = await open(browser, opt, 12345, FRESH, YANG);
+    await page.click('[data-act="start"]'); await idle(page); await move(page);
+    ok(await page.isHidden('#log') && await page.isVisible('#btnLog'), '기록: 좁은 창에서는 칸이 없고 단추가 있음');
+    await page.click('#btnLog');
+    ok(await page.isVisible('#ov') && /이번 판 기록/.test(await page.textContent('#ovBody h2')) && await page.locator('#ovBody .lg').count() >= 2, '기록: 단추를 누르면 창으로 뜸');
+    await page.click('#ovBody [data-act="close"]');
+    ok(await page.isHidden('#ov') && page.errs.length === 0, '기록: 창이 닫힘 · 오류 없음');
+    await page.context().close();
+  }
+
   await browser.close();
   console.log(fails.length ? `ui 실패 ${fails.length} / ${n}` : `ui ok · 확인 ${n}개`);
   process.exit(fails.length ? 1 : 0);
