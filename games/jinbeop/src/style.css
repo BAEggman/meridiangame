@@ -177,7 +177,7 @@ b.sil { color: var(--sil); }
 .cell:not(:disabled) { cursor: crosshair; }
 @media (hover: hover) { .cell:not(:disabled):hover { box-shadow: inset 0 0 0 3px var(--gold); } }
 .cell.padc, .kb .cell:focus { outline-offset: -3px; outline-width: 4px; z-index: 5; }
-.cell.gd::before { content: attr(data-g); position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; border: 3px dashed var(--seal); color: var(--seal); background: rgba(255, 252, 240, .8); font: 700 17px/35px var(--f-body); text-align: center; z-index: 7; animation: call 1s ease-in-out infinite; }
+.cell.gd::before { content: attr(data-g); position: absolute; left: 86%; top: 68%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; border: 3px dashed var(--seal); color: var(--seal); background: rgba(255, 252, 240, .8); font: 700 17px/35px var(--f-body); text-align: center; z-index: 7; animation: call 1s ease-in-out infinite; }
 .cell.gd.gxi::before { border-color: #2c4f8f; color: #2c4f8f; }
 @keyframes call { 50% { transform: translate(-50%, -50%) scale(1.09); } }
 .cell.miss { box-shadow: inset 0 0 0 3px var(--seal); }
@@ -495,3 +495,84 @@ em.k0, em.k1 { color: var(--seal); } em.k2, em.k3 { color: #2c4f8f; }
 }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tok .fo, .cell.gd::before, .nt.to, .nt.over, .rx.tip { animation: none; } }
+
+/* ---------- 위협 선 · 예고 그림 · 진 확정 · 연습 ---------- */
+/* 실선 = 사기가 지금 칠 장부(줄의 바닥을 따라 장부 눈금까지) · 점선 = 치고 나서 건너갈 자리 */
+#threat { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+#threat path { fill: none; stroke-linecap: round; }
+#threat .hit { stroke-width: 3; opacity: .9; }
+#threat .hit.heo { stroke: var(--heo); } #threat .hit.sil { stroke: var(--sil); }
+#threat path.go { stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: 1 6; opacity: .75; }
+#threat circle.go { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 3 4; opacity: .5; }
+#threat .mv, #threat .mv.halo { stroke-linejoin: round; }
+#threat marker.heo path { fill: var(--heo); } #threat marker.sil path { fill: var(--sil); } #threat marker.go path { fill: var(--ink); } #threat marker.mv path { fill: #a86a00; }
+#threat .mv { stroke: #a86a00; stroke-width: 5; }
+#threat .mv.halo { stroke: #fff6d6; stroke-width: 10; opacity: .9; }
+#threat .ghost { fill: rgba(255, 252, 240, .7); stroke-width: 3; }
+#threat .ghost.heo { stroke: var(--heo); } #threat .ghost.sil { stroke: var(--sil); }
+#threat .bang { fill: #ffd24a; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+#threat .dmg { font: 700 14px/1 var(--f-body); fill: var(--seal); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tok.away .fo { opacity: .4; }
+.tok.dying .fo, .tok.shut .hole, .tok.shut .crk { opacity: .3; filter: grayscale(1); animation: none; }
+.tok.dying::after, .tok.shut::after { content: "✕"; position: absolute; left: 50%; bottom: 8px; width: 44px; margin-left: -10px; text-align: center; color: var(--seal); font: 900 34px/1 var(--f-body); text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.tok.shut::after { bottom: 0; font-size: 26px; }
+.tok .nx .da { width: 1.05em; height: .72em; align-self: center; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.tok .crk { position: absolute; left: 50%; bottom: 0; width: 66px; height: 27px; margin-left: -21px; fill: none; stroke: #3a2f1d; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.rx.pv { background: #fff3cf; box-shadow: 0 0 0 3px var(--gold); z-index: 4; }
+.rx.pk:not(.pv) { box-shadow: 0 0 0 3px var(--goldL); animation: call2 1.1s ease-in-out infinite; }
+/* 예고 한 줄 */
+.dk .fore { font-size: 13px; line-height: 1.55; }
+.dk .fore .fv + .fv { margin-left: 4px; }
+.dk .fore .fw { display: block; }
+.dk .fore .again { display: block; }
+.dk .fore .fh { display: inline-flex; gap: 2px; font-size: 17px; vertical-align: -3px; margin-right: 5px; }
+.dk .fore .fh .c i { font-size: 9.5px; }
+.dk .fore .ft { color: var(--ink2); }
+.dk .fore .fv { white-space: nowrap; padding: 1px 6px; border-radius: 4px; background: #e7dbbd; }
+.dk .fore .fv.good { background: var(--jade); color: #fff; } .dk .fore .fv.bad { background: var(--seal); color: #fff; }
+.dk .fore .again { font-style: normal; color: #6d4a0c; white-space: nowrap; }
+#desk.aim .todo { font-size: 15.5px; }
+.dk h2 small.fb { font-size: 13px; }
+.dk h2 small.fb .fv { white-space: nowrap; padding: 1px 6px; border-radius: 4px; background: #e7dbbd; color: var(--ink); }
+.dk h2 small.fb .fv.good { background: var(--jade); color: #fff; } .dk h2 small.fb .fv.bad { background: var(--seal); color: #fff; }
+#btnFire { animation: call2 .9s ease-in-out infinite; }
+/* 연습 */
+.dk .plab { font: 700 12.5px/1.2 var(--f-body); color: #6d4a0c; letter-spacing: .02em; }
+.dk .coach { font-size: 15.5px; line-height: 1.55; }
+.dk .coach .rb { font-size: 18px; vertical-align: -3px; } .dk .coach .rb .c i { font-size: 9.5px; }
+.dk .coach .bu { color: var(--seal); } .dk .coach .xi { color: #2c4f8f; }
+#desk.aim.prac .coach { font-size: 14px; line-height: 1.45; }
+/* 연습 줄은 머리 그림의 글 아래에 든다(밤 칸들을 아래로 밀지 않는다) */
+.mast .say { padding-bottom: 14px; }
+.pracrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 10px; margin: 12px 0 0; }
+.pracrow .pl { flex: 1 0 100%; font: 900 15px/1.2 var(--f-han); color: var(--goldL); }
+.pbtn { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 2px 9px; text-align: left; padding: 7px 13px; border-radius: 6px; background: var(--seal); color: #fff; box-shadow: 0 3px 0 #74150f; transition: transform .07s; }
+.pbtn:active { transform: translateY(3px); }
+.pbtn b { font: 900 15px/1.3 var(--f-han); } .pbtn span { font-size: 14.5px; } .pbtn small { font-size: 12px; opacity: .85; }
+.pbtn.ok { background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 var(--line), inset 0 0 0 1px var(--line); }
+.pracrow.done .pl { flex: 0 0 auto; align-self: center; font: 500 13.5px/1.2 var(--f-body); color: #d9cfb6; }
+.pracrow.done .pbtn { padding: 4px 10px; background: rgba(255, 255, 255, .13); color: #f3ead2; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.dan.last { box-shadow: 0 0 0 3px var(--gold); }
+#ovBody .pq { font-size: 16.5px; }
+#ovBody .pq .rb { font-size: 19px; vertical-align: -3px; }
+.pcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 10px 0; }
+.pc { border: 1.5px solid var(--line); border-radius: 5px; background: var(--paper2); padding: 9px 11px; }
+.pc.best { border-color: var(--jade); box-shadow: 0 0 0 3px rgba(31, 122, 109, .25); }
+#ovBody .pc h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 2px; }
+#ovBody .pc .pn { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0; font-size: 13.5px; color: var(--ink2); }
+.pc .pn b { font: 900 22px/1 var(--f-han); color: var(--ink); }
+#ovBody .pc .pw { font-size: 13px; line-height: 1.5; margin: 6px 0 0; }
+#ovBody .pv.yes b { color: var(--jade); } #ovBody .pv.no b { color: var(--seal); }
+#ovBody .pnote { font-size: 14px; line-height: 1.75; }
+#ovBody .pnote > b { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: var(--ink); color: var(--paper2); font-size: 12.5px; line-height: 1.6; }
+@media (max-width: 860px) {
+  .pracrow { gap: 7px; }
+  .pbtn { flex: 1 1 0; grid-template-columns: 1fr; padding: 7px 10px; }
+  .pcs { grid-template-columns: 1fr; gap: 6px; }
+  .tok .crk { width: 40px; height: 17px; margin: 0; left: auto; right: -5px; }
+  .tok.dying::after, .tok.shut::after { left: auto; right: 0; width: 29px; margin: 0; bottom: 2px; font-size: 24px; }
+  #threat .hit { stroke-width: 2.4; } #threat .mv { stroke-width: 4; } #threat .mv.halo { stroke-width: 7; }
+  .dk .fore { font-size: 12.5px; } .dk .coach { font-size: 13.5px; line-height: 1.45; }
+  #desk.aim .dk.now { padding-bottom: 4px; }
+  .dk h2 small.fb { font-size: 12px; }
+}

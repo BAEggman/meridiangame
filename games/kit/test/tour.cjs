@@ -87,13 +87,23 @@ const TOURS = {
   },
   async *jinbeop(page) {
     const idle = () => page.waitForFunction(() => !window.JINBEOP.G.busy, null, { timeout: 9000 }), stab = k => page.evaluate(k => { const { G, stab } = window.JINBEOP; stab(k < 0 ? G.aim.tray.find(i => !G.aim.cs.some(c => c.pt === i)) : G.aim.cs[k].pt); }, k);
+    const fire = async () => { await page.click('#btnFire'); await idle(); };
+    // 처음 들어오면 첫 연습 판이 바로 열린다: 대어 보기 · 침 넷 · 진 확정 · 끝낸 뒤의 물음 · 둘째 연습
+    await page.waitForSelector('#scrGame:not([hidden])'); await idle(); yield 'prac-turn';
+    const rx = await page.evaluate(() => window.JINBEOP.G.prac.rx.map(x => x.join()));
+    await page.hover(`[data-rx="${rx[0]}"]`); yield 'prac-peek';
+    await page.click(`[data-rx="${rx[0]}"]`); yield 'prac-aim'; for (const k of [0, 1, 2, 3]) await stab(k); yield 'prac-four'; await fire(); yield 'prac-done';
+    await page.click('#btnEnd'); await page.waitForFunction(() => window.JINBEOP.G.ovId === 'prac' && !window.JINBEOP.G.busy, null, { timeout: 9000 }); yield 'prac-ask';
+    await page.click('#ovBody [data-act="pq"][data-v="2"]'); yield 'prac-answer';
+    await page.click('#ovBody [data-act="pnext"]'); await idle(); yield 'prac2-turn';
+    await page.click('[data-act="pskip"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     yield 'title';
     await page.click('#scrTitle [data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('#scrTitle [data-act="table"]'); yield 'table'; await page.click('#ovBody [data-act="close"]');
     for (const [night, dan] of [['yin', 1], ['te', 2]]) {
       await page.click(`[data-night="${night}"][data-dan="${dan}"]`); yield night + '-intro'; await page.click('[data-act="enter"]'); await idle(); yield night + '-turn';
-      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } await idle(); yield night + '-done';
-      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); await idle(); yield night + '-two-done';
+      await page.click('[data-rx="2,1"]'); yield night + '-aim'; for (const k of [0, 1, 2, 3]) { await stab(k); if (k === 1) yield night + '-two'; } yield night + '-four'; await fire(); yield night + '-done';
+      await page.click('[data-rx="3,-1"]'); for (const k of night === 'te' ? [0, 1, -1, 3] : [0, 1, 2, 3]) await stab(k); if (night === 'te') yield night + '-miss-four'; await fire(); yield night + '-two-done';
       if (night === 'yin') { await page.click('#hud [data-act="quit"]'); yield 'quit'; await page.click('#ovBody [data-act="home"]'); }
       else { for (let i = 0; i < 6; i++) { await idle(); if (await page.evaluate(() => window.JINBEOP.G.ended)) break; await page.click('#btnEnd'); await page.waitForTimeout(30); } await page.waitForFunction(() => window.JINBEOP.G.ovId === 'end' && !window.JINBEOP.G.busy); yield 'end'; await page.click('#ovBody [data-act="home"]'); }
       await page.waitForSelector('#scrTitle:not([hidden])');

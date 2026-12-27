@@ -147,6 +147,19 @@
   SJ.value = S => { let v = -S.lost * 100; for (const x of S.g) v -= x * x * 5; for (const f of S.foes) v -= 3 * f.hp + 2; return v; };
   SJ.moves = S => { const a = []; S.rows.forEach((_, r) => { a.push([r, 1], [r, -1]); }); const out = [[]].concat(a.map(x => [x])); if (S.acts > 1) a.forEach(x => a.forEach(y => out.push([x, y]))); return out; };
   SJ.after = (S, mv) => { const T = clone(S); T.lamps = 99; for (const m of mv) SJ.strike(T, m[0], m[1]); SJ.end(T); return T; };
+  // 예고: 이 처방을 놓고 경을 끝내면 벌어질 일. 진짜 판은 안 건드리고 베낀 판에서 진짜 판정(strike → end)을 그대로 돌린다.
+  //   row 를 안 주면 그냥 끝낼 때. hit 를 안 주면 네 침이 다 맞을 때. 이미 한 수를 놓았으면 그 뒤의 판에서 셈한다
+  //   { ev 처방이 일으킬 일, endEv 경이 끝나며 벌어질 일, rows[줄] = { from 지금, now 처방 뒤, net 칠 것, to 경 끝, pre 처방으로 잃는 원기, loss 모두 },
+  //     now 처방으로 잃는 원기, end 경이 끝나며 잃는 원기, loss 모두, foes 처방 뒤의 사기, marks 처방 뒤의 솟을 자리, next 다음 경에 서 있을 사기 수 }
+  SJ.preview = (S, row, g, hit) => {
+    const T = clone(S); T.lamps = 99; T.lost = 0; T.over = '';
+    const ev = row === undefined || row === null || T.acts <= 0 ? [] : SJ.strike(T, row, g, hit);
+    const now = T.lost, foes = T.foes.map(f => Object.assign({}, f)), marks = T.marks.map(m => Object.assign({}, m));
+    const rows = SJ.forecast(T).map((f, r) => ({ from: S.g[r], now: f.from, net: f.net, to: f.to, pre: 0, loss: f.loss }));
+    ev.forEach(x => { if (x.t === 'tilt' && x.loss) { rows[x.r].pre += x.loss; rows[x.r].loss += x.loss; } });
+    const endEv = SJ.end(T) || [];
+    return { ev, endEv, rows, now, end: T.lost - now, loss: T.lost, foes, marks, last: T.over === 'win', next: T.foes.length };
+  };
   // 내다보기: 남은 경을 다 내다보고 원기를 가장 적게 잃는 길 하나. { lost, path[경마다 처방들] }
   SJ.best = (S, width) => {
     let pool = [{ S, path: [] }];
