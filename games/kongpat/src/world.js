@@ -228,20 +228,7 @@ const WORLD = (() => {
     return { root, tall, node: NODE, box: tall ? { x0: -5.5, x1: 4.9, z0: -7.6, z1: 5.9, y0: 0, y1: .5 } : { x0: -9.9, x1: 9.3, z0: -5.6, z1: 5.4, y0: 0, y1: .5 }, step(dt) { t += dt; w.userData.t.value += dt; for (const k in sw) sw[k].begin(); for (let i = 0; i < n; i++) { const s = (t * .8 + i * tr.len / n) % tr.len, p = tr.at(s), f = Math.min(1, s, (tr.len - s) / 2); void tmp; sw[kinds[i % kinds.length]].add(p.x, .12 + Math.sin(t * 3 + i) * .02, p.z, Math.sin(t * 2 + i) * .4, .74 * f, 0, Math.cos(t * 2.4 + i) * .06); } for (const k in sw) sw[k].end(); }, free() { st.scene.remove(root); root.traverse(m => { if (m.isMesh) { if (!Object.values(CG).some(k => k.geo === m.geometry)) m.geometry.dispose(); if (m.material !== S3.mat) m.material.dispose(); } }); } };
   }
 
-  // 고르기 단추에 넣을 그림: 같은 그리는 장치로 물건 하나씩 찍는다
-  // 단추에 쓰는 작은 그림. 큰 화면에 한 번씩 그려 오려 낸 뒤 먹빛 테를 두른다
-  function shots(st, list, size = 132, ink = '#3b1c14') {
-    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 50), R = st.R, out = {}, n = size * 2, mk = z => { const c = document.createElement('canvas'); c.width = c.height = z; return [c, c.getContext('2d')]; }, [cv, cx] = mk(size), [dk, dx] = mk(size), was = R.shadowMap.enabled;
-    sc.environment = st.scene.environment; sc.environmentIntensity = .4; sc.add(new THREE.HemisphereLight('#fff4e0', '#8a5a4a', 1.15)); const sun = new THREE.DirectionalLight('#fff0d2', 2.3); sun.position.set(-2, 4, 3); sc.add(sun);
-    R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(n, n, false); R.setClearColor(0x000000, 0);
-    for (const [id, parts] of list) {
-      const g = new THREE.Group(); parts.forEach(([geo, p]) => { if (geo) { const m = new THREE.Mesh(geo, S3.mat); if (p) m.position.set(...p); g.add(m); } }); sc.add(g);
-      const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2; cam.position.set(c.x - r * .5, c.y + r * 2.2, c.z + r * 4.1); cam.lookAt(c);
-      R.render(sc, cam); cx.clearRect(0, 0, size, size); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, size, size); dx.drawImage(R.domElement, 0, 0, size, size); dx.globalCompositeOperation = 'source-in'; dx.fillStyle = ink; dx.fillRect(0, 0, size, size);
-      const w = size * .017; for (let i = 0; i < 14; i++) cx.drawImage(dk, Math.cos(i / 7 * Math.PI) * w, Math.sin(i / 7 * Math.PI) * w); cx.drawImage(R.domElement, 0, 0, size, size); out[id] = cv.toDataURL('image/png'); sc.remove(g);
-    }
-    R.shadowMap.enabled = was; st.w = 0; st.size(); return out;
-  }
+  const shots = S3.shots;
   const towerParts = id => { const t = TW[id]; return [[t.base], [t.move, t.pv]]; };
   return { build, atlas, shots, towerParts, LOOK, SC };
 })();

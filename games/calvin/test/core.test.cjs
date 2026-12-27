@@ -1,0 +1,63 @@
+/* 규칙 검사: node test/core.test.cjs [quick] (quick 은 가상 요리사를 뺀다) — 개수가 덱과 같은가 · 틀리면 틀렸다고 하는가 · 판마다 끝까지 해낼 수 있는가 */
+const { DATA, CORE } = require('./src.cjs'), { bot } = require('./bots.cjs');
+let ok = 0, bad = 0; const is = (n, c, x) => { if (c) ok++; else { bad++; console.log('틀림:', n, x === undefined ? '' : JSON.stringify(x)); } };
+const L = DATA.LEVELS, S = (id, o) => CORE.game(L[id - 1], Object.assign({ seed: 1 }, o)), st = (G, t) => G.at(t)[0], evs = G => G.take().map(e => e.t), run = (G, s, i) => { for (let t = 0; t < s; t += 1 / 30) G.step(1 / 30, i); };
+// 요리사를 조리대 앞에 세운다
+const stand = (G, s, who = G.me) => { const ch = G.chefs[who]; for (const [c, r] of s.tiles) for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (!G.solid(c + a, r + b) && s.who[who]) { ch.x = G.wx(c + a); ch.z = G.wz(r + b); ch.vx = ch.vz = 0; ch.fx = -a; ch.fz = -b; if (G.aim(ch) === s) return ch; } throw new Error('못 섬 ' + s.type); };
+const take = (G, s, n) => { const ch = stand(G, s); for (let i = 0; i < n; i++) G.act(ch, i > 0); return ch; }, give = (G, s, n) => { const ch = stand(G, s); for (let i = 0; i < n; i++) G.act(ch, i > 0); return ch; };
+const cook = (G, s) => { const ch = stand(G, s), r = G.work(ch); if (r) { for (let t = 0; t < 8 && s.run > 0; t += 1 / 30) G.step(1 / 30, { w: 1, calm: true }); } return r; };
+
+// 1. 덱에 있는 개수 그대로인가
+{ const M = DATA.MAKE, n = (s, i = 0) => M[s].steps[i];
+  is('탄소고정 3 + 3 → 6', n('rub').need.co2 === 3 && n('rub').need.rubp === 3 && n('rub').out[0].join() === 'pga,6');
+  is('환원 1: ATP 6', n('grill').need.pga === 6 && n('grill').need.atp === 6 && n('grill').keep[0].join() === 'bpg,6' && n('grill').back[0].join() === 'adp,6');
+  is('환원 2: NADPH 6', n('grill', 1).need.nadph === 6 && Object.keys(n('grill', 1).need).length === 1 && n('grill', 1).out[0].join() === 'g3p,6' && n('grill', 1).back[0].join() === 'nadp,6');
+  is('재생: G3P 5 + ATP 3 → RuBP 3', n('pot').need.g3p === 5 && n('pot').need.atp === 3 && n('pot').out[0].join() === 'rubp,3');
+  const atp = n('grill').need.atp + n('pot').need.atp, nad = n('grill', 1).need.nadph, c = n('calvin');
+  is('G3P 하나 = CO₂ 3 · ATP 9 · NADPH 6', atp === 9 && nad === 6 && c.need.co2 === 3 && c.need.atp === atp && c.need.nadph === nad && c.out[0].join() === 'g3p,1');
+  is('포도당 하나 = G3P 2 (CO₂ 6 · ATP 18 · NADPH 12)', DATA.ORDER.glc.need === 2 && atp * 2 === 18 && nad * 2 === 12);
+  const I = DATA.ITEM, sum = (o, m = 1) => o.reduce((a, [k, q]) => a + I[k].c * q * m, 0); for (const k in M) M[k].steps.forEach((q, i) => { const kept = i ? sum(M[k].steps[i - 1].keep || []) : 0, a = sum(Object.entries(q.need)) + kept, b = sum(q.out || []) + sum(q.keep || []); is(`탄소 수가 맞는가 ${k}${i}`, a === b, [a, b]); });
+  is('C₄ 첫 고정은 3탄소 + 1탄소 → 4탄소', I.pep.c === 3 && I.mal.c === 4 && I.pyr.c === 3);
+  is('PEP 재생에 ATP', n('ppdk').need.atp === 3 && n('ppdk').need.pyr === 3); is('사슬 차례', DATA.CHAIN.pq.a === 'PSII' && /b₆f/.test(DATA.CHAIN.pq.b) && /b₆f/.test(DATA.CHAIN.pc.a) && DATA.CHAIN.pc.b === 'PSI' && DATA.CHAIN.fd.a === 'PSI' && /NADP⁺ 환원효소/.test(DATA.CHAIN.fd.b)); }
+
+// 2. 부엌 지도
+for (const l of L) { const w = l.map[0].length; is(l.id + ' 줄 길이', l.map.every(r => r.length === w)); const G = S(l.id); is(l.id + ' 바깥이 막힘', l.map[0].indexOf('.') < 0 && l.map[l.map.length - 1].indexOf('.') < 0 && l.map.every(r => r[0] !== '.' && r[w - 1] !== '.')); is(l.id + ' 닿지 않는 조리대 없음', G.st.every(s => s.type === 'wall' || s.type === 'shelf' || s.who)); is(l.id + ' 별 기준 셋', l.star.length === 3 && l.star[0] < l.star[1] && l.star[1] < l.star[2]);
+  is(l.id + ' 요리사 수', G.chefs.length === (l.two ? 2 : 1) && G.chefs.every(Boolean)); is(l.id + ' 새 조리대 설명', l.fresh.every(k => DATA.INFO[k])); is(l.id + ' 고장나는 부품이 부엌에 있음', (l.breaks || []).every(b => G.at(b[0]).length && G.at('chain').length));
+  const m = l.map, T = []; for (let c = 0; c < w; c++) T.push(m.map(r => r[c]).join('')); const G2 = CORE.game(Object.assign({}, l, { map: T }), { seed: 1 }); is(l.id + ' 눕혀도 같은 조리대', G2.st.length === G.st.length && G2.st.every(s => s.type === 'wall' || s.type === 'shelf' || s.who)); }
+
+// 3. 한 바퀴를 손으로
+{ const G = S(1), rub = st(G, 'rub'), gr = st(G, 'grill'), pot = st(G, 'pot'); run(G, 3.2); is('첫 주문이 온다', G.tix.length === 1 && G.tix[0].k === 'g3p'); G.take();
+  let c = take(G, st(G, 'air'), 3); is('CO₂ 셋', c.hold.k === 'co2' && c.hold.n === 3); give(G, rub, 3); is('루비스코에 셋', rub.in.co2 === 3 && !c.hold); c = take(G, pot, 1); is('RuBP 는 쟁반째 셋', c.hold.k === 'rubp' && c.hold.n === 3); is('처음에는 두 벌', pot.out.length === 1); give(G, rub, 3); is('처음에는 개수를 보여 준다', rub.show); is('붙인다', cook(G, rub)); is('3-PGA 여섯', rub.out[0].k === 'pga' && rub.out[0].n === 6 && !rub.in.co2); 
+  c = take(G, rub, 1); is('꺼낸다', c.hold.k === 'pga' && c.hold.n === 6); is('한 번 하면 개수를 감춘다', !rub.show); give(G, gr, 6); take(G, st(G, 'atp'), 6); c = give(G, gr, 6); is('굽는다', cook(G, gr) && gr.keep[0].k === 'bpg' && gr.step === 1); take(G, st(G, 'nad'), 6); give(G, gr, 6); is('환원', cook(G, gr) && gr.out[0].k === 'g3p' && gr.out[0].n === 6 && gr.step === 0 && !gr.keep.length); is('첫 판에는 빈 것이 안 나온다', !gr.back.length);
+  c = take(G, gr, 1); is('G3P 여섯', c.hold.n === 6); const before = G.score; G.take(); stand(G, st(G, 'serve')); G.act(c); is('하나 내보낸다', c.hold.n === 5 && G.sent === 1 && G.done === 1 && G.score > before); is('돈 냈다', evs(G).includes('paid')); G.act(c, true); is('누르고 있어도 둘은 안 나간다', c.hold.n === 5 && !G.wrong.length); G.tix.push({ id: 77, k: 'g3p', got: 0, t: 40, T: 75 }); G.act(c, true); is('손님이 있어도 누르고 있어서는 안 나간다', c.hold.n === 5 && !G.wrong.length); G.act(c); is('둘째를 내보내면 틀림', c.hold.n === 5 && G.wrong.length === 1 && G.wrong[0].key === 'one');
+  give(G, pot, 5); is('솥에 다섯(다 된 쟁반이 있어도)', pot.in.g3p === 5 && pot.out.length === 1); take(G, st(G, 'atp'), 3); give(G, pot, 3); is('끓인다', cook(G, pot) && pot.out.length === 2 && pot.out[1].k === 'rubp'); is('쓴 것을 센다', G.used.co2 === 3 && G.used.atp === 9 && G.used.nadph === 6, G.used); is('시계는 연습 중에 안 갔다', G.t < 4); }
+
+// 4. 틀리면
+{ const G = S(1), rub = st(G, 'rub'), gr = st(G, 'grill'); take(G, st(G, 'air'), 2); give(G, rub, 2); take(G, st(G, 'pot'), 1); give(G, rub, 3); rub.show = false; G.take(); is('CO₂ 둘이면 안 붙는다', !cook(G, rub) && !rub.run); const e = G.take().find(x => x.t === 'oops'); is('무엇이 몇 개인지 말한다', e && e.key === 'fix' && e.k === 'co2' && e.want === 3 && /3개/.test(e.text), e); is('다시 보여 준다', rub.show && rub.lock > 0); const ch = stand(G, rub); is('잠긴 동안 못 한다', !G.work(ch)); run(G, 1.3); is('풀린다', !(rub.lock > 0)); take(G, st(G, 'air'), 1); give(G, rub, 1); is('마저 넣으면 된다', cook(G, rub));
+  gr.in = { pga: 6 }; take(G, st(G, 'nad'), 1); const c = stand(G, gr); G.take(); G.act(c); is('NADPH 를 먼저 넣으면 차례가 틀림', G.take().some(x => x.t === 'oops' && x.key === 'order') && c.hold.k === 'nadph'); is('연속이 끊긴다', G.streak === 0);
+  const G2 = S(1); take(G2, st(G2, 'atp'), 9); is('아홉 개까지', G2.chefs[0].hold.n === 9 && !G2.act(G2.chefs[0])); give(G2, st(G2, 'grill'), 9); is('넘치게도 들어간다', st(G2, 'grill').in.atp === 9); const c2 = stand(G2, st(G2, 'grill')); G2.act(c2); is('빈손으로 누르면 도로 꺼낸다', c2.hold && c2.hold.k === 'atp' && c2.hold.n === 9); is('안 쓰는 것은 안 받는다', (() => { const s = stand(G2, st(G2, 'rub')); G2.act(s); return s.hold.n === 9 && !st(G2, 'rub').in.atp; })()); }
+
+// 5. 빈 것 돌려놓기 · 선반
+{ const G = S(2), a = st(G, 'atp'), sh = G.st.find(s => s.type === 'shelf' && s.who); is('ATP 는 다 떨어질 수 있다', a.stock === 12); take(G, a, 9); G.chefs[0].hold = null; take(G, a, 9); is('셋만 남았다', G.chefs[0].hold.n === 3 && a.stock === 0); G.chefs[0].hold = { k: 'adp', n: 6 }; give(G, a, 6); is('빈 것을 받는다', a.q === 6 && !G.chefs[0].hold); run(G, 3, {}); is('빛이 다시 채운다', a.stock === 6 && a.q === 0, [a.stock, a.q]);
+  const c = G.chefs[0]; c.hold = { k: 'nadp', n: 3 }; stand(G, a); G.act(c); is('NADP⁺ 는 ATP 자리에 안 들어간다', c.hold.n === 3); stand(G, sh); G.act(c); is('선반에 쟁반째 놓는다', !c.hold && sh.put.n === 3); c.hold = { k: 'nadp', n: 5 }; G.act(c); is('같은 것은 합친다', sh.put.n === 8); c.hold = { k: 'adp', n: 2 }; G.act(c); is('다른 것은 못 놓는다', c.hold.n === 2); c.hold = null; G.act(c); is('쟁반째 든다', c.hold.n === 8 && !sh.put);
+  c.hold = null; const gr = st(G, 'grill'); gr.in = { pga: 6, atp: 6 }; cook(G, gr); is('ADP 여섯이 남는다', gr.back[0].k === 'adp' && gr.back[0].n === 6); }
+
+// 6. 전자전달 사슬
+for (const [p, w] of [['pq', 'pc'], ['pc', 'fd'], ['fd', 'pq']]) { const G = S(2); G.breaks = [{ part: p, at: 0 }]; G.step(1 / 30); is(p + ' 끊김', G.broken && G.broken.part === p); const a = st(G, 'atp'); a.q = 3; a.stock = 2; run(G, 2); is('끊기면 안 채워진다', a.stock === 2); const c = stand(G, a); G.take(); is('끊기면 못 집는다', !G.act(c)); take(G, st(G, w), 1); is(w + ' 집음', c.hold.k === w); give(G, st(G, 'chain'), 1); is('다른 것을 끼우면 틀림', G.broken && G.wrong[0].key === 'chain-' + p); take(G, st(G, p), 1); give(G, st(G, 'chain'), 1); is('맞는 것을 끼우면 이어진다', !G.broken && G.count['chain-' + p] === 1); run(G, 2); is('다시 채워진다', a.stock > 2); }
+
+// 7. 기공 · 광호흡
+{ const G = S(3); is('처음에는 열림', G.air); run(G, 22.2); is('닫힌다', !G.air); const c = take(G, st(G, 'air'), 3); is('닫히면 O₂', c.hold.k === 'o2'); const rub = st(G, 'rub'); give(G, rub, 3); rub.in.rubp = 3; G.take(); is('O₂ 로는 못 붙인다', !cook(G, rub)); const e = G.take(); is('광호흡', e.some(x => x.t === 'photo') && G.wrong[0].key === 'photo'); is('RuBP 는 남고 O₂ 는 날아간다', rub.in.rubp === 3 && !rub.in.o2); run(G, 13); is('다시 열린다', G.air); c.hold = { k: 'o2', n: 2 }; stand(G, st(G, 'air')); }
+
+// 8. 옥수수
+{ const G = S(4), e = st(G, 'pepc'), d = st(G, 'split'), k = st(G, 'ppdk'), o = st(G, 'calvin'); is('유관속초세포에는 NADPH 자리가 없다', G.at('nad').every(s => !s.who[1]) && G.at('atp').some(s => s.who[1])); is('기공은 엽육세포에만', !st(G, 'air').who[1]); is('캘빈 회로는 유관속초세포에만', !o.who[0] && o.who[1]); is('PEP 카르복실화효소는 엽육세포에만', e.who[0] && !e.who[1]); is('들창은 두 방에서 닿는다', G.at('hatch').length === 3 && G.at('hatch').every(s => s.who[0] && s.who[1]));
+  take(G, k, 1); give(G, e, 3); take(G, st(G, 'air'), 3); give(G, e, 3); is('첫 고정', cook(G, e) && e.out[0].k === 'mal' && e.out[0].n === 3); const h = G.at('hatch')[1]; let c = take(G, e, 1); stand(G, h); G.act(c); is('들창에 놓음', h.put.k === 'mal'); is('바꾼다', G.swap() && G.me === 1); c = take(G, h, 1); give(G, d, 3); is('가르기', cook(G, d) && d.out.map(q => q.k).join() === 'co2,pyr'); take(G, d, 1); give(G, o, 3); take(G, G.at('atp').find(s => s.who[1]), 9); give(G, o, 9); G.chefs[1].hold = { k: 'nadph', n: 6 }; give(G, o, 6); is('한 솥', cook(G, o) && o.out[0].k === 'g3p' && o.out[0].n === 1 && o.back.length === 2); is('엽육세포의 ATP 는 안 떨어진다', (() => { const a = G.at('atp').find(s => s.who[0]), n = a.stock; G.chefs[0].hold = null; G.me = 0; take(G, a, 9); return a.stock === n && G.chefs[0].hold.n === 9; })()); is('CO₂ 를 두 번 세지 않는다', G.used.co2 === 3 && G.used.atp === 9 && G.used.nadph === 6, G.used); }
+
+// 9. 선인장
+{ const G = S(5), v = st(G, 'vac'), a = st(G, 'air'); is('밤에 시작 · 기공 열림 · 빛 없음', G.night && G.air && !G.light); let c = take(G, a, 3); is('밤에 CO₂', c.hold.k === 'co2'); c.hold = { k: 'mal', n: 3 }; give(G, v, 3); is('액포에 담는다', v.stock === 3 && !c.hold); stand(G, v); is('밤에는 못 꺼낸다', !G.act(c)); stand(G, st(G, 'atp')); is('밤에는 ATP 를 못 집는다', !G.act(c)); run(G, 28.2); is('낮', !G.night && !G.air && G.light); stand(G, a); is('낮에는 CO₂ 도 O₂ 도 안 들어온다', !G.act(c) && !c.hold); take(G, v, 1); is('낮에 꺼낸다', c.hold.k === 'mal' && c.hold.n === 3); c.hold = { k: 'pyr', n: 3 }; stand(G, st(G, 'starch')); G.act(c); is('피루브산은 녹말로', !c.hold); c.hold = { k: 'g3p', n: 1 }; run(G, .1); if (G.tix.length) { stand(G, st(G, 'serve')); G.act(c); is('한 솥에서 나온 하나는 그대로 나간다', !c.hold && G.sent === 1 && !G.wrong.length); } }
+
+// 10. 주문
+{ const G = S(2); run(G, 3.2); G.tix[0].t = .01; const b = G.score = 50; run(G, .1); is('늦으면 간다', !G.tix.length && G.late === 1 && G.score === b - 10); G.tix.push({ id: 99, k: 'glc', got: 0, t: 50, T: 100 }); G.made = 12; const c = G.chefs[0]; c.hold = { k: 'g3p', n: 2 }; stand(G, st(G, 'serve')); G.take(); G.act(c); is('포도당은 G3P 하나로 안 끝난다', G.tix[0].got === 1 && !G.done); G.act(c); is('둘이면 끝', G.done === 1 && evs(G).includes('paid')); run(G, 200); is('시간이 다 되면 끝난다', G.state === 'end' && G.left === 0); }
+
+// 11. 가상 요리사: 막히지 않고, 웬만큼 하면 별을 받고, 서두르면 셋을 받는다
+if (process.argv[2] !== 'quick') for (const l of L) { const r1 = [1, 2, 3].map(i => bot(l, 1, i)), r4 = [1, 2, 3].map(i => bot(l, .4, i)), av = (r, f) => r.reduce((a, b) => a + f(b), 0) / r.length; is(`${l.id} 잘하면 별 셋 가까이`, av(r1, r => r.stars) >= 2.3, r1.map(r => r.score)); is(`${l.id} 서툴러도 주문 둘은 낸다`, r4.every(r => r.done >= 2), r4.map(r => r.done)); is(`${l.id} 서툴면 별 셋은 아니다`, av(r4, r => r.stars) < 2.7, r4.map(r => r.score)); is(`${l.id} 끝까지 감`, r1.concat(r4).every(r => r.G.state === 'end')); }
+console.log(bad ? `\n${bad}가지 틀림 · ${ok}가지 맞음` : `모두 통과 ${ok}`); process.exit(bad ? 1 : 0);

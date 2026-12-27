@@ -1,0 +1,115 @@
+/* 캘빈 주방 — 빚은 물건들. 재료 · 조리대 · 요리사. 생김새는 생물 덱 L45 「탄소 공방」 그림의 약속을 따른다:
+   루비스코 = 루비 박힌 아이스크림 스쿱 · CO₂ = 연기 꼬리 달린 어두운 방울 · O₂ = 흰 방울 · ATP = 금화 · NADPH = 방패 · RuBP = 다섯 마디 · 3-PGA = 세 마디 · G3P = 나비넥타이 맨 세 마디
+   PEP 카르복실화효소 = 빨간 말굽 자석 · 말산 = 끝에 방울이 달린 네 마디와 말 머리 · 액포 = 절임독 · ATP 합성효소 = 물레방아 · PQ = 여왕 카드 · PC = 컴퓨터 · Fd = 디스켓 · b₆f = 돌 성
+   마디 하나 = 탄소 하나. 빨간 끝 = 인산. */
+const PROPS = (() => {
+  'use strict';
+  const mk = S3.make, PI = Math.PI;
+  const C = { red: '#e8432f', ruby: '#ff2f57', gold: '#ffc531', gold2: '#ffe08a', wood: '#c98a4b', wood2: '#9a6231', top: '#f3e3c3', iron: '#59636e', iron2: '#3b434c', steel: '#d9e1ea', copper: '#d9783d', copper2: '#b85a28', white: '#fffaf0', black: '#231a1c', co2: '#30343f', co2b: '#4a5060', leaf: '#57b04a', leaf2: '#3a8a3c', blue: '#2f86e0', psii: '#ff9a3c', psi: '#29b8a8', skin: '#ffd2ab' };
+
+  // ---------- 재료 ----------
+  // 꼬치: 가운데 막대에 구슬을 꿴다. tip 은 양끝 인산(빨간 성냥 머리)
+  const skew = (beads, o = {}) => {
+    const M = mk(), n = beads.length, g = o.gap || .108, R = o.r || .066, L = (n - 1) * g / 2, y = R; M.cyl(.014, .014, n * g + .09, '#e9cf9c', { y, rz: PI / 2, n: 8 });
+    beads.forEach((c, i) => M.ball(R, c, { x: -L + i * g, y, n: 14, r: o.rough === undefined ? .42 : o.rough, e: o.e || 0, sx: .86 }));
+    if (o.a) M.ball(.043, C.red, { x: -L - R - .045, y, n: 10, r: .35, e: .35 }); if (o.b) M.ball(.043, C.red, { x: L + R + .045, y, n: 10, r: .35, e: .35 });
+    if (o.more) o.more(M, L, y, R); return M.done();
+  };
+  const rep = (c, n) => Array(n).fill(c);
+  // 말 머리(체스 말처럼 납작하게)
+  const horse = (M, x, y, z, s, c, o = {}) => M.slab([[-.5, 0], [.36, 0], [.3, .22], [.12, .5], [.2, .62], [.52, .6], [.56, .82], [.3, 1.06], [.08, 1.2], [.02, 1.38], [-.12, 1.2], [-.4, .98], [-.56, .6]].map(p => [p[0] * s, p[1] * s]), .05, c, Object.assign({ x, y, z, bevel: .012, r: .5 }, o));
+  const coin = (full, z = 0) => { const M = mk(), a = full ? C.gold : '#b9a58a', b = full ? C.gold2 : '#d6c7ae'; M.cyl(.125, .125, .05, a, { y: .025, n: 22, r: .28, m: full ? .55 : .15, e: full ? .16 : 0 }).cyl(.088, .088, .058, b, { y: .025, n: 18, r: .3, m: full ? .45 : .1, e: full ? .18 : 0 }); for (let i = 0; i < (full ? 3 : 2); i++) M.ball(.03, full ? C.red : '#a3675b', { x: -.056 + i * .056, y: .056, n: 8, r: .4, e: full ? .3 : 0 }); void z; return M.done(); };
+  const heater = s => [[-.5, .62], [0, .7], [.5, .62], [.5, .05], [.36, -.32], [0, -.66], [-.36, -.32], [-.5, .05]].map(p => [p[0] * s, p[1] * s]);
+  const shield = full => { const M = mk(); if (full) { M.slab(heater(.25), .035, '#f4f7fb', { y: .17, r: .35, m: .3 }).slab(heater(.2), .06, C.blue, { y: .17, r: .35, e: .12 }); M.box(.035, .23, .07, C.gold, { y: .175, round: .01, r: .3, m: .5, e: .15 }).box(.17, .035, .07, C.gold, { y: .2, round: .01, r: .3, m: .5, e: .15 }); } else { const p = heater(.24); p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); M.cyl(.02, .02, l + .02, '#97a1ad', { x: (a[0] + b[0]) / 2, y: .17 + (a[1] + b[1]) / 2, rz: Math.atan2(b[1] - a[1], b[0] - a[0]) + PI / 2, n: 7, r: .5, m: .2 }); }); } return M.done(); };
+  const G = {
+    co2: (() => { const M = mk(); M.ball(.1, C.co2, { y: .1, n: 16, r: .22 }); for (const k of [-1, 1]) M.ball(.062, C.co2b, { x: k * .118, y: .1, n: 12, r: .28 }); M.ball(.024, '#cfd6e6', { x: -.035, y: .165, z: .055, n: 8, r: .2, e: .5 }); return M.done(); })(),
+    o2: (() => { const M = mk(); for (const k of [-1, 1]) M.ball(.088, '#ffffff', { x: k * .074, y: .09, n: 14, r: .2, e: .12 }); M.ball(.02, '#a8dcff', { x: -.1, y: .15, z: .05, n: 6, e: .6 }); return M.done(); })(),
+    rubp: skew(rep('#f0a24a', 5), { a: 1, b: 1, more: (M, L, y) => M.add(new THREE.OctahedronGeometry(.05), C.ruby, { y: y + .075, r: .15, e: .3 }) }),
+    pga: skew(rep('#c8e6a2', 3), { b: 1, more: (M, L, y) => M.box(.06, .05, .15, '#8fbf6a', { x: -L - .1, y: y + .005, z: .045, round: .02, r: .4 }) }),
+    bpg: skew(rep('#e9d25a', 3), { a: 1, b: 1, e: .1 }),
+    g3p: skew(['#b9651f', '#c97428', '#b9651f'], { b: 1, r: .074, rough: .2, more: (M, L, y, R) => { for (const k of [-1, 1]) M.cone(.036, .06, C.black, { x: 0, y: y + R + .005, z: k * .034, rx: k * -PI / 2, n: 8, r: .5 }); M.ball(.018, C.ruby, { y: y + R + .008, n: 8 }); } }),
+    atp: coin(true), adp: coin(false), nadph: shield(true), nadp: shield(false),
+    pep: skew(rep('#7cc6ee', 3), { b: 1 }), pyr: skew(rep('#a9b7c4', 3), {}),
+    mal: skew(['#7cc6ee', '#7cc6ee', '#7cc6ee', C.co2], { more: (M, L, y) => horse(M, -L - .13, y + .01, .09, .17, '#8b4f2b', { rx: -PI / 2 }) }),
+    pq: (() => { const M = mk(); M.box(.26, .035, .36, '#ffffff', { y: .02, round: .012, r: .25 }).box(.21, .04, .31, '#f3e2ff', { y: .021, round: .008, r: .25 }); [-.06, 0, .06].forEach((x, i) => M.cone(.03, .085, '#9b4fe0', { x, y: .05, z: -.03 + (i === 1 ? -.012 : 0), rx: -PI / 2, n: 6, r: .3 })); M.box(.17, .02, .045, '#9b4fe0', { y: .05, z: .02, round: .006, r: .3 }).ball(.018, C.gold, { y: .06, z: -.09, n: 8 }); return M.done(); })(),
+    pc: (() => { const M = mk(); M.box(.3, .22, .06, '#e8e4d8', { y: .2, round: .025 }).box(.24, .16, .02, '#2f6fd0', { y: .2, z: .03, round: .008, r: .2, e: .35 }).box(.05, .08, .05, '#cfc9b8', { y: .06 }).box(.18, .025, .12, '#cfc9b8', { y: .015, round: .01 }).box(.1, .012, .02, '#bfe0ff', { x: -.04, y: .23, z: .042, round: .003, e: .6 }); return M.done(); })(),
+    fd: (() => { const M = mk(); M.box(.28, .035, .28, '#2b3f8f', { y: .02, round: .015, r: .4 }).box(.13, .04, .09, C.steel, { x: .01, y: .022, z: -.09, round: .005, r: .25, m: .6 }).box(.2, .04, .11, '#fffaf0', { y: .022, z: .07, round: .005 }); return M.done(); })(),
+  };
+  // 쟁반 위에 n 개를 놓는 자리 [x, y, z, ry, rx]
+  const LAY = {
+    bead: (i, n) => { const a = n <= 1 ? [[0, 0]] : n <= 3 ? [[-.13, .07], [.13, .07], [0, -.13]] : [[-.2, .15], [.05, .19], [.23, .02], [-.21, -.08], [.02, -.04], [.16, -.18], [-.07, -.22]]; return i < 7 ? [a[i % a.length][0], 0, a[i % a.length][1], i * 1.3, 0] : [(i - 7.5) * .22, .15, .03, i, 0]; },
+    stick: (i, n) => { const per = n <= 3 ? 3 : n <= 6 ? 3 : 4, r = Math.floor(i / per), m = Math.min(per, n - r * per), k = i % per; return r % 2 ? [0, .12 * r, (k - (m - 1) / 2) * .165, 0, 0] : [0, .12 * r, (k - (m - 1) / 2) * .165, 0, 0]; },
+    coin: (i, n) => { const s = Math.floor(i / 3), m = Math.ceil(n / 3), p = m === 1 ? [[0, 0]] : m === 2 ? [[-.15, 0], [.15, 0]] : m === 3 ? [[-.16, .09], [.16, .09], [0, -.17]] : [[-.15, .15], [.15, .15], [-.15, -.15], [.15, -.15]]; return [p[s % 4][0], (i % 3) * .062, p[s % 4][1], i * .7, 0]; },
+    shield: (i, n) => { const per = Math.min(3, n), r = Math.floor(i / per), rows = Math.ceil(n / per), m = Math.min(per, n - r * per); return [((i % per) - (m - 1) / 2) * .235, .03 + r * .035, (r - (rows - 1) / 2) * .19 + .15, 0, -1.02]; },
+    one: () => [0, 0, 0, 0, 0], desk: () => [0, .02, .06, 0, -.55],
+  };
+  const LK = { co2: 'bead', o2: 'bead', rubp: 'stick', pga: 'stick', bpg: 'stick', g3p: 'stick', pep: 'stick', mal: 'stick', pyr: 'stick', atp: 'coin', adp: 'coin', nadph: 'shield', nadp: 'shield', pq: 'one', pc: 'desk', fd: 'one' };
+  const lay = (k, i, n) => LAY[LK[k]](i, n);
+  const tray = mk().cyl(.36, .3, .035, C.wood, { y: .018, n: 28, r: .5 }).ring(.35, .02, C.wood2, { y: .036, rx: PI / 2, n: 28, k: 6, r: .5 }).done();
+
+  // ---------- 요리사 ----------
+  // 벼 = 쌀알 · 옥수수 = 노란 낟알 · 선인장. 몸 · 머리 · 모자 · 손 · 발을 따로 둔다(걷고 흔드는 데 쓴다)
+  function cook(kind, scarf = C.red) {
+    const o = {}, skin = kind === 'corn' ? '#ffd45e' : kind === 'cactus' ? '#63b657' : '#fff3da', dark = kind === 'corn' ? '#f0b62f' : kind === 'cactus' ? '#4a9a45' : '#f1dcb4';
+    { const M = mk(); M.spin([[0, 0], [.2, 0], [.265, .06], [.285, .18], [.25, .32], [.17, .42], [0, .45]], '#ffffff', { y: .1, n: 24, r: .75 });
+      M.box(.34, .28, .05, '#3f7f56', { y: .27, z: .245, rx: -.12, round: .02, r: .7 }).box(.16, .1, .03, '#2f6644', { y: .22, z: .285, rx: -.12, round: .012 });
+      M.ring(.185, .05, scarf, { y: .515, rx: PI / 2, n: 20, k: 8, r: .6 }).slab([[0, 0], [.09, -.02], [.06, -.17], [-.03, -.15]], .025, scarf, { x: .06, y: .5, z: .2, rx: -.25, bevel: .008 }); o.body = M.done({ shade: .2, h: .4 }); }
+    { const M = mk();
+      if (kind === 'corn') { M.spin([[0, 0], [.17, .02], [.25, .12], [.27, .26], [.23, .4], [.13, .5], [0, .52]], skin, { n: 22, r: .4 }); for (let r = 0; r < 5; r++) for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2 + (r % 2) * .26, q = [.2, .262, .272, .238, .17][r], y = [.07, .16, .26, .36, .44][r]; if (Math.sin(a) > .55 && r > 0 && r < 4) continue; M.ball(.052, r % 2 ? '#ffcf4a' : '#ffdf7a', { x: Math.cos(a) * q, y, z: Math.sin(a) * q, n: 8, r: .35, sy: .85 }); } }
+      else if (kind === 'cactus') { M.spin([[0, 0], [.18, .02], [.25, .13], [.265, .27], [.22, .41], [.12, .5], [0, .52]], skin, { n: 22, r: .6 }); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; for (const y of [.14, .27, .39]) { if (Math.sin(a) > .5) continue; const q = [.255, .27, .235][[.14, .27, .39].indexOf(y)]; M.cone(.011, .055, '#fff7d6', { x: Math.cos(a) * q, y, z: Math.sin(a) * q, rz: -PI / 2 + 0, ry: -a, n: 5 }); } } }
+      else M.spin([[0, 0], [.15, .015], [.235, .1], [.26, .24], [.225, .39], [.12, .49], [0, .51]], skin, { n: 24, r: .45 });
+      for (const k of [-1, 1]) { M.ball(.043, C.black, { x: k * .095, y: .25, z: .235, n: 12, r: .2, sz: .6, sy: 1.25 }).ball(.014, '#ffffff', { x: k * .095 - .012, y: .275, z: .262, n: 6, e: .6 }); M.ball(.042, kind === 'cactus' ? '#ff8fa8' : '#ff9d8a', { x: k * .165, y: .185, z: .2, n: 10, sz: .4, sy: .7, r: .8 }); }
+      M.ring(.045, .012, '#a8443a', { y: .195, z: .255, rz: PI, arc: PI, n: 10, k: 6 }); void dark; o.head = M.done(); }
+    { const M = mk(); M.cyl(.205, .19, .13, '#ffffff', { y: .06, n: 24, r: .8 }); [[0, 0, .15], [.12, .02, .11], [-.12, .02, .11], [.04, .1, .11], [-.05, -.1, .12]].forEach(p => M.ball(p[2] + .02, '#ffffff', { x: p[0], y: .19, z: p[1], n: 14, r: .85, sy: .8 })); M.ring(.2, .018, scarf, { y: .025, rx: PI / 2, n: 22, k: 6 });
+      if (kind === 'cactus') { for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; M.ball(.05, '#ff6f9f', { x: Math.cos(a) * .05, y: .32, z: Math.sin(a) * .05, n: 8, sy: .5 }); } M.ball(.032, C.gold, { y: .34, n: 8 }); } else if (kind === 'corn') { for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; M.cyl(.006, .012, .17, '#d98b2b', { x: Math.cos(a) * .03, y: .37, z: Math.sin(a) * .03, rz: -Math.cos(a) * .5, rx: Math.sin(a) * .5, n: 5 }); } } else { M.cyl(.012, .016, .1, C.leaf2, { y: .34, n: 6 }); for (const k of [-1, 1]) M.ball(.06, C.leaf, { x: k * .06, y: .4, n: 10, sy: .32, rz: k * .5, sz: .6 }); }
+      o.hat = M.done(); }
+    o.hand = mk().ball(.075, skin, { n: 12, r: .5 }).done(); o.foot = mk().ball(.085, '#5b3a2b', { n: 12, r: .5, sy: .62, sz: 1.35 }).done(); return o;
+  }
+
+  // ---------- 조리대 위 물건 ----------
+  // 두 칸짜리는 가로로 놓인 꼴로 빚고, 옆벽에서는 세워 놓는다. y = 0 이 상판 윗면
+  const P = {};
+  P.scoopBase = () => mk().box(1.7, .06, .72, '#ffd9e2', { y: .03, round: .025, r: .3 }).box(1.56, .03, .58, '#fff4f6', { y: .065, round: .01, r: .3 }).cyl(.055, .07, .74, C.steel, { x: .62, y: .4, z: -.24, n: 12, r: .25, m: .7 }).cyl(.12, .14, .06, C.steel, { x: .62, y: .07, z: -.24, n: 16, r: .25, m: .7 }).ball(.075, C.steel, { x: .62, y: .79, z: -.24, n: 12, r: .25, m: .7 }).done({ shade: .15, h: .2 });
+  P.scoop = () => { const M = mk(); M.cyl(.045, .055, .5, '#ff5f86', { x: -.27, rz: PI / 2, n: 14, r: .3 }).ring(.056, .016, C.gold, { x: -.5, ry: PI / 2, n: 14, k: 6, r: .3, m: .6 }).cyl(.032, .036, .14, C.steel, { x: -.58, rz: PI / 2, n: 10, r: .25, m: .7 });
+    M.add(new THREE.SphereGeometry(.19, 22, 12, 0, PI * 2, 0, PI / 2), C.steel, { x: -.8, y: -.02, r: .2, m: .75 }).ring(.188, .02, '#f4f8fc', { x: -.8, y: -.02, rx: PI / 2, n: 26, k: 6, r: .2, m: .7 });
+    M.add(new THREE.OctahedronGeometry(.11, 0), C.ruby, { x: -.18, y: .09, r: .08, e: .35, sy: .8 }).ring(.085, .016, C.gold, { x: -.18, y: .055, rx: PI / 2, n: 16, k: 6, r: .3, m: .6 }).ball(.05, C.gold, { x: .02, n: 10, r: .3, m: .6 }); return M.done(); };
+  P.grill = () => { const M = mk(); M.box(1.86, .14, .84, C.iron2, { y: .07, round: .05, r: .5, m: .4 }).box(1.72, .05, .7, '#2a3037', { y: .15, round: .02, r: .45, m: .3 }); for (let i = 0; i < 13; i++) M.cyl(.018, .018, .66, '#4d5661', { x: -.78 + i * .13, y: .18, rx: PI / 2, n: 6, r: .4, m: .5 }); for (const x of [-.6, -.2, .2, .6]) M.cyl(.055, .055, .05, C.red, { x, y: .08, z: .43, rx: PI / 2, n: 14, r: .35 }).box(.012, .06, .02, '#fff', { x, y: .095, z: .46, round: .003 }); return M.done(); };
+  P.heat = () => mk().box(1.66, .02, .64, '#ff7a26', { y: .168, round: .008, e: 1.1 }).done();
+  P.pot = () => { const M = mk(); M.ring(.4, .035, C.iron2, { y: .04, rx: PI / 2, n: 26, k: 6 }).spin([[.2, .03], [.42, .07], [.52, .22], [.53, .4], [.47, .5], [.5, .53], [.45, .54], [.43, .5], [.47, .38], [.45, .24], [.3, .12], [0, .1]], C.copper, { n: 30, r: .28, m: .6 }).ring(.49, .03, '#f0a062', { y: .53, rx: PI / 2, n: 30, k: 8, r: .25, m: .6 }); for (const k of [-1, 1]) M.ring(.09, .026, C.copper2, { x: k * .57, y: .38, rz: 0, ry: PI / 2, n: 14, k: 6, r: .3, m: .6 }); return M.done(); };
+  P.soup = () => mk().cyl(.445, .445, .02, '#ffb648', { y: .42, n: 28, r: .15, e: .12 }).cyl(.3, .3, .022, '#ffc96b', { y: .421, n: 24, r: .15, e: .15 }).ball(.05, '#ffe3a3', { x: .2, y: .43, z: .12, n: 8, sy: .5, r: .1 }).ball(.035, '#ffe3a3', { x: -.18, y: .43, z: -.1, n: 8, sy: .5, r: .1 }).done();
+  P.ladle = () => mk().cyl(.026, .032, .8, C.wood, { x: .22, y: .34, rz: -.42, n: 10 }).ball(.1, C.wood2, { y: .0, x: .05, n: 12, sy: .5 }).done();
+  P.wheelBase = () => { const M = mk(); M.box(1.8, .1, .3, '#7b8794', { y: .05, z: -.3, round: .03 }); for (const k of [-1, 1]) M.box(.1, .5, .16, '#8e9aa7', { x: k * .56, y: .28, z: -.3, round: .03 }).ball(.075, C.gold, { x: k * .56, y: .53, z: -.3, n: 10, r: .3, m: .6 }); return M.box(1.6, .07, .52, '#caa06b', { y: .035, z: .16, round: .025 }).box(1.5, .04, .42, '#7e5530', { y: .06, z: .16, round: .01 }).done({ shade: .15, h: .4 }); };
+  P.wheel = () => { const M = mk(); M.cyl(.07, .07, 1.1, C.wood2, { rz: PI / 2, n: 14 }); for (const k of [-1, 1]) M.ring(.26, .028, C.wood, { x: k * .38, ry: PI / 2, n: 26, k: 6 }); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; M.box(.78, .13, .028, i % 2 ? '#e0a868' : '#cf9150', { y: Math.sin(a) * .26, z: Math.cos(a) * .26, rx: -a, round: .008 }); } return M.done(); };
+  P.rack = () => { const M = mk(); M.box(1.8, .1, .22, '#4b6fb0', { y: .05, z: -.33, round: .03 }).box(1.7, .5, .07, '#3f62a5', { y: .3, z: -.42, round: .03 }).box(1.6, .4, .075, '#5d84cc', { y: .3, z: -.415, round: .02 }).box(.42, .16, .12, C.gold, { y: .56, z: -.4, round: .05, r: .3, m: .5 }); for (const k of [-1, 1]) M.box(.1, .24, .08, C.gold, { x: k * .6, y: .3, z: -.37, round: .02, r: .3, m: .5 }); return M.box(1.6, .07, .56, '#a9c3ee', { y: .035, z: .13, round: .025 }).box(1.5, .04, .46, '#3a5689', { y: .06, z: .13, round: .01 }).done({ shade: .12, h: .4 }); };
+  P.serve = () => { const M = mk(); M.box(1.86, .04, .8, '#e8edf3', { y: .02, round: .015, r: .2, m: .5 }); for (let i = 0; i < 9; i++) M.cyl(.036, .036, .72, '#b9c4d0', { x: -.76 + i * .19, y: .05, rx: PI / 2, n: 8, r: .25, m: .6 }); for (const k of [-1, 1]) M.cyl(.035, .035, 1.15, '#fff', { x: k * .88, y: .58, z: -.36, n: 10 }); return M.done(); };
+  P.awn = () => { const M = mk(), n = 8; for (let i = 0; i < n; i++) { const x = -.98 + (i + .5) * 1.96 / n; M.box(1.96 / n + .004, .045, .66, i % 2 ? '#ffffff' : C.red, { x, y: 1.16, z: -.2, rx: .34, round: .012, r: .7 }); M.cyl(1.96 / n / 2, 1.96 / n / 2, .045, i % 2 ? '#ffffff' : C.red, { x, y: 1.045, z: .1, rx: PI / 2, n: 16, r: .7 }); } return M.done(); };
+  P.bell = () => mk().cyl(.13, .14, .03, C.wood2, { y: .015, n: 18 }).add(new THREE.SphereGeometry(.11, 18, 9, 0, PI * 2, 0, PI / 2), C.gold, { y: .04, r: .2, m: .7, e: .1 }).cyl(.018, .018, .05, C.gold, { y: .165, n: 8, r: .2, m: .7 }).ball(.026, '#fff', { y: .195, n: 8, r: .2 }).done();
+  // 기공: 콩팥 꼴 공변세포 둘. 위에서 내려다보게 상판에 눕힌다
+  P.guard = () => { const M = mk(), n = 11; for (let i = 0; i < n; i++) { const a = -PI / 2 + PI * (i / (n - 1)), t = 1 - Math.abs(i / (n - 1) - .5) * .5; M.ball(.155 * t + .02, i % 2 ? '#5fbf4e' : '#6cca58', { x: Math.cos(a) * .25, y: .1, z: Math.sin(a) * .58, n: 12, r: .4, sy: .85 }); } for (const [z, x] of [[-.3, .3], [0, .4], [.3, .3], [-.15, .36], [.15, .36]]) M.ball(.045, '#2f8a3a', { x: x - .06, y: .205, z, n: 8, r: .5, sy: .5 }); return M.done(); };
+  P.pore = () => mk().box(.84, .05, 1.7, '#bfe6a0', { y: .025, round: .03, r: .6 }).add(new THREE.CylinderGeometry(.3, .3, .02, 26), '#173322', { y: .06, sx: .62, sz: 1.75, r: .9 }).done();
+  P.magnet = () => { const M = mk(); M.ring(.3, .105, C.red, { arc: PI, n: 22, k: 12, r: .3, sz: .9 }); for (const k of [-1, 1]) M.cyl(.105, .105, .2, C.red, { x: k * .3, y: -.1, n: 16, r: .3, sz: .9 }).cyl(.107, .107, .13, '#eef2f6', { x: k * .3, y: -.26, n: 16, r: .2, m: .5, sz: .9 }); return M.done(); };
+  P.magBase = () => mk().box(1.7, .06, .72, '#ffe1da', { y: .03, round: .025, r: .3 }).box(1.56, .03, .58, '#fff6f3', { y: .065, round: .01, r: .3 }).cyl(.045, .06, 1.02, C.iron, { x: .7, y: .52, z: -.26, n: 12, r: .35, m: .5 }).cyl(.04, .04, .78, C.iron, { x: .34, y: 1.02, z: -.26, rz: PI / 2, n: 10, r: .35, m: .5 }).ball(.06, C.gold, { x: .7, y: 1.04, z: -.26, n: 10, r: .3, m: .6 }).done({ shade: .15, h: .2 });
+  P.block = () => { const M = mk(); M.cyl(.44, .46, .2, '#c08a52', { x: -.42, y: .1, n: 26, r: .8 }).cyl(.4, .4, .012, '#e7bd86', { x: -.42, y: .206, n: 26, r: .8 }).ring(.24, .012, '#c08a52', { x: -.42, y: .212, rx: PI / 2, n: 24, k: 5 }).box(.78, .05, .66, '#8fb6cf', { x: .48, y: .025, round: .02, r: .4 }).box(.68, .03, .56, '#dcecf5', { x: .48, y: .045, round: .01, r: .4 }); return M.done(); };
+  P.cleaver = () => mk().box(.42, .26, .035, C.steel, { x: -.2, y: .0, round: .012, r: .2, m: .7 }).box(.42, .05, .02, '#f7fbff', { x: -.2, y: -.12, round: .004, r: .15, m: .7 }).cyl(.035, .04, .3, '#5b3a2b', { x: .15, y: .07, rz: PI / 2, n: 10 }).done();
+  P.press = () => { const M = mk(); M.box(1.7, .07, .74, '#b9cfe6', { y: .035, round: .025, r: .4 }); for (const k of [-1, 1]) M.cyl(.045, .045, .82, C.steel, { x: k * .5, y: .45, z: -.2, n: 10, r: .25, m: .7 }); return M.box(1.2, .13, .3, '#4a78b8', { y: .9, z: -.2, round: .05 }).box(.12, .02, .2, '#1f2f49', { y: .97, z: -.2, round: .004 }).ring(.09, .02, C.gold, { y: .9, z: -.04, n: 18, k: 6, r: .3, m: .6 }).done({ shade: .15, h: .3 }); };
+  P.ram = () => mk().box(.9, .12, .44, '#6d9ad6', { y: 0, round: .04, r: .35 }).cyl(.05, .05, .3, C.steel, { y: .2, z: -.0, n: 10, r: .25, m: .7 }).done();
+  // 캘빈 회로 솥: 둥근 돌판이 돈다
+  P.oven = () => { const M = mk(); M.cyl(.84, .9, .16, '#6b4a86', { y: .08, n: 34, r: .4 }).ring(.86, .035, C.gold, { y: .15, rx: PI / 2, n: 36, k: 6, r: .3, m: .6 }).cyl(.79, .79, .03, '#4a3163', { y: .165, n: 34 }); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; M.ball(.04, '#ffe08a', { x: Math.cos(a) * .875, y: .07, z: Math.sin(a) * .875, n: 8, e: .5 }); } return M.done(); };
+  P.disc = () => { const M = mk(); M.cyl(.75, .77, .05, '#8a63ad', { y: .2, n: 34, r: .35 }); for (let i = 0; i < 3; i++) { const a0 = i / 3 * PI * 2 + .2; M.ring(.6, .036, '#ffd15c', { y: .228, rx: PI / 2, rz: a0, arc: 1.5, n: 16, k: 6, e: .35 }); const a = a0 + 1.58; M.cone(.1, .18, '#ffd15c', { x: Math.cos(a) * .6, y: .228, z: Math.sin(a) * .6, rx: PI / 2, ry: 0, rz: -a, n: 3, e: .35, sz: .5 }); } return M.done(); };
+  P.crock = () => { const M = mk(); M.spin([[0, 0], [.27, 0], [.4, .13], [.43, .36], [.36, .56], [.3, .62], [.34, .68], [.29, .7], [.27, .6], [0, .56]], '#8a4f2c', { n: 28, r: .25, to: '#b06a3c' }).ring(.385, .02, '#5f3319', { y: .5, rx: PI / 2, n: 28, k: 6 }); horse(M, .02, .2, .43, .2, '#f1d9a8', { rx: -.22 }); return M.done(); };
+  P.stone = () => mk().ball(.13, '#97a2ad', { y: 0, n: 12, sy: .62, r: .85 }).done();
+  P.jar = () => mk().spin([[0, 0], [.33, 0], [.37, .06], [.37, .42], [.3, .5], [.3, .56], [.26, .56], [.26, .48], [0, .47]], '#f5efe2', { n: 26, r: .35 }).ring(.37, .02, '#4f8f5b', { y: .34, rx: PI / 2, n: 26, k: 6 }).ring(.37, .02, '#4f8f5b', { y: .12, rx: PI / 2, n: 26, k: 6 }).ball(.25, '#ffffff', { y: .47, n: 16, sy: .4, r: 1 }).done();
+  P.crate = c => mk().box(.72, .16, .62, C.wood, { y: .09, round: .03 }).box(.62, .06, .52, C.wood2, { y: .16, round: .01 }).box(.74, .05, .04, c, { y: .13, z: .31, round: .01 }).done();
+  P.hatch = () => { const M = mk(); for (const k of [-1, 1]) M.box(.16, .8, .16, C.wood2, { z: k * .46, y: .4, round: .03 }); return M.box(.22, .13, 1.12, C.wood, { y: .84, round: .04 }).box(.18, .07, .5, '#ffe2a6', { y: .92, round: .03, e: .1 }).done(); };
+  P.bench = () => mk().box(1.8, .08, .76, '#5b6670', { y: .04, round: .025, r: .4, m: .3 }).box(1.66, .03, .62, '#6f7b86', { y: .085, round: .01, r: .4, m: .3 }).cyl(.025, .025, .34, C.steel, { x: -.62, y: .11, z: .1, rz: PI / 2, ry: .5, n: 8, r: .25, m: .7 }).ring(.05, .02, C.steel, { x: -.8, y: .11, z: .2, rx: PI / 2, n: 12, k: 6, r: .25, m: .7 }).box(.1, .08, .2, C.red, { x: .66, y: .13, z: .05, round: .02 }).done();
+  // 벽에 걸린 전자전달 사슬
+  P.psii = () => { const M = mk(); M.box(.72, .6, .34, C.psii, { round: .13, r: .8 }).box(.5, .4, .1, '#ffc48a', { z: .16, round: .05, r: .8 }); for (const [x, y] of [[-.24, .2], [.24, .2], [-.24, -.2], [.24, -.2]]) M.ball(.04, '#d9691a', { x, y, z: .16, n: 8 }); return M.done(); };
+  P.psi = () => { const M = mk(); M.box(.72, .6, .34, C.psi, { round: .13, r: .8 }).box(.5, .4, .1, '#a5efe5', { z: .16, round: .05, r: .8 }); for (const [x, y] of [[-.24, .2], [.24, .2], [-.24, -.2], [.24, -.2]]) M.ball(.04, '#13786d', { x, y, z: .16, n: 8 }); return M.done(); };
+  P.castle = () => { const M = mk(); M.box(.66, .5, .34, '#a9b2bd', { y: -.04, round: .03, r: .95 }); for (let i = 0; i < 4; i++) M.box(.12, .12, .34, '#bcc5cf', { x: -.27 + i * .18, y: .26, round: .015, r: .95 }); M.box(.18, .28, .06, '#4b535c', { y: -.14, z: .16, round: .03 }); for (const k of [-1, 1]) M.box(.07, .1, .04, '#4b535c', { x: k * .2, y: .06, z: .16, round: .02 }); return M.done(); };
+  P.fnr = () => { const M = mk(); M.box(.56, .56, .32, '#4b7ed6', { round: .08, r: .4 }); M.slab(heater(.36), .05, C.gold, { z: .18, y: -.02, r: .3, m: .5 }); return M.done(); };
+  P.membrane = L => { const M = mk(), n = Math.round(L / .16); for (const [y, c] of [[.12, '#4fae57'], [-.12, '#3f9a4c']]) for (let i = 0; i < n; i++) M.ball(.095, c, { x: -L / 2 + (i + .5) * L / n, y, n: 8, r: .5 }); return M.done(); };
+  P.elec = () => mk().ball(.055, '#fff27a', { n: 10, e: 1.4, r: .2 }).done();
+  P.arrow = () => { const M = mk(); M.cone(.26, .36, C.red, { rx: PI, n: 4, ry: PI / 4, e: .4, r: .4 }).box(.17, .3, .17, C.red, { y: .3, round: .03, e: .4, r: .4 }).box(.19, .05, .19, '#fff', { y: .43, round: .02, e: .6 }); return M.done(); };
+  P.puff = () => mk().ball(.1, '#ffffff', { n: 10, r: 1, e: .25 }).done();
+  return { C, G, LK, lay, tray, cook, P, horse, heater };
+})();

@@ -5,6 +5,7 @@
      S3.swarm(모양, 몇 개)    같은 모양을 한꺼번에 많이 그린다(떠내려오는 짐처럼)
      S3.sign(글)              글을 그린 천(texture)
      S3.fit(...)              정해 둔 땅이 화면에 꼭 맞게 카메라를 놓는다
+     S3.shots(한 벌, 물건들)  단추에 쓸 작은 그림을 뽑는다
      S3.tw(초, 함수)          때맞춰 움직이기
    그림은 모두 코드로 빚는다. 밖에서 가져온 모델은 없다. */
 (function (root) {
@@ -199,6 +200,20 @@ vec3 c = mix(uA, uB, smoothstep(.15, .85, a * .6 + b * .4)); c = mix(c, uC, rip 
       if (!o.keep && dt > 0 && dt < .2) { seen++; slow += dt; if (seen >= 90) { if (slow / seen > .027 && st.q < 3) { st.q++; st.size(); if (st.q === 3) sun.shadow.mapSize.set(1024, 1024); } seen = slow = 0; } }      // 느리면 촘촘함을 한 단 낮춘다
     };
     return st;
+  };
+
+  // 단추에 쓰는 작은 그림. 물건 하나씩 큰 화면에 한 번 그려 오려 낸 뒤 먹빛 테를 두른다. list [[이름, [[모양, 자리] …], { 보는 쪽 }] …] → { 이름: PNG }
+  S3.shots = (st, list, size = 132, ink = '#3b1c14') => {
+    const doc = root.document, sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 50), R = st.R, out = {}, n = size * 2, mk = z => { const c = doc.createElement('canvas'); c.width = c.height = z; return [c, c.getContext('2d')]; }, [cv, cx] = mk(size), [dk, dx] = mk(size), was = R.shadowMap.enabled;
+    sc.environment = st.scene.environment; sc.environmentIntensity = .4; sc.add(new T.HemisphereLight('#fff4e0', '#8a5a4a', 1.15)); const sun = new T.DirectionalLight('#fff0d2', 2.3); sun.position.set(-2, 4, 3); sc.add(sun);
+    R.shadowMap.enabled = false; R.setPixelRatio(1); R.setSize(n, n, false); R.setClearColor(0x000000, 0);
+    for (const [id, parts, v] of list) {
+      const g = new T.Group(); parts.forEach(([geo, p]) => { if (geo) { const m = new T.Mesh(geo, S3.mat); if (p) m.position.set(...p); g.add(m); } }); sc.add(g);
+      const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2; const [vx, vy, vz] = v || [-.5, 2.2, 4.1]; cam.position.set(c.x + r * vx, c.y + r * vy, c.z + r * vz); cam.lookAt(c);
+      R.render(sc, cam); cx.clearRect(0, 0, size, size); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, size, size); dx.drawImage(R.domElement, 0, 0, size, size); dx.globalCompositeOperation = 'source-in'; dx.fillStyle = ink; dx.fillRect(0, 0, size, size);
+      const w = size * .017; for (let i = 0; i < 14; i++) cx.drawImage(dk, Math.cos(i / 7 * Math.PI) * w, Math.sin(i / 7 * Math.PI) * w); cx.drawImage(R.domElement, 0, 0, size, size); out[id] = cv.toDataURL('image/png'); sc.remove(g);
+    }
+    R.shadowMap.enabled = was; st.w = 0; st.size(); return out;
   };
 
   // ---------- 때 ----------

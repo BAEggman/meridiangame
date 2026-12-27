@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>캘빈 주방</title>
+<meta name="claude:search" content="광합성 캘빈 회로의 개수를 손으로 외우는 주방 게임. 기공에서 CO₂ 셋을 집어 루비스코에서 RuBP에 붙이고, ATP 여섯과 NADPH 여섯으로 구워 G3P를 만들고, 하나는 내보내고 다섯은 RuBP로 되돌린다. 벼 식당 셋 · 옥수수(C4) 식당 · 선인장(CAM) 식당 다섯 판. 전자전달 사슬이 끊기면 PQ · PC · Fd를 끼운다. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+
+  <section id="scrTitle">
+    <header class="mast"><h1>캘빈 주방</h1><p class="lead">CO₂를 구워 당을 내는 스트로마 식당</p></header>
+    <ol id="nodes" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">레시피<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <div id="tags" aria-hidden="true"></div>
+    <div id="bubs" aria-hidden="true"></div>
+    <div id="cnt" hidden aria-hidden="true"></div>
+    <div id="says" aria-hidden="true"></div>
+    <ul id="tix" aria-label="주문"></ul>
+    <header id="hud">
+      <div class="chip" id="coins" aria-label="번 돈"><i class="coin"></i><span>0</span><em hidden></em></div>
+      <div class="chip" id="clock" aria-label="남은 시간"></div>
+      <div class="chip" id="sky" hidden></div>
+      <button class="btn" data-act="pause" data-k="pause" aria-label="멈춤">❚❚</button>
+      <button class="btn" data-act="book" data-k="hbook">레시피</button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <div id="coach" hidden><p></p></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="play"></div>
+    <div id="pads" aria-hidden="true"><div id="stick"><i></i></div><button id="tB" data-t="b">달리기</button><button id="tX" data-t="x">하기</button><button id="tA" data-t="a">집기</button><button id="tS" data-t="s" hidden>바꾸기</button></div>
+    <div id="hold" hidden><button class="big" data-act="pause" data-k="resume">이어 하기</button></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{THREE}}*/
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
