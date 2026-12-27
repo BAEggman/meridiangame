@@ -270,7 +270,7 @@ PD.init({
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls[0] : ls[0] || null,
   zone: e => e.closest('.foot') ? 'foot' : '', wrap: () => false, scroll: () => !$('ov').hidden ? ($('ovBody').querySelector('.scroll') || $('ovBody')) : null, swap: () => db.aBelow, note: padNote,
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); }, any: () => { JU.unlock(); document.body.classList.remove('touch'); },
-  back: () => !$('ov').hidden ? (G.ovId === 'end' ? PD.wait : ovClose) : G.pause ? ACT.pause : G.S && !G.ended ? PD.wait : null,      // 판을 하는 동안 B 는 달리기다. 그만두려면 + 로 멈추거나 「그만」
+  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : ovClose) : G.pause ? ACT.pause : G.S && !G.ended ? PD.wait : null,      // 판을 하는 동안 B 는 달리기다. 그만두려면 + 로 멈추거나 「그만」
   on: { plus: () => { if (!$('ov').hidden) return; if (G.S) ACT.pause(); else book(); }, minus: () => { if ($('ov').hidden) { if (G.S) book(); else how(); } } },
 });
 

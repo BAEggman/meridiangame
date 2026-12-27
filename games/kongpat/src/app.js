@@ -264,7 +264,7 @@ PD.init({
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls[0] : ctx === 'g' ? ls.find(e => e.classList.contains('sk')) || ls[0] : ls[0],
   zone: e => e.closest('#hud') ? 'hud' : e.closest('#horms') ? 'horm' : e.closest('#call') ? 'call' : e.closest('#socks') ? 'socks' : e.closest('.foot') ? 'foot' : '', wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); }, any: () => { JU.unlock(); music(); },
-  back: () => !$('ov').hidden ? (['end', 'guard'].includes(G.ovId) ? PD.wait : ovClose) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
+  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : G.ovId === 'guard' ? PD.wait : ovClose) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
   on: { x: () => { if (G.S && $('ov').hidden && !G.pause) callWave(); }, y: () => { if (G.S) ACT.speed(); }, zl: hormAt(0), zr: hormAt(1), l: hormAt(2), r: hormAt(3), plus: () => { if (!$('ov').hidden) return; if (G.S) ACT.pause(); else book(); }, minus: () => { if ($('ov').hidden) { if (G.S) book(); else how(); } } },
 });
 

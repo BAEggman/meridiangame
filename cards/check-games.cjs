@@ -97,7 +97,7 @@ function writer(idb,clock){
  assert.deepEqual([recall('d').delayed,recall('d').kept],[1,0],'shown, then wrong');
  assert.equal(recall('e'),undefined,'a helped answer is not a retest');
  assert.equal(hub.sideSay(100,'loss'),'짐');assert.equal(hub.sideSay(103,'clear'),'마침');assert.equal(hub.sideSay(101,''),'진행 중');
- for(const [i,win,lose] of [[107,'마침','실패'],[108,'마침','실패'],[109,'이김','짐'],[110,'이김','짐'],[111,'마침','실패']])assert.deepEqual([hub.sideSay(i,'clear'),hub.sideSay(i,'loss')],[win,lose],hub.sideGames[i]);
+ for(const [i,win,lose] of [[107,'마침','실패'],[108,'마침','실패'],[109,'이김','짐'],[110,'이김','짐'],[111,'마침','실패'],[112,'마침','실패'],[113,'마침','실패']])assert.deepEqual([hub.sideSay(i,'clear'),hub.sideSay(i,'loss')],[win,lose],hub.sideGames[i]);
  assert.equal(hub.sideSay(110,'draw'),'비김');
 
  // 4. Nowhere to write: nothing thrown, nothing kept.
@@ -118,7 +118,7 @@ function writer(idb,clock){
   track.log('hand',{dict:{a:'手太陰 → 手陽明'},possible:['a'],used:['a'],cards:['폐경','대장경'],chosen:['폐경','대장경'],gain:600,direct:['a']},obj,'clear');track.end()}
  const desk=scope.playDesk(store);get('logPeriod').value='0';get('logGame').value='*';await desk.open();
  const page=()=>get('logContent').innerHTML,clean=(h,where)=>{assert(!/NaN|undefined|\[object/.test(h),'clean text at '+where);assert(h.length>40,'something at '+where)};
- for(const value of ['*','0','100','101','102','103','106','111']){
+ for(const value of ['*','0','100','101','102','103','106','111','112','113']){
   get('logGame').value=value;
   for(let j=0;j<6;j++){desk.change(j);clean(page(),value+'/'+j);if(j===2)clean(get('jList').innerHTML,value+'/list')}
  }

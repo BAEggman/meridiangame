@@ -1,6 +1,6 @@
-// 첫 화면 검사(브라우저): 한의카드 첫 화면에서 열두 게임과 패를 하나씩 열고 돌아온다.   node test/home.cjs [게임 폴더 이름 · 패 이름…]
+// 첫 화면 검사(브라우저): 한의카드 첫 화면에서 우리 게임과 패를 하나씩 열고 돌아온다.   node test/home.cjs [게임 폴더 이름 · 패 이름…]
 // 자판 · 컨트롤러 · 나가기의 셈은 브라우저 없이 `node cards/check-home.cjs` 가 본다. 여기서는 진짜 게임 쪽이 그 셈에 맞게 움직이는지 본다.
-//  1. 칸 열여덟과 「플레이 통계」가 어느 창에서도 창 안에 있고 서로 겹치지 않는다.
+//  1. 칸들과 「플레이 통계」가 어느 창에서도 창 안에 있고 서로 겹치지 않는다.
 //  2. 게임마다: 칸을 누르면 같은 머리줄 아래에서 열리고, 게임 제 「다른 게임」 단추는 숨는다. 게임의 처음 화면에서 Esc · B 로 돌아오고,
 //     놀이법이 떠 있으면 그 창만 닫힌다. 칸을 연 A 를 누르고 있어도 판이 시작되지 않는다. 가로로 든 휴대폰에서도 처음 화면의 맨 위에 닿는다.
 //  3. 게임마다 판 도중의 B: 되돌릴 것(고른 것 · 둔 수 · 뜬 창)이 있으면 그것부터, 없으면 첫 화면으로. 한 것이 있으면 묻고, A 로 나가고 B 로 남는다.
@@ -21,6 +21,8 @@ const A = 1, B = 0, L = 4, MINUS = 8, PLUS = 9, UP = 12, DOWN = 13, LEFT = 14, R
 // 가짜 컨트롤러 하나를 첫 화면과 그 안의 게임이 함께 본다
 const pad = () => {
   const top = window.top; if (window === top) { top.__down = []; top.__plugged = false; }
+  // 입체 게임(콩팥 수비대 · 캘빈 주방): 그림 장치가 없는 기계에서는 한 장에 0.2초씩 걸린다. 여기서는 그림을 보지 않으니 붓질만 뺀다
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (window.WebGL2RenderingContext) WebGL2RenderingContext.prototype[k] = () => {};
   navigator.getGamepads = () => top.__plugged ? [{ index: 0, id: '가짜 컨트롤러', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: top.__down.includes(i), touched: false, value: +top.__down.includes(i) })), vibrationActuator: null }] : [];
 };
 
@@ -142,7 +144,9 @@ const pad = () => {
     jaepan: [async o => { for (let i = 0; i < 12 && !(await o.eval('counting()')); i++) { await o.eval('{ const x = document.querySelector("#btnAck:not([disabled])") || (G.S.phase === "hear" && !G.busy && document.querySelectorAll(".sus")[G.S.cur.x]); if (x) x.click(); }'); await o.till('counting()', true, 900); } }, 'G.S.cur.left']
   };
   // 게임이 판을 닫을 때 부르는 함수. 불러서 끝 창을 띄운다
-  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })' };
+  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })', kongpat: 'finish(true, 3)', calvin: 'finish(2)' };
+  // B 가 판 내내 게임의 단추인 게임: 그 단추를 누른 것이 게임에 남는 셈. 나가는 길은 길게 누르기(또는 + 로 멈춘 뒤)다
+  const mine = { calvin: 'G.S.chefs[G.S.me].cool > 0' };
   // swap: 게임에서 A · B 를 바꿔 둔 사람(아래가 A)
   const plays = async list => {
     const o = await hub(), { page } = o, still = '!document.getElementById("ov").hidden';
@@ -153,6 +157,20 @@ const pad = () => {
       if (swap) await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), aBelow: true })), g.key);
       if (swap || await o.game()) { await page.reload(); await page.waitForSelector('.pick'); }
       ok(await enter() && await o.eval('!!ST.peek()'), P('컨트롤러만으로 판에 들어선다'));
+      if (mine[g.dir]) {
+        const did = mine[g.dir], done = 'ST.ask({ right: [["x", "x"]] })';
+        ok(await o.takes(true) && (await page.textContent('#padBackNote')).startsWith('B 길게'), P('B 가 게임의 단추라 머리줄이 「길게」라고 말한다'));
+        await o.press(no); ok(await o.till(did, true, 900) && !(await o.up()) && await o.game(), P('B 는 게임이 읽는다'));
+        await o.press(no, 900); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 길게 눌러 묻지 않고 돌아온다'));
+        await enter();
+        await o.press(MINUS); ok(await o.till(still), P('− 로 책을 편다')); await o.press(no); ok(await o.till(still, false) && !(await o.up()) && await o.game(), P('B 는 그 책만 덮는다'));
+        await o.eval('G.tut = false, ' + done); await o.press(no, 900); ok(await o.asks() && await o.says(/그만두고[^]*저장되지 않아요/), P('한 것이 있으면 묻는다'));
+        const rest = await o.eval('G.S.left'); await page.waitForTimeout(500); ok(await o.eval('G.S.left') === rest, P('묻는 동안 시계가 선다')); await o.till('!(' + did + ')');
+        await o.press(no, 900); ok(!(await o.up()) && await o.game() && !(await o.eval(did)), P('B 로 남는다. 그 B 를 게임이 읽지 않고, 누르고 있어도 다시 묻지 않는다')); ok(await o.till('G.S.left < ' + rest), P('답하면 시계가 다시 간다'));
+        await o.press(no, 900); await o.asks(); await o.press(yes); ok(await o.home() && await o.at(g), P('A 로 나간다. 제 칸에 돌아온다'));
+        await enter(); await o.eval('void (' + ends[g.dir] + ')'); ok(await o.till(still) && await o.takes(false), P('끝 창이 뜬다')); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('끝난 판은 B 로 묻지 않고 돌아온다'));
+        continue;
+      }
       if (!['geomsu', 'jaepan', 'munjigi'].includes(g.dir)) { await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 B 로 묻지 않고 돌아온다')); await enter(); }
       ok(await grab() && (await page.textContent('#padBackNote')).startsWith('B 길게'), P('되돌릴 것이 있으면 머리줄이 「길게」라고 말한다'));
       await o.press(no); ok(await o.till(is, false) && !(await o.up()), P('B 는 그것부터 되돌린다'));

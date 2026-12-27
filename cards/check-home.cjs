@@ -17,16 +17,21 @@ const A=1,B=0,X=3,Y=2,MINUS=8,PLUS=9,LEFT=14,RIGHT=15,UP=12,DOWN=13;
 
 // The shelf.
 const shelfCode=between('const books=[\n','function artwork(');
-const {books,sides,item,rows,shown}=vm.runInNewContext(shelfCode+';({books,sides,item,rows,shown})');
+const {books,sides,item,rows,seat,shown}=vm.runInNewContext(shelfCode+';({books,sides,item,rows,seat,shown})');
 const sideGames=vm.runInNewContext('('+html.match(/^const sideGames=(\{.*?\});?$/m)[1]+')');
 const ours=Object.keys(sides).map(Number);
 assert.equal(books.length,8);
 same([...rows.wide].sort((a,b)=>a-b),[0,1,2,4,5,6,...ours],'six decks and every one of our games, once each');
 same([...rows.tall].sort((a,b)=>a-b),[...rows.wide].sort((a,b)=>a-b),'the tall order has the same tiles');
-assert.equal(rows.wide.length%6,0);assert.equal(rows.tall.length%3,0);
-same(rows.wide.slice(0,6),[0,1,2,4,5,6],'digits 1 to 6 open the decks');
+// Seven across, or three on a tall screen; the last row may be short and stands in the middle.
+for(const [list,cols] of [[rows.wide,7],[rows.tall,3]]){
+ const seats=list.map((_,i)=>seat(i,list.length,cols)),deep=Math.ceil(list.length/cols);
+ assert(html.includes('cols=portrait?3:7'),'as many across as the page draws');
+ for(let r=0;r<deep;r++){const row=seats.filter(p=>p.row===r).map(p=>p.off);assert(row.length&&row.length<=cols);row.forEach((x,k)=>{if(k)assert.equal(x-row[k-1],1)});assert.equal(row[0],-row.at(-1),'in the middle')}
+}
+same(rows.wide.slice(0,7),[0,1,2,4,5,6,112],'digits 1 to 7 open the top row: the decks and one of ours');
 // Under each deck, in both orders, is the game that wears its colours.
-for(const [list,cols] of [[rows.wide,6],[rows.tall,3]])for(const i of [0,1,2,4,5,6])assert.equal(sides[list[list.indexOf(i)+cols]].like,i,books[i].title);
+for(const [list,cols] of [[rows.wide,7],[rows.tall,3]])for(const i of [0,1,2,4,5,6])assert.equal(sides[list[list.indexOf(i)+cols]].like,i,books[i].title);
 for(const i of rows.wide)assert.equal(shown(i),i);
 for(const i of [3,7]){assert(!rows.wide.includes(i));assert(rows.wide.includes(shown(i)),'a tile to land on after '+books[i].title);assert.equal(item(shown(i)).subject,books[i].subject)}
 same(ours,Object.keys(sideGames).map(Number),'the same games as in the statistics');
@@ -97,8 +102,8 @@ function hub(){
  for(const code of ['Enter','Space','NumpadEnter'])same(h.key(code),['open 2',true],code);
  same(h.key('Enter',{repeat:true}),['',false]);
  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach((code,j)=>same(h.key(code),['arrow '+(j+1),true]));
- for(let n=1;n<=6;n++)for(const k of ['Digit','Numpad'])same(h.key(k+n),['open '+rows.wide[n-1],true]);
- for(const code of ['Digit7','Digit8','Digit9','Digit0','KeyG','KeyY','KeyH','KeyI','KeyM','Escape'])same(h.key(code),['',false],code);
+ for(let n=1;n<=7;n++)for(const k of ['Digit','Numpad'])same(h.key(k+n),['open '+rows.wide[n-1],true]);
+ for(const code of ['Digit8','Digit9','Digit0','KeyG','KeyY','KeyH','KeyI','KeyM','Escape'])same(h.key(code),['',false],code);
  for(const mod of ['metaKey','ctrlKey','altKey','isComposing'])same(h.key('Digit1',{[mod]:true}),['',false],mod);
  // Over the statistics the key is theirs. Inside a deck it is the deck's.
  h.statsKeys=true;same(h.key('Digit1'),['',false]);h.statsKeys=false;
