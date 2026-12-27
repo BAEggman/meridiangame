@@ -7,7 +7,7 @@ const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p =
 require('../src/core.js');
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, '../data.json'), 'utf8'));
 const FILE = 'file://' + PAGE;
-const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: true, seen2: true, seen3: true, it: {} };
+const FRESH = { v: 1, money: 50, rounds: 0, wins: 0, loans: 0, taste: 0, sound: true, seen: true, seen2: true, seen3: true, seen4: true, it: {} };
 const PRO = 'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', DUAL = 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)';
 // 표준 배열의 자리(닌텐도 글자로): 아래 B · 오른쪽 A · 왼쪽 Y · 위 X
 const BTN = { B: 0, A: 1, Y: 2, X: 3, L: 4, R: 5, minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15 };
@@ -160,7 +160,7 @@ async function padRound(page, wantGo) {
   await tap(page, 'left'); await tap(page, 'A'); ok(await page.evaluate(() => window.__yk.db().taste) === 0, '다시 이름표 판');
   await tap(page, 'down'); r = await ring(page); ok(r && r.room === '0', '▼ 자리 고르기 줄로 감(밑천으로는 난전만 짚임): ' + (r && r.text));
   await tap(page, 'right'); r = await ring(page); ok(r && r.room === '0', '닫힌 자리로는 안 넘어감');
-  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'ledger', 'sound', 'buzz', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
+  await tap(page, 'down'); r = await ring(page); ok(r && ['how', 'book', 'ledger', 'quiz', 'sound', 'buzz', 'swap'].includes(r.act), '▼ 아랫줄 단추로 감: ' + (r && r.text));
   ok(await goTo(page, '[data-act="how"]') >= 0, '놀이법 단추까지 감');
   await tap(page, 'A'); ok(await page.isVisible('#ov') && /놀이법/.test(await page.textContent('#ovBody h2')), 'A 로 놀이법을 엶');
   ok(/컨트롤러로도 칠 수 있어/.test(await page.textContent('#ovBody')), '놀이법에 컨트롤러 쓰는 법');
@@ -350,7 +350,7 @@ async function padRound(page, wantGo) {
   await page.context().close();
 
   // 14. 제 속도: 게임이 스스로 컨트롤러를 읽는다(검사가 한 걸음씩 부르지 않음)
-  page = await open(browser, desk, 2024, FRESH, 1, 'real');
+  page = await open(browser, desk, 2024, { ...FRESH, quiz: false }, 1, 'real');      // 판 시작 문답은 끄고(문답은 맨 끝 대목에서 따로 본다)
   const hold = async (i, ms) => { await page.evaluate(i => { const b = window.__pads[0].buttons[i]; b.pressed = true; b.value = 1; }, i); await page.waitForTimeout(ms); await page.evaluate(i => { const b = window.__pads[0].buttons[i]; b.pressed = false; b.value = 0; }, i); await page.waitForTimeout(80); };
   await page.waitForTimeout(150);
   // 꽂기와 누름을 한꺼번에: 진짜 브라우저는 누른 순간에야 컨트롤러를 알려 준다(따로 하면 그 사이에 한 프레임이 끼어 결과가 오락가락했다)
@@ -388,6 +388,26 @@ async function padRound(page, wantGo) {
     ok(s.room === 1 && s.unit === 5 && s.pick === 1 && s.n === 4 && s.hand === 5, '넷이: A 로 약전 골목(점당 5냥)에서 새 판');
   }
   ok(page.errs.length === 0, '오류 없음(넷이): ' + page.errs.join(' | '));
+  await page.context().close();
+
+  // 판 시작 문답(2026-12-27): 미리 짚어 두지 않고(잘못 눌러 답하지 않게), 방향 단추로 책 · 보기를 짚고 A 로 고른다
+  page = await open(browser, desk, 8181, FRESH, 0);
+  await plug(page, 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'); await step(page);
+  await page.evaluate(() => { window.__quiz = 1; });
+  ok(await goTo(page, '[data-act="start"]') >= 0, '문답: 시작 단추를 짚음'); await tap(page, 'A');
+  let qz = await page.evaluate(() => ({ id: window.__yk.G.ovId, ring: document.querySelectorAll('#ovBody .padc').length, n: document.querySelectorAll('[data-quiz^="a"]').length }));
+  ok(qz.id === 'quiz' && qz.n === 2 && qz.ring === 0, '문답: 창이 뜨고, 답은 미리 짚여 있지 않음 ' + JSON.stringify(qz));
+  await tap(page, 'A');
+  ok(await page.evaluate(() => document.querySelectorAll('[data-quiz^="b"]').length === 0 && window.__yk.G.ovId === 'quiz'), '문답: 짚지 않고 A 를 눌러서는 답이 정해지지 않음');
+  ok(await goTo(page, '[data-quiz="a1"]') >= 0, '문답: 방향 단추로 둘째 책을 짚음'); await tap(page, 'A');
+  qz = await page.evaluate(() => ({ b: document.querySelectorAll('[data-quiz^="b"]').length, dis: [...document.querySelectorAll('[data-quiz^="a"]')].every(e => e.disabled), ring: document.querySelectorAll('#ovBody .padc').length }));
+  ok(qz.b === 4 && qz.dis && qz.ring === 0, '문답: A 로 책을 고르면 미션이 나오고, 보기는 미리 짚여 있지 않음 ' + JSON.stringify(qz));
+  ok(await goTo(page, '[data-quiz="b2"]') >= 0, '문답: 셋째 보기를 짚음');
+  await tap(page, 'right'); r = await ring(page); ok(await page.evaluate(() => { const e = document.querySelector('#ovBody .padc'); return !!e && e.dataset.quiz === 'b-1'; }), '문답: 줄 끝에서 ▶ 를 한 번 더 누르면 아랫줄의 건너뛰기로 넘어감');
+  await tap(page, 'left'); ok(await page.evaluate(() => { const e = document.querySelector('#ovBody .padc'); return !!e && e.dataset.quiz === 'b2'; }), '문답: ◀ 로 윗줄 끝 보기에 돌아옴'); await tap(page, 'right'); await tap(page, 'A');
+  await page.waitForFunction(() => document.getElementById('ov').hidden && !!window.__yk.G.S && !window.__yk.G.S.over, null, { timeout: 5000 }); await idle(page);
+  ok(await page.evaluate(() => window.__yk.G.S.mission[0] === 0 && !window.__yk.G.S.over), '문답: 건너뛰면 미션 없이 판이 시작됨');
+  ok(page.errs.length === 0, '오류 없음(문답): ' + page.errs.join(' | '));
   await page.context().close();
 
   await browser.close();

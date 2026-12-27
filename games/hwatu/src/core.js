@@ -15,11 +15,15 @@ const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 //   cross: 같은 빛깔 띠끼리 · 光끼리도 먹게 할지(false 면 같은 약군끼리만 먹고 족보는 점수로만 남는다)
 //   events: 고스톱의 사건(쪽 · 따닥 · 쓸 · 뻑 · 흔들기 · 폭탄 · 총통)을 켤지. 판을 만들 때 opt.events 를 false 로 주면 그 판만 끈다(2026-12-27 이전의 규칙)
 //   rob: 쪽 · 따닥 · 쓸 · 뻑 먹기 · 폭탄으로 상대마다 뺏는 맨 패 수(제 뻑을 제가 먹으면 두 배) / shakeX: 흔들기 · 폭탄 한 번의 배수 / fine: 헛흔들기 감점 / chong: 총통으로 나는 점수
+//   bak: 박(光박 · 피박)과 고 배수(세 번 ×2 · 네 번 ×4 …)를 켤지. 光박 = 이긴 사람이 한 經의 光을 다 모았는데 진 사람은 光이 한 장도 없음 / bakPile: 이긴 사람이 장 수 점수를 냈고 진 사람의 먹은 패가 이보다 적으면 피박
+//   chen: 六陳(묵을수록 좋은 여섯 약) chenN 장을 모으면 주는 점수(그 뒤 한 장에 1) / chenRate: 六陳이 드는 판의 몫 / meth: 같은 제법 띠 methN 장의 덤 / top: 같은 대분류의 약군 둘을 저마다 석 장 넘게 먹으면 주는 덤
+//   mission: 판을 시작할 때의 문답(氣味 총론)을 맞히고 그 판을 이기면 곱하는 수
 YK.RULE = { hand: 10, floor: 8, total: 48, goMin: 8, full4: 3, full2: 1, three: 1, countFrom: 16,
-  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true, events: true, rob: 1, shakeX: 2, fine: 1, chong: 10 };
+  light: 1, chan: 2, danN: 3, dan: 3, good: 2, bad: 2, goodSeed: .4, cross: true, events: true, rob: 1, shakeX: 2, fine: 1, chong: 10,
+  bak: true, bakPile: 6, chen: 5, chenN: 3, chenRate: .34, meth: 2, methN: 3, top: 2, mission: 2 };
 // 사람 수마다 달라지는 숫자(나머지는 RULE 그대로). 손패 × 사람 + 바닥 + 더미 = 48 이고, 더미는 낸 패 수와 같다(한 차례에 한 장 내고 한 장 뒤집는다).
 //   lean: 덜 이은 약재를 한 판에 몇 장까지 내 앞(손패 · 바닥)으로 옮겨 짝을 맞춰 두나(YK.lean)
-YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3, chong: 10 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2, chong: 7 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2, chong: 5 } };
+YK.TABLE = { 2: { hand: 10, floor: 8, goMin: 8, countFrom: 16, lean: 3, chong: 10, bakPile: 6 }, 3: { hand: 7, floor: 6, goMin: 5, countFrom: 11, lean: 2, chong: 7, bakPile: 4 }, 4: { hand: 5, floor: 8, goMin: 4, countFrom: 9, lean: 2, chong: 5, bakPile: 2 } };
 YK.ruleOf = n => Object.assign({}, YK.RULE, YK.TABLE[n] || YK.TABLE[2]);
 // 자리마다의 거간. 1번은 맞고의 너구리(판의 솜씨 그대로)이고, 넷이 칠 때 앉는 둘은 아는 것이 조금씩 다르다(d: 약군 · d2: 光 띠 짝).
 YK.SEAT = [{ d: 0, d2: 0 }, { d: 0, d2: 0 }, { d: -.1, d2: .15 }, { d: .1, d2: -.1 }];
@@ -77,6 +81,7 @@ YK.buildDeck = function (D, rng, need, opt) {
   const lights = [];
   D.six[six].ch.forEach(i => D.chans[i].herbs.forEach(h => { if (!lights.includes(h)) lights.push(h); }));
   lights.forEach(want);
+  if (opt.chen && D.chen) D.chen.forEach(h => { if (fits([h])) want(h); });      // 六陳이 드는 판: 패가 있는 다섯을 모두 넣는다(무작위 수는 쓰지 않는다)
   const badOk = D.bad.filter(b => fits([b.a, b.b]));
   const seedBad = pick(badOk.length ? badOk : D.bad, rng);
   [seedBad.a, seedBad.b].forEach(want);
@@ -127,17 +132,21 @@ YK.buildDeck = function (D, rng, need, opt) {
 YK.newRound = function (D, seed, opt) {
   opt = opt || {};
   const n = opt.players === 3 || opt.players === 4 ? opt.players : 2, each = () => Array.from({ length: n }, () => []), zero = () => Array.from({ length: n }, () => 0);
-  const rng = YK.rng(seed), deck = YK.buildDeck(D, rng, opt.need, opt), R = YK.ruleOf(n);
-  if (opt.events === false) R.events = false;
+  const R = YK.ruleOf(n);
+  if (opt.events === false) { R.events = false; R.bak = false; R.chen = R.meth = R.top = 0; R.mission = 1; }
+  // 六陳이 드는 판인가: 씨앗으로 정한다(패를 고르는 무작위 수는 건드리지 않아, 六陳이 안 드는 판의 나눔은 예전과 같다)
+  const chenOn = !!(R.chen && D.chen && (opt.chen === undefined || opt.chen === null ? YK.hash(seed, 60606) < R.chenRate : opt.chen));
+  const rng = YK.rng(seed), deck = YK.buildDeck(D, rng, opt.need, Object.assign({}, opt, { chen: chenOn }));
   const taste = YK.TASTE[opt.taste || 0], room = YK.ROOMS[opt.room || 0] || YK.ROOMS[0], up = v => v + (1 - v) * room.k;
   const S = { D, seed, rng, opt, taste, n, R, room: YK.ROOMS.indexOf(room), unit: opt.unit || room.unit, skill: up(opt.skill === undefined ? taste.skill : opt.skill),
     skill2: up(opt.skill2 !== undefined ? opt.skill2 : taste.skill2 !== undefined ? taste.skill2 : opt.skill === undefined ? taste.skill : opt.skill), gOf: deck.gOf, sets: deck.sets, members: {},
     six: deck.six, lights: deck.lights, light: {},
     stock: [], floor: [], hands: each(), piles: each(), turn: (opt.first || 0) % n, phase: 'play', flip: null, goes: zero(), goAt: zero(),
     over: false, winner: -1, stake: opt.stake || 1, turnNo: 0, slips: [], focus: [],
-    lock: {}, stuck: {}, tm: { took: [] }, shakes: zero(), shook: each(), fines: zero(), chong: -1, pair: {} };
+    lock: {}, stuck: {}, tm: { took: [] }, shakes: zero(), shook: each(), fines: zero(), chong: -1, pair: {}, chenOn, chen: {}, mission: zero() };
   deck.sets.forEach(s => S.members[s.g] = s.cards.slice());
   deck.lights.forEach(h => { S.light[h] = 1; });
+  if (chenOn) D.chen.forEach(h => { if (deck.gOf[h] !== undefined) S.chen[h] = 1; });      // 이 판에 든 六陳(맨 패로 치지 않는다)
   D.good.concat(D.bad).forEach(b => { if (deck.gOf[b.a] !== undefined && deck.gOf[b.b] !== undefined) S.pair[b.a] = S.pair[b.b] = 1; });      // 이 판에 짝이 함께 든 패(뺏는 패에서 뺀다)
   for (let tries = 0; tries < 50; tries++) {                       // 한 약군이 통째로 바닥에 깔리면 아무도 못 먹으니 다시 섞는다
     const c = YK.shuffle(deck.cards.slice(), rng);
@@ -208,7 +217,7 @@ YK.link = function (S, a, b) {
 const diff = (before, after) => after.items.map(i => { const b = before.items.find(x => x.key === i.key); return b && b.pts === i.pts ? null : Object.assign({ d: i.pts - (b ? b.pts : 0) }, i); }).filter(Boolean);
 // ---------- 고스톱의 사건: 쪽 · 따닥 · 쓸 · 뻑 ----------
 // 맨 패: 띠도 光도 없고 이 판에 짝(七情)도 없는 패. 화투의 피 자리다. 사건이 나면 상대마다 가장 나중에 먹은 맨 패를 n 장씩 뺏는다(없으면 못 뺏는다).
-YK.plain = (S, c) => !S.D.herbs[c].p && !S.light[c] && !S.pair[c];
+YK.plain = (S, c) => !S.D.herbs[c].p && !S.light[c] && !S.pair[c] && !S.chen[c];
 YK.rob = function (S, who, n) {
   const out = [];
   S.piles.forEach((p, i) => {
@@ -360,6 +369,13 @@ YK.score = function (S, who, hide) {
   D.six[S.six].ch.forEach(i => { const ch = D.chans[i]; if (ch.herbs.every(h => has(h) && sp(h))) add('chan', 'chan' + i, ch.h + ' 光 다 모음', R.chan, ch.herbs.slice()); });
   const dan = D.cats.map((ct, c) => pile.filter(h => sp(h) && (D.herbs[h].p || []).some(m => D.methods[m].c === c)));
   dan.forEach((rb, c) => { if (rb.length >= R.danN) add('dan', 'dan' + c, YK.DAN[c] + ' · ' + D.cats[c].h + ' 띠 ' + rb.length + '장', R.dan + rb.length - R.danN, rb); });
+  if (R.meth) D.methods.forEach((m, mi) => { const hs = pile.filter(h => sp(h) && (D.herbs[h].p || []).includes(mi)); if (hs.length >= R.methN) add('meth', 'meth' + mi, m.h + ' ' + hs.length + '장', R.meth, hs); });      // 같은 제법 석 장
+  if (R.chen && S.chenOn) { const cs = pile.filter(h => S.chen[h] && sp(h)); if (cs.length >= R.chenN) add('chen', 'chen', '六陳 ' + cs.length + '장', R.chen + cs.length - R.chenN, cs); }
+  if (R.top) {                                                    // 같은 대분류의 약군 둘을 저마다 석 장 넘게
+    const tops = {};
+    S.sets.forEach(s => { const t = D.groups[s.g].top; if (t && s.cards.length === 4 && s.cards.filter(has).length >= 3) (tops[t] = tops[t] || []).push(s); });
+    Object.keys(tops).forEach(t => { if (tops[t].length >= 2) add('top', 'top' + t, t + ' 약군 ' + tops[t].length + '개', R.top * (tops[t].length - 1), tops[t].reduce((a, x) => a.concat(x.cards.filter(has)), [])); });
+  }
   if (pile.length >= R.countFrom) add('count', 'count', '먹은 패 ' + pile.length + '장', 1 + pile.length - R.countFrom, []);
   const both = b => has(b.a) && has(b.b) && sp(b.a) && sp(b.b);
   const goods = D.good.filter(both), bads = D.bad.filter(both);
@@ -377,17 +393,22 @@ YK.payout = function (S) {
   const w = S.winner, chong = S.chong === w, sc = chong ? S.R.chong : YK.score(S, w).total, lines = [chong ? '총통 ' + sc + '점' : '점수 ' + sc];
   let base = sc;
   if (S.goes[w]) { base += S.goes[w]; lines.push('고 ' + S.goes[w] + '번 +' + S.goes[w]); }
-  if (S.goes[w] >= 3) { base *= 2; lines.push('세 번 고 ×2'); }
+  if (S.goes[w] >= 3) { const k = S.R.bak ? Math.pow(2, S.goes[w] - 2) : 2; base *= k; lines.push((['세', '네', '다섯', '여섯'][S.goes[w] - 3] || S.goes[w]) + ' 번 고 ×' + k); }
   if (S.shakes[w]) { const k = Math.pow(S.R.shakeX, S.shakes[w]); base *= k; lines.push('흔들기 ×' + k); }
+  if (S.mission[w] && S.R.mission > 1) { base *= S.R.mission; lines.push('미션 ×' + S.R.mission); }
   const caught = each.map((x, i) => i !== w && S.goes[i] > 0);
   if (S.n === 2 && caught.some(Boolean)) lines.push('고를 부른 상대를 잡음 ×2');
+  // 박: 이긴 사람이 한 經의 光을 다 모았는데 光을 한 장도 못 먹은 사람(光박), 이긴 사람이 장 수 점수를 냈는데 먹은 패가 bakPile 장이 안 되는 사람(피박)은 저마다 두 배로 문다. 총통에는 없다
+  const ws = chong || !S.R.bak ? null : YK.score(S, w), bak = each.map(() => ({ light: false, pile: false }));
+  if (ws) each.forEach((x, i) => { if (i === w) return; bak[i].light = ws.items.some(it => it.kind === 'chan') && YK.score(S, i).lights === 0; bak[i].pile = ws.items.some(it => it.kind === 'count') && S.piles[i].length < S.R.bakPile; });
+  if (S.n === 2) bak.forEach(b => { if (b.light) lines.push('光박 ×2'); if (b.pile) lines.push('피박 ×2'); });
   if (S.stake > 1) { base *= S.stake; lines.push('판돈 ×' + S.stake); }
   base = Math.max(1, base);
-  each.forEach((x, i) => { if (i !== w) each[i] = base * (caught[i] ? 2 : 1); });
+  each.forEach((x, i) => { if (i !== w) each[i] = base * (caught[i] ? 2 : 1) * (bak[i].light ? 2 : 1) * (bak[i].pile ? 2 : 1); });
   const pts = each.reduce((a, b) => a + b, 0);
-  if (S.n > 2) lines.push('진 ' + (S.n - 1) + '명이 ' + base + '점씩' + (caught.some(Boolean) ? '(고를 불렀던 사람은 두 배)' : '') + ' = ' + pts + '점');
+  if (S.n > 2) lines.push('진 ' + (S.n - 1) + '명이 ' + base + '점씩' + (caught.some(Boolean) ? '(고를 불렀던 사람은 두 배)' : '') + (bak.some(b => b.light || b.pile) ? '(박은 두 배)' : '') + ' = ' + pts + '점');
   if (unit > 1) lines.push('점당 ' + unit + '냥');
-  return { pts, base, each, coins: each.map((x, i) => (i === w ? pts : -x) * unit), unit, lines };
+  return { pts, base, each, coins: each.map((x, i) => (i === w ? pts : -x) * unit), unit, lines, bak };
 };
 
 // ---------- 상대 ----------
