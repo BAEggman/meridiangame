@@ -2257,6 +2257,10 @@ function wireStats(source,i){
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
+   // Questions practised alone have a record of their own. Back on the board, the record of the run goes on.
+   function coreBack(){
+    if(!layer&&g?._playLog&&['game','shop'].includes(scene)&&playJournal?.peek()?.slot===key+'-quiz')coreOpen('resume')
+   }
    function coreHand(v){
     const ok=v.ok?v.actual.find(e=>e.t===v.bet):null,used=v.hits.map(h=>statsKey(h.e)),wrong=v.bet>=0&&!v.ok;
      const helped=assistedAnswer(ok)||(wrong&&v.actual.some(wasGuided));
@@ -2276,6 +2280,7 @@ function wireStats(source,i){
   });
   before("go('game');sound('enter')","observe(()=>coreOpen(g.stage?'next':'new'));");
   before("defaultRun();go(g.screen);","observe(()=>coreOpen('resume'));");
+  after('rememberScreen(s);layer=s;reset()',';observe(coreBack)');
   before("g.cash-=cost;g.shop.rerolls++;",'observe(()=>trace("reroll",{cost}));');
   before('g.nb++;g.left--;g.points+=v.n;', 'observe(()=>coreHand(v));');
   before('train(e,ok);modal();',code(()=>{
@@ -2291,10 +2296,11 @@ function wireStats(source,i){
   }));
   if(source.includes("function tcFelt(ids,opened){"))after("function tcFelt(ids,opened){",code(()=>trace('feel',{exposed:ids.map(n=>statsKey(edges[n])),sweep:!!opened})));
   before("g.hints--;a.cut=", 'observe(()=>{trace("hint",{source:"lesson"})});');
+  // A question with wrong choices of its own numbers them -1, -2, …: only choiceText can read those.
   before("recordStudy(id,ok,a.cut>=0);",code(()=>{
    if(!standalone){
     const k=key+'/study/'+id,hint=a.cut>=0;
-    trace('quiz',{dict:{[k]:bank[id][1]+' → '+bank[id][2]},question:bank[id][1],expected:bank[id][2],answer:bank[a.choices[c]][2],hint,wrong:!ok,
+    trace('quiz',{dict:{[k]:bank[id][1]+' → '+bank[id][2]},question:bank[id][1],expected:bank[id][2],answer:ok?bank[id][2]:choiceText(a,a.choices[c]),hint,wrong:!ok,
      direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k]})
    }
   }));
@@ -2310,8 +2316,8 @@ function wireStats(source,i){
   }));
   before('db.tick++;r.last=db.tick;',code(()=>{
    if(!standalone)return;
-   let k=key+'/study/'+id,correct=bank[id][2],hint=a.cut>=0;
-   trace('hand',{dict:{[k]:bank[id][1]+' → '+correct},cards:a.choices.map(n=>bank[n][2]),chosen:[bank[a.choices[c]][2]],possible:[k],used:ok?[k]:[],direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k],wrong:!ok,gain:0,hint})
+   let k=key+'/study/'+id,correct=bank[id][2],hint=a.cut>=0,words=n=>n===id?correct:choiceText(a,n);
+   trace('hand',{dict:{[k]:bank[id][1]+' → '+correct},cards:a.choices.map(n=>words(n)),chosen:[words(a.choices[c])],possible:[k],used:ok?[k]:[],direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k],wrong:!ok,gain:0,hint})
   }));
   if(i===2){
    before('function start(m,retry=false){',function relayStats(){
