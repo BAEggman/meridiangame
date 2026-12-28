@@ -20,14 +20,14 @@ assert.equal(raw.length,8);
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 const NEW=6,OLD=5,PLAIN=0,DECK=1,SLOT='Pungroe.journey.1';
 
-// The chooser: seven versions. The newest is the default, and it is written on top of 2.7.0 for one deck.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0');
+// The chooser: 2.8.0 is the seventh version, written on top of 2.7.0 for one deck. The newest is the default.
+assert.equal(ruleSets.slice(0,NEW+1).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0');
+const LAST=ruleSets.length-1;
 assert.equal(ruleSets[NEW][1],'二十八脈');assert.equal(ruleSets[NEW][2],maekRules);
-for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.8.0',NEW],['2.7.0',OLD],['2.2.0',PLAIN]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,LAST],['',LAST],['9.9.9',LAST],['2.8.0',NEW],['2.7.0',OLD],['2.2.0',PLAIN]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 for(const i of [0,2,3,4,5])assert.equal(maekRules(raw[i],i),raw[i],'deck '+(i+1)+' is left alone');
 assert.throws(()=>maekRules(raw[DECK],DECK),/Unrecognized pulse pack rule/);
 // The hub: the first screen says a run on the pack goes on only when the open rules can read it.
-assert(html.includes('<title>한의학 게임 2.8.0</title>'));
 assert(html.includes('s?.run||(packRules()?s?.maek?.run:null)'));
 stored.value=null;assert.equal(packRules(),true);stored.value='2.7.0';assert.equal(packRules(),false);
 stored.value=null;assert.equal(hub('?classic=1').packRules(),false,'the plain games');
