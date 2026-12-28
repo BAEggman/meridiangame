@@ -91,24 +91,28 @@ const TOURS = {
     }
   },
   async *munjigi(page) {
-    const st = () => page.evaluate(() => { const S = window.MUNJIGI.G.S, c = S && S.cur, q = c && c.slots[c.at]; return S ? { phase: S.phase, side: c && c.side, name: c && c.names.indexOf(c.z.w), key: q ? q.picks.indexOf(q.right) : -1 } : null; });
+    const st = () => page.evaluate(() => { const S = window.MUNJIGI.G.S, c = S && S.cur, q = c && c.slots[c.at]; return S ? { phase: S.phase, side: c && c.side, name: c && window.MUNJIGI.seats(c.names.length)[c.names.indexOf(c.z.w)], key: q ? q.picks.indexOf(q.right) : -1 } : null; });
     const idle = () => page.waitForFunction(() => !window.MUNJIGI.G.busy, null, { timeout: 9000 }), SHOW = [1, 4, 7];
     yield 'title';
     await page.click('[data-act="how"]'); yield 'how'; await page.click('#ovBody [data-act="close"]');
     await page.click('[data-bookof="sc"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
-    for (const id of ['mm', 'sc']) {
-      await page.click(`[data-pal="${id}"]`); yield id + '-intro'; await page.click('[data-act="enter"]');
-      for (let g = 1; g <= 7; g++) {
-        let s = await st(); if (SHOW.includes(g)) yield `${id}-g${g}-face`;
-        if (g === 4) { await page.click('[data-act="pulse"]'); await idle(); await page.click('#desk [data-act="mean"]'); yield id + '-help'; }      // 맥과 뜻을 다 편 문
-        await page.click(s.side === 'l' ? '#gL' : '#gR'); await idle(); if (SHOW.includes(g)) yield `${id}-g${g}-mask`;
-        await page.click(`[data-tile="${s.name}"]`); await idle(); if (SHOW.includes(g)) yield `${id}-g${g}-lock`;
+    // 2단으로 두 궁을 일곱 문씩, 글이 가장 많은 1단과 가장 적은 3단은 첫 문만
+    for (const [lv, id, gates] of [[2, 'mm', 7], [2, 'sc', 7], [1, 'sc', 1], [3, 'sc', 1]]) {
+      const at = (lv === 2 ? '' : lv + '단-') + id;
+      await page.click(`#lvRow [data-lv="${lv}"]`); if (gates === 1) yield at + '-title';
+      await page.click(`[data-pal="${id}"]`); yield at + '-intro'; await page.click('[data-act="enter"]');
+      for (let g = 1; g <= gates; g++) {
+        let s = await st(); if (SHOW.includes(g)) yield `${at}-g${g}-face`;
+        if (g === 4) { await page.click('[data-act="pulse"]'); await idle(); await page.click('#desk [data-act="mean"]'); yield at + '-help'; }      // 맥과 뜻을 다 편 문
+        await page.click(s.side === 'l' ? '#gL' : '#gR'); await idle(); if (SHOW.includes(g)) yield `${at}-g${g}-mask`;
+        await page.click(`[data-tile="${s.name}"]`); await idle(); if (SHOW.includes(g)) yield `${at}-g${g}-lock`;
         for (let i = 0; i < 6; i++) { s = await st(); if (s.phase !== 'lock') break; await page.click(`[data-tile="${s.key}"]`); await idle(); }
-        if (SHOW.includes(g)) yield `${id}-g${g}-open`; await page.click('#btnGo'); await idle();
+        if (SHOW.includes(g)) yield `${at}-g${g}-open`; await page.click('#btnGo'); await idle();
       }
       await page.click('#btnQuit'); await page.click('#ovBody [data-act="home"]'); await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
+
   async *jinbeop(page) {
     const idle = () => page.waitForFunction(() => !window.JINBEOP.G.busy, null, { timeout: 9000 }), stab = k => page.evaluate(k => { const { G, stab } = window.JINBEOP; stab(k < 0 ? G.aim.tray.find(i => !G.aim.cs.some(c => c.pt === i)) : G.aim.cs[k].pt); }, k);
     const fire = async () => { await page.click('#btnFire'); await idle(); };

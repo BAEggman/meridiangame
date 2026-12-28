@@ -161,6 +161,8 @@ const pad = () => {
       if (swap) await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), aBelow: true })), g.key);
       // 약령시 화투의 판 시작 문답은 끄고 본다: 답을 짚어야 넘어가는 창이라 A 만 눌러서는 판에 못 들어선다(문답과 컨트롤러는 hwatu/test/pad.cjs 가 본다)
       if (g.dir === 'hwatu') await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), quiz: false })), g.key);
+      // 문과 문지기는 2단으로 본다: 이름 네 칸이 놓여야 B 가 답이 된다(1단은 두 칸이라 B 자리가 비고, 그때는 아래에서 따로 본다)
+      if (g.dir === 'munjigi') await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), lvMode: 2 })), g.key);
       if (swap || await o.game()) { await page.reload(); await page.waitForSelector('.pick'); }
       ok(await enter() && await o.eval('!!ST.peek()'), P('컨트롤러만으로 판에 들어선다'));
       if (mine[g.dir]) {
@@ -201,7 +203,11 @@ const pad = () => {
         await enter(); await o.press(L); ok(await o.till('tiles() && !G.busy'), P('네 칸이 놓인다')); const said = () => o.eval('ST.peek().events.length'), k = await said();
         await page.click('#back'); await o.asks(); await o.press(no, 900); ok(await o.eval('tiles()') && await said() === k && !(await o.up()), P('남겠다고 누른 B 를 답으로 읽지 않는다'));
         await o.press(no); ok(await said() === k + 1 && !(await o.up()), P('네 칸이 놓여 있으면 B 는 그 자리의 답이다'));
-        await o.press(no, 900); ok(await o.asks(), P('그때도 길게 누르면 묻는다'));
+        await o.press(no, 900); ok(await o.asks(), P('그때도 길게 누르면 묻는다')); await o.press(yes); ok(await o.home() && await o.at(g), P('A 로 나간다'));
+        // 1단의 이름은 두 칸(왼쪽 · 오른쪽)이라 B 의 자리는 비어 있다. 그때 B 는 답이 아니라 나가는 단추다(A · B 를 바꾼 것은 munjigi/test/pad.cjs 가 본다)
+        await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), lvMode: 1 })), g.key); await page.reload(); await page.waitForSelector('.pick');
+        await enter(); await o.press(L); ok(await o.till('tiles() && !G.busy') && await o.eval('G.S.cur.names.length') === 2 && await o.takes(false), P('1단: 두 칸이 놓인다')); const k1 = await said();
+        await o.press(no); ok(await o.asks() && await said() === k1, P('1단에서 B 의 자리에 칸이 없으면 묻는다. 답으로 읽지 않는다'));
       }
       if (g.dir === 'hwalja') {
         // 푼 판은 잃을 것이 없다: 묻지 않고, 「마침」으로 남는다
