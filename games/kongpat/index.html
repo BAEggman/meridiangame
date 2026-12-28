@@ -25,7 +25,7 @@ button { font-size: calc(16 * var(--u)); color: inherit; background: none; borde
 button:focus { outline: none; }
 .keys button:focus-visible, .padon .padc { outline: calc(4 * var(--u)) solid #fff; outline-offset: calc(2 * var(--u)); box-shadow: 0 0 0 calc(7 * var(--u)) var(--blue) !important; z-index: 5; }
 kbd { font: 700 calc(10 * var(--u))/1 'Noto Sans KR', sans-serif; background: rgba(59, 28, 20, .16); border-radius: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); margin-left: calc(6 * var(--u)); }
-body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; }
+body:not(.padon) .padonly, body.padon .nopad, body:not(.keys) .keyonly { display: none !important; }
 
 /* 단추: 나무 장난감처럼 밑이 두껍다 */
 .pill, .btn, .big { display: inline-flex; align-items: center; justify-content: center; background: var(--cream); border: calc(2 * var(--u)) solid var(--ink); border-radius: calc(13 * var(--u)); box-shadow: 0 calc(3 * var(--u)) 0 var(--ink); padding: calc(7 * var(--u)) calc(13 * var(--u)); min-height: calc(36 * var(--u)); transition: transform .08s, box-shadow .08s; white-space: nowrap; }
@@ -38,7 +38,9 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .mast { position: absolute; left: 0; right: 0; top: calc(14 * var(--u)); text-align: center; pointer-events: none; }
 .mast h1 { font-size: calc(54 * var(--u)); line-height: 1.05; color: #fff; -webkit-text-stroke: calc(9 * var(--u)) var(--ink); paint-order: stroke fill; text-shadow: 0 calc(5 * var(--u)) 0 var(--ink); letter-spacing: .02em; }
 .mast .lead { display: inline-block; margin-top: calc(6 * var(--u)); color: #fff; font: 400 calc(17 * var(--u))/1.4 'Jua', sans-serif; background: rgba(59, 28, 20, .72); border-radius: calc(99 * var(--u)); padding: calc(3 * var(--u)) calc(16 * var(--u)); }
-.foot { position: absolute; left: 0; right: 0; bottom: calc(12 * var(--u)); display: grid; gap: calc(7 * var(--u)); justify-items: center; padding: 0 calc(10 * var(--u)); }
+/* 푯말은 언제나 아랫줄 위에 얹힌다: 컨트롤러를 이으면 아랫줄이 커지는데, 자리를 따로 박아 두면 단추가 푯말을 덮었다 */
+.low { position: absolute; left: 0; right: 0; bottom: calc(12 * var(--u)); display: grid; gap: calc(21 * var(--u)); pointer-events: none; } .low button, .plat { pointer-events: auto; }
+.foot { display: grid; gap: calc(7 * var(--u)); justify-items: center; padding: 0 calc(10 * var(--u)); }
 .foot .fine { color: #fff; background: rgba(59, 28, 20, .72); border-radius: calc(99 * var(--u)); padding: calc(2 * var(--u)) calc(14 * var(--u)); }
 .foot .fine:empty { display: none; }
 #nodes { list-style: none; }
@@ -56,7 +58,7 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 /* 별 하나 */
 .s1 { display: inline-block; width: calc(16 * var(--u)); height: calc(16 * var(--u)); vertical-align: calc(-2 * var(--u)); margin-right: calc(3 * var(--u)); background: var(--gold); filter: drop-shadow(0 0 calc(1 * var(--u)) var(--ink)); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
 /* 다른 놀이 셋: 못 박은 나무판 */
-#ways { position: absolute; left: calc(16 * var(--u)); bottom: calc(76 * var(--u)); display: flex; gap: calc(10 * var(--u)); }
+#ways { justify-self: start; margin-left: calc(16 * var(--u)); display: flex; gap: calc(10 * var(--u)); }
 .way { position: relative; width: calc(132 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u)); background: linear-gradient(#f6cf93, #e2a75f); border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(17 * var(--u)); box-shadow: 0 calc(5 * var(--u)) 0 var(--ink); display: grid; justify-items: center; font-size: calc(18 * var(--u)); line-height: 1.15; transition: transform .12s; }
 .way::before, .way::after { content: ''; position: absolute; top: calc(8 * var(--u)); width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: #7c4a22; }
 .way::before { left: calc(8 * var(--u)); } .way::after { right: calc(8 * var(--u)); }
@@ -65,9 +67,11 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .way b { font-weight: 400; white-space: nowrap; }
 .way span { margin-top: calc(4 * var(--u)); font-size: calc(13.5 * var(--u)); background: rgba(59, 28, 20, .82); color: #fff; border-radius: calc(99 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); white-space: nowrap; }
 .way.hot span { background: var(--red); }
+.way kbd { position: absolute; z-index: 1; right: calc(-9 * var(--u)); top: calc(-11 * var(--u)); margin: 0; min-width: calc(28 * var(--u)); font-size: calc(16 * var(--u)); padding: calc(6 * var(--u)) 0; text-align: center; border-radius: calc(10 * var(--u)); background: var(--ink); color: #fff; }
 
 /* 머리줄 */
 #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)) 0; pointer-events: none; }
+#hud .btn { position: relative; } #hud kbd { position: absolute; right: calc(-5 * var(--u)); bottom: calc(-11 * var(--u)); margin: 0; padding: calc(3 * var(--u)) calc(6 * var(--u)); background: var(--ink); color: #fff; }      /* 자리를 안 차지하게 모서리에 얹는다: 환자 판은 머리줄이 꽉 찬다 */
 #hud button { pointer-events: auto; }
 #hud .sp { flex: 1; }
 .gauge, .chip { display: flex; align-items: center; gap: calc(7 * var(--u)); background: var(--cream); border: calc(2 * var(--u)) solid var(--ink); border-radius: calc(13 * var(--u)); box-shadow: 0 calc(3 * var(--u)) 0 var(--ink); padding: 0 calc(11 * var(--u)) 0 calc(7 * var(--u)); height: calc(38 * var(--u)); font-size: calc(18 * var(--u)); white-space: nowrap; }
@@ -323,7 +327,7 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 /* 눕힌 휴대폰: 낮다 */
 @media (max-height: 469px) {
   .mast h1 { font-size: calc(34 * var(--u)); -webkit-text-stroke-width: calc(7 * var(--u)); } .mast { top: calc(6 * var(--u)); } .mast .lead { font-size: calc(13 * var(--u)); margin-top: calc(2 * var(--u)); }
-  .foot { bottom: calc(6 * var(--u)); gap: calc(4 * var(--u)); } .pill { padding: calc(4 * var(--u)) calc(10 * var(--u)); min-height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); }
+  .low { bottom: calc(6 * var(--u)); gap: calc(6 * var(--u)); } .foot { gap: calc(4 * var(--u)); } #dualNote { display: none; } .pill { padding: calc(4 * var(--u)) calc(10 * var(--u)); min-height: calc(32 * var(--u)); font-size: calc(14 * var(--u)); }
   .node { width: calc(46 * var(--u)); height: calc(46 * var(--u)); left: calc(-23 * var(--u)); top: calc(-23 * var(--u)); font-size: calc(21 * var(--u)); } .nm { top: calc(25 * var(--u)); font-size: calc(12 * var(--u)); } .st { top: calc(45 * var(--u)); } .st i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
   #nodes li[data-n="1"] .nm { top: calc(-45 * var(--u)); transform: translateX(-46%); } #nodes li[data-n="1"] .st { top: calc(-58 * var(--u)); } #nodes li[data-n="8"] .nm { transform: translateX(-62%); } #nodes li[data-n="8"] .st { transform: translateX(-62%); } #nodes li[data-n="2"] .nm { transform: translateX(-42%); }
   #nodes li:nth-child(n+5):nth-child(-n+7) .nm { left: calc(28 * var(--u)); top: calc(-19 * var(--u)); transform: none; } #nodes li:nth-child(n+5):nth-child(-n+7) .st { left: calc(30 * var(--u)); top: calc(2 * var(--u)); transform: none; }
@@ -333,7 +337,7 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   .hb { width: calc(54 * var(--u)); height: calc(54 * var(--u)); font-size: calc(10 * var(--u)); } .hb img { width: calc(32 * var(--u)); height: calc(32 * var(--u)); } #horms { bottom: calc(8 * var(--u)); right: calc(6 * var(--u)); gap: calc(7 * var(--u)); } #toast { top: calc(40 * var(--u)); } .ts { font-size: calc(15 * var(--u)); } .banner { font-size: calc(44 * var(--u)); }
   #ovBody { padding: calc(12 * var(--u)) calc(16 * var(--u)); } #ovBody h2 { font-size: calc(23 * var(--u)); } .card { width: calc(168 * var(--u)); } .card img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .stars i { width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
   .row.end { margin: calc(8 * var(--u)) calc(-16 * var(--u)) calc(-12 * var(--u)); padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u)); bottom: calc(-12 * var(--u)); }
-  #ways { left: calc(8 * var(--u)); bottom: calc(44 * var(--u)); gap: calc(6 * var(--u)); } .way { width: calc(96 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); font-size: calc(13.5 * var(--u)); border-radius: calc(13 * var(--u)); } .way img { width: calc(44 * var(--u)); height: calc(44 * var(--u)); } .way span { font-size: calc(11 * var(--u)); padding: calc(1 * var(--u)) calc(7 * var(--u)); margin-top: calc(2 * var(--u)); } .way::before, .way::after { width: calc(5 * var(--u)); height: calc(5 * var(--u)); top: calc(5 * var(--u)); }
+  #ways { margin-left: calc(8 * var(--u)); gap: calc(6 * var(--u)); } .way { width: calc(96 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); font-size: calc(13.5 * var(--u)); border-radius: calc(13 * var(--u)); } .way img { width: calc(44 * var(--u)); height: calc(44 * var(--u)); } .way span { font-size: calc(11 * var(--u)); padding: calc(1 * var(--u)) calc(7 * var(--u)); margin-top: calc(2 * var(--u)); } .way::before, .way::after { width: calc(5 * var(--u)); height: calc(5 * var(--u)); top: calc(5 * var(--u)); }
   .gauge.vital > i { width: calc(104 * var(--u)); } .gauge.face img { width: calc(36 * var(--u)); height: calc(36 * var(--u)); } .boat i { width: calc(60 * var(--u)); height: calc(8 * var(--u)); }
   .ask > img { width: calc(84 * var(--u)); height: calc(84 * var(--u)); } .ask h2 { font-size: calc(20 * var(--u)) !important; } .duo { margin: calc(8 * var(--u)) 0 calc(2 * var(--u)); } .thing { width: calc(126 * var(--u)); height: calc(128 * var(--u)); font-size: calc(17 * var(--u)); } .thing img { width: calc(78 * var(--u)); height: calc(78 * var(--u)); } .duo button { width: calc(92 * var(--u)); height: calc(92 * var(--u)); font-size: calc(17 * var(--u)); }
   .ward { grid-template-columns: repeat(3, calc(190 * var(--u))); gap: calc(8 * var(--u)); } .bed { grid-template-columns: calc(62 * var(--u)) 1fr; padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)); } .bed img { width: calc(62 * var(--u)); height: calc(62 * var(--u)); } .bed b { font-size: calc(15 * var(--u)); } .bed em { font-size: calc(12.5 * var(--u)); } .st3 i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
@@ -342,13 +346,13 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 /* 세운 휴대폰: 좁다 */
 @media (max-width: 759px) and (min-height: 470px) {
   .mast { top: 5vh; } .mast h1 { font-size: calc(46 * var(--u)); } .node { width: calc(48 * var(--u)); height: calc(48 * var(--u)); left: calc(-24 * var(--u)); top: calc(-24 * var(--u)); font-size: calc(22 * var(--u)); } .nm { font-size: calc(12.5 * var(--u)); top: calc(27 * var(--u)); padding: calc(1 * var(--u)) calc(6 * var(--u)); } .st { top: calc(48 * var(--u)); } .st i { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
-  .foot { bottom: 3vh; } #nodes li[data-n="1"] .nm { top: calc(-50 * var(--u)); transform: translateX(-50%); } #nodes li[data-n="1"] .st { top: calc(-65 * var(--u)); }
+  .low { bottom: 3vh; gap: calc(18 * var(--u)); } #dualNote { display: none; } #nodes li[data-n="1"] .nm { top: calc(-50 * var(--u)); transform: translateX(-50%); } #nodes li[data-n="1"] .st { top: calc(-65 * var(--u)); }
   .gauge.salt em span { display: none; } .sk u { width: calc(12 * var(--u)); height: calc(12 * var(--u)); } .sk u::before { width: calc(4 * var(--u)); height: calc(4 * var(--u)); }
   #hud { flex-wrap: wrap; gap: calc(6 * var(--u)); padding: calc(7 * var(--u)) calc(7 * var(--u)) 0; } .gauge, .chip, #hud .btn { height: calc(36 * var(--u)); min-height: calc(36 * var(--u)); font-size: calc(16 * var(--u)); } #hud .btn { padding: 0 calc(8 * var(--u)); } .gauge > i { width: calc(84 * var(--u)); } #gold { min-width: calc(70 * var(--u)); font-size: calc(18 * var(--u)); } .gauge.salt > i { width: calc(44 * var(--u)); } .gauge.salt span { min-width: calc(36 * var(--u)); }
   .tag { font-size: calc(13 * var(--u)); padding: 0 calc(7 * var(--u)); box-shadow: 0 calc(2 * var(--u)) 0 var(--ink); } #toast { top: auto; bottom: calc(146 * var(--u)); } .ts { font-size: calc(16 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .banner { font-size: calc(46 * var(--u)); -webkit-text-stroke-width: calc(8 * var(--u)); }
   .ri { width: calc(70 * var(--u)); height: calc(70 * var(--u)); margin: calc(-35 * var(--u)) 0 0 calc(-35 * var(--u)); } .ri img { width: calc(42 * var(--u)); height: calc(42 * var(--u)); } .say { font-size: calc(12 * var(--u)); } .say img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
   #ovBody { padding: calc(16 * var(--u)) calc(14 * var(--u)); min-width: 0; } .card { width: calc(152 * var(--u)); } .opt { width: calc(132 * var(--u)); } #tut p { font-size: calc(16 * var(--u)); white-space: normal; width: calc(190 * var(--u)); } #horms { bottom: calc(14 * var(--u)); right: auto; left: calc(8 * var(--u)); gap: calc(7 * var(--u)); flex-direction: row; } .hb { width: calc(63 * var(--u)); height: calc(66 * var(--u)); } .row.end { margin: calc(10 * var(--u)) calc(-14 * var(--u)) calc(-16 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); bottom: calc(-16 * var(--u)); }
-  #ways { left: 0; right: 0; bottom: calc(3vh + calc(122 * var(--u))); justify-content: center; gap: calc(7 * var(--u)); } .way { width: calc(114 * var(--u)); font-size: calc(16 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(7 * var(--u)); } .way img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .way span { font-size: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); }
+  #ways { justify-self: center; margin: 0; gap: calc(7 * var(--u)); } .way { width: calc(114 * var(--u)); font-size: calc(16 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(7 * var(--u)); } .way img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .way span { font-size: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); }
   .gauge.vital { order: 9; } .gauge.vital > i { width: calc(172 * var(--u)); } .gauge.face img { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
   .ask { gap: calc(8 * var(--u)); } .ask > img { width: calc(88 * var(--u)); height: calc(88 * var(--u)); } .ask h2 { font-size: calc(19 * var(--u)) !important; } .ask .talk { padding: calc(7 * var(--u)) calc(12 * var(--u)); } .duo { gap: calc(8 * var(--u)); } .thing { width: calc(126 * var(--u)); height: calc(146 * var(--u)); font-size: calc(18 * var(--u)); } .thing img { width: calc(88 * var(--u)); height: calc(88 * var(--u)); } .duo button { width: calc(88 * var(--u)); height: calc(88 * var(--u)); font-size: calc(17 * var(--u)); } .duo i { border-width: calc(13 * var(--u)); } .duo .up i { border-bottom-width: calc(18 * var(--u)); } .duo .down i { border-top-width: calc(18 * var(--u)); }
   .ward { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); } .bed { grid-template-columns: calc(58 * var(--u)) 1fr; padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u)); } .bed img { width: calc(58 * var(--u)); height: calc(58 * var(--u)); } .bed b { font-size: calc(14.5 * var(--u)); padding-left: calc(4 * var(--u)); } .bed em { padding-left: calc(4 * var(--u)); } .st3 { padding-left: calc(3 * var(--u)); } .st3 i { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
@@ -364,10 +368,11 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   <section id="scrTitle">
     <header class="mast"><h1>콩팥 수비대</h1><p class="lead">떠내려가는 것을 건져 핏줄로 돌려보내세요</p></header>
     <ol id="nodes" aria-label="판 고르기"></ol>
+    <div class="low">
     <nav id="ways" aria-label="다른 놀이">
-      <button class="way" data-act="ward" data-k="ward"><img alt=""><b>환자 돌보기</b><span></span></button>
-      <button class="way" data-act="rush" data-k="rush"><img alt=""><b>끝없이 버티기</b><span></span></button>
-      <button class="way" data-act="grow" data-k="grow"><img alt=""><b>수송체 키우기</b><span></span></button>
+      <button class="way" data-act="ward" data-k="ward"><img alt=""><b>환자 돌보기</b><span></span><kbd class="padonly">Y</kbd></button>
+      <button class="way" data-act="rush" data-k="rush"><img alt=""><b>끝없이 버티기</b><span></span><kbd class="padonly">X</kbd></button>
+      <button class="way" data-act="grow" data-k="grow"><img alt=""><b>수송체 키우기</b><span></span><kbd class="padonly">R</kbd></button>
     </nav>
     <footer class="foot">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">수송체 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
@@ -375,6 +380,7 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
       <p class="fine" id="dualNote" hidden></p>
       <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
     </footer>
+    </div>
   </section>
 
   <section id="scrGame" hidden>
@@ -390,9 +396,9 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
       <div class="gauge vital" id="vital" role="meter" hidden><em></em><i><u></u><b></b></i><span></span></div>
       <div class="gauge salt" id="salt" hidden><em>속질<span> 소금</span></em><i><b></b></i><span></span></div>
       <span class="sp"></span>
-      <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기">×1</button>
-      <button class="btn" data-act="pause" data-k="pause" aria-label="멈춤">❚❚</button>
-      <button class="btn" data-act="book" data-k="hbook">도감</button>
+      <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기"><span>×1</span><kbd class="padonly">Y</kbd></button>
+      <button class="btn" data-act="pause" data-k="pause" aria-label="멈춤">❚❚<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">−</kbd></button>
       <button class="btn" data-act="quit" data-k="quit">그만</button>
     </header>
     <div id="call" hidden></div>
@@ -6937,7 +6943,7 @@ function music() { if (db.sound && db.music && !JU.fast) { if (!JU.bed.on) JU.be
 
 // ---------- 첫 화면 ----------
 function title() {
-  if (G.S) leave(); document.body.dataset.at = 'title'; $('scrTitle').hidden = false; $('scrGame').hidden = true;
+  if (G.S) leave(); G.trail = null; document.body.dataset.at = 'title'; $('scrTitle').hidden = false; $('scrGame').hidden = true;
   const tall = st.h > st.w * 1.05; if (G.M && G.M.tall !== tall) { G.M.free(); G.M = null; } if (!G.M) G.M = WORLD.atlas(st, tall); const M = G.M; st.scene.background.set('#a64a4a'); st.shade(M.box.x0, M.box.x1, M.box.z0, M.box.z1); st.tilt = 58;
   const next = STAGES.find(s => !db.stars[s.id]) || STAGES[STAGES.length - 1];
   $('nodes').innerHTML = STAGES.map(s => { const n = db.stars[s.id] || 0; return `<li data-n="${s.id}"><button class="node${s === next ? ' next' : ''}${n ? ' done' : ''}" data-act="stage" data-id="${s.id}" data-k="n${s.id}" aria-label="${esc(`${s.id}번째 판 ${s.n} · 별 ${n}개`)}"><b>${s.id}</b>${db.blind[s.id] ? '<u title="이름표 없이 깸"></u>' : ''}</button><span class="nm">${esc(s.n)}</span><span class="st" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('');
@@ -6949,14 +6955,15 @@ function toggles() {
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); document.querySelectorAll('[data-act="music"]').forEach(b => { b.textContent = db.music ? '음악 켬' : '음악 끔'; });
   $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; PD.note && PD.note();
 }
-function padNote(s) { const el = $('padNote'); if (!el) return; el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · 방향으로 자리 고르기 · X 물결 부르기 · Y 빠르기 · ZL ZR 호르몬 · + 멈춤` : ''; }
+function padNote(s) { const el = $('padNote'); if (!el) return; el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · 방향으로 고르기` : ''; }
 
 // ---------- 창 ----------
 function ov(id, html, done) { closeRing(); aimOff(); G.ovId = id; G.ovDone = done || null; $('ovBody').className = 'v-' + id; $('ovBody').innerHTML = html; $('ov').hidden = false; $('ovBody').scrollTop = 0; JU.enter($('ovBox'), { y: 18 }); PD.sync(); }
+const ovBack = () => G.ovId === 'case' ? ward() : ovClose();      // 환자 하나를 보다가 물러서면 환자 목록으로
 function ovClose() { const f = G.ovDone; $('ov').hidden = true; G.ovId = ''; G.ovDone = null; if (f) f(); PD.sync(); }
 const card = id => `<li class="card"><img src="${IMG[id]}" alt=""><div><b>${chem(T[id].n)}</b><em>${esc(homeOf(id))}</em><p>${chem(T[id].does)}</p></div></li>`;
 function intro(id) {
-  const s = STAGES[id - 1], h = (s.horm || []).filter(x => !STAGES.slice(0, id - 1).some(p => (p.horm || []).includes(x)));
+  G.seat = ''; const s = STAGES[id - 1], h = (s.horm || []).filter(x => !STAGES.slice(0, id - 1).some(p => (p.horm || []).includes(x)));
   ov('intro', `<p class="over">${id}번째 판</p><h2>${esc(s.n)}</h2><p class="lead">${chem(s.lead)}</p>${s.fresh.length || h.length ? `<h3>새로 나오는 ${[s.fresh.length && '수송체', h.length && '호르몬'].filter(Boolean).join(' · ')}</h3><ul class="cards${s.fresh.length + h.length > 4 ? ' many' : ''}">${s.fresh.map(card).join('')}${h.map(x => `<li class="card horm"><img src="${IMG['h:' + x]}" alt=""><div><b>${esc(HORM[x].n)}</b><p>${chem(HORM[x].does)}</p></div></li>`).join('')}</ul>` : ''}
     <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button><button class="btn" data-act="goBlind" data-id="${id}" data-k="blind">이름표 가리고 시작</button><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
 }
@@ -6964,7 +6971,7 @@ function intro(id) {
 function faces(ids) { const need = (ids || PATIENTS.map(p => p.who)).flatMap(id => ids ? [[id, 0]] : [[id, 0], [id, 1]]).filter(([id, ok]) => !IMG['p:' + id + (ok ? '+' : '')]); if (need.length) Object.assign(IMG, WORLD.shots(st, need.map(([id, ok]) => ['p:' + id + (ok ? '+' : ''), [[PROPS.patient(id, !!ok)]], [-.12, .7, 4.3]]), 220)); return false; }
 const starRow = n => `<span class="st3" aria-label="별 ${n}개">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 function ward() {
-  faces(); if (G.S) title(); ov('ward', `<h2>환자 돌보기</h2><p class="lead">이 몸에서는 무엇을 늘리고 무엇을 줄일까요?</p><ul class="ward">${PATIENTS.map(p => { const n = db.stars[p.id] || 0; return `<li><button class="bed${n ? ' done' : ''}" data-act="case" data-id="${p.id}" data-k="${p.id}"><img src="${who(n, p.who)}" alt=""><b>${esc(p.n)}</b><em>${n ? esc(p.state) : '?'}</em>${starRow(n)}</button></li>`; }).join('')}</ul><div class="row end"><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
+  faces(); G.seat = 'ward'; if (G.S) title(); ov('ward', `<h2>환자 돌보기</h2><p class="lead">이 몸에서는 무엇을 늘리고 무엇을 줄일까요?</p><ul class="ward">${PATIENTS.map(p => { const n = db.stars[p.id] || 0; return `<li><button class="bed${n ? ' done' : ''}" data-act="case" data-id="${p.id}" data-k="${p.id}"><img src="${who(n, p.who)}" alt=""><b>${esc(p.n)}</b><em>${n ? esc(p.state) : '?'}</em>${starRow(n)}</button></li>`; }).join('')}</ul><div class="row end"><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
 }
 // 먼저 해 보면 좋은 판
 const FIRST = { c1: [2, 6], c2: [6, 5], c3: [3, 5], c4: [2, 5], c5: [3, 5], c6: [1, 6] };
@@ -6978,16 +6985,16 @@ function caseIntro(id) {
 const ASKS = {}; [...PATIENTS, ...STAGES].forEach(p => (p.asks || []).forEach(a => { ASKS[a.key] = { ask: a, state: p.state }; }));
 const weakest = n => Object.keys(db.miss).filter(k => db.miss[k] >= .5).sort((a, b) => db.miss[b] - db.miss[a]).map(k => T[k] ? { id: k } : k.startsWith('h:') && HORM[k.slice(2)] ? { horm: k.slice(2) } : k.startsWith('d:') && DRUG[k.slice(2)] ? { drug: k.slice(2) } : ASKS[k]).filter(Boolean).slice(0, n);
 function rush() {
-  const w = weakest(6); ov('rush', `<img class="mug" src="${IMG.raft}" alt=""><h2>끝없이 버티기</h2><p class="lead">콩팥 전체에 물결이 끝없이 밀려오고 갈수록 세집니다. 틀렸던 짝이 더 자주 나옵니다.<br>다섯째 물결부터는 낡은 수송체가 빠져 다시 세워야 합니다.</p><p class="best">최고 기록 <b>${db.best || 0}</b></p>${w.length ? `<h3>요즘 틀린 짝</h3><ul class="wrongs">${w.map(wrongLine).join('')}</ul>` : ''}
+  const w = weakest(6); G.seat = 'rush'; ov('rush', `<img class="mug" src="${IMG.raft}" alt=""><h2>끝없이 버티기</h2><p class="lead">콩팥 전체에 물결이 끝없이 밀려오고 갈수록 세집니다. 틀렸던 짝이 더 자주 나옵니다.<br>다섯째 물결부터는 낡은 수송체가 빠져 다시 세워야 합니다.</p><p class="best">최고 기록 <b>${db.best || 0}</b></p>${w.length ? `<h3>요즘 틀린 짝</h3><ul class="wrongs">${w.map(wrongLine).join('')}</ul>` : ''}
     <div class="row end"><button class="big" data-act="go" data-id="x" data-k="go">시작</button><button class="btn" data-act="goBlind" data-id="x" data-k="blind">이름표 가리고 시작</button><button class="btn" data-act="close" data-k="close">뒤로</button></div>`);
 }
 function grow() {
-  const left = purse(); ov('grow', `<h2>수송체 키우기</h2><p class="lead">판에서 모은 별로 키웁니다. 어느 판에서나 효과가 있습니다.</p><p class="best">쓸 수 있는 별 <i class="s1"></i><b>${left}</b></p><ul class="grow">${Object.entries(PERK).map(([k, p]) => { const n = db.perk[k] || 0, c = COST[n]; return `<li><img src="${IMG[p.img]}" alt=""><div><b>${esc(p.n)}</b><span>${esc(p.does[0])} <u>${n ? esc(p.does[1][n - 1]) : p.base || '그대로'}</u>${n < 3 ? ` → ${esc(p.does[1][n])}` : ''}</span><em>${chem(p.tip)}</em></div><span class="lv" aria-label="${n}단">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>${n < 3 ? `<button class="btn${left < c ? ' poor' : ''}" data-act="buy" data-id="${k}" data-k="b${k}" aria-label="${esc(p.n)} 키우기 별 ${c}개"><i class="s1"></i>${c}</button>` : '<span class="btn full">끝</span>'}</li>`; }).join('')}</ul>
+  const left = purse(); G.seat = 'grow'; ov('grow', `<h2>수송체 키우기</h2><p class="lead">판에서 모은 별로 키웁니다. 어느 판에서나 효과가 있습니다.</p><p class="best">쓸 수 있는 별 <i class="s1"></i><b>${left}</b></p><ul class="grow">${Object.entries(PERK).map(([k, p]) => { const n = db.perk[k] || 0, c = COST[n]; return `<li><img src="${IMG[p.img]}" alt=""><div><b>${esc(p.n)}</b><span>${esc(p.does[0])} <u>${n ? esc(p.does[1][n - 1]) : p.base || '그대로'}</u>${n < 3 ? ` → ${esc(p.does[1][n])}` : ''}</span><em>${chem(p.tip)}</em></div><span class="lv" aria-label="${n}단">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>${n < 3 ? `<button class="btn${left < c ? ' poor' : ''}" data-act="buy" data-id="${k}" data-k="b${k}" aria-label="${esc(p.n)} 키우기 별 ${c}개"><i class="s1"></i>${c}</button>` : '<span class="btn full">끝</span>'}</li>`; }).join('')}</ul>
     <div class="row end"><button class="big" data-act="close" data-k="close">닫기</button><button class="btn" data-act="refund" data-k="refund"${spent() ? '' : ' disabled'}>다시 나누기</button></div>`, title);
 }
 function buy(k) { const n = db.perk[k] || 0; if (n >= 3) return; if (purse() < COST[n]) { snd('clack', { g: .3 }); feel('deny'); return JU.shake($('ovBox'), {}); } db.perk[k] = n + 1; save(); snd('run', { notes: [5, 9, 12, 16], g: .16 }); feel('good'); grow(); const b = document.querySelector(`#ovBody [data-k="b${k}"]`); if (b) b.focus(); PD.sync(); }
 const GUIDE = [['na', '물길로 떠내려오는 짐을 건져 핏줄로 돌려보냅니다. 튜브를 낀 짐이 오줌으로 새면 체액이 줄어듭니다.'], ['sglt2', '물길 쪽 벽은 관강막입니다. 짐을 건져 들이는 수송체를 세웁니다. 짝이 다 모여야 건집니다.'], ['pump', '핏줄 쪽 벽은 기저외측막입니다. 방에 쌓인 짐을 핏줄로 내보내는 수송체를 세웁니다. 없으면 방이 꽉 차서 앞쪽이 멈춥니다.'], ['nkcc2', '구간마다 맞는 수송체가 다릅니다. 틀리면 튕겨 나오고 값의 일부를 잃습니다.'], ['drug', '이뇨제는 정해진 수송체만 잠급니다. 물결이 오기 전에 방패를 씌우고, 잠기면 두드려 풉니다.'], ['raft', '큰 뗏목은 짐을 가득 싣고 천천히 옵니다. 맞는 수송체 여럿이 붙어야 다 건집니다.'], ['p:c4', '환자 돌보기에서는 바늘을 초록 칸에 넣어야 합니다. 무엇을 늘리고 줄일지 물결마다 고릅니다.']];
-const how = () => faces() || ov('how', `<h2>놀이법</h2><ol class="guide">${GUIDE.map(([k, t]) => `<li><img src="${IMG[k] || IMG['i:' + k]}" alt=""><p>${chem(t)}</p></li>`).join('')}</ol><p class="fine">자판: 화살표로 자리 옮기기 · Enter 고르기 · 숫자 1 ~ 8 수송체 · Space 물결 부르기 · F 빠르기 · P 멈춤 · Esc 뒤로</p><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
+const how = () => faces() || ov('how', `<h2>놀이법</h2><ol class="guide">${GUIDE.map(([k, t]) => `<li><img src="${IMG[k] || IMG['i:' + k]}" alt=""><p>${chem(t)}</p></li>`).join('')}</ol><p class="fine padonly">컨트롤러: 방향으로 고르기 · A 누르기 · B 뒤로 · X 물결 부르기 · Y 빠르기 · ZL ZR 호르몬 · + 멈춤 · − 도감</p><p class="fine nopad">자판: 화살표로 자리 옮기기 · Enter 고르기 · 숫자 1 ~ 8 수송체 · Space 물결 부르기 · F 빠르기 · P 멈춤 · Esc 뒤로</p><div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 const BOOK = [['p1', [], ['pump', 'glut', 'oat'], '안지오텐신 II'], ['p2', [], ['pump', 'glut', 'oat'], '안지오텐신 II'], ['dl', [], [], ''], ['tal', [], ['pump', 'clc'], ''], ['dct', [], ['pump'], 'PTH'], ['pc', [], ['pump', 'aqp34'], '알도스테론 · ADH'], ['ia', [], ['ae'], ''], ['ib', [], ['hatp'], '']];
 const AP = { p1: ['sglt2', 'nhe3', 'napi', 'aqp1'], p2: ['sglt1', 'nhe3', 'napi', 'aqp1'], dl: ['aqp1'], tal: ['nkcc2', 'romk'], dct: ['ncc'], pc: ['enac', 'romk', 'aqp2'], ia: ['hatp', 'hkatp'], ib: ['ae'] }, DR = { p1: 'SGLT2 억제제', tal: '푸로세미드', dct: '티아지드', pc: '아밀로라이드' };
 // 서로 거꾸로인 것
@@ -7000,7 +7007,7 @@ function book() {
 // ---------- 판 ----------
 function start(id, blind) {
   $('ov').hidden = true; G.ovId = ''; G.ovDone = null; if (G.S) leave(); if (G.M) { G.M.free(); G.M = null; }
-  faces(); const seed = Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6), s = DATA.stageOf(id, db.miss, CORE.rng(seed)); Object.assign(G, { stage: s, S: CORE.game(s, { seed, perk: db.perk }), sick: s.vital ? s : null, inside: false, openT: .9, callAfter: false, worn: [], told: {}, pause: false, slow: 1, ring: null, aim: '', blind: !!blind, asked: 0, off: {}, wrong: [], t0: performance.now(), coinN: 0, leakAt: {}, tut: s.id === 1 && !db.tut ? 0 : -1, ended: false, why: {} });
+  faces(); const seed = Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6), s = DATA.stageOf(id, db.miss, CORE.rng(seed)); Object.assign(G, { stage: s, S: CORE.game(s, { seed, perk: db.perk }), sick: s.vital ? s : null, inside: false, trail: null, openT: .9, callAfter: false, worn: [], told: {}, pause: false, slow: 1, ring: null, aim: '', blind: !!blind, asked: 0, off: {}, wrong: [], t0: performance.now(), coinN: 0, leakAt: {}, tut: s.id === 1 && !db.tut ? 0 : -1, ended: false, why: {} });
   document.body.dataset.at = 'game'; $('scrTitle').hidden = true; $('scrGame').hidden = false; $('toast').innerHTML = ''; st.scene.background.set('#8e3f3c'); st.tilt = 54;
   world(); hormBtns(); $('salt').hidden = !s.salt || !!s.vital; $('hold').hidden = true; const hp = $('hp'), V = s.vital; hp.querySelector('img').src = V ? IMG['p:' + s.who] : IMG['i:h2o']; hp.classList.toggle('face', !!V); hp.setAttribute('aria-label', V ? '기력' : '체액'); $('vital').hidden = !V;
   if (V) { const e = $('vital'), pc = v => (v - V.min) / (V.max - V.min) * 100; e.querySelector('em').textContent = V.n; e.querySelector('u').style.cssText = `left:${pc(V.lo)}%;right:${100 - pc(V.hi)}%`; e.setAttribute('aria-label', V.n); }
@@ -7028,7 +7035,7 @@ function layout() {
     // 물결 단추는 물길의 첫머리에. 세운 화면은 거기에 자리가 없어 엄지가 닿는 아래 구석에 둔다(호르몬 단추의 맞은쪽)
     const low = tall && st.w < 760, p = tall ? { x: low ? st.w - 50 * u : 52 * u, y: st.h - 58 * u } : px(W.start.x, .3, W.start.z * kz), c = $('call'); c.style.left = Math.max(44 * u, p.x) + 'px'; c.style.top = p.y + 'px'; c.classList.toggle('flip', low); if (G.ring) openRing(G.ring.i, true);
   } else if (G.M) {
-    const wide = st.h <= st.w * 1.05; if (G.M.tall === wide) return title(); const B = G.M.box; st.look(st.fit(B, wide ? { t: 96 * u, b: 96 * u, l: 10, r: 10 } : { t: 142 * u, b: st.h - $('ways').getBoundingClientRect().top + 18 * u, l: 6, r: 6 }));
+    const wide = st.h <= st.w * 1.05; if (G.M.tall === wide) return title(); const B = G.M.box, low = st.h - document.querySelector('.foot').getBoundingClientRect().top; st.look(st.fit(B, wide ? { t: 96 * u, b: low + 41 * u, l: 10, r: 10 } : { t: 142 * u, b: st.h - $('ways').getBoundingClientRect().top + 18 * u, l: 6, r: 6 }));
     G.M.node.forEach((n, i) => { const p = px(n[0], .3, n[1]), e = $('nodes').children[i]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; });
   }
 }
@@ -7218,30 +7225,45 @@ const ACT = {
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); music(); }, music: () => { db.music = !db.music; save(); toggles(); music(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   sock: (b, e) => { if (G.ended) return; let i = +b.dataset.i; if (e && e.detail && e.clientX) { let d = 1e9; G.W.socks.forEach((s, j) => { const q = Math.hypot(s.px.x - e.clientX, s.px.y - e.clientY); if (q < d) { d = q; i = j; } }); } if (G.ring && G.ring.i === i) closeRing(); else openRing(i); }, pick: b => pick(b.dataset.id), upgrade: () => { const s = G.W.socks[G.ring.i]; if (G.S.upgrade(s.ci, s.side, s.si)) closeRing(); else { snd('clack', { g: .3 }); feel('deny'); toast('코인이 모자랍니다', 'bad', 1200); } }, sell: () => { const s = G.W.socks[G.ring.i]; G.S.sell(s.ci, s.side, s.si); closeRing(); },
   horm: b => aim(b.dataset.h), aim: b => cast(+b.dataset.ci), guard: b => guard(b.dataset.id, b.dataset.d), call: callWave,
-  speed: () => { G.speed = G.speed === 1 ? 2 : 1; document.querySelector('[data-act="speed"]').textContent = '×' + G.speed; snd('tick', { g: .1 }); }, pause: () => { G.pause = !G.pause; $('hold').hidden = !G.pause; closeRing(); PD.sync(); },
+  speed: () => { G.speed = G.speed === 1 ? 2 : 1; document.querySelector('[data-act="speed"] span').textContent = '×' + G.speed; snd('tick', { g: .1 }); }, pause: () => { G.pause = !G.pause; $('hold').hidden = !G.pause; closeRing(); PD.sync(); },
   quit: () => { if (G.ended || !ST.open()) { ST.end('quit'); return title(); } ov('quit', '<h2>판을 그만둘까요?</h2><p class="lead">이 판의 별은 남지 않습니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">이어 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); }, quitOk: () => { ST.end('quit'); $('ov').hidden = true; G.ovId = ''; title(); },
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b || b.disabled) return; JU.unlock(); music(); if (!['sock', 'pick', 'upgrade', 'sell', 'horm', 'aim', 'call', 'speed', 'guard', 'rx', 'buy'].includes(b.dataset.act)) { snd('wood', { g: .22 }); feel('tap'); } const f = ACT[b.dataset.act]; if (f) f(b, e); });
 $('shade').addEventListener('pointerdown', () => closeRing());
 $('scrGame').addEventListener('pointerdown', e => { JU.unlock(); if (G.aim && !e.target.closest('button')) aimOff(); });
-// 자판: 화살표는 그쪽에 있는 가장 가까운 단추로
+// 자판 화살표 · 컨트롤러 방향: 그쪽에 보이는 가장 가까운 단추로
 const rootEl = () => !$('ov').hidden ? $('ovBody') : !G.S ? $('scrTitle') : G.pause ? $('hold') : G.ring ? $('ring') : G.aim ? $('aims') : $('scrGame');
-function step(dx, dy) { const ls = [...rootEl().querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent), cur = ls.includes(document.activeElement) ? document.activeElement : null; if (!ls.length) return; if (!cur) return ls[0].focus(); const m = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = m(cur); let best = null, bs = 1e9; for (const e of ls) { if (e === cur) continue; const [a, b] = m(e), f = (a - x) * dx + (b - y) * dy, s = Math.abs((a - x) * dy) + Math.abs((b - y) * dx); if (f < 6) continue; const k = f + s * 2.2; if (k < bs) { bs = k; best = e; } } if (best) best.focus(); }
+// 첫 화면에서 처음 짚는 곳: 방금 열었던 푯말, 아니면 다음 판
+const seatOf = ls => ls.find(e => nameOf(e) === G.seat) || ls.find(e => e.classList.contains('next')) || ls[0];
+const zoneOf = e => e.closest('#hud') ? 'hud' : e.closest('#horms') ? 'horm' : e.closest('#call') ? 'call' : e.closest('#socks') ? 'socks' : e.closest('#ways') ? 'ways' : e.closest('.foot') ? 'foot' : '', nameOf = e => e.id || e.dataset.k, buttons = () => [...rootEl().querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent);
+/* d 1 왼 · 2 오 · 3 위 · 4 아래. 줄 단위로 옮기면(pad.js 의 보통 방식) 구불구불한 지도와 둥근 고르기에서 눈앞의 단추를 건너뛴다:
+   1번 판에서 아래를 누르면 바로 밑의 푯말이 아니라 오른쪽 끝 5번으로 갔다(2026-12-28 사용자). 갔다가 반대로 누르면 떠난 단추로 돌아온다. */
+function toward(cur, d) {
+  const dx = [0, -1, 1, 0, 0][d], dy = [0, 0, 0, -1, 1][d], ls = buttons(), box = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width / 2, h: r.height / 2 }; }, p = box(cur), z = zoneOf(cur), from = G.trail; let best = null, bs = Infinity;
+  if (from && from.to === nameOf(cur) && from.d === [0, 2, 1, 4, 3][d]) best = ls.find(e => nameOf(e) === from.at) || null;
+  if (!best) for (const e of ls) {
+    if (e === cur) continue; const q = box(e), f = (q.x - p.x) * dx + (q.y - p.y) * dy, s = dx ? Math.abs(q.y - p.y) : Math.abs(q.x - p.x), beside = s < (dx ? p.h + q.h : p.w + q.w) * .8, same = zoneOf(e) === z; if (f < 6) continue;
+    if (!beside && s > f * (dx ? same ? 1 : .35 : 3)) continue;      // 맨 끝에서 더 눌러도 딴 데로 튀지 않는다. 옆으로는 거의 나란한 것만
+    const k = (f + s * 1.5) * (beside ? 1 : 1 + s / f / 2) * (same ? .86 : zoneOf(e) === 'foot' ? 1.6 : 1) + (beside || s <= f * 1.1 ? 0 : 1e5); if (k < bs) { bs = k; best = e; }      // 비스듬할수록 멀게 친다. 아주 비스듬한 것은 곧은 것이 없을 때만
+  }
+  G.trail = best && { at: nameOf(cur), to: nameOf(best), d }; return best;
+}
+function step(d) { const ls = buttons(), cur = ls.includes(document.activeElement) ? document.activeElement : null, to = cur ? toward(cur, d) : !G.S && $('ov').hidden ? seatOf(ls) : ls[0]; if (to) to.focus(); }
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key, ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; document.body.classList.add('keys'); if (ar) { e.preventDefault(); return step(...ar); }
-  if (k === 'Escape') { if (!$('ov').hidden) { if (!['end', 'guard', 'rx'].includes(G.ovId)) { e.preventDefault(); ovClose(); } } else if (G.ring) { e.preventDefault(); closeRing(); } else if (G.aim) { e.preventDefault(); aimOff(); } else if (G.S) { e.preventDefault(); ACT.quit(); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key, ar = { ArrowLeft: 1, ArrowRight: 2, ArrowUp: 3, ArrowDown: 4 }[k]; document.body.classList.add('keys'); if (ar) { e.preventDefault(); return step(ar); }
+  if (k === 'Escape') { if (!$('ov').hidden) { if (!['end', 'guard', 'rx'].includes(G.ovId)) { e.preventDefault(); ovBack(); } } else if (G.ring) { e.preventDefault(); closeRing(); } else if (G.aim) { e.preventDefault(); aimOff(); } else if (G.S) { e.preventDefault(); ACT.quit(); } return; }
   if (!G.S || !$('ov').hidden) return;
   if (k === ' ') { e.preventDefault(); if (!e.repeat) callWave(); } else if (/^[1-8]$/.test(k) && G.ring) { const b = $('ring').querySelectorAll('.ri')[+k - 1]; if (b && !b.disabled) b.click(); } else if (k === 'p' || k === 'P' || k === 'ㅔ') ACT.pause(); else if (k === 'f' || k === 'F' || k === 'ㄹ') ACT.speed(); else if ('qwer'.includes(k.toLowerCase()) && !G.ring) { const h = Object.keys(G.S.horm)['qwer'.indexOf(k.toLowerCase())]; if (h) aim(h); }
 });
 document.addEventListener('pointerdown', () => document.body.classList.remove('keys'), true);
-const hormAt = i => () => { const h = G.S && $('ov').hidden && !G.ring && Object.keys(G.S.horm)[i]; if (h) aim(h); };
+const hormAt = i => () => { const h = G.S && $('ov').hidden && !G.ring && Object.keys(G.S.horm)[i]; if (h) aim(h); }, sign = k => { if (!G.S && $('ov').hidden) document.querySelector(`#ways [data-act="${k}"]`).click(); };      // 첫 화면의 푯말 셋은 단추로도 바로 연다
 PD.init({
   root: rootEl, ctx: () => !$('ov').hidden ? 'o' + G.ovId : !G.S ? 't' : G.pause ? 'p' : G.ring ? 'r' + G.ring.i : G.aim ? 'a' : 'g',
-  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls[0] : ctx === 'g' ? ls.find(e => e.classList.contains('sk')) || ls[0] : ls[0],
-  zone: e => e.closest('#hud') ? 'hud' : e.closest('#horms') ? 'horm' : e.closest('#call') ? 'call' : e.closest('#socks') ? 'socks' : e.closest('#ways') ? 'ways' : e.closest('.foot') ? 'foot' : '', wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
+  pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.dataset.act === 'buy' && !e.classList.contains('poor')) || ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? seatOf(ls) : ctx === 'g' ? ls.find(e => e.classList.contains('sk')) || ls[0] : ls[0],
+  zone: zoneOf, dir: (d, cur) => cur && toward(cur, d), wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); }, any: () => { JU.unlock(); music(); },
-  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : ['guard', 'rx'].includes(G.ovId) ? PD.wait : ovClose) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
-  on: { x: () => { if (G.S && $('ov').hidden && !G.pause) callWave(); }, y: () => { if (G.S) ACT.speed(); }, zl: hormAt(0), zr: hormAt(1), l: hormAt(2), r: hormAt(3), plus: () => { if (!$('ov').hidden) return; if (G.S) ACT.pause(); else book(); }, minus: () => { if ($('ov').hidden) { if (G.S) book(); else how(); } } },
+  back: () => !$('ov').hidden ? (G.ovId === 'end' ? null : ['guard', 'rx'].includes(G.ovId) ? PD.wait : ovBack) : G.ring ? closeRing : G.aim ? aimOff : G.pause ? ACT.pause : null,
+  on: { x: () => { if (!G.S) sign('rush'); else if ($('ov').hidden && !G.pause) callWave(); }, y: () => { if (!G.S) sign('ward'); else ACT.speed(); }, zl: hormAt(0), zr: hormAt(1), l: hormAt(2), r: () => { if (!G.S) sign('grow'); else hormAt(3)(); }, plus: () => { if (!$('ov').hidden) return; if (G.S) ACT.pause(); else book(); }, minus: () => { if ($('ov').hidden) { if (G.S) book(); else how(); } } },
 });
 
 // ---------- 한 장면 ----------
@@ -7262,7 +7284,7 @@ function boot(d) {
   try { st = S3.stage($('cv'), { back: '#a64a4a', tilt: 58, keep: Q.has('keep') }); } catch (e) { $('scrTitle').innerHTML = '<p class="lead">이 브라우저에서는 입체 화면을 열 수 없습니다. 크롬이나 사파리의 최신 판에서 열어 주세요.</p>'; return; }
   st.size(); IMG = WORLD.shots(st, [...Object.keys(T).map(id => [id, WORLD.towerParts(id)]), ...Object.keys(PROPS.cargo).map(k => ['i:' + k, [[PROPS.cargo[k].bare]]]), ...Object.keys(PROPS.horm).map(h => ['h:' + h, [[PROPS.horm[h]]]]), ...Object.keys(PROPS.cards).map(k => ['c:' + k, [[PROPS.cards[k]]]]), ['drug', [[PROPS.drug]]], ['shield', [[PROPS.shield]]], ['albumin', [[PROPS.albumin]]], ['raft', [[PROPS.barge], [PROPS.flag], [PROPS.cargo.na.bare, [-.3, .27, -.2]], [PROPS.cargo.glu.bare, [.3, .27, .1]], [PROPS.cargo.na.bare, [-.2, .27, .4]]]]]);
   for (const d in DRUG) IMG['h:' + d] = IMG.drug; IMG.coin = IMG['c:coin']; faces(['c3']);
-  title(); if (Q.has('go')) start(idOf(Q.get('go') || '1'), Q.has('blind')); requestAnimationFrame(loop); addEventListener('resize', () => { if (st.size()) layout(); });
+  title(); if (Q.has('go')) start(idOf(Q.get('go') || '1'), Q.has('blind')); requestAnimationFrame(loop); addEventListener('resize', () => { if (st.size()) layout(); }); new ResizeObserver(() => { if (!G.S && G.M) layout(); }).observe(document.querySelector('.foot'));      // 컨트롤러를 이으면 아랫줄이 커진다
 }
 const skip = s => { for (let i = 0; i < s * 25; i++) frame(.04, true); frame(.04); };      // 시험용: 그리지 않고 빨리 감기
 window.K = window.KP = { G, skip, st: () => st, db: () => db, frame, start, title, intro, openRing, closeRing, pick, callWave, askGuard, prompt, answer, caseIntro, purse, stop: Q.has('stop'), CORE, DATA };

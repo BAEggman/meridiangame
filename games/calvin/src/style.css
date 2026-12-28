@@ -28,10 +28,12 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .mast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 1; background: var(--ink); border: 4px solid #fff; border-radius: 18px; padding: 9px 40px 12px; box-shadow: 0 7px 0 rgba(31, 58, 48, .45); white-space: nowrap; }
 .mast h1 { font-size: 60px; line-height: 1; color: var(--gold); letter-spacing: .04em; }
 .mast .lead { margin-top: 5px; color: #fff; font: 400 18px/1.3 var(--f); }
-.foot { position: absolute; left: 0; right: 0; bottom: 12px; display: grid; gap: 7px; justify-items: center; padding: 0 10px; }
+/* 차림표는 언제나 아랫줄 위에 얹힌다: 컨트롤러 · 듀얼센스를 이으면 아랫줄이 커져 차림표를 덮었다. min-height = 글 두 줄이 붙을 자리 */
+.low { position: absolute; left: 0; right: 0; bottom: 12px; display: grid; gap: 7px; pointer-events: none; } .low button, .plat { pointer-events: auto; }
+.foot { min-height: 103px; display: grid; gap: 7px; justify-items: center; align-content: end; padding: 0 10px; }
 .foot .fine { color: #fff; background: rgba(31, 58, 48, .78); border-radius: 99px; padding: 2px 14px; }
 .foot .fine:empty { display: none; }
-#nodes { list-style: none; position: absolute; left: 0; right: 0; bottom: 122px; display: flex; justify-content: center; gap: 14px; padding: 0 16px; }
+#nodes { list-style: none; display: flex; justify-content: center; gap: 14px; padding: 0 16px; }
 .menu { position: relative; display: block; width: 172px; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); padding: 7px 7px 11px; text-align: center; transition: transform .14s; }
 .menu:hover { transform: translateY(-5px); }
 .menu.next { animation: bob 1.6s ease-in-out infinite; background: #fff3c4; }
@@ -178,7 +180,7 @@ td small { font-size: 13px; color: var(--soft); margin-left: 3px; } td small.nl 
 @media (max-height: 469px) {
   #scrTitle::before { height: 16px; } #scrTitle::after { top: 16px; height: 20px; -webkit-mask-size: 40px 20px; mask-size: 40px 20px; -webkit-mask-image: radial-gradient(circle at 20px 0, #000 19px, transparent 20px); mask-image: radial-gradient(circle at 20px 0, #000 19px, transparent 20px); background: repeating-linear-gradient(90deg, var(--red) 0 40px, #fff 40px 80px); } #scrTitle::before { background: repeating-linear-gradient(90deg, var(--red) 0 40px, #fff 40px 80px); }
   .mast { top: 22px; padding: 4px 22px 6px; border-width: 3px; border-radius: 13px; } .mast h1 { font-size: 32px; } .mast .lead { font-size: 13px; margin-top: 1px; }
-  .foot { bottom: 6px; gap: 4px; } .pill { padding: 4px 10px; min-height: 32px; font-size: 14px; } #nodes { bottom: 84px; gap: 9px; } .menu { width: 132px; padding: 5px 5px 7px; border-radius: 14px; } .menu .pic { height: 66px; } .menu .pic img { width: 96px; height: 96px; } .menu b { font-size: 17px; margin-top: 3px; } .menu em { font-size: 10.5px; } .st i { width: 15px; height: 15px; } .st { margin-top: 1px; }
+  .low { bottom: 6px; gap: 4px; } .foot { min-height: 74px; gap: 4px; } #dualNote { display: none; } .pill { padding: 4px 10px; min-height: 32px; font-size: 14px; } #nodes { gap: 9px; } .menu { width: 132px; padding: 5px 5px 7px; border-radius: 14px; } .menu .pic { height: 66px; } .menu .pic img { width: 96px; height: 96px; } .menu b { font-size: 17px; margin-top: 3px; } .menu em { font-size: 10.5px; } .st i { width: 15px; height: 15px; } .st { margin-top: 1px; }
   #hud { padding: 5px 6px 0; gap: 5px; } .chip, #hud .btn { height: 32px; min-height: 32px; font-size: 16px; } .chip { padding: 0 8px; font-size: 18px; } #coins { min-width: 66px; } #clock { min-width: 58px; } #sky { font-size: 14px; } .coin { width: 18px; height: 18px; }
   #tix { left: 6px; gap: 5px; } .tk { width: 62px; height: 58px; } .tk .bar { height: 7px; } .tk img { width: 32px; height: 32px; margin-bottom: -4px; } .tk .nm { font-size: 13px; } .tk .need { font-size: 10px; top: 9px; right: 2px; }
   .tag { font-size: 11px; padding: 2px 6px; } .tag.t-pq, .tag.t-pc, .tag.t-fd { font-size: 13px; } .room { font-size: 17px; } .bub { padding: 1px 5px; border-radius: 9px; } .it { font-size: 15px; } .it img { width: 24px; height: 24px; } .it small { font-size: 11px; } .bub em { font-size: 13px; padding: 2px 5px 2px 3px; } .bub .bar { width: 62px; height: 11px; } .say { font-size: 14px; padding: 3px 9px; } .say.bad { font-size: 16px; } .say.good > b { font-size: 16px; } .gap { width: 28px; height: 28px; font-size: 18px; }
@@ -189,8 +191,8 @@ td small { font-size: 13px; color: var(--soft); margin-left: 3px; } td small.nl 
 }
 /* 세운 휴대폰: 좁다 */
 @media (max-width: 759px) and (min-height: 470px) {
-  .mast { top: 60px; padding: 8px 24px 10px; } .mast h1 { font-size: 46px; } .mast .lead { font-size: 15px; } .foot { bottom: 2.4vh; }
-  #nodes { bottom: 172px; flex-wrap: wrap; gap: 10px; padding: 0 10px; } .menu { width: 112px; padding: 5px 5px 8px; border-radius: 14px; } .menu .pic { height: 70px; } .menu .pic img { width: 98px; height: 98px; } .menu b { font-size: 17px; } .menu em { font-size: 10px; } .st i { width: 15px; height: 15px; }
+  .mast { top: 60px; padding: 8px 24px 10px; } .mast h1 { font-size: 46px; } .mast .lead { font-size: 15px; } .low { bottom: 2.4vh; } .foot { min-height: calc(165px - 2.4vh); } #dualNote { display: none; }
+  #nodes { flex-wrap: wrap; gap: 10px; padding: 0 10px; } .menu { width: 112px; padding: 5px 5px 8px; border-radius: 14px; } .menu .pic { height: 70px; } .menu .pic img { width: 98px; height: 98px; } .menu b { font-size: 17px; } .menu em { font-size: 10px; } .st i { width: 15px; height: 15px; }
   #hud { left: 0; justify-content: flex-end; padding: 6px 6px 0; gap: 5px; } .chip, #hud .btn { height: 34px; min-height: 34px; font-size: 16px; } #hud .btn { padding: 0 8px; } .chip { padding: 0 8px; font-size: 19px; } #coins { min-width: 70px; margin-right: auto; } #clock { min-width: 60px; } #sky { font-size: 14px; } #sky .lg { display: none; } .coin { width: 19px; height: 19px; }
   #tix { top: 45px; left: 6px; gap: 5px; } .tk { width: 74px; height: 66px; border-top: 2px solid var(--ink); border-radius: 9px; } .tk .bar { height: 8px; } .tk img { width: 36px; height: 36px; margin-bottom: -4px; } .tk .nm { font-size: 14px; } .tk .need { font-size: 10.5px; top: 10px; right: 2px; }
   .tag { font-size: 11px; padding: 3px 6px 2px; } .tag.t-pq, .tag.t-pc, .tag.t-fd { font-size: 13px; } .room { font-size: 15px; } .bub { padding: 1px 5px; border-radius: 9px; } .it { font-size: 15px; } .it img { width: 25px; height: 25px; } .it small { font-size: 11px; } .bub em { font-size: 13px; padding: 2px 5px 2px 3px; } .bub .bar { width: 62px; height: 11px; } .say { font-size: 14px; padding: 3px 9px; } .say.bad { font-size: 16px; } .say.good > b { font-size: 16px; } .gap { width: 28px; height: 28px; font-size: 18px; }
