@@ -1,6 +1,6 @@
 # 자료마다 다른 게임 (`games/`)
 
-한의카드(`cards/`)는 여덟 자료를 한 가지 놀이(카드 잇기)로 다룬다. 여기는 자료의 꼴에 맞춰 놀이를 따로 만든 게임들이다. 글자는 손으로 다시 치지 않고 한의카드의 덱에서 프로그램으로 가져온다. 덱에 없는 내용은 더하지 않는다. 덱에서 오지 않은 것은 여덟이다: `maek/` 은 따로 만들어 둔 28맥 연습장 한 파일을 그대로 옮긴 것이고, `munjigi/` 는 고전 원문과 사용자가 노랫말로 써 둔 암기 문장을 짝지은 것이다. `jinbeop/` · `guri/` · `mulgil/` 은 사암침법 표(오수혈 60 · 정격 승격 24)와 東醫寶鑑의 글로, `hwalja/` 는 精神氣血津液 단원의 관계 문장과 고전 원문으로 만들었다(무엇을 어디서 옮겼는지는 그 폴더의 `README.md`). `kongpat/` · `calvin/` 은 사용자의 생물 카드(biology2 의 배설계 · 광합성)로 만들었다.
+한의카드(`cards/`)는 여덟 자료를 한 가지 놀이(카드 잇기)로 다룬다. 여기는 자료의 꼴에 맞춰 놀이를 따로 만든 게임들이다. 글자는 손으로 다시 치지 않고 한의카드의 덱에서 프로그램으로 가져온다. 덱에 없는 내용은 더하지 않는다. 덱에서 오지 않은 것은 아홉이다: `maek/` 은 따로 만들어 둔 28맥 연습장 한 파일을 그대로 옮긴 것이고, `munjigi/` 는 고전 원문과 사용자가 노랫말로 써 둔 암기 문장을 짝지은 것이다. `jinbeop/` · `guri/` · `mulgil/` 은 사암침법 표(오수혈 60 · 정격 승격 24)와 東醫寶鑑의 글로, `hwalja/` 는 精神氣血津液 단원의 관계 문장과 고전 원문으로 만들었다(무엇을 어디서 옮겼는지는 그 폴더의 `README.md`). `kongpat/` · `calvin/` · `simsa/` 는 사용자의 생물 카드(biology2 의 배설계 · 광합성 · 바이러스)로 만들었다.
 
 | 폴더 | 게임 | 자료(덱) | 놀이 | 조작 |
 |---|---|---|---|---|
@@ -19,15 +19,16 @@
 | `kongpat/` | 콩팥 수비대 | 생물 배설계(biology2 카드 · 덱이 아님) | 세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 핏줄로 돌려보내는 입체 타워 디펜스(판 여덟 · 환자 여섯 · 끝없이 버티기 · 별로 키우기) | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 | `calvin/` | 캘빈 주방 | 생물 광합성(biology2 카드 · 덱이 아님) | 이산화 탄소를 붙이고 굽고 되살려 포도당 주문을 내는 입체 요리 게임. 벼 셋 · 옥수수(C4) · 선인장(CAM) | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 | `sinho/` | 신호탑 | 생물 세포의 신호 교환(biology2 카드 · 덱이 아님) | 신호 카드를 차례대로 이어 증폭을 올려 싸우며 탑을 오르는 카드 전투. 층 여섯(cAMP · PLC · cGMP · 수용체 넷 · 아폽토시스 · 꼭대기) | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
+| `simsa/` | 세포막 검문소 | 생물 바이러스(biology2 카드 · 덱이 아님) | 바이러스가 내민 서류에서 유전체 · 군 · 싣고 온 효소 · 병이 맞는지 보고 틀린 값을 짚어 거부 · 없으면 통과(처방전 검수대의 틀) | 터치 · 마우스 · 자판 · 컨트롤러(진동) |
 
 - `feel/` 은 게임이 아니라 **진동 시연판**이다. 입체 게임 둘(`kongpat` · `calvin`)을 뺀 열두 게임의 떨림을 예전 것과 새것으로 번갈아 느껴 보는 데 쓴다. 첫 화면과 플레이 통계에는 없고, 표시한 것은 `localStorage` 의 `feel.v1` 에 남는다. 게임들은 2026-12-25 에 모두 새 떨림으로 옮겼다(`feel/README.md`).
 - **듀얼센스**: USB 로 꽂고 게임을 열면 머리줄에 「듀얼센스」 단추가 선다. 처음에는 그 단추를 마우스로 한 번 눌러 켜고(마이크를 묻는데 장치 이름만 읽는다), 그 뒤로는 이 사이트의 게임마다 저절로 이어진다(브라우저 `localStorage` 의 `feel.ds`). 컨트롤러만으로 게임을 열었으면 화면 어디든 마우스로 한 번 눌러야 이어진다(크롬의 규칙). 끄는 것은 마우스로만 된다. 패(천기패 등)를 한 뒤에는 단추가 「눌러서 깨우기」로 바뀌는데, 한 번 눌러 크롬의 목록에서 컨트롤러를 고르면 그 뒤로는 저절로 깨운다. 잔 떨림은 듀얼센스의 떨림판으로만 오고, 다른 컨트롤러는 같은 떨림을 모터 둘로 받는다. 화면 왼쪽에서 난 일은 왼손, 오른쪽에서 난 일은 오른손에 온다(`kit/README.md`).
-- 사이트: 첫 화면은 `cards/` 하나다. 한의카드의 여섯 패와 이 열네 게임이 거기에 나란히 있고, 어느 게임이든 같은 머리줄 아래에서 열린다. 게임마다 제 주소도 있다: `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/` · `games/maek/` · `games/munjigi/` · `games/jinbeop/` · `games/guri/` · `games/mulgil/` · `games/hwalja/` · `games/kongpat/` · `games/calvin/` · `games/sinho/`. 예전 목록 주소 `games/` 는 첫 화면으로 넘긴다. 게임마다 `index.html` 한 파일이고 설치가 없다.
+- 사이트: 첫 화면은 `cards/` 하나다. 한의카드의 여섯 패와 이 열여섯 게임이 거기에 나란히 있고, 어느 게임이든 같은 머리줄 아래에서 열린다. 게임마다 제 주소도 있다: `games/hwatu/` · `games/danro/` · `games/mulle/` · `games/gogae/` · `games/geomsu/` · `games/jaepan/` · `games/maek/` · `games/munjigi/` · `games/jinbeop/` · `games/guri/` · `games/mulgil/` · `games/hwalja/` · `games/kongpat/` · `games/calvin/` · `games/sinho/` · `games/simsa/`. 예전 목록 주소 `games/` 는 첫 화면으로 넘긴다. 게임마다 `index.html` 한 파일이고 설치가 없다.
 - 첫 화면으로 돌아가는 길: 왼쪽 위의 「게임 선택」과 브라우저의 「뒤로」는 언제나, 컨트롤러 B(그 게임에서 A · B 를 바꿔 두었으면 오른쪽 단추)는 게임에 되돌릴 것(뜬 창 · 고른 것 · 둔 수)이 없을 때, Esc 는 게임의 처음 화면에서. B 를 0.7초 누르고 있으면 어디서든 나간다: 네 칸이 놓인 동안의 「문과 문지기」나 B 로 달리는 「캘빈 주방」처럼 B 가 게임의 단추일 때 쓴다. `maek/` 은 M 과 컨트롤러 − 로도 돌아오고, 맥이 멈춰 있을 때만 B 로 나간다(길게 눌러도 안 나간다). 한 것이 있는 판이면 첫 화면이 그만둘지 먼저 묻고(A 돌아가기 · B 계속하기), 그만두면 통계에 「그만둠」으로 남는다. 첫 화면은 이때 게임 쪽의 `#scrTitle`(처음 화면) · `#ov`(떠 있는 창) · `ST`(통계) · 저장의 `aBelow` 를 들여다보고, B 로 되돌릴 것이 있는지는 게임이 알려 준다(`kit/pad.js` 머리말의 `stepBack` · `asking`). 이 이름들을 바꾸면 `cards/index.html` 도 고친다. 게임에 있는 「다른 게임」 단추(`.plat`)는 첫 화면 안에서 열면 숨는다.
 - **게임을 더하거나 이름을 바꾸면** `cards/index.html` 의 `sides`(이름 · 과목 · 폴더 · 저장 열쇠 · 한 줄 설명) · `rows`(칸 차례: 가로 화면 6 × 3 · 세로 화면 3 × 6, 패 바로 아래에 같은 과목의 게임) · `drawings`(칸 그림)를 고치고, 아래 통계의 두 곳도 고친다. 생물 게임은 `sides` 에 `life:true` 를 적고 `rows` 의 맨 뒤에 둔다: 「생물학 게임」 칸(가로 화면은 오른쪽, 세로 화면은 맨 아래)에 따로 모이고, 칸의 자리는 `place()` 가 개수에 맞춰 나눈다. `node cards/check-home.cjs` 가 빠진 것을 잡고, `node games/kit/test/home.cjs` 가 브라우저에서 하나씩 열고 돌아와 본다.
 - 영천패와 사암패는 첫 화면에 칸이 없다(2026-12-25). `cards/?game=yeongcheon` · `cards/?game=saam` 으로 열리고, 기록과 통계는 그대로다. 게임의 글자는 여전히 그 덱에서 가져오므로 `cards/index.html` 에서 덱을 빼지 않는다.
-- 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1` · `munjigi.v1` · `jinbeop.v1` · `guri.v1` · `mulgil.v1` · `hwalja.v1` · `kongpat.v1` · `calvin.v1` · `sinho.v1`). 한의카드의 저장(`hanui.*` 의 `localStorage`)은 읽지도 쓰지도 않는다. `maek/` 은 여기에 아무것도 남기지 않는다(창을 닫으면 사라지고, 「연습 기록 저장」으로 파일을 받는다).
-- 플레이 통계: 열네 게임 모두 한 판과 수마다의 맞힘 · 틀림 · 도움을 한의카드의 「플레이 통계」(브라우저 IndexedDB `hanui.play.v1`)에 함께 적는다. 한의카드 첫 화면의 「플레이 통계」에서 게임을 골라 보고, 회상률도 거기서 함께 센다. 무엇을 적는지는 [`cards/PLAY-STATS.md`](../cards/PLAY-STATS.md)의 「다른 게임의 기록」. 서버로 보내는 것은 없고, 저장 자리를 못 여는 곳에서는 기록만 빠진다. **게임을 더하거나 이름을 바꾸면** `kit/stats.js` 의 `GAMES` 와 `cards/index.html` 의 `sideGames` 를 함께 고친다(`node cards/check-games.cjs` 가 맞대 본다).
+- 기록은 게임마다 브라우저 `localStorage` 에 따로 남는다(`yakhwatu.v1` · `danro.v1` · `mulle.v1` · `gogae.v1` · `geomsu.v1` · `jaepan.v1` · `munjigi.v1` · `jinbeop.v1` · `guri.v1` · `mulgil.v1` · `hwalja.v1` · `kongpat.v1` · `calvin.v1` · `sinho.v1` · `simsa.v1`). 한의카드의 저장(`hanui.*` 의 `localStorage`)은 읽지도 쓰지도 않는다. `maek/` 은 여기에 아무것도 남기지 않는다(창을 닫으면 사라지고, 「연습 기록 저장」으로 파일을 받는다).
+- 플레이 통계: 열여섯 게임 모두 한 판과 수마다의 맞힘 · 틀림 · 도움을 한의카드의 「플레이 통계」(브라우저 IndexedDB `hanui.play.v1`)에 함께 적는다. 한의카드 첫 화면의 「플레이 통계」에서 게임을 골라 보고, 회상률도 거기서 함께 센다. 무엇을 적는지는 [`cards/PLAY-STATS.md`](../cards/PLAY-STATS.md)의 「다른 게임의 기록」. 서버로 보내는 것은 없고, 저장 자리를 못 여는 곳에서는 기록만 빠진다. **게임을 더하거나 이름을 바꾸면** `kit/stats.js` 의 `GAMES` 와 `cards/index.html` 의 `sideGames` 를 함께 고친다(`node cards/check-games.cjs` 가 맞대 본다).
 - 규칙 · 숫자 · 검사 결과는 게임 폴더의 `README.md`.
 - 컨트롤러는 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽 A · 아래 B · 위 X · 왼쪽 Y · 어깨 L · R · ZL · ZR · 가운데 − · +. 패드 이름이나 단추에 찍힌 글자는 보지 않는다. 아래쪽 단추로 정하고 싶으면 게임 처음 화면의 「A · B 바꾸기」를 누른다(게임마다 따로 남는다). `maek/` 은 늘 오른쪽 단추가 A 다.
 
@@ -38,8 +39,8 @@
 - `gen_data.py` : 덱에서 그 게임이 쓰는 글자만 뽑아 `data.json` 을 만든다(`munjigi` 는 덱이 아니라 그 파일에 적어 둔 원문 표에서 만든다). 사암 셋은 이것 대신 `kit/saam.json`(`kit/gen_saam.py`)을 함께 쓰고, `hwalja` 는 글을 `src/text.js` 와 `src/levels.js` 에 적어 두었다.
 - `src/core.js` : 규칙(화면 없이 node 로도 돈다) · `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면.
 - `build.py --site` : 위의 것을 줄이지 않고 그대로 `index.html` 한 파일로 묶는다. **`index.html` 을 직접 고치지 말고 `src/` 를 고친 뒤 다시 묶는다.**
-- `kit/` : `hwatu` · `maek` 을 뺀 열두 게임이 함께 쓰는 틀. `sounds.js` = 녹음한 물건 소리 23개(Kenney · CC0 · `gen_sounds.py` 가 만듦), `juice.js` = 소리 · 박자 · 멈칫 · 흔들림 · 떨림 무늬 22가지(`JU.FEEL`), `pad.js` = 컨트롤러로 단추 사이를 옮겨 다니기. 이 열둘의 `build.py` 가 `../kit/` 을 함께 묶는다. `s3.js` + `three/` = 입체 화면 틀(`kongpat` · `calvin`). `node kit/test/sound.cjs` 로 소리와 떨림 표를 검사한다. 자세한 것은 `kit/README.md`. `stats.js` = 한의카드 플레이 통계에 판을 적는 장치(열네 게임 모두 · `hwatu` 는 이것만 함께 묶고 `maek` 은 `<script src>` 로 읽는다).
-- 화면 크기: `gogae` · `geomsu` · `jaepan` · `munjigi` · `jinbeop` · `guri` · `mulgil` · `hwalja` · `kongpat` · `calvin` · `sinho` 는 창이 커지면 글자 · 칸 · 여백이 같은 비율로 커진다(`kit/fit.py` 가 묶을 때 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다 · 원본 `src/style.css` 는 px 그대로 · 얼마나 커질지는 게임마다 `build.py` 의 `BASE` · `kit/README.md`).
+- `kit/` : `hwatu` · `maek` 을 뺀 열네 게임이 함께 쓰는 틀. `sounds.js` = 녹음한 물건 소리 23개(Kenney · CC0 · `gen_sounds.py` 가 만듦), `juice.js` = 소리 · 박자 · 멈칫 · 흔들림 · 떨림 무늬 22가지(`JU.FEEL`), `pad.js` = 컨트롤러로 단추 사이를 옮겨 다니기. 이 열둘의 `build.py` 가 `../kit/` 을 함께 묶는다. `s3.js` + `three/` = 입체 화면 틀(`kongpat` · `calvin`). `node kit/test/sound.cjs` 로 소리와 떨림 표를 검사한다. 자세한 것은 `kit/README.md`. `stats.js` = 한의카드 플레이 통계에 판을 적는 장치(열네 게임 모두 · `hwatu` 는 이것만 함께 묶고 `maek` 은 `<script src>` 로 읽는다).
+- 화면 크기: `gogae` · `geomsu` · `jaepan` · `munjigi` · `jinbeop` · `guri` · `mulgil` · `hwalja` · `kongpat` · `calvin` 은 창이 커지면 글자 · 칸 · 여백이 같은 비율로 커진다(`kit/fit.py` 가 묶을 때 px 를 창 크기에 따라 커지는 길이로 바꿔 넣는다 · 원본 `src/style.css` 는 px 그대로 · 얼마나 커질지는 게임마다 `build.py` 의 `BASE` · `kit/README.md`).
 - 소리와 진동: `maek/` 을 뺀 열세 게임 모두 소리를 내고(물건 소리는 거의 녹음, 가락과 물은 합성), 진동은 소리와 같은 박에 온다. 처음 화면의 「진동 켬」으로 소리와 따로 끈다. 컨트롤러가 없으면 되는 휴대폰이 떤다. 귀와 손으로는 확인하지 못했다(숫자로만 맞춤).
 - `test/core.test.cjs` : 규칙 검사와 가상 대국 · `test/ui.cjs` : 화면을 눌러 보는 검사(Playwright) · `test/look*.cjs` : 화면 사진(`shots/` · 저장소에는 안 넣음).
 
@@ -52,4 +53,4 @@ python3 -I gen_data.py && python3 -I build.py --site
 node test/core.test.cjs && node test/ui.cjs
 ```
 
-`games/.decks/` 는 저장소에 넣지 않는다(덱에는 교재 쪽 글이 함께 들어 있다). 한의카드의 덱이 바뀌면 위 순서를 다시 돌리면 게임에도 반영된다. `gen_data.py` 는 덱에서 필요한 연결을 못 찾으면 멈춘다. `kongpat` · `calvin` · `sinho` 는 글을 `src/data.js` 에 적어 두어 `gen_data.py` 가 없다.
+`games/.decks/` 는 저장소에 넣지 않는다(덱에는 교재 쪽 글이 함께 들어 있다). 한의카드의 덱이 바뀌면 위 순서를 다시 돌리면 게임에도 반영된다. `gen_data.py` 는 덱에서 필요한 연결을 못 찾으면 멈춘다. `kongpat` · `calvin` 은 글을 `src/data.js` 에 적어 두어 `gen_data.py` 가 없다.
