@@ -49,7 +49,7 @@ async function run(browser, kind) {
   await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 끔' && (await db()).sound === false, P('소리 끄기가 저장된다'));
   await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 켬', P('소리 다시 켜기'));
   await page.click('[data-act="how"]');
-  ok(!(await page.$eval('#ov', e => e.hidden)) && /딱 하나/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 8, P('놀이법 창'));
+  ok(!(await page.$eval('#ov', e => e.hidden)) && /딱 하나/.test(await T('#ovBody')) && (await page.$$('#ovBody ol > li')).length === 9, P('놀이법 창'));
   ok(await page.$eval('#ovBox', e => e.getBoundingClientRect().bottom <= window.innerHeight && e.getBoundingClientRect().top >= 0), P('창이 화면 안에 든다'));
   await page.keyboard.press('Escape'); ok(await page.$eval('#ov', e => e.hidden), P('Esc 로 창을 닫는다'));
   await page.click('[data-bookday="3"]');

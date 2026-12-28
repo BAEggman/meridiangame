@@ -49,7 +49,7 @@ async function run(browser, kind) {
   const t0 = (await st()).t; await page.click('#btnBook'); await tick(3); const t1 = (await st()).t;
   ok(t1 === t0 && (await st()).ov === 'book', P('1단: 규정집을 펴 놓은 동안 시계가 선다'));
   await page.click('#ovBody [data-act="close"]'); await tick(.5); ok((await st()).t > t1, P('규정집을 덮으면 시계가 다시 간다'));
-  await page.click('#btnHow'); ok((await page.$$('#ovBody ol > li')).length === 8 && /5단 명의/.test(await T('#ovBody')), P('놀이법에 난이도 다섯 단이 적혀 있다')); await page.click('#ovBody [data-act="close"]');
+  await page.click('#btnHow'); ok((await page.$$('#ovBody ol > li')).length === 9 && /5단 검역관/.test(await T('#ovBody')), P('놀이법에 난이도 다섯 단이 적혀 있다')); await page.click('#ovBody [data-act="close"]');
   // 통과 → 맞춤이 2단으로 올린다
   await day(true);
   let r = await page.evaluate(() => GS.result(window.SIMSA.G.S)), d = await db();
