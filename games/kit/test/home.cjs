@@ -138,17 +138,17 @@ const pad = () => {
   // ---------- 3. 판 도중의 B ----------
   // 게임마다 [B 로 되돌릴 것을 만드는 단추, 그것이 있는지 게임에 묻는 말]. 적지 않은 게임은 놀이법 창으로 본다
   const undo = {
-    hwatu: [A, '__yk.G.sel !== null'], danro: [A, '__dr.G.sel.length'], geomsu: [A, 'G.S.mark'], jinbeop: [A, 'G.aim'], guri: [A, '!!G.cur'], mulgil: [A, 'G.sel >= 0'], hwalja: [RIGHT, 'G.hist.length'],
+    hwatu: [A, '__yk.G.sel !== null'], danro: [A, '__dr.G.sel.length'], geomsu: [A, 'G.S.mark'], simsa: [A, 'G.S.mark'], jinbeop: [A, 'G.aim'], guri: [A, '!!G.cur'], mulgil: [A, 'G.sel >= 0'], hwalja: [RIGHT, 'G.hist.length'],
     gogae: [o => o.eval('document.getElementById("btnMark").click()'), 'G.mark']
   };
   // 시간이 가는 게임: [시계가 가는 자리까지, 시계]
   const clocks = {
     mulle: [async o => { await o.press(RIGHT); }, '__ml.G.t'],
-    geomsu: [async () => {}, 'G.S.t'],
+    geomsu: [async () => {}, 'G.S.t'], simsa: [async () => {}, 'G.S.t'],
     jaepan: [async o => { for (let i = 0; i < 12 && !(await o.eval('counting()')); i++) { await o.eval('{ const x = document.querySelector("#btnAck:not([disabled])") || (G.S.phase === "hear" && !G.busy && document.querySelectorAll(".sus")[G.S.cur.x]); if (x) x.click(); }'); await o.till('counting()', true, 900); } }, 'G.S.cur.left']
   };
   // 게임이 판을 닫을 때 부르는 함수. 불러서 끝 창을 띄운다
-  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })', kongpat: 'finish(true, 3)', calvin: 'finish(2)' };
+  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', simsa: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })', kongpat: 'finish(true, 3)', calvin: 'finish(2)' };
   // B 가 판 내내 게임의 단추인 게임: 그 단추를 누른 것이 게임에 남는 셈. 나가는 길은 길게 누르기(또는 + 로 멈춘 뒤)다
   const mine = { calvin: 'G.S.chefs[G.S.me].cool > 0' };
   // swap: 게임에서 A · B 를 바꿔 둔 사람(아래가 A)
@@ -177,7 +177,7 @@ const pad = () => {
         await enter(); await o.eval('void (' + ends[g.dir] + ')'); ok(await o.till(still) && await o.takes(false), P('끝 창이 뜬다')); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('끝난 판은 B 로 묻지 않고 돌아온다'));
         continue;
       }
-      if (!['geomsu', 'jaepan', 'munjigi'].includes(g.dir)) { await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 B 로 묻지 않고 돌아온다')); await enter(); }
+      if (!['geomsu', 'simsa', 'jaepan', 'munjigi'].includes(g.dir)) { await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('아직 한 것이 없으면 B 로 묻지 않고 돌아온다')); await enter(); }
       ok(await grab() && (await page.textContent('#padBackNote')).startsWith('B 길게'), P('되돌릴 것이 있으면 머리줄이 「길게」라고 말한다'));
       await o.press(no); ok(await o.till(is, false) && !(await o.up()), P('B 는 그것부터 되돌린다'));
       await o.takes(false); await o.press(no); ok(await o.asks() && await o.says(/그만두고[^]*저장되지 않아요[^]*계속하기[^]*B[^]*돌아가기[^]*A/), P('더 없으면 묻는다'));
