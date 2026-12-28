@@ -148,7 +148,7 @@ const pad = () => {
     jaepan: [async o => { for (let i = 0; i < 12 && !(await o.eval('counting()')); i++) { await o.eval('{ const x = document.querySelector("#btnAck:not([disabled])") || (G.S.phase === "hear" && !G.busy && document.querySelectorAll(".sus")[G.S.cur.x]); if (x) x.click(); }'); await o.till('counting()', true, 900); } }, 'G.S.cur.left']
   };
   // 게임이 판을 닫을 때 부르는 함수. 불러서 끝 창을 띄운다
-  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', simsa: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })', kongpat: 'finish(true, 3)', calvin: 'finish(2)' };
+  const ends = { hwatu: '__yk.G.S.winner = 0, __yk.ovEnd()', gogae: 'endDay()', geomsu: 'endDay()', simsa: 'endDay()', jaepan: 'endDay()', munjigi: 'endRun()', jinbeop: 'finish()', guri: 'finish(true)', mulgil: 'finish({ who: "A", why: "out" })', kongpat: 'finish(true, 3)', calvin: 'finish(2)', sinho: 'finish(true)' };
   // B 가 판 내내 게임의 단추인 게임: 그 단추를 누른 것이 게임에 남는 셈. 나가는 길은 길게 누르기(또는 + 로 멈춘 뒤)다
   const mine = { calvin: 'G.S.chefs[G.S.me].cool > 0' };
   // swap: 게임에서 A · B 를 바꿔 둔 사람(아래가 A)
