@@ -2,14 +2,16 @@
 """세포막 검문소 — 자료 만들기.  python3 -I gen_data.py [--show]  →  data.json
 아래 표는 사용자의 생물 카드(biology2 「19 바이러스」 단원 175장)의 답을 짧게 옮긴 것이다. 카드에 없는 사실은 넣지 않는다.
 표 한 장 = (날, 제목, 갈래, 항목들, 줄들). 줄 = [대상, 값들, 값들, …] (빈 칸은 []).
-틀린 값(x)은 같은 표 같은 항목의 다른 칸에서 가져오고, EXTRA 의 것을 더하고, OKAY 의 것(실제로는 맞을 수 있는 값)을 뺀다."""
+틀린 값(x)은 같은 표 같은 항목의 다른 칸에서 가져오고, EXTRA 의 것을 더하고, OKAY 의 것(실제로는 맞을 수 있는 값)을 뺀다.
+과(科) · 이름에는 그 군의 유전체 · 싣고 온 효소 · mRNA 를 만드는 길을 물려준다(INHERIT): 카드 두 장(「랍도는 V군」 + 「V군은 (−)ssRNA」)을 이은 것이라 새 사실이 아니다.
+DOC 은 한 대상의 서류를 여권 · 투시 판독 · 신고서 석 장으로 나눌 때 그 항목이 어느 장에 적히는지다."""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 REGS = [
     ('r1', '볼티모어 여섯 군', 'I ~ VI군', '군마다의 유전체, mRNA 를 만드는 길, 입자에 싣고 오는 효소, 대표 바이러스'),
-    ('r2', '이름과 군', '과(科)와 병', '바이러스 과가 볼티모어 몇 군인지, 그 과가 일으키는 병'),
+    ('r2', '이름과 군', '과(科) · 군 · 병', '바이러스 과가 볼티모어 몇 군인지와 일으키는 병. 유전체 · 싣고 온 효소 · mRNA 를 만드는 길은 그 군의 것이어야 한다'),
     ('r3', '입자와 파지', '캡시드 · 외피 · 용균 · 용원', '캡시드 모양, 외피의 재료, 입자 속에 든 것, T4 와 λ, 프로파지와 프로바이러스'),
     ('r4', 'HIV', '침입 · 약 · 지표', 'gp120 과 보조수용체, 초기와 후기의 향성, 약 세 가지가 막는 곳, CD4 와 CD8'),
     ('r5', '감염원과 방어', '프리온 · 유전자 전달 · 인터페론', '감염원 셋, 수평적 유전자 전달 셋, 세균과 숙주세포의 방어, 인터페론 두 형'),
@@ -24,11 +26,11 @@ LAB = {
     'owner': ['주인', ''], 'leave': ['숙주 염색체를', ''], 'wake': ['깨우는 것', ''],
     'bind': ['붙는 곳', ''], 'cor': ['보조수용체', ''], 'cell': ['표적세포', ''], 'trop': ['향성', ''], 'mut': ['변이', ''],
     'norm': ['정상', ''], 'sick': ['감염 뒤', ''], 'mhc': ['짝 MHC', ''], 'target': ['막는 것', ''], 'stage': ['막는 단계', ''], 'sort': ['종류', ''],
-    'mix': ['구성', ''], 'host': ['자연숙주', ''], 'enz': ['핵심 효소', ''], 'form': ['끼어든 꼴', ''], 'flow': ['정보 흐름', ''],
+    'mix': ['구성', ''], 'host': ['자연숙주', ''], 'enz': ['핵심 효소', ''], 'form': ['끼어든 꼴', ''], 'flow': ['거꾸로 가는 흐름', '중심원리와 반대'],
     'has': ['가진 것', ''], 'via': ['매개', ''], 'means': ['수단', ''], 'from': ['분비하는 세포', ''], 'job': ['하는 일', ''], 'how': ['기전', ''], 'guard': ['자기 DNA 보호', ''],
     'ills': ['병', ''], 'trait': ['성질', ''], 'state': ['꼴', ''],
     'cancer': ['일으키는 암', ''], 'heal': ['손상의 끝', ''], 'risk': ['위험', ''], 'hide': ['잠복하는 곳', ''], 'why': ['까닭', ''], 'range': ['숙주 범위', ''],
-    'newst': ['새 균주가 생기는 길', ''], 'way': ['길', ''], 'duct': ['퍼지는 통로', ''], 'found': ['밝힌 것', ''], 'rate': ['변이율이 높은 까닭', ''],
+    'newst': ['새 균주가 생기는 길', ''], 'way': ['길', ''], 'duct': ['세포 사이 통로', ''], 'found': ['밝힌 것', ''], 'rate': ['변이율이 높은 까닭', ''],
 }
 
 # (날, 제목, 갈래, [항목…], [[대상, 값들…], …])
@@ -141,7 +143,7 @@ EXTRA = {
     ('캡시드', 'unit'): ['당단백', '펩티도글리칸', '뉴클레오솜'],
     ('T4', 'time'): ['2 ~ 3분', '2 ~ 3시간', '20 ~ 30시간'],
     ('T4', 'kids'): ['2개', '10 ~ 20개', '1만 ~ 2만 개'],
-    ('프로파지', 'wake'): ['항생제', '낮은 온도', '영양 과잉'],
+    ('프로파지', 'wake'): ['억제 단백질', '인터페론', '항체'],        # 항생제(미토마이신 C 따위)는 실제로 프로파지를 깨운다 → 뺐다
     ('gp120', 'bind'): ['CD8', 'MHC I', 'CCR5'],
     ('CD4 : CD8 비', 'norm'): ['약 1 : 2', '약 1 : 1', '약 8 : 1'],
     ('CD4 : CD8 비', 'sick'): ['2 : 1 로 유지', '4 : 1 로 상승'],
@@ -149,7 +151,7 @@ EXTRA = {
     ('칵테일 요법', 'mix'): ['마라비록 2종', '인터페론', '항생제'],
     ('HIV', 'host'): ['박쥐', '돼지', '모기'],
     ('AZT', 'sort'): ['프로테아제 억제제', 'CCR5 길항제'],
-    ('레트로바이러스', 'enz'): ['RNA 의존 RNA 중합효소', '제한효소', 'DNA 중합효소'],
+    ('레트로바이러스', 'enz'): ['RNA 의존 RNA 중합효소', '제한효소', 'Cas9'],        # 역전사효소도 DNA 중합효소의 하나다 → 뺐다
     ('레트로바이러스', 'form'): ['프로파지', '플라스미드', '미니염색체'],
     ('레트로바이러스', 'flow'): ['DNA → RNA', 'RNA → RNA', 'DNA → DNA'],
     ('제한효소', 'guard'): ['아세틸화', '인산화', '유비퀴틴화'],
@@ -161,14 +163,14 @@ EXTRA = {
     ('홍역', 'range'): ['세균만', '식물과 사람', '새와 사람'],
     ('인플루엔자', 'newst'): ['형질도입', '역전사', '접합'],
     ('RNA 바이러스', 'rate'): ['RNA 가 이중가닥이라', '숙주 DNA 중합효소를 써서', '유전체가 커서'],
-    ('식물 바이러스', 'duct'): ['간극연접', '물관', '기공'],
+    ('식물 바이러스', 'duct'): ['간극연접', '데스모솜', '기공'],        # 물관으로 퍼지는 식물 바이러스가 실제로 있다 → 뺐다
     ('식물 바이러스', 'genome'): ['대부분 dsDNA', '대부분 ssDNA'],
     ('수평전파', 'way'): [], ('수직전파', 'way'): [],
     ('I형 인터페론(α · β)', 'how'): ['대식세포 활성화', 'Cas9 로 절단', '메틸화'],
     ('I형 인터페론(α · β)', 'from'): ['대식세포만', '형질세포'],
     ('II형 인터페론(γ)', 'from'): ['바이러스에 감염된 상피세포', 'B세포'],
     ('PrPᶜ', 'state'): ['RNA 를 가진 형'], ('PrPˢᶜ', 'state'): ['핵산을 가진 형'],
-    ('바이로이드', 'has'): ['DNA 만'], ('프리온', 'has'): ['DNA 만'],
+    ('바이로이드', 'has'): ['DNA 만'], ('프리온', 'has'): ['DNA 만'], ('바이러스', 'has'): ['리보솜'],
     ('λ', 'klass'): ['레트로바이러스'], ('T4', 'klass'): ['레트로바이러스'],
     ('용균 회로', 'fate'): ['암세포로 바뀜'], ('용원 회로', 'fate'): ['암세포로 바뀜'],
     ('베이에링크', 'found'): ['프리온은 단백질뿐'], ('스탠리', 'found'): ['프리온은 단백질뿐'],
@@ -188,7 +190,19 @@ OKAY = {
     ('AZT', 'stage'): [],
     ('HIV 초기', 'cell'): [], ('HIV 후기', 'cell'): [],
     ('프로테아제 억제제', 'stage'): [],
+    ('바이로이드', 'has'): ['핵산'],                        # RNA 도 핵산이다
+    ('바이러스', 'has'): ['RNA 만'],                        # 「RNA 만 · 캡시드」는 RNA 바이러스라면 틀렸다고 하기 어렵다
 }
+
+# 과(科) · 이름이 제 군에게서 물려받는 항목(둘째 날의 규정). 「입자 속」 줄이 유전체를 더 자세히 적는 둘은 유전체를 안 물려받는다
+INHERIT = ['genome', 'carry', 'path']
+FAMILY = '과(科)와 볼티모어 군'
+NO_INHERIT = {('인플루엔자', 'genome'), ('HIV', 'genome')}
+
+# 한 대상의 서류 석 장: 0 여권(누구인가) · 1 투시 판독(입자 안에 든 것) · 2 신고서(나머지: 들어가서 하는 일)
+DOC = {'group': 0, 'dis': 0, 'ex': 0, 'klass': 0, 'cancer': 0, 'host': 0, 'genome': 1, 'carry': 1, 'shape': 1, 'inside': 1, 'enz': 1}
+DOCS = ['여권', '투시 판독', '신고서']
+PAPERS = ['바이러스', '볼티모어 군', '파지']                 # 이 갈래의 대상만 서류가 석 장으로 나뉜다
 
 
 def build():
@@ -218,6 +232,28 @@ def build():
                 if len(x) < 1:
                     sys.exit(f'틀린 값이 없음: {s} {rel} {x}')
                 subs[s]['rows'].append({'reg': reg, 'rel': rel, 'v': v, 'x': x})
+    # 물려주기
+    for reg, title, kind, cols, rows in T:
+        if title != FAMILY:
+            continue
+        for row in rows:
+            g = subs[row[1][0]]
+            for rel in INHERIT:
+                src = [r for r in g['rows'] if r['rel'] == rel]
+                if not src or (row[0], rel) in NO_INHERIT:
+                    continue
+                if any(r['rel'] == rel for r in subs[row[0]]['rows']):
+                    sys.exit(f'물려줄 자리에 이미 줄이 있음: {row[0]} {rel}')
+                subs[row[0]]['rows'].append({'reg': reg, 'rel': rel, 'v': list(src[0]['v']), 'x': list(src[0]['x']), 'from': g['s']})
+        # 규정집의 둘째 날 장에도 군 표를 다시 싣는다(그날 규정만 볼 때도 찾아볼 수 있게)
+        at = [i for i, t in enumerate(tables) if t['title'] == FAMILY][0]
+        base = T[0]
+        keep = [i for i, c in enumerate(base[3]) if c in INHERIT]
+        tables.insert(at + 1, {'reg': reg, 'title': '군마다(첫째 날의 규정)', 'cols': [base[3][i] for i in keep], 'rows': [[r[0]] + [r[1 + i] for i in keep] for r in base[4]]})
+    # 서류가 석 장으로 나뉘는 대상은 줄을 여권 → 투시 판독 → 신고서 차례로 둔다(화면의 위아래 차례와 줄 번호가 같아야 화살표로 옮겨 다닐 수 있다)
+    for s in subs.values():
+        if s['kind'] in PAPERS:
+            s['rows'].sort(key=lambda r: (DOC.get(r['rel'], 2), list(LAB).index(r['rel'])))
     for k in list(EXTRA) + list(OKAY):
         if k[0] not in subs or not any(r['rel'] == k[1] for r in subs[k[0]]['rows']):
             sys.exit(f'EXTRA · OKAY 에 없는 칸: {k}')
@@ -225,7 +261,11 @@ def build():
         for r in s['rows']:
             if r['rel'] not in LAB:
                 sys.exit('이름 없는 항목: ' + r['rel'])
-    return {'regs': [{'id': a, 'han': b, 'ko': c, 'sub': d} for a, b, c, d in REGS], 'lab': LAB, 'subs': [subs[s] for s in order], 'tables': tables, 'ko': {}}
+    for rel in DOC:
+        if rel not in LAB:
+            sys.exit('DOC 에 없는 항목: ' + rel)
+    return {'regs': [{'id': a, 'han': b, 'ko': c, 'sub': d} for a, b, c, d in REGS], 'lab': LAB, 'subs': [subs[s] for s in order], 'tables': tables, 'ko': {},
+            'doc': DOC, 'docs': DOCS, 'papers': PAPERS}
 
 
 if __name__ == '__main__':
@@ -238,4 +278,4 @@ if __name__ == '__main__':
     if '--show' in sys.argv:
         for s in d['subs']:
             for r in s['rows']:
-                print(f"{s['s']} | {LAB[r['rel']][0]} | {' · '.join(r['v'])}  ✗ {' · '.join(r['x'])}")
+                print(f"{s['s']} | {r['reg'] + 1}일 | {DOCS[DOC.get(r['rel'], 2)] if s['kind'] in PAPERS else '-'} | {LAB[r['rel']][0]} | {' · '.join(r['v'])}  ✗ {' · '.join(r['x'])}" + (f"   ← {r['from']}" if 'from' in r else ''))

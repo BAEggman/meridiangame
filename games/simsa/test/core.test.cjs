@@ -13,7 +13,7 @@ if (process.argv[2] === 'sim') { sim(+process.argv[3] || 300); process.exit(0); 
 const SEEDS = +process.argv[2] || 60;
 
 // ---------- 자료 ----------
-eq([D.regs.length, D.subs.length, D.rows.length], [6, 71, 123], '규정 · 대상 · 줄의 수');
+eq([D.regs.length, D.subs.length, D.rows.length], [6, 71, 157], '규정 · 대상 · 줄의 수');
 D.rows.forEach(r => {
   ok(r.v.length > 0 && r.x.length > 0, `${r.key} 값과 바꿔 넣을 값이 있다`);
   ok(!r.x.some(v => r.v.indexOf(v) >= 0), `${r.key} 맞는 값이 틀린 값 후보에 없다`);

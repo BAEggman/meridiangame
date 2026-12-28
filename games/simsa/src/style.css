@@ -339,8 +339,39 @@ h1::after, .dayc.done b::after { color: var(--go); border-color: var(--go); }
 .chip b { font-size: 16px; white-space: normal; text-align: center; }
 .tok b { white-space: normal; text-align: center; }
 .subj b { font-size: clamp(26px, 4.2vw, 38px); }
-/* 서류의 사진 */
-.mug { float: right; margin: -4px 2px 6px 12px; width: 92px; height: 92px; background: #e3ecf0; border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 3px var(--paper); }
+@media (max-width: 860px) { #ink.tucked { font-size: 14px; } }
+
+/* 서류 석 장: 여권 · 투시 판독 · 신고서. 장마다 왼쪽에 세로로 이름이 적힌 등이 있고, 투시 판독에는 오른쪽에 판독 화면이 붙는다 */
+.lines.docs { display: flex; flex-direction: column; gap: 6px; border-top: 0; }
+.doc { --edge: #2f4d3c; display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; border: 1.5px solid var(--edge); border-radius: 3px; background: #eef3e3; box-shadow: 0 2px 0 rgba(27, 24, 21, .16); }
+.doc > h3 { margin: 0; grid-column: 1; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; font: 700 11.5px/1 var(--f-han); letter-spacing: .16em; white-space: nowrap; color: var(--paper); background: var(--edge); border-radius: 1px 0 0 1px; }
+.doc.scan { --edge: #29485a; background: #e4edf0; }
+.doc.decl { --edge: #6b5836; background: #f8f1df; }
+.dl { grid-column: 2; min-width: 0; display: grid; grid-template-columns: 8.6em minmax(0, 1fr); }
+.doc .ln > * { min-height: 48px; padding: 5px 4px; border-bottom: 1px solid color-mix(in srgb, var(--edge) 38%, transparent); }
+.doc .ln:last-child > * { border-bottom: 0; }
+.doc .lcell { max-width: none; padding-left: 8px; border-right: 1px solid color-mix(in srgb, var(--edge) 38%, transparent); }
+.doc .lcell b { font-size: 15px; word-break: keep-all; }
+.doc .lcell u { color: var(--edge); border-color: var(--edge); }
+.doc .ln.new .lcell u { background: var(--edge); color: var(--paper); }
+.mug { grid-column: 3; align-self: center; margin: 5px 6px 5px 2px; width: 86px; height: 86px; border-radius: 5px; border: 1.5px solid #0c1411; background: #0f1a16 repeating-linear-gradient(0deg, rgba(160, 235, 190, .07) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 2px #24483a, inset 0 0 16px rgba(120, 225, 170, .2); }
 .mug svg { width: 100%; height: 100%; display: block; }
-.lines { clear: both; }
-@media (max-width: 860px) { .mug { width: 64px; height: 64px; margin-left: 8px; } #ink.tucked { font-size: 14px; } }
+@media (max-width: 860px) {
+  .doc { grid-template-columns: 19px minmax(0, 1fr) auto; }
+  .doc > h3 { font-size: 10.5px; letter-spacing: .1em; }
+  .dl { grid-template-columns: 6.2em minmax(0, 1fr); }
+  .doc .ln > * { min-height: 44px; padding: 4px 3px; }
+  .doc .lcell { padding-left: 6px; }
+  .doc .lcell b { font-size: 13.5px; }
+  .mug { width: 60px; height: 60px; margin: 4px 4px 4px 0; }
+}
+@media (max-height: 620px) and (min-width: 861px) { .doc .ln > * { min-height: 42px; padding: 4px; } .mug { width: 70px; height: 70px; } }
+
+/* 잘못 찍었을 때의 되짚기: 경고장 */
+.rev { background: #f8e4dc; border-top: 0; border-left: 5px solid var(--seal); background-image: repeating-linear-gradient(0deg, rgba(179, 49, 43, .05) 0 1px, transparent 1px 5px); }
+.rev > div::before { content: "경고장"; align-self: flex-start; font: 900 11.5px/1 var(--f-han); letter-spacing: .3em; color: var(--seal); border: 1.5px solid var(--seal); border-radius: 2px; padding: 3px 3px 3px 7px; transform: rotate(-2deg); }
+
+/* 바른 값 후보는 늘 한 줄로 놓는다(긴 값은 단추 안에서 줄을 바꾼다). 줄이 둘로 갈리면 컨트롤러로 좌우 끝이 이어지지 않는다 */
+.chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.chip { min-width: 0; }
+.chip b { overflow-wrap: anywhere; word-break: keep-all; }

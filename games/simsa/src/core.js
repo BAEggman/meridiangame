@@ -1,4 +1,4 @@
-/* 세포막 검문소 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다). 처방전 검수대(../geomsu)의 규칙을 그대로 옮겼다
+/* 세포막 검문소 — 규칙(화면 없이 돈다. node 에서 그대로 검사한다). 처방전 검수대(../geomsu)의 규칙을 그대로 옮겼다(맨 윗단의 이름만 다르다)
    입국자가 서류를 내민다. 서류 한 장 = 줄 서너 개, 줄 하나 = 「대상 · 항목 · 값」. 값 가운데 많아야 하나가 틀렸다.
    틀린 데가 없으면 통과, 있으면 틀린 값을 짚고 거부. 날마다 규정(바이러스 단원의 한 갈래)이 하나씩 늘어난다. */
 (function (root) {
@@ -30,7 +30,7 @@
     { n: 2, name: '초급', tell: true, lines: 3, gap: 1.6, pause: true, strikes: 4 },
     { n: 3, name: '중급', tell: false, lines: 3, gap: 1.3, pause: true, strikes: 4 },
     { n: 4, name: '상급', tell: false, lines: 0, gap: 1.15, pause: true, strikes: 3 },
-    { n: 5, name: '명의', tell: false, lines: 0, gap: 1, pause: false, strikes: 3 },
+    { n: 5, name: '검역관', tell: false, lines: 0, gap: 1, pause: false, strikes: 3 },
   ];
   GS.TOP = GS.LEVELS.length;
   GS.level = lv => GS.LEVELS[Math.max(1, Math.min(GS.TOP, Math.round(+lv) || GS.TOP)) - 1];

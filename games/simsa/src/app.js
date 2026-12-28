@@ -26,7 +26,14 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 // 값 하나: 한자 아래에 읽기. 우리말로만 된 값은 조금 작게
 const hk = x => KO[x] ? `<b>${esc(x)}</b><i>${esc(KO[x])}</i>` : `<b${/[가-힣]/.test(x) ? ' class="kor"' : ''}>${esc(x)}</b>`;
 // 받침에 따라 조사를 고른다(한자는 읽기로 본다)
-const pp = (w, a, b) => { const r = String(KO[w] || w).replace(/[^가-힣]/g, ''); return r && (r.charCodeAt(r.length - 1) - 0xAC00) % 28 > 0 ? a : b; };
+// 숫자(CD8 = 팔) · 로마자(L · M · N · R) · 로마 숫자 I(일)로 끝나는 값은 읽는 소리로 본다. 괄호로 끝나면 괄호 안의 마지막 글자
+const pp = (w, a, b) => {
+  const s = String(KO[w] || w).replace(/[^0-9A-Za-z가-힣]+$/, ''), c = s.slice(-1);
+  if (/[가-힣]/.test(c)) return (c.charCodeAt(0) - 0xAC00) % 28 > 0 ? a : b;
+  if (/[0-9]/.test(c)) return '013678'.indexOf(c) >= 0 ? a : b;
+  if (/(^|[^A-Za-z])I$/.test(s)) return a;
+  return /[LMNRlmnr]/.test(c) ? a : b;
+};
 const lab = rel => LAB[rel][0];
 const level = n => n >= 9 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;      // 연속이 길수록 깔린 가락이 한 겹씩 는다
 
@@ -139,50 +146,65 @@ function note(msg, warn) {
   if (msg) { JU.punch(el, { s: 1.06 }); G.say = setTimeout(() => note(), 2400); }
 }
 const say = html => { $('say').innerHTML = html; };
-// 서류 한 장. m = { frozen 값을 더 못 누른다 · wrong 틀린 자리 · caught 잡아낸 자리 · truth 바른 값 · okv 맞는 값인데 짚은 자리 }
-// 서류의 사진: 서류에 적힌 값대로 그린다(틀린 값이 적혀 있으면 그림도 그 값대로 나온다 — 그림이 답을 알려 주지 않는다)
-const VIRAL = { '바이러스': 1, '볼티모어 군': 1, '파지': 1 };
-function mug(sl) {
-  if (!sl.one) return '';
-  const GEN = { 'I군': 'dsDNA', 'II군': 'ssDNA', 'III군': 'dsRNA', 'IV군': '(+)ssRNA', 'V군': '(−)ssRNA', 'VI군': 'ssRNA' };      // 군만 적힌 서류는 그 군의 유전체로 그린다
-  const all = sl.lines.reduce((a, l) => a.concat(l.vals), []).reduce((a, v) => a.concat(GEN[v] ? [v, GEN[v]] : [v]), []), has = re => all.some(v => re.test(v)) , name = sl.head.s;
-  const DNA = '#2f6fb0', RNA = '#d9622b', wave = (y, c, n) => `<path d="M${50 - n * 7} ${y} q 3.5 -6 7 0 t 7 0 ${'t 7 0 '.repeat(Math.max(0, n * 2 - 2))}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
-  let body = '', inner = '';
-  if (!VIRAL[sl.head.kind] || /^(외피|캡시드)$/.test(name)) return '';      // 입자가 아닌 것(약 · 지표 · 방어 …)에는 사진이 없다
-  const env = /HIV|인플루엔자|gp120|외피/.test(name) || has(/당단백/);
-  if (/^(T4|λ)$/.test(name) || has(/복잡형|파지$/)) body = '<path d="M50 14 66 24v20L50 54 34 44V24z" fill="#f5efe0" stroke="#1b1815" stroke-width="2.5"/><path d="M50 54v22M44 76h12M44 78 30 92M56 78 70 92M40 70 26 80M60 70 74 80" fill="none" stroke="#1b1815" stroke-width="2.5" stroke-linecap="round"/>';
-  else if (has(/나선형/)) body = '<rect x="38" y="12" width="24" height="76" rx="9" fill="#f5efe0" stroke="#1b1815" stroke-width="2.5"/>' + [22, 32, 42, 52, 62, 72].map(y => `<path d="M38 ${y + 6} 62 ${y}" stroke="#1b1815" stroke-width="1.6"/>`).join('');
-  else body = (env ? '<circle cx="50" cy="51" r="38" fill="#f3d9a4" stroke="#1b1815" stroke-width="2.5"/>' + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, x = 50 + Math.cos(a) * 38, y = 51 + Math.sin(a) * 38, x2 = 50 + Math.cos(a) * 46, y2 = 51 + Math.sin(a) * 46; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#1b1815" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.6" fill="#b3312b"/>`; }).join('') : '')
-    + '<path d="M50 21 76 36v30L50 81 24 66V36z" fill="#f5efe0" stroke="#1b1815" stroke-width="2.5" stroke-linejoin="round"/>';
-  const yy = /^(T4|λ)$/.test(name) || has(/복잡형|파지$/) ? 34 : 51;
-  if (has(/8개 분절/)) inner = Array.from({ length: 8 }, (_, i) => `<path d="M${33 + (i % 4) * 10} ${yy - 8 + Math.floor(i / 4) * 14}h6" stroke="${has(/DNA/) ? DNA : RNA}" stroke-width="3" stroke-linecap="round"/>`).join('');
-  else if (has(/dsDNA|이중가닥 DNA/)) inner = wave(yy - 3, DNA, 2) + wave(yy + 4, DNA, 2);
-  else if (has(/ssDNA/)) inner = wave(yy, DNA, 2);
-  else if (has(/dsRNA/)) inner = wave(yy - 3, RNA, 2) + wave(yy + 4, RNA, 2);
-  else if (has(/RNA 2개/)) inner = wave(yy - 5, RNA, 2) + wave(yy + 6, RNA, 2);
-  else if (has(/RNA/)) inner = wave(yy, RNA, 2);
-  const sign = has(/\(\+\)/) ? '+' : has(/\(−\)/) ? '−' : '';
-  if (sign) inner += `<text x="50" y="${yy - 9}" text-anchor="middle" font-size="13" font-weight="900" fill="${RNA}">${sign}</text>`;
-  if (has(/역전사효소/)) inner += `<circle cx="39" cy="${yy + 14}" r="4.5" fill="#6b3fa0"/>` + (has(/역전사효소 2개/) ? `<circle cx="61" cy="${yy + 14}" r="4.5" fill="#6b3fa0"/>` : '');
-  if (has(/RNA 의존 RNA 중합효소/)) inner += `<rect x="45" y="${yy + 10}" width="10" height="8" rx="3" fill="#2f8a57"/>`;
+// ---------- 서류 석 장 ----------
+// 한 대상의 서류는 장으로 나뉜다. 바이러스 · 군 · 파지는 여권(누구인가) · 투시 판독(입자 안에 든 것) · 신고서(들어가서 하는 일) 석 장, 그 밖의 것(약 · 방어 · 병 …)은 신고서 한 장.
+// 어느 항목이 어느 장인지는 gen_data.py 의 DOC. 여러 대상을 묶은 명단은 나누지 않는다.
+// 줄은 자료에서 이미 이 차례로 놓여 있어, 화면의 위아래 차례와 줄 번호가 같다(화살표 · 컨트롤러가 그대로 먹는다)
+const DOC = DATA.doc || {}, DOCS = DATA.docs || ['여권', '투시 판독', '신고서'], DOCID = ['pass', 'scan', 'decl'];
+const PAPERS = (DATA.papers || []).reduce((o, k) => { o[k] = 1; return o; }, {});
+const docOf = (sl, rel) => PAPERS[sl.head.kind] && rel in DOC ? DOC[rel] : 2;
+// 군에게서 물려받은 줄(「랍도의 유전체」)은 되짚을 때 어느 군이라서 그런지 적어 준다
+const FROM = {}; DATA.subs.forEach(x => x.rows.forEach(r => { if (r.from) FROM[x.s + '|' + r.rel] = r.from; }));
+// 투시 판독의 그림: 그 장에 적힌 값대로만 그린다(틀린 값이 적혀 있으면 그림도 그 값대로 나온다 — 그림이 답을 알려 주지 않는다).
+// 파란 줄 DNA · 주황 줄 RNA · 꼬인 두 줄 이중가닥 · 보라 점 역전사효소 · 풀빛 네모 RNA 의존 RNA 중합효소. 외피는 카드에 적힌 둘(HIV · 인플루엔자)만 두른다
+function scanArt(sl, lines) {
+  const vals = lines.reduce((a, l) => a.concat(l.vals), []), gen = vals.filter(v => !/효소|싣고/.test(v));      // 효소 이름 속의 「RNA」는 유전체가 아니다
+  const has = (re, a) => (a || vals).some(v => re.test(v)), name = sl.head.s;
+  const LINE = '#bfe8cf', DNA = '#6fb7ff', RNA = '#ffa35c', RT = '#c9a2ff', RDRP = '#7fe0a0';
+  const wave = (y, c, flip) => `<path d="M30 ${y} q 4 ${flip ? 9 : -9} 8 0 t 8 0 t 8 0 t 8 0 t 8 0" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>`;
+  const twin = (y, c) => wave(y, c) + wave(y, c, true);                                                          // 이중가닥: 서로 꼬인 두 줄
+  let body, yy = 51;
+  if (has(/복잡형/)) { yy = 33; body = `<path d="M50 12 68 23v21L50 55 32 44V23z" fill="rgba(191,232,207,.08)" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 55v21M43 76h14M44 78 30 92M56 78 70 92M41 70 27 80M59 70 73 80" fill="none" stroke="${LINE}" stroke-width="2.4" stroke-linecap="round"/>`; }
+  else if (has(/나선형/)) body = `<rect x="10" y="33" width="80" height="36" rx="13" fill="rgba(191,232,207,.08)" stroke="${LINE}" stroke-width="2.4"/>` + [18, 30, 42, 54, 66, 78].map(x => `<path d="M${x} 33 ${x + 5} 39M${x} 69 ${x + 5} 63" stroke="${LINE}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  else if (has(/정이십면체/)) body = `<path d="M50 14 82 32.5v37L50 88 18 69.5v-37z" fill="rgba(191,232,207,.08)" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  else body = `<circle cx="50" cy="51" r="38" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-dasharray="2.5 5" opacity=".7"/>`;      // 모양이 안 적힌 장: 테두리만
+  if (/^(HIV|인플루엔자)$/.test(name) && !has(/복잡형|나선형/)) body = `<circle cx="50" cy="51" r="41" fill="rgba(243,217,164,.13)" stroke="#e7cf9c" stroke-width="2"/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .26, c = Math.cos(a), d = Math.sin(a); return `<path d="M${(50 + c * 41).toFixed(1)} ${(51 + d * 41).toFixed(1)} ${(50 + c * 46).toFixed(1)} ${(51 + d * 46).toFixed(1)}" stroke="#e7cf9c" stroke-width="2" stroke-linecap="round"/><circle cx="${(50 + c * 46.5).toFixed(1)}" cy="${(51 + d * 46.5).toFixed(1)}" r="2.3" fill="#ff8f80"/>`; }).join('') + (name === 'HIV' ? `<path d="M50 20 77 35.5v31L50 82 23 66.5v-31z" fill="rgba(191,232,207,.08)" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>` : '');
+  let inner = '';
+  if (has(/8개 분절/, gen)) inner = Array.from({ length: 8 }, (_, i) => `<path d="M${29 + (i % 4) * 11.5} ${yy - 7 + Math.floor(i / 4) * 11}h8" stroke="${has(/DNA/, gen) ? DNA : RNA}" stroke-width="3.6" stroke-linecap="round"/>`).join('');
+  else if (has(/dsDNA|이중가닥 DNA/, gen)) inner = twin(yy, DNA);
+  else if (has(/ssDNA/, gen)) inner = wave(yy, DNA);
+  else if (has(/dsRNA/, gen)) inner = twin(yy, RNA);
+  else if (has(/RNA 2개/, gen)) inner = wave(yy - 7, RNA) + wave(yy + 6, RNA);
+  else if (has(/RNA|한 가닥/, gen)) inner = wave(yy, RNA);
+  const sign = has(/\(\+\)/, gen) ? '+' : has(/\(−\)/, gen) ? '−' : '';
+  if (sign) inner += `<text x="50" y="${yy - 13}" text-anchor="middle" font-size="17" font-weight="900" fill="${RNA}">${sign}</text>`;
+  const ey = yy + 19;
+  if (has(/역전사효소/)) inner += `<circle cx="36" cy="${ey}" r="5.5" fill="${RT}"/>` + (has(/역전사효소 2개/) ? `<circle cx="48" cy="${ey}" r="5.5" fill="${RT}"/>` : '');
+  if (has(/RNA 의존 RNA 중합효소/)) inner += `<rect x="${has(/RNA 의존 RNA 중합효소 2개/) ? 55 : 59}" y="${ey - 5}" width="10" height="10" rx="3" fill="${RDRP}"/>` + (has(/RNA 의존 RNA 중합효소 2개/) ? `<rect x="67" y="${ey - 5}" width="10" height="10" rx="3" fill="${RDRP}"/>` : '');
   return `<figure class="mug" aria-hidden="true"><svg viewBox="0 0 100 100">${body}${inner}</svg></figure>`;
 }
+// 서류 한 장. m = { frozen 값을 더 못 누른다 · wrong 틀린 자리 · caught 잡아낸 자리 · truth 바른 값 · okv 맞는 값인데 짚은 자리 }
 function slipHTML(sl, m) {
   m = m || {};
   const S = G.S, multi = S.act.length > 1;
   const head = sl.one
     ? `<h2 class="subj"><b>${esc(sl.head.s)}</b>${KO[sl.head.s] ? `<i>${esc(KO[sl.head.s])}</i>` : ''}<em>${esc(sl.head.kind)}</em></h2>`
     : `<h2 class="subj list"><b>${esc(sl.head.rel ? lab(sl.head.rel) : REGS[sl.head.reg].han)}</b>${sl.head.rel && LAB[sl.head.rel][1] ? `<i>${esc(LAB[sl.head.rel][1])}</i>` : ''}<em>${esc(sl.head.rel ? REGS[sl.head.reg].han : '여러 항목')}</em></h2>`;
-  const lines = sl.lines.map((l, li) => {
+  const line = (l, li) => {
     const L = LAB[l.rel], left = sl.one ? `<b>${esc(L[0])}</b>${L[1] ? `<i>${esc(L[1])}</i>` : ''}` : `<b>${esc(l.s)}</b>${KO[l.s] ? `<i>${esc(KO[l.s])}</i>` : ''}<em>${esc(L[0])}</em>`;
     const toks = l.vals.map((v, ti) => {
       const k = li + '-' + ti, hit = m.wrong === k || m.caught === k;
       return `<button class="tok${S.mark === k && !m.frozen ? ' marked' : ''}${m.wrong === k ? ' wrong' : ''}${m.caught === k ? ' caught' : ''}${m.okv === k ? ' okv' : ''}" data-tk="${k}" data-k="t${k}"${m.frozen ? ' disabled' : ''}>${hk(v)}</button>${hit && m.truth ? `<span class="truth">${hk(m.truth)}</span>` : ''}`;
     }).join('');
     return `<div class="ln${l.isNew ? ' new' : ''}"><span class="lcell">${multi ? `<u>${SHORT[l.reg]}</u>` : ''}${left}</span><span class="toks">${toks}</span></div>`;
-  }).join('');
+  };
+  let body;
+  if (sl.one) {                                             // 장으로 나눈다. 줄이 없는 장은 내밀지 않았다
+    const part = [[], [], []]; sl.lines.forEach((l, li) => part[docOf(sl, l.rel)].push(li));
+    body = `<div class="lines docs">${part.map((ls, d) => ls.length ? `<section class="doc ${DOCID[d]}"><h3>${esc(DOCS[d])}</h3><div class="dl">${ls.map(li => line(sl.lines[li], li)).join('')}</div>${d === 1 ? scanArt(sl, ls.map(li => sl.lines[li])) : ''}</section>` : '').join('')}</div>`;
+  } else body = `<div class="lines">${sl.lines.map(line).join('')}</div>`;
   const tell = S.L.tell ? `<span class="tell${sl.bad ? ' bad' : ''}">${sl.bad ? '틀린 값 하나' : '틀린 값 없음'}</span>` : '';      // 아랫단: 틀린 값이 든 장인지 적어 준다
-  return `<div class="sh"><span>${sl.one ? '입국 서류' : '입국 명단'}</span>${tell}<span class="no">${sl.no}번</span></div>${mug(sl)}${head}<div class="lines">${lines}</div>`;
+  return `<div class="sh"><span>${sl.one ? '입국 서류' : '입국 명단'}</span>${tell}<span class="no">${sl.no}번</span></div>${head}${body}`;
 }
 function redraw(m) { const sl = G.S.desk; if (sl) $('slip').innerHTML = slipHTML(sl, m); }
 
@@ -342,11 +364,12 @@ function showReview(res) {
   let msg;
   if (res.type === 'clean-rejected') {
     redraw({ frozen: true, okv: v.mark.k });
-    msg = `<b class="head">틀린 데가 없는 서류였다.</b> <b>${esc(v.mark.s)}</b>의 ${esc(lab(v.mark.rel))}: <b>${esc(v.mark.v)}</b>${pp(v.mark.v, '은', '는')} 맞는 값이다.`;
+    const why = FROM[v.mark.s + '|' + v.mark.rel];
+    msg = `<b class="head">틀린 데가 없는 서류였다.</b> <b>${esc(v.mark.s)}</b>의 ${esc(lab(v.mark.rel))}: <b>${esc(v.mark.v)}</b>${pp(v.mark.v, '은', '는')} 맞는 값이다${why ? `(<b>${esc(why)}</b>이라서)` : ''}.`;
   } else {
-    const b = v.bad;
+    const b = v.bad, why = FROM[b.s + '|' + b.rel];
     redraw({ frozen: true, wrong: b.k, truth: b.was, okv: v.mark ? v.mark.k : null });
-    msg = `<b class="head">${res.type === 'missed' ? '틀린 값을 놓쳤다.' : '틀린 곳은 거기가 아니었다.'}</b> <b>${esc(b.s)}</b>의 ${esc(lab(b.rel))}: <b>${b.all.map(esc).join(' · ')}</b>.` +
+    msg = `<b class="head">${res.type === 'missed' ? '틀린 값을 놓쳤다.' : '틀린 곳은 거기가 아니었다.'}</b> <b>${esc(b.s)}</b>의 ${esc(lab(b.rel))}: <b>${b.all.map(esc).join(' · ')}</b>${why ? `(<b>${esc(why)}</b>이라서)` : ''}.` +
       (b.home.length ? ` <b>${esc(b.now)}</b>${pp(b.now, '은', '는')} <b>${b.home.slice(0, 3).map(esc).join(' · ')}</b>${b.home.length > 3 ? ' 들' : ''}의 것이다.` : '');
   }
   say(`<div class="rev"><div><p>${msg}</p><p class="pen">벌점 ${S.strikes} / ${S.L.strikes}${S.strikes >= S.L.strikes ? ' · 오늘은 문을 닫는다' : ''}</p></div><button class="big" id="btnAck" data-act="ack">알겠다<kbd class="padonly">A</kbd></button></div>`);
@@ -480,6 +503,7 @@ function openHow() {
   ov('how', `<h2>놀이법</h2>
     <ol>
       <li>입국자가 서류를 내민다. 적힌 값은 모두 맞거나, <b>딱 하나</b>가 틀렸다.</li>
+      <li>바이러스의 서류는 석 장이다. <b>여권</b>(이름 · 볼티모어 군 · 병), <b>투시 판독</b>(입자 안의 유전체 · 싣고 온 효소 · 캡시드), <b>신고서</b>(들어가서 하는 일). 석 장이 <b>서로 맞는지</b> 본다: 여권이 V군이면 투시 판독은 (−)ssRNA 와 RNA 의존 RNA 중합효소여야 한다.</li>
       <li>틀린 데가 없으면 <b class="han hap">통과</b>. 틀린 값이 있으면 그 값을 <b>짚고</b> <b class="han toe">거부</b>.</li>
       <li>바르게 심사하면 수당 ${R.fee} ATP. 연달아 맞히면 덤이 ${R.combo} ATP까지 붙고, 깔린 가락이 한 겹씩 두꺼워진다.</li>
       <li>틀린 값을 잡아내면 <b>바른 값</b>을 묻는다. 맞히면 덤 ${R.fix} ATP, 틀려도 벌은 없다.</li>
@@ -492,7 +516,8 @@ function openHow() {
     <p class="fine">글쇠: 값을 누르면 짚는다. <b>F</b> 거부 · <b>J</b> 통과 · <b>R</b> 규정집 · 화살표로 값을 옮기고 Enter 로 짚는다 · 바른 값 고르기는 1 2 3.</p>
     <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 값을 옮기고 <b>A</b> 짚기, <b>L</b> 거부, <b>R</b> 통과(ZL · ZR 도 같다), <b>B</b> 짚은 것 떼기 · 창 닫기, <b>+</b> 규정집(펴 놓고 L · R 로 장을 넘긴다), <b>−</b> 놀이법.</p>
     <p class="fine">도장은 깔린 박의 다음 칸에 맞춰 떨어진다. 줄 왼쪽의 작은 글자(${SHORT.join(' ')})는 그 줄이 어느 규정인지를 뜻하고, 붉게 칠해진 것이 그날 새로 든 규정이다.</p>
-    <p class="fine">값은 모두 생물 카드의 바이러스 단원에서 가져왔다. 틀린 값은 같은 표의 다른 칸에서 가져오되, 표로 보아 분명히 틀린 것만 쓴다. 서류 오른쪽 위의 그림은 서류에 적힌 값대로 그린 것이라, 틀린 값이 있으면 그림도 그대로 틀리게 나온다.</p>
+    <p class="fine">값은 모두 생물 카드의 바이러스 단원에서 가져왔다. 틀린 값은 같은 표의 다른 칸에서 가져오되, 표로 보아 분명히 틀린 것만 쓴다. 과(科)의 유전체 · 싣고 온 효소 · mRNA 를 만드는 길은 카드의 「그 과는 몇 군」과 「그 군은 무엇」을 이은 것이다.</p>
+    <p class="fine">투시 판독의 그림은 그 장에 적힌 값대로 그린 것이라, 틀린 값이 적혀 있으면 그림도 그대로 틀리게 나온다. <b style="color:#2f6fb0">파란 줄</b> DNA · <b style="color:#c8601f">주황 줄</b> RNA · 꼬인 두 줄은 이중가닥 · <b style="color:#7a4fc0">보라 점</b> 역전사효소 · <b style="color:#2f8a57">풀빛 네모</b> RNA 의존 RNA 중합효소.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
