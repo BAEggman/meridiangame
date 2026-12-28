@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>세포막 검문소</title>
+<meta name="claude:search" content="생물 바이러스 단원을 외우는 서류 심사 놀이. 세포막 검문소에서 바이러스가 내민 서류의 유전체, 볼티모어 군, 싣고 온 효소, 병이 서로 맞는지 보고 틀린 값을 짚어 거부하거나 통과시킨다. 날마다 규정이 하나씩 늘고 줄이 밀린다. 컨트롤러로도 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <p class="over">바이러스 · 서류 심사</p>
+      <h1>세포막 검문소</h1>
+      <p class="lead">세포로 들어오려는 것들이 서류를 내민다. 유전체, 싣고 온 효소, 군, 병이 서로 맞으면 <b class="hap">통과</b>, 틀린 값이 있으면 짚고 <b class="toe">거부</b>. 날마다 규정이 하나씩 늘고, 줄은 기다려 주지 않는다.</p>
+    </header>
+    <div class="row" id="lvRow" role="group" aria-label="난이도"></div>
+    <p class="fine" id="lvNote"></p>
+    <ol id="days" aria-label="날 고르기"></ol>
+    <div class="row"><button class="pill" id="btnPace" data-act="pace" data-k="pace"></button><button class="pill" id="btnSolo" data-act="solo" data-k="solo"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" id="btnSound" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+    <p class="fine" id="optNote"></p>
+    <p class="fine" id="padNote"></p>
+    <p class="fine" id="dualNote" hidden></p>
+    <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <span id="hudDay"></span><span id="hudWho"></span><span class="sp"></span>
+      <span class="stat" id="hudRun" aria-label="연속"></span>
+      <span class="stat" id="hudStrikes" aria-label="벌점"></span>
+      <span class="stat" id="hudCoins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b> ATP</span>
+      <button class="mini" id="btnBook" data-act="book">규정집<kbd class="padonly">+</kbd></button>
+      <button class="mini" id="btnHow" data-act="how">놀이법<kbd class="padonly">−</kbd></button>
+      <button class="mini" id="btnQuit" data-act="quit">그만</button>
+    </header>
+    <div id="desk">
+      <aside id="queue" aria-label="기다리는 줄">
+        <div id="qLab">기다리는 줄</div>
+        <div id="seats"></div>
+        <div id="dueBox"><div id="due"><i></i></div><span id="dueLab">다음 입국자</span></div>
+      </aside>
+      <main id="bench">
+        <div id="slipWrap"><article id="slip"></article><div id="ink" aria-hidden="true"></div></div>
+        <div id="say" aria-live="polite"></div>
+      </main>
+      <aside id="regs" aria-label="오늘의 규정"></aside>
+    </div>
+    <footer id="pads">
+      <button class="stamp toe" id="btnReject" data-act="reject" aria-label="거부"><b>✕</b><span>거부</span><kbd class="keyonly">F</kbd><kbd class="padonly">L</kbd></button>
+      <p id="padMid"></p>
+      <button class="stamp hap" id="btnPass" data-act="pass" aria-label="통과"><b>✓</b><span>통과</span><kbd class="keyonly">J</kbd><kbd class="padonly">R</kbd></button>
+    </footer>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

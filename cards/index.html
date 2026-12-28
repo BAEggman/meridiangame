@@ -251,6 +251,7 @@ const books=[
 // Our other games: pages of their own in ../games/<dir>/. A game goes by its number in the play log (sideGames below).
 // key is where it keeps its settings, like the deck whose colours it wears. free: the page leaves M and − alone.
 const sides={
+ 116:{title:'세포막 검문소',subject:'생물 · 바이러스',dir:'simsa',key:'simsa.v1',accent:'#bfe3c8',tones:['#4c6a4f','#2f4436','#18251f'],life:true,note:'바이러스가 내민 서류의 유전체 · 군 · 싣고 온 효소 · 병이 맞는지 보고 통과 · 거부 도장을 찍는 서류 심사'},
  112:{title:'콩팥 수비대',subject:'생물 · 배설계',dir:'kongpat',key:'kongpat.v1',accent:'#ffc1b0',tones:['#8f3f4b','#5a2638','#2e1526'],life:true,note:'세뇨관을 지나는 물질을 맞는 구간 · 맞는 막의 수송체로 건져 내고, 환자 여섯을 돌보는 타워 디펜스'},
  113:{title:'캘빈 주방',subject:'생물 · 광합성',dir:'calvin',key:'calvin.v1',accent:'#d3ef94',tones:['#4a7a34','#2d5230','#162c22'],life:true,note:'이산화 탄소 꼬치를 굽고 되살려 포도당 주문을 내는 요리 게임. 캘빈 회로 · C4 · CAM'},
  100:{title:'약령시 화투',subject:'본초',dir:'hwatu',key:'yakhwatu.v1',like:2,note:'약재 이름만 적힌 패를 같은 약군끼리 먹는 화투'},
@@ -271,7 +272,7 @@ const item=i=>books[i]||sides[i];
 // The shelf in reading order: six tiles across, or three on a tall screen. A deck has the game on the same subject right
 // under it. The biology games (life) come last and stand apart, in a panel of their own. 영천패 and 사암패 are not on the
 // shelf; coming back from them lands on the game on their subject.
-const rows={wide:[0,1,2,4,5,6,106,105,100,103,104,102,101,111,107,108,109,110,112,113],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,112,113]};
+const rows={wide:[0,1,2,4,5,6,106,105,100,103,104,102,101,111,107,108,109,110,112,113,116],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,112,113,116]};
 // Where everything stands: a box for each game of list, in its order, and the panel with the place of its heading. On a
 // wide screen the panel is a column at the right whose tiles share the height of the rows beside them; on a tall one it is
 // below the rows, and its heading has the first of the three places.
@@ -2051,7 +2052,7 @@ function recallHistory(rows,since=0,select=()=>true){
 
 // The games under games/ write to the same store (games/kit/stats.js). Their numbers start at 100 and one play is one run:
 // unit '판', one gate, every answer a 'quiz' event. Keep this list equal to GAMES in games/kit/stats.js.
-const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방'};
+const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방',116:'세포막 검문소'};
 const sideDuel=[100,109,110];   // 상대가 있는 게임
 const sideSay=(i,o)=>o==='clear'?(sideDuel.includes(i)?'이김':'마침'):o==='loss'?(sideDuel.includes(i)?'짐':'실패'):o==='draw'?'비김':o==='quit'?'그만둠':'진행 중';
 // Reduce segments from resumed sessions without counting a hand twice.
@@ -3183,6 +3184,14 @@ const ink='#35203a',drawings={
  <g stroke="${ink}" stroke-width="10"><path d="M166 372Q246 342 326 372V446Q326 520 246 562Q166 520 166 446Z" fill="#fff6dc"/><path d="M190 390Q246 370 302 390V446Q302 502 246 534Q190 502 190 446Z" fill="#3f8fd6" stroke-width="6"/>
  <path d="M246 396C276 436 286 452 286 470A40 40 0 0 1 206 470C206 452 216 436 246 396Z" fill="#dff3ff" stroke-width="7"/></g>`],
  // A leaf of a cook: carbon balls on a skewer in one hand, a ladle in the other.
+ 116:[['#f1f6ea','#8fc7a0'],`<g stroke="${ink}" stroke-width="10" stroke-linejoin="round">
+ ${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5+.3,x=210+Math.cos(a)*150,y=250+Math.sin(a)*150,x2=210+Math.cos(a)*196,y2=250+Math.sin(a)*196;return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}L${x2.toFixed(0)} ${y2.toFixed(0)}" fill="none"/><circle cx="${x2.toFixed(0)}" cy="${y2.toFixed(0)}" r="17" fill="#d8493c"/>`}).join('')}
+ <circle cx="210" cy="250" r="150" fill="#f3d9a4"/><path d="M210 146L300 198V302L210 354L120 302V198Z" fill="#fffdf4"/>
+ <path d="M160 232q16-26 32 0t32 0 32 0" fill="none" stroke="#d9622b" stroke-width="12"/><path d="M160 276q16-26 32 0t32 0 32 0" fill="none" stroke="#d9622b" stroke-width="12"/>
+ <path d="M300 330L560 300L584 584L324 612Z" fill="#fffdf4"/><path d="M344 392L520 374M348 440L470 428" fill="none" stroke="#3d5a4c" stroke-width="12"/>
+ <path d="M396 486L548 470L556 566L404 582Z" fill="#e6f4ea" stroke="#2f8a57" stroke-width="12"/></g>
+ <path d="M436 526L466 552L522 494" fill="none" stroke="#2f8a57" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+ <g fill="${ink}"><ellipse cx="180" cy="196" rx="9" ry="12"/><ellipse cx="240" cy="196" rx="9" ry="12"/></g>`],
  113:[['#fffbe0','#a6d66e'],`<g stroke="${ink}" stroke-width="10">
  <path d="M470 552L506 92" fill="none" stroke-width="24"/><path d="M470 552L506 92" fill="none" stroke="#e8c48a" stroke-width="8"/>
  ${[[500,170],[494,244],[488,318]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="38" fill="#ef8f3a"/>`).join('')}

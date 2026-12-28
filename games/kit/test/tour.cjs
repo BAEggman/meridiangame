@@ -51,6 +51,29 @@ const TOURS = {
       await page.waitForSelector('#scrTitle:not([hidden])');
     }
   },
+  async *simsa(page) {
+    const st = () => page.evaluate(() => { const G = window.SIMSA.G, S = G.S; return S ? { phase: S.phase, bad: S.desk && S.desk.bad, fix: S.desk && S.desk.fix, lines: S.desk ? S.desk.lines.map(l => l.vals.length) : [] } : null; });
+    const idle = () => page.waitForFunction(() => !window.SIMSA.G.busy, null, { timeout: 8000 });
+    const desk = async () => { for (let i = 0; i < 300; i++) { const s = await st(); if (!s || s.phase !== 'idle') return s; await page.evaluate(() => window.SIMSA.step(.2)); } return st(); };
+    const other = s => { for (let i = 0; i < s.lines.length; i++) for (let j = 0; j < s.lines[i]; j++) if (!s.bad || s.bad.k !== i + '-' + j) return i + '-' + j; };
+    yield 'title';
+    await page.click('#lvRow [data-lv="5"]');      // 줄이 다 나오는 맨 윗단에서 잰다
+    await page.click('[data-bookday="5"]'); yield 'book'; await page.click('#ovBody [data-act="close"]');
+    for (const di of [0, 5]) {
+      await page.click(`[data-day="${di}"]`); yield `d${di}-intro`; await page.click('[data-act="open"]');
+      let s = await desk(); yield `d${di}-slip`;
+      if (s.bad) await page.click('#btnPass'); else { await page.click(`[data-tk="${other(s)}"]`); await page.click('#btnReject'); } await idle(); yield `d${di}-review`;
+      await page.click('#btnAck'); await idle();
+      for (let g = 0; g < 12; g++) {
+        s = await desk(); if (!s || s.phase !== 'check') break;
+        if (s.bad) { await page.click(`[data-tk="${s.bad.k}"]`); await page.click('#btnReject'); } else await page.click('#btnPass'); await idle();
+        if (s.bad && s.fix) { yield `d${di}-fix`; break; }
+      }
+      await page.evaluate(() => window.SIMSA.step(40)); yield `d${di}-queue`;
+      await page.click('#btnQuit'); if (await page.$('#ovBody [data-act="home"]')) await page.click('#ovBody [data-act="home"]');
+      await page.waitForSelector('#scrTitle:not([hidden])');
+    }
+  },
   async *jaepan(page) {
     const st = () => page.evaluate(() => { const G = window.WONNIM.G, S = G.S, c = S && S.cur; return S ? { phase: S.phase, x: c && c.x, flip: c && c.flip, own: c && c.duel[c.at] && c.duel[c.at].own, shown: c && c.shown, clues: c && c.clues.length } : null; });
     const idle = () => page.waitForFunction(() => !window.WONNIM.G.busy, null, { timeout: 9000 });
