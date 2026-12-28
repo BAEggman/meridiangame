@@ -4,19 +4,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = MJ.load(DATA), R = MJ.RULE;
 const KEY = 'munjigi.v1';
-let db = { sound: true, buzz: true, aBelow: false, fade: 'slow', pal: {}, f: {}, mask: {} };
+let db = { sound: true, buzz: true, aBelow: false, lvMode: 'auto', lv: {}, pal: {}, f: {}, mask: {} };
 const G = { S: null, run: false, busy: false, ended: false, ovId: '', ovDone: null, peek: [], since: 0, hush: false, say: 0, beat: 0, beatAt: 0, tab: '' };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
 const RED = '#c8402f', JADE = '#2f9c80', LAMP = ['#ffe9b8', '#ffcf6b', '#d9a441'];
 const NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째'];
-const PAL = D.topics.map(t => t.id).concat('all'), FADES = ['slow', 'keep', 'bare'], FADE = { slow: '점점 가림', keep: '늘 보임', bare: '처음부터 가림' };
+const PAL = D.topics.map(t => t.id).concat('all');
 const MAX = R.gates * 3;
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
   if (d && d.db) db = Object.assign(db, d.db);
-  if (FADES.indexOf(db.fade) < 0) db.fade = 'slow';
+  delete db.fade;                                          // 예전의 「뜻 · 물건」 단추. 지금은 난이도가 정한다
+  if (db.lvMode !== 'auto' && !(db.lvMode >= 1 && db.lvMode <= MJ.TOP)) db.lvMode = 'auto'; if (!db.lv || typeof db.lv !== 'object') db.lv = {};
   JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
@@ -66,9 +67,37 @@ const palHTML = id => id === 'all' ? '세 궁 섞기' : rb(D.topic[id].han, D.to
 const palKo = id => id === 'all' ? '세 궁 섞기' : D.topic[id].ko;
 // 외우는 문장은 그 학설의 첫 줄에만 달려 있을 수 있다. 없으면 같은 사람 · 같은 학설의 첫 줄 것을 쓰되, 글자는 잇지 않는다
 const sayOf = (c, l) => l.say.length ? { l, k: true } : c.lines[0].say.length ? { l: c.lines[0], k: false } : null;
-function sayBox(c, l) {
-  const s = sayOf(c, l);
-  return `<span class="sayb">${icon(c.ic)}${s ? `<span class="say">${s.k ? sayHTML(s.l) : esc(s.l.say.map(x => x[0]).join(''))}</span>` : '<span class="none">외우는 문장은 아직 없다</span>'}</span>`;
+// 색 없이 글만(답을 가르쳐 주면 안 되는 자리에서)
+const sayPlain = (c, l) => { const s = sayOf(c, l); return s ? `<span class="say">${esc(s.l.say.map(x => x[0]).join(''))}</span>` : '<span class="none">외우는 문장은 아직 없다</span>'; };
+const sayBox = (c, l) => { const s = sayOf(c, l); return `<span class="sayb">${icon(c.ic)}${s && s.k ? `<span class="say">${sayHTML(l)}</span>` : sayPlain(c, l)}</span>`; };
+
+// ---------- 난이도 ----------
+// 주소에 lv 가 있으면 그 단(검사 · 사진용), 단을 직접 골랐으면 그 단, 맞춤이면 궁마다 따로 잡힌 단. 맞춤은 1단에서 시작한다(2단이나 3단에서 임금을 만난 적이 있는 궁은 2단에서)
+// 궁마다의 기록 pal[궁] = { runs 한 판 수, best 가장 많이 켠 등불, pass 임금을 만났는가, top 임금을 만난 가장 높은 단, by { 단: 그 단에서 가장 많이 켠 등불 } }. 난이도가 생기기 전의 기록에는 top · by 가 없고, 그것은 2단의 기록이다
+const topOf = id => { const p = db.pal[id]; return !p ? 0 : p.by ? p.top || 0 : p.pass ? 2 : 0; };
+const bestOf = (id, lv) => { const p = db.pal[id]; return !p ? undefined : p.by ? p.by[lv] : lv === 2 && p.runs ? p.best : undefined; };
+const fixedLv = () => Q.has('lv') ? MJ.level(Q.get('lv')).n : db.lvMode === 'auto' ? 0 : MJ.level(db.lvMode).n;
+const autoLv = id => MJ.level(db.lv[id] || (topOf(id) >= 2 ? 2 : 1)).n;
+const lvOf = id => fixedLv() || autoLv(id);
+const lvName = n => `${n}단 ${MJ.level(n).name}`;
+// 2단: 그 궁의 임금을 2단부터 한 번 만나면 다음부터 둘째 · 셋째 원문도 나온다(1단에는 없고 3단에는 처음부터 있다)
+const met2 = id => topOf(id) >= 2 || (id === 'all' && D.topics.every(t => topOf(t.id) >= 2));
+const lvText = L => {
+  const a = R.slots[L.rule[0]], b = R.slots[L.rule[2]];
+  return (L.say ? '외우는 문장 · 뜻 · 물건이 늘 보인다.' : L.fade === 'bare' ? '첫 문부터 이름과 원문만 보이고, 비슷한 학설과 같은 사람의 다른 원문까지 섞인다.' : '뜻은 넷째 문부터, 물건은 일곱째 문부터 가린다.')
+    + (L.hurt ? ' 누구의 말인지 틀려도 초롱이 꺼진다.' : ` 누구의 말인지 ${L.names === 2 ? '둘' : '넷'} 가운데 고른다.`)
+    + ` 빈 글자 ${a === b ? a : `${a} ~ ${b}`}개 · 초롱 ${L.lives}개 · ${L.open ? `맥 짚기 ${L.pulses}번` : `도움은 맥 짚기 ${L.pulses}번뿐`}.`;
+};
+function drawLv() {
+  const m = fixedLv();
+  $('lvRow').innerHTML = '<span class="lbl">난이도</span>' + [0].concat(MJ.LEVELS.map(L => L.n)).map(n => `<button class="pill lv" data-act="lv" data-lv="${n || 'auto'}" data-k="lv${n}" aria-pressed="${n === m}">${n ? lvName(n) : '맞춤'}</button>`).join('');
+  $('lvNote').innerHTML = m ? `<b>${lvName(m)}</b> · ${lvText(MJ.level(m))}` : `<b>맞춤</b> · 궁마다 1단에서 시작한다. 등불을 ${MJ.FIT.up}개 이상 켜고 임금을 만나면 다음 판에 한 단 오르고, 쫓겨나거나 등불이 ${MJ.FIT.down}개가 안 되면 한 단 내린다.`;
+}
+function drawPals() {
+  $('gung').innerHTML = PAL.map(id => {
+    const n = id === 'all' ? D.claims.length : D.claims.filter(c => c.t === id).length, lv = lvOf(id), top = topOf(id), best = bestOf(id, lv);
+    return `<li><button class="pal${top ? ' done' : ''}" data-pal="${id}" data-k="p${id}"><span class="plate">${id === 'all' ? '<span class="kor">세 궁<br>섞기</span>' : palHTML(id)}</span><span class="q">${id === 'all' ? '문마다 학설이 바뀐다' : esc(D.topic[id].q)}</span><em class="lvtag">${lvName(lv)}</em><span class="rec">${best === undefined ? (top ? `${top}단에서 임금을 뵘` : `문지기 ${n}명`) : `${top >= lv ? '임금을 뵘 · ' : ''}등불 ${best} / ${MAX}`}</span></button><button class="mini" data-bookof="${id}" data-k="b${id}" aria-label="${palKo(id)} 학설첩">학설첩</button></li>`;
+  }).join('');
 }
 
 // ---------- 처음 화면 ----------
@@ -78,17 +107,13 @@ function title() {
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true; G.ovId = '';
   $('over').innerHTML = D.topics.map(t => rb(t.han, t.ko)).join(' ');
   $('hero').innerHTML = `<span>${GUARD('bowl', ROBE.l, true)}</span><span class="fake">${GUARD('castle', ROBE.r)}</span>`;
-  $('gung').innerHTML = PAL.map(id => {
-    const p = db.pal[id], n = id === 'all' ? D.claims.length : D.claims.filter(c => c.t === id).length;
-    return `<li><button class="pal${p && p.pass ? ' done' : ''}" data-pal="${id}" data-k="p${id}"><span class="plate">${id === 'all' ? '<span class="kor">세 궁<br>섞기</span>' : palHTML(id)}</span><span class="q">${id === 'all' ? '문마다 학설이 바뀐다' : esc(D.topic[id].q)}</span><span class="rec">${p && p.runs ? `${p.pass ? '임금을 뵘 · ' : ''}등불 ${p.best} / ${MAX}` : `문지기 ${n}명`}</span></button><button class="mini" data-bookof="${id}" data-k="b${id}" aria-label="${palKo(id)} 학설첩">학설첩</button></li>`;
-  }).join('');
+  drawLv(); drawPals();
   setOpts(); PD.note(); sync();
 }
 const peeled = () => D.claims.filter(c => db.mask[c.id]).length;
 function setOpts() {
-  $('btnFade').textContent = '뜻 · 물건: ' + FADE[db.fade];
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
-  $('optNote').textContent = { slow: '넷째 문부터 우리말 뜻이, 일곱째 문부터 물건 그림이 가려진다.', keep: '우리말 뜻과 물건 그림이 끝까지 보인다.', bare: '첫 문부터 이름과 원문만 보인다.' }[db.fade] + ' 원문과 독음은 늘 보인다. · 벗긴 가면 ' + peeled() + ' / ' + D.claims.length;
+  $('optNote').textContent = `벗긴 가면 ${peeled()} / ${D.claims.length}`;
 }
 function padNote(st) {
   const el = $('padNote'); if (!el) return;
@@ -104,13 +129,12 @@ const stWho = (c, i) => ['mw/' + c.t + '/' + c.w + '/' + i, `${han(c.lines[i])} 
 const stKey = (c, i, s) => ['mk/' + c.t + '/' + c.w + '/' + i + '/' + s.at, `${who(c).han} · ${c.lines[i].c.map((x, j) => j === s.at ? '□' : x[0]).join('')} → ${s.right}`];
 
 // ---------- 한 판 ----------
-const passed = id => !!(db.pal[id] && db.pal[id].pass);
 function start(id) {
   JU.unlock();
   const seed = Q.has('seed') ? +Q.get('seed') : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  const deep = Q.has('deep') || passed(id) || (id === 'all' && D.topics.every(t => passed(t.id)));      // 그 궁의 임금을 한 번 만나면 다음부터 둘째 · 셋째 원문도 나온다
-  G.S = MJ.run(id, seed, db.f, { deep, fade: db.fade });
-  ST.begin('munjigi', { mode: '문지기', name: palKo(id), n: PAL.indexOf(id) + 1 });
+  const lv = lvOf(id), S = G.S = MJ.run(id, seed, db.f, { lv, deep: Q.has('deep') || met2(id) });
+  ST.begin('munjigi', { mode: lvName(lv), name: palKo(id), n: PAL.indexOf(id) + 1 });
+  $('btnBook').hidden = !S.L.open;
   G.run = false; G.busy = false; G.ended = false; G.hush = false; JU.rush = false;
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   $('gL').innerHTML = $('gR').innerHTML = $('desk').innerHTML = $('plq').innerHTML = $('pins').innerHTML = ''; $('gate').classList.remove('open');
@@ -123,7 +147,8 @@ function intro() {
   const cast = id === 'all' ? '' : D.topic[id].camps ? D.topic[id].camps.map(k => `<div class="cast grp"><span class="gl">${rb(k.han, k.ko)}</span>${D.claims.filter(c => c.t === id && c.camp === k.id).map(one).join('')}</div>`).join('') : `<div class="cast">${D.claims.filter(c => c.t === id).map(one).join('')}</div>`;
   ov('intro', `<h2>${palHTML(id)} <small>${id === 'all' ? '문마다 학설이 바뀐다' : esc(D.topic[id].q)}</small></h2>
     <ol><li><b>누가 진짜인가</b>: 이름과 원문이 맞는 쪽을 고른다.</li><li><b>누구의 말인가</b>: 가짜는 남의 이름을 대고 제 스승의 원문을 말한다. 그 원문을 말한 사람을 고른다.</li><li><b>본디 무어라 했나</b>: 이름을 빼앗긴 사람의 원문에서 빈 글자를 채우면 문이 열린다.</li></ol>
-    <p>하나 맞힐 때마다 등불 하나. 가짜를 진짜로 고르기를 ${R.lives}번 하면 쫓겨난다.${S.deep ? ' 이번에는 둘째 원문도 나온다.' : ''}</p>
+    <p>하나 맞힐 때마다 등불 하나. 가짜를 진짜로 고르면 초롱이 하나 꺼지고, ${S.L.lives}개가 다 꺼지면 쫓겨난다.${S.deep && S.L.deep === 'met' ? ' 이번에는 둘째 원문도 나온다.' : ''}</p>
+    <p class="fine" id="introLv">난이도 <b>${lvName(S.lv)}</b>${fixedLv() ? '' : '(맞춤)'} · ${lvText(S.L)}</p>
     ${cast}
     <div class="row"><button class="big" data-act="enter" data-k="enter">첫 문으로<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="book" data-k="book">학설첩 먼저 보기<kbd class="padonly">+</kbd></button><button class="big ghost" data-act="home" data-k="home">돌아가기<kbd class="padonly">B</kbd></button></div>`);
 }
@@ -150,12 +175,13 @@ function drawHud() {
   const S = G.S, c = S.cur;
   $('hudGate').textContent = S.gate ? NTH[S.gate - 1] + ' 문' : palKo(S.topic) + (S.topic === 'all' ? '' : ' 궁');
   $('hudWay').innerHTML = Array.from({ length: S.n }, (_, i) => { const g = i + 1, q = g === S.gate ? c : S.log[i]; return `<i class="${g === S.gate ? 'now' : g < S.gate ? 'past' : ''}">${[0, 1, 2].map(k => `<u class="${q && q.lamp[k] ? 'on' : ''}"></u>`).join('')}</i>`; }).join('');
-  $('hudLives').innerHTML = '<span class="lbl">초롱</span>' + Array.from({ length: R.lives }, (_, i) => `<i class="cho${i < S.lives ? '' : ' off'}"></i>`).join('');
+  $('hudLv').innerHTML = `${S.lv}단<span class="pc"> ${S.L.name}</span>`;
+  $('hudLives').innerHTML = '<span class="lbl">초롱</span>' + Array.from({ length: S.L.lives }, (_, i) => `<i class="cho${i < S.lives ? '' : ' off'}"></i>`).join('');
   $('lampN').textContent = lit();
 }
 function drawDoor() {
   const S = G.S, c = S.cur, t = D.topic[c.topic], k = c.camp && t.camps.find(x => x.id === c.camp);
-  $('scrGame').dataset.st = c.st;
+  $('scrGame').dataset.st = c.st; $('scrGame').dataset.lv = S.lv;
   $('plq').innerHTML = `<span class="plate">${rb(t.han, t.ko)}</span>${k ? `<span class="sub">${rb(k.han, k.ko)}</span>` : ''}`;
   drawPins();
 }
@@ -164,26 +190,31 @@ function drawPins() {
   $('pins').innerHTML = G.S.phase === 'lock' || (G.S.phase === 'open' && c.at) ? c.slots.map((s, i) => `<u class="${s.done ? 'on' : i === c.at ? 'at' : ''}"></u>`).join('') : '';
 }
 // 지금 뜻과 물건이 보이는가. k = 0 가려내기 · 1 정체 · 2 암호. 「뜻 · 물건 보기」는 그 일에만 듣는다
-const vis = k => { const b = MJ.shows(G.S.fade, G.S.cur.g); return { mean: b.mean || !!G.peek[k], prop: b.prop || !!G.peek[k] }; };
+const vis = k => { const b = MJ.shows(G.S.L.fade, G.S.cur.g); return { mean: b.mean || !!G.peek[k], prop: b.prop || !!G.peek[k] }; };
 // 문지기 한 사람. 정체가 다 드러난 쪽은 책 이름 · 뜻 · 외우는 문장까지 적어 답안지가 되게 한다
+// 1단의 가려내기에서는 그 이름의 외우는 문장을 함께 보여 준다. 가짜에게는 말한 원문이 아니라 빌린 이름의 문장이 붙으므로, 문장과 원문이 어긋난다
 function guardHTML(side) {
   const S = G.S, c = S.cur, real = side === c.side, seen = c.picked !== null, bare = c.named !== null || S.out;
   const show = real ? c.t : bare ? c.z : c.y, l = MJ.line(c, real ? 't' : 'z'), full = real ? seen : bare, v = vis(S.phase === 'mask' ? 1 : 0), prop = full || v.prop, p = who(show);
+  const cue = S.L.say && S.phase === 'face' ? `<span class="sayb cue">${icon(show.ic)}<span><b class="whose">${esc(p.ko)}</b>${sayPlain(show, MJ.line(c, real ? 't' : 'y'))}</span></span>` : '';
   return `<span class="stand"><span class="fig">${GUARD(prop ? show.ic : '', ROBE[side], side === 'l')}</span><span class="who"><span class="pwb"></span>${prop ? `<span class="tag">${esc(show.tag)}</span>` : ''}<span class="nm">${rb(p.han, p.ko)}</span>${p.aka ? `<span class="aka">${esc(p.aka)}</span>` : ''}${full ? srcHTML(l) : ''}</span></span>
-    <span class="scroll">${lineHTML(l, { k: full })}${full || v.mean ? `<span class="mean">${esc(l.mean)}</span>` : ''}${full ? sayBox(show, l) : ''}</span>
+    <span class="scroll">${lineHTML(l, { k: full })}${full || v.mean ? `<span class="mean">${esc(l.mean)}</span>` : ''}${full ? sayBox(show, l) : cue}</span>
     ${seen ? `<span class="st ${real ? 'jin' : 'ga'}">${real ? cell('眞', '진') : cell('假', '가')}</span>` : ''}<kbd class="kf keyonly">${side === 'l' ? 'F' : 'J'}</kbd><kbd class="kf padonly">${side === 'l' ? 'L' : 'R'}</kbd>`;
 }
 function drawGuard(side) {
   const S = G.S, c = S.cur, el = $(side === 'l' ? 'gL' : 'gR'), real = side === c.side, seen = c.picked !== null;
-  el.className = 'guard ' + side + (seen && !real ? ' fake' : '') + (S.phase === 'mask' ? (real ? ' rest' : ' talk') : '');
+  el.className = 'guard ' + side + (S.L.say && S.phase === 'face' ? ' cued' : '') + (seen && !real ? ' fake' : '') + (S.phase === 'mask' ? (real ? ' rest' : ' talk') : '');
   el.disabled = S.phase !== 'face'; el.innerHTML = guardHTML(side);
   el.setAttribute('aria-label', `${side === 'l' ? '왼쪽' : '오른쪽'} 문지기 ${who(real ? c.t : c.y).ko}`);
 }
 function drawGuards() { drawGuard('l'); drawGuard('r'); }
 const padKey = i => (PD.flip ? ['Y', 'X', 'B', 'A'] : ['X', 'Y', 'A', 'B'])[i], ARROW = ['↑', '←', '→', '↓'];
 const tileKeys = i => `<kbd class="keyonly">${ARROW[i]}</kbd><kbd class="padonly">${padKey(i)}</kbd>`;
-const canPeek = () => { const S = G.S, k = MJ.step(S); if (k < 0) return false; const v = vis(k); return !v.mean || !v.prop; };
+// 이름 · 글자 칸이 놓이는 자리: 넷이면 위 · 왼쪽 · 오른쪽 · 아래, 둘(1단의 이름)이면 왼쪽 · 오른쪽
+const seats = n => n === 2 ? [1, 2] : [0, 1, 2, 3];
+const canPeek = () => { const S = G.S, k = MJ.step(S); if (k < 0 || !S.L.open) return false; const v = vis(k); return !v.mean || !v.prop; };
 function helpRow(k) {
+  if (!G.S.L.open) return '';
   const peek = canPeek() ? `<button class="help" data-act="mean" data-k="mean">뜻 · 물건 보기<kbd class="keyonly">S</kbd><kbd class="padonly">L</kbd></button>` : '';
   return `<div class="helps">${peek}<button class="help" data-act="book" data-k="hbook">학설첩<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button></div>`;
 }
@@ -191,18 +222,18 @@ function drawDesk() {
   const S = G.S, c = S.cur, el = $('desk'); el.className = S.phase;
   if (S.phase === 'face') {
     const t = D.topic[c.topic], k = c.camp && t.camps.find(x => x.id === c.camp);
-    el.innerHTML = `<div class="dq"><h2>누가 진짜인가</h2><p>이름과 원문이 맞는 쪽을 고른다. <span id="cost">${c.help[0] ? '도움을 받아서 이번 등불은 켜지지 않는다.' : '도움을 받으면 이번 등불은 켜지지 않는다.'}</span></p>${k ? `<p>${rb(k.han, k.ko)} 쪽의 문이라, 두 이름 모두 삼초에 꼴이 ${k.id === 'no' ? '없다' : '있다'}고 한 사람의 것이다.</p>` : ''}</div>
-      <div class="helps big3"><button class="help" data-act="pulse" data-k="pulse"${S.pulses && !c.pulse ? '' : ' disabled'}><b>맥 짚기<span class="left">${Array.from({ length: R.pulses }, (_, i) => `<u class="${i < S.pulses ? 'on' : ''}"></u>`).join('')}</span></b><small>거짓말하는 쪽은 맥이 빠르다</small><kbd class="keyonly">D</kbd><kbd class="padonly">X</kbd></button>${canPeek() ? `<button class="help" data-act="mean" data-k="mean"><b>뜻 · 물건 보기</b><small>가려진 것을 이 문에서만 연다</small><kbd class="keyonly">S</kbd><kbd class="padonly">Y</kbd></button>` : ''}<button class="help" data-act="book" data-k="hbook"><b>학설첩</b><small>누가 무어라 했는지 다 적혀 있다</small><kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button></div>`;
+    el.innerHTML = `<div class="dq"><h2>누가 진짜인가</h2><p>${S.L.say ? '원문이 밑의 외우는 문장과 맞는 쪽을 고른다.' : '이름과 원문이 맞는 쪽을 고른다.'} <span id="cost"${c.help[0] ? ' class="used"' : ''}>${c.help[0] ? '도움을 받아서 이번 등불은 켜지지 않는다.' : '도움을 받으면 이번 등불은 켜지지 않는다.'}</span></p>${k ? `<p>${rb(k.han, k.ko)} 쪽의 문이라, 두 이름 모두 삼초에 꼴이 ${k.id === 'no' ? '없다' : '있다'}고 한 사람의 것이다.</p>` : ''}</div>
+      <div class="helps big3"><button class="help" data-act="pulse" data-k="pulse"${S.pulses && !c.pulse ? '' : ' disabled'}><b>맥 짚기<span class="left">${Array.from({ length: S.L.pulses }, (_, i) => `<u class="${i < S.pulses ? 'on' : ''}"></u>`).join('')}</span></b><small>거짓말하는 쪽은 맥이 빠르다</small><kbd class="keyonly">D</kbd><kbd class="padonly">X</kbd></button>${canPeek() ? `<button class="help" data-act="mean" data-k="mean"><b>뜻 · 물건 보기</b><small>가려진 것을 이 문에서만 연다</small><kbd class="keyonly">S</kbd><kbd class="padonly">Y</kbd></button>` : ''}${S.L.open ? '<button class="help" data-act="book" data-k="hbook"><b>학설첩</b><small>누가 무어라 했는지 다 적혀 있다</small><kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>' : ''}</div>`;
   } else if (S.phase === 'mask') {
-    const v = vis(1);
-    el.innerHTML = `<div class="dq"><h2>이 말은 누구의 말인가</h2><p>가짜는 ${esc(who(c.y).ko)}의 이름을 빌렸을 뿐이다. 이 원문을 말한 사람을 고른다.</p>${helpRow(1)}</div>
-      <div class="dia names">${c.names.map((w, i) => { const q = D.claims.find(x => x.t === c.topic && x.w === w) || D.claims.find(x => x.w === w); return `<button class="tile" data-tile="${i}" data-k="t${i}">${v.prop ? icon(q.ic) : ''}${whoRB(w)}${tileKeys(i)}</button>`; }).join('')}</div>`;
+    const v = vis(1), at = seats(c.names.length);
+    el.innerHTML = `<div class="dq"><h2>이 말은 누구의 말인가</h2><p>가짜는 ${esc(who(c.y).ko)}의 이름을 빌렸을 뿐이다. 이 원문을 말한 사람을 고른다.${S.L.hurt ? ' 틀리면 초롱이 하나 꺼진다.' : ''}</p>${helpRow(1)}</div>
+      <div class="dia names${at.length === 2 ? ' two' : ''}">${c.names.map((w, j) => { const i = at[j], q = D.claims.find(x => x.t === c.topic && x.w === w) || D.claims.find(x => x.w === w), nm = `${v.prop ? icon(q.ic) : ''}${whoRB(w)}`; return `<button class="tile" data-tile="${i}" data-k="t${i}">${S.L.say ? `<span class="tw">${nm}</span>${sayPlain(q, q.lines[0])}` : nm}${tileKeys(i)}</button>`; }).join('')}</div>`;
   } else {
     const l = MJ.line(c, 'y'), v = vis(2), p = who(c.y), done = c.at >= c.slots.length || S.out;
     const head = `<h2>${done || v.prop ? icon(c.y.ic) : ''}${rb(p.han, p.ko)}${done ? srcHTML(l) : `<span class="jo">${pp(p.ko, '은', '는')} 본디 무어라 했나</span>`}</h2>`;
     if (!done) {
       const s = c.slots[c.at];
-      el.innerHTML = `<div class="dq">${head}${lineHTML(l, { slots: c.slots, at: c.at })}${v.mean ? `<span class="mean">${esc(l.mean)}</span>` : ''}${helpRow(2)}</div>
+      el.innerHTML = `<div class="dq">${head}${lineHTML(l, { slots: c.slots, at: c.at })}${v.mean ? `<span class="mean">${esc(l.mean)}</span>` : ''}${S.L.say ? sayPlain(c.y, l) : helpRow(2)}</div>
         <div class="dia chars">${s.picks.map((ch, i) => `<button class="tile${s.gone.indexOf(i) >= 0 ? ' gone' : ''}" data-tile="${i}" data-k="t${i}"${s.gone.indexOf(i) >= 0 ? ' disabled' : ''}>${cell(ch, D.read[ch] || RD[ch] || '')}${tileKeys(i)}</button>`).join('')}</div>`;
     } else {
       const say = sayOf(c.y, l);
@@ -279,13 +310,17 @@ function lamp(from) {
   an.onfinish = () => { e.remove(); land(); };
 }
 
+// 방금 꺼진 초롱
+function snuff(S) { const off = $('hudLives').querySelectorAll('.cho')[S.lives]; if (off) { JU.punch(off, { s: 1.7, ms: 320 }); JU.play('whoosh', { g: .12, dur: .3, at: .16 }); } }
+const leftOf = S => S.lives ? `초롱이 ${S.lives}개 남았다` : '초롱이 다 꺼졌다';
+
 // ---------- ① 가려내기 ----------
 // 차례: 누른 순간 창이 부딪치고 심장이 멎는다 → 0.4초 뒤 도장이 떨어진다. 맞으면 眞 쾅, 옆의 가짜가 땀을 흘리고, 틀리면 문이 코앞에서 닫히고 초롱이 꺼진다
 async function pick(side) {
   const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'face' || !$('ov').hidden) return;
   const c = S.cur, el = $(side === 'l' ? 'gL' : 'gR'), res = MJ.pick(S, side); if (!res) return;
   G.busy = true; G.hush = true; JU.rush = false; note();
-  ST.ask({ right: res.ok ? [stWho(c.t, c.li.t)] : [], wrong: res.ok ? [] : [stWho(c.t, c.li.t)], hint: c.help[0], q: `${who(c.t).han} · ${who(c.y).han} 가운데 진짜`, a: who(res.ok ? c.t : c.y).han });
+  ST.ask({ right: res.ok ? [stWho(c.t, c.li.t)] : [], wrong: res.ok ? [] : [stWho(c.t, c.li.t)], hint: c.help[0] || S.L.say, q: `${who(c.t).han} · ${who(c.y).han} 가운데 진짜`, a: who(res.ok ? c.t : c.y).han });
   el.classList.add('aim'); $('gL').disabled = $('gR').disabled = true;
   JU.play('kkwaeng', { g: .07 }); JU.play('clack', { g: .3, f: 900 }); JU.feel('clash');
   await JU.wait(410);
@@ -303,8 +338,8 @@ async function pick(side) {
   } else {
     JU.play('shut', { g: .7 }); JU.play('thud', { g: .5, at: .03 }); JU.feel('slam');
     JU.slam(fake.querySelector('.st'), { ms: 160, from: 2.6, rot: -8, rot0: -24 }); JU.flash('#000', { a: .34, ms: 260 }); JU.shake($('gate'), { power: 11, ms: 340, rot: .5 });
-    drawHud(); const off = $('hudLives').querySelectorAll('.cho')[S.lives]; if (off) { JU.punch(off, { s: 1.7, ms: 320 }); JU.play('whoosh', { g: .12, dur: .3, at: .16 }); }
-    note(`가짜였다. 진짜는 ${who(c.t).ko}. ${S.lives ? `초롱이 ${S.lives}개 남았다` : '초롱이 다 꺼졌다'}`, 'warn');
+    drawHud(); snuff(S);
+    note(`가짜였다. 진짜는 ${who(c.t).ko}. ${leftOf(S)}`, 'warn');
   }
   await JU.wait(res.ok ? 560 : 900);
   if (G.S !== S) return;
@@ -317,12 +352,12 @@ async function pick(side) {
 
 // ---------- ② 정체 ----------
 async function nameIt(i) {
-  const S = G.S, c = S.cur, w = c.names[i], tile = $('desk').querySelector(`[data-tile="${i}"]`); if (!w || !tile) return;
+  const S = G.S, c = S.cur, w = c.names[seats(c.names.length).indexOf(i)], tile = $('desk').querySelector(`[data-tile="${i}"]`); if (!w || !tile) return;
   const res = MJ.name(S, w); if (!res) return;
   G.busy = true; JU.rush = false;
-  ST.ask({ right: res.ok ? [stWho(c.z, c.li.z)] : [], wrong: res.ok ? [] : [stWho(c.z, c.li.z)], hint: c.help[1], q: han(MJ.line(c, 'z')), a: D.who[w].han });
+  ST.ask({ right: res.ok ? [stWho(c.z, c.li.z)] : [], wrong: res.ok ? [] : [stWho(c.z, c.li.z)], hint: c.help[1] || S.L.say, q: han(MJ.line(c, 'z')), a: D.who[w].han });
   const side = c.side === 'l' ? 'r' : 'l', el = $(side === 'l' ? 'gL' : 'gR');
-  $('desk').querySelectorAll('.tile').forEach((b, j) => { b.disabled = true; if (c.names[j] === res.w) b.classList.add('yes'); else if (j === i) b.classList.add('no'); });
+  $('desk').querySelectorAll('.tile').forEach((b, j) => { b.disabled = true; if (c.names[j] === res.w) b.classList.add('yes'); else if (b === tile) b.classList.add('no'); });
   if (res.ok) { JU.play('wood', { f: JU.note(7), g: .34 }); JU.feel('press', { on: tile }); JU.punch(tile, { s: 1.12 }); } else { JU.play('thud', { g: .5 }); JU.feel('deny', { on: tile }); JU.shake(tile, { power: 6, ms: 240 }); }
   // 탈이 벗겨진다: 문지기가 옆으로 돌아서며 제 모습이 된다
   const a = anim(el, [{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(88deg)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
@@ -332,10 +367,12 @@ async function nameIt(i) {
   anim(el, [{ transform: 'perspective(900px) rotateY(-88deg)' }, { transform: 'perspective(900px) rotateY(8deg)', offset: .7 }, { transform: 'perspective(900px) rotateY(0deg)' }], { duration: 240, easing: 'ease-out' });
   JU.play('fan', { g: .32 }); JU.feel(res.ok ? 'unmask' : 'page');
   if (res.ok) { JU.play('run', { notes: [7, 9, 12], at: .1, gap: .07, g: .14 }); const m = JU.mid(el); JU.burst(m.x, m.y, { n: 12, shape: 'shard', colors: ['#f4ecd8', RED, LAMP[1]], speed: 300, life: 560 }); if (res.lamp) lamp(el.querySelector('.fig')); }
-  note(res.ok ? `맞다. ${D.who[res.w].ko}의 말이다` : `${D.who[w].ko}의 말이 아니라 ${D.who[res.w].ko}의 말이다`, res.ok ? 'good' : 'warn');
-  drawHud();
+  const hurt = !res.ok && S.L.hurt;
+  note(res.ok ? `맞다. ${D.who[res.w].ko}의 말이다` : `${D.who[w].ko}의 말이 아니라 ${D.who[res.w].ko}의 말이다${hurt ? `. ${leftOf(S)}` : ''}`, res.ok ? 'good' : 'warn');
+  drawHud(); if (hurt) snuff(S);
   await JU.wait(res.ok ? 760 : 1150);
   if (G.S !== S) return;
+  if (S.out) { G.busy = false; drawGuards(); drawDesk(); JU.enter($('desk'), { y: 14, ms: 180 }); focusGo(); return sync(); }      // 3단: 마지막 초롱이 여기서 꺼지면 답을 다 보여 주고 끝난다
   G.busy = false; drawDesk(); drawPins(); JU.enter($('desk'), { y: 14, ms: 180 }); JU.enter($('pins'), { y: -12, ms: 180, s: 1.3 }); JU.play('bolt', { g: .3 }); JU.feel('rim');
   sync();
 }
@@ -345,12 +382,12 @@ async function keyIt(i) {
   const S = G.S, c = S.cur, tile = $('desk').querySelector(`[data-tile="${i}"]`), s = c.slots[c.at], res = MJ.key(S, i); if (!res || !tile) return;
   const k = stKey(c.y, c.li.y, s);
   if (!res.ok) {                                          // 틀린 글자는 사라지고 다시 고른다. 처음 틀렸을 때만 틀린 것으로 적는다
-    if (s.gone.length === 1) ST.ask({ wrong: [k], hint: c.help[2], q: k[1].split(' → ')[0], a: res.ch });
+    if (s.gone.length === 1) ST.ask({ wrong: [k], hint: c.help[2] || S.L.say, q: k[1].split(' → ')[0], a: res.ch });
     tile.classList.add('gone'); tile.disabled = true;
     JU.play('thud', { g: .42 }); JU.feel('deny'); JU.shake($('pins'), { power: 6, ms: 240 }); JU.shake($('desk').querySelector('.ln'), { power: 5, ms: 220 });
     note('그 글자가 아니다', 'warn'); return sync();
   }
-  if (s.gone.length) ST.show([k]); else ST.ask({ right: [k], hint: c.help[2], q: k[1].split(' → ')[0], a: res.ch });      // 지워 가다 맞힌 글자는 답을 본 것으로
+  if (s.gone.length) ST.show([k]); else ST.ask({ right: [k], hint: c.help[2] || S.L.say, q: k[1].split(' → ')[0], a: res.ch });      // 지워 가다 맞힌 글자는 답을 본 것으로
   G.busy = true; JU.rush = false;
   const n = res.slot, hole = $('desk').querySelector('.hole.at');
   JU.play('pin', { g: .42, rate: 1 + n * .12 }); JU.play('chime', { f: JU.note(5 + n * 2), g: .13, dur: .5 }); JU.feel('pin');
@@ -399,11 +436,12 @@ async function goIn() {
 }
 
 // ---------- 도움 ----------
+const no = (msg, cls) => { JU.play('rim', { g: .16 }); JU.feel('deny'); note(msg, cls); }, ONLY = '3단에서는 맥 짚기 말고 다른 도움이 없다';
 // 맥 짚기: 왼쪽부터 차례로 맥이 뛴다. 왼쪽 문지기의 맥은 왼손에, 오른쪽 문지기의 맥은 오른손에 온다. 거짓말하는 쪽은 같은 동안 두 배로 뛴다. 소리 · 진동이 없어도 물결과 글로 보인다
 async function pulse() {
   const S = G.S; if (!S || !G.run || G.busy || S.phase !== 'face' || !$('ov').hidden) return;
   const c = S.cur;
-  if (!MJ.help(S, 'pulse')) { JU.play('rim', { g: .16 }); JU.feel('deny'); note(c.pulse ? '이 문에서는 이미 짚었다' : '맥을 짚을 기회를 다 썼다', 'warn'); return; }
+  if (!MJ.help(S, 'pulse')) return no(c.pulse ? '이 문에서는 이미 짚었다' : '맥을 짚을 기회를 다 썼다', 'warn');
   ST.hint('맥 짚기'); G.busy = true; G.hush = true; JU.rush = false; drawDesk(); note();
   for (const side of ['l', 'r']) {
     const el = $(side === 'l' ? 'gL' : 'gR'), lie = side !== c.side, at = lie ? RACE : CALM, box = el.querySelector('.pwb');
@@ -427,7 +465,7 @@ function wave(at) {
 function peek() {
   const S = G.S; if (!S || !G.run || G.busy || !$('ov').hidden) return;
   const k = MJ.step(S); if (k < 0) return;
-  if (!canPeek()) { JU.play('rim', { g: .16 }); JU.feel('deny'); note('뜻과 물건이 이미 다 보인다'); return; }
+  if (!canPeek()) return no(S.L.open ? '뜻과 물건이 이미 다 보인다' : ONLY);
   MJ.help(S, 'mean'); ST.hint('뜻 보기'); G.peek[k] = true;
   JU.play('paper', { g: .3 }); JU.feel('page');
   const pw = ['gL', 'gR'].map(id => { const b = $(id).querySelector('.pwb'); return b ? b.innerHTML : ''; });
@@ -444,8 +482,14 @@ async function endRun() {
   const S = G.S; if (!S || G.ended) return;
   G.ended = true; G.run = false; G.busy = true; JU.rush = false; bedStop(); note();
   const r = MJ.result(S), had = peeled(); MJ.note(db, S); ST.end(r.pass ? 'clear' : 'loss', { points: r.lamps });
-  const p = db.pal[S.topic] || (db.pal[S.topic] = { best: 0, runs: 0, pass: false }), first = r.pass && !p.pass, isBest = p.runs > 0 && r.lamps > p.best;
-  p.runs++; p.best = Math.max(p.best, r.lamps); p.pass = p.pass || r.pass; save();
+  const id = S.topic, lv0 = S.lv, auto = !fixedLv(), p = db.pal[id] || (db.pal[id] = { best: 0, runs: 0, pass: false });
+  if (!p.by) { p.top = p.pass ? 2 : 0; p.by = p.runs ? { 2: p.best } : {}; }      // 난이도가 생기기 전의 기록은 2단의 것이다
+  const isBest = p.by[lv0] !== undefined && r.lamps > p.by[lv0], lv1 = auto ? MJ.adapt(lv0, r) : lv0, had2 = met2(id);
+  p.runs++; p.best = Math.max(p.best, r.lamps); p.by[lv0] = Math.max(p.by[lv0] || 0, r.lamps); if (r.pass) { p.pass = true; p.top = Math.max(p.top, lv0); }
+  if (auto) db.lv[id] = lv1;                                // 직접 고른 판은 맞춤 단을 움직이지 않는다
+  save();
+  const more = !had2 && met2(id) && lv1 === 2;              // 다음 판부터 둘째 원문이 섞인다
+  const lvLine = !auto ? `난이도 ${lvName(lv0)}(직접 고름)` : lv1 === lv0 ? `맞춤 난이도: 다음 판도 <b>${lvName(lv0)}</b>${lv0 < MJ.TOP ? `. 등불을 ${MJ.FIT.up}개 이상 켜고 임금을 만나면 한 단 오른다` : ''}` : `맞춤 난이도: 다음 판은 <b>${lvName(lv1)}</b>${pp(MJ.level(lv1).name, '으로', '로')} ${lv1 > lv0 ? '오른다' : '내린다'}. ${lvText(MJ.level(lv1))}`;
   const miss = [], put = (c, i) => { if (!miss.some(m => m.c === c && m.i === i)) miss.push({ c, i }); };
   S.log.forEach(c => { if (!c.ok) put(c.t, c.li.t); if (c.named && !c.nameOk) put(c.z, c.li.z); if (c.bad) put(c.y, c.li.y); });
   const nm = peeled() - had;
@@ -453,7 +497,8 @@ async function endRun() {
     <p class="verdict${r.pass ? ' pass' : ''}">${r.pass ? '아홉 문을 지나 임금 앞에 섰다. 심장은 임금이고, 거기서 밝은 정신이 나온다.' : `${NTH[r.gates - 1]} 문에서 쫓겨났다.`}</p>
     <div class="tally"><i class="lampi"></i><span><b id="endN">0</b> <span class="of">/ ${r.max}</span></span></div>
     <p class="sum">진짜를 가려낸 문 ${r.right} · 누구의 말인지 맞힌 문 ${r.named} · 빈 글자를 한 번에 채운 문 ${r.keyed}${isBest ? ' · 새 기록' : ''}${nm > 0 ? ` · 새로 벗긴 가면 ${nm}` : ''}</p>
-    ${first ? '<p class="sum fine">이 궁에서는 다음부터 같은 사람의 둘째 원문도 나온다.</p>' : ''}
+    <p class="sum fine" id="endLv">${lvLine}</p>
+    ${more ? '<p class="sum fine">2단에서는 다음부터 같은 사람의 둘째 원문도 나온다.</p>' : ''}
     ${miss.length ? `<h3>이번에 놓친 것</h3>${miss.map(m => entry(m.c, [m.i])).join('')}` : ''}
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button><button class="big ghost" data-act="home" data-k="home">궁 고르기</button></div>`);
   if (r.pass) { JU.play('gong', { g: .5 }); JU.play('run', { notes: [5, 7, 9, 10, 12, 14, 17], at: .2, gap: .1 }); JU.feel('gong'); const m = JU.mid($('ovBody').querySelector('.king')); JU.burst(m.x, m.y, { n: 30, colors: LAMP, speed: 460, life: 1100, grav: 320 }); JU.flash('#ffe9b8', { a: .4, ms: 420 }); }
@@ -497,11 +542,12 @@ function bookBody(id, warn) {
 function openBook(id) {
   const S = G.S, back = G.ovId === 'intro' && !$('ov').hidden ? intro : null;
   if ((!$('ov').hidden && !back) || G.busy) return;
+  if (S && G.run && !S.L.open) return no(ONLY);
   let warn = false;
   if (S && G.run && MJ.step(S) >= 0) { MJ.help(S, 'book'); ST.hint('학설첩'); warn = true; }
   const t = id && id !== 'all' ? id : S && S.cur ? S.cur.topic : S && S.topic !== 'all' ? S.topic : 'sb';
   JU.play('paper', { g: .3, dur: .16 }); JU.feel('page'); G.warn = warn;
-  ov('book', bookBody(t, warn), back || (warn && S.phase === 'face' ? () => { const e = $('cost'); if (e) e.textContent = '도움을 받아서 이번 등불은 켜지지 않는다.'; } : null)); G.tab = t;
+  ov('book', bookBody(t, warn), back || (warn && S.phase === 'face' ? () => { const e = $('cost'); if (e) { e.textContent = '도움을 받아서 이번 등불은 켜지지 않는다.'; e.className = 'used'; } } : null)); G.tab = t;
 }
 function turn(id) {
   if (G.ovId !== 'book' || $('ov').hidden || !D.topic[id]) return;
@@ -514,13 +560,14 @@ function openHow() {
   JU.play('paper', { g: .3 }); JU.feel('page');
   ov('how', `<h2>놀이법</h2>
     <ol>
-      <li><b>누가 진짜인가.</b> 문마다 문지기가 둘 선다. 이름과 원문이 맞는 쪽이 진짜다. 가짜를 고르면 초롱이 하나 꺼지고, ${R.lives}개가 다 꺼지면 쫓겨난다.</li>
-      <li><b>누구의 말인가.</b> 가짜는 남의 이름과 물건을 빌렸지만 입에서는 제 스승의 원문이 나온다. 그 원문을 말한 사람을 넷 가운데 고른다.</li>
-      <li><b>본디 무어라 했나.</b> 이름을 빼앗긴 사람의 원문에서 빈 글자를 채운다. 다 채우면 문이 열린다. 빈 글자는 바깥 문에서 ${R.slots[0]}개, 안쪽 문에서 ${R.slots[2]}개다.</li>
+      <li><b>누가 진짜인가.</b> 문마다 문지기가 둘 선다. 이름과 원문이 맞는 쪽이 진짜다. 가짜를 고르면 초롱이 하나 꺼지고, 다 꺼지면 쫓겨난다.</li>
+      <li><b>누구의 말인가.</b> 가짜는 남의 이름과 물건을 빌렸지만 입에서는 제 스승의 원문이 나온다. 그 원문을 말한 사람을 고른다.</li>
+      <li><b>본디 무어라 했나.</b> 이름을 빼앗긴 사람의 원문에서 빈 글자를 채운다. 다 채우면 문이 열린다.</li>
       <li>셋을 도움 없이 한 번에 맞힐 때마다 <b>등불</b>이 하나 켜진다. 아홉 문에 ${MAX}개.</li>
-      <li>틀린 학설은 두 문 뒤부터 다시 나온다. 누구의 말인지 도움 없이 맞힌 학설은 <b>벗긴 가면</b>으로 남는다. 모두 ${D.claims.length}개.</li>
+      <li>틀린 학설은 두 문 뒤부터 다시 나온다. 2단부터는 누구의 말인지 도움 없이 맞힌 학설이 <b>벗긴 가면</b>으로 남는다. 모두 ${D.claims.length}개.</li>
+      <li><b>난이도</b>는 세 단이다. 「맞춤」이면 궁마다 1단에서 시작해, 등불을 ${MJ.FIT.up}개 이상 켜고 임금을 만나면 오르고, 쫓겨나거나 ${MJ.FIT.down}개가 안 되면 내린다. 직접 골라 둘 수도 있다.${MJ.LEVELS.map(L => `<br><b>${lvName(L.n)}</b> ${lvText(L)}`).join('')}</li>
     </ol>
-    <p>도움 셋: <b>맥 짚기</b>(한 판에 ${R.pulses}번, 거짓말하는 쪽의 맥이 빠르다) · <b>뜻 · 물건 보기</b> · <b>학설첩</b>. 도움을 받은 자리에서는 등불이 켜지지 않는다.</p>
+    <p>도움 셋: <b>맥 짚기</b>(거짓말하는 쪽의 맥이 빠르다) · <b>뜻 · 물건 보기</b> · <b>학설첩</b>. 도움을 받은 자리에서는 등불이 켜지지 않는다.</p>
     <p class="fine">글쇠: <b>F</b>(또는 ←) 왼쪽, <b>J</b>(또는 →) 오른쪽 문지기 · 네 칸은 화살표가 그 자리의 칸 · <b>Enter</b> 들어간다 · <b>D</b> 맥 짚기 · <b>S</b> 뜻 · 물건 · <b>R</b> 학설첩 · <b>M</b> 소리.</p>
     <p class="fine padonly">컨트롤러: <b>L</b> 왼쪽, <b>R</b> 오른쪽 문지기 · <b>X</b> 맥 짚기 · <b>Y</b> 뜻 · 물건 · 네 칸은 <b>X · Y · A · B</b> 가 그 자리의 칸이고 이때 뜻 · 물건은 <b>L</b> · <b>+</b> 학설첩 · <b>−</b> 놀이법.</p>
     <p class="fine">외우는 문장과 물건은 직접 써 둔 노랫말에서, 원문은 총강과 고전에서 옮겼다. 책마다 글자가 조금 다른 곳은 학설첩에 적어 두었다.</p>
@@ -538,7 +585,7 @@ const ACT = {
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
   dual() { DS.go(); },
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
-  fade() { db.fade = FADES[(FADES.indexOf(db.fade) + 1) % 3]; save(); setOpts(); JU.play('tick', { f: JU.note(6 + FADES.indexOf(db.fade) * 2), g: .16 }); JU.feel('tap'); },
+  lv(t) { const v = t.dataset.lv; db.lvMode = v === 'auto' ? 'auto' : MJ.level(v).n; save(); JU.play('tick', { f: JU.note(5 + 2 * (db.lvMode === 'auto' ? 0 : db.lvMode)), g: .16 }); JU.feel('tap'); drawLv(); drawPals(); PD.sync(); },
   again() { const id = G.S.topic; $('ov').hidden = true; G.ovId = ''; start(id); },
   home() { title(); },
 };
@@ -581,7 +628,8 @@ const tiles = () => { const S = G.S; return !!(S && G.run && $('ov').hidden && (
 const facing = () => { const S = G.S; return !!(S && G.run && $('ov').hidden && S.phase === 'face'); };
 const spot = k => ({ ok: PD.flip ? 3 : 2, back: PD.flip ? 2 : 3, x: PD.flip ? 1 : 0, y: PD.flip ? 0 : 1 })[k];
 const tileEl = i => { const e = $('desk').querySelector(`[data-tile="${i}"]`); return e && !e.disabled ? e : null; };
-const diamond = () => { const r = [0, 1].map(i => $('desk').querySelector(`[data-tile="${i}"]`).getBoundingClientRect()); return r[1].top > r[0].top + 8 && r[1].left < r[0].left; };      // 좁은 화면에서는 네 칸이 줄로 놓인다
+const diamond = () => { const r = [0, 1, 2].map(i => { const e = $('desk').querySelector(`[data-tile="${i}"]`); return e && e.getBoundingClientRect(); }); return r[0] ? r[1].top > r[0].top + 8 && r[1].left < r[0].left : !!r[1] && r[2].left > r[1].left; };      // 좁은 화면에서는 네 칸이 줄로 놓인다. 칸이 둘이면 언제나 왼쪽 · 오른쪽이다
+const hasTile = i => !!$('desk').querySelector(`[data-tile="${i}"]`);
 function sync() { document.body.classList.remove('padmoved'); PD.sync(); if (PD.on && tiles()) PD.set(tileEl(spot('ok')), false, true); }
 const shoulder = side => { if (facing()) pick(side); else if (tiles()) peek(); else if (!$('ov').hidden && G.ovId === 'book') turnBy(side === 'l' ? -1 : 1); };
 PD.init({
@@ -607,7 +655,7 @@ PD.init({
   swap: () => db.aBelow, note: padNote,
   move: () => { document.body.classList.add('padmoved'); JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); },
   any: () => { JU.unlock(); if (G.busy) JU.rush = true; },
-  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : tiles() ? () => tileAt(spot('back')) : null,      // 네 칸이 놓인 동안 B 는 그 자리의 칸이다
+  back: () => !$('ov').hidden && G.ovId === 'intro' ? ACT.home : !$('ov').hidden && G.ovId !== 'end' ? ovClose : G.busy ? PD.wait : tiles() && hasTile(spot('back')) ? () => tileAt(spot('back')) : null,      // 네 칸이 놓인 동안 B 는 그 자리의 칸이다. 칸이 둘뿐이라 그 자리가 비었으면 첫 화면으로 나가는 단추다
   on: {
     x: () => { if (facing()) pulse(); else if (tiles()) tileAt(spot('x')); },
     y: () => { if (facing()) peek(); else if (tiles()) tileAt(spot('y')); },
@@ -625,6 +673,6 @@ function boot(d) {
   if (Q.has('go') && PAL.indexOf(Q.get('go')) >= 0) start(Q.get('go'));
   if (!JU.fast) requestAnimationFrame(frame);
 }
-window.MUNJIGI = { G, D, R, MJ, RD, beat, db: () => db };
+window.MUNJIGI = { G, D, R, MJ, RD, beat, seats, db: () => db };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

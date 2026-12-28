@@ -1,4 +1,5 @@
 // 문과 문지기 화면 검사(연출을 끈 채: ?fast=1). 책상 크기와 휴대폰 크기를 본다.   node test/ui.cjs
+// 두 궁은 2단(난이도를 나누기 전의 규칙)으로, 섞은 판은 1단과 3단으로 끝까지 간다. 난이도를 고르고 오르내리는 것은 level.cjs 가 본다
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
@@ -47,7 +48,7 @@ async function run(browser, kind) {
   const P = m => `[${kind}] ${m}`;
   // 연출을 끈 채로는 기다림이 없어 중간 화면이 곧바로 지나간다 → 기다림이 시작될 때의 화면을 적어 두고 그것을 본다. 소리는 이름만 모은다
   const open = async q => {
-    await page.goto('file://' + PAGE + '?fast=1' + (q || ''));
+    await page.goto('file://' + PAGE + '?fast=1' + (/lv=/.test(q || '') ? '' : '&lv=2') + (q || ''));
     await page.evaluate(() => {
       const w = JU.wait, p = JU.play, $ = id => document.getElementById(id); window.__snaps = []; window.__snd = window.__snd || {}; window.__none = [];
       JU.wait = function (ms) {
@@ -64,8 +65,8 @@ async function run(browser, kind) {
   const db = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
   const st = () => page.evaluate(() => {
     const M = window.MUNJIGI, G = M.G, S = G.S, D = M.D, MJ = M.MJ; if (!S) return null; const c = S.cur, han = l => l.c.filter(x => x.length > 1).map(x => x[0]).join(''), w = k => D.who[k.w];
-    return { phase: S.phase, gate: S.gate, lives: S.lives, lamps: S.lamps, pulses: S.pulses, deep: S.deep, fade: S.fade, out: S.out, busy: G.busy, run: G.run, ov: document.getElementById('ov').hidden ? '' : G.ovId, topic: c && c.topic, camp: c && c.camp,
-      side: c && c.side, lamp: c && c.lamp, help: c && c.help, ids: c && [c.t.id, c.y.id, c.z.id], names: c && c.names, name: c && c.names.indexOf(c.z.w), at: c && c.at, slots: c ? c.slots.map(s => ({ at: s.at, right: s.right, picks: s.picks, gone: s.gone, done: !!s.done })) : [],
+    return { phase: S.phase, gate: S.gate, lives: S.lives, lamps: S.lamps, pulses: S.pulses, lv: S.lv, deep: S.deep, fade: S.L.fade, out: S.out, busy: G.busy, run: G.run, ov: document.getElementById('ov').hidden ? '' : G.ovId, topic: c && c.topic, camp: c && c.camp,
+      side: c && c.side, lamp: c && c.lamp, help: c && c.help, ids: c && [c.t.id, c.y.id, c.z.id], names: c && c.names, name: c && M.seats(c.names.length)[c.names.indexOf(c.z.w)], at: c && c.at, slots: c ? c.slots.map(s => ({ at: s.at, right: s.right, picks: s.picks, gone: s.gone, done: !!s.done })) : [],
       t: c && { han: w(c.t).han, ko: w(c.t).ko, line: han(MJ.line(c, 't')), mean: MJ.line(c, 't').mean, tag: c.t.tag }, y: c && { han: w(c.y).han, ko: w(c.y).ko, line: han(MJ.line(c, 'y')), mean: MJ.line(c, 'y').mean, tag: c.y.tag }, z: c && { han: w(c.z).han, ko: w(c.z).ko, line: han(MJ.line(c, 'z')), mean: MJ.line(c, 'z').mean, tag: c.z.tag } };
   });
   const noSide = async m => ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), P(m + ': 옆으로 넘치지 않는다'));
@@ -93,11 +94,12 @@ async function run(browser, kind) {
   ok(same(await page.$$eval('#gung [data-pal]', e => e.map(b => b.dataset.pal)), ['sb', 'sc', 'mm', 'all']) && same(await page.$$eval('#gung .rec', e => e.map(b => b.textContent)), ['문지기 5명', '문지기 10명', '문지기 11명', '문지기 26명']), P('궁 넷과 문지기 수'));
   ok(await hid('#scrGame') && await hid('#ov'), P('처음에는 놀이 화면과 창이 닫혀 있다'));
   await noSide('처음 화면'); ok(await sweep('처음 화면') >= 12, P('처음 화면에도 한자가 있다'));
-  if (!phone) ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), P('처음 화면이 한 창에 든다'));
-  for (const [label, val] of [['늘 보임', 'keep'], ['처음부터 가림', 'bare'], ['점점 가림', 'slow']]) { await page.click('#btnFade'); ok((await T('#btnFade')) === '뜻 · 물건: ' + label && (await db()).fade === val && /원문과 독음은 늘 보인다/.test(await T('#optNote')), P(`뜻 · 물건: ${label} 이 저장된다`)); }
+  if (!phone) ok(await page.$eval('#scrTitle', e => e.scrollHeight <= e.clientHeight + 1), P('처음 화면이 한 창에 든다'));
+  ok((await T('#optNote')) === '벗긴 가면 0 / 26', P('벗긴 가면의 수가 적혀 있다'));
+  await page.click('#lvRow [data-lv="2"]'); ok((await db()).lvMode === 2 && /^2단 보통/.test(await T('#lvNote')), P('난이도를 누르면 저장된다'));
   await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 끔' && (await db()).sound === false, P('소리 끄기가 저장된다')); await page.click('#btnSound'); ok((await T('#btnSound')) === '소리 켬' && (await db()).sound === true, P('소리 다시 켜기'));
   await page.click('#btnBuzz'); ok((await T('#btnBuzz')) === '진동 끔' && (await db()).buzz === false && await page.evaluate(() => JU.still === true), P('진동 끄기가 저장된다')); await page.click('#btnBuzz'); ok((await T('#btnBuzz')) === '진동 켬' && await page.evaluate(() => JU.still === false), P('진동 다시 켜기'));
-  await page.click('[data-act="how"]'); ok(!(await hid('#ov')) && (await page.$$('#ovBody ol li')).length === 5 && /모두 26개/.test(await T('#ovBody')), P('놀이법 창')); await noSide('놀이법');
+  await page.click('[data-act="how"]'); ok(!(await hid('#ov')) && (await page.$$('#ovBody ol li')).length === 6 && /모두 26개/.test(await T('#ovBody')), P('놀이법 창')); await noSide('놀이법');
   ok(await page.$eval('#ovBox', e => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; }), P('창이 화면 안에 든다')); await page.keyboard.press('Escape'); ok(await hid('#ov'), P('Esc 로 창을 닫는다'));
   // 학설첩: 궁마다 사람과 원문이 다 있다
   let ents = 0, ones = 0;
@@ -188,6 +190,7 @@ async function run(browser, kind) {
   ok((await H('#ovBody .king')) === '心者君主之官也神明出焉' && /임금 앞에 섰다/.test(await T('#ovBody .verdict')) && /다음부터 같은 사람의 둘째 원문/.test(await T('#ovBody')) && (await page.$$('#ovBody .ent')).length >= 2, P('임금의 자리에 원문이 있고, 놓친 학설이 아래에 적힌다')); await sweep('끝 창'); await noSide('끝 창');
   await page.keyboard.press('Escape'); ok((await st()).ov === 'end', P('끝 창은 Esc 로 닫히지 않는다'));
   let d = await db(); ok(d.pal.mm.pass && d.pal.mm.best === 20 && d.pal.mm.runs === 1 && Object.keys(d.mask).length >= 5 && Object.values(d.f).reduce((a, x) => a + x[0], 0) === 27, P('기록이 저장된다: 궁 · 가면 · 주장마다 본 횟수'));
+  ok(d.pal.mm.top === 2 && same(d.pal.mm.by, { 2: 20 }), P('궁의 기록은 단마다 따로 남는다'));
   await page.click('[data-act="home"]'); ok(/임금을 뵘 · 등불 20 \/ 27/.test(await T('[data-pal="mm"]')) && new RegExp('벗긴 가면 ' + Object.keys(d.mask).length + ' / 26').test(await T('#optNote')), P('처음 화면에 기록이 보인다')); await sweep('기록이 있는 처음 화면');
 
   // ---------- 三焦: 문패의 편 · 쫓겨남 ----------
@@ -202,22 +205,25 @@ async function run(browser, kind) {
   await page.click('#btnGo'); await page.waitForFunction(() => window.MUNJIGI.G.ovId === 'end' && !window.MUNJIGI.G.busy); ok(/셋째 문에서 쫓겨났다/.test(await T('#ovBody .verdict')) && (await page.$$('#ovBody .ent')).length >= 3, P('쫓겨난 끝 창')); await sweep('쫓겨난 끝 창');
   d = await db(); ok(!d.pal.sc.pass && d.pal.sc.runs === 1, P('쫓겨난 판도 적히지만 궁을 깬 것은 아니다')); await page.click('[data-act="again"]'); ok((await st()).ov === 'intro', P('한 번 더'));
 
-  // ---------- 섞은 판 · 늘 보임 · 처음부터 가림 · 둘째 원문 ----------
-  await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.fade = 'bare'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-  await open('&seed=5'); await page.click('[data-pal="mm"]'); ok((await st()).deep && /둘째 원문도 나온다/.test(await T('#ovBody')), P('궁을 깬 뒤에는 둘째 원문이 섞인다')); await page.click('[data-act="enter"]');
-  ok((await st()).fade === 'bare' && !(await page.$('#gate .mean')) && !(await page.$('#gate .tag')) && (await page.$$('#desk [data-act="mean"]')).length === 1, P('처음부터 가림: 첫 문에도 이름과 원문만')); await sweep('처음부터 가린 첫 문');
-  await page.keyboard.press('s'); ok((await page.$$('#gate .mean')).length === 2 && (await page.$$('#gate .tag')).length === 2, P('그 문에서만 열어 볼 수 있다'));
-  await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.fade = 'keep'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-  await open('&seed=8&deep=1'); await page.click('[data-pal="all"]'); await page.click('[data-act="enter"]'); const topics = {}, sec = [];
-  for (let g = 1; g <= 9; g++) { s = await st(); topics[s.topic] = 1; if (g === 9) { ok((await page.$$('#gate .mean')).length === 2 && (await page.$$('#gate .tag')).length === 2, P('늘 보임: 아홉째 문에도 뜻과 물건이 있다')); } sec.push(await sweep(`섞은 판 ${g}째 문`)); await finish(); await sweep(`섞은 판 ${g}째 문 열림`); await noSide(`섞은 판 ${g}째 문`); await page.click('#btnGo'); }
-  await page.waitForFunction(() => window.MUNJIGI.G.ovId === 'end' && !window.MUNJIGI.G.busy); ok(Object.keys(topics).length === 3 && (await T('#endN')) === '27' && !(await page.$('#ovBody .ent')), P('섞은 판: 세 학설이 다 나오고, 다 맞히면 등불 27 · 놓친 것 없음'));
+  // ---------- 둘째 원문 · 섞은 판을 1단(다 보임)과 3단(이름과 원문만)으로 끝까지 ----------
+  await open('&seed=5'); await page.click('[data-pal="mm"]'); ok((await st()).deep && /둘째 원문도 나온다/.test(await T('#ovBody')), P('2단에서 궁을 깬 뒤에는 2단에 둘째 원문이 섞인다'));
+  for (const lv of [1, 3]) {
+    const easy = lv === 1, M = m => P(`${lv}단 섞은 판 ${m}`), topics = {};
+    await open(`&lv=${lv}&seed=${easy ? 8 : 6}`); await page.click('[data-pal="all"]'); ok((await st()).lv === lv && (await st()).deep === !easy && !/둘째 원문도 나온다/.test(await T('#ovBody')), M('시작 창')); await sweep(`${lv}단 시작 창`); await noSide(`${lv}단 시작 창`); await page.click('[data-act="enter"]');
+    for (let g = 1; g <= 9; g++) {
+      s = await st(); topics[s.topic] = 1; if (g === 1 || g === 9) await face(s);
+      ok((await page.$$('#gate .mean')).length === (easy ? 2 : 0) && (await page.$$('#gate .tag')).length === (easy ? 2 : 0) && (await page.$$('#gate .sayb.cue')).length === (easy ? 2 : 0), M(`${g}째 문: ${easy ? '뜻 · 물건 · 외우는 문장이 다 있다' : '이름과 원문만 있다'}`));
+      await sweep(`${lv}단 섞은 판 ${g}째 문`); await page.click(real(s)); await sweep(`${lv}단 섞은 판 ${g}째 정체`); await noSide(`${lv}단 섞은 판 ${g}째 정체`); await page.click(`[data-tile="${s.name}"]`); await sweep(`${lv}단 섞은 판 ${g}째 암호`); await noSide(`${lv}단 섞은 판 ${g}째 암호`); await finish(); await sweep(`${lv}단 섞은 판 ${g}째 문 열림`); await noSide(`${lv}단 섞은 판 ${g}째 문`); await page.click('#btnGo');
+    }
+    await page.waitForFunction(() => window.MUNJIGI.G.ovId === 'end' && !window.MUNJIGI.G.busy); ok(Object.keys(topics).length === 3 && (await T('#endN')) === '27' && !(await page.$('#ovBody .ent')), M('세 학설이 다 나오고, 다 맞히면 등불 27 · 놓친 것 없음'));
+  }
 
   // ---------- 떨림 · 소리 · 통계 ----------
   const felt = await page.evaluate(() => JSON.parse(sessionStorage.getItem('fl') || '[]')), miss = WANT.filter(x => !felt.includes(x)); ok(miss.length === 0, P('떨림 무늬가 다 나갔다 ' + miss.join(' ')));
   ok(await page.evaluate(() => window.__none.length === 0 && ['door', 'bolt', 'pin', 'foot', 'kkwaeng', 'chime', 'fan', 'drum'].every(k => window.__snd[k])), P('부른 소리가 모두 있는 악기다 ' + JSON.stringify(await page.evaluate(() => window.__none))));
   await require('../../kit/test/rec.cjs')(page, 'munjigi', (c, m) => ok(c, P(m)), { done: true, right: true, wrong: true, hint: '학설첩', shown: true, quiz: 60 });
-  const recs = await page.evaluate(() => ST.all().then(r => r.filter(s => s.side === 'munjigi').sort((a, b) => a.start - b.start).map(s => ({ name: s.name, out: s.outcome || '', points: s.points, hint: s.events.filter(e => e.kind === 'quiz' && e.hint).map(e => [e.direct.length, e.help.length, e.errors.length]) }))));
-  ok(same(recs.filter(r => ['clear', 'loss'].includes(r.out)).map(r => [r.name, r.out]), [['명문', 'clear'], ['삼초', 'loss'], ['세 궁 섞기', 'clear']]), P('통계: 임금을 만난 판은 마침, 쫓겨난 판은 실패 ' + recs.map(r => r.name + ' ' + r.out).join(', ')));
+  const recs = await page.evaluate(() => ST.all().then(r => r.filter(s => s.side === 'munjigi').sort((a, b) => a.start - b.start).map(s => ({ name: s.name, mode: s.mode, out: s.outcome || '', points: s.points, hint: s.events.filter(e => e.kind === 'quiz' && e.hint).map(e => [e.direct.length, e.help.length, e.errors.length]) }))));
+  ok(same(recs.filter(r => ['clear', 'loss'].includes(r.out)).map(r => [r.name, r.out]), [['명문', 'clear'], ['삼초', 'loss'], ['세 궁 섞기', 'clear'], ['세 궁 섞기', 'clear']]) && same(recs.filter(r => ['clear', 'loss'].includes(r.out)).map(r => r.mode), ['2단 보통', '2단 보통', '1단 쉬움', '3단 어려움']), P('통계: 임금을 만난 판은 마침, 쫓겨난 판은 실패 · 판마다 단이 남는다 ' + recs.map(r => r.name + ' ' + r.out).join(', ')));
   // 命門 판에서 도움을 받은 물음: 셋째 문 ① 맥 · 넷째 문 ① 뜻 · 넷째 문 ③ 학설첩(빈 글자 셋) · 일곱째 문 ② 뜻
   ok(same(recs[0].hint, Array(6).fill([0, 1, 0])), P('통계: 도움을 받은 물음 여섯이 도움 받은 것으로 남는다 ' + JSON.stringify(recs[0].hint)));
   ok(jo.length >= 15 && jo.every(Boolean), P(`이름 뒤의 은 · 는이 받침에 맞는다 (${jo.length}번)`));
