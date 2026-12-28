@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>콩팥 물꼬지기</title>
+<meta name="claude:search" content="콩팥 수송체가 어느 구간의 것인지 외우는 줄 방어 게임. 근위세뇨관 · 헨레고리 하행각 · 굵은 상행각 · 초기 원위세뇨관 · 집합관 주세포가 한 줄씩이고, 줄마다 포도당 · HCO₃⁻ · 물 · Na⁺ · Ca²⁺이 떠내려온다. Na⁺/K⁺ 펌프가 만드는 Na⁺ 기울기로 SGLT2 · NHE3 · NKCC2 · NCC · ENaC · AQP 카드를 맞는 줄에 세우면 건져서 핏줄로 돌려보낸다. 안지오텐신 II · PTH · 알도스테론 · ADH를 듣는 줄에 쓰고, 푸로세미드 · 티아지드 같은 이뇨제가 수송체를 잠근다. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+
+  <section id="scrTitle">
+    <header class="mast"><h1>콩팥 물꼬지기</h1><p class="lead">줄마다 맞는 수송체를 세워, 떠내려가는 것을 핏줄로 돌려보내세요</p></header>
+    <ol id="nodes" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">구간 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <div id="tags" aria-hidden="true"></div>
+    <div id="tiles"></div>
+    <div id="says" aria-hidden="true"></div>
+    <div id="aims" hidden></div>
+    <header id="hud">
+      <div class="gauge" id="hp" role="meter" aria-label="체액" aria-valuemin="0" aria-valuemax="100"><img alt=""><i><b></b></i><span></span></div>
+      <div class="chip" id="pow" aria-label="Na⁺ 기울기"><img alt=""><span>0</span></div>
+      <div class="chip" id="wave"></div>
+      <div class="gauge salt" id="salt" hidden><em>속질<span> 소금</span></em><i><b></b></i><span></span></div>
+      <span class="sp"></span>
+      <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기"><span>×1</span><kbd class="padonly">Y</kbd></button>
+      <button class="btn" data-act="pause" data-k="pause" aria-label="멈춤">❚❚<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">−</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <div id="bar"><div id="cards"></div><div id="horms"></div></div>
+    <div id="call" hidden></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="tut" hidden><i class="hand" aria-hidden="true"></i><p></p></div>
+    <div id="hold" hidden><button class="big" data-act="pause" data-k="resume">이어 하기</button></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{THREE}}*/
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

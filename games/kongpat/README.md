@@ -25,7 +25,7 @@
 ## 파일
 - `src/data.js` : 자료. 구간 `SEG` · 수송체 `T`(집 = 구간 × 막 · 하는 일) · 물질 `ITEM` · 호르몬 `HORM` · 약 `DRUG` · 묶음 `P` · 판 `STAGES`. `src/care.js` : 환자 `PATIENTS` · 처방 `CARE` · 끝없이 버티기 · 키우기 `PERK`.
 - `src/core.js` : 규칙. 화면을 모른다(node 로도 돈다).
-- `src/props.js` · `src/folk.js`(환자) · `src/world.js` : 입체 모형과 땅. 모두 코드로 빚는다(`../kit/s3.js` · `../kit/three/`). `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리 · 떨림 · 조작.
+- `src/props.js`(콩팥 물꼬지기 `../mulkko/` 도 이 모형을 함께 묶는다. 고치면 거기도 다시 묶을 것) · `src/folk.js`(환자) · `src/world.js` : 입체 모형과 땅. 모두 코드로 빚는다(`../kit/s3.js` · `../kit/three/`). `src/app.js` · `src/style.css` · `src/index.tpl.html` : 화면 · 소리 · 떨림 · 조작.
 - `build.py` : 옵션 없이 = 미리 보기용 `dist/index.html` · `--site` = 사이트용 `index.html`. **`index.html` 을 직접 고치지 말고 `src/` 를 고친 뒤 다시 묶는다.**
 
 ## 글의 출처

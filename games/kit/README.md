@@ -58,13 +58,13 @@ B 는 `back` 하나로 정한다. 지금 B 로 되돌릴 일(창 닫기 · 고�
 - 게임 번호(`GAMES` 100 ~ 113)는 `cards/index.html` 의 `sideGames` 와 같아야 한다.
 
 ## 입체 화면 (`s3.js` · `three/`)
-`kongpat` · `calvin` 이 쓴다. `three/three.min.js` 는 three.js r188(MIT · `three/LICENSE`)에서 쓰는 것만 `three/entry.js` 로 골라 esbuild 로 묶은 것이고, `s3.js` 는 그 위의 얇은 층이다(무대 · 빛 · 그림자 · 부품을 붙여 모형 하나로 합치기 · 같은 모형 여럿 · 글자 팻말 · 때맞춰 움직이기 · 단추에 쓸 작은 그림 `S3.shots`). 모형은 모두 코드로 빚고 밖에서 가져온 것은 없다.
+`kongpat` · `calvin` · `mulkko` 가 쓴다. `three/three.min.js` 는 three.js r188(MIT · `three/LICENSE`)에서 쓰는 것만 `three/entry.js` 로 골라 esbuild 로 묶은 것이고, `s3.js` 는 그 위의 얇은 층이다(무대 · 빛 · 그림자 · 부품을 붙여 모형 하나로 합치기 · 같은 모형 여럿 · 글자 팻말 · 때맞춰 움직이기 · 단추에 쓸 작은 그림 `S3.shots`). 모형은 모두 코드로 빚고 밖에서 가져온 것은 없다.
 
 - 쓰는 이름을 더하려면 `three/entry.js` 에 적고 다시 묶는다: `npx esbuild entry.js --bundle --minify --format=iife --global-name=THREE --outfile=three.min.js`.
 - 검사 기계에는 그림 장치가 없어 한 장에 0.2초쯤 걸린다. `test/home.cjs` 와 `test/sense.cjs` 는 붓질만 빼고 돈다.
 
 ## 화면 크기 (`fit.py`)
-`gogae` · `geomsu` · `jaepan` · `munjigi` · `jinbeop` · `guri` · `mulgil` · `hwalja` · `kongpat` · `calvin` · `sinho` · `simsa` 는 창이 커지면 글자 · 칸 · 여백이 같은 비율로 함께 커진다.
+`gogae` · `geomsu` · `jaepan` · `munjigi` · `jinbeop` · `guri` · `mulgil` · `hwalja` · `kongpat` · `calvin` · `mulkko` · `sinho` · `simsa` 는 창이 커지면 글자 · 칸 · 여백이 같은 비율로 함께 커진다.
 
 - `src/style.css` 는 예전처럼 px 로 쓴다. `build.py` 가 묶을 때 `fit.py` 가 모든 `Npx` 를 `calc(N * var(--u))` 로 바꿔 넣고, 맨 위에 `--u: max(1px, min(100vw / 가로, 100vh / 세로))` 를 정한다. `@media` 조건과 주석 속 px 는 그대로 둔다(조건은 진짜 창 크기를 봐야 한다).
 - 가로 · 세로 = 게임마다 `build.py` 의 `BASE`(설계 크기 · 가장 꽉 차는 화면이 넘치지 않는 가장 작은 창): 스무고개 1024 × 640 · 검수대 1024 × 680 · 재판 1024 × 720 · 문지기와 새 네 게임 1024 × 700. 이보다 작은 창과 휴대폰에서는 `--u` 가 1px 이라 예전과 똑같다. 문지기와 새 네 게임은 `LOW`(861 × 560)까지는 작은 창에서도 통째로 줄어든다(`fit_css` 의 `low`).
