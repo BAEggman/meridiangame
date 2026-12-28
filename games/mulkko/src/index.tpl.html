@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>콩팥 물꼬지기</title>
-<meta name="claude:search" content="콩팥 수송체가 어느 구간의 것인지 외우는 줄 방어 게임. 근위세뇨관 · 헨레고리 하행각 · 굵은 상행각 · 초기 원위세뇨관 · 집합관 주세포가 한 줄씩이고, 줄마다 포도당 · HCO₃⁻ · 물 · Na⁺ · Ca²⁺이 떠내려온다. Na⁺/K⁺ 펌프가 만드는 Na⁺ 기울기로 SGLT2 · NHE3 · NKCC2 · NCC · ENaC · AQP 카드를 맞는 줄에 세우면 건져서 핏줄로 돌려보낸다. 안지오텐신 II · PTH · 알도스테론 · ADH를 듣는 줄에 쓰고, 푸로세미드 · 티아지드 같은 이뇨제가 수송체를 잠근다. 컨트롤러와 진동을 쓴다.">
+<meta name="claude:search" content="콩팥 수송체가 어느 구간의 어느 막(관강막 · 기저외측막)에 있는지 외우는 줄 방어 게임. 세뇨관 구간마다 관강막 줄과 기저외측막 줄이 있어 여섯 ~ 여덟 줄을 한꺼번에 지킨다. Na⁺/K⁺ 펌프가 만드는 Na⁺ 기울기로 SGLT2 · GLUT · NHE3 · AQP · NKCC2 · ROMK · Cl⁻ 통로 · NCC · ENaC · H⁺ 펌프 · Cl⁻/HCO₃⁻ 교환체 카드를 맞는 줄에 세우면, 관강막이 들이고 기저외측막이 핏줄로 내보낸다. 안지오텐신 II · PTH · 알도스테론 · ADH를 듣는 구간에 쓰고, 푸로세미드 · 티아지드 같은 이뇨제가 수송체를 잠근다. 컨트롤러와 진동을 쓴다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -16,7 +16,7 @@
   <canvas id="cv" aria-hidden="true"></canvas>
 
   <section id="scrTitle">
-    <header class="mast"><h1>콩팥 물꼬지기</h1><p class="lead">줄마다 맞는 수송체를 세워, 떠내려가는 것을 핏줄로 돌려보내세요</p></header>
+    <header class="mast"><h1>콩팥 물꼬지기</h1><p class="lead">구간과 막에 맞는 수송체를 세워, 떠내려가는 것을 핏줄로 돌려보내세요</p></header>
     <ol id="nodes" aria-label="판 고르기"></ol>
     <footer class="foot">
       <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">구간 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
@@ -28,8 +28,9 @@
 
   <section id="scrGame" hidden>
     <div id="tags" aria-hidden="true"></div>
-    <div id="tiles"></div>
     <div id="says" aria-hidden="true"></div>
+    <div id="tiles"></div>
+    <div id="peeks" aria-hidden="true"></div>
     <div id="aims" hidden></div>
     <header id="hud">
       <div class="gauge" id="hp" role="meter" aria-label="체액" aria-valuemin="0" aria-valuemax="100"><img alt=""><i><b></b></i><span></span></div>
