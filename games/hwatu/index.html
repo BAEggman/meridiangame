@@ -836,7 +836,7 @@ const SND = {"slap1":"UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6AAACABAAZGF0YYAqAA
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -2206,8 +2206,8 @@ function ovQuiz() {
       <div class="qz">${pair.map((i, k) => `<button class="big qa${cls1(k)}" data-quiz="a${k}"${step ? ' disabled' : ''}><b>${esc(B[i].h)}</b><small>${esc(B[i].k)}${step ? ' · ' + esc(D.eras[B[i].era]) + ' · ' + esc(B[i].by) : ''}</small><kbd class="keyonly">${k + 1}</kbd>${step ? '' : `<kbd class="padonly">${k ? '▶' : '◀'}</kbd>`}</button>`).join('')}</div>
       ${step === 0 ? '' : `<p class="qres">${pre.lines[0]}</p>
       <p class="qq"><b>미션</b> · ${esc(q.q)} <span class="fine">${esc(q.src)} · 맞히면 이 판을 이길 때 ${YK.RULE.mission}배</span></p>
-      <div class="qz">${opts.map((o, k) => `<button class="big qa${cls2(k)}" data-quiz="b${k}"${step > 1 ? ' disabled' : ''}><b>${esc(o)}</b><kbd class="keyonly">${k + 1}</kbd>${k || step > 1 ? '' : '<kbd class="padonly">◀</kbd>'}</button>`).join('')}</div>
-      ${step > 1 ? (pre.lines[1] ? `<p class="qres">${pre.lines[1]}</p>` : '') : `<div class="next"><button class="pill" data-quiz="b-1">건너뛰기<kbd class="keyonly">0</kbd><kbd class="padonly">▶</kbd></button></div>`}`}`, keys, 'quiz');
+      <div class="qz">${opts.map((o, k) => `<button class="big qa${cls2(k)}" data-quiz="b${k}"${step > 1 ? ' disabled' : ''}><b>${esc(o)}</b><kbd class="keyonly">${k + 1}</kbd>${step > 1 || (k && k < opts.length - 1) ? '' : `<kbd class="padonly">${k ? '▶' : '◀'}</kbd>`}</button>`).join('')}</div>
+      ${step > 1 ? (pre.lines[1] ? `<p class="qres">${pre.lines[1]}</p>` : '') : `<div class="next"><button class="pill" data-quiz="b-1">건너뛰기<kbd class="keyonly">0</kbd><kbd class="padonly">B</kbd></button></div>`}`}`, keys, 'quiz');
   };
   G.quiz = { pick1, pick2 };
   draw(); SFX.ask(); feel('ask');
@@ -2472,6 +2472,7 @@ document.addEventListener('keydown', e => {
 // 어느 패드든 단추를 자리로 읽는다(닌텐도 자리): 오른쪽이 A · 아래가 B · 위가 X · 왼쪽이 Y. 패드 이름이나 단추에 찍힌 글자는 보지 않는다.
 // 처음 화면의 「A · B 바꾸기」(db.aBelow)를 누르면 뒤집는다: 아래가 A · 오른쪽이 B · 왼쪽이 X · 위가 Y.
 // 짚은 자리는 줄 단위로 옮긴다(지금 누를 수 있는 단추들을 세로 위치로 묶어 줄을 만든다). 겹쳐 뜨는 창에서는 위아래가 글 넘기기다.
+// 고르는 창(고 · 스톱 · 문답)만은 위아래도 짚은 자리를 옮긴다 — 답이 아랫줄에 나오는데 ▼ 가 듣지 않으면 고를 수 없다(2026-12-28).
 const PAD = { on: false, name: '', flip: false, blocked: !navigator.getGamepads, old: {}, dir: 0, at: 0, t: 0, key: '', ctx: '', hi: 0, cx: 0, pt: null };
 const padKey = el => el.classList.contains('card') ? (el.parentNode.id === 'hand' ? 'h' : 'f') + el.dataset.c : el.id ? '#' + el.id : el.dataset.act ? 'a' + el.dataset.act : el.dataset.taste !== undefined ? 't' + el.dataset.taste : el.dataset.mode !== undefined ? 'm' + el.dataset.mode : el.dataset.room !== undefined ? 'r' + el.dataset.room : el.dataset.book !== undefined ? 'k' + el.dataset.book : el.dataset.quiz !== undefined ? 'q' + el.dataset.quiz : '';
 const padNice = id => (String(id).replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || '컨트롤러').slice(0, 30);
@@ -2524,19 +2525,34 @@ function padSync() {
   if (moved || !el) el = padDefault(list);
   padSet(el);
 }
+const padPick = () => !$('ov').hidden && (G.ovId === 'go' || G.ovId === 'quiz');      // 고르는 창
+function padSee(el) {                                 // 창 안에서 옮겨 간 자리가 가려져 있으면 창을 굴려 보이게 한다
+  const box = $('ovBody'), a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (a.top < b.top) box.scrollTop -= b.top - a.top + 8; else if (a.bottom > b.bottom) box.scrollTop += a.bottom - b.bottom + 8;
+}
+// 옮겼으면 true
 function padMove(d) {                                 // 1 왼쪽 · 2 오른쪽 · 3 위 · 4 아래
-  const list = padList(); if (!list.length) return;
-  const cur = list.find(e => padKey(e) === PAD.key);
-  if (!cur) return padSet(padDefault(list) || (d === 2 ? list[list.length - 1] : list[0]));
-  const rows = padRows(list), ri = rows.findIndex(r => r.it.some(o => o.e === cur)), row = rows[ri], ci = row.it.findIndex(o => o.e === cur);
-  if (d < 3) {                                        // 패의 줄은 끝에서 반대쪽 끝으로 넘어간다(손패 열 장을 덜 누르고 다니게). 단추 줄은 끝에서 멈춘다
-    const k = ci + (d === 1 ? -1 : 1); let to = row.it[k] || (cur.classList.contains('card') ? row.it[(k + row.it.length) % row.it.length] : null);
-    if (!to && !$('ov').hidden) { const nr = rows[ri + (d === 1 ? -1 : 1)]; if (nr) to = d === 1 ? nr.it[nr.it.length - 1] : nr.it[0]; }      // 창 안에서는 ▲▼ 가 창을 굴리므로, 줄 끝에서 ◀▶ 로 윗줄 · 아랫줄 단추에 넘어간다(문답의 「건너뛰기」)
-    if (to && to.e !== cur) padSet(to.e);
-    return;
+  const list = padList(); if (!list.length) return false;
+  const ov = !$('ov').hidden, cur = list.find(e => padKey(e) === PAD.key);
+  if (!cur) {                                         // 아직 짚은 데가 없다
+    let to = padDefault(list);
+    if (!to) { const big = ov ? list.filter(e => e.classList.contains('big')) : [], from = big.length ? big : list; to = d === 2 ? from[from.length - 1] : from[0]; }      // 고르는 창: ▶ 는 맨 오른쪽 답, 나머지 방향은 맨 왼쪽 답(「건너뛰기」로 튀지 않게)
+    padSet(to); if (ov) padSee(to);
+    return true;
   }
-  const nr = rows[ri + (d === 3 ? -1 : 1)]; if (!nr) return;
-  padSet(nr.it.reduce((a, b) => Math.abs(b.x - PAD.cx) < Math.abs(a.x - PAD.cx) ? b : a).e, true);      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+  const rows = padRows(list), ri = rows.findIndex(r => r.it.some(o => o.e === cur)), row = rows[ri], ci = row.it.findIndex(o => o.e === cur);
+  let to = null, keepX = false;
+  if (d < 3) {                                        // 패의 줄은 끝에서 반대쪽 끝으로 넘어간다(손패 열 장을 덜 누르고 다니게). 단추 줄은 끝에서 멈춘다
+    const k = ci + (d === 1 ? -1 : 1); const o = row.it[k] || (cur.classList.contains('card') ? row.it[(k + row.it.length) % row.it.length] : null);
+    to = o && o.e;
+    if (!to && ov) { const nr = rows[ri + (d === 1 ? -1 : 1)]; if (nr) to = (d === 1 ? nr.it[nr.it.length - 1] : nr.it[0]).e; }      // 창 안에서는 줄 끝에서 ◀▶ 로 윗줄 · 아랫줄 단추에 넘어간다(문답의 「건너뛰기」)
+  } else {
+    const nr = rows[ri + (d === 3 ? -1 : 1)];
+    if (nr) { to = nr.it.reduce((a, b) => Math.abs(b.x - PAD.cx) < Math.abs(a.x - PAD.cx) ? b : a).e; keepX = true; }      // 위아래로 갈 때는 처음 있던 세로줄을 기억한다
+  }
+  if (!to || to === cur) return false;
+  padSet(to, keepX); if (ov) padSee(to);
+  return true;
 }
 function padRead() {
   let list;
@@ -2584,8 +2600,8 @@ function padStep(t) {
   if (step) PAD.at = t + (dir === PAD.dir ? 170 : 380);
   PAD.old = o.b; PAD.dir = dir;
   if (!$('ov').hidden) {
-    const vy = dir === 3 ? -1 : dir === 4 ? 1 : Math.abs(o.ry) > .3 ? o.ry : 0;
-    if (vy) $('ovBody').scrollTop += vy * (dt * .9 + (step ? 60 : 0));
+    if (padPick() && dir >= 3) { if (step && !padMove(dir)) $('ovBody').scrollTop += dir === 3 ? -60 : 60; }      // 고르는 창: ▲▼ 도 짚은 자리를 옮긴다. 더 갈 줄이 없을 때만 창을 굴린다
+    else { const vy = dir === 3 ? -1 : dir === 4 ? 1 : Math.abs(o.ry) > .3 ? o.ry : 0; if (vy) $('ovBody').scrollTop += vy * (dt * .9 + (step ? 60 : 0)); }
     const turn = step && dir < 3 ? dir : just('l') ? 1 : just('r') ? 2 : 0;
     if (turn && G.ovId === 'book') ovBook((G.ovTab + (turn === 1 ? 2 : 1)) % 3);
     else if (step && dir < 3) padMove(dir);

@@ -111,6 +111,7 @@ async function padRound(page, wantGo) {
       await tap(page, 'B'); ok((await st(page)).ov, '고 · 스톱 창: B 로 닫히지 않음');
       await tap(page, 'left'); let r = await ring(page); ok(r && r.act === 'go', '고 · 스톱 창: ◀ 는 고');
       await tap(page, 'right'); r = await ring(page); ok(r && r.act === 'stop', '고 · 스톱 창: ▶ 는 스톱');
+      await tap(page, 'down'); r = await ring(page); ok(r && r.act === 'stop' && (await st(page)).ov, '고 · 스톱 창: ▼ 를 눌러도 짚은 자리가 그대로이고 아무것도 정해지지 않음');
       if (wantGo && goSeen <= wantGo) { await tap(page, 'left'); await tap(page, 'A'); const g = (await st(page)); ok(g.goes[0] >= 1, 'A 로 고를 부름'); }
       else await tap(page, 'A');
       await idle(page); continue;
@@ -409,14 +410,38 @@ async function padRound(page, wantGo) {
   ok(qz.id === 'quiz' && qz.n === 2 && qz.ring === 0, '문답: 창이 뜨고, 답은 미리 짚여 있지 않음 ' + JSON.stringify(qz));
   await tap(page, 'A');
   ok(await page.evaluate(() => document.querySelectorAll('[data-quiz^="b"]').length === 0 && window.__yk.G.ovId === 'quiz'), '문답: 짚지 않고 A 를 눌러서는 답이 정해지지 않음');
+  const qring = () => page.evaluate(() => { const all = document.querySelectorAll('#ovBody .padc'), e = all[0], ob = document.getElementById('ovBody').getBoundingClientRect(), r = e && e.getBoundingClientRect(); return e ? (all.length > 1 ? 'many ' : '') + e.dataset.quiz + (r.top >= ob.top - 1 && r.bottom <= ob.bottom + 1 ? '' : ' (가려짐)') : ''; });
+  const qhint = () => page.evaluate(() => [...document.querySelectorAll('#ovBody [data-quiz]:not([disabled])')].map(e => e.dataset.quiz + ':' + [...e.querySelectorAll('kbd.padonly')].map(k => k.textContent).join('')).join(' '));
+  await tap(page, 'down'); ok(await qring() === 'a0', '문답: 짚은 데가 없을 때 ▼ 를 눌러도 첫 책이 짚임: ' + await qring());
   ok(await goTo(page, '[data-quiz="a1"]') >= 0, '문답: 방향 단추로 둘째 책을 짚음'); await tap(page, 'A');
   qz = await page.evaluate(() => ({ b: document.querySelectorAll('[data-quiz^="b"]').length, dis: [...document.querySelectorAll('[data-quiz^="a"]')].every(e => e.disabled), ring: document.querySelectorAll('#ovBody .padc').length }));
   ok(qz.b === 4 && qz.dis && qz.ring === 0, '문답: A 로 책을 고르면 미션이 나오고, 보기는 미리 짚여 있지 않음 ' + JSON.stringify(qz));
+  ok(await qhint() === 'b0:◀ b1: b2:▶ b-1:B', '문답: 미션의 단추 표시는 맨 왼쪽 ◀ · 맨 오른쪽 ▶ · 건너뛰기 B: ' + await qhint());
+  // 2026-12-28 사용자: 「책 고르기는 잘 선택이 되는데 그 밑에 나오는 문답형 질문은 선택이 안되거나 되거나 해」 — ▼ 는 창만 굴렸고 ▶ 는 「건너뛰기」로 튀었다
+  await tap(page, 'down'); ok(await qring() === 'b0', '문답: 미션이 아래에 나온 뒤 ▼ 를 누르면 첫 보기가 짚임: ' + await qring());
+  await tap(page, 'down'); ok(await qring() === 'b-1', '문답: ▼ 를 한 번 더 누르면 아랫줄의 건너뛰기: ' + await qring());
+  await tap(page, 'down'); ok(await qring() === 'b-1', '문답: 맨 아랫줄에서 ▼ 는 그대로: ' + await qring());
+  await tap(page, 'up'); ok(await qring() === 'b0', '문답: ▲ 로 보기 줄에 돌아옴(처음 있던 세로줄): ' + await qring());
+  await tap(page, 'right'); await tap(page, 'down'); await tap(page, 'up'); ok(await qring() === 'b1', '문답: 가운데 보기에서 ▼ ▲ 를 하면 가운데로 돌아옴: ' + await qring());
+  await tap(page, 'up'); ok(await qring() === 'b1' && await page.evaluate(() => document.querySelectorAll('[data-quiz^="b"]:not([disabled])').length === 4), '문답: 맨 윗줄에서 ▲ 는 그대로이고 답이 정해지지 않음: ' + await qring());
   ok(await goTo(page, '[data-quiz="b2"]') >= 0, '문답: 셋째 보기를 짚음');
   await tap(page, 'right'); r = await ring(page); ok(await page.evaluate(() => { const e = document.querySelector('#ovBody .padc'); return !!e && e.dataset.quiz === 'b-1'; }), '문답: 줄 끝에서 ▶ 를 한 번 더 누르면 아랫줄의 건너뛰기로 넘어감');
   await tap(page, 'left'); ok(await page.evaluate(() => { const e = document.querySelector('#ovBody .padc'); return !!e && e.dataset.quiz === 'b2'; }), '문답: ◀ 로 윗줄 끝 보기에 돌아옴'); await tap(page, 'right'); await tap(page, 'A');
   await page.waitForFunction(() => document.getElementById('ov').hidden && !!window.__yk.G.S && !window.__yk.G.S.over, null, { timeout: 5000 }); await idle(page);
   ok(await page.evaluate(() => window.__yk.G.S.mission[0] === 0 && !window.__yk.G.S.over), '문답: 건너뛰면 미션 없이 판이 시작됨');
+  for (const [first, want] of [['right', 'b2'], ['up', 'b0'], ['left', 'b0']]) {      // 짚은 데가 없을 때의 첫 누름(둘째 물음)
+    await page.evaluate(() => { const y = window.__yk; y.G.run++; y.closeOv(); y.begin(); });
+    ok(await qring() === '', '문답(다시): 새로 뜬 창에는 짚은 데가 없음: ' + await qring());
+    await tap(page, 'right'); ok(await qring() === 'a1', '문답(다시): ▶ 는 오른쪽 책: ' + await qring()); await tap(page, 'A');
+    ok(await qring() === '' && await page.evaluate(() => document.querySelectorAll('[data-quiz^="b"]:not([disabled])').length === 4), '문답(다시): 미션이 나오고 짚은 데가 없음');
+    await tap(page, first); ok(await qring() === want, `문답(다시): 짚은 데 없이 ${first} 를 누르면 ${want}(건너뛰기가 아님): ` + await qring());
+    await tap(page, first === 'right' ? 'B' : 'A');
+    await page.waitForFunction(() => document.getElementById('ov').hidden && !!window.__yk.G.S, null, { timeout: 5000 });
+    const said = await page.evaluate(() => window.__yk.G.log.filter(e => e.who === -1 && e.html.includes('<b>미션</b>')).length);      // 미션에 답했으면 기록에 한 줄이 남는다
+    if (first === 'right') ok(said === 0 && await page.evaluate(() => window.__yk.G.S.mission[0] === 0), '문답(다시): 보기를 짚은 채 B 를 누르면 건너뜀(미션 없음)');
+    else ok(said === 1, '문답(다시): A 로 짚은 보기가 답으로 정해지고 판이 시작됨: ' + said);
+    await idle(page);
+  }
   ok(page.errs.length === 0, '오류 없음(문답): ' + page.errs.join(' | '));
   await page.context().close();
 
