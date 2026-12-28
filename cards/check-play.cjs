@@ -9,7 +9,8 @@ assert.equal(raw.length,8);
 // Compare the study outcomes for the same deal policy with and without the journal.
 const balanceMeridian=vm.runInNewContext(html.slice(html.indexOf('function balanceMeridian('),html.indexOf('function journalStore('))+'\n;balanceMeridian');
 raw[0]=balanceMeridian(raw[0]);
-function play(i,upgrade,role=1){
+// script: played instead of the usual run. look: gets the stored segments, their summary and what the script pushed to log.
+function play(i,upgrade,role=1,script='',look=null){
  let mem={},log=[],val=42,raid=makeRaid(i),attack=0;
  let raidUI={key:noop,showHit:noop,paused:()=>false,blocked:()=>false,finish:noop,draft:()=>false,cast:(r,...p)=>raid.cast(r.raid,...p),enter:r=>{if(!r.raid&&upgrade&&role>=0&&!r.daily&&!r.free)r.raid=raid.create(role);if(r.raid)raid.enter(r.raid,r.stage)},resolve:(r,e)=>{if(r.raid){let v=raid.resolve(r.raid,e);if(v){assert(Number.isFinite(v.damage));attack++;}}}};
  let segments=new Map(),errors=[],clock=0;const journal=makeJournal(i,{put:s=>segments.set(s.key,structuredClone(s))},()=>clock+=100,()=>clock+1500000000000,()=>true);journal.error=e=>errors.push(e.stack.split('\n').slice(0,4).join('\n'));
@@ -18,16 +19,17 @@ function play(i,upgrade,role=1){
  const source=upgrade?wireStats(wireChild(raw[i],i),i):raw[i];const code=source.split('<script>').at(-1).split('</script>')[0];new vm.Script(code);
  let cutoff=i<6?'resize();paint();requestAnimationFrame(frame)':i===6?"window.addEventListener('resize',paint);paint();render();requestAnimationFrame(poll)":"background();fit();paint();requestAnimationFrame(tick)";
  assert(code.includes(cutoff));
- let run=i<6?BASE:i===6?SKY:SAAM;
- if(i===2)run+='\nrelay.enter();relay.input("Digit1");relay.input("KeyF");relay.input("Space");relay.input("Space");relay.input("KeyQ");relay.input("Space");';
- if(i===4)run+='\ncrossing.enter();crossing.input("KeyF");crossing.input("Space");crossing.input("Space");crossing.input("KeyQ");crossing.input("Space");';
+ let run=script||(i<6?BASE:i===6?SKY:SAAM);
+ if(i===2&&!script)run+='\nrelay.enter();relay.input("Digit1");relay.input("KeyF");relay.input("Space");relay.input("Space");relay.input("KeyQ");relay.input("Space");';
+ if(i===4&&!script)run+='\ncrossing.enter();crossing.input("KeyF");crossing.input("Space");crossing.input("Space");crossing.input("KeyQ");crossing.input("Space");';
  let program=code.slice(0,code.lastIndexOf(cutoff))+run+'\n})();';
  try{vm.runInNewContext(program,scope,{filename:'game-'+i+'.js',timeout:12000})}catch(e){console.error(i,e.message,e.stack.split('\n').filter(l=>l.includes(' at ')).slice(0,4));throw Error('Simulation failed')}
  if(upgrade){
   journal.end();if(errors.length)throw Error(i+' '+errors[0]);
   const sum=summarizePlay([...segments.values()]);
-  if(i===2||i===4)assert(sum.runs.some(r=>r.extra&&r.gates.some(g=>g.hands.length)),'special views');
-  assert(sum.hands.length>5);assert(sum.edges.length>0);
+  if(look)look([...segments.values()],sum,log);
+  if(!script&&(i===2||i===4))assert(sum.runs.some(r=>r.extra&&r.gates.some(g=>g.hands.length)),'special views');
+  assert(script||sum.hands.length>5);assert(sum.edges.length>0);
   for(let h of sum.hands){
    assert(h.used.every(k=>h.possible.includes(k)),'impossible hit at '+i);
    assert.equal(h.possible.length,h.unused.length+h.used.length);
@@ -60,6 +62,18 @@ const SAAM=[
 "if(s.status==='win')break;if(s.status==='reward'){take(0);continue}if(s.status==='fail'){retry();continue}",
 "if(q===1)hint();if(!s.kind)s.select=[s.hand.filter(x=>link(s.cur,x).length).sort((a,b)=>chainScore(b).gain-chainScore(a).gain)[0]];",
 "else if(s.kind===3)s.select=equiv(s.cur);else {s.a=v.a.slice();s.b=v.b.slice()}submit();assert.equal(s.status,'hit');nextHand()}assert.equal(s.status,'win');create(true,1);assert(!s.raid)"
+].join('\n');
+// Questions, on the board of a run and alone from the index: one with choices of its own and, where the deck has any, one
+// that takes its choices from the other questions. Right, wrong, and both again after a hint, which the board alone has.
+// The page of a question alone is left by its button or closed as it is. The run is played on: a hand clears the gate.
+const QUIZ=[
+"db.audio=false;db.pad=false;db.music=false;db.reduced=true;db.taught=true;start(29009,false,false);",
+"for(const id of [bank.findIndex(r=>r[7]),bank.findIndex(r=>!r[7])].filter(n=>n>=0))for(const place of ['board','alone'])for(const how of ['right','wrong','hint','wrong hint']){",
+"if(place==='alone'){if(how.includes('hint'))continue;openDrill('pack',id)}else{standalone=false;g.pageDone=0;g.hints=3;g.lesson=makeTask(id,'pack');if(how.includes('hint'))topicHint()}",
+"const a=place==='alone'?alone:g.lesson,c=how.includes('wrong')?a.choices.findIndex((n,j)=>n!==id&&j!==a.cut):a.choices.indexOf(id);if(c<0)continue;",
+"log.push([place,how,id,how.includes('wrong')?choiceText(a,a.choices[c]):bank[id][2],a.choices.length]);drill(c,place==='alone');assert(a.answered&&a.ok===!how.includes('wrong'));",
+"if(place==='alone'){if(how==='right'){const prior=returnStudy;standalone=false;modal(prior)}modal()}}",
+"g.sel=g.hand.flatMap(a=>g.hand.filter(b=>b!==a&&bonds[a][b].length).map(b=>[a,b]))[0];g.points=target();submit();advance(true)"
 ].join('\n');
 for(let i=0;i<8;i++){
  const base=play(i,false);
@@ -94,6 +108,29 @@ for(let i=0;i<8;i++){
   let v=r.resolve(c,{...hit,gain:1,end:true});assert(!v.kill);assert(c.ended&&c.resolved);
   assert.equal(r.resolve(c,hit),null);assert.equal(c.history.length,1);
  }
+}
+// Every answer to a question is logged with the words that were picked, and what the game stores is the same as without a log.
+for(let i=0;i<6;i++){
+ let count=0;
+ const look=(segments,sum,log)=>{
+  const events=segments.flatMap(s=>s.events.filter(e=>e.kind===(s.extra?'hand':'quiz')).map(e=>[s,e]));
+  assert.equal(events.length,log.length,'questions logged at '+i);count=log.length;
+  log.forEach(([place,how,id,text,choices],n)=>{
+   const [s,e]=events[n],wrong=how.includes('wrong'),hint=how.includes('hint'),at=place+' '+how+' at '+i,key=s.slot.replace(/-quiz$/,'')+'/study/'+id;
+   assert.equal(!!s.extra,place==='alone',at);assert.equal(e.wrong,wrong,at);assert.equal(e.hint,hint,at);
+   assert.equal(JSON.stringify([e.direct,e.help,e.errors]),JSON.stringify([!wrong&&!hint?[key]:[],!wrong&&hint?[key]:[],wrong?[key]:[]]),at);
+   assert.equal(place==='alone'?e.chosen.join():e.answer,text,at);assert(text&&(wrong?text!==e.expected:true),at);
+   if(place==='alone'){assert.equal(e.cards.length,choices,at);assert.equal(new Set(e.cards).size,choices,at);assert(e.cards.every(t=>t)&&e.cards.includes(text),at)}
+  });
+  const run=sum.gates.filter(q=>!q.extra);
+  assert.equal(JSON.stringify(run.map(q=>[q.hands.length,q.outcome])),'[[1,"clear"]]','the run goes on in its own record at '+i);
+  for(const id of new Set(log.map(q=>q[2]))){
+   const edge=sum.edges.find(v=>v.k.endsWith('/study/'+id)),of=f=>log.filter(q=>q[2]===id&&f(q[1])).length;
+   assert.equal(edge.miss,of(h=>h.includes('wrong')));assert.equal(edge.direct,of(h=>h==='right'));assert.equal(edge.help,of(h=>h==='hint'))
+  }
+ };
+ const base=play(i,false,-1,QUIZ);assert(base===play(i,true,-1,QUIZ,look),'questions change the game at '+i);
+ console.log(i+1,'questions logged, right and wrong:',count)
 }
 console.log('Unique relations, assisted summons, failed recall, saved charge and all nine gate boundaries OK');
 

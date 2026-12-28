@@ -20,14 +20,14 @@ assert.equal(raw.length,8);
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 const NEW=6,OLD=5,PLAIN=0,DECK=1,SLOT='Pungroe.journey.1';
 
-// The chooser: seven versions. The newest is the default, and it is written on top of 2.7.0 for one deck.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0');
+// The chooser: 2.8.0 is the seventh version, written on top of 2.7.0 for one deck. The newest is the default.
+assert.equal(ruleSets.slice(0,NEW+1).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0');
+const LAST=ruleSets.length-1;
 assert.equal(ruleSets[NEW][1],'二十八脈');assert.equal(ruleSets[NEW][2],maekRules);
-for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.8.0',NEW],['2.7.0',OLD],['2.2.0',PLAIN]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,LAST],['',LAST],['9.9.9',LAST],['2.8.0',NEW],['2.7.0',OLD],['2.2.0',PLAIN]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 for(const i of [0,2,3,4,5])assert.equal(maekRules(raw[i],i),raw[i],'deck '+(i+1)+' is left alone');
 assert.throws(()=>maekRules(raw[DECK],DECK),/Unrecognized pulse pack rule/);
 // The hub: the first screen says a run on the pack goes on only when the open rules can read it.
-assert(html.includes('<title>한의학 게임 2.8.0</title>'));
 assert(html.includes('s?.run||(packRules()?s?.maek?.run:null)'));
 stored.value=null;assert.equal(packRules(),true);stored.value='2.7.0';assert.equal(packRules(),false);
 stored.value=null;assert.equal(hub('?classic=1').packRules(),false,'the plain games');
@@ -86,8 +86,7 @@ function build(i,level){
 const programs=new Map();
 // trigger: 'depth' is a pad whose left trigger reports how far it is pressed, null is no pad.
 // mem is the browser's storage: the same one carries what a play stored to the next play.
-// known is a fault of the play log that a scenario is expected to meet (see STUDY).
-function play(i,scenario,{level=NEW,trigger='depth',mem={},known=null}={}){
+function play(i,scenario,{level=NEW,trigger='depth',mem={}}={}){
  let val=42,order=0;const log=[],raid=makeRaid(i),segments=new Map(),errors=[];
  const clock={t:1000},timers=[],keys={};
  const button=()=>({pressed:false,touched:false,value:0});
@@ -113,8 +112,8 @@ function play(i,scenario,{level=NEW,trigger='depth',mem={},known=null}={}){
   const at=+(e.stack.match(/game-\d\.js:(\d+)/g)||[]).map(m=>m.split(':')[1]).find(n=>n>programs.get(id).split('\n').length);
   console.error('deck',i+1,'rules',ruleSets[level][0],e.message,'\n ',at?program.split('\n')[at-1].trim().slice(0,300):'');throw Error('Scenario failed')
  }
- journal.end();const fault=errors.find(e=>!known?.test(e));if(fault)throw Error(i+' '+fault);
- return {log,segments:[...segments.values()],faults:errors.length}
+ journal.end();if(errors.length)throw Error(i+' '+errors[0]);
+ return {log,segments:[...segments.values()]}
 }
 // A scenario is the body of a function. It runs inside the game, after the lines of open().
 const body=fn=>{const lines=fn.toString().split('\n');assert(lines.length>2,'a scenario is written over several lines');return lines.slice(1,-1).join('\n')};
@@ -349,10 +348,8 @@ const take=play(DECK,TAKE).log[0];play(DECK,BARE,{trigger:null});
 play(DECK,HELP);
 const pages=play(DECK,PAGES).log[0],pagesWas=play(DECK,PAGES,{level:OLD}).log[0];
 assert.equal(pages.length,9);same(pages.slice(0,8),pagesWas);assert.equal(pages[8][0],'二十八脈');assert(pages[8].every(line=>line));assert(pages[8][5].includes('실제 맥이나 진단과는 달라'));
-// 6. An answer to a question that is practised alone is not written to the play log: the log reads the wrong choices
-//    as question numbers and stops there. It does so on every deck and under 2.7.0 too, and it is left as it is here.
-const DRILL=/Cannot read properties of undefined \(reading '2'\)/;
-const listed=play(DECK,STUDY,{known:DRILL}).log[0];
+// 6.
+const listed=play(DECK,STUDY).log[0];
 // 7. Under 2.8.0 the stored game keeps to the six packs; 2.7.0 and the plain game open it; 2.8.0 reads the run again.
 for(const older of [OLD,PLAIN]){
  const mem={},left=play(DECK,LEAVE,{mem}).log[0],aside=kept(mem);

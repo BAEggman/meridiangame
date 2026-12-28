@@ -73,7 +73,7 @@ assert.equal(ours.filter(i=>sides[i].free).join(),'106');
 const menu=between('<main id="menu"','</main>');
 assert(!/otherGames|다른 게임|class="pick"/.test(menu+between('<style>','</style>')));
 assert(!/영천패|사암패/.test(menu));
-assert.match(html,/<title>한의학 게임 2\.8\.0<\/title>/);
+assert.match(html,/<title>한의학 게임 2\.9\.0<\/title>/);
 // The old list leads here, by script, without one, and by hand.
 const list=read('index.html');
 assert.match(list,/location\.replace\('\.\.\/cards\/'\)/);assert.match(list,/<meta http-equiv="refresh" content="0; url=\.\.\/cards\/">/);assert.match(list,/<a href="\.\.\/cards\/">/);

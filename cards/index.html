@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1427">
-<title>한의학 게임 2.8.0</title>
+<title>한의학 게임 2.9.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060e1e;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -378,7 +378,7 @@ function artwork(c,back,list,index,t,W,H,pad,notice) {
  });
 
  const by=H-(portrait?58:33),chosen=list[index];
- if(!portrait&&!isClassic)text('기록판  2.8.0',W-91,by,20,'#e8c779',700,plain,155);
+ if(!portrait&&!isClassic)text('기록판  2.9.0',W-91,by,20,'#e8c779',700,plain,155);
  if(notice)text(notice,cx,portrait?by:by-42,portrait?24:22,'#ffe3ab',700,plain,W-48);
  else if(portrait&&!pad)text('플레이할 게임을 선택해 주세요',cx,by,28,mint,600);
  else if(!portrait&&chosen)text(chosen.note||chosen.subject+' 카드를 이어 내며 아홉 관문을 넘는 카드게임',cx,by-42,21,'#fff0cf',600,plain,W-60);
@@ -1883,6 +1883,109 @@ function maekRules(source,i){
  return source
 }
 
+// HanuiCards 2.9.0 | resting cards. It changes 방제패 (deck 6) alone: the other five decks are as in 2.8.0.
+//  1. A card that was linked rests: it is hardly dealt in the rest of that gate and in the next two. The more often it is
+//     linked, the longer it rests (up to RS.most gates) and the more slowly it comes back after that. Every pack has a
+//     ledger in the save (db.rest). It counts gates and goes on from run to run.
+//  2. A relation that was missed or hinted takes the shortest rest too. Then the review brings it back first, as before.
+//  3. From the next run on, gate goals are higher by pack (RS.goal), and a cleared run raises the fit of 2.6.0 by every
+//     play left over instead of by every gate with a play left over.
+//  The daily challenge and the first gate of the tutorial run draw as before. The tutorial run keeps the old goals.
+// rest, most: the least and the most gates a card rests after the gate it was linked in. per: gates of rest for one unit
+// of load. A link adds 1 to the load of its two cards, and every gate leaves fade of it. low: the weight of a resting
+// card in a draw, where a card that was never linked weighs 1. slow: how far load holds an awake card back. cost, soft:
+// what a resting card and a loaded card take off a hand when dealt hands are compared. spare: steps of FIT.ease for one
+// play left over.
+const RS={rest:2,most:5,per:1.6,fade:.9,low:.05,slow:3,cost:1.5,soft:.6,spare:1.5,goal:[1.3,1,1,1,1,1]};
+function restRules(source,i){
+ if(i!==5)return source;
+ const swap=(needle,change)=>{
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized rest rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ };
+ const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
+ const body=fn=>fn.toString().split('\n').slice(1,-1).join('\n')+'\n';
+ function kit(){
+  // The ledger of the open pack: t counts its gates, c holds [gate of the last link, load then] by card.
+  function restBook(){
+   const all=db.rest??={};
+   if(all[activePack])return all[activePack];
+   // No gates were counted before 2.9.0. The card sets that were handed in are kept in order (db.combo): two make a gate.
+   const b=all[activePack]={t:0,c:{}};
+   Object.keys(db.combo?.[activePack]||{}).slice(-60).forEach((k,n)=>{b.t=1+floor(n/2);restAdd(b,k.split('.').map(Number).filter(x=>near[x]))});
+   return b
+  }
+  function restLoad(b,x){const a=b.c[x];return a?a[1]*RS.fade**(b.t-a[0]):0}
+  function restAdd(b,ids){for(const x of ids)b.c[x]=[b.t,round((restLoad(b,x)+1)*100)/100]}
+  // Gates the card still rests, the open one included. 0: awake.
+  function restLeft(b,x){const a=b.c[x];return a?max(0,a[0]+clip(round(a[1]*RS.per),RS.rest,RS.most)-b.t+1):0}
+  function restWeight(b,x){return restLeft(b,x)?RS.low:1/(1+RS.slow*restLoad(b,x))}
+  const restPlain=()=>g.daily||g.intro&&!g.stage;
+  // pick() with weights, for cards and for relations. It takes one number from the stream, as pick() does.
+  function restPick(list){
+   if(restPlain())return pick(list);
+   const b=restBook(),w=list.map(x=>x.id==null?restWeight(b,x):restWeight(b,x.a)*restWeight(b,x.b));
+   let r=prng()*w.reduce((p,q)=>p+q,0);
+   return list[max(0,w.findIndex(q=>(r-=q)<0))]
+  }
+  function restLast(ids){
+   if(restPlain())return ids;
+   const b=restBook();return ids.filter(x=>!restLeft(b,x)).concat(ids.filter(x=>restLeft(b,x)))
+  }
+  // Review waits while a card of the relation is in its shortest rest.
+  function restHeld(e){
+   if(restPlain())return false;
+   const b=restBook();return [e.a,e.b].some(x=>b.c[x]&&b.t-b.c[x][0]<=RS.rest)
+  }
+  function restCost(hand,base){
+   if(restPlain())return 0;
+   const b=restBook();let cost=0;
+   for(const x of hand)if(!base.includes(x))cost+=restLeft(b,x)?RS.cost:RS.soft*min(1,restLoad(b,x));
+   return cost
+  }
+  // How many cards rest now, or one gate later.
+  function restCount(later=0){const b=restBook();return all.filter(x=>restLeft(b,x)>later).length}
+  // The word beside the version chooser.
+  function restChip(){
+   if(window.frameElement?.id!=='collectionGame')return;
+   const el=parent.document.getElementById('adaptive'),on=g&&['game','shop'].includes(scene),n=on&&!g.daily?restCount():0;
+   if(el)el.textContent=on&&g.daily?'오늘의 고정 패':n?'쉬는 패 '+n+'장':'맞춤 손패'
+  }
+  function restOpen(){restBook().t++;if(!g.stage)g.hard=g.intro?1:RS.goal[activePack]}
+  function restMark(v){restAdd(restBook(),new Set(v.hits.flatMap(h=>[h.e.a,h.e.b])));restChip()}
+  // A run that was started under older rules has no hard: its goals stay.
+  const hardOf=()=>g&&g.hard>0?g.hard:1;
+ }
+ before('function handHint(){\n','const RS='+JSON.stringify(RS)+';\n'+body(kit));
+
+ // The draw: opening cards, pairs and single cards.
+ swap('let x=pick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);','let x=restPick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);');
+ swap('...uniq(opts.map(e=>other(e,x))).slice(0,2)]','...restLast(uniq(opts.map(e=>other(e,x)))).slice(0,2)]');
+ swap('e=pick(unseen.length&&prng()<.58?unseen:list);','e=restPick(unseen.length&&prng()<.58?unseen:list);');
+ swap('hand.push(pick(need&&adjacent.length?adjacent:open))','hand.push(restPick(need&&adjacent.length?adjacent:open))');
+ // The review: both of its ways into a hand, and what it adds when dealt hands are compared.
+ swap('filter(o=>o.miss&&o.due<=g.nb)','filter(o=>o.miss&&o.due<=g.nb&&!restHeld(edges[o.id]))');
+ swap('if(avoid.includes(e.a)||avoid.includes(e.b)||base.includes(e.a)&&base.includes(e.b))continue;','if(restHeld(e)||avoid.includes(e.a)||avoid.includes(e.b)||base.includes(e.a)&&base.includes(e.b))continue;');
+ swap('weights.set(id,rotationValue(mem,id,day))','weights.set(id,restHeld(edges[id])?min(0,rotationValue(mem,id,day)):rotationValue(mem,id,day))');
+ after('points-=rcWear(added,h,base);','points-=restCost(h,base);');
+ // The ledger.
+ after('function newGate(){fitOpen();','restOpen();');
+ after(' rvMark(v);\n',' restMark(v);\n');
+ // Goals and the fit.
+ swap('[g.rank]*fitOf()*','[g.rank]*fitOf()*hardOf()*');
+ swap('else if(g.left>0)a.ease++;','else if(g.left>0)a.ease+=g.left*RS.spare;');
+ // What the player sees.
+ swap("if(g&&['shop','game'].includes(s))g.screen=s;save()}","if(g&&['shop','game'].includes(s))g.screen=s;restChip();save()}");
+ before(" if(!daily)txt('맞춤 난이도  ×'"," if(!daily&&restCount(1))txt('쉬는 패  '+restCount(1)+'장   ·   이은 패는 두 관문을 쉬고 돌아와. 자주 이은 패는 더 오래 쉬어.',800,710,18,mint);\n");
+ swap('원정이 끝날 때마다 조금씩 오르내려.','제출을 많이 남기고 완주할수록 크게 올라.');
+ before('function guide(learn){',"tutorials.push(['쉬는 패','방금 이은 패는 쉬고, 덜 이어 본 패가 먼저 나와.','이은 패     ›     두 관문 쉼     ›     다시 나옴',"+
+  "'자주 이은 패는 다섯 관문까지 쉬어. 쉬는 패는 다음 원정까지 이어져.',"+
+  "'틀렸거나 힌트를 본 연결도 두 관문을 쉬고 나서 먼저 돌아와. 오늘의 하늘은 정해진 패 그대로야.',"+
+  "'제출을 남기고 관문을 넘길수록 다음 원정의 맞춤 난이도가 크게 올라.']);\n");
+ return source
+}
+
 // HanuiCards 2.2.0 | append-only play log. Game saves carry only the run and gate handles.
 function journalStore() {
  const pending=new Map(),fallback=new Map();
@@ -2155,6 +2258,10 @@ function wireStats(source,i){
      ()=>g!==run||!['game','shop'].includes(scene)?'':layer==='count'?'show':layer==='quiz'?'study':layer&&!['call','hint','handHint'].includes(layer)?'':scene==='shop'?'shop':'play',how);
     trace(how==='resume'?'resume':'deal',{cards:liveHand().map(name),offered:optionsNow(),dict:Object.fromEntries(edges.map(e=>[statsKey(e),statsLabel(e)]))})
    }
+   // Questions practised alone have a record of their own. Back on the board, the record of the run goes on.
+   function coreBack(){
+    if(!layer&&g?._playLog&&['game','shop'].includes(scene)&&playJournal?.peek()?.slot===key+'-quiz')coreOpen('resume')
+   }
    function coreHand(v){
     const ok=v.ok?v.actual.find(e=>e.t===v.bet):null,used=v.hits.map(h=>statsKey(h.e)),wrong=v.bet>=0&&!v.ok;
      const helped=assistedAnswer(ok)||(wrong&&v.actual.some(wasGuided));
@@ -2174,6 +2281,7 @@ function wireStats(source,i){
   });
   before("go('game');sound('enter')","observe(()=>coreOpen(g.stage?'next':'new'));");
   before("defaultRun();go(g.screen);","observe(()=>coreOpen('resume'));");
+  after('rememberScreen(s);layer=s;reset()',';observe(coreBack)');
   before("g.cash-=cost;g.shop.rerolls++;",'observe(()=>trace("reroll",{cost}));');
   before('g.nb++;g.left--;g.points+=v.n;', 'observe(()=>coreHand(v));');
   before('train(e,ok);modal();',code(()=>{
@@ -2189,10 +2297,11 @@ function wireStats(source,i){
   }));
   if(source.includes("function tcFelt(ids,opened){"))after("function tcFelt(ids,opened){",code(()=>trace('feel',{exposed:ids.map(n=>statsKey(edges[n])),sweep:!!opened})));
   before("g.hints--;a.cut=", 'observe(()=>{trace("hint",{source:"lesson"})});');
+  // A question with wrong choices of its own numbers them -1, -2, …: only choiceText can read those.
   before("recordStudy(id,ok,a.cut>=0);",code(()=>{
    if(!standalone){
     const k=key+'/study/'+id,hint=a.cut>=0;
-    trace('quiz',{dict:{[k]:bank[id][1]+' → '+bank[id][2]},question:bank[id][1],expected:bank[id][2],answer:bank[a.choices[c]][2],hint,wrong:!ok,
+    trace('quiz',{dict:{[k]:bank[id][1]+' → '+bank[id][2]},question:bank[id][1],expected:bank[id][2],answer:ok?bank[id][2]:choiceText(a,a.choices[c]),hint,wrong:!ok,
      direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k]})
    }
   }));
@@ -2208,8 +2317,8 @@ function wireStats(source,i){
   }));
   before('db.tick++;r.last=db.tick;',code(()=>{
    if(!standalone)return;
-   let k=key+'/study/'+id,correct=bank[id][2],hint=a.cut>=0;
-   trace('hand',{dict:{[k]:bank[id][1]+' → '+correct},cards:a.choices.map(n=>bank[n][2]),chosen:[bank[a.choices[c]][2]],possible:[k],used:ok?[k]:[],direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k],wrong:!ok,gain:0,hint})
+   let k=key+'/study/'+id,correct=bank[id][2],hint=a.cut>=0,words=n=>n===id?correct:choiceText(a,n);
+   trace('hand',{dict:{[k]:bank[id][1]+' → '+correct},cards:a.choices.map(n=>words(n)),chosen:[words(a.choices[c])],possible:[k],used:ok?[k]:[],direct:ok&&!hint?[k]:[],help:ok&&hint?[k]:[],errors:ok?[]:[k],wrong:!ok,gain:0,hint})
   }));
   if(i===2){
    before('function start(m,retry=false){',function relayStats(){
@@ -2582,7 +2691,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.8.0',exported:new Date().toISOString(),games:books.map(b=>b.title),sideGames,roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.9.0',exported:new Date().toISOString(),games:books.map(b=>b.title),sideGames,roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',exposed:'단서·도감·결과에 표시된 연결',rivalLinks:'상대가 표시한 연결',rivalTarget:'상대의 공략 대상',rivalCut:'상대 감점 후 남는 피해 비율',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -2673,7 +2782,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend(
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 // Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
 // The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
-const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules],['2.7.0','손끝 단서',touchRules],['2.8.0','二十八脈',maekRules]];
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules],['2.7.0','손끝 단서',touchRules],['2.8.0','二十八脈',maekRules],['2.9.0','쉬는 패',restRules]];
 // True when the open rules include the pulse pack: a run on it is stored set aside (see maekRules).
 const packRules=()=>!isClassic&&rulesLevel()>=ruleSets.findIndex(r=>r[2]===maekRules);
 const rulesKey='hanui.rules.v1';
