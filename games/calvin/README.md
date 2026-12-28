@@ -35,7 +35,7 @@
 python3 -I build.py                # 검사는 dist/index.html 을 연다
 node test/core.test.cjs [quick]    # 규칙 · 자료 · 부엌마다 가상 요리사
 node test/ui.cjs [lesson | misc | touch | looks | run]   # 연습을 글대로만 따라가기 · 여러 창 크기 · 판을 끝까지
-node test/pad.cjs                  # 가짜 컨트롤러
+node test/pad.cjs [play | reach | cover]   # 가짜 컨트롤러: 연습 끝까지 · 모든 단추에 닿는가 · 듀얼센스를 이은 첫 화면에서 겹치지 않는가
 node test/bots.cjs [판] [번 수]     # 난이도 재기
 ```
 첫 화면에서 열고 돌아오는 길은 `node ../kit/test/home.cjs calvin`.
