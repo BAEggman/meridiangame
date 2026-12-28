@@ -26,7 +26,7 @@ same([...rows.tall].sort((a,b)=>a-b),[...rows.wide].sort((a,b)=>a-b),'the tall o
 same(rows.wide.slice(0,6),[0,1,2,4,5,6],'digits 1 to 6 open the decks');
 // Where the tiles stand, on a wide screen and on tall ones, and with fewer or more biology games than now.
 const walk=vm.runInNewContext('('+between('function directionRoute(){','// One press per flick.')+')');
-same(ours.filter(i=>sides[i].life),[112,113,115,116],'the biology games');
+same(ours.filter(i=>sides[i].life),[112,113,114,115,116],'the biology games');
 for(const [order,W,H] of [[rows.wide,1600,900],[rows.tall,820,1480],[rows.tall,820,1640],[rows.tall,820,1780]])for(const more of [-1,0,1,2]){
  const cols=H>W?3:6,ids=more<0?order.slice(0,more):[...order,...['x','y'].slice(0,more)],list=ids.map(i=>item(i)||{life:true});
  if(H<=W&&list.filter(g=>g.life).length>5)continue;   // the column at the right of a wide screen holds five; a sixth needs a new arrangement
