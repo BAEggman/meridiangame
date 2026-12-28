@@ -204,7 +204,7 @@ async function on(e, slow) {
       const names = pairs.map(([a, b]) => [edgeKey(a, b), edgeName(a, b)]); ST.ask({ wrong: names, shown: names, q: e.tips.map(nm).join(' · ') + ' 다음', a: nm(e.id) });
       pairs.forEach(([a, b]) => { err(edgeKey(a, b)); const k = a + '>' + b; G.tally.miss[k] = (G.tally.miss[k] || 0) + 1; });
       const by = {}; pairs.forEach(([a, b]) => { (by[a] = by[a] || []).push(b); });
-      say('bad', `<b>✗</b> 「${chem(nm(e.id))}」 은(는) 여기에 안 이어집니다. ` + Object.keys(by).map(a => `<span class="fix">${mini(a)}<span class="ar">→</span>${by[a].map(b => mini(b)).join('<span class="or">·</span>')}</span>`).join(' ') + (pairs.length === 1 ? ` <em>${chem(EDGE[pairs[0].join('>')])}</em>` : ''));
+      say('bad', `<b>✗</b> 「${chem(nm(e.id))}」 카드는 여기에 안 이어집니다. ` + Object.keys(by).map(a => `<span class="fix">${mini(a)}<span class="ar">→</span>${by[a].map(b => mini(b)).join('<span class="or">·</span>')}</span>`).join(' ') + (pairs.length === 1 ? ` <em>${chem(EDGE[pairs[0].join('>')])}</em>` : ''));
     }
   } else if (e.t === 'play') { snd(DATA.card(e.id).kind === 'atk' ? 'whoosh' : 'paper', { g: .25 }); feel('tap'); }
   else if (e.t === 'hit') { const el = foeEl(e.i); if (e.n || e.stop) pop(el, e.n ? `-${e.n}` : '막음', e.n ? 'dmg' : 'blocked'); if (el) JU.shake(el, { n: 4, d: Math.min(12, 3 + e.n / 3) }); snd(e.n >= 20 ? 'drum' : 'thud', { g: Math.min(.8, .3 + e.n / 60) }); if (e.n >= 20) { feel('stamp', { on: el }); JU.flash('#fff', { a: .12 }); } else feel('press', { on: el }); }
@@ -222,7 +222,7 @@ async function on(e, slow) {
   else if (e.t === 'cut') {
     const E = ENEMY[F.foes[e.i].id];
     if (e.miss) { say('info', `<b>${esc(E.n)}</b> — ${e.held ? 'G 단백질이 꺼지지 않습니다(콜레라 독소)' : '끊을 것이 줄에 없었습니다'}`); await wait(slow ? 300 : 0); return; }
-    snd('snap', { g: .5 }); feel('snip'); say('cut', `<b>✂ ${esc(E.n)}</b> — ${chem(E.cutSay)}. ${e.ids.map(id => mini(id)).join('')} 이(가) 줄에서 빠졌습니다.`);
+    snd('snap', { g: .5 }); feel('snip'); say('cut', `<b>✂ ${esc(E.n)}</b> — ${chem(E.cutSay)}. 줄에서 빠진 것: ${e.ids.map(id => mini(id)).join('')}`);
     $('line').querySelectorAll('.mini').forEach((el, i) => { const t = el.querySelector('b').textContent; if (e.ids.some(id => chem(nm(id)).replace(/<[^>]+>/g, '') === t)) el.classList.add('lost'); });
     await wait(slow ? 700 : 0); drawLine();
   }
