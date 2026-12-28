@@ -297,6 +297,6 @@ function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); if (Q.has('go')) start(+Q.get('go') || 1);
 }
-window.SH = { G, db: () => db, start, title, enter, play: playCard, end: endTurn, test: { reward, relic, finish, render }, CORE, DATA };
+window.SH = { G, db: () => db, start, title, enter, play: playCard, end: endTurn, test: { reward, relic, finish, render, how, book, pile }, CORE, DATA };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

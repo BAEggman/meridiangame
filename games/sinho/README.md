@@ -46,7 +46,7 @@
 ```
 python3 -I build.py --site
 node test/core.test.cjs        # 규칙 · 자료 1,619가지
-node test/ui.cjs               # 브라우저: 여섯 층을 끝까지 · 헛돎 · 도감 · 통계 · 컨트롤러로 창마다 모든 단추에 닿는가(136가지)
+node test/ui.cjs               # 브라우저 256가지: 여섯 층을 끝까지 · 헛돎 · 도감 · 통계 · 컨트롤러로 화면과 창마다(열세 곳) 모든 단추에 닿고 눈앞의 단추를 건너뛰지 않는가 · 듀얼센스를 이은 첫 화면
 node test/bots.cjs [층] [번 수] # 난이도: 세 솜씨의 가상 손
 node ../kit/test/home.cjs sinho  # 첫 화면에서 열고 B 로 돌아오기
 node ../kit/test/dual.cjs sinho  # 듀얼센스
