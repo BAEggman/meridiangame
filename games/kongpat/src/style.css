@@ -12,7 +12,7 @@ button { font-size: 16px; color: inherit; background: none; border: 0; cursor: p
 button:focus { outline: none; }
 .keys button:focus-visible, .padon .padc { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--blue) !important; z-index: 5; }
 kbd { font: 700 10px/1 'Noto Sans KR', sans-serif; background: rgba(59, 28, 20, .16); border-radius: 5px; padding: 3px 5px; margin-left: 6px; }
-body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; }
+body:not(.padon) .padonly, body.padon .nopad, body:not(.keys) .keyonly { display: none !important; }
 
 /* 단추: 나무 장난감처럼 밑이 두껍다 */
 .pill, .btn, .big { display: inline-flex; align-items: center; justify-content: center; background: var(--cream); border: 2px solid var(--ink); border-radius: 13px; box-shadow: 0 3px 0 var(--ink); padding: 7px 13px; min-height: 36px; transition: transform .08s, box-shadow .08s; white-space: nowrap; }
@@ -25,7 +25,9 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .mast { position: absolute; left: 0; right: 0; top: 14px; text-align: center; pointer-events: none; }
 .mast h1 { font-size: 54px; line-height: 1.05; color: #fff; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); letter-spacing: .02em; }
 .mast .lead { display: inline-block; margin-top: 6px; color: #fff; font: 400 17px/1.4 'Jua', sans-serif; background: rgba(59, 28, 20, .72); border-radius: 99px; padding: 3px 16px; }
-.foot { position: absolute; left: 0; right: 0; bottom: 12px; display: grid; gap: 7px; justify-items: center; padding: 0 10px; }
+/* 푯말은 언제나 아랫줄 위에 얹힌다: 컨트롤러를 이으면 아랫줄이 커지는데, 자리를 따로 박아 두면 단추가 푯말을 덮었다 */
+.low { position: absolute; left: 0; right: 0; bottom: 12px; display: grid; gap: 21px; pointer-events: none; } .low button, .plat { pointer-events: auto; }
+.foot { display: grid; gap: 7px; justify-items: center; padding: 0 10px; }
 .foot .fine { color: #fff; background: rgba(59, 28, 20, .72); border-radius: 99px; padding: 2px 14px; }
 .foot .fine:empty { display: none; }
 #nodes { list-style: none; }
@@ -43,7 +45,7 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 /* 별 하나 */
 .s1 { display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 3px; background: var(--gold); filter: drop-shadow(0 0 1px var(--ink)); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
 /* 다른 놀이 셋: 못 박은 나무판 */
-#ways { position: absolute; left: 16px; bottom: 76px; display: flex; gap: 10px; }
+#ways { justify-self: start; margin-left: 16px; display: flex; gap: 10px; }
 .way { position: relative; width: 132px; padding: 4px 6px 9px; background: linear-gradient(#f6cf93, #e2a75f); border: 3px solid var(--ink); border-radius: 17px; box-shadow: 0 5px 0 var(--ink); display: grid; justify-items: center; font-size: 18px; line-height: 1.15; transition: transform .12s; }
 .way::before, .way::after { content: ''; position: absolute; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #7c4a22; }
 .way::before { left: 8px; } .way::after { right: 8px; }
@@ -52,9 +54,11 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 .way b { font-weight: 400; white-space: nowrap; }
 .way span { margin-top: 4px; font-size: 13.5px; background: rgba(59, 28, 20, .82); color: #fff; border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
 .way.hot span { background: var(--red); }
+.way kbd { position: absolute; z-index: 1; right: -9px; top: -11px; margin: 0; min-width: 28px; font-size: 16px; padding: 6px 0; text-align: center; border-radius: 10px; background: var(--ink); color: #fff; }
 
 /* 머리줄 */
 #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px 0; pointer-events: none; }
+#hud .btn { position: relative; } #hud kbd { position: absolute; right: -5px; bottom: -11px; margin: 0; padding: 3px 6px; background: var(--ink); color: #fff; }      /* 자리를 안 차지하게 모서리에 얹는다: 환자 판은 머리줄이 꽉 찬다 */
 #hud button { pointer-events: auto; }
 #hud .sp { flex: 1; }
 .gauge, .chip { display: flex; align-items: center; gap: 7px; background: var(--cream); border: 2px solid var(--ink); border-radius: 13px; box-shadow: 0 3px 0 var(--ink); padding: 0 11px 0 7px; height: 38px; font-size: 18px; white-space: nowrap; }
@@ -310,7 +314,7 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 /* 눕힌 휴대폰: 낮다 */
 @media (max-height: 469px) {
   .mast h1 { font-size: 34px; -webkit-text-stroke-width: 7px; } .mast { top: 6px; } .mast .lead { font-size: 13px; margin-top: 2px; }
-  .foot { bottom: 6px; gap: 4px; } .pill { padding: 4px 10px; min-height: 32px; font-size: 14px; }
+  .low { bottom: 6px; gap: 6px; } .foot { gap: 4px; } #dualNote { display: none; } .pill { padding: 4px 10px; min-height: 32px; font-size: 14px; }
   .node { width: 46px; height: 46px; left: -23px; top: -23px; font-size: 21px; } .nm { top: 25px; font-size: 12px; } .st { top: 45px; } .st i { width: 13px; height: 13px; }
   #nodes li[data-n="1"] .nm { top: -45px; transform: translateX(-46%); } #nodes li[data-n="1"] .st { top: -58px; } #nodes li[data-n="8"] .nm { transform: translateX(-62%); } #nodes li[data-n="8"] .st { transform: translateX(-62%); } #nodes li[data-n="2"] .nm { transform: translateX(-42%); }
   #nodes li:nth-child(n+5):nth-child(-n+7) .nm { left: 28px; top: -19px; transform: none; } #nodes li:nth-child(n+5):nth-child(-n+7) .st { left: 30px; top: 2px; transform: none; }
@@ -320,7 +324,7 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
   .hb { width: 54px; height: 54px; font-size: 10px; } .hb img { width: 32px; height: 32px; } #horms { bottom: 8px; right: 6px; gap: 7px; } #toast { top: 40px; } .ts { font-size: 15px; } .banner { font-size: 44px; }
   #ovBody { padding: 12px 16px; } #ovBody h2 { font-size: 23px; } .card { width: 168px; } .card img { width: 58px; height: 58px; } .stars i { width: 42px; height: 42px; }
   .row.end { margin: 8px -16px -12px; padding: 5px 16px 10px; bottom: -12px; }
-  #ways { left: 8px; bottom: 44px; gap: 6px; } .way { width: 96px; padding: 2px 4px 5px; font-size: 13.5px; border-radius: 13px; } .way img { width: 44px; height: 44px; } .way span { font-size: 11px; padding: 1px 7px; margin-top: 2px; } .way::before, .way::after { width: 5px; height: 5px; top: 5px; }
+  #ways { margin-left: 8px; gap: 6px; } .way { width: 96px; padding: 2px 4px 5px; font-size: 13.5px; border-radius: 13px; } .way img { width: 44px; height: 44px; } .way span { font-size: 11px; padding: 1px 7px; margin-top: 2px; } .way::before, .way::after { width: 5px; height: 5px; top: 5px; }
   .gauge.vital > i { width: 104px; } .gauge.face img { width: 36px; height: 36px; } .boat i { width: 60px; height: 8px; }
   .ask > img { width: 84px; height: 84px; } .ask h2 { font-size: 20px !important; } .duo { margin: 8px 0 2px; } .thing { width: 126px; height: 128px; font-size: 17px; } .thing img { width: 78px; height: 78px; } .duo button { width: 92px; height: 92px; font-size: 17px; }
   .ward { grid-template-columns: repeat(3, 190px); gap: 8px; } .bed { grid-template-columns: 62px 1fr; padding: 3px 6px 5px; } .bed img { width: 62px; height: 62px; } .bed b { font-size: 15px; } .bed em { font-size: 12.5px; } .st3 i { width: 14px; height: 14px; }
@@ -329,13 +333,13 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 /* 세운 휴대폰: 좁다 */
 @media (max-width: 759px) and (min-height: 470px) {
   .mast { top: 5vh; } .mast h1 { font-size: 46px; } .node { width: 48px; height: 48px; left: -24px; top: -24px; font-size: 22px; } .nm { font-size: 12.5px; top: 27px; padding: 1px 6px; } .st { top: 48px; } .st i { width: 13px; height: 13px; }
-  .foot { bottom: 3vh; } #nodes li[data-n="1"] .nm { top: -50px; transform: translateX(-50%); } #nodes li[data-n="1"] .st { top: -65px; }
+  .low { bottom: 3vh; gap: 18px; } #dualNote { display: none; } #nodes li[data-n="1"] .nm { top: -50px; transform: translateX(-50%); } #nodes li[data-n="1"] .st { top: -65px; }
   .gauge.salt em span { display: none; } .sk u { width: 12px; height: 12px; } .sk u::before { width: 4px; height: 4px; }
   #hud { flex-wrap: wrap; gap: 6px; padding: 7px 7px 0; } .gauge, .chip, #hud .btn { height: 36px; min-height: 36px; font-size: 16px; } #hud .btn { padding: 0 8px; } .gauge > i { width: 84px; } #gold { min-width: 70px; font-size: 18px; } .gauge.salt > i { width: 44px; } .gauge.salt span { min-width: 36px; }
   .tag { font-size: 13px; padding: 0 7px; box-shadow: 0 2px 0 var(--ink); } #toast { top: auto; bottom: 146px; } .ts { font-size: 16px; padding: 3px 10px; } .banner { font-size: 46px; -webkit-text-stroke-width: 8px; }
   .ri { width: 70px; height: 70px; margin: -35px 0 0 -35px; } .ri img { width: 42px; height: 42px; } .say { font-size: 12px; } .say img { width: 20px; height: 20px; }
   #ovBody { padding: 16px 14px; min-width: 0; } .card { width: 152px; } .opt { width: 132px; } #tut p { font-size: 16px; white-space: normal; width: 190px; } #horms { bottom: 14px; right: auto; left: 8px; gap: 7px; flex-direction: row; } .hb { width: 63px; height: 66px; } .row.end { margin: 10px -14px -16px; padding: 6px 14px 14px; bottom: -16px; }
-  #ways { left: 0; right: 0; bottom: calc(3vh + 122px); justify-content: center; gap: 7px; } .way { width: 114px; font-size: 16px; padding: 2px 4px 7px; } .way img { width: 58px; height: 58px; } .way span { font-size: 12px; padding: 2px 8px; }
+  #ways { justify-self: center; margin: 0; gap: 7px; } .way { width: 114px; font-size: 16px; padding: 2px 4px 7px; } .way img { width: 58px; height: 58px; } .way span { font-size: 12px; padding: 2px 8px; }
   .gauge.vital { order: 9; } .gauge.vital > i { width: 172px; } .gauge.face img { width: 40px; height: 40px; }
   .ask { gap: 8px; } .ask > img { width: 88px; height: 88px; } .ask h2 { font-size: 19px !important; } .ask .talk { padding: 7px 12px; } .duo { gap: 8px; } .thing { width: 126px; height: 146px; font-size: 18px; } .thing img { width: 88px; height: 88px; } .duo button { width: 88px; height: 88px; font-size: 17px; } .duo i { border-width: 13px; } .duo .up i { border-bottom-width: 18px; } .duo .down i { border-top-width: 18px; }
   .ward { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .bed { grid-template-columns: 58px 1fr; padding: 4px 4px 6px; } .bed img { width: 58px; height: 58px; } .bed b { font-size: 14.5px; padding-left: 4px; } .bed em { padding-left: 4px; } .st3 { padding-left: 3px; } .st3 i { width: 15px; height: 15px; }
