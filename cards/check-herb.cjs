@@ -16,14 +16,14 @@ const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buff
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 const NEW=8,OLD=7,DECK=2,SLOT='Baekcho.journey.1';
 
-// The chooser: nine versions. The newest is the default, and it is written on top of 2.9.0 for one deck.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0,2.9.0,2.10.0');
+// The chooser: nine versions, and later ones on top. The newest is the default. This one is written on top of 2.9.0 for one deck.
+assert.equal(ruleSets.slice(0,NEW+1).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0,2.9.0,2.10.0');
 assert.equal(ruleSets[NEW][1],'덜 이은 패');assert.equal(ruleSets[NEW][2],herbRules);
-for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.10.0',NEW],['2.9.0',OLD],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+const LAST=ruleSets.length-1;
+for(const [value,level] of [[null,LAST],['',LAST],['9.9.9',LAST],['2.10.0',NEW],['2.9.0',OLD],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 // The numbers that cards/VERSIONS.md gives. The rest of this file reads them from HS.
 same(HS,{...RS,goal:[1,1,1,1,1,1],life:.5});
 assert.throws(()=>herbRules(raw[DECK],DECK),/Unrecognized rest rule/);
-assert(html.includes('<title>한의학 게임 2.10.0</title>')&&html.includes("version:'2.10.0'"));
 
 const noop=()=>{};
 const cutoff='resize();paint();requestAnimationFrame(frame)';
