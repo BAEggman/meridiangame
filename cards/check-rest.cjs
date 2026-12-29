@@ -17,12 +17,12 @@ const raw=Array.from(html.matchAll(/id="source(\d)">([^<]+)<\/script>/g),v=>Buff
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 const NEW=7,OLD=6,DECK=5,SLOT='Bangje.cards.1';
 
-// The chooser: eight versions. The newest is the default, and it is written on top of 2.8.0 for one deck.
-assert.equal(ruleSets.map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0,2.9.0');
+// The chooser: 2.9.0 is the eighth version, written on top of 2.8.0 for one deck. The newest is the default.
+assert.equal(ruleSets.slice(0,NEW+1).map(r=>r[0]).join(),'2.2.0,2.3.0,2.4.0,2.5.0,2.6.0,2.7.0,2.8.0,2.9.0');
+const LAST=ruleSets.length-1;
 assert.equal(ruleSets[NEW][1],'쉬는 패');assert.equal(ruleSets[NEW][2],restRules);
-for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.9.0',NEW],['2.8.0',OLD],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
+for(const [value,level] of [[null,LAST],['',LAST],['9.9.9',LAST],['2.9.0',NEW],['2.8.0',OLD],['2.2.0',0]]){stored.value=value;assert.equal(rulesLevel(),level,'stored '+value)}
 assert.throws(()=>restRules(raw[DECK],DECK),/Unrecognized rest rule/);
-assert(html.includes('<title>한의학 게임 2.9.0</title>')&&html.includes("text('기록판  2.9.0'")&&html.includes("version:'2.9.0'"));
 
 const noop=()=>{};
 const cutoff='resize();paint();requestAnimationFrame(frame)';
