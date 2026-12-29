@@ -33,7 +33,7 @@ async function run(browser, kind) {
   // ---------- 처음 화면: 맞춤이 기본 ----------
   await open('&seed=11');
   ok((await page.$$('#lvRow [data-act="lv"]')).length === 6 && (await pressed()).join() === 'auto', P('난이도 단추 여섯(맞춤 + 다섯 단) · 처음에는 맞춤'));
-  ok(/1단에서 시작/.test(await T('#lvNote')) && (await page.$$eval('#chapters .lvtag', e => e.map(x => x.textContent))).join() === Array(10).fill('1단 입문').join(), P('맞춤: 장마다 1단에서 시작한다고 알려 준다'));
+  ok(/1단에서 시작/.test(await T('#lvNote')) && (await page.$$eval('#chapters .lvtag', e => e.map(x => x.textContent))).join() === Array(11).fill('1단 입문').join(), P('맞춤: 장마다 1단에서 시작한다고 알려 준다'));
   await noSide('처음 화면');
 
   // ---------- 1단: 서랍 셋 · 칸 둘이 열려 있음 · 스승 거저 · 평판 다섯 ----------
@@ -44,7 +44,7 @@ async function run(browser, kind) {
   ok((await page.$$('#hudRep i')).length === 5 && /거저/.test(await T('#btnWhy')) && /1단 입문/.test(await T('#hudCh')), P('1단: 평판 다섯 · 스승 거저 · 위에 단이 적혀 있다'));
   await page.click('#btnWhy'); ok(await page.evaluate(() => window.GOGAE.G.S.beads === 20 && window.GOGAE.G.S.cur.why), P('1단: 스승께 여쭤도 구슬이 안 든다'));
   await noSide('1단 놀이 화면');
-  await page.click('#btnHow'); ok((await page.$$('#ovBody ol > li')).length === 8 && /5단 명의/.test(await T('#ovBody')), P('놀이법에 난이도 다섯 단이 적혀 있다')); await page.click('#ovBody [data-act="close"]');
+  await page.click('#btnHow'); ok((await page.$$('#ovBody ol > li')).length === 9 && /5단 명의/.test(await T('#ovBody')), P('놀이법에 난이도 다섯 단이 적혀 있다')); await page.click('#ovBody [data-act="close"]');
   // 통과 → 맞춤이 2단으로 올린다
   await day(true);
   let r = await page.evaluate(() => GG.result(window.GOGAE.G.S)), d = await db();
