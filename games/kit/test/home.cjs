@@ -250,11 +250,11 @@ const pad = () => {
   // ---------- 5. 판 도중에 나가기 · 뒤로 ----------
   const leaving = async () => {
     const o = await hub(), { page } = o, back = () => page.evaluate(() => { setTimeout(() => history.back(), 0); });
-    await page.evaluate(() => localStorage.setItem('mulle.v1', JSON.stringify({ v: 1, runs: 0, wins: 0, best: 0, sound: false, seen: true })));
+    await page.evaluate(() => localStorage.setItem('mulle.v1', JSON.stringify({ v: 1, runs: 0, wins: 0, best: 0, sound: false, seen: true, seen3: true })));
     await o.tile(sides[102]); await page.keyboard.press('Enter'); await o.ready(); await o.first(true);
     await page.keyboard.press('Enter'); ok(await o.first(false), '물레를 돌리면 머리줄의 「B · 게임 선택」이 사라진다');
     const f = page.frames().find(f => f.url().includes('/games/mulle/'));
-    await f.waitForFunction(() => window.__ml.G.phase === 'spin'); await page.keyboard.press('KeyF'); await page.waitForTimeout(80); await page.keyboard.press('KeyJ');
+    await f.waitForFunction(() => window.__ml.G.phase === 'spin'); for (const k of ['KeyF', 'Space', 'KeyJ']) { await page.keyboard.press(k); await page.waitForTimeout(80); }
     await f.waitForFunction(() => ST.peek() && ST.peek().events.length > 0);
     const no = () => page.evaluate(() => document.getElementById('ask').open === false && !!document.getElementById('collectionGame'));
     await page.click('#back'); ok(await o.asks(), '판 도중에는 「게임 선택」도 묻는다'); await page.click('#askStay'); ok(await no(), '「계속하기」면 이어진다');

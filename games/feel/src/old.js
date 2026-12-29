@@ -108,4 +108,4 @@ OLD.hwatu = {
   opp: [[0, 20, .22, 0]],                                                    // 상대가 내려놓음
   oppTake: [[0, 40, .25, .32]]                                               // 상대가 먹음
 };
-OLD.mulle = { tickA: OLD.kit.tick, tickB: OLD.kit.tick };              // 두 물레가 같은 떨림이었다. 하늘 여섯, 열두 물길의 물과 못은 없었다
+OLD.mulle = { tickA: OLD.kit.tick, tickB: OLD.kit.tick, tickC: OLD.kit.tick };              // 두 물레가 같은 떨림이었다(가운데 물레는 2026-12-29 에 생겼다. 견줄 것이 없어 같은 것을 둔다). 하늘 여섯, 열두 물길의 물과 못은 없었다
