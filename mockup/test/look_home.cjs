@@ -1,0 +1,4 @@
+// 처음 화면과 학설첩을 찍는다: node test/look_home.cjs
+const { chromium, devices } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(); for (const kind of ['desktop', 'phone', 'small']) { const ctx = await b.newContext(kind === 'phone' ? { ...devices['iPhone 14'], deviceScaleFactor: 2 } : { viewport: kind === 'small' ? { width: 1024, height: 640 } : { width: 1280, height: 800 } }); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e.stack || e)));
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?fast=1'); await p.waitForTimeout(700); await p.screenshot({ path: `/tmp/v/h_${kind}.png` }); await p.click('[data-k="book"]'); await p.waitForTimeout(200); await p.screenshot({ path: `/tmp/v/h_${kind}_book.png` }); console.log(kind, errs); } await b.close(); })();
