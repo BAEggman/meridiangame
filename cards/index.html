@@ -3,7 +3,7 @@
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081226">
-<title>한의학 게임 2.10.0</title>
+<title>한의학 게임 2.11.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081226;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -2005,9 +2005,14 @@ function restDeck(source,i,RS){
  }
  before('function handHint(){\n','const RS='+JSON.stringify(RS)+';\n'+body(kit));
 
- // The draw: opening cards, pairs and single cards.
- swap('let x=pick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);','let x=restPick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);');
- swap('...uniq(opts.map(e=>other(e,x))).slice(0,2)]','...restLast(uniq(opts.map(e=>other(e,x)))).slice(0,2)]');
+ // The draw: opening cards, pairs and single cards. 성맥패 (deck 1) opens on a pair of meridians or of meeting points.
+ if(i){
+  swap('let x=pick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);','let x=restPick(all.filter(i=>near[i].length>=2)),opts=shuffle(near[x]);');
+  swap('...uniq(opts.map(e=>other(e,x))).slice(0,2)]','...restLast(uniq(opts.map(e=>other(e,x)))).slice(0,2)]')
+ }else{
+  swap('let p=pick([0,2,4,6,8,10]),j=pick([0,2,4,6]);','let p=restPick([0,2,4,6,8,10].map(id=>({id,a:16+id,b:17+id}))).id,j=restPick([0,2,4,6].map(id=>({id,a:id,b:id+1}))).id;');
+  swap('let m=pick(R(12)),n=m^1;','let m=restPick(R(12)),n=m^1;')
+ }
  swap('e=pick(unseen.length&&prng()<.58?unseen:list);','e=restPick(unseen.length&&prng()<.58?unseen:list);');
  swap('hand.push(pick(need&&adjacent.length?adjacent:open))','hand.push(restPick(need&&adjacent.length?adjacent:open))');
  // The review: both of its ways into a hand, and what it adds when dealt hands are compared.
@@ -2046,12 +2051,13 @@ function restDeck(source,i,RS){
 // life: what one link adds to the divisor of a card's weight (.5: a card linked twice weighs half of one never linked, a card
 // linked ten times a sixth). The other numbers are those of RS.
 const HS={...RS,goal:[1,1,1,1,1,1],life:.5};
-function herbRules(source,i){
- if(i!==2)return source;
- source=restDeck(source,i,HS);
+const herbRules=(source,i)=>i===2?lifeDeck(source,i,HS):source;
+// The rules on one deck, with its own numbers. 2.11.0 puts them on four more.
+function lifeDeck(source,i,RS){
+ source=restDeck(source,i,RS);
  const swap=(needle,change)=>{
   const at=source.indexOf(needle);
-  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized herb rule '+i+' '+needle.slice(0,44));
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized life rule '+i+' '+needle.slice(0,44));
   source=source.slice(0,at)+change+source.slice(at+needle.length)
  };
  const after=(needle,add)=>swap(needle,needle+add),before=(needle,add)=>swap(needle,add+needle);
@@ -2083,6 +2089,32 @@ function herbRules(source,i){
  swap("['쉬는 패','방금 이은 패는 쉬고, 덜 이어 본 패가 먼저 나와.'","['덜 이은 패','많이 이은 패일수록 덜 나오고, 덜 이어 본 패가 먼저 나와.'");
  swap('자주 이은 패는 다섯 관문까지 쉬어. 쉬는 패는 다음 원정까지 이어져.','자주 이은 패는 다섯 관문까지 쉬어. 이은 횟수는 계속 쌓여. 두 번이면 절반, 열 번이면 6분의 1만큼만 나와.');
  swap('두 관문을 쉬고 나서 먼저 돌아와.','두 관문을 쉬고, 덜 이은 패의 것부터 돌아와.');
+ return source
+}
+
+// HanuiCards 2.11.0 | the rules of 2.10.0 on the four decks that were left: 성맥패, 풍뢰패, 영천패 and 설한패 (decks 1, 2, 4
+// and 5). 백초패 and 방제패 are as in 2.10.0. Every pack has its own goal, set by virtual players so that a first run stays
+// hard but can be cleared: packs that these rules left as easy as before ask for more points, and packs that hardly anyone
+// cleared any more ask for fewer. 설한패 has twelve, the six of 상한 before the six of 온병.
+const LS={
+ 0:{...HS,goal:[.9,1,1]},
+ 1:{...HS,goal:[1,1,1,1.2,1,1,1]},
+ 3:{...HS,goal:[1,.8,.8,1,1,.7]},
+ 4:{...HS,goal:[1,1,1.2,1.4,1,1,1,.9,1.5,1.5,1.7,1]},
+};
+function lifeRules(source,i){
+ if(!LS[i])return source;
+ source=lifeDeck(source,i,LS[i]);
+ if(i!==4)return source;
+ // 상한 and 온병 are two saves with the same pack numbers: the links are counted anew when the player goes over to the other.
+ for(const [needle,change] of [
+  ['if(lifeNow?.pack!==activePack)lifeNow={pack:activePack,','if(lifeNow?.pack!==activePack||lifeNow.seen!==db.seen)lifeNow={pack:activePack,seen:db.seen,'],
+  ['RS.goal[activePack]','RS.goal[activePack+(warm?6:0)]'],
+ ]){
+  const at=source.indexOf(needle);
+  if(at<0||source.indexOf(needle,at+needle.length)!==-1)throw Error('Unrecognized life rule '+i+' '+needle.slice(0,44));
+  source=source.slice(0,at)+change+source.slice(at+needle.length)
+ }
  return source
 }
 
@@ -2791,7 +2823,7 @@ function playDesk(store){
   let ext='csv',data,name;
   if(type==='json'){
    ext='json';name='all';
-   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.10.0',exported:new Date().toISOString(),games:books.map(b=>b.title),sideGames,roles,units:'Unix ms / elapsed ms',rule,
+   data=JSON.stringify({game:'HanuiCards',format:1,version:'2.11.0',exported:new Date().toISOString(),games:books.map(b=>b.title),sideGames,roles,units:'Unix ms / elapsed ms',rule,
     definitions:{possible:'제출 직전 가능한 고유 관계',used:'제출에 포함된 유효 관계',unused:'가능했지만 사용하지 않은 관계',direct:'직접 정답',errors:'명시적 오답 관계',exposed:'단서·도감·결과에 표시된 연결',rivalLinks:'상대가 표시한 연결',rivalTarget:'상대의 공략 대상',rivalCut:'상대 감점 후 남는 피해 비율',dict:'세션에 등장한 관계 이름',id:'원정 ID',gate:'시도 ID',key:'저장 구간 ID',play:'손패 고민',study:'문장 풀이',show:'결과 확인',shop:'장터',idle:'90초 초과 입력 공백'},segments:raw})
   }else{
    const {runs,gates,edges}=view;
@@ -2886,7 +2918,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?journalSuspend(
 const isClassic=new URLSearchParams(location.search).get('classic')==='1';
 // Rule versions of the six card decks, oldest first. Each one is applied on top of the one before it when a deck opens.
 // The newest is the default; the choice stays in this browser (hanui.rules.v1). 2.3.0 stored it as on / off.
-const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules],['2.7.0','손끝 단서',touchRules],['2.8.0','二十八脈',maekRules],['2.9.0','쉬는 패',restRules],['2.10.0','덜 이은 패',herbRules]];
+const ruleSets=[['2.2.0','처음'],['2.3.0','단서와 두 배',recallRules],['2.4.0','상대',rivalRules],['2.5.0','약점 공략',focusRules],['2.6.0','맞춤 난이도',fitRules],['2.7.0','손끝 단서',touchRules],['2.8.0','二十八脈',maekRules],['2.9.0','쉬는 패',restRules],['2.10.0','덜 이은 패',herbRules],['2.11.0','네 패 더',lifeRules]];
 // True when the open rules include the pulse pack: a run on it is stored set aside (see maekRules).
 const packRules=()=>!isClassic&&rulesLevel()>=ruleSets.findIndex(r=>r[2]===maekRules);
 const rulesKey='hanui.rules.v1';
