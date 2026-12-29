@@ -1,4 +1,4 @@
-// 판 열여섯을 끝까지 걸으며, 놀이가 하는 말이 무엇이든 여러 창에서 넘치거나 잘리거나 겹치는 곳이 없는지 잰다.   node test/lines.cjs [창 이름의 일부]
+// 판마다 세 단을 끝까지 걸으며, 놀이가 하는 말이 무엇이든 여러 창에서 넘치거나 잘리거나 겹치는 곳이 없는지 잰다.   node test/lines.cjs [창 이름의 일부]
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
@@ -6,10 +6,10 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) console.log('  ✗ ' + msg); } };
 (async () => {
   const b = await chromium.launch(), only = process.argv[2];
-  const jobs = [['1024×700', { viewport: { width: 1024, height: 700 } }], ['1512×860', { viewport: { width: 1512, height: 860 } }], ['낮은 창 1200×609', { viewport: { width: 1200, height: 609 } }], ['좁은 창 861×900', { viewport: { width: 861, height: 900 } }], ['휴대폰', { ...devices['iPhone 14'] }], ['작은 휴대폰', { ...devices['iPhone SE (3rd gen)'] }], ['아주 작은 휴대폰', { ...devices['iPhone SE'] }], ['눕힌 휴대폰', { ...devices['iPhone 14 landscape'] }], ['눕힌 작은 휴대폰', { viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true }], ['눕힌 큰 휴대폰', { viewport: { width: 932, height: 430 }, isMobile: true, hasTouch: true }]].filter(j => !only || j[0].includes(only));
+  const jobs = [['1024×700', { viewport: { width: 1024, height: 700 } }], ['1512×860', { viewport: { width: 1512, height: 860 } }], ['낮은 창 1200×609', { viewport: { width: 1200, height: 609 } }], ['좁은 창 861×900', { viewport: { width: 861, height: 900 } }], ['휴대폰', { ...devices['iPhone 14'] }], ['작은 휴대폰', { ...devices['iPhone SE (3rd gen)'] }], ['아주 작은 휴대폰', { ...devices['iPhone SE'] }], ['눕힌 휴대폰', { ...devices['iPhone 14 landscape'] }], ['눕힌 작은 휴대폰', { viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true }], ['눕힌 큰 휴대폰', { viewport: { width: 932, height: 430 }, isMobile: true, hasTouch: true }]].filter(j => !only || (only[0] === '=' ? j[0] === only.slice(1) : j[0].includes(only)));      // '=휴대폰' 은 그 이름만
   const work = async ([label, opt]) => {
     const phone = /휴대폰/.test(label), flat = /눕힌/.test(label), at = `[${label}]`, ctx = await b.newContext(opt), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e))); p.setDefaultTimeout(20000);
-    await p.goto('file://' + PAGE + '?fast=1'); await p.evaluate(() => document.fonts.ready);
+    await p.goto('file://' + PAGE + '?fast=1&lv=1&press=0'); await p.evaluate(() => document.fonts.ready);
     await p.evaluate(({ phone, flat }) => {
       // 재는 연장. 자리는 화면에 그려진 네모로, 글이 든 칸은 그 안의 글자 네모로 잰다
       const nm = e => (e.getAttribute('class') || e.id || e.tagName) + '「' + e.textContent.trim().slice(0, 9) + '」', $ = s => document.querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s)), doc = document.documentElement;
@@ -37,12 +37,13 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
       G.pg = 0; db.done = {}; title(); document.body.classList.add('padon'); padNote({ on: true, name: 'Pro Controller Extended Gamepad', flip: false }); LT.title('컨트롤러 안내'); document.body.classList.remove('padon'); db.done = {}; title(); return { res: LT.res, c: LT.c, want }; });
     ok(t.res.length === 0 && t.c === t.want && t.want >= 5, `${at} 처음 화면: ${[...new Set(t.res)].slice(0, 6).join(' | ')} (${t.res.length})`);
     // ---------- 판마다 끝까지 · 훈수 · 푼 창 ----------
-    for (const id of await p.evaluate(() => HWALJA.LV.map(L => L.id))) {
-      const r = await p.evaluate(async id => {
-        const { G, HW, LV, open, act, hint, answer } = HWALJA, k = LV.findIndex(L => L.id === id), L = LV[k], tick = () => new Promise(r => setTimeout(r, 0)); LT.res = []; LT.c = 0; open(k); LT.all(L.name + ' 처음'); hint(); LT.all('첫 훈수'); hint(); LT.all('둘째 훈수'); hint(); LT.win('풀이를 볼까'); ovClose(); G.helped = k % 2 > 0; clearGhosts(); tell(); let i = 0; for (const d of L.sol) { const was = $('say').textContent; act(d); await tick(); i++; if ($('say').textContent !== was || i === L.sol.length) LT.all(`${i}걸음`); }
+    // 쉬움 · 보통 · 어려움을 모두(TIER=2 처럼 하나만 볼 수도 있다)
+    for (const tier of process.env.TIER ? [+process.env.TIER] : [1, 2, 3]) for (const id of await p.evaluate(() => HWALJA.LV.map(L => L.id))) {
+      const r = await p.evaluate(async ([id, tier]) => {
+        const { G, HW, LV, open, act, hint, answer } = HWALJA, k = LV.findIndex(L => L.id === id), tick = () => new Promise(r => setTimeout(r, 0)); LT.res = []; LT.c = 0; open(k, tier); const L = G.L; if ((L.tier || 1) !== tier) LT.put('단', `${tier}단의 판이 아니다`); LT.all(L.name + ' 처음'); if (tier > 1) { L.ask.forEach(q => { tell(`<b class="ls">${sen(q)}</b> ${annot(`${HW.INFO[q][1]}. ${HW.INFO[q][2]}.`)}`, 'lit'); LT.all(q); const c = Array.from(q); for (let i = 0, hit = 0; i < c.length && !hit; i++) for (const x of new Set(L.w)) { const v = c.slice(0, i).concat(x, c.slice(i + 1)).join(''); if (x !== c[i] && !HW.SENT[v] && HW.why(v)) { tell(`<b class="ls no">${sen(v)}</b> ${annot(HW.why(v))}`, 'warn'); LT.all(v); hit = 1; break; } } }); G.ink = 0; paintGoal(); dry(); LT.all('먹이 마름'); } hint(); LT.all('첫 훈수'); hint(); LT.all('둘째 훈수'); hint(); LT.win('풀이를 볼까'); ovClose(); G.helped = k % 2 > 0; clearGhosts(); tell(); let i = 0; for (const d of L.sol) { const was = $('say').textContent; act(d); await tick(); i++; if ($('say').textContent !== was || i === L.sol.length) LT.all(`${i}걸음`); }
         for (let n = 0; n < 400 && !(G.ovId === 'win' && !$('ov').hidden); n++) await tick(); LT.win('푼 창'); if (G.quiz) { const cs = Array.from(G.quiz.s), a = cs[G.quiz.at]; answer(k % 2 ? a : G.quiz.opts.find(o => o !== a)); LT.win('떠올린 뒤'); } return { res: LT.res, c: LT.c, won: G.won };
-      }, id);
-      ok(r.res.length === 0 && r.won && r.c >= 7, `${at} ${id}: ${[...new Set(r.res)].slice(0, 5).join(' | ')} (${r.res.length} · 장면 ${r.c})`);
+      }, [id, tier]);
+      ok(r.res.length === 0 && r.won && r.c >= 7, `${at} ${id} ${tier}단: ${[...new Set(r.res)].slice(0, 5).join(' | ')} (${r.res.length} · 장면 ${r.c})`);
     }
     // ---------- 놀이가 할 수 있는 모든 말 · 문장첩 · 놀이법 · 묻는 창 ----------
     const s = await p.evaluate(() => {
@@ -69,6 +70,15 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
     });
     ok(s.res.length === 0 && s.c > 80 && s.why >= 9 && s.said >= s.mine * 2, `${at} 말: ${[...new Set(s.res)].slice(0, 6).join(' | ')} (${s.res.length} · 말 ${s.c} · 넓힌 책장의 말 ${s.said})`); ok(phone || s.deep <= 1, `${at} 문장첩이 한눈에 들어온다(${s.deep}px 넘침)`);
     ok(s.cell >= (phone ? 26 : 50) && s.small >= 9.5, `${at} 칸 ${s.cell.toFixed(0)}px · 활자의 독음 ${s.small.toFixed(1)}px`); console.log(`  ${label}: 가장 작은 칸 ${s.cell.toFixed(0)}px · 독음 ${s.small.toFixed(1)}px · 한꺼번에 서는 문장 ${s.most}`);
+    // ---------- 통째로 찍기: 문장마다 놓기 전 · 하나 틀린 뒤 · 다 놓은 뒤, 마친 창 ----------
+    const z = await p.evaluate(phone => {
+      const { G, HW, OPT, pressTap, dueList } = HWALJA; LT.res = []; LT.c = 0; OPT.lv = 3; title(); const db = HWALJA.db(), all = Object.keys(HW.SENT).filter(mine), box = $('ovBody'); let deep = 0, small = 99, tap = 99; db.rv = {}; db.done = {};
+      const look = m => { LT.win(m); const c = Array.from(box.querySelectorAll('.pl > *,.po > *')); c.forEach((e, i) => { LT.put(m, LT.over(e, $('ovBox'))); c.slice(i + 1).forEach(q => LT.put(m, LT.hit(e, q, 1))); }); const top = [...new Set(Array.from(box.querySelectorAll('.pl > *')).map(e => Math.round(e.getBoundingClientRect().top)))]; if (top.length !== 1) LT.put(m, `문장이 ${top.length}줄로 꺾인다`); deep = Math.max(deep, box.scrollHeight - box.clientHeight); small = Math.min(small, ...Array.from(box.querySelectorAll('.c i')).map(e => parseFloat(getComputedStyle(e).fontSize))); tap = Math.min(tap, ...Array.from(box.querySelectorAll('.po .ty')).map(e => Math.min(e.offsetWidth, e.offsetHeight))); };
+      pressOpen({ list: all, mode: 'review' }); for (const q of all) { const p = G.press; if (p.s !== q) { LT.put(q, '차례가 다르다'); break; } look(q); const w = p.opts.findIndex(o => o !== p.cs[0]); pressTap(w); if (p.miss !== 1) LT.put(q, '틀린 것이 안 세진다'); ACT.pressgive(); look(q + ' 다 놓음'); if (q !== all[all.length - 1]) ACT.pressnext(); }
+      // 마친 창: 가장 긴 문장 열
+      const ten = all.slice().sort((a, b) => b.length - a.length).slice(0, 10); G.press.res = ten.map((q, i) => [q, i % 3 > 0]); LV.forEach(L => { db.done[L.id] = { n: 1, runs: 1 }; }); db.rv = {}; ten.forEach((q, i) => { db.rv[q] = { b: 5, d: HW.today(Date.now()) + 70, ok: 1, no: 0 }; }); ACT.pressnext(); if (G.ovId !== 'sum') LT.put('마친 창', '이 안 뜬다'); LT.win('마친 창'); const sum = box.scrollHeight - box.clientHeight; ovClose(); LT.title('다시 찍기가 밀린 책장'); LT.put('단추', LT.text($('btnRev'), 1)); OPT.lv = 1; db.done = {}; db.rv = {}; title(); return { res: LT.res, c: LT.c, deep, sum, small, tap, all: all.length, u: Math.min(1, JU.unit()) };
+    }, phone);
+    ok(z.res.length === 0 && z.c === z.all * 2 + 2 && z.all > 150, `${at} 통째로 찍기: ${[...new Set(z.res)].slice(0, 6).join(' | ')} (${z.res.length} · 장면 ${z.c})`); ok(z.deep <= 1 && (phone || z.sum <= 1), `${at} 찍는 창이 한눈에 들어온다(${z.deep}px · 마친 창 ${z.sum}px 넘침)`); ok(z.small >= 9.4 * z.u && z.tap >= (phone ? 34 : 50 * z.u), `${at} 찍는 활자 ${z.tap}px · 독음 ${z.small.toFixed(1)}px`);
     ok(errs.length === 0, `${at} 오류 없음 ` + errs.slice(0, 2).join(' | '));
     await ctx.close();
   };

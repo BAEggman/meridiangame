@@ -9,49 +9,14 @@ let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// 화면 안에서 도는 연장: agree() 화면이 규칙의 셈과 같은가 · walk(걸음들) 한 걸음마다 agree 를 본다
-const LIB = () => {
-  const { G, HW } = HWALJA, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s)), has = (e, c) => !!e && e.classList.contains(c);
-  const at = e => +e.style.getPropertyValue('--y') * G.L.W + +e.style.getPropertyValue('--x'), han = window.han = e => Array.from(e.querySelectorAll('.c:not(.p) > b')).map(b => b.textContent).join('');
-  window.agree = () => {
-    const L = G.L, S = G.S, R = HW.read(L, S.t), E = R.E, bad = [], put = (c, m) => { if (!c) bad.push(m); }, on = new Set(), sick = new Set(), odd = new Set(), num = (a, b) => a - b;
-    R.on.forEach(r => r.ids.forEach(i => (HW.SENT[r.s].ill ? sick : on).add(i))); R.bad.forEach(r => r.ids.forEach(i => odd.add(i)));
-    const tl = $$('#mv .tl'); put(tl.length === L.w.length, '활자 수');
-    tl.forEach(e => { const i = +e.dataset.i, w = L.w[i]; put(at(e) === (S.t[i] < 0 ? -1 - S.t[i] : S.t[i]) && han(e) === w, `${w} 의 자리`); put(has(e, 'mold') === S.t[i] < 0, `${w} 빈 틀`); put(has(e, 'fix') === L.fix[i], `${w} 박힘`); put(has(e, 'run') === !!(L.run && !L.fix[i] && L.run.includes(w)), `${w} 묽음`); put(has(e, 'on') === on.has(i), `${w} 의 빛`); put(has(e, 'ill') === (sick.has(i) && !on.has(i)), `${w} 의 병`); put(has(e, 'no') === (odd.has(i) && !on.has(i) && !sick.has(i)), `${w} 어긋남`); });
-    const CLS = { 血: 'tA', 津: 'tJ', 精: 'tS', 氣: 'tQ', 濁: 'tZ', 水: 'tJ', 穀: 'tG', 營: 'tA', 衛: 'tQ', 火: 'tF' }, dp = $$('#mv .dp').filter(e => !has(e, 'in') && !has(e, 'out')).map(e => at(e) + e.querySelector('.dr').classList[1]).sort().join(), want = []; S.d.forEach((a, k) => a.forEach((v, i) => { if (v) want.push(L.tubes[k].cells[i] + CLS[L.tubes[k].k]); })); put(dp === want.sort().join(), `방울 ${dp} (바라는 것 ${want.join()})`);
-    put($$('#mv .pd:not(.dry)').map(at).sort(num).join() === S.p.slice().sort(num).join(), '고인 물'); put($$('#mv .ct').map(at).join() === S.o.join(), '어혈 덩이');
-    const me = $('#mv .me'); put(at(me) === S.me, '나의 자리'); put(has(me, 'strong') === !!E['養'], '힘'); put(has(me, 'ride') === L.tube[S.me] >= 0, '탐'); put(has(me, 'gone') === !!S.gone, '빠짐'); put(has(me, 'sleep') === !E['我氣'], '잠'); put(has(me, 'up') === !!E['浮'] && has(me, 'down') === !!E['沈'], '치밂과 꺼짐'); put(has($('#mv'), 'isblood') === !!E['我血'], '피가 된 나');
-    // 내가 글자인 판: 내 글자의 활자는 안 보이고, 문장 속에 선 구름이 빛나고, 내가 서면 문장이 서는 빈자리마다 그림자가 하나씩 어린다
-    if (L.selfI >= 0) {
-      const mine = tl[L.selfI]; put(has(mine, 'self') && getComputedStyle(mine).display === 'none' && tl.filter(e => has(e, 'self')).length === 1, '내 글자의 활자는 안 보인다'); put(has(me, 'lit') === on.has(L.selfI) && has(me, 'no') === (odd.has(L.selfI) && !on.has(L.selfI)), '문장 속의 나');
-      const used = new Set(S.o.concat(S.p)); S.t.forEach((c, i) => { if (i !== L.selfI) used.add(c < 0 ? -1 - c : c); }); const want = [];
-      for (let c = 0; c < L.W * L.H; c++) { if (c === S.me || used.has(c) || L.wall[c] || L.solid[c] || L.tube[c] >= 0 || L.gate[c] >= 0 || c === L.sea) continue; const t = S.t.slice(); t[L.selfI] = c; if (HW.read(L, t).on.some(q => q.ids.includes(L.selfI))) want.push(c); }
-      const got = $$('#mv .spot').map(at).sort(num); put(got.join() === (S.gone || !E['我氣'] ? [] : want).join(), '빈자리의 그림자 ' + got + ' (바라는 것 ' + want + ')');
-    } else put(!$('#mv .spot') && !$('#mv .tl.self') && !has(me, 'lit'), '내가 글자가 아닌 판에는 그림자가 없다');
-    L.tubes.forEach((T, k) => {
-      // 처음 열여섯 판의 관 세 갈래는 여기 적은 표로, 그 뒤의 관은 판에 적힌 일의 이름으로 본다('*' 는 늘)
-      const old = L.nw ? null : T.k === '津' ? ['行津', '攝津', '生津'] : T.k === '血' || T.k === '精' ? ['行血', '攝血', '生血'] : null, lit = f => f === '*' || !!(f && E[f]), w = old ? old.map(f => !!E[f]) : [lit(T.F.flow), lit(T.F.hold), lit(T.F.make)], p = $(`#bg .pot[data-t="${k}"]`), j = $(`#bg [data-j="${k}"]`), tr = $$(`#bg .tear[data-t="${k}"]`), vs = $$(`#bg .valve[data-t="${k}"]`);
-      put(has($(`#bg .tube[data-t="${k}"]`), 'run') === w[0], '흐름 ' + k); put(has($(`#bg .tube[data-t="${k}"]`), 'bare') === !!T.bare && has($(`#bg .tube[data-t="${k}"]`), 'ring') === !!T.ring, '관의 꼴 ' + k); put(tr.length === T.tear.filter(Boolean).length && tr.every(e => has(e, 'held') === w[1]), '터진 자리 ' + k); put(!!p === T.pot >= 0 && (!p || has(p, 'boil') === w[2]), '솥 ' + k); put(vs.length === Object.keys(T.lock).length && vs.every(e => has(e, 'open') === !!E[T.lock[e.dataset.v]]), '밸브 ' + k); put(!!j === !!T.into && (!j || has(j, 'open') === (L.nw ? lit(T.F.turn) : !!E[{ 津: '化', 血: '逆', 精: '精' }[T.k]])), '이음새 ' + k); put(!!$(`#bg .org:not(.src)[data-t="${k}"]`) === T.end >= 0, '장부 ' + k); put(!!$(`#bg .pot.org[data-t="${k}"]`) === (T.pot >= 0 && T.look === 'organ'), '장부 꼴의 솥 ' + k);
-    });
-    const gt = $$('#bg .gate'), gl0 = $$('#mv .lgate'); put(gt.length === L.gates.length && gl0.length === L.gates.length && L.gates.every((g, i) => { const open = g.need ? !!E[g.need] : !E[g.shut]; return has(gt[i], 'open') === open && has(gl0[i], 'open') === open && at(gl0[i]) === g.c && han(gl0[i]) === g.han; }), '문');
-    const hm = $$('#bg .home'), hl = $$('#mv .lhome'), full = h => S.t.indexOf(h.c) >= 0 && L.w[S.t.indexOf(h.c)] === h.w; put(hm.length === L.homes.length && L.homes.every((h, i) => has(hm[i], 'in') === full(h)), '방');
-    put(hl.length === L.homes.length && L.homes.every((h, i) => has(hl[i], 'in') === full(h) && at(hl[i]) === h.c && han(hl[i]) === h.han && (getComputedStyle(hl[i]).visibility === 'hidden') === full(h)), '방의 이름표');
-    // 한 장부에 닿는 관이 둘이면 이름은 한 번, 방울 자리는 관마다 한 묶음
-    const need = L.tubes.map((T, k) => [T, k]).filter(a => a[0].need), grp = [], gl = $$('#goal .gl'); need.forEach(a => { const g = a[0].end >= 0 && grp.find(x => x[0][0].end === a[0].end); if (g) g.push(a); else grp.push([a]); }); put(gl.length === grp.length + L.homes.length + (L.sea >= 0 ? 1 : 0), '목표의 수'); grp.forEach((g, i) => { const sum = f => g.reduce((n, a) => n + f(a[0], a[1]), 0); put(gl[i] && han(gl[i]) === g[0][0].organ && $$('.pips', gl[i]).length === g.length && $$('.pips i', gl[i]).length === sum(T => T.need) && $$('.pips i.on', gl[i]).length === sum((T, k) => Math.min(T.need, S.got[k])), '채운 수'); }); L.homes.forEach((h, i) => { const e = gl[grp.length + i]; put(!!e && han(e) === h.han && $$('.pips i', e).length === 1 && !!$('.pips i.on', e) === full(h), '방의 점 ' + h.han); }); if (L.sea >= 0) put(!!$('.pips i.on', gl[gl.length - 1]) === (S.me === L.sea), '氣海에 닿음');
-    const li = $$('#lines .li'); put(li.map(e => e.dataset.s).sort().join() === [...new Set(R.on.map(r => r.s))].sort().join(), '빛나는 문장'); put(li.every(e => han($('.rb', e)) === e.dataset.s && has(e, 'ill') === !!HW.SENT[e.dataset.s].ill && $('b + small, small', e)), '문장의 글'); put(!/undefined|NaN|null|\[object/.test($('#scrGame').textContent), '빈 글'); put($('#say').textContent.length > 4, '말');
-    return [...new Set(bad)];
-  };
-  window.tick = () => new Promise(r => setTimeout(r, 0));
-  window.walk = async (path, look) => { const out = []; for (const d of path) { if (!HWALJA.act(d)) { out.push('막힘 ' + d); break; } await tick(); await tick(); if (look !== false) out.push(...agree()); } return [...new Set(out)]; };
-  const p = JU.play; JU.play = function (nm) { if (!JU.SFX[nm]) sessionStorage.setItem('none', (sessionStorage.getItem('none') || '') + ' ' + nm); return p.apply(this, arguments); };
-};
+const LIB = require('./agree.cjs');      // 화면 안에서 도는 연장: agree() · walk()
 
 async function run(browser, kind) {
   const phone = kind === 'phone', ctx = await browser.newContext(phone ? { ...devices['iPhone 14'] } : { viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage(), errs = []; page.setDefaultTimeout(8000);
   await page.addInitScript(() => { window.__feelLog = { push(nm) { const a = JSON.parse(sessionStorage.getItem('fl') || '[]'); if (!a.includes(nm)) { a.push(nm); sessionStorage.setItem('fl', JSON.stringify(a)); } } }; });
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
-  const P = m => `[${kind}] ${m}`, open = async q => { await page.goto('file://' + PAGE + '?fast=1' + (q || '')); await page.evaluate(LIB); };
+  const P = m => `[${kind}] ${m}`, open = async q => { await page.goto('file://' + PAGE + '?fast=1&lv=1&press=0' + (q || '')); await page.evaluate(LIB); };
   const X = sel => page.$eval(sel, e => e.textContent), H = sel => page.$eval(sel, e => han(e)), N = sel => page.$$eval(sel, e => e.length), press = (...k) => k.reduce((p, x) => p.then(() => page.keyboard.press(x)), Promise.resolve());
   const db = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY), setDb = o => page.evaluate(([k, o]) => localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k) || '{}'), o))), [KEY, o]);
   const st = () => page.evaluate(() => { const { G } = HWALJA; if (!G.S) return null; return { id: G.L.id, n: G.S.n, me: G.S.me, t: G.S.t, d: G.S.d, got: G.S.got, gone: G.S.gone, lost: G.S.lost, o: G.S.o, p: G.S.p, hist: G.hist.length, hint: G.hint, helped: G.helped, won: G.won, demo: !!G.demo, W: G.L.W, on: G.R.on.map(r => r.s), quiz: G.quiz, ov: document.getElementById('ov').hidden ? '' : G.ovId }; });

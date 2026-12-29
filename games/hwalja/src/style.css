@@ -318,6 +318,19 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
 .bks.flow.cut section { break-inside: auto; } .bks.flow.cut h3 { break-after: avoid; } #ovBody .bks.flow.cut p { break-inside: avoid; margin: 3px 0; }
 #ovBody .bks.flow p { grid-template-columns: minmax(101px, max-content) minmax(0, 1fr); }
 
+/* 난이도 · 먹 · 다시 찍기 */
+.pill.rev { background: var(--seal); border-color: var(--seal); color: #fff; } .pill.rev:hover { background: #8f2419; }
+.col.t2 u, .col.t3 u { min-width: 17px; padding: 2px 0; margin: -2px 0; text-align: center; border-radius: 4px; color: var(--seal); box-shadow: inset 0 0 0 1px var(--seal); } .col.t3 u { background: var(--seal); color: #fff; }
+.gl > small { font: 500 13px/1 var(--f-body); color: var(--ink2); } .gM .pips i, .gI .pips i { border-radius: 50%; transform: none; } .gM .pips i { border-radius: 3px; } .gM .pips i.on { background: var(--lit1); border-color: #a8782a; } .gI .pips i { width: 11px; height: 11px; } .gI .pips i.on { background: #2a221a; border-color: #2a221a; }
+#lvName small { font: 500 13px/1 var(--f-body); color: var(--seal); margin-left: 5px; white-space: nowrap; } .wq { display: inline-block; }
+/* 통째로 찍기 */
+#ovBox.press { width: min(100%, 680px); } #ovBox.sum { width: min(100%, 560px); }
+#ovBody .pq { display: flex; align-items: center; min-height: 39px; margin: 4px 0 10px; font-size: 19px; font-weight: 600; } .pq > span { flex: 1; min-width: 0; } .kt { text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--woodB); } #ovBody .pr { font-size: 15px; min-height: 44px; margin: 14px 0 0; }
+.pl { display: flex; gap: 6px; padding: 12px 14px; background: var(--page2); border: 1px solid var(--line); border-radius: 6px; } #press.ok .pl { background: #fdf3cf; border-color: var(--lit1); } #press.no .pl { background: #f8e6dc; border-color: #dba596; }
+.pl .ty, .pl .slot { flex: 0 1 52px; width: auto; min-width: 0; height: 54px; margin: 0; font-size: 28px; box-shadow: none; } .pl .slot { border: 2px dashed var(--pale); border-radius: 5px; } .pl .slot.now { border-color: var(--seal); } .pl.lg .ty, .pl.lg .slot { flex-basis: 46px; height: 50px; font-size: 25px; }
+.po { display: flex; flex-wrap: wrap; gap: 11px 9px; margin: 18px 0 4px; } .po .ty { width: 54px; height: 54px; font-size: 28px; } .po .ty:disabled { opacity: .18; } .po .ty.tell { box-shadow: 0 0 0 3px var(--seal), 0 4px 0 var(--woodE); }
+#ovBody .sum .mn { color: var(--ink); --ro: var(--ink2); } #ovBody .sum .mn.no { color: var(--seal); --ro: var(--seal); } .sum .mn.no > span:last-child { color: var(--seal); }
+
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */
 @media (max-width: 860px) {
   #scrTitle { display: block; padding: 14px 12px 16px; }
@@ -340,11 +353,16 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
   #ovBody { padding: 14px 14px 16px; } #ovBody h2 { font-size: 23px; }
   .bks { display: block; } #ovBody .bks p { grid-template-columns: 104px minmax(0, 1fr); font-size: 19px; }
   .wn { gap: 15px; } .slip { padding: 9px 9px; } .slip .ln { font-size: 30px; } .slip.lg .ln { font-size: 22px; } .slip .ln .c i { font-size: 11px; } .slip.lg .ln .c i { font-size: 10px; } #ovBody .mn { flex-wrap: wrap; gap: 2px 10px; font-size: 20px; } .mn > span:last-child { font-size: 14px; } .qt .ln { font-size: 18px; } .qt .ln .c i { font-size: 10px; }
+  #head.hard #goal { grid-column: 1 / 4; }
+  .pl, .po { justify-content: center; } .pl { gap: min(6px, 1.1vw); padding: 10px 8px; } .pl .ty, .pl .slot { flex-basis: 42px; height: 44px; font-size: 23px; } .pl.lg .ty, .pl.lg .slot { flex-basis: 37px; height: 42px; font-size: min(21px, 6.2vw); } .po { gap: 10px 7px; } .po .ty { width: 48px; height: 50px; font-size: 25px; }
   .qa { gap: 12px; justify-content: center; } #ovBody .end { flex-direction: column; align-items: stretch; } #ovBody .end button { text-align: center; }
 }
 /* 세로로도 짧은 휴대폰(320 × 568): 방향 단추와 되돌리기까지 한 화면에 */
 @media (max-width: 340px) { .kan { gap: 2px; padding: 8px 0; } .kan .ln { font-size: 18.5px; } .kan small { font-size: 11px; } }
 @media (max-width: 559px) and (max-height: 620px) { #stage { padding: 9px 12px; } #say { min-height: 44px; font-size: 13.5px; padding: 6px 10px; } #pad { margin: 10px 0 9px; grid-template-rows: repeat(2, 45px); } }
+/* 판이 높거나 글이 길 때(app.js 의 snug) */
+@media (max-width: 860px) { .tight #head { padding-top: 6px; } .tight #stage { padding: 9px 12px; } .tight #say { min-height: 44px; padding: 5px 10px; font-size: 13px; line-height: 1.34; } .tight #say .ls { font-size: 17px; } .tight #pad { margin: 8px 0 7px; grid-template-rows: repeat(2, 42px); } .tight .mini { padding: 9px 3px; } }
+@media (max-width: 559px) and (max-height: 620px) { .tight #pad { margin: 6px 0; gap: 4px; grid-template-rows: repeat(2, 37px); } .tight .mini { padding: 7px 3px; } .tight #stage { padding: 7px 12px; } }
 /* 눕힌 휴대폰: 판은 왼쪽, 글과 단추는 오른쪽에서 스스로 넘긴다 */
 @media (max-height: 559px) and (min-width: 560px) {
   #scrTitle { display: block; padding: 12px 16px 14px; } #scrTitle header { display: flex; gap: 18px; } .lt { width: 38px; height: 38px; font-size: 24px; } .lc { width: 34px; height: 34px; } .lead { margin: 0; font-size: 13px; line-height: 1.45; }
@@ -354,8 +372,9 @@ body.kb :focus-visible { outline: 3px solid var(--foc); outline-offset: 2px; z-i
   .opts .plat { position: static; margin-top: 10px; } #btnGo { width: auto; margin: 0 0 0 auto; padding: 7px 16px; font-size: 15px; }
   #scrGame { height: 100vh; height: 100dvh; min-height: 0; grid-template-columns: minmax(0, 1fr) 268px; grid-template-rows: minmax(0, 1fr); } #stage { height: auto; order: 0; padding: 12px 10px 12px 14px; }
   #board { box-shadow: 0 0 0 4px var(--barD), 0 0 0 5px var(--barH); }
-  #side { display: flex; gap: 7px; padding: 8px 12px 10px 2px; overflow-y: auto; } #head { order: 0; padding: 0; grid-template-columns: auto minmax(0, 1fr) auto; } #lvName { font-size: 16.5px; } #goal { grid-column: 3; min-height: 0; } .gl { font-size: 16px; } .pips i { width: 11px; height: 11px; } #lvNo { width: 24px; height: 24px; font-size: 13px; }
+  #side { display: flex; gap: 7px; padding: 8px 12px 10px 2px; overflow-y: auto; } #head { order: 0; padding: 0; grid-template-columns: auto minmax(0, 1fr) auto; } #head.hard #goal { grid-column: 1 / 4; } #lvName { font-size: 16.5px; } #goal { grid-column: 3; min-height: 0; } .gl { font-size: 16px; } .pips i { width: 11px; height: 11px; } #lvNo { width: 24px; height: 24px; font-size: 13px; }
   #say { order: 0; margin: 0; padding: 6px 10px; font-size: 13px; line-height: 1.4; min-height: 50px; } #say .ls { font-size: 17px; } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 42px); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: 7px 2px; font-size: 12.5px; } #lines { order: 9; flex: none; padding: 0; margin: 0; }
-  #ovBody { padding: 12px 18px 14px; } .bks { gap: 0 16px; } #ovBody .bks p { grid-template-columns: 90px minmax(0, 1fr); font-size: 17px; } #ovBody .end { flex-direction: row; }
+  #ovBody { padding: 12px 18px 14px; } #ovBox.press #ovBody { padding: 9px 18px 11px; } #ovBox.press h2 { font-size: 20px; margin: 0; } #ovBody .pq { min-height: 34px; margin: 0 0 5px; font-size: 17px; } .pl { padding: 6px 8px; } .pl .ty, .pl .slot, .pl.lg .ty, .pl.lg .slot { height: 40px; font-size: 20px; } .po { gap: 8px 6px; margin: 10px 0 2px; } .po .ty { width: 44px; height: 42px; font-size: 21px; } #ovBox.press .row { margin-top: 9px; } #ovBody .pr { min-height: 0; margin-top: 9px; } .bks { gap: 0 16px; } #ovBody .bks p { grid-template-columns: 90px minmax(0, 1fr); font-size: 17px; } #ovBody .end { flex-direction: row; }
 }
 @media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2, .spot svg { animation: none; } }
+@media (max-width: 359px) { #ovBody .pq { margin: 4px 0 10px; font-size: 17.5px; } .po { gap: 9px 6px; margin: 13px 0 3px; } .po .ty { width: 45px; height: 47px; font-size: 24px; } #ovBox.press .row { margin-top: 10px; } }

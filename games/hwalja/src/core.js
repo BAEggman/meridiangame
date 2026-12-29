@@ -124,10 +124,11 @@
   HW.read = (L, t) => {
     const r = scan(L, t, true);
     if (r.bad.some(q => q.near)) r.bad = r.bad.filter(q => !q.near || !(r.on.some(o => inside(q, o)) || r.bad.some(o => o !== q && o.cells.length > q.cells.length && inside(q, o))));
-    r.E = HW.effect(r.on.map(q => q.s), null, L.auto); return r;
+    r.E = HW.effect(r.on.map(q => q.s), null, L.auto, L.must); return r;
   };
-  HW.effect = (list, ban, auto) => {
-    const E = {}; list.forEach(s => { if (!ban || ban.indexOf(s) < 0) S[s].f.forEach(f => { E[f] = 1; }); });
+  // must: 어려운 판에서 풀릴 때 서 있어야 하는 문장들. 그 문장이 서 있으면 '文'+문장 도 켜 둔다(판의 goal 이 이것으로 본다)
+  HW.effect = (list, ban, auto, must) => {
+    const E = {}; list.forEach(s => { if (!ban || ban.indexOf(s) < 0) { S[s].f.forEach(f => { E[f] = 1; }); if (must && must.indexOf(s) >= 0) E['文' + s] = 1; } });
     if (auto) auto.forEach(f => { E[f] = 1; });
     Object.keys(E).forEach(f => { if (f[0] === '不') E[f.slice(1)] = 0; });
     return E;
@@ -267,11 +268,34 @@
   // 풀렸나: 장부마다 바라는 만큼 받았고, 氣海가 있으면 거기 닿았고, 방마다 제 활자가 들었고, 서 있어야 하는 일이 다 서 있다(E 를 안 주면 다시 읽는다)
   HW.won = (L, s, E) => !s.gone && L.tubes.every((T, k) => s.got[k] >= T.need) && (L.sea < 0 || s.me === L.sea) && L.homes.every(h => { const i = s.t.indexOf(h.c); return i >= 0 && L.w[i] === h.w; }) && (!L.goal || (E = E || HW.read(L, s.t).E, L.goal.every(f => E[f])));
 
+  // ---------- 난이도 ----------
+  // 1 쉬움 = levels*.js 의 판 그대로 · 2 보통 · 3 어려움 = hard.js(harden.cjs 가 지은 것). ink 는 먹: 틀린 줄을 세운 채 두면 한 방울씩 줄고, 다 마르면 처음 자리로 돌아간다(0 이면 먹을 안 센다)
+  HW.TIERS = [null, { ko: '쉬움', ink: 0 }, { ko: '보통', ink: 5 }, { ko: '어려움', ink: 3 }];
+  // 그 단의 판. 지은 판이 없으면 그 아래 단의 판을 쓴다
+  HW.level = (L, tier) => { for (let t = tier; t > 1; t--) { const h = ((HW.HARD || {})[L.id] || {})[t]; if (h) return HW.parse(Object.assign({}, HW.LEVELS.find(q => q.id === L.id), { map: h.map, sol: h.sol, tier: t, best: !!h.opt, must: h.must, tubes: (HW.LEVELS.find(q => q.id === L.id).tubes || []).map((T, k) => Object.assign({}, T, { at: h.at[k] })), goal: (L.goal || []).concat(h.must.map(s => '文' + s)) })); } return L; };
+  // 시험에서 서로 바꿔 내는 글자의 무리: 어려운 판에 섞는 활자와 통째로 찍을 때 섞는 활자를 여기서 고른다
+  HW.KIN = '行生攝養載|帥母宅主|津血精氣液汗神|肝腎心肺脾胃|大小|上下中外|升降陷逆|濡煦溫|通滯閉開|疏提攝|營衛|淸濁|肥充溫|骨筋肉脈皮|幹剛墻營|盛實虛衰竭|七八二|任衝|昌亡|得失|魂魄意志思慮智心|藏瀉泄散|注輸歸受|環端|和利通|居去|先後|成形生身|腦髓骨|機立|根本|宗元原|水火|飮食入出|握攝視步|屬歸|沛盈利充|至竭通|往來出入|存憶任|化變|海源|四五|絶息止'.split('|');
+  // 뜻이 없어 잘 안 뽑고 안 섞는 글자
+  HW.DULL = new Set(Array.from('之者於于而也爲謂以其是故乃則曰命所⇒'));
+
+  // ---------- 통째로 찍기 · 며칠 뒤에 다시 찍기 ----------
+  // 한 번도 안 틀리고 찍으면 다음은 GAP 의 다음 칸만큼 뒤에, 틀리면 처음(하루 뒤)으로. 돌려주는 것 { b 칸, d 다시 찍을 날, ok, no }
+  HW.GAP = [1, 3, 7, 16, 35, 70];
+  HW.today = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4) / 864e5);
+  HW.mark = (r, clean, day) => { const o = Object.assign({ b: -1, d: 0, ok: 0, no: 0 }, r); if (!clean) { o.b = 0; o.d = day + 1; o.no++; } else { if (o.b < 0 || o.d <= day) { o.b = Math.min(HW.GAP.length - 1, o.b + 1); o.d = day + HW.GAP[o.b]; } o.ok++; } return o; };
+  // 찍을 활자들: 문장의 글자 + 헷갈리는 글자 more 개. r(n) 은 0 ~ n-1 을 내는 주사위
+  HW.pool = (s, more, r) => {
+    const cs = Array.from(s), have = new Set(cs), out = cs.slice(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const kin = mix([...new Set(cs.filter(c => !HW.DULL.has(c)).flatMap(c => HW.KIN.filter(g => g.indexOf(c) >= 0).join('').split('')))]), p = S[s].p, rest = mix([...new Set(Object.keys(S).filter(q => S[q].p === p && q !== s).join(''))]);
+    for (const c of kin.concat(rest)) { if (out.length >= cs.length + more) break; if (c && !have.has(c) && !HW.DULL.has(c) && HW.RD[c]) { have.add(c); out.push(c); } }
+    return mix(out);
+  };
+
   // ---------- 풀이 찾기 ----------
   // 너비 우선. ban = 하는 일을 꺼 둘 문장들. 돌려주는 것 { path 걸음(없으면 null), seen 본 상태 수, full 다 뒤졌나 }
   HW.solve = (L, o = {}) => {
     const max = o.max || 2e6, ban = o.ban || null, memo = new Map(), first = o.from || HW.start(L);
-    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(scan(L, t, false).on.map(r => r.s), ban, L.auto); memo.set(k, e); } return e; };
+    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(scan(L, t, false).on.map(r => r.s), ban, L.auto, L.must); memo.set(k, e); } return e; };
     // 같은 글자의 활자는 서로 바꿔 놓아도 같은 판이다
     const groups = {}; L.w.forEach((w, i) => { (groups[w + (L.fix[i] ? '*' : '')] = groups[w + (L.fix[i] ? '*' : '')] || []).push(i); }); const gs = Object.values(groups).filter(g => !L.fix[g[0]]);
     const need = L.tubes.map(T => T.need);

@@ -6,9 +6,12 @@ const LV = HW.LEVELS.map(HW.parse);
 const SP = HW.SPREADS.map((s, n) => Object.assign({ n, lv: LV.map((L, k) => k).filter(k => s.parts.indexOf(LV[k].id[0]) >= 0) }, s)).filter(s => s.lv.length);
 const pgOf = k => SP.findIndex(s => s.lv.indexOf(k) >= 0), noOf = k => SP[pgOf(k)].lv.indexOf(k) + 1, JANG = ['첫째 장', '둘째 장', '셋째 장', '넷째 장'];
 const KEY = 'hwalja.v1';
-let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1 };
+// lvMode 0 맞춤 · 1 ~ 3 골라 둔 단 | tier 맞춤의 지금 단 · run 맞춤의 셈(혼자 푼 판이 이어진 수, 도움 받은 판이 이어지면 음수) | rv 문장마다 다시 찍을 날(HW.mark)
+let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1, lvMode: 0, tier: 0, run: 0, rv: {} };
 // i 판 번호 · S 지금 상태 · R 지금 읽히는 문장 · hist 되돌릴 상태들 · hint 이 판에서 받은 훈수(0 ~ 3) · asked 통계에 적은 문장 · demo 풀이를 보여 주는 중 · dm 방울 그림들 · pg 펴 놓은 책장 · pend 방금 선 헛문장(다음 걸음에도 서 있으면 틀린 것으로 적는다)
 const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40, pg: 0, pend: null };
+// ink 남은 먹 · press 통째로 찍는 중(문장들 · 몇째 · 놓은 글자 · 틀린 수) · tier 지금 판의 단
+Object.assign(G, { ink: 0, press: null, tier: 1 });
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const WOOD = ['#e9cf9c', '#cda768', '#8a6a38'], GOLD = ['#fff0b8', '#f0bf4d', '#c8372d'], BLOOD = ['#d5372b', '#93170f', '#ff9a8a'], WATER = ['#7fc3e3', '#2f7fb4', '#dff3fb'];
 const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여섯 판의 관 세 갈래. 그 밖의 관(氣 · 濁 …)은 숨결 소리를 낸다
@@ -16,8 +19,14 @@ const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여�
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
   if (d && d.db) db = Object.assign(db, d.db);
+  if (!db.tier) db.tier = Object.keys(db.done).length >= 5 ? 2 : 1;      // 난이도가 생기기 전에 다섯 판 넘게 푼 사람은 보통부터
   JU.muted = !db.sound; JU.still = db.buzz === false;
 }
+// 검사 · 사진용: ?lv=1 ~ 3 그 단으로만 · ?press=0 통째로 찍기를 건너뜀
+const OPT = { lv: +Q.get('lv') || 0, press: Q.get('press') !== '0' };
+const tierNow = () => OPT.lv || db.lvMode || db.tier, tierKo = t => HW.TIERS[t].ko;
+// 맞춤: 도움 없이 잇달아 두 판을 풀면 한 단 오르고, 도움을 받은 판이 잇달아 둘이면 한 단 내린다
+function adapt(helped) { if (OPT.lv || db.lvMode) return ''; db.run = helped ? Math.min(0, db.run) - 1 : Math.max(0, db.run) + 1; const up = db.run >= 2 && db.tier < 3, down = db.run <= -2 && db.tier > 1; if (up) db.tier++; if (down) db.tier--; if (up || down || Math.abs(db.run) >= 2) db.run = 0; return up ? `다음 판부터 ${tierKo(db.tier)}.` : down ? `다음 판부터 ${tierKo(db.tier)}으로 내린다.` : ''; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 
 // ---------- 글 ----------
@@ -37,10 +46,12 @@ const doneN = () => LV.filter(L => db.done[L.id]).length, doneIn = sp => sp.lv.f
 const firstOpen = () => { const k = LV.findIndex(L => !db.done[L.id]); return k < 0 ? 0 : k; };
 // 다음에 찍을 줄: 펴 놓은 책장에 안 찍은 줄이 있으면 그 가운데 첫 줄, 없으면 책 전체에서 첫 줄
 const nextUp = () => { const a = SP[G.pg].lv.find(k => !db.done[LV[k].id]); return a === undefined ? firstOpen() : a; };
+// 시작 단추가 여는 판. 다 찍은 뒤에는 지금 단으로 아직 혼자 못 푼 첫 판
+const goTo = () => { if (doneN() < LV.length) return nextUp(); const t = tierNow(); return Math.max(0, LV.findIndex(L => (db.done[L.id].t || 1) < t)); };
 const lvTag = k => `${SP.length > 1 ? JANG[SP[pgOf(k)].n] + ' ' : ''}${noOf(k)}. ${esc(LV[k].name)}`;
 function colHTML(k) {
   const L = LV[k], d = db.done[L.id], cs = Array.from(L.tab), long = cs.length > 5;
-  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${noOf(k)}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? vc(c) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
+  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') + (d.t > 1 ? ' t' + d.t : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${noOf(k)}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? vc(c) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
 }
 function leaf() {
   const sp = SP[G.pg], n = doneIn(sp), half = p => sp.lv.filter(k => LV[k].id[0] === p).map(colHTML), right = half(sp.parts[0]), left = half(sp.parts[1]), whole = right.length && left.length, all = whole && n === sp.lv.length;
@@ -63,16 +74,20 @@ function turn(i) {
   JU.play('paper', { g: .32, dur: .18 }); JU.feel('page'); if (!JU.fast) JU.enter($('leaf'), { x: fwd ? -26 : 26, y: 0, ms: 220, s: 1 });
 }
 function title() {
-  ST.end('quit'); if (G.demo) G.demo.on = false;            // 풀기 전에 나오면 그만둔 판으로 남는다
+  if (G.S && !G.won && G.S.n > 15) { adapt(true); save(); }        // 열다섯 걸음 넘게 풀다 만 판은 맞춤 난이도에서 도움을 받은 판처럼 친다
+  ST.end('quit'); G.press = null; if (G.demo) G.demo.on = false;            // 풀기 전에 나오면 그만둔 판으로 남는다
   if (G.i >= 0) G.pg = pgOf(G.i);                           // 방금 푼 판이 든 책장을 편다
   bedStop(); Object.assign(G, { i: -1, pend: null, L: null, S: null, R: null, hist: [], won: false, busy: false, demo: null, ovId: '', quiz: null }); JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true;
   if (!$('logo').firstChild) $('logo').innerHTML = '살아 있는 활자'.split(' ').map(w => `<span>${Array.from(w).map(c => `<i class="lt">${c}</i>`).join('')}</span>`).join('') + `<span class="lc">${CLOUD()}</span>`;
   leaf(); setOpts(); PD.note(); sync(); G.fresh = '';
-  if (PD.on) { const e = PD.cur(); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }      // 작은 화면에서도 짚은 줄이 보이게(창이 바뀔 때는 kit 이 안 굴린다)
+  inSight();
 }
+// 작은 화면에서도 컨트롤러로 짚은 줄이 보이게(창이 바뀔 때는 kit 이 안 굴린다)
+function inSight() { if (!PD.on) return; const e = PD.cur(); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 function setOpts() {
-  const n = doneN(), k = n === LV.length ? 0 : nextUp(); $('btnGo').innerHTML = `${n === LV.length ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${lvTag(k)}</small>`;
+  const n = doneN(), k = goTo(); $('btnGo').innerHTML = `${n === LV.length && !k ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${lvTag(k)}</small>`;
+  $('btnLv').innerHTML = `난이도 <b>${db.lvMode ? tierKo(db.lvMode) : '맞춤 · ' + tierKo(db.tier)}</b>`; const due = dueList(); $('btnRev').hidden = !due.length; $('btnRev').innerHTML = `다시 찍기 <b>${Math.min(REV, due.length)}</b>${due.length > REV ? ` / ${due.length}` : ''}`;
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
 }
 function padNote(st) {
@@ -84,24 +99,24 @@ function padNote(st) {
 
 // ---------- 판 열기 ----------
 const live = () => !!(G.S && !G.won && !G.busy && !G.demo && $('ov').hidden);
-function open(k) {
+function open(k, tier) {
   JU.unlock(); ST.end('quit'); if (G.demo) G.demo.on = false;
-  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, pg: pgOf(k) }); JU.rush = false;
+  const L = HW.level(LV[k], tier || tierNow()); Object.assign(G, { i: k, L, tier: L.tier || 1, ink: HW.TIERS[L.tier || 1].ink, press: null, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, dried: false, pg: pgOf(k) }); G.inkWas = G.ink; JU.rush = false;
   if (db.pg !== G.pg) { db.pg = G.pg; save(); }            // 다음에 열면 하던 책장부터
   G.R = HW.read(L, G.S.t); G.given = new Set(G.R.on.map(r => r.s));
-  ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1 });
+  ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1, level: tierKo(G.tier) });
   $('scrTitle').hidden = true; $('scrGame').hidden = false; $('ov').hidden = true;
-  $('lvNo').textContent = noOf(k); $('lvName').textContent = L.name;
+  $('lvNo').textContent = noOf(k); $('lvName').innerHTML = esc(L.name) + (G.tier > 1 ? ` <small>${tierKo(G.tier)}</small>` : ''); $('head').className = G.tier > 1 ? 'hard' : '';
   drawBoard(); paint(); tell(); bedStart(); sync();
   JU.play('paper', { g: .3 }); JU.feel('page');
   if (!JU.fast) $('mv').querySelectorAll('.tl').forEach((e, i) => JU.enter(e.firstChild, { y: -14, ms: 220, delay: i * 16, s: .9 }));
 }
-const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; settle(true); G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
+const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; settle(true); if (G.dried) return dry(); G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
 function reset() { G.S = HW.start(G.L); G.R = HW.read(G.L, G.S.t); G.won = false; paint(); }
 function undo() {
   if (G.demo) return stopDemo(); if (!G.L || G.won || !$('ov').hidden) return;
   if (!G.hist.length) { JU.play('thud', { g: .1 }); JU.feel('tick'); return; }
-  settle(true); G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
+  settle(true); if (G.dried) return dry(); G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
 }
 
 // ---------- 그리기 ----------
@@ -124,7 +139,13 @@ function drawBoard() {
 // 판의 칸 크기: 남은 자리에 꼭 맞춘다(많아야 설계 크기로 92). 세로로 긴 화면에서는 창 높이의 절반 남짓까지
 function fit() {
   if (!G.L) return; const st = $('stage'), cs = getComputedStyle(st), tall = getComputedStyle($('side')).display === 'contents', w = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = (tall ? innerHeight * (innerHeight < 620 ? .5 : .54) : st.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px');
+  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px'); $('scrGame').classList.remove('tight'); snug();
+}
+// 세워 든 휴대폰: 판이 높거나 글이 길어 되돌리기가 화면 밑으로 밀리면, 글과 방향 단추를 조이고 그래도 모자라면 판을 줄인다. 푸는 동안에는 줄이기만 한다
+function snug() {
+  if (!G.L || $('scrGame').hidden || getComputedStyle($('side')).display !== 'contents') return;
+  const low = () => $('btns').querySelector('[data-act="undo"]').getBoundingClientRect().bottom + scrollY + 3 - innerHeight; if (low() <= 0) return;
+  $('scrGame').classList.add('tight'); const over = low(); if (over > 0) { G.c = Math.max(Math.min(26, G.c), G.c - Math.ceil(over / G.L.H)); $('board').style.setProperty('--c', G.c + 'px'); }
 }
 const dkey = (k, i) => k + ':' + i;
 // 활자 그림. 내가 글자인 판에서 내 글자는 구름이다
@@ -178,7 +199,9 @@ function paintGoal() {
   out.forEach((a, i) => { out[i] = a.join('') + '</span>'; });
   L.homes.forEach(h => { const j = S.t.indexOf(h.c); out.push(`<span class="gl gH">${rb(h.han, tabKo(h.han))}<span class="pips"><i class="${j >= 0 && L.w[j] === h.w ? 'on' : ''}"></i></span></span>`); });
   if (L.sea >= 0) out.push(`<span class="gl gS">${rb('氣海', '기해')}<span class="pips"><i class="${S.me === L.sea ? 'on' : ''}"></i></span></span>`);
-  $('goal').innerHTML = out.join('');
+  // 보통부터: 끝에 서 있어야 할 문장이 몇이나 섰나 · 남은 먹
+  if (G.tier > 1) { if (L.must.length) { const up = new Set(G.R.on.map(r => r.s)); out.push(`<span class="gl gM"><small>문장</small><span class="pips">${L.must.map(s => s).sort((a, b) => up.has(b) - up.has(a)).map(s => `<i class="${up.has(s) ? 'on' : ''}"></i>`).join('')}</span></span>`); } const n = HW.TIERS[G.tier].ink; out.push(`<span class="gl gI"><small>먹</small><span class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < G.ink ? 'on' : ''}"></i>`).join('')}</span></span>`); }
+  $('goal').innerHTML = out.join(''); if (G.tier > 1 && G.ink < G.inkWas) { const e = $('goal').querySelector('.gI'); if (e) JU.shake(e, { power: 4, ms: 260 }); } G.inkWas = G.ink;
 }
 function paintLines() {
   const seen = new Set(), ls = G.R.on.filter(r => !seen.has(r.s) && seen.add(r.s)); ls.sort((a, b) => (/爲我$/.test(a.s) ? 1 : 0) - (/爲我$/.test(b.s) ? 1 : 0) || (G.given.has(a.s) ? 1 : 0) - (G.given.has(b.s) ? 1 : 0));
@@ -186,7 +209,13 @@ function paintLines() {
   if (!G.i && !db.done[G.L.id]) $('lines').insertAdjacentHTML('beforeend', '<p id="coach"><b>빛나는 문장</b>이 여기에 모인다.<span class="keyonly">걷기는 화살표, 되돌리기는 <b>Z</b>. 활자에 부딪히면 민다.</span><span class="padonly">걷기는 방향 단추, 되돌리기는 <b>B</b>. 활자에 부딪히면 민다.</span><span class="touch">방향 단추를 누르거나 판을 쓸어 걷는다. 활자에 부딪히면 민다.</span></p>');
 }
 // 말: 비우면 이 판의 문제로 돌아간다
-function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : annot(G.L.say); }
+function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); snug(); }
+// 이 판의 문제. 보통부터는 「무엇이 비어 있다」는 말을 빼고(비어 있는 글자가 더 많다), 보통은 맞출 문장의 뜻을, 어려움은 몇 개인지만 알려 준다
+const wq = s => `<span class="wq">「${plain(HW.INFO[s][1])}」</span>`;
+function sayOf(L) {
+  const story = L.say.split(/(?<=[.?])\s+/).filter(s => !/비어|빠져|글자|활자|남의 |한 칸|두 줄|줄마다|쪽은|제자리|제 치법|글자/.test(s)).join(' ');
+  return `${annot(story)}${story ? ' ' : ''}${L.tier === 2 ? '맞출 문장: ' + L.ask.map(wq).join(' ') : `맞출 문장은 ${['', '하나', '둘', '셋', '넷'][L.ask.length]}.`}`;
+}
 
 // 방울을 일어난 차례대로 옮긴다
 function flowDrops(ev) {
@@ -255,14 +284,18 @@ function stepOn(d) {
   if (!r) { bump(d); return false; }
   G.hist.push(s0); G.S = r.S;
   const old = G.R; if (r.ev.push.length || L.selfI >= 0) G.R = HW.read(L, G.S.t);      // 내가 글자인 판은 걸음마다 다시 읽는다
-  settle(); paint(r); stir(d, r, old); return true;
+  settle(); paint(r); stir(d, r, old); if (G.dried && !G.won) dry(); return true;
 }
 // 방금 선 헛문장: 한 걸음 더 가서도 서 있거나, 보고 나서 되돌렸으면 틀린 것으로 적는다. 밀고 지나가는 길에 잠깐 선 것은 안 적는다
 function settle(force) {
   const p = G.pend; if (!p) return; G.pend = null; if (!force && !G.R.bad.some(r => r.s === p)) return;
   if (G.bad[p] || G.demo) return; G.bad[p] = 1; const has = new Set(G.R.on.map(r => r.s)), want = G.L.ask.find(s => !has.has(s) && !G.asked[s]);
   ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: p });
+  if (G.tier < 2 || G.won) return; G.ink--; if (G.ink > 0) { JU.play('drip', { f: 300, g: .3 }); return; }
+  G.dried = true;
 }
+// 먹이 다 말랐다: 활자를 처음 자리로 돌려놓고 먹을 다시 간다. 되돌리기로는 못 돌아간다
+function dry() { G.dried = false; G.hist = []; G.bad = {}; G.pend = null; G.ink = HW.TIERS[G.tier].ink; reset(); JU.play('thud', { g: .4 }); JU.feel('fall'); JU.shake($('board'), { power: 6, ms: 260 }); tell('먹이 다 말랐다. 활자가 처음 자리로 돌아갔다.', 'warn'); }
 // 눈길: 가는 쪽을 본다
 function lookTo(d) { const e = G.els.me; e.classList.toggle('fl', d === 'L'); e.classList.toggle('fr', d === 'R'); e.classList.toggle('fu', d === 'U'); }
 function bump(d) {
@@ -344,7 +377,7 @@ function lines(old) {
   if (bad.length && !fresh.length) {
     const r = bad[0]; r.ids.forEach(i => JU.shake(tile(i).firstChild, { power: 4, ms: 220 })); JU.play('rim', { g: .26 }); JU.play('rim', { g: .2, at: .11 }); JU.feel('odd');
     tell(`<b class="ls no">${sen(r.s)}</b> ${annot(HW.why(r.s))}`, 'warn'); said = true;
-    if (!G.bad[r.s] && !G.demo) { if (G.L.nw) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
+    if (!G.bad[r.s] && !G.demo) { if (G.L.nw || G.tier > 1) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
   }
   save(); return said;
 }
@@ -353,9 +386,9 @@ function lines(old) {
 function hint() {
   if (G.demo) return stopDemo(); if (!live()) return; const L = G.L; G.hint = Math.min(3, G.hint + 1);
   JU.play('bell', { g: .12 }); JU.feel('bell');
-  if (G.hint === 1) { ST.hint('첫 훈수'); return tell(L.h, 'tip'); }
+  if (G.hint === 1) { ST.hint('첫 훈수'); return tell(!L.tier ? L.h : L.tier === 2 ? `맞출 문장의 첫 글자: ${L.ask.map(s => `<b class="ls">${sen(Array.from(s)[0])}</b>`).join(' ')}` : '맞출 문장: ' + L.ask.map(wq).join(' '), 'tip'); }
   if (G.hint === 2) { G.helped = true; ST.hint('놓을 자리'); ST.show(L.ask.map(stKey)); ghosts(); return tell(`이 판에서 맞출 문장: ${L.ask.map(s => `<b class="ls">${sen(s)}</b>`).join(' ')}`, 'tip'); }
-  ov('show', `<h2>풀이를 볼까</h2><p>처음 놓인 자리에서부터 가장 짧은 길로 걸어 보인다. 보고 나면 처음 자리로 돌아온다. 도중에 아무거나 누르면 멈춘다.</p><div class="row"><button class="big" data-act="demo" data-k="demo">본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="close" data-k="close">혼자 더 해 본다<kbd class="padonly">B</kbd></button></div>`);
+  ov('show', `<h2>풀이를 볼까</h2><p>처음 놓인 자리에서부터 끝까지 걸어 보인다. 보고 나면 처음 자리로 돌아온다. 도중에 아무거나 누르면 멈춘다.</p><div class="row"><button class="big" data-act="demo" data-k="demo">본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="close" data-k="close">혼자 더 해 본다<kbd class="padonly">B</kbd></button></div>`);
 }
 // 놓을 자리를 그림자로 보인다: 풀이에서 그 문장이 마지막으로 서 있을 때 그 문장을 이루는 나무 활자들의 자리
 function ghosts() {
@@ -383,17 +416,18 @@ function stopDemo(done) {
 const slip = (L, pale, extra) => `<div class="slip${pale ? ' pale' : ''}${Array.from(L.tab).length > 5 ? ' lg' : ''}"><span class="ln">${Array.from(L.tab).map(vc).join('')}</span>${extra || ''}</div>`;
 async function win() {
   const L = G.L, S = G.S, steps = S.n, d = db.done[L.id], pale = G.helped; G.won = true; G.busy = true; G.pend = null; clearGhosts(); bedStop();
-  const first = !d; db.done[L.id] = { n: d ? Math.min(d.n, steps) : steps, pale: d ? d.pale && pale : pale, runs: (d ? d.runs : 0) + 1 }; save(); G.fresh = L.id;
+  const first = !d; db.done[L.id] = { n: d ? Math.min(d.n, steps) : steps, pale: d ? d.pale && pale : pale, runs: (d ? d.runs : 0) + 1, t: Math.max(d && d.t || 1, pale ? 1 : G.tier) }; const moved = adapt(pale); save(); G.fresh = L.id;
   const seg = ST.peek(); if (seg) Object.assign(seg, { outcome: 'clear', finish: Date.now(), points: steps });      // 이 창에서 한 글자를 떠올린 것까지 같은 판에 적힌다
   JU.play('gong', { f: 147, g: .4, dur: 2.6, at: .12 }); JU.play('run', { notes: [5, 7, 9, 10, 12], inst: 'chime', gap: .1, g: .16, at: .2 }); JU.feel('gong', { at: .12 });
   $('mv').querySelectorAll('.tl.on').forEach((e, i) => JU.punch(e.firstChild, { s: 1.14, ms: 300, delay: i * 30 }));
   const b = JU.mid($('board')); JU.burst(b.x, b.y, { n: 40, colors: GOLD, speed: 420, life: 900, size: 3.4 });
   tell('풀었다. 책장에 한 줄을 찍는다.', 'lit');
   await JU.wait(1150); G.busy = false; if (G.L !== L || !G.won) return;
+  if (OPT.press) { const ls = pressList(L); if (ls.length) { await new Promise(done => pressOpen({ list: ls, mode: 'win', done })); if (G.L !== L || !G.won) return; } }
   const best = L.sol.length; G.quiz = pickQuiz(G.i);
   ov('win', `<div class="wn">${slip(L, pale)}<div class="tx"><h2>${first ? '한 줄 찍었다' : '다시 찍었다'} <small>${noOf(G.i)}. ${esc(L.name)}</small></h2>
     ${L.ask.concat(HW.SENT[L.tab] && L.ask.indexOf(L.tab) < 0 ? [L.tab] : []).map(s => `<p class="mn">${sen(s)}<span>${annot(HW.INFO[s][1] + '.')}</span></p>`).join('')}
-    <div class="cq">${classic(L.cl)}</div><p class="fine">${steps === best ? `${steps}걸음. 이보다 짧은 길은 없다.` : `${steps}걸음에 풀었다. 가장 짧은 길은 ${best}걸음.`}${pale ? ' 도움을 받아서 먹이 옅다.' : ''}</p></div></div>
+    <div class="cq">${classic(L.cl)}</div><p class="fine">${L.tier && !L.best ? `${tierKo(L.tier)} · ${steps}걸음에 풀었다.${steps > best ? ` ${best}걸음에 푸는 길이 있다.` : ''}` : steps === best ? `${steps}걸음. 이보다 짧은 길은 없다.` : `${steps}걸음에 풀었다. 가장 짧은 길은 ${best}걸음.`}${moved ? ' ' + moved : ''}${pale ? ' 도움을 받아서 먹이 옅다.' : ''}</p></div></div>
     <div id="quiz"></div>
     <div class="row end">${G.i + 1 < LV.length ? `<button class="big" data-act="next" data-k="next">다음 판<small>${pgOf(G.i + 1) === pgOf(G.i) ? `${noOf(G.i + 1)}. ${esc(LV[G.i + 1].name)}` : lvTag(G.i + 1)}</small></button>` : ''}<button class="big ghost" data-act="home" data-k="home">책장 보기<kbd class="padonly">Y</kbd></button><button class="pill" data-act="redo" data-k="redo">한 번 더<kbd class="padonly">X</kbd></button></div>`, paintQuiz);
   JU.play('rubbing', { g: .34 }); JU.feel('print'); JU.slam($('ovBody').querySelector('.slip'), { from: 1.4, rot0: -4, rot: -1.5, ms: 260 });
@@ -417,13 +451,66 @@ function answer(o) {
   sync(); if (PD.on) { const b = $('ovBody').querySelector('[data-k="next"],[data-k="home"]'); if (b) PD.set(b, false, true); } else { const b = $('ovBody').querySelector('.end .big'); if (b) b.focus({ preventScroll: true }); }
 }
 
+// ---------- 통째로 찍기: 뜻만 보고 문장을 처음부터 끝까지 활자로 찍는다 ----------
+const REV = 10, KOGAP = d => d <= 1 ? '내일' : `${d}일 뒤`, mine = s => !/爲我$/.test(s), today = () => HW.today(Date.now());
+// 푼 뒤에 찍을 문장: 처음 보는 것 · 찍을 날이 된 것 · 아직 덜 익은 것(두 번을 이어 맞히기 전)
+const pressList = L => L.ask.filter(mine).filter(s => { const r = db.rv[s]; return !r || r.b < 2 || r.d <= today(); });
+// 오늘 다시 찍을 문장: 찍을 날이 된 것(오래된 것부터), 그다음 통째로 찍어 본 적이 없는 것
+function dueList() { const t = today(), a = Object.keys(db.rv).filter(s => HW.SENT[s] && db.rv[s].d <= t).sort((x, y) => db.rv[x].d - db.rv[y].d), had = new Set(Object.keys(db.rv)); LV.forEach(L => { if (db.done[L.id]) L.ask.filter(mine).forEach(s => { if (!had.has(s)) { had.add(s); a.push(s); } }); }); return a; }
+function pressOpen(o) { G.press = Object.assign({ i: -1, res: [] }, o); pressNext(); }
+function pressNext() {
+  const p = G.press; p.i++; if (p.i >= p.list.length) return pressEnd();
+  const s = p.list[p.i], b = db.rv[s] ? db.rv[s].b : -1, r = n => Math.floor(Math.random() * n);
+  Object.assign(p, { s, cs: Array.from(s), at: 0, miss: 0, here: 0, used: {}, tell: -1, over: false, opts: HW.pool(s, b >= 2 || tierNow() === 3 ? 6 : 4, r) });
+  ov('press', '<div id="press"></div>', paintPress); pressFocus(0); JU.play('paper', { g: .2, dur: .14 }); JU.feel('page');
+}
+// 찍기 전의 뜻에는 한자를 안 보인다(답의 글자가 드러난다): 한자말은 독음만 적고 밑줄을 긋는다. 다 찍으면 한자로 보여 준다
+const plain = s => esc(s).replace(/[\u3400-\u9fff]+/g, w => `<u class="kt">${Array.from(w).map(c => HW.RD[c] || c).join('')}</u>`);
+function paintPress() {
+  const p = G.press, el = $('press'); if (!el || !p) return; const info = HW.INFO[p.s], part = HW.PARTS[HW.SENT[p.s].p || (/[津汗水]/.test(p.s) ? 'b' : 'a')];
+  el.className = p.over ? (p.miss ? 'no' : 'ok') : '';
+  el.innerHTML = `<h2>${p.mode === 'win' ? '통째로 찍기' : '다시 찍기'} <small>${p.i + 1} / ${p.list.length} · ${part.ko}</small></h2><p class="pq"><span>${p.over ? annot(info[1]) : plain(info[1])}</span></p>
+    <div class="pl${p.cs.length > 7 ? ' lg' : ''}">${p.cs.map((c, i) => i < p.at || p.over ? `<span class="ty${p.over && !p.miss ? ' hit' : ''}">${cell(c, HW.RD[c])}</span>` : `<span class="slot${i === p.at ? ' now' : ''}"></span>`).join('')}</div>
+    ${p.over ? `<p class="pr">${p.miss ? (p.gave ? '한 번 더 읽고 넘어간다.' : `${p.miss}번 틀렸다.`) : '한 번에 찍었다.'} <b>${KOGAP(db.rv[p.s].d - today())}</b> 다시 나온다.</p>` : `<div class="po">${p.opts.map((o, i) => `<button class="ty${p.tell === i ? ' tell' : ''}" data-z="${i}" data-k="z${i}"${p.used[i] ? ' disabled' : ''}>${cell(o, HW.RD[o])}</button>`).join('')}</div>`}
+    <div class="row">${p.over ? `<button class="big" data-act="pressnext" data-k="pn">${p.i + 1 < p.list.length ? '다음 문장' : '마친다'}</button>` : `<button class="pill" data-act="pressgive" data-k="pg">모르겠다</button><button class="pill" data-act="close" data-k="ps">${p.mode === 'win' ? '건너뛰기' : '그만하기'}<kbd class="padonly">B</kbd></button>`}</div>`;
+}
+// 다음에 누를 자리를 짚어 둔다(컨트롤러 · 글쇠)
+function pressFocus(from) {
+  const p = G.press; if (!p) return; sync(); const all = Array.from($('ovBody').querySelectorAll(p.over ? '[data-k="pn"]' : '[data-z]')).filter(b => !b.disabled), b = all.find(e => +e.dataset.z >= from) || all[all.length - 1]; if (!b) return;
+  if (PD.on) PD.set(b, false, true); else if (p.over || document.body.classList.contains('kb')) b.focus({ preventScroll: true });
+}
+function pressTap(n) {
+  const p = G.press; if (!p || p.over || p.used[n] || G.ovId !== 'press') return; const c = p.opts[n];
+  if (c !== p.cs[p.at]) {
+    p.miss++; p.here++; if (p.here >= 2) p.tell = p.opts.findIndex((o, i) => o === p.cs[p.at] && !p.used[i]);      // 한 자리에서 두 번 틀리면 그 활자를 알려 준다
+    paintPress(); pressFocus(n); JU.play('thud', { g: .3 }); JU.feel('wrong'); const e = $('press').querySelector(`[data-z="${n}"]`); if (e) JU.shake(e, { power: 5, ms: 220 }); return;
+  }
+  p.used[n] = 1; p.at++; p.here = 0; p.tell = -1; JU.play('pluck', { f: JU.note(tone(c)), g: .22, dur: .6 }); JU.play('type', { f: 480 + tone(c) * 32, g: .22 }); JU.feel('tap');
+  if (p.at >= p.cs.length) return pressDone(); paintPress(); pressFocus(n);
+}
+function pressDone(gave) {
+  const p = G.press; if (gave) { p.gave = true; p.miss = Math.max(1, p.miss); } else p.gave = false; const clean = !p.miss; p.over = true; db.rv[p.s] = HW.mark(db.rv[p.s], clean, today()); save(); p.res.push([p.s, clean]);
+  ST.ask(Object.assign({ q: HW.INFO[p.s][1] + ' (통째로 찍기)', a: gave ? '모르겠다' : p.s }, clean ? { right: [stKey(p.s)] } : { wrong: [stKey(p.s)], shown: [stKey(p.s)] }));
+  paintPress(); pressFocus(0); if (!gave) sing(p.s); if (clean) { JU.feel('good'); const m = JU.mid($('press').querySelector('.pl')); JU.burst(m.x, m.y, { n: 18, colors: GOLD, speed: 240, life: 520, size: 3 }); } else if (gave) { JU.play('paper', { g: .2 }); JU.feel('page'); }
+}
+function pressEnd() {
+  const p = G.press; G.press = null; if (p.mode === 'win') { G.ovId = ''; $('ov').hidden = true; return p.done(); }
+  if (!p.res.length) { ST.end('quit'); $('ov').hidden = true; G.ovId = ''; return title(); }
+  const n = p.res.filter(r => r[1]).length; ST.end('clear', { points: n }); setOpts(); const left = dueList().length;
+  ov('sum', `<h2>${n === p.res.length ? '모두 한 번에 찍었다' : `${p.res.length}개 가운데 ${n}개를 한 번에`}</h2><div class="sum">${p.res.map(([s, ok]) => `<p class="mn${ok ? '' : ' no'}">${sen(s)}<span>${ok ? '맞음' : '틀림'} · ${KOGAP(db.rv[s].d - today())}</span></p>`).join('')}</div><div class="row">${left ? `<button class="big" data-act="review" data-k="more">더 찍기<small>${Math.min(REV, left)}개</small></button>` : ''}<button class="big${left ? ' ghost' : ''}" data-act="close" data-k="close">책장 보기<kbd class="padonly">B</kbd></button></div>`);
+  JU.play('gong', { f: 147, g: .3, dur: 2 }); JU.feel('print');
+}
+// 건너뛰면 남은 문장은 안 적힌다. 책장의 「다시 찍기」에 남는다
+function pressSkip() { const p = G.press; if (!p) return; p.i = p.list.length; pressEnd(); }
+function review() { if (G.S) return; const a = dueList().slice(0, REV); if (!a.length) return; JU.unlock(); ST.begin('hwalja', { mode: '다시 찍기', name: '다시 찍기', n: 1 }); pressOpen({ list: a, mode: 'review' }); }
+
 // ---------- 겹쳐 뜨는 창 ----------
 function ov(id, html, more) {
   G.ovId = id; $('ovBody').innerHTML = html; if (more) more(); $('ov').hidden = false; $('ovBody').scrollTop = 0; $('ovBox').className = id;
   JU.enter($('ovBox'), { y: 18, ms: 180, s: .98 }); sync();
   if (!PD.on && id !== 'win') { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
-function ovClose() { if ($('ov').hidden || G.ovId === 'win') return; $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 }); JU.feel('tap'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sync(); }
+function ovClose() { if ($('ov').hidden || G.ovId === 'win') return; if (G.ovId === 'press') return G.press && G.press.over ? pressNext() : pressSkip(); $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 }); JU.feel('tap'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sync(); if (!G.S) inSight(); }
 function openBook(part) {
   const turn = typeof part === 'string';                  // 문장첩 안에서 다른 부분으로 넘길 때
   if (!turn) { if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'book' ? ovClose() : undefined; } let warn = turn ? G.bookWarn || '' : '';
@@ -447,9 +534,11 @@ function openHow() {
     <li>피와 물은 <b>내가 걸을 때만</b> 한 칸씩 간다. 막혀서 못 움직이면 피도 선다. ${sen('氣行則血行')}</li>
     <li>한 글자를 두 문장이 나눠 써도 된다.</li>
     <li>심장이나 방광에 방울을 채우거나 ${rb('氣海', '기해')}에 닿으면 풀린다. 둘 다 있으면 둘 다 한다.</li>
-    <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li>${SP.length > 1 ? `
+    <li><b>보통</b>과 <b>어려움</b>에는 헷갈리는 활자가 섞여 있다. 틀린 줄을 세운 채 두면 <b>먹</b>이 한 방울 줄고, 다 마르면 처음 자리로 돌아간다. 쉬움에서는 틀려도 잃는 것이 없다.</li>
+    <li>풀고 나면 뜻만 보고 문장을 <b>통째로 찍는다</b>. 찍은 문장은 며칠 뒤 책장의 <b>다시 찍기</b>에 나온다.</li>${SP.length > 1 ? `
     <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}${LV.some(l => l.run) ? `
     <li>물빛이 도는 활자는 <b>묽은 물</b>이다. 한번 밀리면 막힐 때까지 흘러간다. 멈출 데를 보고 민다.</li>` : ''}</ol>
+    <p class="fine">난이도 <b>맞춤</b>은 혼자 푼 판이 둘 이어지면 한 단 오르고, 도움을 받거나 풀다 만 판이 둘 이어지면 한 단 내린다. 책장의 줄 번호에 붉은 테가 있으면 보통, 붉은 칸이면 어려움을 혼자 푼 줄이다.</p>
     <p class="fine"><b>훈수</b>는 세 번까지: 실마리, 놓을 자리, 풀이. 둘째부터는 도움을 받은 것으로 적히고 책장에 먹이 옅게 찍힌다. <b>문장첩</b>도 도움이다.</p>
     <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리${SP.length > 1 ? ' · 처음 화면에서 <b>[</b> <b>]</b> 책장 넘기기' : ''}. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}.</p>
@@ -462,7 +551,9 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  go: () => open(doneN() === LV.length ? 0 : nextUp()), how: openHow, book: () => openBook(), bookpart: t => openBook(t.dataset.p), quit: openQuit, close: ovClose, undo, again, hint, demo,
+  pressnext: pressNext, pressgive: () => { if (G.press && !G.press.over) pressDone(true); }, review,
+  lv() { db.lvMode = (db.lvMode + 1) % 4; save(); setOpts(); JU.play('type', { g: .3 }); JU.feel('press'); },
+  go: () => open(goTo()), how: openHow, book: () => openBook(), bookpart: t => openBook(t.dataset.p), quit: openQuit, close: ovClose, undo, again, hint, demo,
   next: () => { ST.end('clear'); open(G.i + 1); }, redo: () => { ST.end('clear'); open(G.i); }, home: () => { if (G.won) ST.end('clear'); title(); },
   sound(t) { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (t && t.closest('#ov')) t.textContent = db.sound ? '소리 켬' : '소리 끔'; if (db.sound) { JU.unlock(); JU.play('type', { g: .4 }); } if (G.S && !G.won) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
@@ -470,11 +561,12 @@ const ACT = {
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) { if (e.target === $('ov')) ovClose(); return; }
+  const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) { if (e.target === $('ov') && G.ovId !== 'press') ovClose(); return; }
   JU.unlock(); if (t.dataset.dir) return;
   if (t.dataset.lv) return open(+t.dataset.lv);
   if (t.dataset.pg) return turn(+t.dataset.pg);
   if (t.dataset.q) return answer(t.dataset.q);
+  if (t.dataset.z) return pressTap(+t.dataset.z);
   const f = ACT[t.dataset.act]; if (f) { f(t); if (t.closest('#btns') && t.blur) t.blur(); }
 });
 // 화면의 방향 단추: 누르고 있으면 이어 걷는다
@@ -548,6 +640,6 @@ function boot(d) {
   DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); if (Q.has('go')) { const k = LV.findIndex(L => L.id === Q.get('go')); if (k >= 0) open(k); }
 }
-window.HWALJA = { G, LV, SP, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, turn, paint, fit, live };
+window.HWALJA = { G, LV, SP, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, OPT, review, dueList, pressTap, sayOf, tierNow, turn, paint, fit, live };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

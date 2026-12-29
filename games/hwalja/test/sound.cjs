@@ -32,7 +32,7 @@ const OWN = ['step', 'push', 'heavy', 'pulse', 'ripple', 'gulp', 'leak', 'boil',
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(CASES).filter(k => !want.length || want.includes(k));
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1500, height: 900 } }), errs = [];
-  page.on('pageerror', e => errs.push(String(e.stack || e))); await page.goto('file://' + PAGE + '?fast=1');
+  page.on('pageerror', e => errs.push(String(e.stack || e))); await page.goto('file://' + PAGE + '?fast=1&lv=1&press=0');
   await page.evaluate(() => { document.getElementById('app').hidden = true; const c = document.createElement('canvas'); c.id = 'c'; document.body.appendChild(c); });
   const out = await measure(page, names, CASES), meta = await page.evaluate(() => { const at = []; const f = JU.feel; JU.feel = (nm, o) => at.push([nm, Math.round((o && o.at || 0) * 1000), +(o && o.k || 1).toFixed(2)]); litFeel(4); JU.feel = f; return { recs: JU.recs(), wav: Object.keys(JU_REC.wav), feel: JU.FEEL, notes: [0, 1, 4, 5, 10].map(i => JU.note(i)), dark: [2, 4].map(i => JU.note(i, true)), lit: at }; });
   fs.mkdirSync(path.resolve(__dirname, '../shots'), { recursive: true }); await page.locator('#c').screenshot({ path: path.resolve(__dirname, '../shots/sound.png') }); await b.close();
