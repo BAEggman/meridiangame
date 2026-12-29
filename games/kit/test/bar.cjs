@@ -5,9 +5,10 @@
 //  3. 패(천기패 등)는 모터 떨림을 보낸다. 듀얼센스가 그것을 받으면 떨림판이 쉬므로, 받았다고 적어 두고 다음 게임은 깨울 때까지 보통 진동으로 떤다.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), vm = require('vm'), sense = require('./sense.cjs');
 const ROOT = path.resolve(__dirname, '../../..'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg' };
-const card = fs.readFileSync(path.join(ROOT, 'cards/index.html'), 'utf8'), { books, sides } = vm.runInNewContext(card.slice(card.indexOf('const books=[\n'), card.indexOf('function artwork(')) + ';({books,sides})');
+const card = fs.readFileSync(path.join(ROOT, 'cards/index.html'), 'utf8'), subjects = vm.runInNewContext(card.slice(card.indexOf('const books=[\n'), card.indexOf('const get=id=>document.getElementById(id);\n')) + ';subjects');
 let n = 0; const bad = []; const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } }, wait = ms => new Promise(r => setTimeout(r, ms));
-const side = Object.values(sides).find(g => g.dir === 'mulle'), tile = `.pick[aria-label^="${side.title} "]`, deck = `.pick[aria-label^="${books[0].title} "]`, ON = { off: false, route: false, two: false, v: 2 };
+// 카드는 제 과목 쪽에 선다: [과목 줄, 카드]
+const spot = i => ['#tab' + (subjects.findIndex(s => s.games.includes(i)) + 1), `.pick[data-game="${i}"]`], tile = spot(102), deck = spot(0), ON = { off: false, route: false, two: false, v: 2 };
 (async () => {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), t0 = Date.now(), errs = [];
   const room = async (fake, ds) => {
@@ -16,11 +17,11 @@ const side = Object.values(sides).find(g => g.dir === 'mulle'), tile = `.pick[ar
     await ctx.route(/fonts\.g/, r => r.abort());
     const page = await ctx.newPage(); page.setDefaultTimeout(9000); page.on('pageerror', e => errs.push(String(e.stack || e).split('\n')[0]));
     await page.goto('https://games.test/none'); await page.evaluate(([f, ds]) => { for (const [k, v] of Object.entries(f)) localStorage.setItem('fake.' + k, v); if (ds) localStorage.setItem('feel.ds', JSON.stringify(ds)); }, [fake, ds || null]);
-    await page.goto('https://games.test/cards/'); await page.waitForSelector(tile);
+    await page.goto('https://games.test/cards/'); await page.waitForSelector('.pick');
     return { ctx, page };
   };
   // 컨트롤러로 연 것과 같다: 코드가 누른 것은 크롬이 누른 것으로 안 친다
-  const open = async (page, sel = tile) => { await page.evaluate(s => document.querySelector(s).click(), sel); await page.waitForFunction(() => document.querySelector('#dock iframe')); const f = page.frames().find(f => f.parentFrame() === page.mainFrame()); await f.waitForFunction(() => document.readyState === 'complete'); return f; };
+  const open = async (page, sel = tile) => { await page.evaluate(s => s.forEach(s => document.querySelector(s).click()), sel); await page.waitForFunction(() => document.querySelector('#dock iframe')); const f = page.frames().find(f => f.parentFrame() === page.mainFrame()); await f.waitForFunction(() => document.readyState === 'complete'); return f; };
   const game = async page => { const f = await open(page); await f.waitForFunction(() => window.DS && DS.st && document.querySelector('[data-act="dual"]')); await wait(200); return f; };
   const chip = page => page.evaluate(() => { const c = document.getElementById('dualChip'); return { hid: c.hidden || !c.offsetParent, text: c.textContent, ask: c.classList.contains('ask'), tip: c.title }; });
   const see = f => f.evaluate(() => ({ st: DS.st, why: DS.why, out: GR.out, hold: GR.hold, hidAsked: window.__hidAsked, woke: window.__woke.length, mem: JSON.parse(localStorage.getItem('feel.ds') || '{}') }));

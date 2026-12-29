@@ -130,9 +130,12 @@ function launcher(search='') {
   const pen=new Proxy({}, {get:()=>()=>pen});
   let frame=null;
   const el=()=>({
-    parentElement:{classList:{toggle:noop}},style:{},classList:{toggle:noop,add:noop},setAttribute:noop,
+    parentElement:{classList:{toggle:noop}},style:{},classList:{toggle:noop,add:noop,remove:noop},setAttribute:noop,
     events:{},getContext:()=>pen,focus:noop,addEventListener(k,f){this.events[k]=f},
-    querySelectorAll:()=>[],insertBefore:noop,appendChild(f){frame=f;f.events.load?.()},remove(){frame=null},
+    // Of the markup that the page writes: its buttons, each with the game it opens.
+    set innerHTML(text){this.children=(text.match(/<button[^>]*>/g)||[]).map(tag=>Object.assign(el(),{dataset:{game:/ data-game="(\d+)"/.exec(tag)?.[1]}}))},
+    children:[],dataset:{},lastChild:{before:noop},isConnected:true,getClientRects:()=>[1],scrollIntoView:noop,
+    querySelectorAll(){return this.children},insertBefore:noop,appendChild(f){frame=f;f.events.load?.()},remove(){frame=null},
     contentWindow:{document:{getElementById:()=>null},localStorage:{getItem:()=>null},addEventListener:noop,focus:noop}
   });
   const get=id=>ids[id]??=el();
@@ -146,7 +149,7 @@ function launcher(search='') {
   vm.runInNewContext(html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')),env,{timeout:5000});
   return {get,frame:()=>frame,press:code=>handlers.keydown({code,preventDefault:noop,stopPropagation:noop})};
 }
-// The first screen has no tile for this deck: its address opens it. The six decks of the top row answer to 1 to 6.
+// The first screen has no card for this deck: its address opens it. The other six are the first on the pages 1 to 6.
 const hub=launcher('?game=saam');
 assert(html.includes('id="mahjongLink" href="./saam-mahjong.html"'));
 assert.equal(hub.get('mahjongLink').hidden,false);
@@ -157,14 +160,13 @@ assert.equal(hub.get('mahjongLink').hidden,false);
 assert(hub.frame().raidUI && hub.frame().srcdoc.includes('Saam.rings.1'));
 hub.press('KeyO');assert(hub.frame().night);
 hub.press('KeyM');assert(!hub.frame());
-for(const code of ['Digit7','Digit8']) {hub.press(code);assert(!hub.frame())}
 for(let i=1;i<=6;i++) {
-  hub.press('Digit'+i);
+  hub.press('Digit'+i);assert(!hub.frame());hub.press('Enter');
   assert.equal(hub.get('mahjongLink').hidden,true);
   assert(hub.frame().raidUI && hub.frame().journal && hub.get('nightSwitch').hidden);
   hub.press('KeyM');
 }
-// 영천패 has no tile either.
+// 영천패 has no card either.
 const spring=launcher('?game=yeongcheon');
 assert.equal(spring.get('mahjongLink').hidden,true);
 assert(spring.frame().raidUI && spring.frame().journal && spring.get('nightSwitch').hidden && spring.frame().srcdoc.includes('Yeongcheon.spring.1'));

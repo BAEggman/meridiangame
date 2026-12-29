@@ -23,7 +23,7 @@ for(const [value,level] of [[null,NEW],['',NEW],['9.9.9',NEW],['2.10.0',NEW],['2
 // The numbers that cards/VERSIONS.md gives. The rest of this file reads them from HS.
 same(HS,{...RS,goal:[1,1,1,1,1,1],life:.5});
 assert.throws(()=>herbRules(raw[DECK],DECK),/Unrecognized rest rule/);
-assert(html.includes('<title>한의학 게임 2.10.0</title>')&&html.includes("text('기록판  2.10.0'")&&html.includes("version:'2.10.0'"));
+assert(html.includes('<title>한의학 게임 2.10.0</title>')&&html.includes("version:'2.10.0'"));
 
 const noop=()=>{};
 const cutoff='resize();paint();requestAnimationFrame(frame)';

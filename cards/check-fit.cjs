@@ -20,7 +20,7 @@ for(const [value,level] of [[null,ruleSets.length-1],['',ruleSets.length-1],['9.
 assert.throws(()=>fitRules(recallRules(raw[0],0),0),/Unrecognized fit rule/);
 // The hub: the play log keeps the pack and the multiplier of every gate, and seeds the decks when it opens.
 assert(html.includes("rules:window.frameElement.rules||'',recallV:1,pack:activePack,fit:+g.fit||0},"));
-assert(html.includes('playStore.all().then(rows=>fitAdopt(rows,localStorage)).catch(()=>{});'));
+assert(html.includes('const past=playStore.all();\npast.then(rows=>fitAdopt(rows,localStorage)).catch(()=>{});'));
 assert.equal(fitKey,'hanui.fit.v1');
 
 // 1. The step after a run.
