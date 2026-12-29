@@ -55,4 +55,5 @@
 
 - `node test/core.test.cjs` 규칙(3초) · `node test/sim.cjs [단] [사람 수]` 난이도(`PHONE=1` 휴대폰)
 - `node test/ui.cjs [keys pad cue pills look dual real]` 화면. `look` 은 `SIZE=0,3,6` 처럼 창을 나눠 셋을 같이 돌리면 30초쯤이다.
+- `node test/sound.cjs` 소리마다 크기 · 길이 · 떨림을 재어 찢어지거나 너무 작은 것을 잡는다.
 - `?fast=1` 로 열면 소리 · 떨림 · 움직임이 없고 단지도 컨트롤러도 스스로 돌지 않는다. 검사에서는 `HWANYAK.tick(초)` · `HWANYAK.stick()` · `PD.step(때)` 를 직접 부른다.
