@@ -21,30 +21,31 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   page.on('pageerror', e => errs.push('uncaught: ' + (e.stack || e)));
 
   // ---------- 천기 물레: 한 해를 맞게, 다음 해는 표를 보고 틀리게, 그리고 그만둔다 ----------
-  await page.addInitScript(() => { if (location.pathname.includes('/games/mulle/') && !localStorage.getItem('mulle.v1')) localStorage.setItem('mulle.v1', JSON.stringify({ v: 1, runs: 0, wins: 0, best: 0, sound: false, seen: true })); });
+  await page.addInitScript(() => { if (location.pathname.includes('/games/mulle/') && !localStorage.getItem('mulle.v1')) localStorage.setItem('mulle.v1', JSON.stringify({ v: 1, runs: 0, wins: 0, best: 0, sound: false, seen: true, seen3: true })); });
   await page.goto(base + '/games/mulle/index.html?fast=1');
   ok(await page.evaluate(() => ST.ready.then(() => ST.on())), '게임 쪽에서 저장 자리가 열린다');
-  const st = () => page.evaluate(() => { const { G } = window.__ml, Y = G.R.Y; return { phase: G.phase, d: Y.y.d, u: Y.y.u, yang: Y.y.yang, id: Y.y.id, tf: !!Y.y.tf, sh: !!Y.y.sh, dc: Y.y.co === '同天符', ds: Y.y.co === '同歲會' }; });
+  const st = () => page.evaluate(() => { const { G } = window.__ml, Y = G.R.Y; return { phase: G.phase, d: Y.y.d, e: window.__ml.D.branches[Y.y.b].el, u: Y.y.u, yang: Y.y.yang, id: Y.y.id, tf: !!Y.y.tf, sh: !!Y.y.sh, dc: Y.y.co === '同天符', ds: Y.y.co === '同歲會' }; });
   const phase = p => page.waitForFunction(p => window.__ml.G.phase === p, p, { timeout: 8000 });
   const aim = (k, i) => page.evaluate(([k, i]) => { const w = window.__ml.W[k]; w.ease = null; w.th = window.__ml.ML.angleAt(w.th, i, w.n); }, [k, i]);
   await page.click('[data-act="start"]'); await phase('spin'); await page.evaluate(() => window.__ml.hold(true));
   ok(await page.evaluate(() => ST.peek() && ST.peek().events.length === 0) && (await page.evaluate(() => ST.all())).length === 0, '아무것도 하지 않은 판은 아직 저장되지 않는다');
   let s = await st(); const year1 = s.id;
-  await aim('A', s.d); await page.keyboard.press('KeyF'); await aim('B', s.u); await page.keyboard.press('KeyJ'); await phase('call');
+  const turn = async (d, e, u) => { await aim('A', d); await page.keyboard.press('KeyF'); await aim('C', e); await page.keyboard.press('Space'); await aim('B', u); await page.keyboard.press('KeyJ'); };
+  await turn(s.d, s.e, s.u); await phase('call');
   await page.keyboard.press(s.yang ? 'Digit1' : 'Digit2');
   for (const [k, key] of [['tf', 'KeyQ'], ['sh', 'KeyW'], ['dc', 'KeyE'], ['ds', 'KeyR']]) if (s[k]) await page.keyboard.press(key);
   await page.keyboard.press('Enter'); await phase('done');
   await page.evaluate(() => window.__ml.hold(false)); await page.keyboard.press('Enter'); await phase('spin'); await page.evaluate(() => window.__ml.hold(true));
   s = await st();
   await page.keyboard.press('KeyH'); await page.keyboard.press('Escape');                   // 표를 봤다
-  await aim('A', (s.d + 1) % 5); await page.keyboard.press('KeyF'); await aim('B', s.u); await page.keyboard.press('KeyJ');
+  await turn((s.d + 1) % 5, s.e, s.u);
   await page.waitForFunction(() => ['call', 'done'].includes(window.__ml.G.phase), null, { timeout: 8000 });
   await page.evaluate(() => { window.__ml.hold(false); document.querySelector('[data-act="quit"]').click(); });
   const rows = await page.evaluate(() => ST.all());
   ok(rows.length === 1 && rows[0].side === 'mulle' && rows[0].i === 102 && rows[0].outcome === 'quit', '한 판이 「그만둠」으로 저장된다');
   const ev = rows[0] ? rows[0].events : [], quiz = ev.filter(e => e.kind === 'quiz');
-  ok(quiz.length === 3 && quiz[0].direct.length === 2 && quiz[1].direct.length === 2 && !quiz[0].hint, '첫 해: 물레 둘과 외침 둘이 혼자 맞힌 것으로');
-  ok(quiz[2] && quiz[2].hint && quiz[2].errors.length === 1 && quiz[2].help.length === 1 && quiz[2].direct.length === 0, '둘째 해: 표를 본 뒤라 도움으로, 틀린 물레는 틀림으로');
+  ok(quiz.length === 3 && quiz[0].direct.length === 3 && quiz[1].direct.length === 2 && !quiz[0].hint, '첫 해: 물레 셋과 외침 둘이 혼자 맞힌 것으로');
+  ok(quiz[2] && quiz[2].hint && quiz[2].errors.length === 1 && quiz[2].help.length === 2 && quiz[2].direct.length === 0, '둘째 해: 표를 본 뒤라 도움으로, 틀린 물레는 틀림으로');
   ok(ev.some(e => e.kind === 'hint' && e.source === '표'), '표를 본 것이 남는다');
   ok(rows[0] && Object.keys(rows[0].dict).length >= 5 && Object.values(rows[0].dict).every(v => /→/.test(v)), '기록마다 읽을 수 있는 글이 붙는다: ' + (rows[0] ? Object.values(rows[0].dict).slice(0, 2).join(' / ') : ''));
 
