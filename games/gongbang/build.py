@@ -2,7 +2,7 @@
 """운기 공방 — 한 파일로 묶기.
   python3 -I build.py --site  →  index.html       (사이트에 올라가는 것)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
-src/index.tpl.html 의 네 자리에 style.css · 소리 · 떨림 · 컨트롤러 · 통계 틀 · 규칙(core.js + levels.js + sols.js) · 화면(art.js + app.js)을 그대로 넣는다."""
+src/index.tpl.html 의 네 자리에 style.css · 소리 · 떨림 · 컨트롤러 · 통계 틀 · 규칙(core.js + levels.js + sols.js + help.js) · 화면(art.js + app.js)을 그대로 넣는다."""
 import os, runpy, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ LOW = (760, 475)        # 이만큼은 되는 창에서는 통째로 줄인다. 
 
 tpl = rd('src/index.tpl.html')
 kit = '\n'.join(rd('../kit/' + f) for f in ['sounds.js', 'grain.js', 'feel.js', 'juice.js', 'pad.js', 'dual.js', 'stats.js', 'hanja.js'])
-parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': '\n'.join(rd('src/' + f) for f in ['core.js', 'levels.js', 'sols.js']), '/*{{APP}}*/': rd('src/art.js') + '\n' + rd('src/app.js')}
+parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{KIT}}*/': kit, '/*{{CORE}}*/': '\n'.join(rd('src/' + f) for f in ['core.js', 'levels.js', 'sols.js', 'help.js']), '/*{{APP}}*/': rd('src/art.js') + '\n' + rd('src/app.js')}
 for k, v in parts.items():
     if tpl.count(k) != 1:
         sys.exit('자리 표시가 하나가 아님: ' + k)

@@ -3,7 +3,7 @@
 //  2. 본보기 기계: 주문 스물둘과 해마다 주문 45해가 그 주문에서 쓸 수 있는 부품만으로 끝까지 풀린다. 되풀이해도 어긋나지 않는다.
 //  3. 틀 · 팔의 규칙과, 멈춰야 할 때 멈추는가.
 const assert = require('assert'), path = require('path'), vm = require('vm'), fs = require('fs');
-for (const f of ['core', 'levels', 'sols']) require('../src/' + f + '.js');
+for (const f of ['core', 'levels', 'sols', 'help']) require('../src/' + f + '.js');
 let n = 0; const ok = (c, m) => { n++; assert(c, m); }, eq = (a, b, m) => { n++; assert.deepStrictEqual(a, b, m); };
 
 // ---------- 1. 표 ----------
@@ -47,4 +47,23 @@ ok(wreck('g<<d>>').won, '첫 주문의 길잡이대로 하면 풀린다'); ok(!w
 { const L = LV.find(l => l.id === 'a3'), P = SOL.a3.map(p => p.t === 'well' && p.w === 's6' ? { ...p, w: 's7' } : p), S = GB.run(L, build(P)); eq(S.fail && S.fail.wrong, 'he', '乙과 辛은 合하지 않는다'); }
 { const L = LV.find(l => l.id === 'c1'), P = SOL.c1.map(p => p.t === 'well' && p.w === 'b8' ? { ...p, w: 'b5' } : p), S = GB.run(L, build(P)); eq(S.fail && S.fail.wrong, 'dui', '寅과 巳는 마주 보지 않는다'); }
 { const y = yearLevel([0, 0]), S = GB.run(y, build(PLATE('s5', 's0', 'b0', 'b6'))); eq(S.fail && S.fail.wrong, 'goal', '年 칸에 짝을 놓으면 太過 · 不及이 뒤집힌다'); }
+// ---------- 4. 힌트 ----------
+// 빈 판에서 힌트가 시키는 대로만(누르기 하나하나 · 「대신 하기」만) 해서 모든 주문과 45해가 풀린다. 부품을 흩어 놓은 판에서도 풀린다
+const press = (L, pl, st, k, uid) => {      // 화면의 단추 하나를 누른 것과 같은 일
+  const p = st.parts.find(x => x.id === st.sel), h = st.hold;
+  if (k[0] === 'i') { const t = Object.keys(GB.PART).sort((a, b) => b.length - a.length).find(t => k.slice(1).startsWith(t)), w = k.slice(1 + t.length) || undefined; if (t === 'well' && p && p.t === 'well') { p.w = w; return; } st.hold = { t, w, rot: 0, len: 1, prog: GB.isArm(t) ? '' : undefined }; st.sel = 0; }
+  else if (k === 'bturn') { const o = h || p; o.rot = ((o.rot || 0) + 1) % 6; } else if (k === 'blen') { const o = h || p; o.len = (o.len || 1) % 3 + 1; } else if (k === 'bun') st.hold = null; else if (k === 'bdrop') { st.parts.splice(st.parts.indexOf(p), 1); st.sel = 0; }
+  else if (k[0] === 'h') { const [q, r] = k.slice(1).split(',').map(Number); if (h) { const x = { ...h, q, r, id: uid() }; ok(GB.fits(x, st.parts, L), L.id + ' 힌트가 못 놓을 칸을 가리킨다 ' + k); st.parts.push(x); st.sel = x.t === 'well' ? 0 : x.id; st.hold = null; if (GB.isArm(x.t)) st.cur = { arm: x.id, c: 0 }; } else st.sel = st.parts.find(x => x.q === q && x.r === r).id; }
+  else if (k[0] === 't') { const [id, c] = k.slice(1).split('_').map(Number); st.cur = { arm: id, c }; st.sel = id; } else { const a = st.parts.find(x => x.id === st.cur.arm), s = [...(a.prog || '').padEnd(st.cur.c, '.')]; s[st.cur.c++] = k[1]; a.prog = GB.prog({ prog: s.join('') }); st.sel = a.id; }
+};
+for (const L of [...LV, ...YEARS.map(yearLevel)]) {
+  const ref = L.year ? PLATE('s' + L.year[0], 's' + (L.year[0] + 5) % 10, 'b' + L.year[1], 'b' + (L.year[1] + 6) % 12) : SOL[L.id], pl = HELP.plan(L, ref), m = L.id + (L.year || '');
+  ok(pl.groups.every(g => g.li.length && !/undefined|null|빈 칸|구슬을 집어 나릅/.test(g.li.join())), m + ' 힌트 글');
+  for (const way of ['press', 'do', 'mess']) {
+    let u = 1000; const uid = () => ++u, st = { parts: L.year ? build(ref).map(p => p.t === 'well' ? { ...p, w: '' } : p) : (L.lock || []).map(p => ({ ...p, id: uid() })), hold: null, sel: 0, cur: { arm: 0, c: 0 } };
+    if (way === 'mess') { if (!L.year) st.parts = build(ref).map((p, i) => ({ ...p, id: uid(), ...(i === 1 ? { q: -6, r: 5 } : {}), rot: ((p.rot || 0) + (GB.isArm(p.t) ? 1 : 0)) % 6, prog: p.prog && p.prog.replace('d', '>') + '>g' })); }
+    let k = 0; for (; k < 900; k++) { const s = HELP.next(L, pl, st.parts, st); if (s.k === 'play') break; if (way === 'do') st.cur = HELP.apply(pl, st.parts, s.do, uid) || st.cur; else press(L, pl, st, s.k, uid); }
+    ok(k < 900 && GB.run(L, st.parts).won, m + ' 힌트대로 하면 풀린다: ' + way + ' ' + k); ok(HELP.done(pl, st.parts, L).every(Boolean), m + ' 다 했음');
+  }
+}
 console.log(`core ok · 확인 ${n}개`);

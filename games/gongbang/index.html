@@ -63,13 +63,16 @@ h1, h2, h3 { font-family: var(--f-han); font-weight: 900; margin: 0; }
 #pal { grid-area: pal; display: flex; gap: calc(4 * var(--u)); min-width: 0; } #pal .gap { width: calc(6 * var(--u)); }
 .cmd { flex: 1 1 0; min-width: 0; height: calc(46 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--pan2); border: calc(1.5 * var(--u)) solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(10.5 * var(--u)); font-weight: 700; line-height: 1.15; } .cmd svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); } .cmd.ed { flex: .7 1 0; background: #3a3023; border-color: #6d5a3c; font-size: calc(12 * var(--u)); } .cmd:not(:disabled):hover { filter: brightness(1.2); }
 .c-0 { --k: #2f8f63; } .c-1 { --k: #b9782a; } .c-2, .c-3 { --k: #b53b2b; } .c-4, .c-5 { --k: #7a4fb0; } .c-6, .c-7 { --k: #2b7597; } .c-8 { --k: #475a5e; } .cmd[class*='c-'] { background: var(--k); border-color: #ffffff38; }
+.btn.hot { background: linear-gradient(#f0cd72, #d9a035); color: #2a1a05; border-color: #ffe39a; font-weight: 900; }
+#bar .gd small { display: block; font-size: calc(12.5 * var(--u)); font-weight: 600; color: var(--ink); } #bar .nn { font-style: normal; font-size: calc(12 * var(--u)); color: var(--mut); margin-right: calc(7 * var(--u)); } #bar .mut { color: var(--mut); font-size: calc(12 * var(--u)); } #bar .tell { display: flex; gap: calc(16 * var(--u)); flex-wrap: wrap; justify-content: center; } #bar .tl b { color: var(--gold); }
+.v-help .row.end { position: sticky; bottom: calc(-18 * var(--u)); margin: calc(12 * var(--u)) calc(-24 * var(--u)) 0; padding: calc(10 * var(--u)) calc(24 * var(--u)) calc(12 * var(--u)); background: #17363e; border-top: calc(1 * var(--u)) solid var(--line); } .v-help h3 { margin: calc(10 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(14 * var(--u)); color: var(--gold); } .plan { margin: 0; padding-left: calc(24 * var(--u)); display: grid; gap: calc(5 * var(--u)); font-size: calc(13.5 * var(--u)); line-height: 1.35; } .plan > li { padding: calc(5 * var(--u)) calc(9 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(0, 0, 0, .2); } .plan > li.now { outline: calc(2 * var(--u)) solid var(--gold); } .plan > li.ok { opacity: .72; } .plan em { font-style: normal; font-size: calc(11.5 * var(--u)); color: #8ff0d0; margin-left: calc(8 * var(--u)); } .plan ul { margin: calc(2 * var(--u)) 0 0; padding-left: calc(16 * var(--u)); } .plan ::marker { color: var(--gold); }
 .glow { animation: glow 1s infinite; box-shadow: 0 0 0 calc(3 * var(--u)) var(--gold), 0 0 calc(16 * var(--u)) var(--gold) !important; } @keyframes glow { 50% { filter: brightness(1.4); } }
 #tape { grid-area: tape; overflow: auto; background: #0a1a2099; border: calc(1.5 * var(--u)) solid var(--line); border-radius: calc(8 * var(--u)); padding: 0 calc(4 * var(--u)) calc(4 * var(--u)); min-width: 0; position: relative; } .line { display: flex; gap: calc(2 * var(--u)); width: max-content; margin-top: calc(2 * var(--u)); } .line.hd { position: sticky; top: 0; background: #10272e; z-index: 5; margin: 0; } .line.hd i { width: calc(25 * var(--u)); flex: none; text-align: center; font: 700 calc(10 * var(--u))/calc(15 * var(--u)) var(--f-body); color: var(--mut); height: calc(15 * var(--u)); border-radius: calc(3 * var(--u)); } .line .lab { width: calc(28 * var(--u)) !important; flex: none; font-size: calc(15 * var(--u)); font-weight: 900; color: var(--gold); position: sticky; left: 0; background: #10272e; z-index: 4; }
 .tc { width: calc(25 * var(--u)); height: calc(25 * var(--u)); flex: none; border-radius: calc(5 * var(--u)); background: #ffffff10; display: grid; place-items: center; } .tc svg { width: calc(19 * var(--u)); height: calc(19 * var(--u)); } .tc[class*='c-'] { background: var(--k); } .tc.off { opacity: .55; } .line.on .tc { background-color: #ffffff20; } .line.on .tc[class*='c-'] { background: var(--k); } .tc.cur { box-shadow: 0 0 0 calc(2 * var(--u)) var(--gold); opacity: 1; } .nowc { box-shadow: 0 0 0 calc(2 * var(--u)) #fff !important; filter: brightness(1.35); } .line.hd i.nowc { background: var(--gold); color: #000; box-shadow: none !important; }
 .none { color: var(--mut); text-align: center; margin: calc(24 * var(--u)) 0; }
 
 /* 창 */
-#ov { position: fixed; inset: 0; background: #040d11c0; display: grid; place-items: center; z-index: 50; padding: calc(14 * var(--u)); } #ovBox { width: min(calc(620 * var(--u)), 100%); max-height: 100%; display: flex; background: linear-gradient(#214a50, #15323a); border: calc(2 * var(--u)) solid var(--gold); border-radius: calc(14 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) #000a; } #ovBody { padding: calc(18 * var(--u)) calc(24 * var(--u)); overflow: auto; width: 100%; } #ovBody h2 { font-size: calc(23 * var(--u)); line-height: 1.3; } #ovBody h3 { font-size: calc(15 * var(--u)); margin: calc(12 * var(--u)) 0 calc(4 * var(--u)); color: var(--gold); } .over { margin: 0; color: var(--gold); font-weight: 700; } .lead2 { font-size: calc(15.5 * var(--u)); margin: calc(8 * var(--u)) 0; }
+#ov { position: fixed; inset: 0; background: #040d11c0; display: grid; place-items: center; z-index: 50; padding: calc(14 * var(--u)); } #ovBox { width: min(calc(620 * var(--u)), 100%); max-height: calc(100vh - calc(28 * var(--u))); max-height: calc(100dvh - calc(28 * var(--u))); display: flex; background: linear-gradient(#214a50, #15323a); border: calc(2 * var(--u)) solid var(--gold); border-radius: calc(14 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) #000a; } #ovBody { padding: calc(18 * var(--u)) calc(24 * var(--u)); overflow: auto; width: 100%; } #ovBody h2 { font-size: calc(23 * var(--u)); line-height: 1.3; } #ovBody h3 { font-size: calc(15 * var(--u)); margin: calc(12 * var(--u)) 0 calc(4 * var(--u)); color: var(--gold); } .over { margin: 0; color: var(--gold); font-weight: 700; } .lead2 { font-size: calc(15.5 * var(--u)); margin: calc(8 * var(--u)) 0; }
 .steps, .why { margin: calc(8 * var(--u)) 0; padding-left: calc(22 * var(--u)); display: grid; gap: calc(6 * var(--u)); } .why { padding-left: calc(18 * var(--u)); font-size: calc(15 * var(--u)); } .steps b, .why > li > b { color: var(--gold); }
 .score { list-style: none; margin: calc(12 * var(--u)) 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(10 * var(--u)); } .score li { position: relative; background: #0a1a2088; border-radius: calc(10 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)); display: flex; flex-direction: column; } .score b { font-size: calc(27 * var(--u)); font-weight: 900; line-height: 1.15; } .score small { font-size: calc(13 * var(--u)); margin-left: calc(2 * var(--u)); } .score em { font-style: normal; font-size: calc(11.5 * var(--u)); color: var(--mut); } .score .seal { position: absolute; right: calc(8 * var(--u)); top: calc(8 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: calc(6 * var(--u)); border: calc(1.5 * var(--u)) dashed #ffffff40; display: grid; place-items: center; font: 900 calc(19 * var(--u)) var(--f-han); } .score .ok .seal { background: var(--red); border: 0; color: #fff3df; transform: rotate(-6deg); }
 .ju-float { font-weight: 900; }
@@ -104,9 +107,9 @@ h1, h2, h3 { font-family: var(--f-han); font-weight: 900; margin: 0; }
   <section id="scrGame" hidden>
     <header id="hud">
       <div id="what"></div><span class="sp"></span>
+      <button class="btn hot" data-act="help" data-k="help">힌트<kbd class="padonly">+</kbd></button>
       <button class="btn" data-act="hint" data-k="hint">귀띔</button>
       <button class="btn" data-act="peek" data-k="peek">풀이</button>
-      <button class="btn" data-act="ref" data-k="ref">본보기 기계</button>
       <button class="btn" data-act="undo" data-k="undo">무르기<kbd class="padonly">L</kbd></button>
       <button class="btn" data-act="howg" data-k="howg">놀이법<kbd class="padonly">−</kbd></button>
       <button class="btn" data-act="quit" data-k="quit">그만</button>
@@ -1453,6 +1456,87 @@ const ST = (() => {
   root.SOL = SOL; root.PLATE = PLATE;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* 운기 공방 — 힌트. 본보기 기계(sols.js)를 사람이 읽는 순서로 풀어 적고(HELP.plan), 지금 판에서 다음에 할 일 하나를 찾는다(HELP.next).
+   화면 없이 node 로도 돈다: test/core.test.cjs 가 이 순서만 따라 해서 모든 주문이 풀리는지 본다. */
+(function (root) {
+  'use strict';
+  const { PART, CMD, isArm, prog } = GB, NO = [...'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'];
+  const jong = s => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c % 28 > 0; }, J = (k, a, b) => QI.name(k).h + (jong(QI.name(k).k) ? a : b);
+  const PLACE = { he: ['合 틀의 年 칸', '合 틀의 짝 칸'], ping: ['平 틀의 平 칸', '平 틀의 氣 칸'], dui: 0, sheng: 0, zhuan: 0, bond: '잇는 틀', bond3: '셋 잇는 틀', goal: '제단', well: '재료 자리' };
+  const rank = p => p.t === 'well' ? 0 : p.t === 'goal' ? 2 : isArm(p.t) ? 3 : 1, name = t => t === 'he' ? '合 틀' : (PART[t].h && !PART[t].n.includes(PART[t].h) && !/bond/.test(t) ? PART[t].h + ' ' : '') + PART[t].n;
+  const wide = (t, L) => isArm(t) || (t === 'goal' ? L.goal.cells : PART[t].cells).length > 1, cmdAt = (s, k) => s[k] || '.';
+
+  // 팔의 줄을 「집어서 놓기까지」와 「돌아가기」로 끊고, 한 번 돌려 보아 무엇을 어디로 나르는지 적는다
+  function plan(L, ref) {
+    const parts = ref.map((p, i) => Object.assign({}, p, { id: i + 1 })).sort((a, b) => rank(a) - rank(b)), S = new GB.Sim(L, parts), P = S.P;
+    const arms = S.arms.map((m, i) => { const s = m.prog, segs = [], at = []; let seg = null; const first = s.indexOf('g');
+      for (let j = 0; j < P; j++) { const k = (first + j) % P, c = cmdAt(s, k); if (c === 'g') segs.push(seg = { carry: true, from: k, ks: [] }); else if (c !== '.' && !seg.carry && seg.ks.length === 0) seg.from = k; at[k] = seg; seg.ks.push(k); seg.to = k; if (c === 'd') segs.push(seg = { carry: false, from: k + 1, ks: [] }); }
+      return { p: m.p, no: NO[i], s, segs: segs.filter(g => g.ks.some(k => cmdAt(s, k) !== '.')), at }; });
+    for (let t = 0; t < P * 4 && !S.won && !S.fail; t++) {
+      const k = t % P, was = new Map([...S.beads.values()].map(b => [b.id, { ...b }])), before = S.arms.map(m => ({ ...m.hold })); const ev = S.step();
+      S.arms.forEach((m, i) => { const A = arms[i], c = cmdAt(A.s, k), g = A.at[k]; if (!g || !g.carry) return;
+        if (c === 'g' && !g.bead) { const id = Object.values(m.hold)[0]; if (id) { g.bead = was.get(id).k; g.id = id; g.via = {}; g.spin = 0; } }
+        if (g.id && !g.end) { if (c === '(' || c === ')') g.spin++; for (const e of ev) if (e.id === g.id && ['sheng', 'zhuan', 'ping'].includes(e.t)) g.via[e.t] = (g.via[e.t] || 0) + 1; }
+        if (c === 'd' && g.id && !g.end) { const id = Object.values(before[i])[0], b = was.get(id); if (b && id === g.id) { g.end = b.k; const o = S.parts.find(p => p.cs.some(x => x[0] === b.q && x[1] === b.r) && !isArm(p.t)); g.place = o ? spot(o, b) : '빈 칸'; } } });
+    }
+    // 놓을 때 이어져 있었는지는 제단에 놓는 팔이면 주문의 꼴로 안다
+    for (const A of arms) for (const g of A.segs) g.say = tell(g, L, A);
+    return { parts, arms, groups: groups(L, parts, arms) };
+  }
+  function spot(p, b) { const i = p.cs.findIndex(c => c[0] === b.q && c[1] === b.r), x = PLACE[p.t]; return Array.isArray(x) ? x[i] || name(p.t) : x || name(p.t); }
+  function tell(g, L, A) {
+    if (!g.carry) return g === A.segs.filter(x => !x.carry).pop() ? '처음 자리로 돌아옵니다. 그래야 되풀이됩니다' : '다음 구슬을 집으러 돌아갑니다';
+    if (!g.bead) return '구슬을 집어 나릅니다'; const via = Object.entries(g.via).map(([t, n]) => `${name(t)}${n > 1 ? `을 ${n}번` : '을'} 지나 ${J(g.end, '이', '가')} 됩니다`).join(', ');
+    const lump = g.place === '제단' && L.goal.cells.length > 1; if (g.spin) return `${J(g.bead, '을', '를')} 집은 채 제자리에서 ${g.spin}번 돌려, 옆에 구슬이 하나씩 붙게 합니다. 다 붙으면 제단에 놓습니다`;
+    return lump ? '이어진 덩이를 집어 제단에 놓습니다' : `${J(g.bead, '을', '를')} 집어 ${via ? via + '. ' : ''}${g.place || '빈 칸'}에 놓습니다`;
+  }
+  function groups(L, parts, arms) {
+    const ws = parts.filter(p => p.t === 'well'), ts = parts.filter(p => rank(p) === 1), kinds = [...new Set(ts.map(p => p.t))], out = [{ n: '재료 놓기', li: [ws.map(p => QI.name(p.w).h).join(' · ')], has: ws }];
+    if (ts.length) out.push({ n: '틀 놓기', li: kinds.map(t => { const n = ts.filter(p => p.t === t).length; return `${name(t)}${n > 1 ? ` ${n}개` : ''}: ${PART[t].say}`; }), has: ts });
+    out.push({ n: '제단 놓기', li: ['다 된 구슬을 받을 자리'], has: parts.filter(p => p.t === 'goal') });
+    for (const A of arms) out.push({ n: `${A.no} 팔 놓고 할 일 적기`, li: A.segs.filter(g => g.carry).map(g => g.say).filter((s, i, a) => a.indexOf(s) === i), has: [A.p], arm: A });
+    return out;
+  }
+  const same = (a, b) => a.t === b.t && a.q === b.q && a.r === b.r;
+  // 틀린 칸이 처음 나오는 자리(없으면 -1)
+  const diff = (a, b) => { a = a || ''; b = b || ''; for (let k = 0; k < Math.max(a.length, b.length); k++) if (cmdAt(a, k) !== cmdAt(b, k)) return k; return -1; };
+  const okPart = (p, r, L) => (p.w || '') === (r.w || '') && (!wide(r.t, L) || (p.rot || 0) === (r.rot || 0)) && (!isArm(r.t) || (p.len || 1) === (r.len || 1));
+  // 지금 판에서 다음에 할 일. ui = { hold, sel, cur }. k 는 누를 단추, s 는 할 말, do 는 「대신 하기」가 할 일
+  function next(L, pl, parts, ui) {
+    const h = ui.hold, stray = parts.find(p => !pl.parts.some(r => same(p, r))), G = pl.groups, gi = r => G.findIndex(g => g.has.includes(r) || g.arm && g.arm.p.id === r.id);
+    if (stray) return h ? { k: 'bun', s: '든 것을 먼저 내려놓으세요', do: { t: 'stray' }, g: -1 } : ui.sel === stray.id ? { k: 'bdrop', s: '이 풀이에 없는 부품입니다. 치우세요', do: { t: 'stray' }, g: -1 } : { k: `h${stray.q},${stray.r}`, s: '이 풀이에 없는 부품입니다. 눌러서 고르세요', do: { t: 'stray' }, g: -1 };
+    for (const r of pl.parts) {
+      const p = parts.find(x => same(x, r)), nm = r.t === 'well' ? QI.name(r.w).h : name(r.t), g = gi(r), base = { g, r }, set = { t: 'part', r }, obj = r.t === 'well' ? J(r.w, '을', '를') : nm + (jong(nm) ? '을' : '를');
+      if (!p) {
+        if (!h || h.id || h.t !== r.t || (h.w || '') !== (r.w || '')) return { ...base, k: 'i' + r.t + (r.w || ''), s: `오른쪽에서 ${obj} 고르세요`, do: set };
+        if (wide(r.t, L) && (h.rot || 0) !== (r.rot || 0)) return { ...base, k: 'bturn', s: `「돌리기」를 ${GB.mod((r.rot || 0) - (h.rot || 0), 6)}번 눌러 방향을 맞추세요`, do: set };
+        if (isArm(r.t) && (h.len || 1) !== (r.len || 1)) return { ...base, k: 'blen', s: `길이를 ${r.len || 1}로 맞추세요`, do: set };
+        return { ...base, k: `h${r.q},${r.r}`, s: `빛나는 칸에 ${obj} 놓으세요`, do: set };
+      }
+      if (!okPart(p, r, L)) {
+        const cell = { ...base, k: h ? 'bun' : `h${r.q},${r.r}`, s: h ? '든 것을 먼저 내려놓으세요' : p.t === 'well' ? '재료가 다릅니다. 눌러서 고르세요' : `${nm}의 방향이 다릅니다. 눌러서 고르세요`, do: set }; if (h || ui.sel !== p.id) return cell;
+        if ((p.w || '') !== (r.w || '')) return { ...base, k: 'iwell' + r.w, s: `오른쪽에서 ${J(r.w, '을', '를')} 눌러 끼우세요`, do: set, swap: true };
+        if ((p.len || 1) !== (r.len || 1)) return { ...base, k: 'blen', s: `길이를 ${r.len || 1}로 맞추세요`, do: set }; return { ...base, k: 'bturn', s: '방향이 맞을 때까지 돌리세요', do: set };
+      }
+      if (isArm(r.t)) {
+        const k = diff(prog(p), prog(r)); if (k < 0) continue; const A = pl.arms.find(a => a.p.id === r.id), c = cmdAt(prog(r), k), seg = A.at[k], act = { t: 'prog', r, seg, k }, why = seg && c !== '.' ? seg.say : '';
+        if (ui.cur.arm !== p.id || ui.cur.c !== k) return { g, seg, k: `t${p.id}_${k}`, s: `${A.no} 줄의 ${k + 1}박 칸을 누르세요`, why, do: act, col: k };
+        return { g, seg, k: 'c' + c, s: `「${CMD[c].n}」`, why, do: act, col: k };
+      }
+    }
+    return { k: 'play', s: '다 되었습니다. 「돌리기」를 누르세요', do: { t: 'play' }, g: G.length };
+  }
+  // 「대신 하기」: 부품 하나, 또는 팔의 일 한 토막을 통째로. parts 를 바꾸고 적는 칸을 돌려준다
+  function apply(pl, parts, d, uid) {
+    if (d.t === 'stray') { for (let i = parts.length; i--;) if (!pl.parts.some(r => same(parts[i], r))) parts.splice(i, 1); return null; }
+    if (d.t === 'part') { let p = parts.find(x => same(x, d.r)); const { prog: x, id, cs, ...rest } = d.r; if (p) Object.assign(p, rest); else parts.push(p = Object.assign(rest, { id: uid() }, isArm(d.r.t) ? { prog: '' } : {})); return isArm(p.t) ? { arm: p.id, c: diff(prog(p), prog(d.r)) < 0 ? 0 : diff(prog(p), prog(d.r)) } : null; }
+    if (d.t === 'prog') { const p = parts.find(x => same(x, d.r)), want = prog(d.r), a = [...(p.prog || '')]; let k = d.k; for (;;) { while (a.length <= k) a.push('.'); a[k] = cmdAt(want, k); const n = diff(a.join(''), want); if (n < 0 || !d.seg || !d.seg.ks.includes(n) || n < k) break; k = n; } p.prog = prog({ prog: a.join('') }); return { arm: p.id, c: k + 1 }; }
+    return null;
+  }
+  const done = (pl, parts, L) => pl.groups.map(g => g.has.every(r => { const p = parts.find(x => same(x, r)); return p && okPart(p, r, L) && (!isArm(r.t) || diff(prog(p), prog(r)) < 0); }));
+  root.HELP = { plan, next, apply, done };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 </script>
 <script>
 /* 운기 공방 — 그림(ART). 판 · 부품 · 구슬 · 팔을 모두 캔버스에 그린다. 길이의 단위는 D(이웃 칸 사이의 px). 빛깔은 단청에서 가져왔다. */
@@ -1560,10 +1644,12 @@ const ART = (() => {
 const $ = id => document.getElementById(id), KEY = 'gongbang.v1', MAX = 96;
 const { PART, CMD, isArm } = GB, Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 let db = { sound: true, music: true, buzz: true, aBelow: false, how: false, done: {}, plans: {}, year: 0, yearSeen: {}, speed: 1 };
-const G = { L: null, parts: [], sel: 0, hold: null, cur: { arm: 0, c: 0 }, sim: null, run: 'edit', snap: null, f: 1, t0: 0, peek: false, wrongs: 0, undo: [], ovId: '', ovDone: null, uid: 0, hover: null, said: null, fx: [], dirty: true, drag: null };
+const G = { L: null, parts: [], sel: 0, hold: null, cur: { arm: 0, c: 0 }, sim: null, run: 'edit', snap: null, f: 1, t0: 0, peek: false, wrongs: 0, undo: [], ovId: '', ovDone: null, uid: 0, hover: null, said: null, fx: [], dirty: true, drag: null, tut: false, plan: null, demo: null };
 const GBUI = window.GBUI = { G, db: () => db };
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o);
 const SPEED = [['느리게', 700], ['보통', 400], ['빠르게', 120], ['아주 빠르게', 28]];
+
+const spd = () => G.demo ? (JU.fast ? 20 : 520) : SPEED[db.speed][1];
 
 // ---------- 독음 ----------
 [...QI.STEM].forEach((h, i) => HN.learn(h, QI.STEMK[i])); [...QI.BR].forEach((h, i) => HN.learn(h, QI.BRK[i])); QI.LIU.forEach(q => { HN.learn(q[0], q[2]); HN.learn(q[1], q[3]); }); QI.ST6.forEach(s => HN.learn(...s));
@@ -1574,7 +1660,7 @@ const H = s => HN.annot(s), nmH = k => HN.rb(QI.name(k).h, QI.name(k).k);
 function load(d) { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰면 기록 없이 논다 */ } if (d && d.db) db = Object.assign(db, d.db); JU.muted = !db.sound; JU.still = db.buzz === false; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 const plain = ps => ps.map(({ id, ...p }) => p);
-function keep() { if (G.L) { db.plans[G.L.id] = plain(G.parts); save(); } }
+function keep() { if (G.L && !G.demo) { db.plans[G.L.id] = plain(G.parts); save(); } }
 
 // ---------- 음악 ----------
 const TUNE = [0, 4, 2, 4, 7, 4, 2, 0, 0, 5, 2, 5, 9, 7, 4, 2];
@@ -1585,10 +1671,11 @@ function music() { if (db.sound && db.music && !JU.fast) { if (!JU.bed.on) JU.be
 function toggles() {
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); document.querySelectorAll('[data-act="music"]').forEach(b => { b.textContent = db.music ? '음악 켬' : '음악 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; PD.note && PD.cfg && PD.note();
 }
-function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · X 돌리기 · 멈추기 · Y 부품 돌리기 · ZL 판 · ZR 할 일 적기 · L 무르기 · R 한 박` : '터치 · 마우스 · 자판 · 컨트롤러'; }
+function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · X 돌리기 · 멈추기 · Y 부품 돌리기 · ZL 판 · ZR 할 일 적기 · + 힌트 · L 무르기 · R 한 박` : '터치 · 마우스 · 자판 · 컨트롤러'; }
 const doneN = () => LV.filter(L => db.done[L.id]).length, open = L => Q.has('all') || !!db.done[L.id] || L.i < doneN() + 2;      // 막힌 주문은 하나 건너뛸 수 있다
 const seals = L => { const d = db.done[L.id], p = PAR[L.id]; return ['cost', 'beat', 'area'].map(k => d && d[k] && d[k] <= p[k]); };
 function title() {
+  demoOff();
   if (G.L) keep(); G.L = null; G.sim = null; G.run = 'edit'; G.hold = null; G.sel = 0; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
   const next = LV.find(L => open(L) && !db.done[L.id]);
   $('shelf').innerHTML = CH.map((c, i) => `<section class="ch c${i}"><h2>${H(c.n)}<small>${H(c.sub)}</small></h2><div class="cards">${LV.filter(L => L.ch === i).map(L => { const on = open(L), d = db.done[L.id]; return `<button class="lv${d ? ' done' : ''}${L === next ? ' next' : ''}" data-act="lv" data-id="${L.id}" data-k="lv${L.id}" ${on ? '' : 'disabled'}><b>${H(L.n)}</b><span class="od">${H(L.short || L.order)}</span><i class="seals">${seals(L).map(x => `<u class="${x ? 'on' : ''}"></u>`).join('')}</i></button>`; }).join('')}</div></section>`).join('')
@@ -1608,15 +1695,15 @@ function how(done) {
 <li><b>적습니다.</b> 팔마다 줄이 하나씩 있고, 한 칸이 한 박입니다. 집기 → 돌기 → 놓기처럼 적습니다.</li>
 <li><b>돌립니다.</b> 줄 끝까지 가면 처음부터 되풀이합니다. 그래서 팔이 처음 자리로 돌아와야 합니다. 「되돌림」이 그 뒷부분을 적어 줍니다.</li>
 <li><b>부딪치면 멈춥니다.</b> 놓인 구슬 위로 다른 구슬이 지나갈 수 없습니다. 제단에 틀린 구슬을 놓아도 멈춥니다.</li>
+<li><b>막히면 「힌트」.</b> 푸는 순서가 단계로 나오고, 다음에 누를 곳이 빛납니다.</li>
 <li><b>값 · 박 · 자리</b>가 적을수록 좋은 기계입니다. 본보기만큼 줄일 때마다 도장이 하나 찍힙니다.</li></ol>
-<p class="fine">자판: W 집기 · S 놓기 · Q E 돌기 · A D 구슬 돌리기 · R F 늘이기 줄이기 · X 쉬기 · 빈칸 돌리기 · Enter 한 박 · T 부품 돌리기 · Delete 치우기 · Z 무르기</p>${okBtn()}`, done);
+<p class="fine">자판: W 집기 · S 놓기 · Q E 돌기 · A D 구슬 돌리기 · R F 늘이기 줄이기 · X 쉬기 · 빈칸 돌리기 · Enter 한 박 · T 부품 돌리기 · Delete 치우기 · Z 무르기 · H 힌트</p>${okBtn()}`, done);
 }
 function peek() {
   const L = G.L; if (!G.peek) { G.peek = true; ST.hint('풀이'); } G.dirty = true; order();
   ov('peek', `<p class="over">풀이</p><h2>${H(L.order)}</h2><ul class="why">${L.why.map(w => `<li>${H(w)}</li>`).join('')}</ul><p class="fine">이제 제단에 놓일 구슬이 보입니다. 이 주문은 통계에 「도움」으로 남습니다.</p>${okBtn('닫기')}`);
 }
 function hintOv() { ov('hint', `<p class="over">귀띔</p><p class="lead2">${H(G.L.hint)}</p><h3>틀</h3><ul class="why">${G.L.tools.map(t => `<li><b>${PART[t].h ? H(PART[t].h) + ' ' : ''}${PART[t].n}</b> ${H(PART[t].say)}</li>`).join('')}</ul>${okBtn('닫기')}`); }
-function refOv() { ov('ref', `<h2>본보기 기계를 놓을까요?</h2><p class="lead2">지금 판을 치우고 다 된 기계를 놓습니다. 「무르기」로 되돌릴 수 있습니다. 그대로 돌리면 도장은 찍히지 않습니다.</p><div class="row end"><button class="big" data-act="refgo" data-k="refgo">놓기</button><button class="btn" data-act="close" data-k="close">그만두기</button></div>`); }
 
 // ---------- 주문 열기 ----------
 const refOf = L => L.year ? PLATE('s' + L.year[0], 's' + (L.year[0] + 5) % 10, 'b' + L.year[1], 'b' + (L.year[1] + 6) % 12) : SOL[L.id];
@@ -1625,9 +1712,9 @@ const TAGS = ['支', '支', '年', '짝'];
 function blankYear(ps) { let n = 0; return ps.map(p => p.t === 'well' ? Object.assign({}, p, { w: '', tag: p.tag || TAGS[n++] || '' }) : p); }
 function start(id) {
   const y = id === 'year', L = y ? yearLevel(pickYear()) : LV.find(l => l.id === id); $('ov').hidden = true; G.ovId = ''; G.ovDone = null;
-  if (G.L) ST.end('quit');
+  demoOff(); if (G.L) ST.end('quit');
   let ps = db.plans[id] || (L.lock || []); if (y) ps = blankYear(db.plans.year && db.plans.year.length ? db.plans.year : refOf(L));
-  Object.assign(G, { L, parts: ps.map(p => Object.assign({}, p, { id: ++G.uid })), sel: 0, hold: null, sim: null, run: 'edit', snap: null, peek: false, wrongs: 0, undo: [], said: null, fx: [], dirty: true, drag: null, hover: null });
+  Object.assign(G, { L, parts: ps.map(p => Object.assign({}, p, { id: ++G.uid })), sel: 0, hold: null, sim: null, run: 'edit', snap: null, peek: false, wrongs: 0, undo: [], said: null, fx: [], dirty: true, drag: null, hover: null, tut: false, plan: null });
   const a = G.parts.find(p => isArm(p.t)); G.cur = { arm: a ? a.id : 0, c: a ? GB.prog(a).length : 0 };
   if (y) { const w = G.parts.find(p => p.t === 'well'); if (w) G.sel = w.id; }
   ST.begin('gongbang', { mode: y ? '해마다 주문' : '주문', name: y ? '해마다 주문' : L.n, n: y ? 23 : L.i + 1 });
@@ -1647,15 +1734,16 @@ const editing = () => { if (G.run === 'edit') return true; halt(); return true; 
 const left = t => { const m = t === 'goal' ? 1 : G.L.max && G.L.max[t]; return m ? m - G.parts.filter(p => p.t === t).length : 99; };
 function pickUp(t, w) {
   editing(); const s = part(G.sel);
-  if (t === 'well' && s && s.t === 'well' && s.w !== w) { mark(); s.w = w; snd('pop', { g: .25 }); feel('press'); const e = G.parts.find(p => p.t === 'well' && !p.w); if (e) G.sel = e.id; G.said = null; return changed(); }      // 놓인 재료를 고른 채 다른 재료를 누르면 바꿔 끼운다
+  if (t === 'well' && s && s.t === 'well' && s.w !== w && (!G.tut || (nextUp() || {}).swap)) { mark(); s.w = w; snd('pop', { g: .25 }); feel('press'); const e = G.parts.find(p => p.t === 'well' && !p.w); if (e) G.sel = e.id; G.said = null; return changed(); }      // 놓인 재료를 고른 채 다른 재료를 누르면 바꿔 끼운다
   if (G.hold && G.hold.t === t && G.hold.w === w && !G.hold.id) { G.hold = null; return all(); }
   if (left(t) <= 0) return no(t === 'goal' ? '제단은 이미 놓였습니다. 판에서 끌어 옮기세요.' : `이 주문에서는 ${PART[t].n}을 ${G.L.max[t]}개까지만 쓸 수 있습니다.`);
   G.hold = { t, w, rot: 0, len: 1, prog: isArm(t) ? '' : undefined }; G.sel = 0; G.said = null; snd('wood', { g: .25 }); feel('press'); all(); PD.on && PD.jump('board', ls => ls.find(e => e.dataset.k === 'h0,0'));
 }
+// 재료를 놓은 뒤에는 고른 채로 두지 않는다: 이어서 다음 재료를 누르면 방금 놓은 것이 바뀌어 버린다
 function put(q, r) {
   const h = Object.assign({}, G.hold, { q, r }); if (!GB.fits(h, G.parts, G.L)) return no('그 자리에는 놓을 수 없습니다. 판 밖이거나 다른 부품과 겹칩니다.');
   mark(); if (h.id) Object.assign(part(h.id), { q, r, rot: h.rot }); else { h.id = ++G.uid; for (const k in h) if (h[k] === undefined) delete h[k]; G.parts.push(h); if (isArm(h.t)) G.cur = { arm: h.id, c: 0 }; }
-  G.sel = h.id; G.hold = null; G.said = null; snd('clack', { g: .4 }); feel('press'); changed(); return true;
+  G.sel = h.t === 'well' ? 0 : h.id; G.hold = null; G.said = null; snd('clack', { g: .4 }); feel('press'); changed(); return true;
 }
 function cell(q, r) {
   if (G.run !== 'edit') { halt(); return; }
@@ -1690,25 +1778,25 @@ function pose(p, n) { let a = p.rot || 0, l = p.len || 1; for (const c of (p.pro
 
 // ---------- 돌리기 ----------
 function ready() {
-  const L = G.L; if (!G.parts.some(p => p.t === 'goal')) return '제단을 판에 놓으세요.'; if (!G.parts.some(p => p.t === 'well')) return '재료를 골라 판에 놓으세요.'; if (G.parts.some(p => p.t === 'well' && !p.w)) return '물음표 재료를 고르고, 오른쪽에서 맞는 干支를 눌러 끼우세요.'; if (!arms().length) return '팔을 판에 놓으세요.'; if (!GB.period(G.parts)) return '팔이 할 일을 아래에 적으세요.'; return '';
+  const L = G.L; if (!G.parts.some(p => p.t === 'goal')) return '제단을 판에 놓으세요. 어떻게 푸는지 모르겠으면 위의 「힌트」를 누르세요.'; if (!G.parts.some(p => p.t === 'well')) return '재료를 골라 판에 놓으세요.'; if (G.parts.some(p => p.t === 'well' && !p.w)) return '물음표 재료를 고르고, 오른쪽에서 맞는 干支를 눌러 끼우세요.'; if (!arms().length) return '팔을 판에 놓으세요.'; if (!GB.period(G.parts)) return '팔이 할 일을 아래에 적으세요.'; return '';
 }
 function begin() { const r = ready(); if (r) return no(r); G.sim = new GB.Sim(G.L, G.parts); G.hold = null; G.said = null; G.fx = []; G.f = 1; G.snap = null; return true; }
 function play() { if (G.run === 'play') { G.run = 'pause'; snd('wood', { g: .25 }); feel('tap'); return ctl(); } if (G.run === 'fail' || G.run === 'win') halt(); if (!G.sim && !begin()) return; G.run = 'play'; snd('drum', { g: .35 }); feel('drum'); all(); if (G.f >= 1) beat(); }
 function halt() { G.sim = null; G.run = 'edit'; G.snap = null; G.f = 1; G.fx = []; G.said = null; G.dirty = true; snd('wood', { g: .25 }); feel('tap'); all(); }
 function stepOne() { if (G.run === 'fail' || G.run === 'win') halt(); if (!G.sim && !begin()) return; if (G.f < 1) land(); if (!G.sim || G.run === 'fail' || G.run === 'win') return; G.run = 'pause'; beat(); ctl(); }
 function beat() {
-  const S = G.sim; G.snap = { beads: [...S.beads.values()].map(b => ({ ...b })), links: [...S.links] }; G.ev = S.step(); G.snap.hold = S.arms.map(m => ({ ...m.hold })); G.f = 0; G.t0 = performance.now(); G.dirty = true; tapeNow();
-  const e = G.ev, loud = SPEED[db.speed][1] > 60; if (loud) { if (e.some(x => x.t === 'grab')) { snd('clack', { g: .22 }); feel('tick'); } if (e.some(x => x.t === 'drop')) { snd('wood', { g: .22, f: 540 }); feel('tick'); } if (e.some(x => x.t === 'turn')) snd('tick', { g: .035, f: JU.note(3), dur: .04 }); }
+  const S = G.sim; G.snap = { beads: [...S.beads.values()].map(b => ({ ...b })), links: [...S.links] }; G.ev = S.step(); G.snap.hold = S.arms.map(m => ({ ...m.hold })); G.f = 0; G.t0 = performance.now(); G.dirty = true; tapeNow(); if ((G.tut || G.demo) && spd() > 60) bar();
+  const e = G.ev, loud = spd() > 60; if (loud) { if (e.some(x => x.t === 'grab')) { snd('clack', { g: .22 }); feel('tick'); } if (e.some(x => x.t === 'drop')) { snd('wood', { g: .22, f: 540 }); feel('tick'); } if (e.some(x => x.t === 'turn')) snd('tick', { g: .035, f: JU.note(3), dur: .04 }); }
 }
 // 한 박이 끝난 자리: 소리 · 빛 · 제단
 function land() {
-  const S = G.sim; G.f = 1; G.snap = null; G.dirty = true; if (!S) return; const loud = SPEED[db.speed][1] > 60;
+  const S = G.sim; G.f = 1; G.snap = null; G.dirty = true; if (!S) return; const loud = spd() > 60;
   for (const e of G.ev || []) {
     if (e.k) { G.fx.push({ q: e.q, r: e.r, t: performance.now(), c: ART.EC[QI.el(e.k)][1] }); if (loud) { snd('pluck', { f: JU.note(e.k[0] === 'u' ? 5 + +e.k[1] : 8 + +e.k[1]), g: .24 }); feel('bell', { k: .6 }); } }      // 五運 구슬은 저마다의 소리(角徵宮商羽)를 낸다
     else if (e.t === 'bond') { G.fx.push({ q: e.q, r: e.r, t: performance.now(), c: '#eac56a' }); if (loud) { snd('rim', { g: .25 }); feel('rim', { k: .6 }); } }
     else if (e.t === 'give') { G.fx.push({ q: e.q, r: e.r, t: performance.now(), c: '#8ff0d0', big: 1 }); snd('chime', { f: JU.note(5 + e.n), g: .24 }); feel('good', { k: .8 }); order(); }
   }
-  G.ev = null; meters(); if (S.fail) return broke(); if (S.won) return won();
+  G.ev = null; meters(); if (G.demo && (S.won || (S.n && !G.L.goal.seq))) { demoOff(true); return; } if (G.tut || G.demo) bar(); if (S.fail) return broke(); if (S.won) return won();
 }
 // 자리 이름 → 통계에 적을 사실
 const FACT = { 大運: ['da', 'he', 'pg'], 司天: ['si', 'dui'], 在泉: ['zai'] };
@@ -1733,13 +1821,13 @@ function won() {
   const p = y ? null : PAR[L.id], row = (k, n, u) => { const ok = p && !ref && sc[k] <= p[k]; return `<li class="${ok ? 'ok' : ''}"><span>${n}</span><b>${sc[k]}<small>${u}</small></b>${p ? `<em>본보기 ${p[k]}${old[k] ? ` · 내 최고 ${Math.min(old[k], ref ? 1e9 : sc[k])}` : ''}</em><i class="seal">${ok ? '印' : ''}</i>` : '<em></em>'}</li>`; };
   const nx = !y && LV.slice(L.i + 1).find(open);
   ov('end', `<p class="over">${H(L.n)}</p><h2>${y ? H(`${QI.year(...L.year)}年이 드는 해를 지었습니다`) : '저절로 도는 기계가 되었습니다'}</h2><ul class="score">${row('cost', '값', '냥')}${row('beat', '박', '박')}${row('area', '자리', '칸')}</ul>
-<ul class="why">${L.why.map(w => `<li>${H(w)}</li>`).join('')}</ul>${ref ? '<p class="fine">본보기 그대로라 도장은 찍히지 않았습니다. 조금이라도 고쳐서 돌려 보세요.</p>' : ''}
+<ul class="why">${L.why.map(w => `<li>${H(w)}</li>`).join('')}</ul>${ref ? '<p class="fine">힌트에 나온 기계 그대로라 도장은 찍히지 않았습니다. 조금이라도 고쳐서 돌려 보세요.</p>' : ''}
 <div class="row end">${y ? '<button class="big" data-act="year" data-k="next">다음 해</button>' : nx ? `<button class="big" data-act="lv" data-id="${nx.id}" data-k="next">다음 주문</button>` : '<button class="big" data-act="home" data-k="next">주문 고르기</button>'}<button class="btn" data-act="again" data-k="again">더 다듬기</button>${nx || y ? '<button class="btn" data-act="home" data-k="home">주문 고르기</button>' : ''}</div>${first && L.id === 'd2' ? '<p class="fine">「해마다 주문」이 열렸습니다.</p>' : ''}`);
 }
 
 // ---------- 그리기: 둘레 ----------
 function all() { hudDraw(); order(); tray(); bar(); pal(); tape(); ctl(); G.dirty = true; PD.sync(); }
-function hudDraw() { const L = G.L; $('what').innerHTML = `<small>${L.year ? '해마다 주문' : H(CH[L.ch].n) + ' · ' + H(L.n)}</small><b>${H(L.order)}</b>`; document.querySelector('[data-act="ref"]').hidden = !!L.year; }
+function hudDraw() { const L = G.L; $('what').innerHTML = `<small>${L.year ? '해마다 주문' : H(CH[L.ch].n) + ' · ' + H(L.n)}</small><b>${H(L.order)}</b>`; }
 function order() {
   const L = G.L, g = L.goal, S = G.sim, n = S ? S.n : 0, need = g.seq ? g.seq.length * g.times : g.times, vis = L.show || G.peek, k = g.seq ? n % g.seq.length : 0;
   const names = g.seq ? g.seqn : g.names, beads = g.seq || g.beads;
@@ -1757,22 +1845,53 @@ function tray() {
 }
 // 한 줄 말: 고른 부품의 단추 · 틀린 까닭 · 다음에 할 일
 function guide() {
-  const L = G.L; if (L.guide !== 'first' || G.run !== 'edit') return null; const want = 'g<<d>>', p = arms()[0]; if (!p) return null; const s = GB.prog(p); if (want.startsWith(s) || s === want) { if (s === want) return { k: 'play', s: '다 적었습니다. 「돌리기」를 누르세요. 되풀이하며 여섯 개를 나릅니다.' }; const c = want[s.length], T = ['팔이 재료 위에 있습니다. 먼저 「집기」.', '제단은 오른쪽 위. 「왼쪽 돌기」로 갑니다.', '한 번 더 「왼쪽 돌기」.', '제단 위입니다. 「놓기」.', '되풀이하려면 처음 자리로. 「오른쪽 돌기」.', '한 번 더 「오른쪽 돌기」.']; return { k: 'c' + c, s: T[s.length] }; } return { k: 'cdel', s: '다르게 적었습니다. 「지우기」로 하나씩 지우고 다시 적어 보세요.' };
+  if (G.tut && G.run === 'edit') return nextUp(); const L = G.L; if (L.guide !== 'first' || G.run !== 'edit') return null; const want = 'g<<d>>', p = arms()[0]; if (!p) return null; const s = GB.prog(p); if (want.startsWith(s) || s === want) { if (s === want) return { k: 'play', s: '다 적었습니다. 「돌리기」를 누르세요. 되풀이하며 여섯 개를 나릅니다.' }; const c = want[s.length], T = ['팔이 재료 위에 있습니다. 먼저 「집기」.', '제단은 오른쪽 위. 「왼쪽 돌기」로 갑니다.', '한 번 더 「왼쪽 돌기」.', '제단 위입니다. 「놓기」.', '되풀이하려면 처음 자리로. 「오른쪽 돌기」.', '한 번 더 「오른쪽 돌기」.']; return { k: 'c' + c, s: T[s.length] }; } return { k: 'cdel', s: '다르게 적었습니다. 「지우기」로 하나씩 지우고 다시 적어 보세요.' };
 }
 function bar() {
   const p = G.hold || part(G.sel), g = guide(), btn = (a, t, k, kb) => `<button class="btn" data-act="${a}" data-k="${k}">${t}${kb || ''}</button>`; let h = '';
+  if (G.demo || (G.tut && !G.said && ['edit', 'play', 'pause'].includes(G.run))) { $('bar').innerHTML = tutBar(g); return shine(g); }
   if (G.said) h = `<p class="${G.said.cls}">${H(G.said.s)}</p>`;
   if (G.run === 'edit' && p && !g) { const many = p.t === 'goal' ? G.L.goal.cells.length > 1 : isArm(p.t) || PART[p.t].cells.length > 1, nm = p.t === 'well' ? (p.w ? nmH(p.w) : '빈 재료') : (PART[p.t].h ? H(PART[p.t].h) + ' ' : '') + PART[p.t].n; h = `<b class="pn">${nm}</b>${many ? btn('turn', '돌리기', 'bturn', '<kbd class="padonly">Y</kbd>') : ''}${isArm(p.t) ? btn('len', `길이 ${p.len || 1}`, 'blen') : ''}${G.hold ? btn('unhold', '그만두기', 'bun') : btn('drop', '치우기', 'bdrop')}` + (h || `<p>${G.hold ? '놓을 칸을 누르세요.' : p.t === 'well' ? (p.w ? '오른쪽에서 다른 재료를 누르면 바꿔 끼웁니다.' : H('오른쪽에서 맞는 干支를 눌러 끼우세요.')) : H(PART[p.t].say || '이 칸에 똑같은 꼴을 놓으면 받습니다.')}</p>`); }
   else if (!h) { if (g) h = `<p class="gd">${H(g.s)}</p>`; else if (G.run === 'edit') { const r = ready(), a = part(G.cur.arm), d = a && GB.drift(a); h = `<p>${H(r || (d && (d.a || d.l) ? `${NO[arms().indexOf(a)]} 팔이 한 바퀴 뒤 처음 자리로 안 돌아옵니다. 「되돌림」을 누르면 이어 적습니다.` : '「돌리기」를 눌러 보세요.'))}</p>`; } else h = `<p>${G.run === 'win' ? '다 냈습니다.' : '기계가 도는 중입니다. 판을 누르면 멈추고 고칠 수 있습니다.'}</p>`; }
-  $('bar').innerHTML = h; document.querySelectorAll('.glow').forEach(e => e.classList.remove('glow')); if (g) { const e = document.querySelector(`#work [data-k="${g.k}"]`); if (e) e.classList.add('glow'); }
+  $('bar').innerHTML = h; shine(g);
 }
+function shine(g) {
+  document.querySelectorAll('.glow').forEach(e => e.classList.remove('glow')); if (!g || G.demo) return; const e = document.querySelector(`#scrGame [data-k="${g.k}"]`); if (!e) return; e.classList.add('glow');
+  const box = e.closest('#tray') || e.closest('#tape'); if (box) { const a = e.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.bottom > b.bottom - 4) box.scrollTop += a.bottom - b.bottom + 12; if (a.top < b.top + 18) box.scrollTop -= b.top + 24 - a.top; if (a.right > b.right - 4) box.scrollLeft += a.right - b.right + 30; if (a.left < b.left + 34) box.scrollLeft -= b.left + 44 - a.left; }
+}
+
+// ---------- 힌트: 푸는 순서를 단계로 보인다 ----------
+const planNow = () => G.plan || (G.plan = HELP.plan(G.L, refOf(G.L)));
+const nextUp = () => HELP.next(G.L, planNow(), G.parts, { hold: G.hold, sel: G.sel, cur: G.cur });
+// 도는 동안: 지금 구슬을 나르는 팔들이 무엇을 하고 있나
+function telling() { const S = G.sim, i = (Math.max(1, S.t) - 1) % S.P; return planNow().arms.map(A => { const m = S.arms.find(m => m.p.q === A.p.q && m.p.r === A.p.r), g = A.at[i]; return m && g && g.carry && (Object.keys(m.hold).length || (A.s[i] === 'd' && S.did.some(e => e.t === 'drop'))) ? `<span class="tl"><b>${A.no}</b> ${H(g.say)}</span>` : ''; }).filter(Boolean).slice(0, 2).join(''); }
+function tutBar(g) {
+  const btn = (a, t, k) => `<button class="btn" data-act="${a}" data-k="${k}">${t}</button>`, n = planNow().groups.length;
+  if (G.run !== 'edit') return `<p class="tell">${telling() || '다음 구슬을 기다립니다.'}</p>`;
+  if (G.demo) return `<p class="gd">${H(G.demo.say)}</p><small class="mut">아무 데나 누르면 멈춥니다</small>`;
+  const need = { bturn: btn('turn', '돌리기', 'bturn'), blen: btn('len', `길이 ${((G.hold || part(G.sel)) || {}).len || 1}`, 'blen'), bdrop: btn('drop', '치우기', 'bdrop'), bun: btn('unhold', '그만두기', 'bun') }[g.k] || '';
+  return `<p class="gd">${g.g >= 0 && g.g < n ? `<i class="nn">${g.g + 1}/${n}</i>` : ''}${H(g.s)}${g.why ? `<small>${H(g.why)}</small>` : ''}</p>${need}${g.k === 'play' ? '' : btn('dostep', '대신 하기', 'bdo')}`;
+}
+function helpOv() {
+  if (G.run !== 'edit') halt(); const L = G.L, pl = planNow(), done = HELP.done(pl, G.parts, L), now = done.indexOf(false); if (!G.tut) ST.hint('힌트'); G.peek = true; G.dirty = true; order();
+  ov('help', `<p class="over">힌트</p><h2>${H(L.order)}</h2><h3>먼저 떠올릴 것</h3><ul class="why">${L.why.map(w => `<li>${H(w)}</li>`).join('')}</ul><h3>푸는 순서</h3><ol class="plan">${pl.groups.map((g, i) => `<li class="${done[i] ? 'ok' : i === now ? 'now' : ''}"><b>${H(g.n)}</b>${done[i] ? '<em>했음</em>' : ''}<ul>${g.li.map(x => `<li>${H(x)}</li>`).join('')}</ul></li>`).join('')}<li class="${now < 0 ? 'now' : ''}"><b>돌리기</b><ul><li>같은 일을 되풀이해 정해진 벌 수를 냅니다.</li></ul></li></ol>
+<div class="row end">${G.tut ? '<button class="big" data-act="close" data-k="close">이어서 따라 하기</button><button class="btn" data-act="tutoff" data-k="toff">따라 하기 끄기</button>' : '<button class="big" data-act="follow" data-k="fol">하나씩 따라 하기</button>'}<button class="btn" data-act="demo" data-k="demo">처음부터 보여 주기</button><button class="btn" data-act="refgo" data-k="refgo">다 놓아 주기</button>${G.tut ? '' : '<button class="btn" data-act="close" data-k="close">닫기</button>'}</div><p class="fine">「하나씩 따라 하기」는 다음에 누를 곳이 빛납니다. 힌트를 본 주문은 통계에 「도움」으로 남습니다.</p>`);
+}
+function doStep() { const s = nextUp(); if (!s || s.do.t === 'play') return ACT.play(); if (!G.demo) mark(); G.hold = null; G.sel = 0; G.said = null; const c = HELP.apply(planNow(), G.parts, s.do, () => ++G.uid); if (c) G.cur = c; snd(s.do.t === 'prog' ? 'wood' : 'clack', { g: .3 }); feel('press'); changed(); return s; }
+// 빈 판에서부터 다 지어 돌려 보이고, 한 벌이 나오면 원래 판으로 돌아온다
+async function demo() {
+  ovClose(); const my = G.demo = { say: '빈 판에서 시작합니다.', keep: { parts: G.parts, cur: G.cur, undo: G.undo } }; ST.hint('보여 주기'); G.parts = (G.L.lock || []).map(p => ({ ...p, id: ++G.uid })); G.hold = null; G.sel = 0; G.cur = { arm: 0, c: 0 }; all(); await JU.wait(900);
+  for (let i = 0; i < 300 && G.demo === my; i++) { const s = nextUp(); if (s.do.t === 'play') break; const pl = planNow(), g = pl.groups[s.g]; my.say = `${s.g + 1}/${pl.groups.length} ${g.n}` + (s.do.t === 'prog' ? `: ${s.why || '다음 일을 적습니다'}` : ''); doStep(); await JU.wait(s.do.t === 'prog' ? 1900 : 750); }
+  if (G.demo !== my) return; my.say = '이제 돌립니다.'; all(); await JU.wait(900); if (G.demo === my) play();
+}
+function demoOff(done) { const m = G.demo; if (!m) return; G.demo = null; G.sim = null; G.run = 'edit'; G.snap = null; G.f = 1; G.fx = []; Object.assign(G, m.keep, { hold: null, sel: 0, dirty: true }); if (G.L) { if (done) G.tut = true; all(); } }
 function pal() { const p = part(G.cur.arm), ext = G.L.tools.includes('long'); $('pal').innerHTML = Object.keys(CMD).filter(k => !CMD[k].ext || ext).map(k => `<button class="cmd c-${'gd<>()+-.'.indexOf(k)}" data-act="cmd" data-c="${k}" data-k="c${k}" ${!p || (CMD[k].ext && !PART[p.t].ext) ? 'disabled' : ''}>${ART.cmd(k)}<span>${CMD[k].n}</span></button>`).join('') + `<i class="gap"></i>` + [['del', '지우기'], ['ins', '끼우기'], ['home', '되돌림'], ['wipe', '비우기']].map(([k, n]) => `<button class="cmd ed" data-act="tape" data-c="${k}" data-k="c${k}" ${p ? '' : 'disabled'}><span>${n}</span></button>`).join(''); }
 function tape() {
   const as = arms(), n = Math.min(MAX, Math.max(24, GB.period(G.parts) + 6, G.cur.c + 2)), P = GB.period(G.parts), sc = $('tape').scrollTop, sx = $('tape').scrollLeft;
   $('tape').innerHTML = as.length ? `<div class="line hd"><i class="lab">박</i>${Array.from({ length: n }, (_, i) => `<i data-n="${i}">${i % 5 === 4 ? i + 1 : ''}</i>`).join('')}</div>` + as.map((p, j) => `<div class="line${p.id === G.cur.arm ? ' on' : ''}"><button class="lab" data-act="row" data-id="${p.id}" data-k="r${p.id}">${NO[j] || j + 1}</button>${Array.from({ length: n }, (_, i) => { const c = (p.prog || '')[i]; return `<button class="tc${c && c !== '.' ? ' c-' + 'gd<>()+-.'.indexOf(c) : ''}${i >= P ? ' off' : ''}${p.id === G.cur.arm && i === G.cur.c ? ' cur' : ''}" data-act="tc" data-id="${p.id}" data-c="${i}" data-k="t${p.id}_${i}" aria-label="${NO[j]} ${i + 1}박 ${c ? CMD[c].n : '빈칸'}">${c && c !== '.' ? ART.cmd(c) : ''}</button>`; }).join('')}</div>`).join('') : `<p class="none">${H('팔을 판에 놓으면 여기에 할 일을 적는 줄이 생깁니다.')}</p>`;
   $('tape').scrollTop = sc; $('tape').scrollLeft = sx; const cur = $('tape').querySelector('.tc.cur'); if (cur && G.run === 'edit') { const T = $('tape'), a = cur.getBoundingClientRect(), b = T.getBoundingClientRect(); if (a.right > b.right - 8) T.scrollLeft += a.right - b.right + 60; if (a.left < b.left + 40) T.scrollLeft -= b.left + 60 - a.left; if (a.bottom > b.bottom) T.scrollTop += a.bottom - b.bottom + 6; if (a.top < b.top + 18) T.scrollTop -= b.top + 18 - a.top; } tapeNow();
 }
-function tapeNow() { document.querySelectorAll('#tape .nowc').forEach(e => e.classList.remove('nowc')); const S = G.sim; if (!S || G.run === 'edit') return; const i = (Math.max(1, S.t) - 1) % S.P, T = $('tape'); T.querySelectorAll(`[data-n="${i}"],[data-act="tc"][data-c="${i}"]`).forEach(e => e.classList.add('nowc')); const h = T.querySelector(`[data-n="${i}"]`); if (h && SPEED[db.speed][1] > 60) { const x = h.offsetLeft; if (x > T.scrollLeft + T.clientWidth - 60 || x < T.scrollLeft + 40) T.scrollLeft = x - 60; } }
+function tapeNow() { document.querySelectorAll('#tape .nowc').forEach(e => e.classList.remove('nowc')); const S = G.sim; if (!S || G.run === 'edit') return; const i = (Math.max(1, S.t) - 1) % S.P, T = $('tape'); T.querySelectorAll(`[data-n="${i}"],[data-act="tc"][data-c="${i}"]`).forEach(e => e.classList.add('nowc')); const h = T.querySelector(`[data-n="${i}"]`); if (h && spd() > 60) { const x = h.offsetLeft; if (x > T.scrollLeft + T.clientWidth - 60 || x < T.scrollLeft + 40) T.scrollLeft = x - 60; } }
 function ctl() { const b = document.querySelector('[data-act="play"]'); b.innerHTML = { edit: '▶ 돌리기', play: '❚❚ 멈춤', pause: '▶ 이어서', fail: '멈추고 고치기', win: '처음으로' }[G.run] + '<kbd class="padonly">X</kbd>'; b.classList.toggle('stop', G.run === 'fail'); document.querySelector('[data-act="speed"]').textContent = SPEED[db.speed][0]; document.body.dataset.run = G.run; bar(); }
 
 // ---------- 그리기: 판 ----------
@@ -1784,9 +1903,9 @@ function size() {
 }
 function draw(now) {
   requestAnimationFrame(draw); if (!G.L || $('scrGame').hidden) return; const bd = $('board'); if ((!base || base.w !== bd.clientWidth || base.h !== bd.clientHeight) && !size()) return;
-  if (PD.held() && G.run === 'play') G.t0 = now - G.f * SPEED[db.speed][1];
+  if (PD.held() && G.run === 'play') G.t0 = now - G.f * spd();
   if (G.f < 1 && G.sim) {
-    const F = G.sim.fail, lim = F && F.f !== undefined ? F.f : F && F.tug ? .15 : 1; G.f = Math.min(1, (now - G.t0) / SPEED[db.speed][1]); G.dirty = true;
+    const F = G.sim.fail, lim = F && F.f !== undefined ? F.f : F && F.tug ? .15 : 1; G.f = Math.min(1, (now - G.t0) / spd()); G.dirty = true;
     if (F && G.f >= lim && lim < 1) { G.stuck = lim; const s = G.snap; land(); G.snap = s; G.f = lim; G.frozen = true; } else if (G.f >= 1) { land(); if (G.run === 'play') beat(); }
   }
   if (G.fx.length) { G.dirty = true; G.fx = G.fx.filter(f => now - f.t < 520); }
@@ -1810,6 +1929,7 @@ function paint(now) {
     const o = pose(p, G.cur.c), far = p.id === G.cur.arm && (GB.mod(o.a, 6) !== (p.rot || 0) || o.l !== (p.len || 1)); ART.arm(c, p.t, ...at(p.q, p.r), p.rot || 0, p.len || 1, D, { a: moving === p.id ? .3 : 1, no: i + 1 });
     if (far && G.run === 'edit') { c.save(); c.setLineDash([D * .08, D * .08]); ART.arm(c, p.t, ...at(p.q, p.r), o.a, o.l, D, { a: .42, no: i + 1 }); c.restore(); }      // 적는 칸까지 했을 때의 팔
   });
+  if (G.tut && G.run === 'edit' && !G.demo) { const r = (nextUp() || {}).r; if (r) { const ps = GB.cellsOf(r, L).map(x => at(...x)); if (isArm(r.t)) ART.arm(c, r.t, ...ps[0], r.rot || 0, r.len || 1, D, { a: .4 }); else { ART.plate(c, r.t, ps, D, { a: .4 }); if (r.w) { c.save(); c.globalAlpha = .45; ART.bead(c, r.w, ...ps[0], D); c.restore(); } } } }      // 힌트: 놓을 부품의 그림자
   if (G.hold && G.hover) { const h = Object.assign({}, G.hold, G.hover), ok = GB.fits(h, G.parts, L), ps = GB.cellsOf(h, L).map(x => at(...x)); if (isArm(h.t)) { c.save(); c.lineWidth = D * .06; c.strokeStyle = ok ? '#8ff0d0' : '#ff5a48'; ART.hex(c, ...ps[0], D * .53); c.stroke(); c.restore(); ART.arm(c, h.t, ...ps[0], h.rot, h.len || 1, D, { a: .75 }); } else { ART.plate(c, h.t, ps, D, { a: .75, bad: !ok }); if (h.w) ART.bead(c, h.w, ...ps[0], D, { a: .85 }); } }
   for (const x of G.fx) { const k = (now - x.t) / 520; if (k < 0 || k > 1) continue; c.save(); c.globalAlpha = 1 - k; c.lineWidth = D * .12 * (1 - k); c.strokeStyle = x.c; c.beginPath(); c.arc(...at(x.q, x.r), D * (.42 + k * (x.big ? 1.4 : .6)), 0, 7); c.stroke(); c.restore(); }
 }
@@ -1817,17 +1937,17 @@ function paint(now) {
 // ---------- 조작 ----------
 const ACT = {
   lv: b => { const id = b.dataset.id; if (db.how) return start(id); db.how = true; save(); if (id === 'a1') return start(id); how(() => start(id)); }, year: () => start('year'),
-  close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; G.ovDone = null; ST.end('quit'); title(); }, how: () => how(), howg: () => how(), hint: () => { ST.hint('귀띔'); hintOv(); }, peek, ref: refOv,
-  refgo: () => { editing(); mark(); G.parts = refOf(G.L).map(p => Object.assign({}, p, { id: ++G.uid })); const a = arms()[0]; G.cur = { arm: a.id, c: GB.prog(a).length }; G.sel = 0; G.hold = null; G.peek = true; ST.hint('본보기 기계'); ovClose(); changed(); },
+  close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; G.ovDone = null; ST.end('quit'); title(); }, how: () => how(), howg: () => how(), hint: () => { ST.hint('귀띔'); hintOv(); }, peek, help: helpOv, dostep: doStep, demo, follow: () => { G.tut = true; G.hold = null; G.sel = 0; G.said = null; G.run = 'edit'; ovClose(); all(); }, tutoff: () => { G.tut = false; ovClose(); all(); },
+  refgo: () => { editing(); mark(); G.parts = refOf(G.L).map(p => Object.assign({}, p, { id: ++G.uid })); const a = arms()[0]; G.cur = { arm: a.id, c: GB.prog(a).length }; G.sel = 0; G.hold = null; G.peek = true; G.tut = false; ST.hint('다 놓아 주기'); ovClose(); changed(); },
   again: () => { $('ov').hidden = true; G.ovId = ''; ST.begin('gongbang', { mode: G.L.year ? '해마다 주문' : '주문', name: G.L.n, n: G.L.year ? 23 : G.L.i + 1 }); halt(); },
   item: b => pickUp(b.dataset.t, b.dataset.w || undefined), hx: b => cell(+b.dataset.q, +b.dataset.r), turn, len: lengthen, drop, unhold: () => { G.hold = null; G.said = null; all(); }, undo,
   cmd: b => write(b.dataset.c), tape: b => tapeDo(b.dataset.c), row: b => { G.cur = { arm: +b.dataset.id, c: GB.prog(part(+b.dataset.id)).length }; G.sel = +b.dataset.id; G.said = null; all(); }, tc: b => { if (G.run !== 'edit') return; G.cur = { arm: +b.dataset.id, c: +b.dataset.c }; G.sel = +b.dataset.id; G.said = null; snd('tick', { g: .12 }); all(); },
-  play: () => G.run === 'fail' || G.run === 'win' ? halt() : play(), step: stepOne, speed: () => { db.speed = (db.speed + 1) % SPEED.length; if (G.f < 1) G.t0 = performance.now() - G.f * SPEED[db.speed][1]; save(); ctl(); },
+  play: () => G.run === 'fail' || G.run === 'win' ? halt() : play(), step: stepOne, speed: () => { db.speed = (db.speed + 1) % SPEED.length; if (G.f < 1) G.t0 = performance.now() - G.f * spd(); save(); ctl(); },
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); music(); }, music: () => { db.music = !db.music; save(); toggles(); music(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   quit: () => { if (G.run !== 'edit') halt(); if (!ST.open()) { ST.end('quit'); return title(); } ov('quit', '<h2>주문 고르기로 돌아갈까요?</h2><p class="lead2">지금 놓은 기계는 그대로 남습니다.</p><div class="row end"><button class="big" data-act="home" data-k="yes">돌아가기</button><button class="btn" data-act="close" data-k="close">계속 만들기</button></div>'); },
 };
 let eat = false;
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if (eat) { eat = false; if (b && b.dataset.act === 'hx') return; } if (!b || b.disabled) return; JU.unlock(); music(); if (!['item', 'hx', 'cmd', 'tape', 'turn', 'len', 'drop', 'undo', 'play', 'step', 'tc'].includes(b.dataset.act)) { snd('wood', { g: .22 }); feel('tap'); } ACT[b.dataset.act](b); });
+document.addEventListener('click', e => { if (G.demo && $('ov').hidden) { e.preventDefault(); return demoOff(); } const b = e.target.closest && e.target.closest('[data-act]'); if (eat) { eat = false; if (b && b.dataset.act === 'hx') return; } if (!b || b.disabled) return; JU.unlock(); music(); if (!['item', 'hx', 'cmd', 'tape', 'turn', 'len', 'drop', 'undo', 'play', 'step', 'tc'].includes(b.dataset.act)) { snd('wood', { g: .22 }); feel('tap'); } ACT[b.dataset.act](b); });
 // 끌기: 쟁반의 것과 판에 놓인 것을 끌어다 놓는다
 const under = e => { const r = $('cv').getBoundingClientRect(), k = r.width / $('board').clientWidth || 1, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; let best = null, bd = .6; for (const [q, s] of HX.all) { const [u, v] = at(q, s), d = Math.hypot(u - x, v - y) / D; if (d < bd) { bd = d; best = { q, r: s }; } } return best; };
 document.addEventListener('pointerdown', e => {
@@ -1847,6 +1967,7 @@ const rootEl = () => !$('ov').hidden ? $('ovBody') : G.L ? $('scrGame') : $('scr
 function roam(dx, dy) { const ls = [...rootEl().querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent), cur = ls.includes(document.activeElement) ? document.activeElement : null; if (!ls.length) return; if (!cur) return ls[0].focus(); const m = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = m(cur); let best = null, bs = 1e9; for (const e of ls) { if (e === cur) continue; const [a, b] = m(e), f = (a - x) * dx + (b - y) * dy, s = Math.abs((a - x) * dy) + Math.abs((b - y) * dx); if (f < 6) continue; const k = f + s * 2.2; if (k < bs) { bs = k; best = e; } } if (best) best.focus(); }
 const CODE = { KeyW: 'g', KeyS: 'd', KeyQ: '<', KeyE: '>', KeyA: '(', KeyD: ')', KeyR: '+', KeyF: '-', KeyX: '.' };
 document.addEventListener('keydown', e => {
+  if (G.demo && $('ov').hidden) { e.preventDefault(); return demoOff(); }
   if (e.metaKey || e.ctrlKey || e.altKey) { if (e.code === 'KeyZ' && G.L && $('ov').hidden) { e.preventDefault(); undo(); } return; }
   const ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; document.body.classList.add('keys');
   const inGame = G.L && $('ov').hidden, act = document.activeElement, on = act && act.closest && act.closest('#tray,#board,#hud,#pal,#ctl,#bar');
@@ -1854,11 +1975,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('ov').hidden) { if (G.ovId !== 'end') { e.preventDefault(); ovClose(); } } else if (G.L) { e.preventDefault(); const f = backFn(); if (f) f(); else ACT.quit(); } return; }
   if (!inGame) return; JU.unlock();
   if (CODE[e.code]) { e.preventDefault(); return write(CODE[e.code]); }
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) ACT.play(); } else if (e.code === 'Enter' && !on) { e.preventDefault(); stepOne(); } else if (e.code === 'Backspace') { e.preventDefault(); tapeDo('del'); } else if (e.code === 'Delete') { e.preventDefault(); drop(); } else if (e.code === 'KeyT') turn(); else if (e.code === 'KeyG') lengthen(); else if (e.code === 'KeyZ') undo(); else if (e.code === 'Tab') { e.preventDefault(); const b = document.querySelector('#tray button:not(:disabled)'), c = document.querySelector('.hx[data-k="h0,0"]'); if (act && act.closest && act.closest('#tray')) c.focus(); else if (act && act.closest && act.closest('#board')) act.blur(); else b.focus(); }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) ACT.play(); } else if (e.code === 'Enter' && !on) { e.preventDefault(); stepOne(); } else if (e.code === 'Backspace') { e.preventDefault(); tapeDo('del'); } else if (e.code === 'Delete') { e.preventDefault(); drop(); } else if (e.code === 'KeyT') turn(); else if (e.code === 'KeyG') lengthen(); else if (e.code === 'KeyZ') undo(); else if (e.code === 'KeyH') helpOv(); else if (e.code === 'Tab') { e.preventDefault(); const b = document.querySelector('#tray button:not(:disabled)'), c = document.querySelector('.hx[data-k="h0,0"]'); if (act && act.closest && act.closest('#tray')) c.focus(); else if (act && act.closest && act.closest('#board')) act.blur(); else b.focus(); }
 });
 document.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.hx'); if (b && G.hold) { G.hover = { q: +b.dataset.q, r: +b.dataset.r }; G.dirty = true; } });
 
-const backFn = () => { if (!$('ov').hidden) return G.ovId === 'end' ? null : ovClose; if (!G.L) return null; if (G.run !== 'edit') return halt; if (G.hold) return ACT.unhold; if (G.sel) return () => { G.sel = 0; G.said = null; all(); }; return null; };
+const backFn = () => { if (G.demo) return () => demoOff(); if (!$('ov').hidden) return G.ovId === 'end' ? null : ovClose; if (!G.L) return null; if (G.run !== 'edit') return halt; if (G.hold) return ACT.unhold; if (G.sel) return () => { G.sel = 0; G.said = null; all(); }; return null; };
 const zoneEl = e => e.closest('#board') ? 'board' : e.closest('#tray') ? 'tray' : e.closest('#hud') ? 'hud' : e.closest('#pal') ? 'pal' : e.closest('#tape') ? 'tape' : e.closest('#ctl') ? 'ctl' : e.closest('#bar') ? 'bar' : e.closest('.foot') ? 'foot' : '';
 PD.init({
   root: rootEl, ctx: () => !$('ov').hidden ? 'o' + G.ovId : G.L ? 'g' + G.L.id : 't',
@@ -1871,12 +1992,12 @@ PD.init({
     if (!el || el.dataset.act !== 'hx') return null; const q = +el.dataset.q, i = +el.dataset.r - HX.top(q), nq = q + (d === 1 ? -1 : d === 2 ? 1 : 0), ni = i + (d === 3 ? -1 : d === 4 ? 1 : 0); return document.querySelector(`.hx[data-k="h${nq},${HX.top(nq) + ni}"]`); },
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); const e = document.querySelector('.padc'); if (e && e.dataset.act === 'hx' && G.hold) { G.hover = { q: +e.dataset.q, r: +e.dataset.r }; G.dirty = true; } }, any: () => { JU.unlock(); music(); },
   back: backFn,
-  on: { x: () => { if (G.L && $('ov').hidden) ACT.play(); }, y: () => { if (G.L && $('ov').hidden) turn(); }, l: () => { if (G.L && $('ov').hidden) undo(); }, r: () => { if (G.L && $('ov').hidden) stepOne(); }, zl: () => { if (G.L && $('ov').hidden) PD.jump(zoneEl(PD.cur() || $('board')) === 'board' ? 'tray' : 'board', ls => ls.find(e => e.dataset.k === 'h0,0')); }, zr: () => { if (G.L && $('ov').hidden) PD.jump(zoneEl(PD.cur() || $('board')) === 'pal' ? 'tape' : 'pal'); }, plus: () => { if (G.L && $('ov').hidden) hintOv(); }, minus: () => { if ($('ov').hidden) how(); } },
+  on: { x: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) ACT.play(); }, y: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) turn(); }, l: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) undo(); }, r: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) stepOne(); }, zl: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) PD.jump(zoneEl(PD.cur() || $('board')) === 'board' ? 'tray' : 'board', ls => ls.find(e => e.dataset.k === 'h0,0')); }, zr: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) PD.jump(zoneEl(PD.cur() || $('board')) === 'pal' ? 'tape' : 'pal'); }, plus: () => { if (G.demo) demoOff(); else if (G.L && $('ov').hidden) helpOv(); }, minus: () => { if (G.demo) demoOff(); else if ($('ov').hidden) how(); } },
 });
 
 function boot(d) { load(d); if (!Number.isInteger(db.speed) || !SPEED[db.speed]) db.speed = 1; if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('go')) start(Q.get('go')); requestAnimationFrame(draw); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { base = null; G.dirty = true; if (G.L) { tray(); order(); } }); }
 addEventListener('resize', () => { base = null; if (G.L) all(); });
-Object.assign(GBUI, { start, title, ov, how, peek, hintOv, refOv, won, play, stepOne, beat, land, halt, write, all, PAR, refOf, same });
+Object.assign(GBUI, { start, title, ov, how, peek, hintOv, helpOv, demoOff, nextUp, won, play, stepOne, beat, land, halt, write, all, PAR, refOf, same });
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
