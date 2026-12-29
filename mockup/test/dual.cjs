@@ -1,0 +1,21 @@
+// 시제품이 사이트의 다른 게임과 듀얼센스를 나눠 쓰나(가짜 장치는 games/kit/test/sense.cjs).   node test/dual.cjs
+// 같은 주소(baeggman.github.io)라 기억(feel.ds)도 함께 쓴다. 여기서 보통 진동을 보내고 적어 두지 않으면 다른 게임의 떨림판이 까닭 없이 멎는다
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { FAKE } = require('../../games/kit/test/sense.cjs');
+const FILE = { mockup: path.join(__dirname, '../index.html'), munjigi: path.join(__dirname, '../../games/munjigi/index.html') };
+let n = 0, bad = 0; const ok = (m, c, x) => { n++; if (!c) { bad++; console.log('  ✗', m, JSON.stringify(x)); } };
+(async () => {
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
+  const room = async (vp = { width: 1280, height: 800 }) => { const c = await b.newContext({ viewport: vp }); await c.addInitScript(FAKE); await c.route('https://games.test/**', r => { const f = FILE[new URL(r.request().url()).pathname.split('/')[1]]; return f ? r.fulfill({ contentType: 'text/html', body: fs.readFileSync(f, 'utf8') }) : r.fulfill({ contentType: 'text/html', body: '<p>빈 곳' }); }); await c.route(/fonts\./, r => r.abort()); return c; };
+  const go = async (c, id, set = {}) => { const p = await c.newPage(); p.on('pageerror', e => errs.push(id + ' ' + (e.stack || e))); await p.goto('https://games.test/none'); await p.evaluate(s => { for (const k in s) s[k] === null ? localStorage.removeItem('fake.' + k) : localStorage.setItem('fake.' + k, s[k]); }, set); await p.goto(`https://games.test/${id}/`); await p.waitForTimeout(500); return p; };
+  const see = p => p.evaluate(() => { const d = document.querySelector('[data-act="dual"]'), q = document.getElementById('dualNote'); return { st: DS.st, why: DS.why, out: GR.out, hid: d.hidden, say: d.textContent, note: q.hidden ? '' : q.textContent, mem: JSON.parse(localStorage.getItem('feel.ds') || '{}') }; });
+  const buzz = p => p.evaluate(async () => { __sent.length = __started.length = 0; JU.feel('gong'); await new Promise(r => setTimeout(r, 120)); return { motor: __sent.filter(x => x[0] || x[1]).length, plate: __started.length }; });
+  { const c = await room(), p = await go(c, 'mockup', { other: 1 }), s = await see(p); ok('보통 컨트롤러에는 단추가 없다', s.hid && !s.note, s); const z = await buzz(p); ok('보통 컨트롤러는 두 모터로 떤다', z.motor && !z.plate, z); await c.close(); }
+  { const c = await room(), p = await go(c, 'mockup'), s = await see(p); ok('듀얼센스면 단추와 한 줄이 보인다', !s.hid && /끔/.test(s.say) && s.note, s);
+    const box = await p.evaluate(() => { const h = document.querySelector('#home'), w = innerWidth; return { over: document.documentElement.scrollWidth > w, wide: h.scrollWidth > h.clientWidth, sh: h.scrollHeight, ch: h.clientHeight }; }); ok('처음 화면이 옆으로 넘치지 않는다', !box.over && !box.wide, box); await p.screenshot({ path: '/tmp/v/dual_home.png' });
+    const z0 = await buzz(p); await p.waitForTimeout(80); const m = await see(p); ok('켜기 전에는 모터로 떨고, 떨림판이 쉰다고 적어 둔다', z0.motor && m.mem.stale === true, [z0, m.mem]);
+    await p.click('[data-act="dual"]'); await p.waitForFunction(() => DS.st === 'on', null, { timeout: 5000 }).catch(() => {}); const t = await see(p); ok('마우스로 누르면 켜진다', t.st === 'on' && t.out === 'usb' && /켬/.test(t.say), t); await p.waitForTimeout(1100); const z = await buzz(p); ok('켜지면 떨림판으로만 떤다', !z.motor && z.plate, z);
+    const q = await go(c, 'munjigi'); await q.waitForTimeout(400); const u = await see(q); ok('문과 문지기로 옮겨 가면 저절로 켜져 있다', u.st === 'on' && !u.mem.stale, u);
+    const r = await go(c, 'mockup'); await r.waitForTimeout(400); const v = await see(r); ok('시제품으로 돌아와도 저절로 켜져 있다', v.st === 'on', v); await r.click('[data-g="a"][data-tier="1"]'); await r.waitForTimeout(300); const y = await buzz(r); ok('놀이 안에서도 떨림판으로 떤다', !y.motor && y.plate, y); await c.close(); }
+  { const c = await room({ width: 390, height: 844 }), p = await go(c, 'mockup'), s = await see(p), w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok('휴대폰 크기에서도 옆으로 안 넘친다', !s.hid && w <= 0, [s, w]); await p.locator('#dualNote').scrollIntoViewIfNeeded(); await p.screenshot({ path: '/tmp/v/dual_phone.png' }); await c.close(); }
+  await b.close(); console.log(`${n - bad} / ${n} 맞음 · 오류`, errs.slice(0, 3)); process.exit(bad || errs.length ? 1 : 0);
+})();
