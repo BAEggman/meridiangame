@@ -9,7 +9,7 @@ async function open(browser, g, opt, at) {
   const ctx = await browser.newContext(opt), page = await ctx.newPage(); page.errs = [];
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) page.errs.push(m.text()); });
   page.on('pageerror', e => page.errs.push('uncaught: ' + (e.stack || e)));
-  await page.goto('file://' + (at || file(g)) + '?seed=4242&fast=1');
+  await page.goto('file://' + (at || file(g)) + '?seed=4242&fast=1' + (g === 'hwalja' ? '&lv=1&press=0' : ''));
   return page;
 }
 

@@ -333,6 +333,19 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
 .bks.flow.cut section { break-inside: auto; } .bks.flow.cut h3 { break-after: avoid; } #ovBody .bks.flow.cut p { break-inside: avoid; margin: calc(3 * var(--u)) 0; }
 #ovBody .bks.flow p { grid-template-columns: minmax(calc(101 * var(--u)), max-content) minmax(0, 1fr); }
 
+/* 난이도 · 먹 · 다시 찍기 */
+.pill.rev { background: var(--seal); border-color: var(--seal); color: #fff; } .pill.rev:hover { background: #8f2419; }
+.col.t2 u, .col.t3 u { min-width: calc(17 * var(--u)); padding: calc(2 * var(--u)) 0; margin: calc(-2 * var(--u)) 0; text-align: center; border-radius: calc(4 * var(--u)); color: var(--seal); box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--seal); } .col.t3 u { background: var(--seal); color: #fff; }
+.gl > small { font: 500 calc(13 * var(--u))/1 var(--f-body); color: var(--ink2); } .gM .pips i, .gI .pips i { border-radius: 50%; transform: none; } .gM .pips i { border-radius: calc(3 * var(--u)); } .gM .pips i.on { background: var(--lit1); border-color: #a8782a; } .gI .pips i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); } .gI .pips i.on { background: #2a221a; border-color: #2a221a; }
+#lvName small { font: 500 calc(13 * var(--u))/1 var(--f-body); color: var(--seal); margin-left: calc(5 * var(--u)); white-space: nowrap; } .wq { display: inline-block; }
+/* 통째로 찍기 */
+#ovBox.press { width: min(100%, calc(680 * var(--u))); } #ovBox.sum { width: min(100%, calc(560 * var(--u))); }
+#ovBody .pq { display: flex; align-items: center; min-height: calc(39 * var(--u)); margin: calc(4 * var(--u)) 0 calc(10 * var(--u)); font-size: calc(19 * var(--u)); font-weight: 600; } .pq > span { flex: 1; min-width: 0; } .kt { text-decoration-thickness: calc(1.5 * var(--u)); text-underline-offset: calc(4 * var(--u)); text-decoration-color: var(--woodB); } #ovBody .pr { font-size: calc(15 * var(--u)); min-height: calc(44 * var(--u)); margin: calc(14 * var(--u)) 0 0; }
+.pl { display: flex; gap: calc(6 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); background: var(--page2); border: calc(1 * var(--u)) solid var(--line); border-radius: calc(6 * var(--u)); } #press.ok .pl { background: #fdf3cf; border-color: var(--lit1); } #press.no .pl { background: #f8e6dc; border-color: #dba596; }
+.pl .ty, .pl .slot { flex: 0 1 calc(52 * var(--u)); width: auto; min-width: 0; height: calc(54 * var(--u)); margin: 0; font-size: calc(28 * var(--u)); box-shadow: none; } .pl .slot { border: calc(2 * var(--u)) dashed var(--pale); border-radius: calc(5 * var(--u)); } .pl .slot.now { border-color: var(--seal); } .pl.lg .ty, .pl.lg .slot { flex-basis: calc(46 * var(--u)); height: calc(50 * var(--u)); font-size: calc(25 * var(--u)); }
+.po { display: flex; flex-wrap: wrap; gap: calc(11 * var(--u)) calc(9 * var(--u)); margin: calc(18 * var(--u)) 0 calc(4 * var(--u)); } .po .ty { width: calc(54 * var(--u)); height: calc(54 * var(--u)); font-size: calc(28 * var(--u)); } .po .ty:disabled { opacity: .18; } .po .ty.tell { box-shadow: 0 0 0 calc(3 * var(--u)) var(--seal), 0 calc(4 * var(--u)) 0 var(--woodE); }
+#ovBody .sum .mn { color: var(--ink); --ro: var(--ink2); } #ovBody .sum .mn.no { color: var(--seal); --ro: var(--seal); } .sum .mn.no > span:last-child { color: var(--seal); }
+
 /* ---------- 좁은 창 · 휴대폰: 책장 반쪽이 위아래로, 판 밑에 방향 단추 ---------- */
 @media (max-width: 860px) {
   #scrTitle { display: block; padding: calc(14 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u)); }
@@ -355,6 +368,8 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
   #ovBody { padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(16 * var(--u)); } #ovBody h2 { font-size: calc(23 * var(--u)); }
   .bks { display: block; } #ovBody .bks p { grid-template-columns: calc(104 * var(--u)) minmax(0, 1fr); font-size: calc(19 * var(--u)); }
   .wn { gap: calc(15 * var(--u)); } .slip { padding: calc(9 * var(--u)) calc(9 * var(--u)); } .slip .ln { font-size: calc(30 * var(--u)); } .slip.lg .ln { font-size: calc(22 * var(--u)); } .slip .ln .c i { font-size: calc(11 * var(--u)); } .slip.lg .ln .c i { font-size: calc(10 * var(--u)); } #ovBody .mn { flex-wrap: wrap; gap: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(20 * var(--u)); } .mn > span:last-child { font-size: calc(14 * var(--u)); } .qt .ln { font-size: calc(18 * var(--u)); } .qt .ln .c i { font-size: calc(10 * var(--u)); }
+  #head.hard #goal { grid-column: 1 / 4; }
+  .pl, .po { justify-content: center; } .pl { gap: min(calc(6 * var(--u)), 1.1vw); padding: calc(10 * var(--u)) calc(8 * var(--u)); } .pl .ty, .pl .slot { flex-basis: calc(42 * var(--u)); height: calc(44 * var(--u)); font-size: calc(23 * var(--u)); } .pl.lg .ty, .pl.lg .slot { flex-basis: calc(37 * var(--u)); height: calc(42 * var(--u)); font-size: min(calc(21 * var(--u)), 6.2vw); } .po { gap: calc(10 * var(--u)) calc(7 * var(--u)); } .po .ty { width: calc(48 * var(--u)); height: calc(50 * var(--u)); font-size: calc(25 * var(--u)); }
   .qa { gap: calc(12 * var(--u)); justify-content: center; } #ovBody .end { flex-direction: column; align-items: stretch; } #ovBody .end button { text-align: center; }
 }
 /* 세로로도 짧은 휴대폰(320 × 568): 방향 단추와 되돌리기까지 한 화면에 */
@@ -369,11 +384,12 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
   .opts .plat { position: static; margin-top: calc(10 * var(--u)); } #btnGo { width: auto; margin: 0 0 0 auto; padding: calc(7 * var(--u)) calc(16 * var(--u)); font-size: calc(15 * var(--u)); }
   #scrGame { height: 100vh; height: 100dvh; min-height: 0; grid-template-columns: minmax(0, 1fr) calc(268 * var(--u)); grid-template-rows: minmax(0, 1fr); } #stage { height: auto; order: 0; padding: calc(12 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)); }
   #board { box-shadow: 0 0 0 calc(4 * var(--u)) var(--barD), 0 0 0 calc(5 * var(--u)) var(--barH); }
-  #side { display: flex; gap: calc(7 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)); overflow-y: auto; } #head { order: 0; padding: 0; grid-template-columns: auto minmax(0, 1fr) auto; } #lvName { font-size: calc(16.5 * var(--u)); } #goal { grid-column: 3; min-height: 0; } .gl { font-size: calc(16 * var(--u)); } .pips i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); } #lvNo { width: calc(24 * var(--u)); height: calc(24 * var(--u)); font-size: calc(13 * var(--u)); }
+  #side { display: flex; gap: calc(7 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)); overflow-y: auto; } #head { order: 0; padding: 0; grid-template-columns: auto minmax(0, 1fr) auto; } #head.hard #goal { grid-column: 1 / 4; } #lvName { font-size: calc(16.5 * var(--u)); } #goal { grid-column: 3; min-height: 0; } .gl { font-size: calc(16 * var(--u)); } .pips i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); } #lvNo { width: calc(24 * var(--u)); height: calc(24 * var(--u)); font-size: calc(13 * var(--u)); }
   #say { order: 0; margin: 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; min-height: calc(50 * var(--u)); } #say .ls { font-size: calc(17 * var(--u)); } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, calc(54 * var(--u))); grid-template-rows: repeat(2, calc(42 * var(--u))); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: calc(7 * var(--u)) calc(2 * var(--u)); font-size: calc(12.5 * var(--u)); } #lines { order: 9; flex: none; padding: 0; margin: 0; }
-  #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } .bks { gap: 0 calc(16 * var(--u)); } #ovBody .bks p { grid-template-columns: calc(90 * var(--u)) minmax(0, 1fr); font-size: calc(17 * var(--u)); } #ovBody .end { flex-direction: row; }
+  #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } #ovBody .pq { min-height: calc(34 * var(--u)); margin: 0 0 calc(6 * var(--u)); font-size: calc(17 * var(--u)); } .pl { padding: calc(7 * var(--u)) calc(8 * var(--u)); } .pl .ty, .pl .slot, .pl.lg .ty, .pl.lg .slot { height: calc(40 * var(--u)); font-size: calc(20 * var(--u)); } .po { gap: calc(8 * var(--u)) calc(6 * var(--u)); margin: calc(10 * var(--u)) 0 calc(2 * var(--u)); } .po .ty { width: calc(44 * var(--u)); height: calc(42 * var(--u)); font-size: calc(21 * var(--u)); } #ovBox.press .row { margin-top: calc(9 * var(--u)); } #ovBody .pr { min-height: 0; margin-top: calc(9 * var(--u)); } .bks { gap: 0 calc(16 * var(--u)); } #ovBody .bks p { grid-template-columns: calc(90 * var(--u)) minmax(0, 1fr); font-size: calc(17 * var(--u)); } #ovBody .end { flex-direction: row; }
 }
 @media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2, .spot svg { animation: none; } }
+@media (max-width: 359px) { #ovBody .pq { margin: calc(4 * var(--u)) 0 calc(10 * var(--u)); font-size: calc(17.5 * var(--u)); } .po { gap: calc(9 * var(--u)) calc(6 * var(--u)); margin: calc(13 * var(--u)) 0 calc(3 * var(--u)); } .po .ty { width: calc(45 * var(--u)); height: calc(47 * var(--u)); font-size: calc(24 * var(--u)); } #ovBox.press .row { margin-top: calc(10 * var(--u)); } }
 
 </style>
 </head>
@@ -387,7 +403,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
     </header>
     <div id="book"><div id="leaf"></div><nav id="vols" aria-label="책장 고르기" hidden></nav></div>
     <div class="opts">
-      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">문장첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <div class="row"><button class="pill rev" id="btnRev" data-act="review" data-k="rev" hidden></button><button class="pill" id="btnLv" data-act="lv" data-k="lv"></button><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">문장첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
       <p class="fine" id="padNote"></p>
       <p class="fine" id="dualNote" hidden></p>
       <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
@@ -1330,7 +1346,7 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1613,10 +1629,11 @@ const ST = (() => {
   HW.read = (L, t) => {
     const r = scan(L, t, true);
     if (r.bad.some(q => q.near)) r.bad = r.bad.filter(q => !q.near || !(r.on.some(o => inside(q, o)) || r.bad.some(o => o !== q && o.cells.length > q.cells.length && inside(q, o))));
-    r.E = HW.effect(r.on.map(q => q.s), null, L.auto); return r;
+    r.E = HW.effect(r.on.map(q => q.s), null, L.auto, L.must); return r;
   };
-  HW.effect = (list, ban, auto) => {
-    const E = {}; list.forEach(s => { if (!ban || ban.indexOf(s) < 0) S[s].f.forEach(f => { E[f] = 1; }); });
+  // must: 어려운 판에서 풀릴 때 서 있어야 하는 문장들. 그 문장이 서 있으면 '文'+문장 도 켜 둔다(판의 goal 이 이것으로 본다)
+  HW.effect = (list, ban, auto, must) => {
+    const E = {}; list.forEach(s => { if (!ban || ban.indexOf(s) < 0) { S[s].f.forEach(f => { E[f] = 1; }); if (must && must.indexOf(s) >= 0) E['文' + s] = 1; } });
     if (auto) auto.forEach(f => { E[f] = 1; });
     Object.keys(E).forEach(f => { if (f[0] === '不') E[f.slice(1)] = 0; });
     return E;
@@ -1756,11 +1773,34 @@ const ST = (() => {
   // 풀렸나: 장부마다 바라는 만큼 받았고, 氣海가 있으면 거기 닿았고, 방마다 제 활자가 들었고, 서 있어야 하는 일이 다 서 있다(E 를 안 주면 다시 읽는다)
   HW.won = (L, s, E) => !s.gone && L.tubes.every((T, k) => s.got[k] >= T.need) && (L.sea < 0 || s.me === L.sea) && L.homes.every(h => { const i = s.t.indexOf(h.c); return i >= 0 && L.w[i] === h.w; }) && (!L.goal || (E = E || HW.read(L, s.t).E, L.goal.every(f => E[f])));
 
+  // ---------- 난이도 ----------
+  // 1 쉬움 = levels*.js 의 판 그대로 · 2 보통 · 3 어려움 = hard.js(harden.cjs 가 지은 것). ink 는 먹: 틀린 줄을 세운 채 두면 한 방울씩 줄고, 다 마르면 처음 자리로 돌아간다(0 이면 먹을 안 센다)
+  HW.TIERS = [null, { ko: '쉬움', ink: 0 }, { ko: '보통', ink: 5 }, { ko: '어려움', ink: 3 }];
+  // 그 단의 판. 지은 판이 없으면 그 아래 단의 판을 쓴다
+  HW.level = (L, tier) => { for (let t = tier; t > 1; t--) { const h = ((HW.HARD || {})[L.id] || {})[t]; if (h) return HW.parse(Object.assign({}, HW.LEVELS.find(q => q.id === L.id), { map: h.map, sol: h.sol, tier: t, best: !!h.opt, must: h.must, tubes: (HW.LEVELS.find(q => q.id === L.id).tubes || []).map((T, k) => Object.assign({}, T, { at: h.at[k] })), goal: (L.goal || []).concat(h.must.map(s => '文' + s)) })); } return L; };
+  // 시험에서 서로 바꿔 내는 글자의 무리: 어려운 판에 섞는 활자와 통째로 찍을 때 섞는 활자를 여기서 고른다
+  HW.KIN = '行生攝養載|帥母宅主|津血精氣液汗神|肝腎心肺脾胃|大小|上下中外|升降陷逆|濡煦溫|通滯閉開|疏提攝|營衛|淸濁|肥充溫|骨筋肉脈皮|幹剛墻營|盛實虛衰竭|七八二|任衝|昌亡|得失|魂魄意志思慮智心|藏瀉泄散|注輸歸受|環端|和利通|居去|先後|成形生身|腦髓骨|機立|根本|宗元原|水火|飮食入出|握攝視步|屬歸|沛盈利充|至竭通|往來出入|存憶任|化變|海源|四五|絶息止'.split('|');
+  // 뜻이 없어 잘 안 뽑고 안 섞는 글자
+  HW.DULL = new Set(Array.from('之者於于而也爲謂以其是故乃則曰命所⇒'));
+
+  // ---------- 통째로 찍기 · 며칠 뒤에 다시 찍기 ----------
+  // 한 번도 안 틀리고 찍으면 다음은 GAP 의 다음 칸만큼 뒤에, 틀리면 처음(하루 뒤)으로. 돌려주는 것 { b 칸, d 다시 찍을 날, ok, no }
+  HW.GAP = [1, 3, 7, 16, 35, 70];
+  HW.today = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4) / 864e5);
+  HW.mark = (r, clean, day) => { const o = Object.assign({ b: -1, d: 0, ok: 0, no: 0 }, r); if (!clean) { o.b = 0; o.d = day + 1; o.no++; } else { if (o.b < 0 || o.d <= day) { o.b = Math.min(HW.GAP.length - 1, o.b + 1); o.d = day + HW.GAP[o.b]; } o.ok++; } return o; };
+  // 찍을 활자들: 문장의 글자 + 헷갈리는 글자 more 개. r(n) 은 0 ~ n-1 을 내는 주사위
+  HW.pool = (s, more, r) => {
+    const cs = Array.from(s), have = new Set(cs), out = cs.slice(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const kin = mix([...new Set(cs.filter(c => !HW.DULL.has(c)).flatMap(c => HW.KIN.filter(g => g.indexOf(c) >= 0).join('').split('')))]), p = S[s].p, rest = mix([...new Set(Object.keys(S).filter(q => S[q].p === p && q !== s).join(''))]);
+    for (const c of kin.concat(rest)) { if (out.length >= cs.length + more) break; if (c && !have.has(c) && !HW.DULL.has(c) && HW.RD[c]) { have.add(c); out.push(c); } }
+    return mix(out);
+  };
+
   // ---------- 풀이 찾기 ----------
   // 너비 우선. ban = 하는 일을 꺼 둘 문장들. 돌려주는 것 { path 걸음(없으면 null), seen 본 상태 수, full 다 뒤졌나 }
   HW.solve = (L, o = {}) => {
     const max = o.max || 2e6, ban = o.ban || null, memo = new Map(), first = o.from || HW.start(L);
-    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(scan(L, t, false).on.map(r => r.s), ban, L.auto); memo.set(k, e); } return e; };
+    const eff = t => { const k = String.fromCharCode.apply(null, t); let e = memo.get(k); if (!e) { e = HW.effect(scan(L, t, false).on.map(r => r.s), ban, L.auto, L.must); memo.set(k, e); } return e; };
     // 같은 글자의 활자는 서로 바꿔 놓아도 같은 판이다
     const groups = {}; L.w.forEach((w, i) => { (groups[w + (L.fix[i] ? '*' : '')] = groups[w + (L.fix[i] ? '*' : '')] || []).push(i); }); const gs = Object.values(groups).filter(g => !L.fix[g[0]]);
     const need = L.tubes.map(T => T.need);
@@ -3060,6 +3100,397 @@ const ST = (() => {
   );
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+/* 살아 있는 활자 — 보통(2) · 어려움(3)의 판. harden.cjs 가 지은 것이니 손으로 고치지 않는다(지도 · 풀이 · 끝에 서 있어야 하는 문장 · opt 1 이면 풀이가 가장 짧은 길) */
+(function (root) {
+  'use strict';
+  root.HW.HARD = {
+    a1: {
+      2: { map: ['. . . . . . . . . .', '氣* 爲* 我* . . . . . 血 .', '. . . . . . . . . .', '. . 氣* 能* . . . . . .', '. 生 . . . . . . . .', '. @ . . 行 . . . . .', '. . . . . . . . . .', '= = = = = = = = . .'],
+        sol: 'RRURRRRUUUURDLLLDDDDDLUURRRUUURDRDLLLRLRLRL', at: [[0,7]], must: ['氣能行血'] },
+      3: { map: ['. . . . . . . . . . .', '氣* 爲* 我* . . . . . . . .', '. . . 血 . 氣 . . . . .', '. . . 能* . . . . . . .', '. . . . . . . . 載 . .', '. @ . . 行 . . . . . .', '. . . . . . 生 . . . .', '= = = = = = = = . . .'],
+        sol: 'RRURUUURDLDDLDDRUURRUULDRDDLLLLUUURURRRDDDLUUULLDRURDRDDLLLDLULLRLRL', at: [[0,7]], must: ['氣能行血'] },
+    },
+    a2: {
+      2: { map: ['. 氣* 爲* 我* . . . . .', '. . . . . . . . .', '. 氣* 能* . 血* . . . .', '. . . . . . . . .', '. 氣* 能* . . 血 . . .', '. 載 . 行 . 生 . . .', '. . . @ . 攝 . . .', '. = = = = = = = .'],
+        sol: 'RUUURRDLURDDLUULLLLLDDDRRRUUURRDDLDLULRLRLRL', at: [[1,7]], must: ['氣能生血', '氣能行血'] },
+      3: { map: ['. . 氣* 爲* 我* . . . . .', '. . . . . 血 氣 . . .', '. . . 能* . . . . . .', '. . . . . . . . 津 .', '. . 氣* 能* . . 血 . . .', '. . . 養 行 . 生 . . .', '. . . . @ . 攝 . . .', '. . = = = = = = = .'],
+        sol: 'RUUURRUUULLDLDDRRRDLURDDLUULLLLLDDRDRRUUURRRUULDDDDLDLURRUUUULLLLDLLUURDLDRLRLRLR', at: [[2,7]], must: ['氣能生血', '氣能行血'] },
+    },
+    a3: {
+      2: { map: ['. . 氣* 爲* 我* # # # # #', '. . # . . . . . . #', '. . . 氣* 不 攝* . . . #', '. . # . . . . . . #', '. . # . . 血 能 . . #', '. . 氣* 能* 行* 血* 氣 @ . #', '. . 氣* 能* 生* 血* . . . #', '. . = = = = = = = ='],
+        sol: 'DLURUULUULLDDLDRUUURRRRDDDDLLUULRDLLULRLRLR', at: [[2,7]], must: ['氣能攝血'] },
+      3: { map: ['. . . 氣* 爲* 我* # # # # #', '. 氣 . # . . 疏 . . . #', '. . . . . 不 . 血* . . #', '. . . # . 攝 . . . . #', '. . . # . . . 能 . . #', '. 載 . 氣* 能* 行* 血* . @ . #', '. . . 氣* 能* 生* 血* . . . #', '. . . = = = = = = = ='],
+        sol: 'UULLDLLUULLUULDRDRRDDRRURRDDLULLLURDRUDRRULLDLULULLULLDRRRLLLRLR', at: [[3,7]], must: ['氣能攝血'] },
+    },
+    a4: {
+      2: { map: ['. . . . . . . .', '氣* 爲* 我* # # # # .', '# . . . . . # .', '氣* 滯 則* . 瘀 . # .', '# . 血 養 . . # .', '# . 行 # 行 . # .', '# . @ . . . # .', '= = = = = = = .'],
+        sol: 'LUURRLLDDRRRUDLLUDRRRUUULRDDLULLDLURLRLR', at: [[0,7]], must: ['氣行則血行'] },
+      3: { map: ['. . 氣* 爲* 我* . . . . .', '. . . . . . . . . .', '. . . 滯 則* . 瘀 血 . .', '. . . . 津 . 氣 . . .', '. . . 載 行 . 行 . . .', '. . . . @ . . . . .', '. . = = = = = = = .'],
+        sol: 'RRRRUUULDDDLLULRDLLUUDRRDRRUULLDDRUURUULULDRRDDLLLDLDLULLRLR', at: [[2,6]], must: ['氣行則血行'] },
+    },
+    a5: {
+      2: { map: ['. . . . . 汗 . . . .', '氣* 爲* 我* # . . . . . .', '# # # # # . . # # .', '# 氣* 爲* . 之* 主 . . # .', '# . . . . . . . # .', '# . 帥 . # 血 母 . # .', '# . . . @ . . . # .', '= = = = = = = = = .'],
+        sol: 'LLLURDRRRUDRRUULLLRDDLLULURRLDDRRUULLLLRLRLR', at: [[0,7]], must: ['氣爲血之帥'] },
+      3: { map: ['. . . . . . . . . . .', '氣* 爲* 我* # . . . . . 血 .', '# # # # # . . # # . .', '# . 爲* . 之* 主 氣 . # . .', '# . . . . . . . # . .', '# . 帥 . # . 母 行 # . .', '# . . . @ . . . # 宅 .', '= = = = = = = = = . .'],
+        sol: 'LLLURDRULURRLDDRRUUUDRRULUUULDRRRURRDLLLULDDDRDLLLRDDLLUULDLURLRLRLRLR', at: [[0,7]], must: ['氣爲血之帥'] },
+    },
+    a6: {
+      2: { map: ['氣* 爲* 我* # # = # # # .', '# . . . . = . . # .', '血* 能* . . . = . . # .', '# . 氣 . 生 = . G # .', '# 行 . 載 . = . . # .', '# . @ . 養 = . . # .', '# . . . . = . . # .', '. . . . . . . . . .'],
+        sol: 'UURURDLLDDRUULLDRRURUULLDURRDLDDLLURDRURRRR', at: [[5,0]], must: ['血能載氣'] },
+      3: { map: ['氣* 爲* 我* # # = # # # . .', '# . . . . = . . # . .', '血* . . . . = . . # . .', '# . . . 生 = . G # . .', '# 行 . 載 . = . . # . .', '# . @ 能 養 = . . # . .', '# . 氣 . . = . . # . .', '. . . . . . 液 . . . .'],
+        sol: 'LDDRRUUULUUURRDLULLDDRDRDDDLULURDRULUULUURRRDDLLDDLURDRUURRRR', at: [[5,0]], must: ['血能載氣'] },
+    },
+    a7: {
+      2: { map: ['氣* 爲* 我* # # # # # . .', '# . . . . . 生 # . .', '血* 能* . . 能* O 血* . . .', '# . . . . . . # . .', '# . 養 載 行 氣 . # . .', '# . @ . . . . # . .', '= = = = = = = = . .'],
+        sol: 'RRRUDLLLUUDRDRRRUULLRRDDLLLUUDDRRUULLLLRL', at: [[0,6]], must: ['血能養氣', '氣能行血'] },
+      3: { map: ['氣* 爲* 我* # # # # # . .', '# . . . . . . # 血 .', '血* . . . 能* O . . . .', '# . 氣 能 . . . # . .', '# . 養 載 行 . . # . .', '# 母 @ . . . 生 # . .', '= = = = = = = = . .', '. . . . . . . . . .'],
+        sol: 'ULUURLDDRUDDRRRUULLRRDDLLLURULDLURRDDRRUURURRRUULDRDLLRLRLRL', at: [[0,6]], must: ['血能養氣', '氣能行血'] },
+    },
+    a8: {
+      2: { map: ['氣* 爲* 我* # # # # = # # .', '# . . . . . . = . # .', '氣* 爲* . 之* 母 . . = O G .', '# . . . . 津 . = . # .', '血* 爲* . 之* 帥 . . = . # .', '# . . 氣 . . . = . # .', '# @ 血 . . . . = . # .', '. . . . . . . . . . .'],
+        sol: 'URUUUURRDDLLDDLDDRUUUUDDDRRRULDLLURRDRUUURULRRRDDDDRRUUUUUL', at: [[7,0]], must: ['氣爲血之帥', '血爲氣之母'] },
+      3: { map: ['氣* 爲* 我* # # # # = # # .', '# . . . 宅 . . = . # .', '氣* 爲* . 之* 母 . . = O G .', '# . . . . . 主 = . # .', '血* 爲* . 之* 帥 . . = . # .', '# . 血 . . 氣 . = . # .', '# @ . . . . . = . # .', '. . . . . . . . . . .'],
+        sol: 'RRRRRULLDLLUUURRRDDLLDLURRRUUUULDDRDDDLLURDRUUULUURRDLRRRDDDDRRUUUUUL', at: [[7,0]], must: ['氣爲血之帥', '血爲氣之母'] },
+    },
+    a9: {
+      2: { map: ['. . . . . . . . . . .', '氣* 爲* 我* # # # # # # # #', '# . . . . . . 神 # . #', '氣* 能* 行* . . . . . # G #', '# . . 血 . . . . # . #', '# . . . 氣 載 能 . # . #', '氣* 能* 生* 血* @ . . . # . #', '= = = = = = = = = = ='],
+        sol: 'RRUDLLUDRRRUULDDLURUULRDDLUDLLURRDRUDDDRUUUU', at: [[0,7]], must: ['血能載氣'] },
+      3: { map: ['. . . . . . . . . . .', '氣* 爲* 我* # # # # # # # #', '# . 津 . . . . . # . #', '氣* 能* 行* . . . . . # G #', '# . . 液 . . 血 . # . #', '# . . . 氣 載 能 . # . #', '氣* 能* 生* 血* @ . . . # . #', '= = = = = = = = = = ='],
+        sol: 'RRUDRUUULRDDLDLLULLURDRDRRUURULLRDDDLLULURDDRRUUDDLUURDDDRUUUU', at: [[0,7]], must: ['血能載氣'] },
+    },
+    b1: {
+      2: { map: ['. 氣* 爲* 我* # # # # #', '. # . . . . ~ . #', '. 水* 停 則* 氣* 阻* ~ . #', '. # . . . . ~ G #', '. 氣* . . 津* 能 # # #', '. # . 行 . 血 . # #', '. # . . @ . 津 # #', '. . . . . . . . .'],
+        sol: 'LULUUUDRRRDDRDLLLDLUURRRUURR', at: [], must: ['氣能行津'], opt: 1 },
+      3: { map: ['氣* 爲* 我* # # # # # . .', '# . . . . ~ 生 # . .', '水* 停 則* 氣* 阻* ~ . # . .', '# . . . . ~ G # . .', '. . . 津* . # # # . .', '# . 行 能 血 . # # . .', '# 氣 津 @ . . # # . .', '. . . . . . . . . .'],
+        sol: 'DLURRRULDLLDLUUDRRRULRUULLDLURRRDDLDDLLUUDDRURRUUURR', at: [], must: ['氣能行津'] },
+    },
+    b2: {
+      2: { map: ['. . . . . . . . . . .', '氣* 爲* 我* # # # # # # # #', '# 視 . . . . . . # . 氣*', '氣* 能* . . 能* . 氣* . # G 能*', '# . . . 津 . . . # . 生*', '# . 載 . 養 攝 . . # . 津*', '氣* 能* 行* 津* @ . . . # . #', '= = = = = = = = = = ='],
+        sol: 'RRUULUULLLDDLDRURUURRDDRDDLURULUULLLDDDRULDRRDRUULLDLURRDDDRRUUUU', at: [[0,7]], must: ['氣能攝津', '津能載氣'] },
+      3: { map: ['. . . . . . 步 . . . .', '氣* 爲* 我* # # # # # # # #', '# . . . 液 . . . # . 氣*', '氣* 能* . . 能* . . . # G 能*', '# . . . . 津 . . # . 生*', '# . 載 . 養 攝 氣 . # . 津*', '氣* 能* 行* 津* @ . . . # . #', '= = = = = = = = = = ='],
+        sol: 'RRRUULLRRDDLLUDRRUULLDDRUULUULLDLDLDRRUDRDRRRUULLLDDRUULLDLURRDDDRRUUUU', at: [[0,7]], must: ['氣能攝津', '津能載氣'] },
+    },
+    b3: {
+      2: { map: ['氣* 爲* 我* # # # # # # . .', '# # # # . . . . 氣* . .', '氣* 能* 行* . . . . . 能* . .', '# = # . . . 血 . 行* . .', '# = # 同* . 汗 津 . 血* . .', '# = # 源* . 精 氣 . # . .', '# = # # . @ . . # . .', '= = = = = = = = = . .'],
+        sol: 'RRUUULRDDDLURUULLRRDDLDLLUUURULRLRLRLRLRL', at: [[0,7],[1,3]], must: ['氣能行津', '津血同源'] },
+      3: { map: ['氣* 爲* 我* # # # # # # . .', '# # # # . . . . 氣* . .', '氣* 能* 行* . . 氣 源 海 能* . .', '# = # . . 血 . . 行* . .', '# = # . 同 汗 津 . 血* . .', '# = # . . 精 . . # . .', '# = # # . @ . . # . .', '= = = = = = = = = . .'],
+        sol: 'RRUULULRDDDLURUULRDDLLUDRRUULUDRRULULDDRDLUULDRDDLRLRLRLRLR', at: [[0,7],[1,3]], must: ['氣能行津', '津血同源'] },
+    },
+    b4: {
+      2: { map: ['. . 氣* 爲* 我* # # # # # #', '. . # . . . . 精 . . #', '. . # . 津 可* . 爲* 血 . #', '. . # . . 化 . . . . #', '. . # . . . @ . . . #', '. . 氣* 能* 行* 血* # # . . #', '. . 氣* 能* 行* 津* # # # # #', '. . = = = = = = = = ='],
+        sol: 'UUULLDLDRDRRUDLLURRRDRRUUULDRDLRDDLUULLLDLULRLRLRL', at: [[5,7],[2,7]], must: ['血可化爲津'] },
+      3: { map: ['. 氣* 爲* 我* . . . . 神 . .', '. . . . 可 . . . 汗 . .', '. . . 津 . . 爲* 血 . . .', '. . . . . . . 化 . . .', '. . . . . @ . . . . .', '. 氣* 能* 行* 血* . . . . . .', '. 氣* 能* 行* 津* . . . . . .', '. = = = = = = = = = .'],
+        sol: 'UUUULDRDDRDRRULDLLUUURRDRDLDLLULLLUURDURRRRDDLLLDLUDLLURRRRRDRULLLLLLL', at: [[4,7],[1,7]], must: ['血可化爲津'] },
+    },
+    b5: {
+      2: { map: ['. . 氣* 爲* 我* # # # # #', '. . # . . . 腎 . . #', '. . # . . . 源* . . #', '. . # . . 同 . . . #', '. . # . 肝 癸 . 乙 . #', '. . # . . @ . . . #', '. . 氣* 能* 行* 血* # # # #', '. . = = = = = = = ='],
+        sol: 'URURRDLDLURULDLDLURRULDLLUDRRULDLURLRLRL', at: [[5,7],[2,7]], must: ['乙癸同源'] },
+      3: { map: ['氣* 爲* 我* . . . 能 . . . .', '. . . . . . . . . . .', '. . . . . . . . . . .', '. . . . . 源 . . . . .', '. . 肝 癸 . 乙 . . . . .', '. . . @ . . . 同 . . .', '氣* 能* 行* 血* . . 海 . . . .', '= = = = = = = = . . .'],
+        sol: 'RRURUULRRRDDDDLULLLULRRRURRDLDLLLLLUURUURRRDDLDDRURULLLDLULDLULRLRLR', at: [[3,7],[0,7]], must: ['乙癸同源'] },
+    },
+    b6: {
+      2: { map: ['. 氣* 爲* 我* . . . . . .', '. . . . . . . . 海 .', '. . . 津 血 同* . . . .', '. . . . . . . 源 . .', '. . . 腎 . 肝 乙 . . .', '. . . . @ . . . . .', '. 氣* 能* 行* 血* . . = . .', '. 氣* 能* 行* 津* . . = . .', '. = = = = = = = = .'],
+        sol: 'RRRRUULDDLUDLLLLURDRRURRULLDDLLUUDDRUULLLLR', at: [[4,8],[1,8],[7,6]], must: ['肝腎同源'] },
+      3: { map: ['. . . 氣* 爲* 我* . . . . .', '. . . 脾 胃 . . . . . .', '. . . . . 津 血 . . . .', '. . . . . . . . . . .', '. . . . . 腎 . 肝 乙 . .', '. . . . . . @ . . 源 .', '. . . 氣* 能* 行* 血* . 同 = .', '. . . 氣* 能* 行* 津* . . = .', '. . . = = = = = = = ='],
+        sol: 'UURRRRDDLUULLLDDRDDRUUUDLLLLURDRRRRUULDDLUDLUUDRRULLDLULLLLL', at: [[6,8],[3,8],[9,6]], must: ['肝腎同源'] },
+    },
+    b7: {
+      2: { map: ['. . . . . . . . . . .', '. . 能* 攝* . # = = = = =', '. 氣 爲* 我* . # = # # # =', '. . . . 津 # = # = = =', '. . . 血 血 # = # = # #', '. . 行 . . # = # = = =', '. . . . @ # = # # # =', '. # # # # # = # # # ='],
+        sol: 'LUUDRUUUDLLDLUUUUUURURRRDRDLLDLLDRRDRRDD', at: [[6,7]], must: ['血爲我', '氣能攝血'] },
+      3: { map: ['. 能* . . . = = = = = .', '氣 爲* 我* . . = . . . = .', '. . . . . = . = = = .', '. 血 血 攝 . = . = . . .', '. 行 . . 液 = . = = = .', '. 精 . @ . = . . . = .', '. . . . . = . . . = .', '. . . . . . . . . . .'],
+        sol: 'LDLURRUUDLDLLUURLDDRRRUUURUULRDDLUDLLDLUUUUUURURRRDRDLLDLLDRRDRRDD', at: [[5,6]], must: ['血爲我', '氣能攝血'] },
+    },
+    c1: {
+      2: { map: ['. . . . . R R G', '氣* . . 之* . # # #', '. . 濡 . . 煦 . .', '@ . . . 主 . . .', '. . . 帥 . . . .', '. . . . . . . .'],
+        sol: 'RRDDRRRRUUULDLDDLURRUULLRDDLLLUUDRURRUURRR', at: [], must: ['氣主煦之'] },
+      3: { map: ['. . . 液 . R R G .', '. . . 之* . # # # .', '. . 濡 . . 煦 . 氣 .', '@ . . . . . 母 . .', '. . . 主 . . . . .', '. . . . . . . . .'],
+        sol: 'RRRRRDRRRUULLLLDLLUDDDRURUULRDDLURULDLLLUDRRRULDLLUDRURRRUURRR', at: [], must: ['氣主煦之'] },
+    },
+    c2: {
+      2: { map: ['. . . . 氣 . . . .', '. 人* 受* 氣* 于* . 入 . .', '. # # # # . . 穀 .', '. # # # # 于* 胃 . .', '. 脾 . . . . . 肺 .', '. 以* 傳* . . 于 . @ .', '. = = = = = = = ='],
+        sol: 'RUUUULULLDDRDRRDLRUUULULDRRDLDLDRDLLRUUURULRLRLRL', at: [[1,6]], must: ['人受氣于穀', '穀入于胃', '以傳于肺'] },
+      3: { map: ['. . . . 受* . 于* . . . .', '. . 人 . 氣 . . 入* . 穀 .', '. . . . . 肝 . 于* 胃 . .', '. . 上 脾 . . . . 傳 肺 .', '. . . 以* . 于* . . . @ .', '. . . = = = = = = = ='],
+        sol: 'RULRUUULLDDRDLRRUULDDDLLRUUURULDDDLLULLDRRLLULUULLDDDDRULUUURLDDDRURURDRULLRLRL', at: [[3,5]], must: ['人受氣于穀', '穀入于胃', '以傳于肺'] },
+    },
+    c3: {
+      2: { map: ['. . . . . . . . =', '. . 腎 主 肺 . . . =', '. . . 爲* 氣* 之* . . =', '. . . . . . . . =', '. . . 爲* 氣* 之* . @ =', '. . 根 . . . . . =', '. . . 肝 . . . . .'],
+        sol: 'LUUULULLLDDDLDDRRRRDRURUULUULLLULDULLDRRRRRURDLL', at: [[8,0]], must: ['肺爲氣之主', '腎爲氣之根'] },
+      3: { map: ['. . . . . . . . . =', '. . . 腎 主 肺 汗 . . =', '. . . . 爲* . 之* . . =', '. . . 氣 . 氣 . . . =', '. . . . 爲* . 之* 根* @ =', '. . . . . . . . . =', '. . . . . . . . 津 .'],
+        sol: 'DLLLUURRUUULLLLDDDLDDRRDRURRRUULUULLULLDULLDRRRRRURDLL', at: [[9,0]], must: ['肺爲氣之主', '腎爲氣之根'] },
+    },
+    c4: {
+      2: { map: ['. . . . . . 心 . . =', '. . . . . . . . . =', '. . . 胃 . . . 脾 . =', '. . . 氣 . . 氣* . . =', '. . . . 上* . 下* . @ =', '. . . . 升* . 降* . . =', '. . . . . . . . . ='],
+        sol: 'LDDLLLLLUUUUURRRRRRDLLLULLLDDRULURRRDRRUULDLL', at: [[9,3],[9,3]], must: ['脾氣上升', '胃氣下降'] },
+      3: { map: ['. . . . . . . . . =', '. . 下 . . . . . . =', '. . 氣 胃 . . . 脾 . =', '. 肺 上 . . . 氣* . . =', '. . . . . . 下* . @ =', '. . . . 升* . . . . =', '. . . . . 降 . . . =', '. . . . . . . . . .'],
+        sol: 'LDLLULLLLLUURRRURDRLLDDDDRRDRULLLLLLUUURURRDULLDDRRDDRRRRUUUURULLLULDLL', at: [[9,3],[9,3]], must: ['脾氣上升', '胃氣下降'] },
+    },
+    c5: {
+      2: { map: ['. . . . . . . . .', '. . . 逆* . . . . .', '. . . ⇓* . . . . .', '. 升 . . . 降 . . .', '. 提 . . . 氣 . 氣 .', '. . . . . . . . .', '上* 升* 太* 過* . @ 神 . .', '# # # # # G # . .'],
+        sol: 'RRUULLLRRRULLLRRRUURULLLLRDDDDDDD', at: [], must: ['氣逆⇒降氣'], opt: 1 },
+      3: { map: ['. . . . . . . . . .', '. . . . . . . . 氣 .', '. . 精 ⇓* 陷 . . . . .', '. 升 . . . 降 . . 逆 .', '. 提 . . . 氣 . . . .', '. . . . . . . . . .', '上* 升* 太* 過* . @ . . . .', '# # # # # G # . . .'],
+        sol: 'RUULLRRRRULLLLRRRRURULLLLLRRRRRULLLLLRDDDDDDD', at: [], must: ['氣逆⇒降氣'] },
+    },
+    c6: {
+      2: { map: ['. . # G # # # # #', '. . . @ . 上* 昇* 不* 及*', '. 氣 . . . . . . .', '. . . . . 陷* . . .', '. . . . . ⇓* . . .', '. . . 升 . . . 降 .', '. . . 提 . . . 氣 .', '. . . . . 陷 . . .'],
+        sol: 'LLLDRRRRLLDDDRRLLDRRLUUUUUU', at: [], must: ['氣陷⇒升提'], opt: 1 },
+      3: { map: ['. . . # G # # # # #', '. . . . @ . 上* 昇* 不* 及*', '. 氣 疏 逆 . . . . . .', '. . . 陷 . . . . . .', '. . . . . . ⇓* . . .', '. . . . 升 . . . 降 .', '. . . . 提 . . . 氣 .', '. . . . . . . . . .'],
+        sol: 'LLLLDRRRRRLLLDRRRLLDDRRLLDRRLUUUUUU', at: [], must: ['氣陷⇒升提'] },
+    },
+    c7: {
+      2: { map: ['# # # # # # G # 傳 .', '氣* . ⇒* 疏* 通* # S # . .', '氣* . ⇒* 開* 泄* # B # . .', '. . ⇒* . 攝* # T # . .', '. 氣 . 脫 . 固 . . . .', '. 滯 閉 . . . . . . .', '@ . . . . . . . . .'],
+        sol: 'RRRRRRUULLDLULRDDLLLUURLDDRUDRRULDLUUDRRULDLURRRRRUUUU', at: [], must: ['氣滯⇒疏通', '氣閉⇒開泄', '氣脫⇒固攝'] },
+      3: { map: ['# # # # # # G # 行 .', '氣* . ⇒* 疏* 通* # S # . .', '. . ⇒* 開* . # B # . .', '. . ⇒* 固* . # T # 瀉 .', '. 氣 攝 脫 . . . 泄 . .', '. 滯 閉 . . 氣 . . . .', '@ . . . . . . . . .', '. . . . . . . . . .'],
+        sol: 'RRRRRRRRUULLLRDDLLUULDDLLLUURLDDRUDRRULDLUURRDRUDDRRUULLLLDLURRRRRDLLLLLDLUURRRRRRUUUU', at: [], must: ['氣滯⇒疏通', '氣閉⇒開泄', '氣脫⇒固攝'] },
+    },
+    c8: {
+      2: { map: ['= . . . . . . . = .', '= 呼* 出* . 與* . 肝 . = .', '= . 心 . . . . . = .', '= . . 肺 . . . . = .', '= 吸* . . 與* 腎* . @ . .', '= . . . . 入 . . . .', '. . . . 胃 . . . . .'],
+        sol: 'UUUULDLDDRDDRUUUULDRDLDDLLLDLURUULLURDRURLDDDRRRUULUDLULDLLRL', at: [[0,0],[8,3]], must: ['呼出心與肺', '吸入肝與腎'] },
+      3: { map: ['= . . . . . . . = .', '= 呼* 出* . . . 肝 . = .', '= . 慮 心 . 與 . . = .', '= . . 肺 . . . . = .', '= 吸* 入* . . 腎* . @ . .', '= . . . . . . . . .', '. . . . . . . 與 . .', '. . . . . . 胃 . . .'],
+        sol: 'LULLDLURRRULDLUDLLLURDRRRUUURDLDDLLLURDRRRRUULDRDLLLRULLDRRRRDRDDLLULLDDRURULDLULLLR', at: [[0,0],[8,3]], must: ['呼出心與肺', '吸入肝與腎'] },
+    },
+    d1: {
+      2: { map: ['. . . . . . 氣 . .', '命* 門* 爲* 元* 氣* 之* . . .', '# # # # # . . 別 .', '. . 根 . 主 . . 使 .', '@ . 原 . . . . . .', '三* 焦* 者* . 氣* 之* . . .', '= = = = = = = = .'],
+        sol: 'RURLDRURDRRRUUURDDLDLLLURRDRUURRDDLRUULLDDLL', at: [[0,6]], must: ['命門爲元氣之根', '原氣之別使'] },
+      3: { map: ['. . . . . . . . . .', '命* 門* 爲* 元* 氣* 之* . . 水 .', '# # # # # 開 . . . .', '. . 根 別 主 . . 使 . .', '@ . . . . . 原 . . .', '三* 焦* 者* . . 之* . . 氣 .', '= = = = = = = = . .'],
+        sol: 'RURRDRRRUDLLLURRDRUURRRDLRDDDLURULLLLULLDURDRRRRUULLDDUURDDLL', at: [[0,6]], must: ['命門爲元氣之根', '原氣之別使'] },
+    },
+    d2: {
+      2: { map: ['. . . . . . . . . =', '. . 原 宗 # # # . # =', '. . . 元 # # # . # =', '. . . . . 積* 於* . 中* =', '. . . 氣 # # # 脈 # =', '. . . . # # # 胸 # =', '. . @ . . . . . . ='],
+        sol: 'RRRRRUUDDLLLLUULURLLUUURRDDL', at: [[9,0],[9,6]], must: ['宗氣積於胸中'], opt: 1 },
+      3: { map: ['. . . . 原 . . . . .', '. . . 積 . . . . . =', '. . 氣 宗 # # # . # =', '. . . 元 # # # 息 # =', '. . . . . . 於* . 中* =', '. . . . # # # 脈 # =', '. . . . # # # 胸 # =', '. . @ . . . . . . ='],
+        sol: 'LUUUUUURURDDULLDDRDDDRDRRRRUUDDLLLLLLUUUUURURDLDDRLUURDLDRLDDDRUL', at: [[9,1],[9,7]], must: ['宗氣積於胸中'] },
+    },
+    d3: {
+      2: { map: ['. . . . . . . . . =', '. . . . 者* 走* 於* . 道* =', '. . . 下 . . . 息 . =', '. . . . . . 上 . . =', '. . . . . . . 氣 @ =', '. 中 . . 者* 注* 於* . 街* =', '. . . . . . . . . ='],
+        sol: 'ULDUULLLDLLUURDRRDDRULLULDDRRRRUULLLDLULL', at: [[9,3],[9,3]], must: ['上者走於息道', '下者注於氣街'] },
+      3: { map: ['. . . . . . . . 外 =', '. . . . 者* . 於* 息* 道* =', '. . . 下 . 注 . . . =', '. . . . . 走 上 . . =', '. . . . . . . 氣 @ =', '. . . . 者* . 於* . 街* =', '. . . . . . . . 受 =', '. . . . . . . . . .'],
+        sol: 'ULDLLLLLUUURDRDDRRUDLLUULDDRRRRUULLUULLDDUURRDDLDDLURDRUULLDLLUURDLDRURDLDRRURDLL', at: [[9,3],[9,3]], must: ['上者走於息道', '下者注於氣街'] },
+    },
+    d4: {
+      2: { map: ['. . . . . . . . . =', '. . 淸* 者* 爲* . . 脈* . =', '. . . . . 衛 在 中 . =', '. . . . . 營 . . . =', '. @ . . . . . . . =', '. . 濁* 者* 爲* . 在* 脈* 外* =', '. . . . . . . . . =', '. . . . . . . 外 . .'],
+        sol: 'RRRRRUURDRULLDDLLUURLDDRUULLLLUURRRRRDULLLLLDDRRRRDDRRULULDDLL', at: [[9,3],[9,3]], must: ['淸者爲營', '營在脈中', '濁者爲衛', '衛在脈外'] },
+      3: { map: ['. . . . 氣 . . . . . =', '. 在 . . 者* 爲* . 在* 脈* 中* =', '. . . . . . 衛 . . . =', '. . . . . . 營 . . . =', '. . @ 淸 . . . . . . =', '. . . . 者* 爲* . . 脈* 外* =', '. . . 濁 . . . . . . =', '. . . . . . . . . 下 .'],
+        sol: 'DDDRULUUUUUULDLDRURDLDRRRURDLDRRURDLLLLULLDDRULURDRUURRRLLLLUURRRRDDDDRRUULDLULL', at: [[10,3],[10,3]], must: ['淸者爲營', '營在脈中', '濁者爲衛', '衛在脈外'] },
+    },
+    d5: {
+      2: { map: ['衛* 者* 水* . 之* . . . . .', '# . . . . 穀 . . . .', '. . . 氣 . 精 . . . .', '. . # . . 悍 . . . .', '. # @ # # . . . 汗 .', '. . 滑 . . . # . . .', '慓* 疾* . 利* . . G . . .'],
+        sol: 'DLURRRRLDRURULUUDLURULDLLRDLLURUUULDLUURDL', at: [], must: ['慓疾滑利', '衛者水穀之悍氣'] },
+      3: { map: ['衛* 者* . . 之* . . .', '# . . . . 水 穀 .', '. . . . . 精 . .', '. . # . 膚 悍 氣 .', '. # @ # # . . .', '. 慓 滑 . 如 . # .', '. 疾* . 利* . . G .'],
+        sol: 'DLRRRDRRRUUUUULLLDLLUDRULLDLDDDURRRURDDLDRDRRULUUURDDLDLUURDLLURDRUULDLDRDR', at: [], must: ['慓疾滑利', '衛者水穀之悍氣'] },
+    },
+    d6: {
+      2: { map: ['. . . . . . . . . .', '. . . . . . 腠 . . .', '. . 充 . 肥 . 溫 . @ .', '. . . . . 盈 . . 司* #', '. # 分* # 皮* # . # 開* #', '. # 肉* # 膚* # 理* # 闔* #', '. = = = = = = = = ='],
+        sol: 'LUULDLLLLLDRRURRRRDDLRUULDDLLLUURDRURDLL', at: [[1,6]], must: ['溫分肉', '充皮膚', '肥腠理'] },
+      3: { map: ['. . . . . . . . 筋 .', '. . . . . . 皮 . . .', '. . . . . . . . . .', '. 分 充 . 肥 . 溫 膚 @ .', '. . . . . 骨 . . 司* #', '. # . # . # 腠* # 開* #', '. # 肉* # . # 理* # 闔* #', '. = = = = = = = = ='],
+        sol: 'ULLLLLLLLDRURRRRRRRDLULLLLLDURRRUURDDLLLDLDRUURRRRDLLULLDURRRRDDLULULLLLDRURRDULLDRRRURDLL', at: [[1,7]], must: ['溫分肉', '充皮膚', '肥腠理'] },
+    },
+    d7: {
+      2: { map: ['. . . . . . . . .', '. . . # # # # = .', '. 根 . 發* 于* 上* 焦* = .', '. 本 養 # # # # = .', '. 營 . . 于* 中* 焦* = .', '. . . # # # # = .', '@ 開 . . 于* 下* 焦* = .', '. 息 . # # # # = .'],
+        sol: 'UURLUUURDDLDDRLUURURDLDRLLDDDRURUDLUUULURLUURDDDDDLDRLRLRL', at: [[7,7]], must: ['根本于下焦', '營養于中焦', '開發于上焦'] },
+      3: { map: ['. . . . 外 . . . .', '. . . # # # # = .', '. 根 . 發* 于* 上* 焦* = .', '. 本 養 # # # # = .', '. 營 . . 于* 中* 焦* = .', '. . . # # # # = .', '@ 開 . . 于* 下* 焦* = .', '. 息 . # # # # = .'],
+        sol: 'UURLUUURDDLDDRLUURURDLDRLLDDDRURUDLUUULURLUURDDDDDLDRLRLRL', at: [[7,7]], must: ['根本于下焦', '營養于中焦', '開發于上焦'] },
+    },
+    d8: {
+      2: { map: ['. 營* 周* 不* 休* . . = = =', '. . . . . . # = # =', '. . 端 環 中 . # = = =', '. 如* . 無* . . # # G #', '. @ . . . 外 下 # # #', '. 營* 在* 脈* . . . # # #', '. . . . . . . . . .'],
+        sol: 'LUURURRRDDDUULULDULLDRRRURDLLRRRUURRRDDLD', at: [[7,0]], must: ['如環無端', '營在脈中'] },
+      3: { map: ['. 營* 周* 不* 休* . . = = =', '. . . . . . # = # =', '. . . 環 中 幹 # = = =', '. 如* . 無* . . # # G #', '. @ . . 端 外 . # # #', '. . 在* . . . . # # #', '. . . 脈 營 . . . . .', '. . 發 . . . . . . .'],
+        sol: 'RRDRRDDLLUDRRULLLRRUULLLLDDDRULUURRUUURRRDLULLDRRURDDDRDLUUUUURRRDDLD', at: [[7,0]], must: ['如環無端', '營在脈中'] },
+    },
+    e1: {
+      2: { map: ['. . . . . . . . . .', '. 中* 焦* 受* . . . 汁 取 .', '. . . . . . . . . .', '. 變* 化* 而* . . 赤 . 液 .', '. . . . . . . 血 . .', '. 是* 謂* . . . . . . @', '. = = = = = = = = ='],
+        sol: 'UUUULRDDDLLULRDLULDRDLLRUUUUURRDRDLLDLULUULLLLR', at: [[1,6],[5,6]], must: ['變化而赤', '是謂血'] },
+      3: { map: ['. 經 . . . . . . . .', '. 中* . 受* . . 汁* 變 . .', '. . 焦 . 取 . 化 . . .', '. 變* . 而* . . 赤 . . .', '. . . . . . . 血 . .', '. 是* 謂* . . . . . . @', '. = = = = = = = = =', '. . . . . . . . . .'],
+        sol: 'LLLLLLURRRDRRULULRDLULDRDLLULLUURRLLDDRRRUUDRRULLLLRUULLDURL', at: [[1,6],[5,6]], must: ['變化而赤', '是謂血'] },
+    },
+    e2: {
+      2: { map: ['. . . 其* . 液* # # 注*', '. 泌 . . . . . @ 之*', '. . . 血 . 脈 津 . 於*', '. . . 化 . . . . .', '. 氣 . 以* 爲* . # # #', '. . = = = = = = ='],
+        sol: 'LLLLLULLDRDRURRDDRRUDLLUULLDRRDLULDRRRRRUULDULDLURDDRR', at: [[2,5],[8,5]], must: ['泌其津液', '注之於脈', '化以爲血'] },
+      3: { map: ['. . . . . . . . .', '. . . 其* . . # # 注*', '. . 液 . . 泌 . @ 之*', '. 神 . 血 變 脈 津 . 於*', '. . . . . . 化 . .', '. . . 以* 爲* . # # #', '. . = = = = = = ='],
+        sol: 'DDLURULDDLRUULULULLLLDDDDRRURRURRRDULLDDRRLLLLRUULDLUDDLLUURRRRDRULL', at: [[2,6],[8,6]], must: ['泌其津液', '注之於脈', '化以爲血'] },
+    },
+    e3: {
+      2: { map: ['肝* 受* 血* 而* 能* 視* . . . .', '足* 受* 血* 而* 能* 步* . 血 主 .', '掌* 受* 血* 而* 能* . . 濡 . .', '指* 受* 血* 而* 能* . 握 攝 . 之*', '# # # # # # . . . .', 'G C . B . A . . @ .', '. . . . . . . . . .', '. . . . . . 宅 . . .'],
+        sol: 'UUURUULLLDRLDRRDDLLUDRRUULLRRDLLRRUULURLLDDDDDLLLLLL', at: [], must: ['血主濡之', '掌受血而能握', '指受血而能攝'] },
+      3: { map: ['. . . . . . . . 煦 . .', '肝* 受* 血* 而* 能* 視* . . . . .', '足* 受* 血* 而* 能* 步* . . . . .', '掌* 受* 血* 而* 能* . . 濡 . . .', '指* 受* 血* 而* . . 握 攝 . 之* .', '# # # # # # . . 主 . .', 'G C . B . A 能 血 @ . .', '. 帥 . . . . . . . . .'],
+        sol: 'RRUUULLULLDRRURRDDDLDLDLLUUDDRRRRUUUUULLLDLRRDLLDDDRURUDLURUULURDDDLULURDRUULURLLDDDDDLLLLLL', at: [], must: ['血主濡之', '掌受血而能握', '指受血而能攝'] },
+    },
+    e4: {
+      2: { map: ['. . . . . . . .', '. 脈* . 利* 血 . . .', '. . 和 . . 通 . @', '. . . . . . . .', '# # # # # # R #', '精* 神? 乃* . . 居 . G', '. . . 去 . . . .'],
+        sol: 'LDLLLLULLUURRRRDRRDLLLLDLLUDRRRRRRDDLLRRR', at: [], must: ['血脈和利', '精神乃居'] },
+      3: { map: ['血* . . 利* . . . .', '. . 和 脈 . 通 汗 @', '. . . . . . . .', '# # # # # # R #', '. 神? . . . 居 . G', '. 精 . . . . 乃 .', '. . 液 . . . . .', '. . . . . . . .'],
+        sol: 'DLLLLLUDRRULLDLURRRDRRDDRDDLLLLULLDLURRRRRDRRUULLLRRRDLLLLDDLURRRRRUU', at: [], must: ['血脈和利', '精神乃居'] },
+    },
+    e5: {
+      2: { map: ['諸* 血* 者* 皆* 屬* 于* . . .', '. . . . . 肝 . . .', '血* . . . 運* . . 心 .', '. . . 非 . . . . @', '. . . . = = = = =', '. . . . . 不 . . .', '. . . . 充 . . . .'],
+        sol: 'ULDLLLLDLURULRDRRRUUDLDLLDDDRRRULLDLUUULUUDUD', at: [[4,4]], must: ['血非氣不運', '諸血者皆屬于心'] },
+      3: { map: ['諸* 血* 者* 皆* 屬* 于* . . . .', '. . . . . 肝 . 精 . .', '. . 運 . . . . 心 非 .', '. . . . . . . . @ .', '. . . . = = = = = .', '. . . 不 . . 血 . . .', '. . . 汗 . . . . . .'],
+        sol: 'RULDLLLLLLLURRDRRRUUDDRRULLRRRDDDLLLLDLLUDRRULDLUULUUURRRDRDLLLLDLUDLURRUUDUD', at: [[4,4]], must: ['血非氣不運', '諸血者皆屬于心'] },
+    },
+    e6: {
+      2: { map: ['肝* . 血* 心* . 之* . . . .', '. . . . 行 . 藏 . . .', '. . 臥 . . . 肝 . @ .', '人* . 血* 歸* 於* . . . . .', '. . . 脾 . . . . . .', '= = = = = = = = = .', '. . . . . . = = = .', '. . . . . . . . . .'],
+        sol: 'LDLLULURDLLLULDRRRRDRRUULDULLLLDLURRRRRRDDLLL', at: [[0,5]], must: ['肝藏血心行之', '人臥血歸於肝'] },
+      3: { map: ['. . 血* 心* . 之* . . . . .', '. . . . 行 . 肝 . . . .', '. . 臥 歸 . . . 肝 @ . .', '人* . 血* . 於* . . 輸 . 藏 .', '. . . . . . . . 濡 . .', '= = = = = = = = = . .', '. . . . . . = = = . .', '. . . . . . . . . . .'],
+        sol: 'RRDDLULUULDLLDDLLLLUUURRDRURDRRRURRDLULLDLLLLLULDRRRRRRURRDDLURULLLLLLLDLLUDRURRRRRRRDDLLLL', at: [[0,5]], must: ['肝藏血心行之', '人臥血歸於肝'] },
+    },
+    e7: {
+      2: { map: ['. . . . . . . . . .', '. 心* . . . # 脈* 道* . 利*', '. . . . . # # # 通 #', '. . . 盈 沛 充 . . . .', '. . . . . . 溫 營 . .', '. . 血* 充* . # # # # @', '. = = = = = = = = ='],
+        sol: 'ULUUDDLLLLUUDDLLULDRUURDLDRURDRRULLDLUULU', at: [[1,6]], must: ['心氣充沛', '營血充盈', '脈道通利'] },
+      3: { map: ['. . . . . 魂 . . . .', '. . . 充 . . . . . .', '. . . . . # 脈* 道* . 利*', '. 利 . . 營 # # # 通 #', '. 心 . 盈 沛 . . . . .', '. . . 充 . . . . . .', '. . 血* . . # # # # @', '. = = = = = = = = ='],
+        sol: 'ULUUDLLLDLUULDLUUUURDLDDDDLUURDDRURDLLUUUURURRDLLULDDDRDLULDDLRLRRUUU', at: [[1,7]], must: ['心氣充沛', '營血充盈', '脈道通利'] },
+    },
+    e8: {
+      2: { map: ['. # 食* # 濁* # 經* # #', '. . . A . B . C G', '. . . # 歸* # 歸* # #', '. . . # . # . # #', '. 脾 . 心 胃 肺 . . .', '. @ . . 入 . 于 . .', '. . . . . . . . .'],
+        sol: 'RURDDRURDRRUULRDDLUULDLLLUDRRRULDLLURRRLLLDLLUURUURRRRRRR', at: [], must: [] },
+      3: { map: ['. . 充 . . . . . .', '. # 食* # 濁* # 經* # #', '. . . A . B . C G', '. . . # 歸* # 歸* # #', '. . . # . # . # #', '. 入 . 心 胃 肺 . . .', '. @ 于 . . . . . .', '. . 思 . . . . . .'],
+        sol: 'LUURRDRDRULLULLDDRULURDDRRRRRDRURULDLULLDLLURRRLLLLUUURRRRRRR', at: [], must: [] },
+    },
+    f1: {
+      2: { map: ['汗* 出* 溱* 溱* 是* 謂* . . 液 .', '. . . . . . . . . .', '腠* . . . . 泄 . 津 發 .', '. . . . . . . . . @', '. . 理 氣 . = = = = =', '. . . . . . . . . .', '. . . . . . . . . .'],
+        sol: 'ULDLLUDLLDDLLUURULRRURRRRDLLLULDRDLLRDDLLUU', at: [[5,4]], must: ['腠理發泄', '汗出溱溱是謂津'] },
+      3: { map: ['汗* 出* . 溱* 是* 謂* . . 液 .', '. . . . . . . . . .', '. 理* . . . 泄 發 津 . .', '. . . . . . . . . @', '. 出 . . . = = = = =', '. . . . . 腠 . . 精 .', '. . 溱 . . . . . . .', '. . . . . . . . . .'],
+        sol: 'LULDLULDLDDDRRULDLLDLURRRULDLLUDRRULDLUURULLRDDLLUURRUURRDRDLLDLU', at: [[5,4]], must: ['腠理發泄', '汗出溱溱是謂津'] },
+    },
+    f2: {
+      2: { map: ['. 淖* 澤* 注* 于* . . . . . .', '. . . . . 屬* . . 骨 . .', '穀* 入* 氣* 滿* . . 屈 . . . .', '. . 筋 . . . . . . @ .', '補* 益* 腦* 髓* . 伸 # 液 # . .', '. . . . . . . 津 . . .', '. 皮* 膚* 潤* 澤* 是* 謂* . # . .', '= = = = = = = = = = .'],
+        sol: 'LLULDLLDDRUDRRRRUUUULDLDDDUURUULDLURUL', at: [[5,7],[5,7]], must: ['淖澤注于骨', '骨屬屈伸', '皮膚潤澤是謂液'] },
+      3: { map: ['. 淖* 澤* 注* 于* . 歸 . . . .', '. . . . . . . . 骨 . .', '穀* 入* 氣* 滿* . . . . . . .', '. . . . 理 . 伸 屬 屈 @ .', '補* 益* 腦* 髓* . . # 液 # . .', '. . . . . . . 津 . . .', '. 皮* 膚* 潤* 澤* 是* 謂* . # . .', '= = = = = = = = = = .'],
+        sol: 'LRUULLLDLURRRRDDDDLLUDRRUULULDDDLLLUURDDRRUURULDLURUL', at: [[5,7],[5,7]], must: ['淖澤注于骨', '骨屬屈伸', '皮膚潤澤是謂液'] },
+    },
+    f3: {
+      2: { map: ['. . . . . . . . . . .', '. . . 不 . . . . . 行 .', '其* 流* 而* . . 者* 爲* . . . .', '. . . . . 爲* 其* . # . .', '. . . . . 屈 . 津 . 液 .', '. . . . . . . . . . @', '三* 焦* 出* 氣* . 以* 溫* 肌* 肉* . .', '= = = = = = = = = = ='],
+        sol: 'LLLLLLUUUUULDRDDDDRRRRRUURUULLRRDLLRDDLDLURRUULULLLULD', at: [[0,7]], must: ['爲其津', '其流而不行者爲液'] },
+      3: { map: ['. . . . 汗 . . . . . .', '. . . . 行 . . . . . .', '其* . 而* . . 者* 爲* . . . .', '. . . . . 爲* 其* . # . .', '. 流 不 . . 入 . 津 . 液 .', '. . . . . . . . . . @', '三* 焦* 出* 氣* . 以* 溫* 肌* 肉* . .', '= = = = = = = = = = ='],
+        sol: 'LLLLLLLLLUURRRDDRRRRRRULDLLLLLLLLURDRRRRRRRULDLLLLLUURDDRRRUUDRRUULULLLULD', at: [[0,7]], must: ['爲其津', '其流而不行者爲液'] },
+    },
+    f4: {
+      2: { map: ['. . . . . . . . .', '. . . . 輸 . . . .', '上* . 於* . . . 汗 = =', '# # # # . 胃 . = =', '游* 溢* . . 精 氣 . = =', '# # # # . 脾 . = =', '飮* 入* 於* . . . @ = ='],
+        sol: 'UULLUURULDDDDDRULUUUULRDDDDRRUULULLULULDRRRRDDRDDLUURULLDDDRDLRLR', at: [[7,2],[8,6]], must: ['飮入於胃', '游溢精氣', '上輸於脾'] },
+      3: { map: ['. . . . . . 神 . . .', '. . . . 上 . . 輸 . .', '. . 於* . 精 . 歸 = = .', '# # # # . 胃 . = = .', '游* 溢* . . . 氣 . = = .', '# # # # . 脾 . = = .', '飮* 入* 於* . . . @ = = .'],
+        sol: 'UUULUUULDDRDRDLRDDLURULDDLUURUULRULDDDDRDLUUUUULLLULDRRRRRURRRDLLLLLLULD', at: [[7,2],[8,6]], must: ['飮入於胃', '游溢精氣', '上輸於脾'] },
+    },
+    f5: {
+      2: { map: ['= = = . 上* . 於* 肺*', '= . 歸 膚 . 輸 . .', '= . . 調* 水* . . .', '= @ . . 道 . . .', '# 脾* . 散* . . . .', '. . 通 . 精 . . .', '. . . . . . . .'],
+        sol: 'UURDDRRDRDDLULDLUUULUURRRLLLDDRDDRRRRUUULUDRDDLU', at: [[0,3],[0,0]], must: ['上歸於肺', '通調水道'] },
+      3: { map: ['. . . . . . . .', '. . . 調 . . . .', '= = = . 上* . 於* .', '= . 歸 . 肺 輸 . .', '= . 通* . . . . .', '= @ . 泄 道 . 散 .', '# 脾* . . 精* 水 . .', '. . . 藏 . . . .'],
+        sol: 'UURRRDRRRDDLDLUUDRRUULLULLLLDDRRUURRDRRDDLLUDRRULLLRRRUUUULLLULDDDRRRDRULLLLDULLDDRDDRRRUULRDDLLU', at: [[0,5],[0,2]], must: ['上歸於肺', '通調水道'] },
+    },
+    f6: {
+      2: { map: ['. . 幷* 行* . 澤 # # = #', '. . . . . 五 經 @ = #', '. . . 水* 精* . 布* = = =', '. . 下 四 . . . . = #', '. . 膀* 胱* . . # # = #', '. . . . 輸 . . . . .', '. . . . . . . . . .'],
+        sol: 'LLLLLDLLUDRURRRRDDDDLLLDLULUURRRLLLDDRRRRRUULLLLULD', at: [[8,2],[8,2],[8,2],[8,2]], must: ['下輸膀胱', '水精四布', '五經幷行'] },
+      3: { map: ['. . 幷* 行* . . # # = #', '. . . . . 五 經 @ = #', '. . . 水* 精* . 布* = = =', '. . 下 四 . . . . = #', '. . 膀* . . . # # = #', '. . 胱 . 骨 . . . . .', '. . . . . 輸 . . . .', '. . . . . 腎 . . . .'],
+        sol: 'LLLLLDLLUDRURRRRDDDDRDLUULLDDLLURLUUURURRRDDDDDLDLURRULLDLLULUURRRLLLDDRDRRRRUUULLLLULD', at: [[8,2],[8,2],[8,2],[8,2]], must: ['下輸膀胱', '水精四布', '五經幷行'] },
+    },
+    f7: {
+      2: { map: ['. . . . . . . . . .', '. 主* 爲* 胃* . 其* 津* 液* . .', '脾 # . . . . . 布 . .', '. 腸* 主* 液* . . 腸* 主* . .', '. . . 行 . 小 大 . 津 .', '. . . . @ . . . . .', '= = = = = = = = = .'],
+        sol: 'LLLLUUUDDRRDRRRRRRULLDLUDLLLURDRUDRRULLUUDDLLLDLUR', at: [[0,6]], must: ['小腸主液', '大腸主津', '脾主爲胃行其津液'] },
+      3: { map: ['. . 宅 . . . . . . .', '. . . . . . 行 . . .', '. 主* 爲* 胃* . 其* 津* 液* . .', '脾 # . . 載 . . . . .', '. 腸* . 液* . . 腸* . 津* .', '. . . . 主 小 大 主 . .', '. . . . @ . . . . .', '= = = = = = = = = .'],
+        sol: 'LLLLUUUDDRRRDRRRRULDLULDLLUDRRRRRRRUUULUULLLULDRRRRRDDDDLLLLLLLLDLUR', at: [[0,7]], must: ['小腸主液', '大腸主津', '脾主爲胃行其津液'] },
+    },
+    f8: {
+      2: { map: ['. . . . . . . . . . .', '三* 焦* 者* 決* 瀆* 之* 官* . . . .', '. 道* 出* . 腎 . 者* 胃* 之* . 也*', '. 焉 . . . . . . . . .', '. . ~ . 關 門* 不* 利* . . @', '. ~ 水 ~ . 脾 . . . . .', '. . ~ . . . . . . . .', '= = = = = = = = = = ='],
+        sol: 'LLDLLDLLUULURLURDRRRRDRULLLLLLDDLLDLUUURRDRU', at: [[0,7]], must: ['腎者胃之關也', '水道出焉'], opt: 1 },
+      3: { map: ['. . . . . . . 下 . . .', '三* 焦* 者* 決* 瀆* 之* 官* . . . .', '. . . . . 腎* 者* 胃* 之* . 也*', '. . . . . . . 脾 . . .', '. . ~ . 關 門* 不* 利* . . @', '. ~ 水 ~ . . . . 出 . .', '. 道 ~ . . . 焉 . . . .', '= = = = = = = = = = ='],
+        sol: 'LDLDLLULLULURDDRRDRRULLDLLUUURRRRDRULLLLLLDDRDRRULLLULDLULD', at: [[0,7]], must: ['腎者胃之關也', '水道出焉'] },
+    },
+    g1: {
+      2: { map: ['. . . . . . . . . .', '. . . . . 夫 . . . .', '. 生* 之* 來* 謂* 之* . 神 . .', '. . . . . . 者* . . .', '. . . . . . . . 精 .', '. . . . . . 之* 身 . .', '. . . . . . 本* . . @', '. . . . 形 . 也* = = ='],
+        sol: 'LLURRULDLUURULULULLDR', at: [[7,7]], must: ['生之來謂之精', '夫精者身之本也'], opt: 1 },
+      3: { map: ['. . . . . . . . . . .', '. . . . . . . . . . .', '. . . 之* . 謂* 之* . 神 成 .', '. . . . 生 根 . 者* . 夫 .', '. . . . 來 . . 身* . 精 .', '. . . . . . . 之* . . .', '. . . . 本 . . . . . @', '. . . . . . . 也* = = ='],
+        sol: 'LUUULDDDLLLULLDRURRDRRRRUUUUULLRRDDLLDDDLLULLDRRUUULDDLUULDLULUURRURRRRRDRRDDLLUDRRULL', at: [[8,7]], must: ['生之來謂之精', '夫精者身之本也'] },
+    },
+    g2: {
+      2: { map: ['合* 而* 成* . . 形 . . .', '# # . # # . . 生 .', '常* . . . # @ 精 . .', '. 先 . . 身 . . . .', '# . . . 是* 謂* . . .', '兩* 神* 相* 搏* = = = 八 .'],
+        sol: 'URURRDLULDDUULLRDDDLLDLURRRURRDLLLLDLLURDRU', at: [[4,5]], must: ['合而成形', '常先身生', '是謂精'] },
+      3: { map: ['. . . . . . . 神 .', '合* 而* . . . 形 . . .', '# # 成 # # 生 . . .', '常* . . . # @ 精 . .', '. 先 . . 身 . . . .', '# . . . 是* 謂* . 剛 .', '兩* 神* 相* 搏* = = = . .'],
+        sol: 'DRRUULULLRDRRDDLLLLULUDRDDLURRRRRUULLDURRDDLLUURDDLLLDLLURDRU', at: [[4,6]], must: ['合而成形', '常先身生', '是謂精'] },
+    },
+    g3: {
+      2: { map: ['. . . . . . . . . . .', '. 人* 始* 生* 先* 成* . . . . .', '. . . . . . 成* . 髓 . .', '. . . . . . 而* . . 海 @', '. . . . . . 腦* 爲* . 之* .', '. . . . . . 髓* . . 精 .', '. . . . . . . 骨 生 . .', '. = = = = = # # # # #'],
+        sol: 'DDDLLLRUUURURDLLDDDRRULDLUUURULRUULDRDDLLUDRRUULLRDD', at: [[1,7]], must: ['人始生先成精', '精成而腦髓生', '腦爲髓之海'] },
+      3: { map: ['. . . . . . 夫 . . . .', '. . 始* . . 成* . . . . .', '. . . . 先 . 成* . 髓 津 .', '. 生 . . . . 而* . . . @', '. . . . . . 腦* 爲* . 之* 海*', '. . . . 人 . 髓* . . 精 .', '. . . . . . 生* . . . .', '. = = = = = # # # # #'],
+        sol: 'LLDDDRRULDLUUURRULDLLUDRRUUULDLRDDLUUULLLDLDDRULDDDDRULLLLUURURRRRDDLULULLDRDDRUURULLDLULRL', at: [[1,7]], must: ['人始生先成精', '精成而腦髓生', '腦爲髓之海'] },
+    },
+    g4: {
+      2: { map: ['. . . 皮 . . .', '. 肉 . 筋 骨 . .', '. . . 爲 . @ .', '# . 脈* . . # .', '# . 爲* 爲* 爲* # .', '# 幹* 營* 剛* 墻* # .', '= = = = = = .', '. . . . . . .'],
+        sol: 'UULDRDLLRUULDDUULLDLDRRRURDURRDLLLLULDLRLR', at: [[0,6]], must: ['骨爲幹', '筋爲剛', '肉爲墻'] },
+      3: { map: ['. . . . . . . .', '. . 癸 營 . . . .', '. 肉 . 筋 骨 . . .', '. . . . 墻 @ 爲 .', '# . 脈* . . # . .', '# 爲* 爲* 爲* . # . .', '# 幹* 營* 剛* . # . .', '= = = = = = . .'],
+        sol: 'UULDUULLLLDDRUURRRRRRDDDLLULDLRUUULDDUULLDDRLUURRRDDDLRUULDLLDRUDL', at: [[0,7]], must: ['骨爲幹', '筋爲剛', '肉爲墻'] },
+    },
+    g5: {
+      2: { map: ['. . . . . . . . . . .', '. . . . . 散 . . . . .', '腎* 者* 主* . . 水 . @ . . .', '. . . . . . . ~ . 乃 .', '故* 五* 臟* 盛* . . . 能 . . .', '. . . . . . . . 瀉 藏 .', '受* 五* 臟* 六* 腑* 之* 精* 而* . 之* .', '= = = = = = = . . . .'],
+        sol: 'RRRDDDDDLLUUDDRRUUULLLRUULLLLRRRRRRDDDLULDRRUULLLLLULD', at: [[0,7]], must: ['腎者主水', '而藏之', '故五臟盛乃能瀉'] },
+      3: { map: ['. . . . . . 散 . . . .', '. 主 . 二 . . 腎 . . . .', '. 者* . . . 水 . @ # . .', '# # # # # # # ~ # . .', '故* 五* 臟* 盛* 乃* . . 能 . . .', '. . . . . . . . 瀉 藏 .', '受* 五* 臟* 六* 腑* 之* 精* 而* . 之* .', '= = = = = = = . . . .'],
+        sol: 'URRRDDDDDDLLUUDDRRUUULLLRRUUURDDDDLULDRUUUULLDLLLUULLLLDRURDRURRDDRRULDLLUDRRULLLLLULD', at: [[0,7]], must: ['腎者主水', '而藏之', '故五臟盛乃能瀉'] },
+    },
+    g6: {
+      2: { map: ['. . . . . . . . .', '. . . 腎 . . . . .', '女* 子* . 歲* . 氣* 盛* # #', '# . . . . 七 . . #', '# # 八 氣 . 胃 . 實 .', '丈* 夫* . 歲* 腎* . . . @', '= = = # # = = = #'],
+        sol: 'LLUURDRDLULULLUUULLDRURDLLDDDRRURDLULDLU', at: [[0,6],[5,6]], must: ['女子七歲', '丈夫八歲', '七歲腎氣盛', '八歲腎氣實'] },
+      3: { map: ['. 二 . . . . . . . .', '. . . 歲 氣 . . . . .', '女* 子* . . . . 盛* # # .', '# . . . . 七 腎 . # .', '# # 八 . . . . 實 竭 .', '丈* 夫* . 歲* 腎* 氣* . . @ .', '= = = # # = = = # .'],
+        sol: 'RUUUULLLLULLDRURDRRRRDDDLLULLRRDRRUUULLLLLLLDDDRRRURDLLULDLU', at: [[0,6],[5,6]], must: ['女子七歲', '丈夫八歲', '七歲腎氣盛', '八歲腎氣實'] },
+    },
+    g7: {
+      2: { map: ['. . . . 和 . . . . .', '. . . . . . . . . .', '二* 七* 而* 天* 癸* . 至 . . .', '# # # # . 盛 脈 . . .', '# # 任* . . # 太* 衝* . .', '# # # . @ . 脈 通 . .', '= = = . . . # # # #', '# # # # # 二* 八* 腎* 氣* 盛*'],
+        sol: 'UURUURRDLRRDDDLLLDLLURUURRURRDRDDLLLLDLURRRRRUULULLDRRURD', at: [[0,6]], must: ['二七而天癸至', '任脈通', '太衝脈盛'] },
+      3: { map: ['. . . . . . . . . 始 .', '. . . . . . . . 天 閉 .', '二* . 而* . 癸* . 至 七 . 脈 .', '# # # # . 盛 . . . . .', '# # 任* 脈* . # 太* 衝* . . .', '# # # . @ . . 通 . . .', '= = = . . . # # # # .', '# # # # # 二* 八* 腎* 氣* 盛* .'],
+        sol: 'UURRRULRDRDRRUUULDULLLLURRRDDDLLUULULLDLULDRRURRRRRDDDDDRRUULULDRRDDLLLLLDLU', at: [[0,6]], must: ['二七而天癸至', '任脈通', '太衝脈盛'] },
+    },
+    g8: {
+      2: { map: ['七* 七* 任* 脈* . 虛 . . . . .', '. . . . . . 竭 . . . .', '太* 衝* 脈* 衰* 少* . 天* 癸* . . .', '. . . . . . . . . . .', 'A . 道* . . # # # # # .', '. . . 不 . . . 地 . 通 .', '. . @ . . . . . . . .', '. . . . . . . . 本 . .'],
+        sol: 'RRUUURRRRUULULLDDDLDDDLURRRDRRRRULLLLLDLULLDLURRRRRRRRRUULLLLLUURRURD', at: [], must: ['七七任脈虛', '天癸竭', '地道不通'] },
+      3: { map: ['七* 七* 任* 脈* . 虛 . 本 . . .', '. . . . . . 竭 癸 . . .', '太* 衝* 脈* 衰* 少* . 天* . . . .', '. . . . . . . . . . .', 'A . . . . # # # # # .', '. . . 不 通 . . . . . .', '. . @ . 道 地 . . . 能 .', '. . . . . . . . . . .'],
+        sol: 'RDRULUDRDRRUULLDDRURULLDLLUDRRULLDLURRRRRRRRRUULLLLLUURULDDDRRRRUUULDRDLDLLLUURRLLDDRRRRUUULD', at: [], must: ['七七任脈虛', '天癸竭', '地道不通'] },
+    },
+    h1: {
+      2: { map: ['. . . . . . . . . .', '. . . . . . . 汗 . .', '# # = # # # . 氣 . .', '# # = # # # . . 神 .', '# # = # # # 者* . 血 .', '# # = # # # 人* . 精 .', '# # = # # # 之* . . .', '兩* 精* 相* 搏* 謂* 之* a @ . .'],
+        sol: 'UUUULUUURDRRDDLRDDDLUURUUULLDURRDLLDDDRDDL', at: [[2,2],[2,6]], must: ['兩精相搏謂之神', '血氣者人之神'] },
+      3: { map: ['. . 心 . . . . . . . .', '. . . . . . 液 血 . . .', '# # = # # # . . . 人 .', '# # = # # # . . 神 . .', '# # = # # # 者* . . . .', '# # = # # # . . 精 氣 .', '# # = # # # 之* . . . .', '兩* 精* 相* 搏* 謂* 之* a @ . . .'],
+        sol: 'UUUUURUULDRDLDDDDRRURUUUULLDDRRUULDRDDLDDLURRUULLULDDURRDDLLDRDL', at: [[2,2],[2,6]], must: ['兩精相搏謂之神', '血氣者人之神'] },
+    },
+    h2: {
+      2: { map: ['. . . . . . . . 人 . .', '. . . . . . . 焉 水 . .', '. . . . 者* . 穀* 之* 精* 氣* 也*', '. 心 . 明* # = = = = # #', '. 腦 . 出* # # # # # # #', '. 神 . . # # # # # # #', '@ . . . 者* 君* 主* 之* 官* # #'],
+        sol: 'UUURLDDDRUULUUURRDDDLLURDRDLDRUUULLURURRRRRURRRDLLLULDLLULDDDDLDR', at: [[5,3]], must: ['神者水穀之精氣也', '心者君主之官', '神明出焉'] },
+      3: { map: ['. . . . . . . 魂 . . .', '. . . . . . . . . . .', '. . 出 . 根 . 焉 精 . . .', '. . . . 者* . 穀* 之* . 氣* 也*', '. 心 水 明* # = = = = # #', '. 腦 . . # # # # # # #', '. 神 . . # # # # # # #', '@ . . . 者* 君* 主* 之* 官* # #'],
+        sol: 'URLUUURDLDDDRRUDLLUUURDLDRRURDLUULURLURLUURDDDDLDRUUURRURDURRRDLLLLLULDDDDLDR', at: [[5,4]], must: ['神者水穀之精氣也', '心者君主之官', '神明出焉'] },
+    },
+    h3: {
+      2: { map: ['. . 立 . . . . . . . .', '# . . 去 . . . . # # .', '# . 外 . 中 . . . . . .', '根* 於* . 者* 命* 曰* . . 機 . .', '# # # # # # . . . . .', '= = = = = # 則* . 神 . .', '# # # # # # 機* . . . .', '# # # # # # 息* # . @ .'],
+        sol: 'UUUULRDDDLUULLUULLLRUULDLDRRRURDRRRDDLURULLULD', at: [[0,5]], must: ['根於中者命曰神機', '神去則機息'] },
+      3: { map: ['. . 居 . . . . . . 立 .', '# . . . . . . . # # .', '# . 外 . 中 . . . . . .', '根* 於* . 者* 命* 曰* . . . . .', '# # # # # # . 去 機 . .', '= = = = = # 則* . 神 機 .', '# # # # # # . . . . .', '# # # # # # 息* # . @ .'],
+        sol: 'RUUULLRRDDLLLUURRRDLULUULLLLLULDRRRRRRDDDRDLLUURULRRRUUULLLDD', at: [[0,5]], must: ['根於中者命曰神機', '神去則機息'] },
+    },
+    h4: {
+      2: { map: ['. . . . . . . . . . .', '# . . . . . . . # # .', '# . 中 . 外 . 立 . . . .', '根* 於* . 者* 命* 曰* . . 止 . .', '# # # # # # . 機 . . .', '= = = # # # 卽* . 化 . .', '# # # # # . . . . . .', '# # # # # # 絶* # . @ .'],
+        sol: 'UUUUULLULLDRURDRRDDDLRUUULDULLLLLULDRRRRDDRDRDLRRRUUULLDURRDLLLRUULLD', at: [[0,5]], must: ['根於外者命曰氣立', '氣止卽化絶'] },
+      3: { map: ['. 息 . . 下 . . . . . .', '# . . . . . . . # # .', '# . 中 . 外 . 止 . . . .', '根* 於* . 者* 命* 曰* . 立* . . .', '# # # # # # . . . 卽 .', '= = = # # # . . 化 . .', '# # # # # . . . 絶 . .', '# # # # # # . # . @ .'],
+        sol: 'RUUUULLULULLDLLULDRRRURRDRRRDDDLDLLULDRUURUULULDDURRRRDDLULDRDLLRRDLLRUUUULLD', at: [[0,5]], must: ['根於外者命曰氣立', '氣止卽化絶'] },
+    },
+    h5: {
+      2: { map: ['. = . . 搏 . . . . .', '. = # 得* . 者* 者 . 亡 .', '. = # 失* . . . . 昌 .', '. # # # 神 # # . . .', '. . . . . . . . . @', '. . . . . . . . . .'],
+        sol: 'LLLLLUURRRDRRULDLURRUULLLDURRRDLULDRDLUULLLD', at: [[1,0]], must: ['失神者亡'] },
+      3: { map: ['. . . . . . . . .', '= . . . . . 止 . .', '= . 得* 氣 者* . . 亡 .', '= . . . . . . 昌 .', '. . . 神 失 者 . . .', '. . . . . . . . @', '. . . . . . . . .', '. . . . . . . . .'],
+        sol: 'LLLLLUURRRDRRULDLURRULUULLLLDRRURRDDDLDLDLURRRUUUULDRDDLDLLLDLU', at: [[0,1]], must: ['失神者亡'] },
+    },
+    h6: {
+      2: { map: ['隨* 神* 往* 來* 者* 謂* . a . . .', '# # # # # # # # . 魄 .', '並* 精* 而* 出* 入* 者* 謂* . b . .', '# # # # # # # # @ 魂 .', '# # # # # # # # . . .', '. . . 心 . . . . 之 之 .', '. . . . . . . . . . .'],
+        sol: 'DRRDDLLUUUDRRUUUULDRDLRDDDDLUUURUULRDDLUURULLRDDDLURUULD', at: [], must: ['隨神往來者謂之魂', '並精而出入者謂之魄'] },
+      3: { map: ['. . . . . . . . . . .', '. . . 神 . . 往 來 . . .', '. . . . 者* 謂* 之* a . 入 .', '# # # # # # # # . 魄 .', '並* 精* 而* 出* 入* 者* 謂* 之* b 隨 .', '# # # # # # # # @ 魂 .', '# # # # # # # # . . .', '. . . . . . . 出 . . .'],
+        sol: 'UUUULLLLULLLDURRDULDRRRRRRDDDDDRURUUULRDDDLUURUULLDDRRULLULLLLLLLULD', at: [], must: ['隨神往來者謂之魂', '並精而出入者謂之魄'] },
+    },
+    h7: {
+      2: { map: ['所* 以* . 物* 者* 謂* 之* . . . .', '. . 根 . 任 有 . . . . .', '. . . . . . . 所* 心 慮 .', '. . . . . . . 憶* . . .', '. . . . . . . 者* . . .', '. . . . . . . 謂* . 意 .', '. 因* 思* 而* 遠* 慕* 謂* 之* . . .', '. . . . . . . a . . @'],
+        sol: 'UUUUUULDRDDLLUURRDDDLRUUULDRDLULDDRDDLRUULUUUURULDLLLLDLLURRRR', at: [], must: ['所以任物者謂之心', '心有所憶者謂之意', '因思而遠慕謂之慮'] },
+      3: { map: ['所* 以* 任* 物* 者* 謂* 之* . . . .', '. . . . . . . 有* . . .', '. . . . . . . 所* 心 慮 .', '. . . . 思 . . 憶* . . .', '. . . . 遠 謂 . 者* . 魄 .', '. . . . 魂 . . . . 意 .', '. 因* . 而* . 慕* 謂* 之* . . .', '. . . . . . . a . . @'],
+        sol: 'LLUULLUULULDRRDDRRUURRUULDDDLDLLUULLDRDRRRURRDDDLLUUURRDLULUUURULDDDDDLLLUURDLDRLLLULD', at: [], must: ['所以任物者謂之心', '心有所憶者謂之意', '因思而遠慕謂之慮'] },
+    },
+    h8: {
+      2: { map: ['# # # # # # # 因* . . #', '意* 之* 所* 存* 者* 謂* 之* b 化 . .', '# # # # # # # 而* . . #', '# # # # # # # 存* 志 思 .', '# # # # # # # . . 智 #', '# # # # # # # . . 謂 .', '# 因* 慮* 而* 處* 物* 謂* 之* . 變 .', '# # # # # # # . . . @'],
+        sol: 'UULLUUURULRDDLDDDDRRULDLUUDRRULULDUUURDDDDRDLL', at: [], must: ['意之所存者謂之志', '因志而存變謂之思', '因慮而處物謂之智'] },
+      3: { map: ['. . . . . . . 因* . . .', '意* 之* 所* 存* 者* 謂* 之* b . . .', '. . . 神 . . . 而* 物 . .', '. . . . . . . . 志 思 .', '. . 慮 . 因 . 存 變* . 智 .', '. . . . . . . 謂* . . .', '. . . 而* 處* . 謂* 之* . . .', '. . . . . . 息 . . . @'],
+        sol: 'UUUUULDDRDDLRUULDDRDLLRUUUUUULDRDLRDDLUUURULDDLLULLDLDDRRULUURDLDDRRUDLLUURRLLLLDDRRUURDDLUULDRDLLULD', at: [], must: ['意之所存者謂之志', '因志而存變謂之思', '因慮而處物謂之智'] },
+    },
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 </script>
 <script>
 /* 살아 있는 활자 — 그림. 판은 활자를 심는 나무 틀(한 칸 = 60)이고, 그 위에 맥과 물길이 지나간다. 한자는 그림에 넣지 않고 화면이 글자로 얹는다(밑에 독음을 달아야 해서). */
@@ -3146,9 +3577,12 @@ const LV = HW.LEVELS.map(HW.parse);
 const SP = HW.SPREADS.map((s, n) => Object.assign({ n, lv: LV.map((L, k) => k).filter(k => s.parts.indexOf(LV[k].id[0]) >= 0) }, s)).filter(s => s.lv.length);
 const pgOf = k => SP.findIndex(s => s.lv.indexOf(k) >= 0), noOf = k => SP[pgOf(k)].lv.indexOf(k) + 1, JANG = ['첫째 장', '둘째 장', '셋째 장', '넷째 장'];
 const KEY = 'hwalja.v1';
-let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1 };
+// lvMode 0 맞춤 · 1 ~ 3 골라 둔 단 | tier 맞춤의 지금 단 · run 맞춤의 셈(혼자 푼 판이 이어진 수, 도움 받은 판이 이어지면 음수) | rv 문장마다 다시 찍을 날(HW.mark)
+let db = { sound: true, buzz: true, aBelow: false, done: {}, lit: {}, q: {}, pg: -1, lvMode: 0, tier: 0, run: 0, rv: {} };
 // i 판 번호 · S 지금 상태 · R 지금 읽히는 문장 · hist 되돌릴 상태들 · hint 이 판에서 받은 훈수(0 ~ 3) · asked 통계에 적은 문장 · demo 풀이를 보여 주는 중 · dm 방울 그림들 · pg 펴 놓은 책장 · pend 방금 선 헛문장(다음 걸음에도 서 있으면 틀린 것으로 적는다)
 const G = { i: -1, L: null, S: null, R: null, hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, dm: new Map(), ovId: '', ovDone: null, fresh: '', quiz: null, c: 40, pg: 0, pend: null };
+// ink 남은 먹 · press 통째로 찍는 중(문장들 · 몇째 · 놓은 글자 · 틀린 수) · tier 지금 판의 단
+Object.assign(G, { ink: 0, press: null, tier: 1 });
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const WOOD = ['#e9cf9c', '#cda768', '#8a6a38'], GOLD = ['#fff0b8', '#f0bf4d', '#c8372d'], BLOOD = ['#d5372b', '#93170f', '#ff9a8a'], WATER = ['#7fc3e3', '#2f7fb4', '#dff3fb'];
 const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여섯 판의 관 세 갈래. 그 밖의 관(氣 · 濁 …)은 숨결 소리를 낸다
@@ -3156,8 +3590,14 @@ const KO = { '血': '피', '津': '물', '精': '精' };      // 처음 열여�
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
   if (d && d.db) db = Object.assign(db, d.db);
+  if (!db.tier) db.tier = Object.keys(db.done).length >= 5 ? 2 : 1;      // 난이도가 생기기 전에 다섯 판 넘게 푼 사람은 보통부터
   JU.muted = !db.sound; JU.still = db.buzz === false;
 }
+// 검사 · 사진용: ?lv=1 ~ 3 그 단으로만 · ?press=0 통째로 찍기를 건너뜀
+const OPT = { lv: +Q.get('lv') || 0, press: Q.get('press') !== '0' };
+const tierNow = () => OPT.lv || db.lvMode || db.tier, tierKo = t => HW.TIERS[t].ko;
+// 맞춤: 도움 없이 잇달아 두 판을 풀면 한 단 오르고, 도움을 받은 판이 잇달아 둘이면 한 단 내린다
+function adapt(helped) { if (OPT.lv || db.lvMode) return ''; db.run = helped ? Math.min(0, db.run) - 1 : Math.max(0, db.run) + 1; const up = db.run >= 2 && db.tier < 3, down = db.run <= -2 && db.tier > 1; if (up) db.tier++; if (down) db.tier--; if (up || down || Math.abs(db.run) >= 2) db.run = 0; return up ? `다음 판부터 ${tierKo(db.tier)}.` : down ? `다음 판부터 ${tierKo(db.tier)}으로 내린다.` : ''; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 
 // ---------- 글 ----------
@@ -3177,10 +3617,12 @@ const doneN = () => LV.filter(L => db.done[L.id]).length, doneIn = sp => sp.lv.f
 const firstOpen = () => { const k = LV.findIndex(L => !db.done[L.id]); return k < 0 ? 0 : k; };
 // 다음에 찍을 줄: 펴 놓은 책장에 안 찍은 줄이 있으면 그 가운데 첫 줄, 없으면 책 전체에서 첫 줄
 const nextUp = () => { const a = SP[G.pg].lv.find(k => !db.done[LV[k].id]); return a === undefined ? firstOpen() : a; };
+// 시작 단추가 여는 판. 다 찍은 뒤에는 지금 단으로 아직 혼자 못 푼 첫 판
+const goTo = () => { if (doneN() < LV.length) return nextUp(); const t = tierNow(); return Math.max(0, LV.findIndex(L => (db.done[L.id].t || 1) < t)); };
 const lvTag = k => `${SP.length > 1 ? JANG[SP[pgOf(k)].n] + ' ' : ''}${noOf(k)}. ${esc(LV[k].name)}`;
 function colHTML(k) {
   const L = LV[k], d = db.done[L.id], cs = Array.from(L.tab), long = cs.length > 5;
-  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${noOf(k)}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? vc(c) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
+  return `<button class="col${d ? ' in' + (d.pale ? ' pale' : '') + (d.t > 1 ? ' t' + d.t : '') : ''}${k === nextUp() && !d ? ' nx' : ''}${G.fresh === L.id ? ' new' : ''}${L.id === 'b7' ? ' red' : ''}" data-lv="${k}" data-k="x${L.id}"><u>${noOf(k)}</u><span class="ln${long ? ' lg' : ''}">${cs.map(c => d ? vc(c) : '<span class="slot"></span>').join('')}</span><small>${esc(L.name)}</small></button>`;
 }
 function leaf() {
   const sp = SP[G.pg], n = doneIn(sp), half = p => sp.lv.filter(k => LV[k].id[0] === p).map(colHTML), right = half(sp.parts[0]), left = half(sp.parts[1]), whole = right.length && left.length, all = whole && n === sp.lv.length;
@@ -3203,16 +3645,20 @@ function turn(i) {
   JU.play('paper', { g: .32, dur: .18 }); JU.feel('page'); if (!JU.fast) JU.enter($('leaf'), { x: fwd ? -26 : 26, y: 0, ms: 220, s: 1 });
 }
 function title() {
-  ST.end('quit'); if (G.demo) G.demo.on = false;            // 풀기 전에 나오면 그만둔 판으로 남는다
+  if (G.S && !G.won && G.S.n > 15) { adapt(true); save(); }        // 열다섯 걸음 넘게 풀다 만 판은 맞춤 난이도에서 도움을 받은 판처럼 친다
+  ST.end('quit'); G.press = null; if (G.demo) G.demo.on = false;            // 풀기 전에 나오면 그만둔 판으로 남는다
   if (G.i >= 0) G.pg = pgOf(G.i);                           // 방금 푼 판이 든 책장을 편다
   bedStop(); Object.assign(G, { i: -1, pend: null, L: null, S: null, R: null, hist: [], won: false, busy: false, demo: null, ovId: '', quiz: null }); JU.rush = false;
   $('scrGame').hidden = true; $('scrTitle').hidden = false; $('ov').hidden = true;
   if (!$('logo').firstChild) $('logo').innerHTML = '살아 있는 활자'.split(' ').map(w => `<span>${Array.from(w).map(c => `<i class="lt">${c}</i>`).join('')}</span>`).join('') + `<span class="lc">${CLOUD()}</span>`;
   leaf(); setOpts(); PD.note(); sync(); G.fresh = '';
-  if (PD.on) { const e = PD.cur(); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }      // 작은 화면에서도 짚은 줄이 보이게(창이 바뀔 때는 kit 이 안 굴린다)
+  inSight();
 }
+// 작은 화면에서도 컨트롤러로 짚은 줄이 보이게(창이 바뀔 때는 kit 이 안 굴린다)
+function inSight() { if (!PD.on) return; const e = PD.cur(); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 function setOpts() {
-  const n = doneN(), k = n === LV.length ? 0 : nextUp(); $('btnGo').innerHTML = `${n === LV.length ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${lvTag(k)}</small>`;
+  const n = doneN(), k = goTo(); $('btnGo').innerHTML = `${n === LV.length && !k ? '처음부터 다시 찍기' : n ? '이어서 찍기' : '첫 줄 찍기'}<small>${lvTag(k)}</small>`;
+  $('btnLv').innerHTML = `난이도 <b>${db.lvMode ? tierKo(db.lvMode) : '맞춤 · ' + tierKo(db.tier)}</b>`; const due = dueList(); $('btnRev').hidden = !due.length; $('btnRev').innerHTML = `다시 찍기 <b>${Math.min(REV, due.length)}</b>${due.length > REV ? ` / ${due.length}` : ''}`;
   document.querySelectorAll('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
 }
 function padNote(st) {
@@ -3224,24 +3670,24 @@ function padNote(st) {
 
 // ---------- 판 열기 ----------
 const live = () => !!(G.S && !G.won && !G.busy && !G.demo && $('ov').hidden);
-function open(k) {
+function open(k, tier) {
   JU.unlock(); ST.end('quit'); if (G.demo) G.demo.on = false;
-  const L = LV[k]; Object.assign(G, { i: k, L, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, pg: pgOf(k) }); JU.rush = false;
+  const L = HW.level(LV[k], tier || tierNow()); Object.assign(G, { i: k, L, tier: L.tier || 1, ink: HW.TIERS[L.tier || 1].ink, press: null, S: HW.start(L), hist: [], hint: 0, helped: false, asked: {}, bad: {}, relit: {}, won: false, busy: false, demo: null, quiz: null, ovId: '', pend: null, dried: false, pg: pgOf(k) }); G.inkWas = G.ink; JU.rush = false;
   if (db.pg !== G.pg) { db.pg = G.pg; save(); }            // 다음에 열면 하던 책장부터
   G.R = HW.read(L, G.S.t); G.given = new Set(G.R.on.map(r => r.s));
-  ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1 });
+  ST.begin('hwalja', { mode: HW.PARTS[L.id[0]].han, name: L.name, n: k + 1, level: tierKo(G.tier) });
   $('scrTitle').hidden = true; $('scrGame').hidden = false; $('ov').hidden = true;
-  $('lvNo').textContent = noOf(k); $('lvName').textContent = L.name;
+  $('lvNo').textContent = noOf(k); $('lvName').innerHTML = esc(L.name) + (G.tier > 1 ? ` <small>${tierKo(G.tier)}</small>` : ''); $('head').className = G.tier > 1 ? 'hard' : '';
   drawBoard(); paint(); tell(); bedStart(); sync();
   JU.play('paper', { g: .3 }); JU.feel('page');
   if (!JU.fast) $('mv').querySelectorAll('.tl').forEach((e, i) => JU.enter(e.firstChild, { y: -14, ms: 220, delay: i * 16, s: .9 }));
 }
-const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; settle(true); G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
+const again = () => { if (!G.L || G.demo) return; if (!G.hist.length && !G.won) return; settle(true); if (G.dried) return dry(); G.hist.push(G.S); reset(); JU.play('paper', { g: .3 }); JU.feel('page'); tell('처음 놓인 대로 돌렸다. 되돌리기를 누르면 방금 그 자리로 간다.'); };
 function reset() { G.S = HW.start(G.L); G.R = HW.read(G.L, G.S.t); G.won = false; paint(); }
 function undo() {
   if (G.demo) return stopDemo(); if (!G.L || G.won || !$('ov').hidden) return;
   if (!G.hist.length) { JU.play('thud', { g: .1 }); JU.feel('tick'); return; }
-  settle(true); G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
+  settle(true); if (G.dried) return dry(); G.S = G.hist.pop(); G.R = HW.read(G.L, G.S.t); paint(); tell(); JU.play('whoosh', { g: .1, dur: .12, up: true }); JU.feel('back');
 }
 
 // ---------- 그리기 ----------
@@ -3318,7 +3764,9 @@ function paintGoal() {
   out.forEach((a, i) => { out[i] = a.join('') + '</span>'; });
   L.homes.forEach(h => { const j = S.t.indexOf(h.c); out.push(`<span class="gl gH">${rb(h.han, tabKo(h.han))}<span class="pips"><i class="${j >= 0 && L.w[j] === h.w ? 'on' : ''}"></i></span></span>`); });
   if (L.sea >= 0) out.push(`<span class="gl gS">${rb('氣海', '기해')}<span class="pips"><i class="${S.me === L.sea ? 'on' : ''}"></i></span></span>`);
-  $('goal').innerHTML = out.join('');
+  // 보통부터: 끝에 서 있어야 할 문장이 몇이나 섰나 · 남은 먹
+  if (G.tier > 1) { if (L.must.length) { const up = new Set(G.R.on.map(r => r.s)); out.push(`<span class="gl gM"><small>문장</small><span class="pips">${L.must.map(s => s).sort((a, b) => up.has(b) - up.has(a)).map(s => `<i class="${up.has(s) ? 'on' : ''}"></i>`).join('')}</span></span>`); } const n = HW.TIERS[G.tier].ink; out.push(`<span class="gl gI"><small>먹</small><span class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < G.ink ? 'on' : ''}"></i>`).join('')}</span></span>`); }
+  $('goal').innerHTML = out.join(''); if (G.tier > 1 && G.ink < G.inkWas) { const e = $('goal').querySelector('.gI'); if (e) JU.shake(e, { power: 4, ms: 260 }); } G.inkWas = G.ink;
 }
 function paintLines() {
   const seen = new Set(), ls = G.R.on.filter(r => !seen.has(r.s) && seen.add(r.s)); ls.sort((a, b) => (/爲我$/.test(a.s) ? 1 : 0) - (/爲我$/.test(b.s) ? 1 : 0) || (G.given.has(a.s) ? 1 : 0) - (G.given.has(b.s) ? 1 : 0));
@@ -3326,7 +3774,13 @@ function paintLines() {
   if (!G.i && !db.done[G.L.id]) $('lines').insertAdjacentHTML('beforeend', '<p id="coach"><b>빛나는 문장</b>이 여기에 모인다.<span class="keyonly">걷기는 화살표, 되돌리기는 <b>Z</b>. 활자에 부딪히면 민다.</span><span class="padonly">걷기는 방향 단추, 되돌리기는 <b>B</b>. 활자에 부딪히면 민다.</span><span class="touch">방향 단추를 누르거나 판을 쓸어 걷는다. 활자에 부딪히면 민다.</span></p>');
 }
 // 말: 비우면 이 판의 문제로 돌아간다
-function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : annot(G.L.say); }
+function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); }
+// 이 판의 문제. 보통부터는 「무엇이 비어 있다」는 말을 빼고(비어 있는 글자가 더 많다), 보통은 맞출 문장의 뜻을, 어려움은 몇 개인지만 알려 준다
+const wq = s => `<span class="wq">「${plain(HW.INFO[s][1])}」</span>`;
+function sayOf(L) {
+  const story = L.say.split(/(?<=[.?])\s+/).filter(s => !/비어|빠져|글자|활자|남의 |한 칸|두 줄|줄마다|쪽은|제자리|제 치법|글자/.test(s)).join(' ');
+  return `${annot(story)}${story ? ' ' : ''}${L.tier === 2 ? '맞출 문장: ' + L.ask.map(wq).join(' ') : `맞출 문장은 ${['', '하나', '둘', '셋', '넷'][L.ask.length]}.`}`;
+}
 
 // 방울을 일어난 차례대로 옮긴다
 function flowDrops(ev) {
@@ -3395,14 +3849,18 @@ function stepOn(d) {
   if (!r) { bump(d); return false; }
   G.hist.push(s0); G.S = r.S;
   const old = G.R; if (r.ev.push.length || L.selfI >= 0) G.R = HW.read(L, G.S.t);      // 내가 글자인 판은 걸음마다 다시 읽는다
-  settle(); paint(r); stir(d, r, old); return true;
+  settle(); paint(r); stir(d, r, old); if (G.dried && !G.won) dry(); return true;
 }
 // 방금 선 헛문장: 한 걸음 더 가서도 서 있거나, 보고 나서 되돌렸으면 틀린 것으로 적는다. 밀고 지나가는 길에 잠깐 선 것은 안 적는다
 function settle(force) {
   const p = G.pend; if (!p) return; G.pend = null; if (!force && !G.R.bad.some(r => r.s === p)) return;
   if (G.bad[p] || G.demo) return; G.bad[p] = 1; const has = new Set(G.R.on.map(r => r.s)), want = G.L.ask.find(s => !has.has(s) && !G.asked[s]);
   ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: p });
+  if (G.tier < 2 || G.won) return; G.ink--; if (G.ink > 0) { JU.play('drip', { f: 300, g: .3 }); return; }
+  G.dried = true;
 }
+// 먹이 다 말랐다: 활자를 처음 자리로 돌려놓고 먹을 다시 간다. 되돌리기로는 못 돌아간다
+function dry() { G.dried = false; G.hist = []; G.bad = {}; G.pend = null; G.ink = HW.TIERS[G.tier].ink; reset(); JU.play('thud', { g: .4 }); JU.feel('fall'); JU.shake($('board'), { power: 6, ms: 260 }); tell('먹이 다 말랐다. 활자가 처음 자리로 돌아갔다.', 'warn'); }
 // 눈길: 가는 쪽을 본다
 function lookTo(d) { const e = G.els.me; e.classList.toggle('fl', d === 'L'); e.classList.toggle('fr', d === 'R'); e.classList.toggle('fu', d === 'U'); }
 function bump(d) {
@@ -3484,7 +3942,7 @@ function lines(old) {
   if (bad.length && !fresh.length) {
     const r = bad[0]; r.ids.forEach(i => JU.shake(tile(i).firstChild, { power: 4, ms: 220 })); JU.play('rim', { g: .26 }); JU.play('rim', { g: .2, at: .11 }); JU.feel('odd');
     tell(`<b class="ls no">${sen(r.s)}</b> ${annot(HW.why(r.s))}`, 'warn'); said = true;
-    if (!G.bad[r.s] && !G.demo) { if (G.L.nw) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
+    if (!G.bad[r.s] && !G.demo) { if (G.L.nw || G.tier > 1) G.pend = r.s; else { G.bad[r.s] = 1; const want = G.L.ask.find(s => !has.has(s) && !G.asked[s]); ST.ask({ wrong: want ? [stKey(want)] : [], miss: true, hint: G.helped, q: G.L.say, a: r.s }); } }
   }
   save(); return said;
 }
@@ -3493,9 +3951,9 @@ function lines(old) {
 function hint() {
   if (G.demo) return stopDemo(); if (!live()) return; const L = G.L; G.hint = Math.min(3, G.hint + 1);
   JU.play('bell', { g: .12 }); JU.feel('bell');
-  if (G.hint === 1) { ST.hint('첫 훈수'); return tell(L.h, 'tip'); }
+  if (G.hint === 1) { ST.hint('첫 훈수'); return tell(!L.tier ? L.h : L.tier === 2 ? `맞출 문장의 첫 글자: ${L.ask.map(s => `<b class="ls">${sen(Array.from(s)[0])}</b>`).join(' ')}` : '맞출 문장: ' + L.ask.map(wq).join(' '), 'tip'); }
   if (G.hint === 2) { G.helped = true; ST.hint('놓을 자리'); ST.show(L.ask.map(stKey)); ghosts(); return tell(`이 판에서 맞출 문장: ${L.ask.map(s => `<b class="ls">${sen(s)}</b>`).join(' ')}`, 'tip'); }
-  ov('show', `<h2>풀이를 볼까</h2><p>처음 놓인 자리에서부터 가장 짧은 길로 걸어 보인다. 보고 나면 처음 자리로 돌아온다. 도중에 아무거나 누르면 멈춘다.</p><div class="row"><button class="big" data-act="demo" data-k="demo">본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="close" data-k="close">혼자 더 해 본다<kbd class="padonly">B</kbd></button></div>`);
+  ov('show', `<h2>풀이를 볼까</h2><p>처음 놓인 자리에서부터 끝까지 걸어 보인다. 보고 나면 처음 자리로 돌아온다. 도중에 아무거나 누르면 멈춘다.</p><div class="row"><button class="big" data-act="demo" data-k="demo">본다<kbd class="padonly">A</kbd></button><button class="big ghost" data-act="close" data-k="close">혼자 더 해 본다<kbd class="padonly">B</kbd></button></div>`);
 }
 // 놓을 자리를 그림자로 보인다: 풀이에서 그 문장이 마지막으로 서 있을 때 그 문장을 이루는 나무 활자들의 자리
 function ghosts() {
@@ -3523,17 +3981,18 @@ function stopDemo(done) {
 const slip = (L, pale, extra) => `<div class="slip${pale ? ' pale' : ''}${Array.from(L.tab).length > 5 ? ' lg' : ''}"><span class="ln">${Array.from(L.tab).map(vc).join('')}</span>${extra || ''}</div>`;
 async function win() {
   const L = G.L, S = G.S, steps = S.n, d = db.done[L.id], pale = G.helped; G.won = true; G.busy = true; G.pend = null; clearGhosts(); bedStop();
-  const first = !d; db.done[L.id] = { n: d ? Math.min(d.n, steps) : steps, pale: d ? d.pale && pale : pale, runs: (d ? d.runs : 0) + 1 }; save(); G.fresh = L.id;
+  const first = !d; db.done[L.id] = { n: d ? Math.min(d.n, steps) : steps, pale: d ? d.pale && pale : pale, runs: (d ? d.runs : 0) + 1, t: Math.max(d && d.t || 1, pale ? 1 : G.tier) }; const moved = adapt(pale); save(); G.fresh = L.id;
   const seg = ST.peek(); if (seg) Object.assign(seg, { outcome: 'clear', finish: Date.now(), points: steps });      // 이 창에서 한 글자를 떠올린 것까지 같은 판에 적힌다
   JU.play('gong', { f: 147, g: .4, dur: 2.6, at: .12 }); JU.play('run', { notes: [5, 7, 9, 10, 12], inst: 'chime', gap: .1, g: .16, at: .2 }); JU.feel('gong', { at: .12 });
   $('mv').querySelectorAll('.tl.on').forEach((e, i) => JU.punch(e.firstChild, { s: 1.14, ms: 300, delay: i * 30 }));
   const b = JU.mid($('board')); JU.burst(b.x, b.y, { n: 40, colors: GOLD, speed: 420, life: 900, size: 3.4 });
   tell('풀었다. 책장에 한 줄을 찍는다.', 'lit');
   await JU.wait(1150); G.busy = false; if (G.L !== L || !G.won) return;
+  if (OPT.press) { const ls = pressList(L); if (ls.length) { await new Promise(done => pressOpen({ list: ls, mode: 'win', done })); if (G.L !== L || !G.won) return; } }
   const best = L.sol.length; G.quiz = pickQuiz(G.i);
   ov('win', `<div class="wn">${slip(L, pale)}<div class="tx"><h2>${first ? '한 줄 찍었다' : '다시 찍었다'} <small>${noOf(G.i)}. ${esc(L.name)}</small></h2>
     ${L.ask.concat(HW.SENT[L.tab] && L.ask.indexOf(L.tab) < 0 ? [L.tab] : []).map(s => `<p class="mn">${sen(s)}<span>${annot(HW.INFO[s][1] + '.')}</span></p>`).join('')}
-    <div class="cq">${classic(L.cl)}</div><p class="fine">${steps === best ? `${steps}걸음. 이보다 짧은 길은 없다.` : `${steps}걸음에 풀었다. 가장 짧은 길은 ${best}걸음.`}${pale ? ' 도움을 받아서 먹이 옅다.' : ''}</p></div></div>
+    <div class="cq">${classic(L.cl)}</div><p class="fine">${L.tier && !L.best ? `${tierKo(L.tier)} · ${steps}걸음에 풀었다.${steps > best ? ` ${best}걸음에 푸는 길이 있다.` : ''}` : steps === best ? `${steps}걸음. 이보다 짧은 길은 없다.` : `${steps}걸음에 풀었다. 가장 짧은 길은 ${best}걸음.`}${moved ? ' ' + moved : ''}${pale ? ' 도움을 받아서 먹이 옅다.' : ''}</p></div></div>
     <div id="quiz"></div>
     <div class="row end">${G.i + 1 < LV.length ? `<button class="big" data-act="next" data-k="next">다음 판<small>${pgOf(G.i + 1) === pgOf(G.i) ? `${noOf(G.i + 1)}. ${esc(LV[G.i + 1].name)}` : lvTag(G.i + 1)}</small></button>` : ''}<button class="big ghost" data-act="home" data-k="home">책장 보기<kbd class="padonly">Y</kbd></button><button class="pill" data-act="redo" data-k="redo">한 번 더<kbd class="padonly">X</kbd></button></div>`, paintQuiz);
   JU.play('rubbing', { g: .34 }); JU.feel('print'); JU.slam($('ovBody').querySelector('.slip'), { from: 1.4, rot0: -4, rot: -1.5, ms: 260 });
@@ -3557,13 +4016,66 @@ function answer(o) {
   sync(); if (PD.on) { const b = $('ovBody').querySelector('[data-k="next"],[data-k="home"]'); if (b) PD.set(b, false, true); } else { const b = $('ovBody').querySelector('.end .big'); if (b) b.focus({ preventScroll: true }); }
 }
 
+// ---------- 통째로 찍기: 뜻만 보고 문장을 처음부터 끝까지 활자로 찍는다 ----------
+const REV = 10, KOGAP = d => d <= 1 ? '내일' : `${d}일 뒤`, mine = s => !/爲我$/.test(s), today = () => HW.today(Date.now());
+// 푼 뒤에 찍을 문장: 처음 보는 것 · 찍을 날이 된 것 · 아직 덜 익은 것(두 번을 이어 맞히기 전)
+const pressList = L => L.ask.filter(mine).filter(s => { const r = db.rv[s]; return !r || r.b < 2 || r.d <= today(); });
+// 오늘 다시 찍을 문장: 찍을 날이 된 것(오래된 것부터), 그다음 통째로 찍어 본 적이 없는 것
+function dueList() { const t = today(), a = Object.keys(db.rv).filter(s => HW.SENT[s] && db.rv[s].d <= t).sort((x, y) => db.rv[x].d - db.rv[y].d), had = new Set(Object.keys(db.rv)); LV.forEach(L => { if (db.done[L.id]) L.ask.filter(mine).forEach(s => { if (!had.has(s)) { had.add(s); a.push(s); } }); }); return a; }
+function pressOpen(o) { G.press = Object.assign({ i: -1, res: [] }, o); pressNext(); }
+function pressNext() {
+  const p = G.press; p.i++; if (p.i >= p.list.length) return pressEnd();
+  const s = p.list[p.i], b = db.rv[s] ? db.rv[s].b : -1, r = n => Math.floor(Math.random() * n);
+  Object.assign(p, { s, cs: Array.from(s), at: 0, miss: 0, here: 0, used: {}, tell: -1, over: false, opts: HW.pool(s, b >= 2 || tierNow() === 3 ? 6 : 4, r) });
+  ov('press', '<div id="press"></div>', paintPress); pressFocus(0); JU.play('paper', { g: .2, dur: .14 }); JU.feel('page');
+}
+// 찍기 전의 뜻에는 한자를 안 보인다(답의 글자가 드러난다): 한자말은 독음만 적고 밑줄을 긋는다. 다 찍으면 한자로 보여 준다
+const plain = s => esc(s).replace(/[\u3400-\u9fff]+/g, w => `<u class="kt">${Array.from(w).map(c => HW.RD[c] || c).join('')}</u>`);
+function paintPress() {
+  const p = G.press, el = $('press'); if (!el || !p) return; const info = HW.INFO[p.s], part = HW.PARTS[HW.SENT[p.s].p || (/[津汗水]/.test(p.s) ? 'b' : 'a')];
+  el.className = p.over ? (p.miss ? 'no' : 'ok') : '';
+  el.innerHTML = `<h2>${p.mode === 'win' ? '통째로 찍기' : '다시 찍기'} <small>${p.i + 1} / ${p.list.length} · ${part.ko}</small></h2><p class="pq"><span>${p.over ? annot(info[1]) : plain(info[1])}</span></p>
+    <div class="pl${p.cs.length > 7 ? ' lg' : ''}">${p.cs.map((c, i) => i < p.at || p.over ? `<span class="ty${p.over && !p.miss ? ' hit' : ''}">${cell(c, HW.RD[c])}</span>` : `<span class="slot${i === p.at ? ' now' : ''}"></span>`).join('')}</div>
+    ${p.over ? `<p class="pr">${p.miss ? (p.gave ? '한 번 더 읽고 넘어간다.' : `${p.miss}번 틀렸다.`) : '한 번에 찍었다.'} <b>${KOGAP(db.rv[p.s].d - today())}</b> 다시 나온다.</p>` : `<div class="po">${p.opts.map((o, i) => `<button class="ty${p.tell === i ? ' tell' : ''}" data-z="${i}" data-k="z${i}"${p.used[i] ? ' disabled' : ''}>${cell(o, HW.RD[o])}</button>`).join('')}</div>`}
+    <div class="row">${p.over ? `<button class="big" data-act="pressnext" data-k="pn">${p.i + 1 < p.list.length ? '다음 문장' : '마친다'}</button>` : `<button class="pill" data-act="pressgive" data-k="pg">모르겠다</button><button class="pill" data-act="close" data-k="ps">${p.mode === 'win' ? '건너뛰기' : '그만하기'}<kbd class="padonly">B</kbd></button>`}</div>`;
+}
+// 다음에 누를 자리를 짚어 둔다(컨트롤러 · 글쇠)
+function pressFocus(from) {
+  const p = G.press; if (!p) return; sync(); const all = Array.from($('ovBody').querySelectorAll(p.over ? '[data-k="pn"]' : '[data-z]')).filter(b => !b.disabled), b = all.find(e => +e.dataset.z >= from) || all[all.length - 1]; if (!b) return;
+  if (PD.on) PD.set(b, false, true); else if (p.over || document.body.classList.contains('kb')) b.focus({ preventScroll: true });
+}
+function pressTap(n) {
+  const p = G.press; if (!p || p.over || p.used[n] || G.ovId !== 'press') return; const c = p.opts[n];
+  if (c !== p.cs[p.at]) {
+    p.miss++; p.here++; if (p.here >= 2) p.tell = p.opts.findIndex((o, i) => o === p.cs[p.at] && !p.used[i]);      // 한 자리에서 두 번 틀리면 그 활자를 알려 준다
+    paintPress(); pressFocus(n); JU.play('thud', { g: .3 }); JU.feel('wrong'); const e = $('press').querySelector(`[data-z="${n}"]`); if (e) JU.shake(e, { power: 5, ms: 220 }); return;
+  }
+  p.used[n] = 1; p.at++; p.here = 0; p.tell = -1; JU.play('pluck', { f: JU.note(tone(c)), g: .22, dur: .6 }); JU.play('type', { f: 480 + tone(c) * 32, g: .22 }); JU.feel('tap');
+  if (p.at >= p.cs.length) return pressDone(); paintPress(); pressFocus(n);
+}
+function pressDone(gave) {
+  const p = G.press; if (gave) { p.gave = true; p.miss = Math.max(1, p.miss); } else p.gave = false; const clean = !p.miss; p.over = true; db.rv[p.s] = HW.mark(db.rv[p.s], clean, today()); save(); p.res.push([p.s, clean]);
+  ST.ask(Object.assign({ q: HW.INFO[p.s][1] + ' (통째로 찍기)', a: gave ? '모르겠다' : p.s }, clean ? { right: [stKey(p.s)] } : { wrong: [stKey(p.s)], shown: [stKey(p.s)] }));
+  paintPress(); pressFocus(0); if (!gave) sing(p.s); if (clean) { JU.feel('good'); const m = JU.mid($('press').querySelector('.pl')); JU.burst(m.x, m.y, { n: 18, colors: GOLD, speed: 240, life: 520, size: 3 }); } else if (gave) { JU.play('paper', { g: .2 }); JU.feel('page'); }
+}
+function pressEnd() {
+  const p = G.press; G.press = null; if (p.mode === 'win') { G.ovId = ''; $('ov').hidden = true; return p.done(); }
+  if (!p.res.length) { ST.end('quit'); $('ov').hidden = true; G.ovId = ''; return title(); }
+  const n = p.res.filter(r => r[1]).length; ST.end('clear', { points: n }); setOpts(); const left = dueList().length;
+  ov('sum', `<h2>${n === p.res.length ? '모두 한 번에 찍었다' : `${p.res.length}개 가운데 ${n}개를 한 번에`}</h2><div class="sum">${p.res.map(([s, ok]) => `<p class="mn${ok ? '' : ' no'}">${sen(s)}<span>${ok ? '맞음' : '틀림'} · ${KOGAP(db.rv[s].d - today())}</span></p>`).join('')}</div><div class="row">${left ? `<button class="big" data-act="review" data-k="more">더 찍기<small>${Math.min(REV, left)}개</small></button>` : ''}<button class="big${left ? ' ghost' : ''}" data-act="close" data-k="close">책장 보기<kbd class="padonly">B</kbd></button></div>`);
+  JU.play('gong', { f: 147, g: .3, dur: 2 }); JU.feel('print');
+}
+// 건너뛰면 남은 문장은 안 적힌다. 책장의 「다시 찍기」에 남는다
+function pressSkip() { const p = G.press; if (!p) return; p.i = p.list.length; pressEnd(); }
+function review() { if (G.S) return; const a = dueList().slice(0, REV); if (!a.length) return; JU.unlock(); ST.begin('hwalja', { mode: '다시 찍기', name: '다시 찍기', n: 1 }); pressOpen({ list: a, mode: 'review' }); }
+
 // ---------- 겹쳐 뜨는 창 ----------
 function ov(id, html, more) {
   G.ovId = id; $('ovBody').innerHTML = html; if (more) more(); $('ov').hidden = false; $('ovBody').scrollTop = 0; $('ovBox').className = id;
   JU.enter($('ovBox'), { y: 18, ms: 180, s: .98 }); sync();
   if (!PD.on && id !== 'win') { const f = $('ovBody').querySelector('.big'); if (f && f.focus) f.focus({ preventScroll: true }); }
 }
-function ovClose() { if ($('ov').hidden || G.ovId === 'win') return; $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 }); JU.feel('tap'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sync(); }
+function ovClose() { if ($('ov').hidden || G.ovId === 'win') return; if (G.ovId === 'press') return G.press && G.press.over ? pressNext() : pressSkip(); $('ov').hidden = true; G.ovId = ''; JU.play('paper', { g: .18 }); JU.feel('tap'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); sync(); if (!G.S) inSight(); }
 function openBook(part) {
   const turn = typeof part === 'string';                  // 문장첩 안에서 다른 부분으로 넘길 때
   if (!turn) { if (G.demo) return stopDemo(); if (!$('ov').hidden) return G.ovId === 'book' ? ovClose() : undefined; } let warn = turn ? G.bookWarn || '' : '';
@@ -3587,9 +4099,11 @@ function openHow() {
     <li>피와 물은 <b>내가 걸을 때만</b> 한 칸씩 간다. 막혀서 못 움직이면 피도 선다. ${sen('氣行則血行')}</li>
     <li>한 글자를 두 문장이 나눠 써도 된다.</li>
     <li>심장이나 방광에 방울을 채우거나 ${rb('氣海', '기해')}에 닿으면 풀린다. 둘 다 있으면 둘 다 한다.</li>
-    <li>되돌리기는 끝이 없다. 틀려도 잃는 것이 없다.</li>${SP.length > 1 ? `
+    <li><b>보통</b>과 <b>어려움</b>에는 헷갈리는 활자가 섞여 있다. 틀린 줄을 세운 채 두면 <b>먹</b>이 한 방울 줄고, 다 마르면 처음 자리로 돌아간다. 쉬움에서는 틀려도 잃는 것이 없다.</li>
+    <li>풀고 나면 뜻만 보고 문장을 <b>통째로 찍는다</b>. 찍은 문장은 며칠 뒤 책장의 <b>다시 찍기</b>에 나온다.</li>${SP.length > 1 ? `
     <li>둘째 장부터는 ${sen('氣爲我')}가 없어도 구름이 나다. 길을 막은 <b>문</b>에는 병이나 까닭이 적혀 있고, 맞는 문장이 서면 열린다. 관을 가로지른 <b>빗장</b>도 문장이 서야 돌아간다.</li>` : ''}${LV.some(l => l.run) ? `
     <li>물빛이 도는 활자는 <b>묽은 물</b>이다. 한번 밀리면 막힐 때까지 흘러간다. 멈출 데를 보고 민다.</li>` : ''}</ol>
+    <p class="fine">난이도 <b>맞춤</b>은 혼자 푼 판이 둘 이어지면 한 단 오르고, 도움을 받거나 풀다 만 판이 둘 이어지면 한 단 내린다. 책장의 줄 번호에 붉은 테가 있으면 보통, 붉은 칸이면 어려움을 혼자 푼 줄이다.</p>
     <p class="fine"><b>훈수</b>는 세 번까지: 실마리, 놓을 자리, 풀이. 둘째부터는 도움을 받은 것으로 적히고 책장에 먹이 옅게 찍힌다. <b>문장첩</b>도 도움이다.</p>
     <p class="fine">글쇠: 화살표나 <b>W A S D</b> 걷기 · <b>Z</b> 되돌리기 · <b>R</b> 처음부터 · <b>H</b> 훈수 · <b>B</b> 문장첩 · <b>Esc</b> 책으로 · <b>M</b> 소리${SP.length > 1 ? ' · 처음 화면에서 <b>[</b> <b>]</b> 책장 넘기기' : ''}. 손가락으로는 판을 쓸거나 갈 쪽을 누른다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추 걷기 · <b>B</b> 되돌리기 · <b>X</b> 처음부터 · <b>ZL</b> 훈수 · <b>+</b> 문장첩 · <b>−</b> 놀이법 · <b>Y</b> 책으로${SP.length > 1 ? ' · <b>L</b> <b>R</b> 책장 넘기기' : ''}.</p>
@@ -3602,7 +4116,9 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  go: () => open(doneN() === LV.length ? 0 : nextUp()), how: openHow, book: () => openBook(), bookpart: t => openBook(t.dataset.p), quit: openQuit, close: ovClose, undo, again, hint, demo,
+  pressnext: pressNext, pressgive: () => { if (G.press && !G.press.over) pressDone(true); }, review,
+  lv() { db.lvMode = (db.lvMode + 1) % 4; save(); setOpts(); JU.play('type', { g: .3 }); JU.feel('press'); },
+  go: () => open(goTo()), how: openHow, book: () => openBook(), bookpart: t => openBook(t.dataset.p), quit: openQuit, close: ovClose, undo, again, hint, demo,
   next: () => { ST.end('clear'); open(G.i + 1); }, redo: () => { ST.end('clear'); open(G.i); }, home: () => { if (G.won) ST.end('clear'); title(); },
   sound(t) { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (t && t.closest('#ov')) t.textContent = db.sound ? '소리 켬' : '소리 끔'; if (db.sound) { JU.unlock(); JU.play('type', { g: .4 }); } if (G.S && !G.won) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
@@ -3610,11 +4126,12 @@ const ACT = {
   swap() { db.aBelow = !db.aBelow; save(); PD.note(); },
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) { if (e.target === $('ov')) ovClose(); return; }
+  const t = e.target.closest && e.target.closest('button'); if (!t || t.disabled) { if (e.target === $('ov') && G.ovId !== 'press') ovClose(); return; }
   JU.unlock(); if (t.dataset.dir) return;
   if (t.dataset.lv) return open(+t.dataset.lv);
   if (t.dataset.pg) return turn(+t.dataset.pg);
   if (t.dataset.q) return answer(t.dataset.q);
+  if (t.dataset.z) return pressTap(+t.dataset.z);
   const f = ACT[t.dataset.act]; if (f) { f(t); if (t.closest('#btns') && t.blur) t.blur(); }
 });
 // 화면의 방향 단추: 누르고 있으면 이어 걷는다
@@ -3688,7 +4205,7 @@ function boot(d) {
   DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); if (Q.has('go')) { const k = LV.findIndex(L => L.id === Q.get('go')); if (k >= 0) open(k); }
 }
-window.HWALJA = { G, LV, SP, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, turn, paint, fit, live };
+window.HWALJA = { G, LV, SP, HW, db: () => db, open, act, undo, again, hint, demo, stopDemo, answer, title, OPT, review, dueList, pressTap, sayOf, tierNow, turn, paint, fit, live };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
