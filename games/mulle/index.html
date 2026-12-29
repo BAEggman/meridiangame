@@ -25,6 +25,8 @@ button:focus-visible,.padc{outline:3px solid var(--gold,#f2c15a);outline-offset:
 .padonly{display:none}
 body.padon .padonly{display:inline-block}
 body.padon kbd:not(.padonly),body.padon .kb{display:none}      /* 컨트롤러를 쥐면 글쇠 표시 대신 단추 표시 */
+body.padon .cap kbd.ring,body.padon .wheel.padc+.cap kbd.padonly{display:none!important}      /* 물레 밑에는 단추 하나만: 짚은 물레에는 A, 나머지에는 ZL · ZR */
+body.padon .wheel.padc+.cap kbd.ring{display:inline-block!important}
 .cl{color:var(--cloud)}
 
 /* 처음 화면 */
@@ -109,6 +111,7 @@ body[data-n="1"] .cap{flex-wrap:nowrap}
 .wbox{flex:none;width:var(--ws);display:flex;flex-direction:column;align-items:center;gap:4px}
 .wheel{width:100%;aspect-ratio:240/250;padding:0;display:block;transition:transform .12s}
 .wheel:disabled{cursor:default}
+.wheel.padc,.wheel:focus-visible{outline-offset:0}      /* 짚은 테두리가 물레 밑의 글에 닿지 않게 */
 .wheel svg{width:100%;height:100%;display:block;overflow:visible}
 .wbox.spin .wheel{cursor:pointer}
 .wbox.spin .wheel:active{transform:scale(.985)}
@@ -2363,7 +2366,7 @@ const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
 const EL = i => D.els[i], QI = i => D.qi[i];
 const hk = x => `${esc(x.h)}<i>${esc(x.k)}</i>`;
 const SLOTS = ['A', 'C', 'B'];                                    // 물레의 자리. 화면의 왼쪽부터: A 왼쪽 · C 가운데 · B 오른쪽
-const KEYCAP = { A: 'F', C: 'Space', B: 'J' }, PADCAP = { A: 'ZL', C: 'A', B: 'ZR' }, SIDE = { A: '왼쪽', C: '가운데', B: '오른쪽' };
+const KEYCAP = { A: 'F', C: 'Space', B: 'J' }, PADCAP = { A: 'ZL', C: '', B: 'ZR' }, SIDE = { A: '왼쪽', C: '가운데', B: '오른쪽' };
 const CALLKEY = ['1234567890', 'QWERTY', 'ASD'];                  // 외칠 것의 글쇠: 첫 줄은 숫자, 둘째 줄은 Q W E R T Y, 셋째 줄은 A S D
 const nowMin = () => Date.now() / 60000;
 
@@ -2607,7 +2610,7 @@ const NUM = { 2: '둘', 3: '셋', 4: '넷', 6: '여섯', 10: '열' }, ORD = n =>
 // 물레 밑의 글. 세우는 동안에는 이름과 글쇠, 다 세운 뒤에는 무엇이 섰는지
 function capHtml(w) {
   const q = w.q, k = w.k, Y = G.R.Y;
-  if (G.phase === 'spin') return `<span>${q.name}</span>${w.on ? `<kbd>${KEYCAP[k]}</kbd><kbd class="padonly">${PADCAP[k]}</kbd>` : ' <span class="fine">섰어</span>'}`;
+  if (G.phase === 'spin') return `<span>${q.name}</span>${w.on ? `<kbd>${KEYCAP[k]}</kbd>${PADCAP[k] ? `<kbd class="padonly">${PADCAP[k]}</kbd>` : ''}<kbd class="padonly ring">A</kbd>` : ' <span class="fine">섰어</span>'}`;
   if (G.phase === 'judge') return `<span>${q.name}</span>`;
   if (w.kind === 'qi') return `<span>司天 <b>${esc(QI(q.want).h)}</b></span><span>在泉 <b>${esc(QI((q.want + 3) % 6).h)}</b></span>`;
   if (w.kind === 'mq') return `<span>司天 <b>${esc(QI(q.want).h)}</b></span><span>${QIPOS[q.ask]}의 客氣 <b>${esc(QI((q.want + q.ask) % 6).h)}</b></span>`;
@@ -3231,17 +3234,17 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- 컨트롤러 ----------
-// 왼쪽 물레는 ZL · L, 오른쪽 물레는 ZR · R, 가운데 물레는 A 로 세운다(돌 때는 가운데를 짚고 있고, 가운데가 서면 남은 물레를 짚는다).
+// 돌 때는 왼쪽 물레부터 짚고 있어서 A 만 눌러도 왼쪽 · 가운데 · 오른쪽 차례로 선다. ZL · L 은 왼쪽 물레, ZR · R 은 오른쪽 물레를 짚지 않고 바로 세운다.
 // 나머지는 방향 단추 · 스틱으로 옮기고 A 로 누른다(손맛 틀의 PD). 단추는 자리로 읽는다(닌텐도 자리: 오른쪽 A · 아래 B · 위 X · 왼쪽 Y).
 function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없어.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 눌러.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 세우기 <b>ZL</b>(L) 왼쪽 · <b>A</b> 가운데 · <b>ZR</b>(R) 오른쪽 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 왼쪽 물레는 왼손에, 오른쪽 물레는 오른손에, 가운데는 두 손에 톡 하고 와. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 세우기 <b>A</b> 짚은 물레(왼쪽부터) · <b>ZL</b>(L) 왼쪽 · <b>ZR</b>(R) 오른쪽 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 왼쪽 물레는 왼손에, 오른쪽 물레는 오른손에, 가운데는 두 손에 톡 하고 와. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
 }
 const inGame = () => !!(G.R && $('ov').hidden && !$('scrGame').hidden);
 const padStop = k => { if (inGame() && G.phase === 'spin') stopWheel(only(k)); };
-const firstOn = () => ['C', 'A', 'B'].find(k => W[k].kind && W[k].on);
+const firstOn = () => live().find(k => W[k].on);      // 아직 도는 물레 가운데 가장 왼쪽 것
 PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.R ? $('scrGame') : $('scrTitle'),
   ctx: () => !$('ov').hidden ? 'o' + G.ovKind : !G.R ? 't' : G.phase + (G.phase === 'spin' ? live().filter(k => W[k].on).join('') : '') + (G.R.Y ? G.R.Y.n : ''),

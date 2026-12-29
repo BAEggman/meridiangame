@@ -46,7 +46,7 @@ async function run(browser, kind, id) {
   // ---------- 처음 화면 ----------
   ok(/연결한 뒤/.test(await page.textContent('#padNote')), P('컨트롤러가 없을 때의 안내'));
   await plug(id); await step(20); await step(400);
-  ok(await page.evaluate(() => document.body.classList.contains('padon')) && /ZL.*A.*ZR/.test(await page.textContent('#padNote')), P('컨트롤러가 잡히면 안내가 바뀐다'));
+  ok(await page.evaluate(() => document.body.classList.contains('padon')) && /세우기 A 짚은 물레\(왼쪽부터\).*ZL.*ZR/.test(await page.textContent('#padNote')), P('컨트롤러가 잡히면 안내가 바뀐다'));
   ok((await cur()) === 'astart', P('처음 화면에서는 「물레 돌리기」를 짚는다'));
   await all('#scrTitle button', 6, '처음 화면의 단추');
   // 60갑자 표: 방향 단추로 해를 옮겨 다니며 풀이를 본다
@@ -59,7 +59,7 @@ async function run(browser, kind, id) {
   let s = await st();
   ok(s.phase === 'spin' && s.on === 'ACB', P('오른쪽 단추(A)로 첫 해를 연다'));
   ok((await felt()).includes('drum'), P('새 해의 북이 손에 온다'));
-  ok((await cur()) === 'wC', P('도는 동안에는 가운데 물레를 짚는다'));
+  ok((await cur()) === 'wA', P('도는 동안에는 왼쪽 물레부터 짚는다')); const caps = () => page.evaluate(() => ['A', 'C', 'B'].map(k => Array.from(document.querySelectorAll(`#cap${k} kbd`)).filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent).join('+')).join('|')); ok((await caps()) === 'A||ZR', P('물레 밑의 단추 표시: 짚은 왼쪽은 A, 오른쪽은 ZR ' + await caps()));
 
   // ---------- 표 · 놀이법 ----------
   await press('plus'); ok((await st()).ov === 'table' && (await felt()).includes('page'), P('+ 로 표를 편다 · 종이 넘기는 떨림'));
@@ -104,9 +104,9 @@ async function run(browser, kind, id) {
 
   // ---------- 물레 세우기: ZL · A · ZR ----------
   await aim('A', s.want.A); await press('ZL'); s = await st();
-  ok(s.on === 'CB' && (await felt()).includes('brake'), P('ZL 로 왼쪽 물레가 선다 · 턱 하는 떨림')); ok((await cur()) === 'wC', P('가운데 물레를 그대로 짚고 있다'));
+  ok(s.on === 'CB' && (await felt()).includes('brake'), P('ZL 로 왼쪽 물레가 선다 · 턱 하는 떨림')); ok((await cur()) === 'wC' && (await caps()) === '|A|ZR', P('왼쪽이 서면 가운데를 짚는다 ' + await caps()));
   await press('ZL'); ok((await st()).on === 'CB', P('ZL 을 다시 눌러도 다른 물레는 돈다'));
-  await aim('C', s.want.C); await press('A'); ok((await st()).on === 'B' && (await cur()) === 'wB', P('A 로 가운데 물레가 서고, 남은 물레를 짚는다'));
+  await aim('C', s.want.C); await press('A'); ok((await st()).on === 'B' && (await cur()) === 'wB' && (await caps()) === '||A', P('A 로 가운데 물레가 서고, 오른쪽 물레를 짚는다 ' + await caps()));
   await aim('B', s.want.B); await press('ZR'); await phase('call');
   let fl = await felt(); ok(fl.includes('brake') && fl.includes('good') && !fl.includes('snap'), P('셋 다 맞게 세우면 밝은 떨림'));
   ok((await cur()) === 'ptg:0', P('외침에서는 太過를 먼저 짚는다'));
@@ -128,7 +128,8 @@ async function run(browser, kind, id) {
   ok((await st()).lives === s.lives - 1, P('가닥이 하나 준다'));
   s = await st();                                                    // 외침도 틀리게
   await pick(s, true); await felt(); await press('X'); await phase('done'); ok((await felt()).includes('deny'), P('외침이 다르면 묵직한 떨림'));
-  await press('A'); await phase('spin'); s = await st(); ok(await go('wA'), P('도는 물레도 방향 단추로 옮겨 짚는다')); await press('A'); ok((await st()).on === 'CB', P('짚은 왼쪽 물레가 A 로 선다'));
+  await press('A'); await phase('spin'); s = await st(); ok(await go('wB') && (await caps()) === 'ZL||A', P('도는 물레도 방향 단추로 옮겨 짚는다 ' + await caps())); await press('A'); ok((await st()).on === 'AC' && (await cur()) === 'wA', P('짚은 오른쪽 물레가 A 로 서고, 다시 왼쪽부터 짚는다'));
+  await aim('A', s.want.A); await press('A'); await aim('C', s.want.C); await press('A'); await phase('call|done'); s = await st(); if (s.phase === 'call') { await pick(s); await press('X'); await phase('done'); }
   await freeze(false);
 
   // ---------- 다른 판: 방향 단추로 카드를 고르고 A 로 시작 · 물레가 둘 · 하나 ----------
@@ -150,8 +151,8 @@ async function run(browser, kind, id) {
   const year = id => page.evaluate(id => { const { G, D } = window.__ml, yi = D.years.findIndex(y => y.id === id); G.R.M = Object.assign({}, G.R.M, { draw: () => ({ yi }) }); }, id);
   ok(await tap('mcoin'), P('엽전 놀이 카드에 닿는다')); await press('A'); ok(await gp() === 'room' && (await cur()) === 'go0', P('가게에서는 큰 단추(세 해 돌리기)를 짚는다')); await put({ tare: 9, shop: ['earth', 'five', 'wind', 'stick'] }); await all('#room button', 8, '가게의 단추');
   await felt(); ok(await tap('buy2') && (await zz()).charms[0].id === 'wind' && (await felt()).includes('press'), P('노리개를 짚어 산다')); await put({}); const c1 = await cur(); ok(!!c1, P('산 뒤에도 짚은 자리가 있다 ' + c1)); await tap('buy3'); await all('#room button', 7, '두 개 산 가게의 단추'); let z = await zz(); await press('X'); ok((await zz()).rolls === z.rolls + 1, P('X 로 가게를 다시 놓는다')); ok(await tap('sell1') && (await zz()).charms.length === 2, P('팔기는 한 번 묻고')); await press('A'); ok((await zz()).charms.length === 1, P('한 번 더 누르면 팔린다')); await put({ tare: 8 }); ok(await tap('aslot') && (await zz()).slots === 5, P('자리를 늘린다'));
-  await year('己丑'); ok(await tap('go0'), P('세 해 돌리기')); await phase('spin'); await freeze(true); ok((await cur()) === 'wC', P('도는 동안에는 가운데 물레를 짚는다')); await freeze(false); await press('X'); ok((await zz()).charms[0].left === 0, P('X 로 노리개를 쓴다')); await freeze(true); ok(await go('usewind') || (await page.locator('.act:disabled').count()) === 1, P('쓴 노리개는 꺼진다'));
-  const spin = async bad => { await phase('spin'); await freeze(true); const s = await st(); await aim('A', s.want.A); await press('ZL'); await aim('C', s.want.C); await go('wC'); await press('A'); await aim('B', s.want.B); await press('ZR'); await phase('call'); if (!bad) ok(await pick(await st()), P('이름을 고른다')); await felt(); await press('X'); await phase('done'); await freeze(false); };
+  await year('己丑'); ok(await tap('go0'), P('세 해 돌리기')); await phase('spin'); await freeze(true); ok((await cur()) === 'wA', P('엽전 놀이에서도 왼쪽 물레부터 짚는다')); await freeze(false); await press('X'); ok((await zz()).charms[0].left === 0, P('X 로 노리개를 쓴다')); await freeze(true); ok(await go('usewind') || (await page.locator('.act:disabled').count()) === 1, P('쓴 노리개는 꺼진다'));
+  const spin = async bad => { await phase('spin'); await freeze(true); const s = await st(), at = await page.evaluate(() => window.__ml.live().filter(k => window.__ml.W[k].on).join('')); for (const k of at) { ok((await cur()) === 'w' + k, P(`A 를 누를 차례: ${k}`)); await aim(k, s.want[k]); await press('A'); } await phase('call'); ok(await page.evaluate(() => window.__ml.G.R.Y.wheels.all), P('A 만 눌러 왼쪽 · 가운데 · 오른쪽 차례로 셋 다 맞게 세운다')); if (!bad) ok(await pick(await st()), P('이름을 고른다')); await felt(); await press('X'); await phase('done'); await freeze(false); };
   await spin(); ok((await cur()) === 'anext' && await page.evaluate(() => window.__ml.G.R.Y.gain) > 0, P('셈에서는 「다음 해」를 짚는다')); await press('A'); await spin(); await press('A'); await spin(true); await press('A'); ok(await gp() === 'room' && (await cur()) === 'apay', P('갚을 수 있으면 「빚 갚기」를 짚는다')); await all('#room button', 8, '갚을 수 있는 가게의 단추'); ok(await tap('apay') && await gp() === 'letter' && (await cur()) === 'letter0', P('갚으면 첫 서찰을 짚는다')); await all('.letr', 3, '서찰'); ok(await tap('letter1') && await gp() === 'room' && (await zz()).step === 1, P('서찰을 고르면 다음 빚'));
   await put({ step: 2, paid: 2 }); await year('庚子'); await tap('go1'); await phase('spin'); await freeze(true); s = await st(); await aim('A', s.want.A); await press('ZL'); await aim('C', s.want.C); await go('wC'); await press('A'); await aim('B', s.want.B); await press('ZR'); await phase('call'); await all('#scrGame button', 8, '天刑이 있는 외침의 단추'); await felt(); await press('X'); await phase('done'); ok((await felt()).includes('lose') && /天刑을 못 알아봤어/.test(await page.textContent('#msg')), P('天刑을 놓치면 가라앉는 떨림')); await freeze(false);
   await press('A'); await press('plus'); ok((await st()).ov === 'table', P('가게에서도 + 로 표')); await press('B'); await page.evaluate(() => document.querySelector('[data-act="quit"]').click());
