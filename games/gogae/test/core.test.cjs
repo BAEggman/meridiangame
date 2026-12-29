@@ -33,7 +33,7 @@ if (process.argv[2] === 'sim') {
 const DAYS = +process.argv[2] || 200;
 // ---------- 자료 ----------
 ok(D.buckets.length === 12, '칸은 열둘');
-ok(NINE.length === 9 && D.chapters.length === 10 && D.chapters[9].six, '장은 아홉 + 六經 한 판(맨 뒤)');
+ok(NINE.length === 9 && D.chapters.length === 11 && D.chapters[9].six && D.chapters[10].all, '장은 아홉 + 六經 한 판 + 總臨床 한 판(맨 뒤)');
 NINE.forEach(ch => {
   ok(ch.cases.length >= 4, ch.title + ': 서랍이 넷 이상');
   ch.cases.forEach(c => {

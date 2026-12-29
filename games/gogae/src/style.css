@@ -237,8 +237,22 @@ h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.
 .seat.x b { text-decoration: line-through; text-decoration-color: #9aa7cf; text-decoration-thickness: 2px; }
 .seat.out { opacity: .12; }
 #seats.open .seat { min-height: 34px; }
+/* 總臨床 한 판: 傷寒 한 줄 · 溫病 한 줄. 시렁이 열리면 그 시렁이 든 갈래만 남긴다 */
+#seats .yrow { display: flex; gap: 8px; }
+#seats .yrow .yy { min-width: 0; }
+#seats.all .yl { font-size: 11px; letter-spacing: 0; }
+#seats.all .seat { min-height: 48px; }
+#seats.all .seat b { font-size: clamp(14px, 1.45vw, 18px); white-space: nowrap; }
+#seats.all .seat.long b { font-size: clamp(12px, 1.2vw, 15px); }
+#seats.all .seat small { font-size: 9.5px; white-space: nowrap; }
+.seat small span { display: block; }
+#seats.all.open .yy:not(.has) { display: none; }
+#seats.all.open .yrow:not(:has(.has)) { display: none; }
+#seats.all.open .seat { min-height: 34px; }
+#hist .when { font-size: 11.5px; color: var(--ink2); }
 #seats.open .seat i, #seats.open .seat small { display: none; }
 #cab.six #drawers:empty::before { content: "經을 맞게 짚으면 그 經의 서랍이 여기에 열린다"; grid-column: 1 / -1; padding: 18px 8px; text-align: center; font: 500 13px/1.4 var(--f-han); color: #8d7d6f; border: 1px dashed #4a3a2f; border-radius: 2px; }
+#cab.all #drawers:empty::before { content: '經이나 병을 맞게 짚으면 그 서랍이 여기에 열린다'; }
 #slip .ln .wayn { color: var(--seal); }
 #slip .ln .say, #slip .ln .src { font-size: 11.5px; color: var(--ink2); }
 #slip .ln .src::before { content: "· "; }
@@ -273,10 +287,21 @@ h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.
   .seat b { font-size: 15px; }
   .seat small { font-size: 9.5px; }
   #seats.open .seat { min-height: 28px; }
+  #seats .yrow { flex-direction: column; gap: 4px; }
+  #seats.all .seat { min-height: 38px; }
+  #seats.all .seat i { display: none; }
+  #seats.all .seat b { font-size: 14px; }
+  #seats.all .seat.long b { font-size: 12.5px; }
+  #seats.all .seat small { font-size: 9px; }
+  .seat small span { display: inline; }
+  .seat small span + span::before { content: "·"; }
+  #seats.all.open .seat { min-height: 28px; }
   .chip { padding: 6px 9px; }
   .chip b { font-size: 16px; }
   #hud kbd { display: none !important; }
-  #desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  /* 차트와 약장을 위아래로 놓는다. 둘이 창보다 길면 책상이 굴러간다(body 는 안 굴러가서, 넘친 것은 손이 닿지 않는다) */
+  #desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content minmax(160px, 1fr); gap: 8px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  #desk.six { grid-template-rows: max-content minmax(max-content, 1fr); }
   #sheet { overflow: visible; padding: 8px 8px 9px; gap: 5px; }
   #chart { grid-auto-rows: minmax(86px, auto); margin: 2px; }
   .cell { padding: 18px 3px 3px 4px; gap: 2px; }
@@ -299,6 +324,25 @@ h1::after { content: "效"; display: inline-block; margin-left: .22em; width: 1.
   #slip { left: 5px; right: 5px; bottom: 5px; max-height: min(70vh, 560px); }
   #whyRow { min-height: 50px; }
   #slip h2 { font-size: 21px; }
+}
+/* 낮은 휴대폰 화면의 六經 한 판 · 總臨床 한 판: 짚는 판까지 한눈에 들어오게 차트를 조금 낮춘다 */
+@media (max-width: 760px) and (max-height: 740px) {
+  #desk.six #chart { grid-auto-rows: minmax(72px, auto); }
+  #desk.six #whyRow { min-height: 34px; }
+  #cab.six #drawers:empty { display: none; }
+}
+/* 좁은 휴대폰: 판 이름이 글자마다 꺾여 머리줄이 화면을 차지하지 않게 이름 · 단을 두 줄로 묶고, 그래도 모자라면 단추를 다음 줄로 내린다 */
+@media (max-width: 420px) {
+  #hudCh { white-space: nowrap; }
+  #hudCh .lvtag { display: block; margin: 3px 0 0; }
+}
+@media (max-width: 389px) {
+  #hud { gap: 4px; padding: 6px 8px; }
+  #hud .mini { padding: 5px 7px; }
+}
+@media (max-width: 354px) {
+  #hud { flex-wrap: wrap; }
+  #hud .mini { padding: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
