@@ -6,7 +6,7 @@ const URL = 'file://' + PAGE;
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log('  ✗ ' + m); } };
 const SEEN = { v: 1, runs: 0, wins: 0, best: 0, sound: false, seen: true, seen3: true };
-const KEYS = { A: 'KeyF', C: 'Space', B: 'KeyJ' }, CALLKEY = ['1234567890', 'QWERTY'];
+const KEYS = { A: 'KeyF', C: 'Space', B: 'KeyJ' }, CALLKEY = ['1234567890', 'QWERTY', 'ASD'];
 const code = c => /\d/.test(c) ? 'Digit' + c : 'Key' + c;
 
 async function open(browser, opt, seed, store, slow, before) {
@@ -22,16 +22,17 @@ async function open(browser, opt, seed, store, slow, before) {
 const st = page => page.evaluate(() => {
   const { G, W, ML, D } = window.__ml, R = G.R, Y = R && R.Y; if (!Y) return null;
   const w = {}; for (const k of window.__ml.live()) w[k] = { on: W[k].on, idx: W[k].idx, top: ML.top(W[k].th, W[k].n), th: W[k].th, w: W[k].w, n: W[k].n, shown: W[k].shown };
-  return { phase: G.phase, n: Y.n, id: Y.y.id, y: Y.y, special: ML.isSpecial(Y.y), trap: ML.trap(D, Y.y), names: ML.truth(Y.y),
+  return { phase: G.phase, n: Y.n, id: Y.y ? Y.y.id : Y.q.id, qid: Y.q.id, mode: R.mode, lv: R.lv, aid: Y.aid, tell: Y.q.calls.filter(c => c.tell).length, y: Y.y, special: !!Y.y && ML.isSpecial(Y.y), names: Y.y && R.mode === 'same' ? ML.truth(Y.y) : [],
     want: Object.fromEntries(Y.q.wheels.map(x => [x.slot, x.want])), calls: Y.q.calls.map(c => ({ id: c.id, many: !!c.many, want: c.want, opts: c.opts.map(o => o.v), pts: c.pts })), wpts: Y.q.wheels.reduce((a, x) => a + x.pts, 0),
-    cloud: Y.cloud, peek: Y.peek, free: Y.free, dwell: Y.dwell, limit: Y.limit, t: G.t, lives: R.lives, thread: R.thread, combo: R.combo, over: R.over, won: R.won,
+    cloud: Y.cloud, peek: Y.peek, free: Y.free, dwell: Y.dwell, limit: Y.limit, t: G.t, lives: R.lives, thread: R.thread, combo: R.combo, over: R.over, won: R.won, all: R.n, U: R.U,
     gain: Y.gain, mult: Y.mult, perfect: Y.perfect, w, ov: !document.getElementById('ov').hidden, msg: document.getElementById('msg').textContent, log: R.log.length };
 });
 const db = page => page.evaluate(() => JSON.parse(localStorage.getItem('mulle.v1')));
 const phase = (page, p) => page.waitForFunction(p => p.split('|').includes(window.__ml.G.phase), p, { timeout: 8000 });
 const hold = (page, v) => page.evaluate(v => window.__ml.hold(v), v);
 const aim = (page, k, i) => page.evaluate(([k, i]) => { const w = window.__ml.W[k]; w.ease = null; w.th = window.__ml.ML.angleAt(w.th, i, w.n); }, [k, i]);   // 칸 i 를 바늘 밑에 가져다 둔다(멈춰 둔 동안)
-const force = (page, id) => page.evaluate(id => { const { G, D } = window.__ml; G.R.items[G.R.i + 1] = { yi: D.years.findIndex(y => y.id === id) }; }, id);      // 다음 해를 정해 둔다
+const force = (page, id) => page.evaluate(id => { const { G, D } = window.__ml, yi = x => D.years.findIndex(y => y.id === x); G.R.items[G.R.i + 1] = typeof id === 'string' ? { yi: yi(id) } : Object.assign({}, id, id.id ? { yi: yi(id.id) } : {}); }, id);      // 다음 해(물음)를 정해 둔다
+const isHow = page => page.evaluate(() => window.__ml.G.ovKind === 'how' && !document.getElementById('ov').hidden);
 // 외칠 것마다 골라야 하는 글쇠
 const callKeys = (s, wrong) => s.calls.flatMap((c, g) => { const w = (wrong || []).includes(c.id), on = c.many ? (w ? (c.want.includes(c.opts[0]) ? [] : [0]) : c.want.map(v => c.opts.indexOf(v))) : [w ? c.opts.findIndex(v => v !== c.want) : c.opts.indexOf(c.want)]; return on.map(i => code(CALLKEY[g][i])); });
 // 한 해를 자판으로: 물레를 맞는(또는 틀린) 칸에 세우고 외친다.  o.off { 자리: 몇 칸 어긋나게 } · o.wrong [틀리게 외칠 것의 id]
@@ -51,7 +52,8 @@ async function playYear(page, o) {
 const rects = page => page.evaluate(() => {
   const r = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; }, id = x => r(document.getElementById(x));
   const live = window.__ml.live(), p = document.getElementById('panel'), big = p.querySelector('.big');
-  return { w: live.map(k => id('wheel' + k)), cap: live.map(k => id('cap' + k)), rim: live.map(k => r(document.querySelector(`#wheel${k} .rim`))), top: live.map(k => r(document.querySelector(`#wheel${k} .pos.top`))), side: Array.from(document.querySelectorAll('.pos.side')).filter(e => getComputedStyle(e).display !== 'none').map(r),
+  return { w: live.map(k => id('wheel' + k)), cap: live.map(k => id('cap' + k)), rim: live.map(k => r(document.querySelector(`#wheel${k} .rim`))), top: live.map(k => r(document.querySelector(`#wheel${k} .pos.top`))), side: live.map(k => Array.from(document.querySelectorAll(`#wheel${k} .names .side`)).map(g => { if (getComputedStyle(g).visibility === 'hidden' || getComputedStyle(g).display === 'none') return null; const l = Array.from(g.querySelectorAll('.pos')).filter(e => getComputedStyle(e).display !== 'none' && e.textContent).map(r); return l.length ? { l: Math.min(...l.map(x => x.l)), r: Math.max(...l.map(x => x.r)), t: Math.min(...l.map(x => x.t)), b: Math.max(...l.map(x => x.b)) } : null; }).filter(Boolean)),
+    spill: Array.from(p.querySelectorAll('.opt, .r, td, th, .grp h3, .big, .steps li')).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 16)),
     plate: id('plate'), panel: id('panel'), msg: id('msg'), hud: id('hud'), big: big && r(big), over: p.scrollHeight - p.clientHeight, wide: p.scrollWidth - p.clientWidth, W: innerWidth, H: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, lay: document.body.dataset.lay };
 });
 const cut = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;      // 두 네모가 겹치나
@@ -63,7 +65,7 @@ const PART = {
     let page = await open(browser, desk, 2024);
     ok(await page.isVisible('#scrTitle h1') && /천기 물레/.test(await page.textContent('h1')) && /60갑자 0 \/ 60/.test(await page.textContent('#btnSixty')), '처음 화면이 보임');
     await page.click('[data-act="start"]');
-    ok(/놀이법/.test(await page.textContent('#ovBody h2')), '처음에는 놀이법이 먼저 뜸');
+    ok(await isHow(page) && /세 물레/.test(await page.textContent('#ovBody h2')), '처음에는 놀이법이 먼저 뜸');
     await page.keyboard.press('Enter'); await phase(page, 'spin');
     ok(await page.evaluate(() => ['A', 'C', 'B'].map(k => document.querySelectorAll(`#wheel${k} .sec`).length).join()) === '5,5,6', '물레 칸: 五運 다섯 · 歲支의 오행 다섯 · 六氣 여섯');
     let s = await st(page);
@@ -73,10 +75,10 @@ const PART = {
     ok(/1\s*\/\s*10해/.test(await page.textContent('#hudYear')) && /실\s*0\s*자/.test(await page.textContent('#hudThread')), '위쪽 줄: 1 / 10해 · 실 0자');
     ok(await page.locator('#panel .steps li').count() === 3 && /歲支|地支/.test(await page.textContent('#panel .steps')), '무엇을 보고 세우는지 세 줄');
     // 물레는 진짜 시계로, 0 → 1 → 2 차례로 돈다
-    const a = s.w; await page.waitForTimeout(1250); s = await st(page);
+    const a = s.w; await page.waitForFunction(t => window.__ml.G.t > t + 1.2, s.t, { timeout: 15000 }); s = await st(page);      // 기계가 바빠 그림이 밀려도 같은 만큼 보도록 놀이의 시계로 잰다
     const go = Object.keys(s.w).map(k => (s.w[k].top - a[k].top + s.w[k].n) % s.w[k].n);
     ok(Object.keys(s.w).every(k => s.w[k].th < a[k].th) && go.every(x => x === 1 || x === 2), `1.25초 뒤 한두 칸 앞으로 (${go})`);
-    ok(s.t > 1 && s.t < 2 && parseFloat(await page.evaluate(() => document.getElementById('barFill').style.width)) < 96, '시간 띠가 줄어듦');
+    ok(s.t > 1.2 && s.t < 2.6 && parseFloat(await page.evaluate(() => document.getElementById('barFill').style.width)) < 96, '시간 띠가 줄어듦');
     ok(await page.evaluate(() => { const w = window.__ml.W.B, back = (-w.th).toFixed(2); return w.labs.every(L => L.g.getAttribute('transform').endsWith(`rotate(${back})`)); }), '칸 글자는 늘 바로 서 있음');
     // 진짜 박자로 세우기: 맞는 칸이 바늘 밑에 오기를 기다렸다가 누른다
     await page.waitForFunction(d => window.__ml.top('A') === d, s.want.A, { timeout: 8000 }); await page.keyboard.press('KeyF'); s = await st(page);
@@ -177,7 +179,7 @@ const PART = {
     const a = await st(page); await page.waitForTimeout(400); const b = await st(page);
     ok(['A', 'C', 'B'].every(k => a.w[k].th === b.w[k].th) && a.t === b.t, '표를 보는 동안 물레와 시간이 멈춤');
     { const b = await page.locator('#wheelA').boundingBox(); await page.mouse.click(b.x + 20, b.y + 20); } ok((await st(page)).w.A.on, '표가 떠 있을 때는 물레가 안 섬');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(250); let t = await st(page);
+    await page.keyboard.press('Escape'); await page.waitForFunction(t => window.__ml.G.t > t, b.t, { timeout: 8000 }); let t = await st(page);
     ok(!t.ov && t.w.A.th < b.w.A.th && t.t > b.t, '닫으면 다시 돎');
     await playYear(page); t = await st(page); ok(t.perfect && t.combo === 1, '첫 해는 표를 보고도 다 맞힌 해');
     await page.keyboard.press('Enter'); await phase(page, 'spin'); await page.click('[data-act="table"]');
@@ -214,10 +216,10 @@ const PART = {
       }
       t = await st(page); ok(t.over && t.won && t.thread === want && t.lives === 4, `seed ${seed}: 열 해를 다 맞힘 · 실 ${t.thread}자`);
       await page.keyboard.press('Enter');
-      ok(/열 해를 다 자았어/.test(await page.textContent('#ovBody h2')) && /틀린 대목이 없어/.test(await page.textContent('#ovBody')) && /10 \/ 60/.test(await page.textContent('#ovBody')), '결과 창: 다 자았어 · 맞힌 해 열');
+      ok(/열 해를 다 자았어/.test(await page.textContent('#ovBody h2')) && /틀린 대목이 없어/.test(await page.textContent('#ovBody')) && /10 \/ 60/.test(await page.textContent('#ovBody')) && /어려움.*올랐어/.test(await page.textContent('#ovBody .moved')), '결과 창: 다 자았어 · 맞힌 해 열 · 난이도가 오름');
       const d = await db(page); ok(d.runs === 1 && d.wins === 1 && d.best === want, '기록');
       await page.keyboard.press('Enter'); await phase(page, 'spin'); t = await st(page);
-      ok(t.n === 0 && t.thread === 0 && t.lives === 4 && !t.ov, 'Enter 로 다시 열 해');
+      ok(t.n === 0 && t.thread === 0 && t.lv === 3 && t.lives === 3 && !t.ov, '다 맞히면 맞춤 난이도가 어려움으로 오르고, Enter 로 다시 열 해');
       ok(page.errs.length === 0, `오류 없음(seed ${seed}) ` + page.errs.join(' | '));
       await page.context().close();
     }));
@@ -247,7 +249,7 @@ const PART = {
     const d = await db(page); ok(d.book && d.book['un/甲'] && d.book['un/甲'][0] === 1 && d.book['qi/寅'][1] === 1 && d.book['yr/甲子'][2] === 1 && d.book['yr/丙寅'][1] === 1, '예전 통계가 장부로 옮겨짐 ' + JSON.stringify(d.book || null));
     ok(/60갑자 1 \/ 60/.test(await page.textContent('#btnSixty')) && d.runs === 2 && d.best === 90, '색이 차고 예전 기록은 그대로');
     await page.reload(); await page.waitForTimeout(400); ok(JSON.stringify((await db(page)).book) === JSON.stringify(d.book), '다시 열어도 두 번 더하지 않음');
-    await page.click('[data-act="start"]'); ok(/놀이법/.test(await page.textContent('#ovBody h2')), '두 물레만 해 본 사람에게는 놀이법이 한 번 더 뜸');
+    await page.click('[data-act="start"]'); ok(await isHow(page) && /세 물레/.test(await page.textContent('#ovBody h2')), '두 물레만 해 본 사람에게는 놀이법이 한 번 더 뜸');
     ok(errs.length === 0, '오류 없음(sixty 2) ' + errs.join(' | ')); await ctx.close();
   },
   // 화면 크기: 겹치거나 넘치는 곳이 없는가. 도는 때 · 외칠 때 · 풀이를 볼 때
@@ -257,13 +259,13 @@ const PART = {
       const page = await open(browser, { viewport: { width: w, height: h }, hasTouch: w < 1100 }, 21, SEEN), P = m => `${name} ${w}×${h}: ${m}`;
       ok(await page.evaluate(() => { const t = document.getElementById('scrTitle'), b = t.querySelector('.big').getBoundingClientRect(); return t.scrollWidth <= t.clientWidth && b.top >= 0 && b.bottom <= innerHeight; }), P('처음 화면: 「물레 돌리기」가 보임'));
       await page.click('[data-act="start"]'); await phase(page, 'spin'); await hold(page, true);
-      const look = async (when, o) => {
+      const look = async (when, o, cnt, min) => {
         const b = await rects(page), all = [...b.w, ...b.cap];
         ok(b.sw <= b.W && b.sh <= b.H && b.lay === lay, P(`${when} 넘치지 않음 · 짜임 ${b.lay}`));
-        ok(b.w.length === 3 && b.rim.every(x => x.w >= rim) && b.rim.every((x, i) => !i || b.rim[i - 1].r < x.l), P(`${when} 물레 셋이 나란히 · 지름 ${Math.round(b.rim[0].w)}px`));
+        ok(b.w.length === (cnt || 3) && b.rim.every(x => x.w >= (min || rim)) && b.rim.every((x, i) => !i || b.rim[i - 1].r < x.l), P(`${when} 물레 ${b.w.length}개가 나란히 · 지름 ${Math.round(b.rim[0].w)}px`));
         ok(!all.some(x => cut(x, b.plate) || cut(x, b.panel) || cut(x, b.msg)) && !cut(b.panel, b.msg) && !cut(b.panel, b.plate) && b.msg.b <= b.H + 1 && b.hud.h < 40, P(`${when} 물레 · 해 이름 · 오른쪽 칸 · 아랫말이 안 겹침`));
         ok(!b.top.some((x, i) => b.top.some((y, j) => i < j && cut(x, y))) && !b.top.some(x => cut(x, b.plate)), P(`${when} 바늘 위의 이름이 안 겹침`));
-        ok(!b.side.some(x => cut(x, b.panel) || cut(x, b.plate) || x.l < 0 || x.r > b.W), P(`${when} 바깥 자리 이름이 칸 안에`));
+        ok(!b.side.flat().some(x => cut(x, b.panel) || cut(x, b.plate) || cut(x, b.msg) || x.l < 0 || x.r > b.W), P(`${when} 바깥 자리 이름이 칸 안에`)); ok(!b.side.some(a => a.some((x, i) => a.some((y, j) => i < j && cut(x, y)))), P(`${when} 바깥 자리 이름끼리 안 겹침`)); ok(!b.spill.length, P(`${when} 글이 제 칸을 안 넘침 ${b.spill}`));
         if (b.big) ok(b.big.b <= b.panel.b + 1 && b.big.t >= b.panel.t, P(`${when} 단추가 늘 보임`));
         ok(b.wide <= 0, P(`${when} 칸이 옆으로 안 넘침 (${b.wide})`));
         if (o === 'fit') ok(b.over <= 1, P(`${when} 스크롤 없이 다 보임 (${b.over})`));
@@ -282,6 +284,114 @@ const PART = {
       await page.click('[data-act="quit"]'); await page.click('#btnSixty'); await page.click('[data-yr="54"]'); ok(await page.evaluate(() => { const b = document.getElementById('ovBody').getBoundingClientRect(), y = Array.from(document.querySelectorAll('.six .yr')); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight + 1 && document.getElementById('ovBody').scrollWidth <= document.getElementById('ovBody').clientWidth && y.every(e => e.scrollWidth <= e.clientWidth + 1) && Math.min(...y.map(e => e.getBoundingClientRect().width)) >= 26; }), P('60갑자 표가 화면 안에'));
       ok(page.errs.length === 0, P('오류 없음 ') + page.errs.join(' | '));
       await page.context().close();
+    }));
+  },
+  // 처음 화면: 판 고르기 · 난이도 고르기 · 판마다 따로 남는 기록
+  async pick(browser) {
+    const page = await open(browser, desk, 5, SEEN);
+    ok(await page.locator('#modes .mode').count() === 7 && (await page.textContent('#modes .mode.on b')) === '세 물레' && await page.locator('#lvRow .lv').count() === 4 && /맞춤\s*보통/.test(await page.textContent('#lvRow .on')), '판 일곱 · 처음에는 「세 물레」 · 맞춤(보통)');
+    ok(await page.evaluate(() => Array.from(document.querySelectorAll('.mode em')).map(e => e.textContent.replace(/\s/g, '')).join()) === '0/60,0/100,0/72,0/30,0/36,0/118,0/60', '판마다 맞힌 수 / 물을 수 있는 것');
+    await page.keyboard.press('Digit3'); ok((await db(page)).mode === 'seat' && (await page.textContent('#modes .mode.on b')) === '客氣의 자리' && /在泉의 左間/.test(await page.textContent('#line')) && /맞춤\s*쉬움/.test(await page.textContent('#lvRow .on')), '숫자로 판을 고름 · 새 판의 맞춤은 쉬움에서');
+    await page.click('[data-lv="3"]'); ok((await db(page)).lvMode === 3 && await page.locator('[data-lv="3"].on').count() === 1, '난이도를 직접 고름');
+    await page.click('[data-mode="yun"]'); ok((await db(page)).mode === 'yun' && await page.isVisible('#scrTitle') && await page.locator('[data-lv="3"].on').count() === 1, '다른 판을 눌러도 고른 난이도는 그대로');
+    await page.click('[data-mode="yun"]'); ok(await isHow(page) && /主運과 客運/.test(await page.textContent('#ovBody h2')), '고른 판을 한 번 더 누르면 시작 · 처음 여는 판은 놀이법부터');
+    await page.keyboard.press('Enter'); await phase(page, 'spin'); let s = await st(page); ok(s.mode === 'yun' && s.lv === 3 && s.lives === 3 && !s.aid && /어려움/.test(await page.textContent('#hudYear')), '어려움으로 시작: 가닥 셋 · 귀띔 없음');
+    await page.click('[data-act="quit"]'); ok(await page.isVisible('#scrTitle') && (await db(page)).how.yun === 1, '그만 → 처음 화면');
+    await page.click('[data-lv="auto"]'); await page.keyboard.press('Enter'); await phase(page, 'spin'); s = await st(page); ok(s.mode === 'yun' && s.lv === 1 && s.lives === 5 && s.aid, '맞춤: 쉬움으로 시작 · 가닥 다섯 · 귀띔');
+    await page.click('[data-act="quit"]');
+    // 표: 판마다 한 장씩 갈아 보기
+    await page.keyboard.press('KeyH'); ok(await page.evaluate(() => window.__ml.G.ovKind === 'table') && await page.locator('#ovBody .chip').count() === 7 && (await page.textContent('#ovBody .chip.on')) === '主運과 客運', '처음 화면의 H: 고른 판의 표');
+    for (const m of ['same', 'yun', 'seat', 'host', 'meet', 'name', 'whole']) { await page.click(`#ovBody [data-tab="${m}"]`); const t = await page.textContent('#ovBody'); ok(await page.locator('#ovBody table').count() >= 1 && !/undefined|NaN|null/.test(t) && await page.evaluate(m => document.querySelector('#ovBody .chip.on').dataset.tab === m, m), `표 「${m}」`); }
+    await page.keyboard.press('Escape');
+    for (const m of ['same', 'yun', 'seat', 'host', 'meet', 'name', 'whole']) { await page.evaluate(m => window.__ml.pickMode(m), m); await page.click('[data-act="how"]'); const t = await page.textContent('#ovBody'); ok(await isHow(page) && await page.locator('#ovBody ol li').count() >= 6 && !/undefined|NaN|null/.test(t), `놀이법 「${m}」`); await page.keyboard.press('Escape'); }
+    ok(page.errs.length === 0, '오류 없음(pick) ' + page.errs.join(' | ')); await page.context().close();
+  },
+  // 새 판 여섯 × 난이도 셋: 자판만으로 끝까지. 귀띔 · 가림 · 기록 · 장부
+  async modes(browser) {
+    const jobs = []; for (const m of ['yun', 'seat', 'host', 'meet', 'name', 'whole']) for (const lv of [1, 2, 3]) jobs.push([m, lv]);
+    const one = async ([m, lv]) => {
+      const page = await open(browser, desk, 40 + lv, Object.assign({}, SEEN, { mode: m, lvMode: lv, how: { [m]: 1 } })), P = x => `${m} ${lv}: ${x}`, kinds = new Set();
+      await page.keyboard.press('Enter'); await phase(page, 'spin'); let t, want = 0, asked = 0;
+      for (let i = 0; ; i++) {
+        await phase(page, 'spin'); const s = await st(page), slots = Object.keys(s.w), txt = () => page.textContent('#scrGame'); kinds.add(/인 해$/.test(s.qid) ? '거꾸로' : slots.join('') + s.calls.map(c => c.id).join());
+        ok(s.mode === m && s.lv === lv && s.n === i && s.aid === (lv === 1 || (lv === 2 && i === 0)), P(`${i + 1}째 물음 · 귀띔 ${s.aid}`));
+        ok(await page.locator('#panel .steps li').count() === slots.length && await page.locator('#panel .aid').count() === (s.aid ? 1 : 0) && !/undefined|NaN|null/.test(await txt()), P(`${s.qid}: 세울 물레 ${slots.length}개 · 귀띔`));
+        ok(await page.evaluate(() => window.__ml.live().every(k => { const q = window.__ml.W[k].q, h = document.getElementById('box' + k).classList.contains('hush'); return h === (q.hush === 2 || (q.hush === 1 && !window.__ml.G.R.Y.aid)); }) && (!window.__ml.W.C.kind || window.__ml.W.C.kind !== 'mq' || document.getElementById('boxC').classList.contains('veil') === (window.__ml.G.R.lv === 3))), P(`${s.qid}: 답이 보이는 바깥 이름은 귀띔이 있을 때만`));
+        await playYear(page); t = await st(page); asked++; want += t.gain;
+        ok(t.perfect && t.lives === s.lives && await page.locator('#panel .r.ok').count() === slots.length + s.calls.length && await page.locator('#panel .r.no').count() === 0 && await page.locator('#panel .grid').count() >= 1 && await page.locator('#panel .grid td.at').count() >= 1 && !/undefined|NaN|null/.test(await txt()), P(`${s.qid}: 다 맞음 · 풀이 표`));
+        ok(await page.evaluate(() => !document.querySelector('.wbox.hush, .wbox.veil')), P('풀이 때는 바깥 이름이 보임'));
+        if (t.over) break; await page.keyboard.press('Enter');
+      }
+      ok(t.won && asked === t.all && t.thread === want && t.lives === t.U.lives, P(`끝까지 · 실 ${t.thread}자`));
+      if (m === 'seat' || m === 'host') ok(kinds.size > 1, P('거꾸로 묻는 물음도 나옴 ' + [...kinds]));
+      await page.keyboard.press('Enter'); ok(/다 자았어/.test(await page.textContent('#ovBody h2')) && await page.locator('#ovBody .moved').count() === 0 && !/undefined|NaN|null/.test(await page.textContent('#ovBody')), P('결과 창 · 직접 고른 난이도는 안 움직임'));
+      const d = await db(page); ok(d.runs === 0 && d.m[m].runs === 1 && d.m[m].wins === 1 && d.m[m].best === want && !d.lv[m], P('기록은 그 판에만'));
+      const got = await page.evaluate(m => window.__ml.ML.progress(window.__ml.D, m, window.__ml.db().book)[0], m); ok(got >= (m === 'whole' ? 6 : 8), P(`맞힌 것 ${got}가지가 장부에`));
+      await page.click('#ovBody [data-act="study"]'); ok(await page.isVisible('#scrTitle') && await page.evaluate(m => window.__ml.G.ovKind === 'table' && document.querySelector('#ovBody .chip.on').dataset.tab === m, m) && (m === 'whole' && lv === 1 || await page.locator('#ovBody .k2').count() >= 1), P('결과 창의 「표」: 맞힌 칸에 금색 밑줄')); await page.keyboard.press('Escape');
+      ok(new RegExp(`${got} / `).test(await page.textContent('.mode.on em')), P('처음 화면의 카드에 맞힌 수'));
+      ok(page.errs.length === 0, P('오류 없음 ') + page.errs.join(' | ')); await page.context().close();
+    };
+    for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(one));
+  },
+  // 새 판에서 틀리기: 물레 · 외침 · 시간 · 네 개 고르기 · 맞춤이 내려감
+  async miss(browser) {
+    await Promise.all(['yun', 'seat', 'host', 'meet', 'name', 'whole'].map(async m => {
+      const page = await open(browser, desk, 61, Object.assign({}, SEEN, { mode: m, lv: { [m]: 2 }, how: { [m]: 1 } })), P = x => `${m} 틀리기: ${x}`;
+      await page.keyboard.press('Enter'); await phase(page, 'spin'); let s = await st(page), t; ok(s.lv === 2, P('맞춤이 정한 단으로 시작'));
+      await playYear(page, { wrong: s.calls.map(c => c.id) }); t = await st(page);
+      ok(!t.perfect && t.lives === 4 && t.gain === s.wpts + (t.mult === 1 ? 0 : 0) + (s.free ? t.gain - s.wpts : 0) && await page.locator('#panel .r.no').count() === s.calls.length && /라고 외침|고르지 않고/.test(await page.textContent('#panel .res')), P(`외침을 다 틀림 · 실 +${t.gain}자`));
+      await page.keyboard.press('Enter'); await phase(page, 'spin'); s = await st(page); const slots = Object.keys(s.w);
+      await playYear(page, { off: { [slots[0]]: 1 } }); t = await st(page);
+      ok(t.lives === 3 && t.w[slots[0]].shown === s.want[slots[0]] && t.w[slots[0]].top === s.want[slots[0]] && await page.locator('#panel .r.no').count() === 1 && /에 세움/.test(await page.textContent('#panel .r.no')), P('물레를 틀리게 세우면 가닥 하나 · 맞는 칸으로 돌아감'));
+      // 시간이 다 됨
+      await page.keyboard.press('Enter'); await phase(page, 'spin'); await hold(page, true); s = await st(page); for (const k of Object.keys(s.w)) await aim(page, k, (s.want[k] + 2) % s.w[k].n);
+      await page.evaluate(() => { window.__ml.G.t = window.__ml.G.R.Y.limit - .03; window.__ml.hold(false); }); await phase(page, 'call'); t = await st(page);
+      ok(t.lives === 2 && /시간이 다 됐어/.test(t.msg) && Object.keys(t.w).every(k => t.w[k].top === s.want[k]), P('시간이 다 되면 물레를 다 바로잡아 보여 줌'));
+      // 덜 고르고 외치기
+      await page.keyboard.press('Enter'); t = await st(page); ok(t.phase === 'call' && /먼저 골라|골라야 해/.test(t.msg), P('덜 고르면 못 외침'));
+      for (const k of callKeys(s)) await page.keyboard.press(k); await page.keyboard.press('Enter'); await phase(page, 'done');
+      // 가닥이 다 끊어질 때까지
+      for (let i = 0; i < 4 && !(await st(page)).over; i++) { await page.keyboard.press('Enter'); await phase(page, 'spin'); await playYear(page, { off: Object.fromEntries(Object.keys((await st(page)).w).map(k => [k, 1])) }); }
+      t = await st(page); ok(t.over && !t.won, P('가닥이 다 끊어짐')); await page.keyboard.press('Enter');
+      ok(/끊어졌어/.test(await page.textContent('#ovBody h2')) && /쉬움.*내려갔어/.test(await page.textContent('#ovBody .moved')) && (await db(page)).lv[m] === 1 && await page.locator('#ovBody .slips li').count() >= 4 && !/undefined|NaN|null/.test(await page.textContent('#ovBody')), P('결과 창: 틀린 대목 · 맞춤이 쉬움으로 내려감'));
+      await page.keyboard.press('Enter'); await phase(page, 'spin'); ok((await st(page)).lv === 1, P('다음 판은 쉬움'));
+      ok(page.errs.length === 0, P('오류 없음 ') + page.errs.join(' | ')); await page.context().close();
+    }));
+    // 절기 넷 고르기: 셋만 고르면 못 외치고, 하나를 풀고 다른 것을 고르면 된다
+    const page = await open(browser, desk, 3, Object.assign({}, SEEN, { mode: 'host', lvMode: 2, how: { host: 1 } })); await page.keyboard.press('Enter'); await phase(page, 'spin'); await page.evaluate(() => { const { G } = window.__ml; G.R.items[1] = { n: 3, at: 2 }; }); await playYear(page); await page.keyboard.press('Enter'); await phase(page, 'spin'); await hold(page, true);
+    const s = await st(page); await aim(page, 'C', s.want.C); await page.keyboard.press('Space'); await phase(page, 'call'); const c = s.calls[0], bad = c.opts.findIndex(v => !c.want.includes(v));
+    ok(c.many && c.opts.length === 8 && c.want.length === 4, '절기 여덟 가운데 넷'); await page.click(`[data-pick="${c.id}:${bad}"]`); for (const v of c.want.slice(0, 2)) await page.click(`[data-pick="${c.id}:${c.opts.indexOf(v)}"]`); await page.click('[data-pick="uc:0"]'); await page.keyboard.press('Enter');
+    ok((await st(page)).phase === 'call' && /넷을 골라야 해. 지금은 3개/.test((await st(page)).msg), '셋만 고르면 알려 줌'); await page.click(`[data-pick="${c.id}:${bad}"]`); for (const v of c.want.slice(2)) await page.click(`[data-pick="${c.id}:${c.opts.indexOf(v)}"]`); await page.keyboard.press('Enter'); await phase(page, 'done');
+    ok(await page.evaluate(() => window.__ml.G.R.Y.call.ok.j4), '넷을 다 맞게 고름'); ok(page.errs.length === 0, '오류 없음(miss) ' + page.errs.join(' | ')); await page.context().close();
+  },
+  // 새 판의 화면 크기: 글이 가장 긴 물음으로 도는 때 · 외칠 때 · 풀이를 본다
+  async msizes(browser) {
+    const S = [['full', 1920, 1000, 250, 235], ['desktop', 1440, 760, 235, 215], ['viewer', 1200, 610, 190, 170], ['ipad', 1024, 768, 170, 150], ['ipadP', 820, 1100, 170, 165], ['phone', 390, 664, 108, 100], ['small', 360, 560, 100, 93], ['side', 750, 340, 105, 98], ['side2', 667, 375, 95, 88]];      // 이름, 너비, 높이, 물레의 지름(한둘일 때 · 셋일 때)
+    const ASK = { yun: [{ id: '甲子', i: 4 }, { id: '丁卯', i: 1 }], seat: [{ id: '甲子', i: 0 }, { i: 0, q: 3 }], host: [{ j: 5 }, { n: 3, at: 2 }], meet: [{ id: '甲子', n: 5 }, { id: '丁卯', n: 1 }], name: [{ id: '丁亥' }, { id: '甲子' }], whole: [{ id: '庚辰', j: 5 }, { id: '癸亥', j: 23 }] }, CNT = { yun: 2, seat: 2, host: 1, meet: 1, name: 2, whole: 3 };
+    await Promise.all(S.map(async ([name, w, h, rim, rim3]) => {
+      const page = await open(browser, { viewport: { width: w, height: h }, hasTouch: w < 1100 }, 21, Object.assign({}, SEEN, { how: { yun: 1, seat: 1, host: 1, meet: 1, name: 1, whole: 1 } }));
+      const t = await page.evaluate(() => { const t = document.getElementById('scrTitle'), b = t.querySelector('.big').getBoundingClientRect(), m = Array.from(t.querySelectorAll('.mode')); return { wide: t.scrollWidth - t.clientWidth, over: t.scrollHeight - t.clientHeight, big: b.top >= 0 && b.bottom <= innerHeight, spill: m.filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).length, cut: m.some((a, i) => m.some((c, j) => { if (j <= i) return false; const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1; })) }; });
+      ok(t.wide <= 0 && t.big && !t.spill && !t.cut, `${name} 처음 화면: 카드 일곱이 안 겹치고 단추가 보임 ${JSON.stringify(t)}`); if (h >= 600 && w > 640) ok(t.over <= 0, `${name} 처음 화면이 한눈에 (${t.over})`);
+      for (const m of Object.keys(ASK)) for (const lv of [1, 3]) {
+        const P = x => `${name} ${w}×${h} ${m} ${lv}: ${x}`; await page.evaluate(([m, lv]) => { window.__ml.db().lvMode = lv; window.__ml.pickMode(m); }, [m, lv]); await page.click('[data-act="start"]'); await phase(page, 'spin');
+        for (let i = 0; i < 2; i++) {
+          await page.evaluate(([it, first]) => { const { G, D } = window.__ml, x = Object.assign({}, it, it.id ? { yi: D.years.findIndex(y => y.id === it.id) } : {}); G.R.items[first ? 0 : G.R.i + 1] = x; }, [ASK[m][i], i === 0]);
+          if (i === 0) await page.evaluate(() => { const { G } = window.__ml; G.R.i = -1; G.R.Y = null; G.phase = 'done'; G.R.over = false; }), await page.evaluate(() => window.__ml.start()); else await page.click('[data-act="next"]');
+          await phase(page, 'spin'); await hold(page, true); const s = await st(page), cnt = CNT[m];
+          const look = async (when, o) => {
+            const b = await rects(page), min = cnt === 3 ? rim3 : cnt === 1 ? rim * 1.1 : rim, tag = `${when} 「${s.qid}」`;
+            ok(b.sw <= b.W && b.sh <= b.H && b.w.length === cnt && b.rim.every(x => x.w >= min) && b.rim.every((x, i) => !i || b.rim[i - 1].r < x.l), P(`${tag} 물레 ${b.w.length}개 · 지름 ${Math.round(b.rim[0].w)}px(${Math.round(min)} 넘게)`));
+            const all = [...b.w, ...b.cap]; ok(!all.some(x => cut(x, b.plate) || cut(x, b.panel) || cut(x, b.msg)) && !cut(b.panel, b.msg) && !cut(b.panel, b.plate) && b.msg.b <= b.H + 1 && b.hud.h < 40, P(`${tag} 안 겹침`));
+            ok(!b.side.flat().some(x => cut(x, b.panel) || cut(x, b.plate) || cut(x, b.msg) || x.l < 0 || x.r > b.W) && !b.side.some(a => a.some((x, i) => a.some((y, j) => i < j && cut(x, y)))) && !b.top.some((x, i) => b.side[i].some(y => cut(x, y))), P(`${tag} 바깥 이름`));
+            ok(b.wide <= 0 && !b.spill.length && (!b.big || (b.big.b <= b.panel.b + 1 && b.big.t >= b.panel.t)), P(`${tag} 칸 안의 글 · 단추 (${b.wide}) ${b.spill}`)); if (o) ok(b.over <= 1, P(`${tag} 스크롤 없이 (${b.over})`));
+          };
+          await look('도는 때', h >= 600); for (const k of Object.keys(s.w)) { await aim(page, k, s.want[k]); await page.click('#wheel' + k); } await phase(page, 'call'); await look('외칠 때', h >= 600 && w > 640);
+          for (const c of s.calls) for (const v of c.many ? c.want : [c.want]) await page.click(`[data-pick="${c.id}:${c.opts.indexOf(v)}"]`); await page.click('[data-act="shout"]'); await phase(page, 'done'); await look('풀이'); await hold(page, false);
+        }
+        await page.click('[data-act="quit"]');
+      }
+      for (const m of ['yun', 'seat', 'host', 'meet', 'name', 'whole']) { await page.evaluate(m => { window.__ml.pickMode(m); }, m); await page.click('[data-act="study"]'); ok(await page.evaluate(() => { const o = document.getElementById('ovBody'), b = o.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight + 1 && o.scrollWidth <= o.clientWidth && !Array.from(o.querySelectorAll('td, th')).some(e => e.scrollWidth > e.clientWidth + 1); }), `${name}: 표 「${m}」가 화면 안에`); await page.keyboard.press('Escape'); }
+      ok(page.errs.length === 0, `${name} 오류 없음 ` + page.errs.join(' | ')); await page.context().close();
     }));
   },
   // 휴대폰: 눌러서 한 해 · 창을 돌리면 물레가 다시 맞춰짐
@@ -304,7 +414,7 @@ const PART = {
     const page = await open(browser, desk, 31, Object.assign({}, SEEN, { runs: 3, wins: 2, best: 150, sound: true }));
     ok(/3판 해서 2판/.test(await page.textContent('#best')) && /150자/.test(await page.textContent('#best')) && /소리 켬/.test(await page.textContent('#btnSound')), '기록 · 소리 상태가 다시 보임');
     await page.click('#btnSound'); ok(/소리 끔/.test(await page.textContent('#btnSound')) && (await db(page)).sound === false, '소리 끔이 저장됨');
-    await page.click('[data-act="how"]'); ok(/놀이법/.test(await page.textContent('#ovBody h2')), '놀이법 다시 보기'); await page.keyboard.press('Escape'); ok(await page.isVisible('#scrTitle') && !(await page.isVisible('#ov')), '닫으면 처음 화면');
+    await page.click('[data-act="how"]'); ok(await isHow(page) && /세 물레/.test(await page.textContent('#ovBody h2')), '놀이법 다시 보기'); await page.keyboard.press('Escape'); ok(await page.isVisible('#scrTitle') && !(await page.isVisible('#ov')), '닫으면 처음 화면');
     ok(page.errs.length === 0, '오류 없음(keep) ' + page.errs.join(' | '));
     await page.context().close();
   },

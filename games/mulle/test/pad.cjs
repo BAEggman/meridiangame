@@ -25,11 +25,11 @@ async function run(browser, kind, id) {
   const phase = p => page.waitForFunction(p => p.split('|').includes(window.__ml.G.phase), p, { timeout: 8000 });
   const freeze = v => page.evaluate(v => window.__ml.hold(v), v);
   const aim = (k, i) => page.evaluate(([k, i]) => { const w = window.__ml.W[k]; w.ease = null; w.th = window.__ml.ML.angleAt(w.th, i % w.n, w.n); }, [k, i]);
-  const way = key => page.evaluate(key => {
-    const start = PD.key, cx = PD.cx, pt = PD.pt, last = Object.assign({}, PD.last), seen = { [start]: [] }, q = [start];
-    while (q.length && !(key in seen)) { const k = q.shift(); for (const d of [1, 2, 3, 4]) { PD.key = k; const el = PD.cur(); if (!el) continue; PD.set(el, false, true); if (!PD.move(d)) continue; if (!(PD.key in seen)) { seen[PD.key] = seen[k].concat(d); q.push(PD.key); } } }
-    PD.key = start; const el = PD.cur(); if (el) PD.set(el, false, true); PD.cx = cx; PD.pt = pt; PD.last = last;
-    return seen[key] || null;
+  const way = key => page.evaluate(key => {                          // 위아래로 갈 때 기억하는 세로줄(PD.cx)까지 넣어 가장 짧은 길을 찾는다
+    const keep = { key: PD.key, cx: PD.cx, pt: PD.pt, last: Object.assign({}, PD.last) }, id = () => PD.key + '@' + Math.round(PD.cx), q = [{ key: PD.key, cx: PD.cx, way: [] }], seen = new Set([id()]); let got = null;
+    while (q.length && !got) { const s = q.shift(); for (const d of [1, 2, 3, 4]) { PD.key = s.key; PD.cx = s.cx; if (!PD.cur() || !PD.move(d)) continue; const w = s.way.concat(d); if (PD.key === key) { got = w; break; } if (!seen.has(id())) { seen.add(id()); q.push({ key: PD.key, cx: PD.cx, way: w }); } } }
+    PD.key = keep.key; const el = PD.cur(); if (el) PD.set(el, false, true); PD.cx = keep.cx; PD.pt = keep.pt; PD.last = keep.last;
+    return got;
   }, key);
   const go = async key => {
     for (let i = 0; i < 40; i++) {
@@ -130,6 +130,19 @@ async function run(browser, kind, id) {
   await pick(s, true); await felt(); await press('X'); await phase('done'); ok((await felt()).includes('deny'), P('외침이 다르면 묵직한 떨림'));
   await press('A'); await phase('spin'); s = await st(); ok(await go('wA'), P('도는 물레도 방향 단추로 옮겨 짚는다')); await press('A'); ok((await st()).on === 'CB', P('짚은 왼쪽 물레가 A 로 선다'));
   await freeze(false);
+
+  // ---------- 다른 판: 방향 단추로 카드를 고르고 A 로 시작 · 물레가 둘 · 하나 ----------
+  await page.evaluate(() => document.querySelector('[data-act="quit"]').click());
+  ok(await tap('mseat') && await page.evaluate(() => window.__ml.db().mode === 'seat' && !document.getElementById('scrTitle').hidden) && (await cur()) === 'mseat', P('카드를 짚어 A 로 판을 고른다'));
+  await press('A'); ok(await page.evaluate(() => window.__ml.G.ovKind === 'how') && (await cur()) === 'ago', P('고른 카드를 한 번 더 누르면 놀이법')); await press('A'); await phase('spin'); await freeze(true);
+  await page.evaluate(() => { const { G } = window.__ml; G.R.items[1] = { i: 0, q: 3 }; }); s = await st(); ok(s.on === 'AB' && (await cur()) === 'wA', P('물레가 둘인 판에서는 왼쪽 물레를 먼저 짚는다'));
+  await aim('A', s.want.A); await press('A'); ok((await st()).on === 'B' && (await cur()) === 'wB', P('A 로 세우면 남은 물레로 옮겨 간다')); await aim('B', s.want.B); await press('ZR'); await phase('call'); await all('#scrGame button', 9, '客氣 외침 화면의 단추');
+  ok(await pick(await st()), P('몇째 氣인지 고른다')); await press('X'); await phase('done'); ok((await st()).lives === s.lives && await page.evaluate(() => window.__ml.G.R.Y.perfect), P('컨트롤러만으로 다 맞힘'));
+  await press('A'); await phase('spin'); s = await st(); await aim('A', s.want.A); await press('ZL'); await aim('B', s.want.B); await press('ZR'); await phase('call'); ok(await pick(await st()), P('거꾸로 묻는 물음에도 답한다')); await press('X'); await phase('done');
+  await page.evaluate(() => document.querySelector('[data-act="quit"]').click()); await page.evaluate(() => { window.__ml.db().how.host = 1; }); await freeze(false);
+  ok(await tap('l3') && await page.evaluate(() => window.__ml.db().lvMode === 3), P('난이도에 닿아 고른다')); await tap('lauto'); await tap('mhost'); await press('A'); await phase('spin'); await freeze(true);
+  s = await st(); ok(s.on === 'C' && (await cur()) === 'wC', P('물레가 하나인 판')); await aim('C', s.want.C); await press('ZL'); await phase('call'); ok((await st()).lives === s.lives, P('물레가 하나면 ZL · ZR 로도 선다')); ok(await pick(await st()), P('절기의 외침을 고른다')); await press('X'); await phase('done'); await freeze(false);
+  await press('plus'); ok((await st()).ov === 'table' && await tap('tmeet') && await page.evaluate(() => /順/.test(document.querySelector('#ovBody table').textContent)) && (await cur()) === 'tmeet', P('표에서 다른 판의 표로 옮겨 간다')); await press('B');
 
   // ---------- A B 바꾸기 · 진동 켬 끔 ----------
   await page.evaluate(() => document.querySelector('[data-act="quit"]').click());

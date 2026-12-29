@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>천기 물레 · 五運六氣 세우기</title>
-<meta name="description" content="도는 물레 셋을 제때 세워 五運六氣를 외우는 게임. 해 이름(干支)이 뜨면 왼쪽 물레를 그해 大運에, 가운데 물레를 歲支의 오행에, 오른쪽 물레를 그해 司天에 맞춰 세우고, 같은 빛깔이 어디에 섰는지 견줘 天符, 歲會, 同天符, 同歲會를 외친다. 열 해를 자으면 한 판이 끝난다. 한의학 운기 단원의 天干과 大運, 地支와 司天 在泉, 運氣同化를 익히는 데 쓴다.">
+<meta name="description" content="도는 물레를 제때 세워 五運六氣를 외우는 게임. 판 일곱: 세 물레(大運 · 歲支의 오행 · 司天을 세우고 天符 歲會 同天符 同歲會를 외침), 主運과 客運(太少), 客氣의 자리(左右間氣 · 初之氣 ~ 終之氣), 主氣와 절기(下承之氣), 客主加臨(順逆), 相臨과 平氣(順化 天刑 小逆 不和 · 五運三氣의 이름), 한 해 통째로(해와 절기에서 여섯 가지). 난이도 세 단. 한의학 운기 단원을 익히는 데 쓴다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{
@@ -28,7 +28,7 @@ body.padon kbd:not(.padonly),body.padon .kb{display:none}      /* 컨트롤러�
 .cl{color:var(--cloud)}
 
 /* 처음 화면 */
-#scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:20px;text-align:center;overflow:auto;
+#scrTitle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:11px;padding:14px 16px;text-align:center;overflow:auto;
   background:
     radial-gradient(2px 2px at 7% 14%,rgba(255,255,255,0.75) 50%,transparent 52%),
     radial-gradient(1.5px 1.5px at 15% 62%,rgba(255,255,255,0.5) 50%,transparent 52%),
@@ -48,17 +48,32 @@ body.padon kbd:not(.padonly),body.padon .kb{display:none}      /* 컨트롤러�
     radial-gradient(1px 1px at 89% 90%,rgba(255,255,255,0.5) 50%,transparent 52%),
     radial-gradient(1px 1px at 34% 50%,rgba(255,255,255,0.5) 50%,transparent 52%),
     radial-gradient(1px 1px at 67% 46%,rgba(255,255,255,0.5) 50%,transparent 52%)}
-.logo{display:flex;gap:14px}
-.logo i{width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 22px rgba(240,196,99,.35);animation:turn 7s linear infinite reverse}
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.logo{display:flex;gap:9px}
+.logo i{width:38px;height:38px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 22px rgba(240,196,99,.35);animation:turn 7s linear infinite reverse}
 .logo i:first-child{background:conic-gradient(from -36deg,var(--e0) 0 72deg,var(--e1) 0 144deg,var(--e2) 0 216deg,var(--e3) 0 288deg,var(--e4) 0)}
 .logo i:nth-child(2){background:conic-gradient(from 108deg,var(--e0) 0 72deg,var(--e1) 0 144deg,var(--e2) 0 216deg,var(--e3) 0 288deg,var(--e4) 0);animation-duration:7.7s}
 .logo i:last-child{background:conic-gradient(from -30deg,var(--e0) 0 60deg,var(--e1) 0 120deg,var(--e2) 0 180deg,var(--e1b) 0 240deg,var(--e3) 0 300deg,var(--e4) 0);animation-duration:8.4s}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.logo i{animation:none}}
-.over{margin:0;letter-spacing:.4em;font-size:12px;color:var(--dim);padding-left:.4em}
-h1{font:800 clamp(40px,7vw,60px)/1.05 var(--serif);margin:0;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.4)}
-.lead{max-width:590px;text-wrap:balance;margin:4px 0 6px;line-height:1.75;font-size:15.5px;color:#dbe3fa}
-.lead b{color:var(--gold);font-weight:700}
+h1{font:800 clamp(32px,5vw,46px)/1.05 var(--serif);margin:0;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.lead{max-width:760px;text-wrap:balance;margin:0;line-height:1.6;font-size:15px;color:#dbe3fa;min-height:3.2em;display:grid;align-content:center}
+/* 판 고르기 */
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,900px)}
+.mode{position:relative;display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:14px;background:rgba(6,10,26,.6);padding:9px 12px 9px}
+.mode b{grid-column:1 / -1;font:800 19px/1.25 var(--serif);color:#fff;white-space:nowrap}
+.mode span{grid-column:1 / -1;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode em{font:600 11.5px var(--sans);font-style:normal;color:var(--dim)}
+.mode kbd{position:absolute;top:7px;right:8px;margin:0}
+.mode.on{border-color:var(--gold);background:rgba(240,196,99,.17);box-shadow:0 0 0 2px rgba(240,196,99,.28)}
+.mode.on b{color:var(--gold)}
+.pg{height:5px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.pg u{display:block;height:100%;background:var(--gold);border-radius:9px}
+.go{display:flex;gap:10px 18px;align-items:center;justify-content:center;flex-wrap:wrap}
+#lvRow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lv.pill{padding:7px 13px}
+.pill.lv.on{border-color:var(--gold);background:rgba(240,196,99,.2);color:var(--gold)}
+.pill.lv i{font-style:normal;font-size:11.5px;color:var(--dim);margin-left:5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .big{background:linear-gradient(180deg,#f7d98a,#d9a437);color:#2a1c02;font-weight:800;font-size:18px;padding:12px 26px;border-radius:14px;box-shadow:0 5px 0 #8a6412,0 12px 24px rgba(0,0,0,.35)}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6412}
@@ -74,21 +89,25 @@ p.fine{max-width:600px}
 #hud .sp{flex:1}
 #hud b{color:#fff}
 #hudLives{display:flex;align-items:center;gap:6px}
-.lv{display:flex;gap:3px}
-.lv i{width:5px;height:16px;border-radius:3px;background:var(--gold);box-shadow:0 0 6px rgba(240,196,99,.6)}
-.lv i.off{background:#34406a;box-shadow:none}
+#hudLives .lv{display:flex;gap:3px}
+#hudLives .lv i{width:5px;height:16px;border-radius:3px;background:var(--gold);box-shadow:0 0 6px rgba(240,196,99,.6)}
+#hudLives .lv i.off{background:#34406a;box-shadow:none}
 #hudCombo{color:var(--jade);font-weight:700}
 #hudThread{color:var(--gold);font-weight:700}
 #hudThread b{color:var(--gold);font-size:16px}
 /* 짜임 셋(app.js 의 layout): T 물레를 한 줄에 크게 · S 오른쪽에 좁은 칸(낮은 창) · P 위에서 아래로(휴대폰 세로) */
 #main{flex:1;min-height:0;display:grid;gap:8px 14px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 184px;grid-template-areas:"plate" "wheels" "panel"}
-body[data-lay=S] #main{grid-template-columns:minmax(0,1fr) clamp(236px,26vw,316px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"plate panel" "wheels panel"}
+body[data-lay=S] #main{--pw:clamp(236px,26vw,316px);grid-template-columns:minmax(0,1fr) var(--pw);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"plate panel" "wheels panel"}
+body[data-lay=S][data-n="2"] #main{--pw:clamp(250px,31vw,420px)}      /* 물레가 적으면 남는 너비를 칸에 준다 */
+body[data-lay=S][data-n="1"] #main{--pw:clamp(300px,41vw,520px)}
+body[data-lay=S][data-mode=whole] #main{--pw:clamp(262px,31vw,420px)}
+body[data-mode=whole] #app{max-width:1500px}      /* 물레 셋과 넓은 칸이 나란히 선다 */
+body[data-n="1"] .cap{flex-wrap:nowrap}
 #plate{grid-area:plate}#panel{grid-area:panel}
 #wheels{grid-area:wheels;position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:space-evenly;padding-top:12px;--ws:240px}
 #links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
 .wbox{flex:none;width:var(--ws);display:flex;flex-direction:column;align-items:center;gap:4px}
 .wheel{width:100%;aspect-ratio:240/250;padding:0;display:block;transition:transform .12s}
-.tight .wheel{aspect-ratio:180/240}
 .wheel:disabled{cursor:default}
 .wheel svg{width:100%;height:100%;display:block;overflow:visible}
 .wbox.spin .wheel{cursor:pointer}
@@ -113,14 +132,24 @@ body[data-lay=S] #main{grid-template-columns:minmax(0,1fr) clamp(236px,26vw,316p
 .rim{fill:#070b1a;stroke:rgba(240,196,99,.55);stroke-width:2.5}
 .wbox.ok .rim{stroke:var(--jade);filter:drop-shadow(0 0 5px var(--jade))}
 .wbox.no .rim{stroke:var(--bad);filter:drop-shadow(0 0 5px var(--bad))}
-.sec{stroke:#070b1a;stroke-width:1.6;transition:opacity .2s}
-.sec.e0{fill:var(--e0)}.sec.e1{fill:var(--e1)}.sec.e1.sub{fill:var(--e1b)}.sec.e2{fill:var(--e2)}.sec.e3{fill:var(--e3)}.sec.e4{fill:var(--e4)}
+.sec,.rsec{stroke:#070b1a;stroke-width:1.6;transition:opacity .2s}
+:is(.sec,.rsec).e0{fill:var(--e0)}:is(.sec,.rsec).e1{fill:var(--e1)}:is(.sec,.rsec).e1.sub{fill:var(--e1b)}:is(.sec,.rsec).e2{fill:var(--e2)}:is(.sec,.rsec).e3{fill:var(--e3)}:is(.sec,.rsec).e4{fill:var(--e4)}
+.sec.e5{fill:#33427c}.sec.e5.alt{fill:#26336a}
+/* 客主加臨: 바깥 고리(主氣)는 서 있다 */
+.rtx text{text-anchor:middle;font:800 12px var(--serif);fill:#fff}
+.rtx.e2 text,.rtx.e3 text{fill:#1b1708}
+.veil .rsec{fill:#26336a}.veil .rtx{visibility:hidden}
+.ask{fill:none;stroke:var(--gold);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(240,196,99,.9))}
+/* 主氣와 절기: 도는 해 */
+.sun{fill:#ffd766;stroke:#ffd766;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,200,80,.95))}
 .lab{transition:opacity .2s}
 .lab text{text-anchor:middle;font-family:var(--serif);font-weight:800;fill:#fff;pointer-events:none}
 .lab.e2 text,.lab.e3 text{fill:#1b1708}
 .lab .t1{font-size:27px}
 .lab .t2{font-size:17px}
 .lab .t2.r{font-size:15px}
+.lab .t1.pr{font-size:25px}
+.lab .yn{font-size:15px}
 .lab .t3{font:600 10px var(--sans)}
 .lab .br{font:700 12px var(--serif);letter-spacing:1px;visibility:hidden}      /* 그 오행의 地支. 해를 닫은 뒤에, 선 칸에만 보인다 */
 .lab .br .out{opacity:.5}
@@ -128,39 +157,50 @@ body[data-lay=S] #main{grid-template-columns:minmax(0,1fr) clamp(236px,26vw,316p
 .wheel.open .lab.at .br{visibility:visible}
 .wheel.open .lab.at .t1{transform:translateY(11px)}
 .wheel.open .lab.at .t3{visibility:hidden}
+.pos.short{display:none}
+.side.gold .pos{fill:var(--gold)}.side.mine .pos{fill:var(--gold);font-size:13px;font-weight:800}
+.hush .side:not(.mine),.hush .st{visibility:hidden}      /* 바깥 이름을 감춘다: 보면 답이 보이는 때 */
 .tight .side{display:none}
+.tight.few .side{display:block}.tight.few .pos.long{display:none}.tight.few .pos.short{display:block;font:800 15px var(--serif)}
 .tight .pos.top{font-size:16px}
+.tight.few .pos.top{font-size:14px}
+.tight .rtx text{font-size:13px}
 .tight .hubt{font-size:14px}
 .wheel.stopped .sec:not(.at):not(.at2),.wheel.stopped .lab:not(.at):not(.at2){opacity:.45}
 .hub{fill:#0d1533;stroke:var(--gold);stroke-width:2}
 .hubt{text-anchor:middle;font:800 12px var(--serif);fill:var(--gold)}
 .ptr{fill:var(--gold);stroke:#070b1a;stroke-width:1.5;stroke-linejoin:round}
-.pos{text-anchor:middle;font:600 10.5px var(--sans);fill:var(--dim)}
+.pos{text-anchor:middle;font:600 11px var(--sans);fill:var(--dim)}
 .pos.top{font:800 12px var(--serif);fill:var(--gold)}
-.pos.sub{font:600 8.5px var(--sans);opacity:.8}
+.pos.sub{font:600 9px var(--sans);opacity:.85}
 .cloud{display:none}
 .wbox.cloudy .cloud{display:block}
 .cloud path,.cloud circle{fill:var(--cloud)}
 
-#plate{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:6px 14px 9px;display:flex;flex-direction:column;gap:6px}
-.gz{display:flex;align-items:baseline;justify-content:center;gap:18px}
-.gz span{font:800 clamp(34px,6.4vh,50px)/1.05 var(--serif);color:#fff;display:flex;align-items:baseline;gap:4px}
-.gz span i{font:600 13px var(--sans);font-style:normal;color:var(--dim)}
-.gz em{font:800 20px var(--serif);font-style:normal;color:var(--gold)}
+#plate{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:6px 14px 9px;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+/* --u 는 물음의 길이(글자 하나가 1). 길면 글자가 작아져 늘 한 줄에 든다 */
+.gz{--fs:min(clamp(34px,6.4vh,50px),calc(96cqw / var(--u,6)));font-size:var(--fs);display:flex;align-items:baseline;justify-content:center;gap:.36em;white-space:nowrap}
+.gz span{font:800 1em/1.05 var(--serif);color:#fff;display:flex;align-items:baseline;gap:.08em}
+.gz span i{font:600 max(.27em,10.5px) var(--sans);font-style:normal;color:var(--dim)}
+.gz em{font:800 .46em var(--serif);font-style:normal;color:var(--gold)}
+.gz .ask{color:var(--gold);filter:none}
 #bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 #bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--gold)}
 #bar.low i{background:var(--bad)}
 
-#panel{--px:12px;--py:10px;min-height:0;overflow:auto;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:var(--py) var(--px);display:flex;flex-direction:column;gap:8px}
+#panel{container-type:inline-size;--px:12px;--py:10px;min-height:0;overflow:auto;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:var(--py) var(--px);display:flex;flex-direction:column;gap:8px}
 #panel h3{margin:0 0 5px;font-size:13px;color:var(--gold);font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 #panel .big{align-self:stretch;width:100%;text-align:center}
-.foot{margin:auto calc(-1*var(--px)) calc(-1*var(--py));padding:8px var(--px) calc(var(--py) + 5px);display:flex;flex-direction:column;gap:6px;position:sticky;bottom:calc(-1*var(--py));background:linear-gradient(180deg,rgba(9,14,32,0),#0a1022 22%)}      /* 칸이 넘쳐도 단추는 늘 보인다 */
+.foot{margin:auto calc(-1*var(--px)) calc(-1*var(--py));padding:8px var(--px) calc(var(--py) + 5px);display:flex;flex-direction:column;gap:6px;position:sticky;bottom:calc(-1*var(--py));background:linear-gradient(180deg,rgba(9,14,32,0),#0a1022 9px)}      /* 칸이 넘쳐도 단추는 늘 보인다 */
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;line-height:1.5;font-size:14.5px;color:#dbe3fa}
 .steps li>span{display:inline-block;min-width:52px;color:var(--gold);font-weight:700;font-size:12.5px}
 .steps b{color:#fff}
 .steps li.set{opacity:.42}
+.aid{margin:0!important;font-size:13px;line-height:1.6;color:#dbe3fa;background:rgba(240,196,99,.1);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:5px 10px;max-width:none!important}
+.aid b{color:var(--gold)}
 .calls{display:flex;flex-direction:column;gap:10px}
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.grp{scroll-margin:6px 0 78px}      /* 아래 단추에 가리지 않게 */
+.seg{display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:7px}
 .rule{display:inline-block;font-size:12.5px;color:#dbe3fa;margin:0 12px 2px 0;white-space:nowrap}
 .rule b{color:var(--gold);font-family:var(--serif);font-size:14px}
 /* 물레가 한 줄에 크게 놓이면 아래 칸은 옆으로 넓다 */
@@ -177,8 +217,11 @@ body[data-lay=T] #panel .foot{position:static;margin:0;padding:0;background:none
 body[data-lay=T] #panel[data-phase=call] .foot{grid-row:1 / 3;grid-column:2}
 body[data-lay=T] #panel[data-phase=done]{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) 190px;gap:8px 16px;align-content:center}
 body[data-lay=T] #panel[data-phase=done] .foot{text-align:center}
-.opt{position:relative;border:2px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);padding:8px 6px 6px;font:800 20px/1.15 var(--serif);display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff}
+.opt{position:relative;justify-content:center;min-width:0;border:2px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);padding:8px 6px 6px;font:800 20px/1.15 var(--serif);display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff}
 .opt i{font:600 11.5px var(--sans);font-style:normal;color:var(--dim)}
+.opt.l4,.opt.l5{font-size:16px;padding:8px 2px 6px}.opt.l5{font-size:14.5px}
+.opt i kbd{position:static;padding:0 3px;font-size:10px}
+.kb span{white-space:nowrap}
 .opt kbd{position:absolute;top:4px;right:5px;margin:0}
 .opt.on{border-color:var(--gold);background:rgba(240,196,99,.18);box-shadow:0 0 0 2px rgba(240,196,99,.3)}
 .res{display:flex;flex-direction:column;gap:4px}
@@ -193,6 +236,7 @@ body[data-lay=T] #panel[data-phase=done] .foot{text-align:center}
 /* 좁은 칸에서는 맞은 줄을 둘씩 나란히 놓고, 틀린 줄과 同化만 한 줄을 다 쓴다 */
 body:not([data-lay=T]) .res{display:grid;grid-template-columns:1fr 1fr}
 body:not([data-lay=T]) .r{padding:4px 7px;gap:6px}
+@container (max-width:270px){body:not([data-lay=T]) .res{grid-template-columns:1fr!important}}
 body:not([data-lay=T]) .r>span{width:auto;font-size:12px}
 body:not([data-lay=T]) .r b{font-size:14px}
 body:not([data-lay=T]) .r.ok em{display:none}
@@ -200,6 +244,18 @@ body:not([data-lay=T]) .r.no,body:not([data-lay=T]) .r.wide{grid-column:1 / -1}
 .why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.55;color:#dbe3fa}
 .why li{padding-left:12px;position:relative}
 .why li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.grids{display:flex;flex-direction:column;gap:8px}
+.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;text-align:center;background:rgba(0,0,0,.22);border-radius:10px;font:700 12.5px/1.25 var(--serif)}
+.grid th{font:600 10.5px var(--sans);color:var(--dim);padding:4px 0;overflow:hidden}
+.grid tr>:first-child{width:32px}
+.grid td{padding:4px 0;border-top:1px solid rgba(214,226,255,.09);vertical-align:middle}
+.grid td.gold{background:rgba(240,196,99,.13)}
+.grid .at{border-left:2px solid var(--gold);border-right:2px solid var(--gold)}
+.grid tr:first-child .at{border-top:2px solid var(--gold);color:var(--gold);border-radius:6px 6px 0 0}
+.grid tr:last-child .at{border-bottom:2px solid var(--gold);border-radius:0 0 6px 6px}
+@container (max-width:270px){.grid th{font-size:9px}.grid tr>:first-child{width:27px}}
+.m-ok b,em.m-ok{color:var(--jade)!important}.m-no b,em.m-no{color:var(--bad)!important}.m-same b,em.m-same{color:var(--gold)!important}
+:is(.grid,.panelbox) b.c0{color:#63d39a}:is(.grid,.panelbox) b.c1{color:#ff8d7c}:is(.grid,.panelbox) b.c2{color:var(--e2)}:is(.grid,.panelbox) b.c3{color:var(--e3)}:is(.grid,.panelbox) b.c4{color:#8fb0ff}
 .why li.tf::before,.why li.sh::before,.why li.tai::before,.why li.dc::before,.why li.ds::before{background:var(--gold)}
 .why li.tf,.why li.sh,.why li.tai,.why li.dc,.why li.ds{color:#fff;font-weight:600}
 .why li.trap{color:var(--cloud);font-weight:600}
@@ -216,16 +272,20 @@ body:not([data-lay=T]) .r.no,body:not([data-lay=T]) .r.wide{grid-column:1 / -1}
 
 /* 겹쳐 뜨는 창 */
 #ov{position:fixed;inset:0;background:rgba(4,7,18,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
-.panelbox{width:min(100%,780px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#1b2650,#111938);border:1px solid rgba(214,226,255,.22);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.panelbox{width:min(100%,800px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#1b2650,#111938);border:1px solid rgba(214,226,255,.22);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .panelbox h2{font:800 clamp(20px,3.4vh,26px)/1.3 var(--serif);margin:0 0 6px;color:#fff}
 .panelbox h2 .em{color:var(--gold)}
 .panelbox h3{font-size:13px;color:var(--gold);font-weight:700;margin:12px 0 6px}
 .panelbox p{margin:6px 0;line-height:1.65;font-size:14.5px;color:#dbe3fa}
 .panelbox ol{margin:6px 0;padding-left:20px;line-height:1.75;font-size:14.5px;color:#dbe3fa}
 .panelbox ol b,.panelbox p b{color:var(--gold)}
-.next{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:-20px;margin:14px -20px -20px;padding:12px 20px 18px;background:linear-gradient(180deg,rgba(17,25,56,0),#111938 30%);border-radius:0 0 18px 18px}
+.next{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:-20px;margin:14px -20px -20px;padding:14px 20px 18px;background:linear-gradient(180deg,rgba(17,25,56,0),#111938 12px);border-radius:0 0 18px 18px}
 .tabs3{display:grid;grid-template-columns:1fr 1.1fr 1.7fr;gap:4px 18px}
-.tabs3 .wide{grid-column:1 / -1}
+.tabs3 .wide,.tabs2 .wide{grid-column:1 / -1}
+.tabs2{display:grid;grid-template-columns:1fr 1.25fr;gap:4px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.chip{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:5px 12px;font:700 14px var(--serif);color:#dbe3fa}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(240,196,99,.16)}
 .tabs3 .out{color:var(--dim)}
 .rules{display:block;margin:4px 0 2px}
 .six{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
@@ -241,12 +301,20 @@ body:not([data-lay=T]) .r.no,body:not([data-lay=T]) .r.wide{grid-column:1 / -1}
 .key s{position:static}
 .more{min-height:112px}
 .more h3{font:800 17px var(--serif)!important;color:#fff!important}
-.tabs3 table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}
-.tabs3 th{font-size:12px;color:var(--dim);font-weight:600;padding:3px 4px;border-bottom:1px solid var(--line)}
-.tabs3 td{padding:4px 4px;border-bottom:1px solid rgba(214,226,255,.08);font-family:var(--serif);font-weight:700}
-.tabs3 td i{font:600 11px var(--sans);font-style:normal;color:var(--dim);margin-left:4px}
-.tabs3 p{font-size:13px;margin:6px 0 0}
-.tabs3 b.c0{color:#63d39a}.tabs3 b.c1{color:#ff8d7c}.tabs3 b.c2{color:var(--e2)}.tabs3 b.c3{color:var(--e3)}.tabs3 b.c4{color:#8fb0ff}
+.panelbox table{border-collapse:collapse;width:100%;font-size:14.5px;text-align:center}
+.panelbox th{font-size:12px;color:var(--dim);font-weight:600;padding:3px 4px;border-bottom:1px solid var(--line)}
+.panelbox td{padding:4px 4px;border-bottom:1px solid rgba(214,226,255,.08);font-family:var(--serif);font-weight:700}
+.panelbox td i{font:600 11px var(--sans);font-style:normal;color:var(--dim);margin-left:4px}
+.panelbox td small{font:600 11.5px var(--sans);color:#dbe3fa}
+.panelbox td em{display:block;font:800 13px var(--serif);font-style:normal}
+.panelbox .gold{background:rgba(240,196,99,.1)}.panelbox th.gold{color:var(--gold)}
+.panelbox .k2{box-shadow:inset 0 -3px 0 rgba(240,196,99,.75)}.panelbox .k1{box-shadow:inset 0 -3px 0 rgba(255,130,115,.9)}
+:is(.tabs1,.tabs2,.tabs3) p{font-size:13.5px;margin:7px 0 0}
+.jie{display:flex;justify-content:space-around;gap:4px}
+.jie>span{padding:1px 4px 4px}
+.jie i{display:block;margin:0!important}
+.six6 td{line-height:1.25;font-size:13.5px}
+.moved{border-left:3px solid var(--jade);background:rgba(127,217,176,.12);border-radius:0 10px 10px 0;padding:7px 12px;margin:10px 0 0!important}
 .sumrow{display:flex;gap:10px;flex-wrap:wrap}
 .sumrow div{flex:1;min-width:130px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--dim)}
 .sumrow b{display:block;font:800 22px var(--serif);color:var(--gold)}
@@ -264,9 +332,7 @@ body:not([data-lay=T]) .r.no,body:not([data-lay=T]) .r.wide{grid-column:1 / -1}
   #hud{gap:6px 9px;font-size:12px}
   #hud .mini{padding:3px 8px;font-size:12px}
   #plate{padding:3px 12px 6px;gap:4px}
-  .gz{gap:12px}
-  .gz span{font-size:30px}
-  .gz em{font-size:16px}
+  .gz{--fs:min(31px,calc(96cqw / var(--u,6)))}
   .cap{font-size:12px;gap:0 8px}
   .cap b{font-size:14px}
   #panel{--px:9px;--py:7px;gap:6px}
@@ -278,7 +344,7 @@ body[data-lay=P] #main{grid-template-rows:auto auto minmax(0,1fr);gap:5px 6px}
 body[data-lay=P] #wheels{padding-top:8px;gap:6px;justify-content:center}
 .tight .cap{min-height:38px;flex-direction:column;align-items:center;gap:0;line-height:19px;font-size:12px}
 .tight .cap b{font-size:14px}
-@media (max-width:640px){.more1{display:none}}
+@media (max-width:640px){.more1,.lvn{display:none}}
 @media (max-height:700px){      /* 낮은 휴대폰: 외칠 것과 단추가 한눈에 들어오게 줄인다 */
   body[data-lay=P] #panel .big{font-size:16px;padding:9px 10px}
   body[data-lay=P] .calls{gap:6px}
@@ -288,16 +354,55 @@ body[data-lay=P] #wheels{padding-top:8px;gap:6px;justify-content:center}
 }
 @media (max-width:640px){#hud{flex-wrap:nowrap;white-space:nowrap}}
 @media (max-width:380px){#hudLives{font-size:0;gap:0}}
-body[data-lay=P] .seg{grid-template-columns:repeat(var(--n),1fr)}
-body[data-lay=P] .seg .opt{font-size:17px}
+body[data-lay=P] .seg{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+body[data-lay=P] .seg .opt:not(.l4):not(.l5){font-size:17px}
+body[data-lay=P][data-mode=whole] #msg .sky{display:none}
+body[data-lay=P][data-mode=whole] :is(.calls,.seg){gap:5px}
+body[data-lay=P][data-mode=whole] .opt{padding:4px 2px 3px}
 @media (max-width:640px){
   .panelbox{padding:16px 14px}
   .next{bottom:-16px;margin:12px -14px -16px;padding:10px 14px 14px}
-  .tabs3{grid-template-columns:1fr}
-  .tabs3 .wide{grid-column:auto}
+  .tabs3,.tabs2{grid-template-columns:1fr}
+  .tabs3 .wide,.tabs2 .wide{grid-column:auto}
+  .panelbox table{font-size:12.5px}
+  .panelbox td,.panelbox th{padding:4px 2px}
+  .six6 td{font-size:12px}
+  .panelbox th{font-size:10.5px}
+  .chip{padding:4px 9px;font-size:13px}
+  .jie{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
   .six{gap:3px}
   .yr{font-size:13px;padding:8px 0;border-radius:6px}
   .six s{width:4px;height:4px;right:1px;top:1px}
+}
+@media (max-width:720px){
+  #modes{grid-template-columns:repeat(2,1fr);gap:6px}
+  .mode{padding:6px 9px 7px;border-radius:12px}
+  .mode b{font-size:16.5px}
+  .mode span{font-size:11.5px}
+  .mode kbd{display:none}
+  .lead{font-size:14px;min-height:4.8em}
+  .head{gap:10px}
+  .logo i{width:26px;height:26px;border-width:2px}
+  h1{font-size:30px}
+  #scrTitle{gap:9px;padding:10px 10px 14px}
+  .lv.pill{padding:6px 11px;font-size:13px}
+}
+@media (max-height:480px){      /* 휴대폰을 옆으로 눕혔을 때: 카드 넷씩 두 줄이 한눈에 */
+  #scrTitle{gap:6px;padding:6px 12px}
+  #modes{grid-template-columns:repeat(4,1fr);gap:5px}
+  .mode{padding:4px 9px 5px}
+  .mode b{font-size:15px}
+  .mode span{font-size:11px}
+  .mode kbd{display:none}
+  .lead{font-size:13px;min-height:0;line-height:1.45}
+  .logo i{width:22px;height:22px;border-width:2px}
+  h1{font-size:24px}
+  .go .big{font-size:16px;padding:8px 20px}
+  #panel .big{font-size:15.5px;padding:8px 10px}
+  .foot{padding-top:6px;gap:3px}
+  #panel h3{margin-bottom:3px}
+  .calls{gap:6px}
+  .lv.pill{padding:5px 10px;font-size:12.5px}
 }
 
 </style>
@@ -305,12 +410,11 @@ body[data-lay=P] .seg .opt{font-size:17px}
 <body>
 <div id="app">
   <section id="scrTitle">
-    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p class="over">五運六氣 세우기</p>
-    <h1>천기 물레</h1>
-    <p class="lead">해 이름이 뜨면 물레 셋이 돌아. <b>大運</b>, <b>歲支의 오행</b>, <b>司天</b>. 셋을 <b>그해의 자리</b>에 딱 세우고, 같은 빛깔이 어디에 섰는지 견줘서 天符인지 歲會인지 외쳐. 열 해를 자으면 돼.</p>
-    <button class="big" data-act="start">물레 돌리기<kbd>Enter</kbd></button>
-    <div class="row"><button class="pill" data-act="sixty" id="btnSixty">60갑자</button><button class="pill" data-act="how">놀이법</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap">A · B 바꾸기</button></div>
+    <div class="head"><div class="logo" aria-hidden="true"><i></i><i></i><i></i></div><h1>천기 물레</h1></div>
+    <div id="modes"></div>
+    <p class="lead" id="line"></p>
+    <div class="go"><div id="lvRow" role="group" aria-label="난이도"></div><button class="big" data-act="start">물레 돌리기<kbd>Enter</kbd></button></div>
+    <div class="row"><button class="pill" data-act="sixty" id="btnSixty">60갑자</button><button class="pill" data-act="study">표</button><button class="pill" data-act="how">놀이법</button><button class="pill" id="btnSound" data-act="sound">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap">A · B 바꾸기</button></div>
     <p class="fine" id="padNote"></p>
     <p class="fine" id="dualNote" hidden></p>
     <p class="fine" id="best"></p>
@@ -1408,6 +1512,19 @@ ML.RULE = {
   speed: 2,                  // 빨리 세운 덤(많아도)
   combo: [1, 1.5, 2, 2.5, 3] // 앞서 다 맞힌 해가 이어진 수 → 이번에도 다 맞히면 그해 실에 붙는 곱
 };
+// 난이도 세 단. 위 숫자가 보통이고 나머지는 거기서 바뀌는 것만 적는다.  aid 견주는 법 · 자리 이름을 늘 보여 준다 · hard 물음이 더 깊다
+ML.LEVELS = [null,
+  { name: '쉬움', dwell: [1.3, 0.8], limit: [32, 22], lives: 5, cloudP: 0, aid: true },
+  { name: '보통' },
+  { name: '어려움', dwell: [0.8, 0.4], limit: [17, 11], lives: 3, cloudP: 0.7, cloudMax: 5, hard: true }];
+ML.TOP = 3;
+ML.rule = lv => Object.assign({}, ML.RULE, ML.LEVELS[lv] || {});
+// 맞춤: 한 판이 끝날 때마다 한 단 오르거나 내린다. up 끝까지 가고 다 맞힌 해가 이만큼이면 오른다 · down 이만큼도 못 맞히면 내린다
+ML.FIT = { up: 0.7, down: 0.3 };
+ML.adapt = function (lv, R) {
+  const p = R.log.filter(x => x.perfect).length / R.n;
+  return R.won && p >= ML.FIT.up ? Math.min(ML.TOP, lv + 1) : p < ML.FIT.down ? Math.max(1, lv - 1) : lv;
+};
 ML.KEYS = ['tf', 'sh', 'dc', 'ds'];                       // 天符 · 歲會 · 同天符 · 同歲會
 ML.NAME = { tf: '天符', sh: '歲會', dc: '同天符', ds: '同歲會' };
 
@@ -1417,6 +1534,8 @@ ML.rng = function (seed) {                                // mulberry32
 };
 const jong = k => { const ch = k.charCodeAt(k.length - 1); return ch >= 0xAC00 && ch <= 0xD7A3 ? (ch - 0xAC00) % 28 : 0; };   // 한글 읽기의 받침
 ML.josa = (k, a) => ({ '은': jong(k) ? '은' : '는', '이': jong(k) ? '이' : '가', '을': jong(k) ? '을' : '를', '과': jong(k) ? '과' : '와', '이지만': jong(k) ? '이지만' : '지만', '으로': jong(k) && jong(k) !== 8 ? '으로' : '로' }[a]);
+const TAIL = { 運: '운', 天: '천', 間: '간', 泉: '천', 氣: '기', 支: '지' };
+ML.tail = name => TAIL[name[name.length - 1]] || name;                                       // 大運 → 운(토씨를 고를 때)
 const shuffle = (rnd, xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // 무게대로 하나를 고른다
 const pickW = (rnd, xs, w) => { const ws = xs.map(w); let r = rnd() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < xs.length - 1 && (r -= ws[k]) > 0) k++; return xs[k]; };
@@ -1508,35 +1627,260 @@ ML.absorb = function (book, rows, since) {
   return n;
 };
 
+// ---------- 더 배우는 것(主運 · 客運 · 客氣의 자리 · 主氣 · 加臨 · 相臨 · 平氣) ----------
+// 천기패에는 없는 줄이라 여기 적는다. 근거: 한의학개론 교재 37 ~ 44쪽. 검사(test/facts.cjs)가 교재의 보기 해(甲子年 · 庚辰年 淸明日 …)로 맞춰 본다
+ML.YIN = [['角', '각'], ['徵', '치'], ['宮', '궁'], ['商', '상'], ['羽', '우']];                    // 五音: 木 火 土 金 水 의 차례
+ML.STEP = [['初', '초'], ['二', '이'], ['三', '삼'], ['四', '사'], ['五', '오'], ['終', '종']];      // 여섯 걸음(六步). 客氣도 主氣도 이 차례로 간다
+ML.SEAT = [['在泉', '左間', '재천 좌간'], ['司天', '右間', '사천 우간'], ['司天', '', '사천'], ['司天', '左間', '사천 좌간'], ['在泉', '右間', '재천 우간'], ['在泉', '', '재천']];      // 걸음마다의 자리 이름
+ML.HOST = [0, 1, 3, 2, 4, 5];                                                                       // 主氣: 걸음마다의 六氣(자료 qi 의 번호). 相生 차례라 相火가 濕土보다 앞이다
+ML.UNDER = [['金氣', '금기'], ['陰精', '음정'], ['水氣', '수기'], ['木氣', '목기'], ['火氣', '화기'], ['土氣', '토기']];      // 걸음마다 主氣의 下承之氣
+ML.JIE = [['大寒', '대한'], ['立春', '입춘'], ['雨水', '우수'], ['驚蟄', '경칩'], ['春分', '춘분'], ['淸明', '청명'], ['穀雨', '곡우'], ['立夏', '입하'], ['小滿', '소만'], ['芒種', '망종'], ['夏至', '하지'], ['小暑', '소서'],
+  ['大暑', '대서'], ['立秋', '입추'], ['處暑', '처서'], ['白露', '백로'], ['秋分', '추분'], ['寒露', '한로'], ['霜降', '상강'], ['立冬', '입동'], ['小雪', '소설'], ['大雪', '대설'], ['冬至', '동지'], ['小寒', '소한']];      // 大寒부터 네 절기씩 한 걸음
+// 그 절기가 드는 날의 몇째 運인가. 運이 바뀌는 날은 책마다 며칠씩 다르다(二運 春分 뒤 13일 · 淸明 앞 3일 …). 處暑만 책마다 답이 갈려서 묻지 않는다(-1)
+ML.JIEYUN = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, -1, 3, 3, 3, 3, 3, 4, 4, 4, 4];
+ML.JIEDAY = ['大寒부터', '春分 뒤 13일부터', '芒種 뒤 10일부터', '處暑 뒤 7일부터', '立冬 뒤 4일부터'];
+ML.JI3 = [[['敷和', '부화'], ['委和', '위화'], ['發生', '발생']], [['升明', '승명'], ['伏明', '복명'], ['赫曦', '혁희']], [['備化', '비화'], ['卑監', '비감'], ['敦阜', '돈부']], [['審平', '심평'], ['從革', '종혁'], ['堅成', '견성']], [['靜順', '정순'], ['涸流', '학류'], ['流衍', '유연']]];      // 五運三氣의 이름: 運마다 [平氣, 不及, 太過]
+ML.guest = (u, step) => (u + 4 + step) % 6;                                                          // 司天이 u 인 해의 그 걸음 客氣(三之氣가 司天)
+ML.gen = (a, b) => (a + 1) % 5 === b;                                                                // a 가 b 를 生하는가(오행 번호)
+ML.beat = (a, b) => (a + 2) % 5 === b;                                                               // a 가 b 를 克하는가
+// 客主加臨: 客이 主를 生하거나 克하면 順, 主가 客을 生하거나 克하면 逆. 불끼리는 君火가 相火 위에 오면 順, 相火가 君火 위에 오면 逆. 같은 기운이면 同氣
+ML.LINK = { gs: ['客生主', '객생주'], gk: ['客克主', '객극주'], hs: ['主生客', '주생객'], hk: ['主克客', '주극객'], jx: ['君火와 相火', '군화와 상화'], tt: ['같은 기운', ''] };
+ML.clash = function (D, g, h) {
+  const a = D.qi[g].el, b = D.qi[h].el, E = D.els, w = (x, y, c) => `${E[x].h}${c}${E[y].h}`;
+  if (g === h) return { r: 'same', by: 'tt', say: '客氣와 主氣가 같은 기운' };
+  if (a === b) return g === 1 ? { r: 'ok', by: 'jx', say: '君火가 相火 위에 옴' } : { r: 'no', by: 'jx', say: '相火가 君火 위에 옴' };
+  return ML.gen(a, b) ? { r: 'ok', by: 'gs', say: `${w(a, b, '生')} · 客生主` } : ML.beat(a, b) ? { r: 'ok', by: 'gk', say: `${w(a, b, '克')} · 客克主` } : ML.gen(b, a) ? { r: 'no', by: 'hs', say: `${w(b, a, '生')} · 主生客` } : { r: 'no', by: 'hk', say: `${w(b, a, '克')} · 主克客` };
+};
+ML.SN = { ok: ['順', '순'], no: ['逆', '역'], same: ['同氣', '동기'] };
+// 運氣相臨: 司天(氣)과 大運(運)
+ML.XL = { shun: ['順化', '순화', '氣生運'], xing: ['天刑', '천형', '氣克運'], ni: ['小逆', '소역', '運生氣'], buhe: ['不和', '불화', '運克氣'], fu: ['天符', '천부', '運과 氣가 같음'] };
+ML.lin = function (D, y) { const e = D.qi[y.u].el; return e === y.d ? 'fu' : ML.gen(e, y.d) ? 'shun' : ML.beat(e, y.d) ? 'xing' : ML.gen(y.d, e) ? 'ni' : 'buhe'; };
+// 平氣: 太過인데 司天이 運을 克하면(被抑), 不及인데 司天이나 歲支가 運과 같은 오행이면(得助). 아니면 빈 글
+ML.ping = function (D, y) {
+  const Q = D.qi[y.u], B = D.branches[y.b], d = D.els[y.d].h;
+  if (y.yang) return ML.beat(Q.el, y.d) ? `太過인데 司天 ${Q.h}(${D.els[Q.el].h})가 大運 ${d}${ML.josa(D.els[y.d].k, '을')} 克함(被抑)` : '';
+  return Q.el === y.d ? `不及인데 司天 ${Q.h}(${d})가 도와줌(得助)` : B.el === y.d ? `不及인데 歲支 ${B.h}(${d})${ML.josa(B.k, '이')} 도와줌(得助)` : '';
+};
+ML.ji3 = (D, y) => ML.ping(D, y) ? 0 : y.yang ? 2 : 1;                                               // ML.JI3 의 몇째 이름인가
+ML.taiHost = (y, p) => y.yang ^ (Math.abs(p - y.d) & 1);                                             // 主運의 太少: 大運과 같은 자리에 大運의 太少를 놓고 앞뒤로 번갈아 간다. p 五音의 번호. 1 太 · 0 少
+ML.taiGuest = (y, n) => y.d + n < 5 ? y.yang ^ (n & 1) : -1;                                         // 客運의 太少: 大運에서 번갈아 간다. 羽에서 角으로 넘어간 뒤는 교재 안에서도 두 가지로 적혀 있어 묻지 않는다(-1)
+
 // ---------- 물레의 꼴 ----------
-// 칸마다 h 글자 · k 독음 · el 오행(빛깔). 화면과 풀이가 함께 쓴다
+// 칸마다 h 글자 · k 독음 · el 오행(빛깔. 5 는 빛깔 없음). 화면과 풀이가 함께 쓴다
+//   un 大運 · ji 歲支의 오행 · qi 司天 · yz 主運 · yk 客運 · gq 客氣 · mq 主氣 고리 안의 客氣 · hq 主氣 고리(해가 돈다: 칸 i 는 위에서 시계 방향으로 i 째 자리) · pr 地支의 짝
 ML.cells = function (D, kind) {
-  if (kind === 'qi') return D.qi.map(q => ({ h: q.h, k: q.k, el: q.el }));
+  const Q = q => ({ h: q.h, k: q.k, el: q.el });
+  if (kind === 'qi' || kind === 'gq' || kind === 'mq') return D.qi.map(Q);
+  if (kind === 'hq') return [0, 1, 2, 3, 4, 5].map(p => Q(D.qi[ML.HOST[(p + 2) % 6]]));
+  if (kind === 'yz' || kind === 'yk') return D.els.map((e, i) => ({ h: e.h, k: e.k, el: i, y: ML.YIN[i] }));
+  if (kind === 'pr') return D.pairs.map(p => ({ h: p, k: p.split('').map(c => D.branches.find(b => b.h === c).k).join(''), el: 5 }));
   return D.els.map((e, i) => ({ h: e.h, k: e.k, el: i }));
 };
 
 // ---------- 물음 ----------
-// 한 해의 물음 Q = { y 해, wheels 세울 물레(왼쪽부터), calls 외칠 것, why 풀이 줄 }
-//   wheels[{ slot A 왼쪽 · C 가운데 · B 오른쪽, kind 물레의 꼴, want 맞는 칸, pts, name, from 무엇을 보고 세우나, key [통계 열쇠, 글] }]
-//   calls[{ id, name, many 여럿 고르기인가, opts [{ v, h, k }], want 맞는 값(여럿이면 값의 목록), text 맞는 답의 글, pts, key }]
+// 물음 하나 Q = { id 기록에 남을 이름, plate 판에 적는 글, y 해(없는 물음도 있다), wheels 세울 물레(왼쪽부터), calls 외칠 것, why 풀이 줄, grids 풀이 표, sky 그해의 司天 }
+//   plate[{ h, k } 큰 글자와 독음 · { e } 작은 말 · { s, k } 묻는 자리]
+//   wheels[{ slot A 왼쪽 · C 가운데 · B 오른쪽, kind 물레의 꼴, want 맞는 칸, pts, name, from 무엇을 보고 세우나, hint 무엇을 보고 세우는지 한 줄, key [통계 열쇠, 글],
+//            top 위 바늘의 이름, side 바깥 자리 이름 [글, 작은 글, 금색인가], hush 바깥 이름을 감추나(1 귀띔이 없는 단에서 · 2 풀이 때까지 늘), ask 묻는 자리(mq · 위에서 시계 방향으로 몇째) }]
+//   calls[{ id, name, short 결과 줄에 적을 짧은 이름, many 여럿 고르기인가, need 몇 개를 골라야 하나, opts [{ v, h, k }], want 맞는 값(여럿이면 값의 목록), text 맞는 답의 글, pts, key, tell 귀띔이 보이면 답도 보인다(통계에는 도움으로) }]
+//   aid 쉬움 단과 첫 물음에 보여 주는 귀띔 한 줄 · tag 통째로 다 맞히면 장부에 적을 열쇠 · grids[{ head 머리글, rows [{ name, cells [{ h, k, el }] }], at 물은 칸 }]
 const kOf = (D, h) => (D.rules.find(r => r.h === h) || { k: '' }).k;
+const pairOf = (D, b) => D.pairs.find(p => p.indexOf(D.branches[b].h) >= 0);
+const yearPlate = (D, y) => { const S = D.stems[y.s], B = D.branches[y.b]; return [{ h: S.h, k: S.k }, { h: B.h, k: B.k }, { e: '年' }]; };
+const runLine = (D, y) => ML.why(D, y)[0], skyLine = (D, y) => ML.why(D, y)[2];
+const step = n => ML.STEP[n][0] + '之氣', stepK = n => ML.STEP[n][1] + '지기', seat = n => ML.SEAT[n][0] + (ML.SEAT[n][1] ? '의 ' + ML.SEAT[n][1] : ''), run5 = (D, n) => D.ord[n] + '運', run5K = n => ML.STEP[n][1] + '운';
+const yinName = (t, p) => (t < 0 ? '' : t ? '太' : '少') + ML.YIN[p][0], yinK = (t, p) => (t < 0 ? '' : t ? '태' : '소') + ML.YIN[p][1];
+// 여럿 가운데 n 개를 무게대로(겹치지 않게). caps [[무엇으로 묶나, 묶음마다 많아도 몇 개] …]
+ML.pickSome = function (rnd, items, w, n, caps) {
+  const out = [], cnt = {}; let left = items.slice();
+  while (out.length < n && left.length) {
+    const fit = left.filter(x => (caps || []).every(([f, max], i) => (cnt[i + ':' + f(x)] || 0) < max)), x = pickW(rnd, fit.length ? fit : left, w);
+    (caps || []).forEach(([f], i) => { const k = i + ':' + f(x); cnt[k] = (cnt[k] || 0) + 1; }); left = left.filter(v => v !== x); out.push(x);
+  }
+  return shuffle(rnd, out);
+};
+const opt2 = (v, x) => ({ v, h: x[0], k: x[1] }), many = (keys, book, now) => Math.max(...keys.map(k => ML.need(book[k], now)));
+const gridYun = (D, y, n) => ({ head: [0, 1, 2, 3, 4].map(i => run5(D, i)), at: n, rows: [
+  { name: '主運', cells: [0, 1, 2, 3, 4].map(p => ({ h: yinName(ML.taiHost(y, p), p), el: p, gold: p === y.d })) },
+  { name: '客運', cells: [0, 1, 2, 3, 4].map(i => { const p = (y.d + i) % 5; return { h: yinName(ML.taiGuest(y, i), p), el: p, gold: i === 0 }; }) }] });
+const gridQi = (D, u, n, how) => ({ head: ML.STEP.map((x, i) => step(i)), at: n, rows: [
+  how === 'seat' && { name: '자리', cells: ML.SEAT.map(x => ({ h: x[0] + (x[1] ? ' ' + x[1][0] : '') })) },
+  u >= 0 && { name: '客氣', cells: ML.STEP.map((x, i) => { const q = D.qi[ML.guest(u, i)]; return { h: q.h, el: q.el, gold: i === 2 }; }) },
+  how !== 'seat' && { name: '主氣', cells: ML.HOST.map(q => ({ h: D.qi[q].h, el: D.qi[q].el })) },
+  how === 'meet' && { name: '順逆', cells: ML.HOST.map((h, i) => { const c = ML.clash(D, ML.guest(u, i), h); return { h: ML.SN[c.r][0], mark: c.r }; }) },
+  how === 'host' && { name: '절기', cells: ML.STEP.map((x, i) => ({ list: ML.JIE.slice(i * 4, i * 4 + 4).map(j => j[0]) })) },
+  how === 'host' && { name: '下承', cells: ML.UNDER.map(x => ({ h: x[0] })) }].filter(Boolean) });
+
+ML.ORDER = ['same', 'yun', 'seat', 'host', 'meet', 'name', 'whole'];
 ML.MODES = {
+  // 세 물레: 大運 · 歲支의 오행 · 司天을 세우고 이름을 외친다
   same: {
-    name: '세 물레', line: '大運 · 歲支 · 司天을 세우고 同化를 외친다',
+    name: '세 물레', sub: '天符 · 歲會 · 同天符', line: '大運, 歲支의 오행, 司天을 세우고 같은 빛깔을 견줘 天符인지 歲會인지 외쳐.',
+    keys: D => D.years.map(y => 'yr/' + y.id),
     plan: (D, rnd, n, book, now) => ML.pickYears(D, rnd, n, book, now).map(yi => ({ yi })),
     make: (D, it) => {
       const y = D.years[it.yi], S = D.stems[y.s], B = D.branches[y.b], E = D.els, Q = D.qi, names = ML.verdict(y);
-      return { y, why: ML.why(D, y),
+      return { id: y.id + '年', plate: yearPlate(D, y), y, sky: y.u, why: ML.why(D, y), cloudy: true, tag: 'yr/' + y.id,
         wheels: [
-          { slot: 'A', kind: 'un', want: y.d, pts: 2, name: '大運', from: S, key: ['un/' + S.h, `${S.h} → ${E[y.d].h}運`] },
-          { slot: 'C', kind: 'ji', want: B.el, pts: 2, name: '歲支의 오행', from: B, key: ['ji/' + B.h, `歲支 ${B.h} → ${E[B.el].h}`] },
-          { slot: 'B', kind: 'qi', want: y.u, pts: 3, name: '司天', from: B, key: ['qi/' + B.h, `${B.h} → 司天 ${Q[y.u].h}`] }],
+          { slot: 'A', kind: 'un', want: y.d, pts: 2, name: '大運', from: S, hint: `天干 <b>${S.h}</b> → 그해의 <b>大運</b>`, key: ['un/' + S.h, `${S.h} → ${E[y.d].h}運`] },
+          { slot: 'C', kind: 'ji', want: B.el, pts: 2, name: '歲支의 오행', from: B, hint: `地支 <b>${B.h}</b> → 그 글자의 <b>오행</b>`, key: ['ji/' + B.h, `歲支 ${B.h} → ${E[B.el].h}`] },
+          { slot: 'B', kind: 'qi', want: y.u, pts: 3, name: '司天', from: B, hint: `地支 <b>${B.h}</b> → 그해의 <b>司天</b>`, key: ['qi/' + B.h, `${B.h} → 司天 ${Q[y.u].h}`] }],
         calls: [
-          { id: 'tg', name: '太過 · 不及', ask: '太過인지 不及인지', opts: [{ v: 1, h: '太過', k: '태과' }, { v: 0, h: '不及', k: '불급' }], want: y.yang, text: y.yang ? '太過' : '不及', pts: 1, key: ['tg/' + S.h, `${S.h} → ${y.yang ? '太過' : '不及'}`] },
+          { id: 'tg', name: '太過 · 不及', opts: [opt2(1, ['太過', '태과']), opt2(0, ['不及', '불급'])], want: y.yang, text: y.yang ? '太過' : '不及', pts: 1, key: ['tg/' + S.h, `${S.h} → ${y.yang ? '太過' : '不及'}`] },
           { id: 'sm', name: '同化', many: true, opts: ML.KEYS.map(v => ({ v, h: ML.NAME[v], k: kOf(D, ML.NAME[v]) })), want: ML.truth(y), text: names.join(' · ') || '해당 없음', pts: names.length ? 5 : 2, key: ['sm/' + y.id, `${y.id} → ${names.join(' · ') || '同化 없음'}`] }] };
+    }
+  },
+  // 主運과 客運: 몇째 運의 오행 둘과 太少 둘
+  yun: {
+    name: '主運과 客運', sub: '몇째 運 · 太少', line: '해와 몇째 運이 뜨면 主運과 客運의 오행을 세우고, 그 소리가 太인지 少인지 외쳐.', slow: 1.2,
+    keys: D => D.stems.flatMap(S => D.ord.flatMap(o => ['yk/' + S.h + o, 'zt/' + S.h + o])),
+    plan: (D, rnd, n, book, now) => ML.pickSome(rnd, D.stems.flatMap((S, s) => [0, 1, 2, 3, 4].map(i => ({ s, i }))), x => { const k = D.stems[x.s].h + D.ord[x.i]; return many(['yk/' + k, 'zt/' + k, 'kt/' + k], book, now) * (x.i ? 1 : .4); }, n, [[x => x.s, 2], [x => x.i, 3]]).map(x => ({ yi: x.s + 10 * Math.floor(rnd() * 6), i: x.i })),
+    make: (D, it, rnd, lv) => {
+      const y = D.years[it.yi], n = it.i, S = D.stems[y.s], E = D.els, p = (y.d + n) % 5, th = ML.taiHost(y, n), tk = ML.taiGuest(y, n), k = S.h + D.ord[n], r = run5(D, n), B = D.branches[y.b];
+      const pair = S.h + D.stems[(y.s + 5) % 10].h, line = [0, 1, 2, 3, 4].map(q => yinName(ML.taiHost(y, q), q)).join(' ');
+      const side = i => [run5(D, (n + i) % 5), '', (n + i) % 5 === 0], ask = (id, name, t, q, key) => ({ id, name, opts: [1, 0].map(v => ({ v, h: yinName(v, q), k: yinK(v, q) })), want: t, text: yinName(t, q), pts: 2, key: [key + k, `${S.h} ${r} → ${name} ${yinName(t, q)}`] });
+      return { id: `${y.id}年 ${r}`, plate: yearPlate(D, y).concat({ s: r, k: run5K(n) }), y, aid: '금색 자리가 初運이야. <b>主運</b>은 그 자리에 木, <b>客運</b>은 그 자리에 그해 大運을 놓으면 위에 답이 와.',
+        wheels: [
+          { slot: 'A', kind: 'yz', want: n, pts: 2, name: '主運', hint: `<b>主運</b>은 해마다 같아. 木에서 시작해 <b>${r}</b>`, top: r, side, hush: 1, key: ['yz/' + D.ord[n], `主運 ${r} → ${E[n].h}(${ML.YIN[n][0]})`] },
+          { slot: 'B', kind: 'yk', want: p, pts: 3, name: '客運', hint: `<b>客運</b>은 그해 大運에서 시작해 <b>${r}</b>`, top: r, side, hush: 1, key: ['yk/' + k, `${S.h} ${r} → 客運 ${E[p].h}(${ML.YIN[p][0]})`] }],
+        calls: [ask('zt', '主運', th, n, 'zt/')].concat(tk < 0 ? [] : [ask('kt', '客運', tk, p, 'kt/')]),
+        why: [runLine(D, y),
+          { t: 'host', text: `主運은 해마다 木(角)에서 시작 → ${r}은 ${E[n].h}(${ML.YIN[n][0]})` },
+          { t: 'tf', text: `大運이 ${yinName(y.yang, y.d)} → 主運의 ${ML.YIN[y.d][0]} 자리에 ${y.yang ? '太' : '少'}를 놓고 앞뒤로 번갈아 → ${line}` },
+          { t: 'guest', text: `客運은 大運 ${E[y.d].h}(${ML.YIN[y.d][0]})에서 시작 → ${r}은 ${E[p].h}(${ML.YIN[p][0]})` },
+          tk < 0 ? { t: 'trap', text: '客運이 羽에서 角으로 넘어간 뒤의 太少는 교재에 두 가지로 적혀 있어 묻지 않아' } : { t: 'tf', text: `客運의 太少는 ${yinName(y.yang, y.d)}에서 번갈아 → ${yinName(tk, p)}` }],
+        grids: [gridYun(D, y, n)] };
+    }
+  },
+  // 客氣의 자리: 初之氣 ~ 終之氣 · 左右間氣. 거꾸로도 묻는다(그 자리가 그 기운인 해)
+  seat: {
+    name: '客氣의 자리', sub: '左間 · 右間 · 몇째 氣', line: '司天을 세우고, 물은 자리(在泉의 左間, 二之氣 …)에 오는 客氣를 세워. 거꾸로 해를 찾기도 해.', slow: 1.3,
+    keys: D => D.branches.flatMap(B => [0, 1, 3, 4].map(n => 'gq/' + B.h + ML.STEP[n][0])).concat(D.qi.flatMap(q => [0, 1, 3, 4].map(n => 'gr/' + ML.STEP[n][0] + q.h))),
+    plan: (D, rnd, n, book, now, lv) => {
+      const back = Math.round(n * (lv === 1 ? .2 : lv === 3 ? .5 : .35)), g = q => D.qi[q].h;
+      const f = ML.pickSome(rnd, D.branches.flatMap((B, b) => [0, 1, 3, 4, 5].map(i => ({ b, i }))), x => ML.need(book['gq/' + D.branches[x.b].h + ML.STEP[x.i][0]], now) * (x.i === 5 ? .35 : 1), n - back, [[x => D.branches[x.b].u, 2], [x => x.i, 3]]);
+      const r = ML.pickSome(rnd, [0, 1, 3, 4].flatMap(i => D.qi.map((q, j) => ({ i, q: j }))), x => ML.need(book['gr/' + ML.STEP[x.i][0] + g(x.q)], now), back, [[x => x.i, 2], [x => x.q, 1]]);
+      return shuffle(rnd, f.map(x => { const ys = D.years.map((y, i) => i).filter(i => D.years[i].b === x.b); return { yi: ys[Math.floor(rnd() * ys.length)], i: x.i, num: rnd() < .4 && x.i !== 5 }; }).concat(r));
+    },
+    make: (D, it) => {
+      const n = it.i, s = ML.SEAT[n], fwd = it.yi !== undefined, y = fwd ? D.years[it.yi] : null, u = fwd ? y.u : (it.q + 8 - n) % 6, g = ML.guest(u, n), Q = D.qi, st = step(n);
+      const B = fwd ? D.branches[y.b] : null, pi = D.pairs.findIndex(p => D.branches.find(b => b.h === p[0]).u === u), pair = D.pairs[pi], name = seat(n), nm = [{ h: s[0], k: s[2].split(' ')[0] }].concat(s[1] ? [{ e: '의' }, { h: s[1], k: s[2].split(' ')[1] }] : []);
+      const side = i => [step((n + i) % 6), ML.SEAT[(n + i) % 6][0] + (ML.SEAT[(n + i) % 6][1] ? ' ' + ML.SEAT[(n + i) % 6][1][0] : ''), (n + i) % 6 === 2];
+      const num = { id: 'st', tell: true, name: `${name}은 몇째 氣`, short: '몇째 氣', opts: ML.STEP.map((x, v) => ({ v, h: x[0], k: x[1] })), want: n, text: st, pts: 2, key: ['st/' + ML.STEP[n][0], `${name} → ${st}`] };
+      const who = { id: 'st', tell: true, name: `${st}의 자리 이름`, short: '자리 이름', opts: ML.SEAT.map((x, v) => ({ v, h: x[0] + (x[1] ? ' ' + x[1] : ''), k: x[2] })), want: n, text: name, pts: 2, key: ['st/' + ML.STEP[n][0], `${name} → ${st}`] };
+      const far = n < 2 ? `三之氣에서 ${2 - n}칸 앞` : `三之氣에서 ${n - 2}칸 뒤`, why = [
+        { t: 'sky', text: `${pair} → 司天 ${Q[u].h}(三之氣) · 在泉 ${Q[(u + 3) % 6].h}(終之氣)` },
+        { t: 'seat', text: `${name} = ${st}${s[1] ? ' · 司天과 在泉이 마주 보고 左右를 정함' : ''}` },
+        { t: 'order', text: `客氣의 차례: ${Q.map(q => q.h).join(' → ')}` },
+        { t: 'tf', text: `${far} → ${Q[g].h}` }];
+      const base = { sky: u, why, grids: [gridQi(D, u, n, 'seat')], aid: '금색 자리가 司天(三之氣)이야. 그 자리에 그해 司天을 놓으면 위에 답이 와.' };
+      if (fwd) return Object.assign(base, { id: `${y.id}年 ${it.num ? st : name}`, y, plate: yearPlate(D, y).concat(it.num ? { s: st, k: stepK(n) } : { s: name, k: s[2] }),
+        wheels: [
+          { slot: 'A', kind: 'qi', want: u, pts: 2, name: '司天', from: B, hush: 1, hint: `地支 <b>${B.h}</b> → 그해의 <b>司天</b>`, key: ['qi/' + B.h, `${B.h} → 司天 ${Q[u].h}`] },
+          { slot: 'B', kind: 'gq', want: g, pts: 4, name: it.num ? st : name, top: it.num ? st : name, side, hush: 1, hint: `司天에서 세어 <b>${it.num ? st : name}</b>의 客氣`, key: ['gq/' + B.h + ML.STEP[n][0], `${B.h} → ${st}(${name}) ${Q[g].h}`] }],
+        calls: [it.num ? who : num] });
+      const pos = (n + 4) % 6, back = i => [step((i + 2) % 6), ML.SEAT[(i + 2) % 6][0] + (ML.SEAT[(i + 2) % 6][1] ? ' ' + ML.SEAT[(i + 2) % 6][1][0] : ''), i === pos];
+      return Object.assign(base, { id: `${name}이 ${Q[g].h}인 해`, plate: nm.concat({ e: '이' }, { h: Q[g].h, k: Q[g].k }, { e: '인 해' }), aid: `금색 자리가 ${name}이야. 그 자리에 ${Q[g].h}${ML.josa(Q[g].k, '이')} 왔을 때 세우면 위에 그해의 司天이 와.`,
+        wheels: [
+          { slot: 'A', kind: 'qi', want: u, pts: 4, name: '司天', side: back, hush: 1, hint: `<b>${name}</b>이 ${Q[g].h}일 때의 <b>司天</b>`, key: ['gr/' + ML.STEP[n][0] + Q[g].h, `${name} ${Q[g].h} → 司天 ${Q[u].h}`] },
+          { slot: 'B', kind: 'pr', want: pi, pts: 2, name: '地支', hint: '그 司天이 되는 <b>地支</b>', top: '年支', key: ['pr/' + Q[u].h, `司天 ${Q[u].h} → ${pair}`] }],
+        calls: [num] });
+    }
+  },
+  // 主氣와 절기: 해가 主氣 고리를 돈다. 그 절기의 자리에 세운다
+  host: {
+    name: '主氣와 절기', sub: '네 절기씩 · 下承之氣', unit: '물음', line: '해마다 같은 主氣의 고리를 해가 돌아. 절기가 뜨면 그때의 主氣에 해를 세워.',
+    keys: D => ML.JIE.map(j => 'jq/' + j[0]).concat(ML.UNDER.map((x, i) => 'uc/' + D.qi[ML.HOST[i]].h)),
+    plan: (D, rnd, n, book, now, lv) => {
+      const back = lv === 3 ? 4 : lv === 1 ? 2 : 3, f = ML.pickSome(rnd, ML.JIE.map((j, v) => ({ j: v })), x => ML.need(book['jq/' + ML.JIE[x.j][0]], now), n - back, [[x => x.j >> 2, 2]]);
+      return shuffle(rnd, f.concat(ML.pickSome(rnd, ML.STEP.map((x, v) => ({ n: v, at: Math.floor(rnd() * 5) })), x => ML.need(book['j4/' + ML.STEP[x.n][0]], now), back)));
+    },
+    make: (D, it) => {
+      const fwd = it.j !== undefined, n = fwd ? it.j >> 2 : it.n, h = ML.HOST[n], Q = D.qi[h], pos = (n + 4) % 6, st = step(n), mine = ML.JIE.slice(n * 4, n * 4 + 4), J = fwd ? ML.JIE[it.j] : null;
+      const under = { id: 'uc', name: `${Q.h}의 下承之氣`, short: '下承之氣', opts: ML.UNDER.map((x, v) => opt2(v, x)), want: n, text: ML.UNDER[n][0], pts: 2, key: ['uc/' + Q.h, `${Q.h} → 下承 ${ML.UNDER[n][0]}`] };
+      const start = (n * 4 - (it.at || 0) + 24) % 24, eight = Array.from({ length: 8 }, (_, i) => (start + i) % 24);
+      return { id: fwd ? J[0] : st, plate: fwd ? [{ h: J[0], k: J[1] }] : [{ h: st, k: stepK(n) }], sky: h,
+        aid: '大寒부터 네 절기씩 初 二 三 四 五 終. 해는 시계 방향으로 돌아.',
+        wheels: [{ slot: 'C', kind: 'hq', want: pos, pts: fwd ? 4 : 3, name: '主氣', hush: fwd ? 1 : 2, hint: fwd ? `<b>${J[0]}</b> 무렵의 <b>主氣</b>` : `<b>${st}</b>의 <b>主氣</b>`, key: fwd ? ['jq/' + J[0], `${J[0]} → ${st} ${Q.h}`] : ['hq/' + ML.STEP[n][0], `主氣 ${st} → ${Q.h}`] }],
+        calls: [fwd ? { id: 'nu', tell: true, name: `${J[0]}${ML.josa(J[1], '은')} 몇째 氣`, short: '몇째 氣', opts: ML.STEP.map((x, v) => ({ v, h: x[0], k: x[1] })), want: n, text: st, pts: 2, key: ['jn/' + J[0], `${J[0]} → ${st}`] }
+          : { id: 'j4', name: `${st}의 절기 넷`, short: '절기 넷', many: true, need: 4, opts: eight.map(v => opt2(v, ML.JIE[v])), want: mine.map((x, i) => n * 4 + i), text: mine.map(x => x[0]).join(' · '), pts: 4, key: ['j4/' + ML.STEP[n][0], `${st} → ${mine.map(x => x[0]).join(' ')}`] }, under],
+        why: [{ t: 'host', text: `大寒부터 네 절기씩 → ${st} = ${mine.map(x => x[0]).join(' · ')}` },
+          { t: 'tf', text: `${st}의 主氣 → ${Q.h} · 해마다 같음` },
+          { t: 'order', text: `主氣는 相生 차례라 少陽相火가 太陰濕土보다 앞` },
+          { t: 'under', text: `${Q.h}의 下承之氣 → ${ML.UNDER[n][0]}` }],
+        grids: [gridQi(D, -1, n, 'host')] };
+    }
+  },
+  // 客主加臨: 主氣 고리 안에서 客氣 물레가 돈다
+  meet: {
+    name: '客主加臨', sub: '順 · 逆 · 同氣', line: '主氣 고리 안에서 客氣 물레가 돌아. 司天을 위에 세우고, 물은 자리의 客과 主를 견줘 順인지 逆인지 외쳐.', slow: 1.1,
+    keys: D => D.pairs.flatMap(p => ML.STEP.map(x => 'gj/' + p + x[0])),
+    plan: (D, rnd, n, book, now) => ML.pickSome(rnd, D.pairs.flatMap((p, i) => ML.STEP.map((x, v) => ({ p: i, n: v }))), x => ML.need(book['gj/' + D.pairs[x.p] + ML.STEP[x.n][0]], now), n, [[x => x.p, 2], [x => x.n, 2]]).map(x => { const ys = D.years.map((y, i) => i).filter(i => D.pairs[x.p].indexOf(D.branches[D.years[i].b].h) >= 0); return { yi: ys[Math.floor(rnd() * ys.length)], n: x.n }; }),
+    make: (D, it, rnd, lv) => {
+      const y = D.years[it.yi], n = it.n, Q = D.qi, g = ML.guest(y.u, n), h = ML.HOST[n], c = ML.clash(D, g, h), st = step(n), B = D.branches[y.b], pair = pairOf(D, y.b);
+      const by = { id: 'by', name: '客과 主의 사이', short: '客과 主', opts: ['gs', 'gk', 'hs', 'hk', 'jx', 'tt'].map(v => opt2(v, ML.LINK[v])), want: c.by, text: ML.LINK[c.by][0], pts: 2, key: ['gb/' + pair + ML.STEP[n][0], `${pair} ${st}: 客 ${Q[g].h} · 主 ${Q[h].h} → ${ML.LINK[c.by][0]}`] };
+      const sn = { id: 'sn', name: '順逆', opts: ['ok', 'no', 'same'].map(v => opt2(v, ML.SN[v])), want: c.r, text: ML.SN[c.r][0], pts: 3, key: ['gj/' + pair + ML.STEP[n][0], `${pair} ${st}: 客 ${Q[g].h} · 主 ${Q[h].h} → ${ML.SN[c.r][0]}`] };
+      return { id: `${y.id}年 ${st} 加臨`, plate: yearPlate(D, y).concat({ s: st, k: stepK(n) }), y, sky: y.u, aid: '客(안쪽)이 主(바깥)를 生하거나 克하면 <b>順</b>, 거꾸로 主가 客을 生하거나 克하면 <b>逆</b>, 같은 기운이면 <b>同氣</b>.',
+        wheels: [{ slot: 'C', kind: 'mq', want: y.u, pts: 3, name: '司天', from: B, ask: (n + 4) % 6, top: '司天', hint: `地支 <b>${B.h}</b> → 그해의 <b>司天</b>을 위에. 그러면 여섯 자리의 客氣가 다 놓여`, key: ['qi/' + B.h, `${B.h} → 司天 ${Q[y.u].h}`] }],
+        calls: lv === 1 ? [sn] : [by, sn],
+        why: [{ t: 'sky', text: `${pair} → 司天 ${Q[y.u].h}를 三之氣에 놓고 차례로 → ${st}의 客氣 ${Q[g].h}` },
+          { t: 'host', text: `${st}의 主氣 ${Q[h].h} · 해마다 같음` },
+          { t: 'tf', text: `${c.say} → ${ML.SN[c.r][0]}` }],
+        grids: [gridQi(D, y.u, n, 'meet')] };
+    }
+  },
+  // 相臨과 平氣: 司天과 大運의 사이, 그리고 五運三氣의 이름
+  name: {
+    name: '相臨과 平氣', sub: '順化 · 天刑 · 五運三氣', line: '大運과 司天을 세우고 둘의 사이(順化 天刑 小逆 不和)를 외쳐. 그해가 平氣인지 太過인지 不及인지, 그 이름까지.',
+    keys: D => D.years.filter(y => y.id !== '丁卯').flatMap(y => ['xl/' + y.id, 'sg/' + y.id]),
+    plan: (D, rnd, n, book, now) => {                       // 丁卯는 平氣로 보는 책과 아닌 책이 있어 뺀다
+      const all = D.years.map((y, yi) => ({ yi })).filter(x => D.years[x.yi].id !== '丁卯'), Y = x => D.years[x.yi], w = x => many(['xl/' + Y(x).id, 'sg/' + Y(x).id], book, now);
+      const a = ML.pickSome(rnd, all.filter(x => ML.ping(D, Y(x))), w, Math.round(n * .4), [[x => Y(x).d, 2], [x => ML.lin(D, Y(x)), 3]]);
+      return shuffle(rnd, a.concat(ML.pickSome(rnd, all.filter(x => !ML.ping(D, Y(x))), w, n - a.length, [[x => Y(x).d, 2], [x => ML.lin(D, Y(x)), 2], [x => Y(x).yang, Math.ceil((n - a.length) / 2)]])));
+    },
+    make: (D, it, rnd, lv) => {
+      const y = D.years[it.yi], S = D.stems[y.s], B = D.branches[y.b], E = D.els, Q = D.qi[y.u], x = ML.lin(D, y), g = ML.ji3(D, y), ping = ML.ping(D, y), e = Q.el, d = y.d, w = (a, c, b) => `${E[a].h}${c}${E[b].h}`;
+      const rel = { shun: w(e, '生', d), xing: w(e, '克', d), ni: w(d, '生', e), buhe: w(d, '克', e), fu: `${E[d].h} = ${E[e].h}` }[x], other = (d + 1 + Math.floor(rnd() * 4)) % 5;
+      const names = shuffle(rnd, [0, 1, 2].map(i => d * 3 + i).concat(lv === 3 ? [0, 1, 2].map(i => other * 3 + i) : [])).map(v => opt2(v, ML.JI3[Math.floor(v / 3)][v % 3])), what = ['平氣', '不及', '太過'];
+      return { id: `${y.id}年 相臨`, plate: yearPlate(D, y), y, sky: y.u, aid: '氣는 司天, 運은 大運. 氣生運 <b>順化</b> · 氣克運 <b>天刑</b> · 運生氣 <b>小逆</b> · 運克氣 <b>不和</b> · 같으면 <b>天符</b>.',
+        wheels: [
+          { slot: 'A', kind: 'un', want: d, pts: 2, name: '大運', from: S, hint: `天干 <b>${S.h}</b> → 그해의 <b>大運</b>`, key: ['un/' + S.h, `${S.h} → ${E[d].h}運`] },
+          { slot: 'B', kind: 'qi', want: y.u, pts: 3, name: '司天', from: B, hint: `地支 <b>${B.h}</b> → 그해의 <b>司天</b>`, key: ['qi/' + B.h, `${B.h} → 司天 ${Q.h}`] }],
+        calls: [
+          { id: 'xl', name: '司天과 大運의 사이', short: '相臨', opts: ['shun', 'xing', 'ni', 'buhe', 'fu'].map(v => opt2(v, ML.XL[v])), want: x, text: ML.XL[x][0], pts: 3, key: ['xl/' + y.id, `${y.id} → ${ML.XL[x][0]}(${ML.XL[x][2]})`] },
+          { id: 'sg', name: '五運三氣의 이름', short: '三氣 이름', opts: names, want: d * 3 + g, text: ML.JI3[d][g][0], pts: 3, key: ['sg/' + y.id, `${y.id} → ${what[g]} ${ML.JI3[d][g][0]}`] }],
+        why: [runLine(D, y), { t: 'sky', text: `${pairOf(D, y.b)} → 司天 ${Q.h}(${E[e].h}) · 歲支 ${B.h}(${E[B.el].h})` },
+          { t: 'tf', text: `${rel} · ${ML.XL[x][2]} → ${ML.XL[x][0]}` },
+          { t: ping ? 'tf' : 'none', text: ping ? `${ping} → 平氣` : `누르거나 돕는 것이 없어 그대로 ${what[g]}` },
+          { t: 'tf', text: `${E[d].h}運의 ${what[g]} → ${ML.JI3[d][g][0]}` }],
+        grids: [{ head: what, at: g, rows: [{ name: E[d].h + '運', cells: ML.JI3[d].map(v => ({ h: v[0], el: d })) }] }] };
+    }
+  },
+  // 한 해 통째로: 해와 절기만 보고 大運 · 主運 · 客運 · 客氣 · 主氣 · 順逆
+  whole: {
+    name: '한 해 통째로', sub: '해 + 절기 → 여섯 가지', line: '해와 절기가 뜨면 大運, 그날의 客運과 客氣를 세우고 主運, 主氣, 順逆까지 외쳐.', years: 6, slow: 1.7,
+    keys: D => D.years.map(y => 'wh/' + y.id),
+    plan: (D, rnd, n, book, now) => { const js = ML.JIE.map((j, v) => v).filter(v => ML.JIEYUN[v] >= 0), ys = ML.pickSome(rnd, D.years.map((y, yi) => yi), i => ML.need(book['wh/' + D.years[i].id], now), n, [[i => D.years[i].d, 2], [i => D.years[i].u, 2]]), pick = ML.pickSome(rnd, js, v => ML.need(book['jq/' + ML.JIE[v][0]], now), n, [[v => v >> 2, 1]]); return ys.map((yi, i) => ({ yi, j: pick[i] })); },
+    make: (D, it) => {
+      const y = D.years[it.yi], j = it.j, J = ML.JIE[j], r = ML.JIEYUN[j], n = j >> 2, S = D.stems[y.s], B = D.branches[y.b], E = D.els, Q = D.qi, p = (y.d + r) % 5, g = ML.guest(y.u, n), h = ML.HOST[n], c = ML.clash(D, g, h), st = step(n), rn = run5(D, r), pair = pairOf(D, y.b);
+      return { id: `${y.id}年 ${J[0]}`, plate: yearPlate(D, y).concat({ s: J[0], k: J[1] }), y, sky: y.u, tag: 'wh/' + y.id, aid: `<b>${J[0]}</b>${ML.josa(J[1], '은')} <b>${rn}</b>이고 <b>${st}</b>야.`,
+        wheels: [
+          { slot: 'A', kind: 'un', want: y.d, pts: 2, name: '大運', from: S, hush: 1, hint: `天干 <b>${S.h}</b> → 그해의 <b>大運</b>`, key: ['un/' + S.h, `${S.h} → ${E[y.d].h}運`] },
+          { slot: 'C', kind: 'yk', want: p, pts: 3, name: '그날의 客運', top: '그날의 客運', side: i => [run5(D, (r + i) % 5), '', (r + i) % 5 === 0], hush: 2, hint: `<b>${J[0]}</b>${ML.josa(J[1], '이')} 몇째 運인지 → 그날의 <b>客運</b>`, key: ['yk/' + S.h + D.ord[r], `${S.h} ${rn} → 客運 ${E[p].h}(${ML.YIN[p][0]})`] },
+          { slot: 'B', kind: 'gq', want: g, pts: 3, name: '그날의 客氣', top: '그날의 客氣', side: i => [step((n + i) % 6), '', (n + i) % 6 === 2], hush: 2, hint: `<b>${J[0]}</b>${ML.josa(J[1], '이')} 몇째 氣인지 → 그날의 <b>客氣</b>`, key: ['gq/' + B.h + ML.STEP[n][0], `${B.h} → ${st}(${seat(n)}) ${Q[g].h}`] }],
+        calls: [
+          { id: 'zy', tell: true, name: '그날의 主運', opts: E.map((e, v) => ({ v, h: e.h + '運', k: e.k + '운' })), want: r, text: `${rn} ${E[r].h}運`, pts: 2, key: ['jy/' + J[0], `${J[0]} → ${rn}, 主運 ${E[r].h}`] },
+          { id: 'zq', tell: true, name: '그날의 主氣', opts: ML.HOST.map((q, v) => ({ v, h: Q[q].h, k: Q[q].k })), want: n, text: `${st} ${Q[h].h}`, pts: 2, key: ['jq/' + J[0], `${J[0]} → ${st} ${Q[h].h}`] },
+          { id: 'sn', name: '客主加臨', opts: ['ok', 'no', 'same'].map(v => opt2(v, ML.SN[v])), want: c.r, text: ML.SN[c.r][0], pts: 3, key: ['gj/' + pair + ML.STEP[n][0], `${pair} ${st}: 客 ${Q[g].h} · 主 ${Q[h].h} → ${ML.SN[c.r][0]}`] }],
+        why: [runLine(D, y), { t: 'host', text: `${J[0]} → ${rn}(${ML.JIEDAY[r]}) · ${st}` },
+          { t: 'guest', text: `主運 ${rn} = ${E[r].h} · 客運은 ${E[y.d].h}에서 시작해 ${rn} = ${E[p].h}` },
+          { t: 'sky', text: `${pair} → 司天 ${Q[y.u].h}가 三之氣 → ${st}의 客氣 ${Q[g].h}` },
+          { t: 'tf', text: `主氣 ${Q[h].h} · ${c.say} → ${ML.SN[c.r][0]}` }],
+        grids: [gridYun(D, y, r), gridQi(D, y.u, n, 'meet')] };
     }
   }
 };
+ML.progress = (D, mode, book) => { const ks = ML.MODES[mode].keys(D); return [ks.filter(k => ML.state(book[k]) >= 2).length, ks.length]; };      // 이 판에서 맞힌 것 / 물을 수 있는 것
 
 // ---------- 한 판에 나올 해 ----------
 // 갈래 다섯(天符 · 歲會 · 太乙天符 · 同天符 · 同歲會)에서 하나씩, 이름 없는 해 둘, 나머지는 모든 해에서. 어디서 고르든 무게(ML.yearNeed)대로: 틀린 해와 안 나온 해는 자주, 맞힌 해는 드물게
@@ -1551,17 +1895,17 @@ ML.pickYears = function (D, rnd, n, book, now) {
 };
 
 // ---------- 판 · 해 ----------
-// opt: mode 어느 판(ML.MODES) · book 장부 · now 지금(분)
+// opt: mode 어느 판(ML.MODES) · lv 난이도(1 ~ 3) · book 장부 · now 지금(분)
 ML.newRun = function (D, seed, opt) {
-  const o = opt || {}, mode = o.mode || 'same', M = ML.MODES[mode], rnd = ML.rng(seed), n = M.years || ML.RULE.years;
-  return { D, M, mode, rnd, seed, n, items: M.plan(D, rnd, n, o.book || {}, o.now || 0), i: -1, lives: ML.RULE.lives, thread: 0, combo: 0, best: 0, clouds: 0, log: [], over: false, won: false, Y: null };
+  const o = opt || {}, mode = o.mode || 'same', lv = o.lv || 2, M = ML.MODES[mode], U = ML.rule(lv), rnd = ML.rng(seed), n = M.years || U.years;
+  return { D, M, U, mode, lv, rnd, seed, n, items: M.plan(D, rnd, n, o.book || {}, o.now || 0, lv), i: -1, lives: U.lives, thread: 0, combo: 0, best: 0, clouds: 0, log: [], over: false, won: false, Y: null };
 };
 ML.newYear = function (R) {
-  const U = ML.RULE; R.i++;
-  const t = R.n > 1 ? R.i / (R.n - 1) : 0, q = R.M.make(R.D, R.items[R.i], R.rnd);
+  const U = R.U; R.i++;
+  const t = R.n > 1 ? R.i / (R.n - 1) : 0, q = R.M.make(R.D, R.items[R.i], R.rnd, R.lv), slow = (R.M.slow || 1) * [0, .7, .85, 1][q.wheels.length];      // 세울 물레가 적으면 시간도 짧다
   let cloud = false;
-  if (R.i >= U.cloudFrom && R.clouds < U.cloudMax && R.rnd() < U.cloudP) { cloud = true; R.clouds++; }
-  R.Y = { n: R.i, q, y: q.y, dwell: ML.lerp(U.dwell[0], U.dwell[1], t), limit: ML.lerp(U.limit[0], U.limit[1], t), cloud,
+  if (q.cloudy && R.i >= U.cloudFrom && R.clouds < U.cloudMax && R.rnd() < U.cloudP) { cloud = true; R.clouds++; }
+  R.Y = { n: R.i, q, y: q.y, dwell: ML.lerp(U.dwell[0], U.dwell[1], t), limit: ML.lerp(U.limit[0], U.limit[1], t) * slow, cloud, aid: !!(U.aid || (R.i === 0 && !U.hard)),      // aid 귀띔을 보이나: 쉬움 단은 늘, 보통 단은 첫 물음에만
           free: R.i === 0, peek: false, wheels: null, call: null, pts: 0, gain: 0, mult: 1, perfect: false, phase: 'spin', closed: false };
   return R.Y;
 };
@@ -1570,14 +1914,14 @@ ML.peek = function (R) {                                  // 표 보기: 첫 해
   if (!Y.free) Y.peek = true;
   return { free: Y.free };
 };
-ML.mult = function (R) { const U = ML.RULE; return U.combo[Math.min(R.combo, U.combo.length - 1)]; };
+ML.mult = function (R) { const U = R.U; return U.combo[Math.min(R.combo, U.combo.length - 1)]; };
 // 물레를 세운 자리(at[slot]: 위 바늘 밑의 칸) · frac: 남은 시간의 몫(0~1). 하나라도 틀리면 가닥 하나
 ML.judgeWheels = function (R, at, frac) {
   const Y = R.Y; if (Y.phase !== 'spin') throw new Error('물레는 한 해에 한 번만 본다');
   const ok = {}; let pts = 0, speed = 0;
   Y.q.wheels.forEach(w => { ok[w.slot] = at[w.slot] === w.want; if (ok[w.slot]) pts += w.pts; });
   const all = Y.q.wheels.every(w => ok[w.slot]);
-  if (all && !Y.peek) { speed = Math.round(ML.RULE.speed * Math.max(0, Math.min(1, frac || 0))); pts += speed; }
+  if (all && !Y.peek) { speed = Math.round(R.U.speed * Math.max(0, Math.min(1, frac || 0))); pts += speed; }
   if (!all) R.lives--;
   Y.wheels = { at: Object.assign({}, at), ok, all, speed, pts }; Y.pts += pts;
   Y.phase = R.lives > 0 ? 'call' : 'done';
@@ -1611,7 +1955,7 @@ ML.endYear = function (R) {
 // ---------- 가상 플레이어(검사 · 어려움 가늠) ----------
 // know: 사실 하나를 아는 몫 · slip: 가장 빠른 해에 알고도 손이 어긋날 몫 · look: 모르면 표를 보는가
 ML.botRun = function (D, seed, know, slip, look, opt) {
-  const R = ML.newRun(D, seed, opt), rnd = ML.rng(seed ^ 0x9E3779B9), U = ML.RULE;
+  const R = ML.newRun(D, seed, opt), rnd = ML.rng(seed ^ 0x9E3779B9), U = R.U;
   while (!R.over) {
     const Y = ML.newYear(R), q = Y.q, fast = (U.dwell[0] - Y.dwell) / (U.dwell[0] - U.dwell[1]);
     let kw = q.wheels.map(() => rnd() < know), kc = q.calls.map(() => rnd() < know);
@@ -1636,27 +1980,35 @@ root.ML = ML;
 // 천기 물레 — 화면 · 소리 · 한 해의 흐름
 (function () {
 'use strict';
-const D = DATA, ML = globalThis.ML, U = ML.RULE, $ = id => document.getElementById(id);
+const D = DATA, ML = globalThis.ML, $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const FAST = /[?&]fast=1/.test(location.search);                 // 검사할 때는 기다리지 않는다
+const Q = new URLSearchParams(location.search), FAST = Q.has('fast');      // fast 검사할 때는 기다리지 않는다 · lv 난이도를 못 박는다(검사 · 사진용)
 const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
 const EL = i => D.els[i], QI = i => D.qi[i];
 const hk = x => `${esc(x.h)}<i>${esc(x.k)}</i>`;
 const SLOTS = ['A', 'C', 'B'];                                    // 물레의 자리. 화면의 왼쪽부터: A 왼쪽 · C 가운데 · B 오른쪽
 const KEYCAP = { A: 'F', C: 'Space', B: 'J' }, PADCAP = { A: 'ZL', C: 'A', B: 'ZR' }, SIDE = { A: '왼쪽', C: '가운데', B: '오른쪽' };
-const CALLKEY = ['1234567890', 'QWERTY'];                         // 외칠 것의 글쇠: 첫 줄은 숫자, 둘째 줄은 Q W E R
+const CALLKEY = ['1234567890', 'QWERTY', 'ASD'];                  // 외칠 것의 글쇠: 첫 줄은 숫자, 둘째 줄은 Q W E R T Y, 셋째 줄은 A S D
 const nowMin = () => Date.now() / 60000;
 
 // ---------- 저장 ----------
 const KEY = 'mulle.v1';
-let db = { v: 1, runs: 0, wins: 0, best: 0, sound: true, buzz: true, aBelow: false, seen: false, seen3: false, book: {}, bookAt: 0 };
+// runs · wins · best 는 「세 물레」의 기록이고 다른 판의 기록은 m[판] 에 있다. mode 고른 판 · lvMode 난이도(auto 맞춤 · 1 ~ 3) · lv[판] 맞춤이 정한 단 · how[판] 놀이법을 봤나
+let db = { v: 1, runs: 0, wins: 0, best: 0, sound: true, buzz: true, aBelow: false, seen: false, seen3: false, book: {}, bookAt: 0, mode: 'same', lvMode: 'auto', lv: {}, m: {}, how: {} };
 function load(extra) {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
   Object.assign(db, extra && extra.db || {}, s || {});
   if (!db.book || typeof db.book !== 'object') { db.book = {}; db.bookAt = 0; }
+  for (const k of ['lv', 'm', 'how']) if (!db[k] || typeof db[k] !== 'object') db[k] = {};
+  if (!ML.MODES[db.mode]) db.mode = 'same';
+  if (db.lvMode !== 'auto' && !ML.LEVELS[db.lvMode]) db.lvMode = 'auto';
   JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 저장이 막힌 곳에서는 이번 방문 동안만 */ } }
+const rec = m => m === 'same' ? db : db.m[m] || (db.m[m] = { runs: 0, wins: 0, best: 0 });      // 그 판의 기록
+const autoLv = m => ML.LEVELS[db.lv[m]] ? db.lv[m] : m === 'same' ? 2 : 1;      // 맞춤: 새 판은 쉬움에서, 「세 물레」는 예전 그대로 보통에서 시작한다
+const lvOf = m => +Q.get('lv') || (db.lvMode === 'auto' ? autoLv(m) : db.lvMode), lvName = n => ML.LEVELS[n].name;
+const sawHow = m => m === 'same' ? db.seen && db.seen3 : !!db.how[m];
 // 장부(db.book · core.js 의 ML.note): 무엇을 맞혔고 무엇을 틀렸나. 다음 판에 나올 해와 60갑자 표의 색이 여기서 나온다
 function note(list) { const t = nowMin(); list.forEach(([k, how]) => ML.note(db.book, k, how, t)); db.bookAt = Date.now(); save(); }
 // 플레이 통계(../kit/stats.js)에 쌓인 기록을 장부에 더한다. 처음에는 통째로(장부가 생기기 전에 돌린 판까지), 그 뒤로는 장부에 없는 것만
@@ -1692,66 +2044,91 @@ const SFX = {
 // ---------- 물레 ----------
 const W = { A: { k: 'A' }, C: { k: 'C' }, B: { k: 'B' } };
 const live = () => SLOTS.filter(k => W[k].kind);                 // 이번 판에 쓰는 물레(화면의 왼쪽부터)
+const only = k => k && live().length === 1 ? live()[0] : k;     // 물레가 하나뿐인 판에서는 어느 글쇠 · 어느 단추로도 그 물레가 선다
 const RAD = Math.PI / 180, R1 = 84, R0 = 24, RL = 56;
 const P = (r, a) => [+(r * Math.sin(a * RAD)).toFixed(2), +(-r * Math.cos(a * RAD)).toFixed(2)];
+const wedge = (r0, r1, a0, a1) => { const [x0, y0] = P(r0, a0), [x1, y1] = P(r1, a0), [x2, y2] = P(r1, a1), [x3, y3] = P(r0, a1); return `M${x0} ${y0}L${x1} ${y1}A${r1} ${r1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 0 0 ${x0} ${y0}Z`; };
 const QIPOS = ['三之氣', '四之氣', '五之氣', '終之氣', '初之氣', '二之氣'];      // 六氣 물레의 바깥 자리: 위에서 시계 방향으로
 const branchOf = i => D.branches.filter(b => b.el === i).map(b => `<tspan class="${b.reg ? 'reg' : 'out'}" data-b="${b.h}">${b.h}</tspan>`).join('');
-// 물레의 꼴마다 hub 가운데 글 · top 위 바늘 · foot 아래 바늘 · side 바깥 자리 이름(칸 i 자리) · cell 칸의 글 [꼴, 높이, 글]
+// 물레의 꼴마다 hub 가운데 글 · top 위 바늘 · foot 아래 바늘 · side 바깥 자리 이름(칸 i 자리: [글, 작은 글, 금색인가]) · cell 칸의 글 [꼴, 높이, 글]. 물음에 top · side 가 있으면 그것을 쓴다
+const elCell = i => [['t1', 7, esc(EL(i).h)], ['t3', 21, esc(EL(i).k)]], qiCell = i => [['t2', -1, esc(QI(i).name)], ['t2 r', 15, esc(QI(i).root)]], yinCell = i => [['t1', 5, esc(EL(i).h)], ['yn', 21, ML.YIN[i][0]]];
 const KIND = {
-  un: { hub: '五運', top: '大運 · 初運', side: i => [D.ord[i] + '運'], cell: i => [['t1', 7, esc(EL(i).h)], ['t3', 21, esc(EL(i).k)]] },
-  ji: { hub: '歲支', top: '歲支의 오행', side: () => [], cell: i => [['t1', 7, esc(EL(i).h)], ['t3', 21, esc(EL(i).k)], ['br', -9, branchOf(i)]] },
-  qi: { hub: '六氣', top: '司天 · 三之氣', foot: '在泉 · 終之氣', cloud: true, side: i => [QIPOS[i], { 1: '司天 左', 2: '在泉 右', 4: '在泉 左', 5: '司天 右' }[i]],      // 司天 左 四 · 右 二, 在泉 左 初 · 右 五
-    cell: i => [['t2', -1, esc(QI(i).name)], ['t2 r', 15, esc(QI(i).root)]] }
+  un: { hub: '五運', top: '大運 · 初運', side: i => [D.ord[i] + '運'], cell: elCell },
+  ji: { hub: '歲支', top: '歲支의 오행', side: () => [], cell: i => elCell(i).concat([['br', -9, branchOf(i)]]) },
+  qi: { hub: '六氣', top: '司天 · 三之氣', foot: '在泉 · 終之氣', cloud: true, side: i => [QIPOS[i], { 1: '司天 左', 2: '在泉 右', 4: '在泉 左', 5: '司天 右' }[i]], cell: qiCell },      // 司天 左 四 · 右 二, 在泉 左 初 · 右 五
+  yz: { hub: '主運', side: () => [], cell: yinCell },
+  yk: { hub: '客運', side: () => [], cell: yinCell },
+  gq: { hub: '客氣', side: () => [], cell: qiCell },
+  pr: { hub: '地支', side: () => [], cell: i => [['t1 pr', 5, D.pairs[i]], ['t3', 20, ML.cells(D, 'pr')[i].k]] },
+  // 主氣의 고리. 고리는 서 있고 해가 시계 방향으로 돈다(각도 셈은 다른 물레와 같고 그릴 때만 뒤집는다)
+  hq: { hub: '主氣', side: () => [], sun: true, cell: i => { const q = QI(ML.HOST[(i + 2) % 6]); return [['t2', -9, esc(q.name)], ['t2 r', 7, esc(q.root)], ['t3 st', 22, QIPOS[i]]]; } },
+  // 客主加臨: 안쪽에서 客氣가 돌고, 바깥 고리(主氣)는 서 있다
+  mq: { hub: '客氣', top: '司天 · 三之氣', side: i => [QIPOS[i]], ring: true, r: [20, 71, 47], out: 116, cell: i => [['t2', -2, esc(QI(i).name)], ['t2 r', 12, esc(QI(i).root)]] }
 };
+// 보는 자리(viewBox): [넉넉할 때, 작을 때]. 작을 때는 바깥 이름을 빼고 물레를 키운다. 물레가 둘 이하면 이름을 한 글자로 줄여 남긴다
+const VIEW = { std: [[-120, -124, 240, 250], [-90, -120, 180, 240]], two: [[-120, -124, 240, 250], [-107, -122, 214, 244]], hq: [[-120, -122, 240, 244], [-112, -114, 224, 228]], mq: [[-146, -140, 292, 270], [-124, -138, 248, 260]] };
+const view = (kind, tight) => (VIEW[kind] || (live().length < 3 ? VIEW.two : VIEW.std))[tight ? 1 : 0];
+const xiang = (kind, i) => ({ qi: i, gq: i, mq: i, hq: ML.HOST[(i + 2) % 6] })[kind] === 3;      // 少陽相火의 칸. 君火와 오행이 같아 빛깔을 조금 달리 한다
 function wheelSvg(kind) {
-  const K = KIND[kind], cells = ML.cells(D, kind), n = cells.length, s = 360 / n;
-  let secs = '', labs = '', pos = '';
+  const K = KIND[kind], cells = ML.cells(D, kind), n = cells.length, s = 360 / n, [r0, r1, rl] = K.r || [R0, R1, RL], top = K.ring ? 109 : r1;
+  let secs = '', labs = '', ring = '';
   for (let i = 0; i < n; i++) {
-    const a0 = i * s - s / 2, a1 = i * s + s / 2, el = cells[i].el;
-    const sub = kind === 'qi' && cells.findIndex(q => q.el === el) !== i ? ' sub' : '';      // 같은 五行이 두 번째로 나오는 칸(相火)은 빛깔을 조금 달리
-    const [x0, y0] = P(R0, a0), [x1, y1] = P(R1, a0), [x2, y2] = P(R1, a1), [x3, y3] = P(R0, a1), [lx, ly] = P(RL, i * s);
-    secs += `<path class="sec e${el}${sub}" d="M${x0} ${y0}L${x1} ${y1}A${R1} ${R1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${R0} ${R0} 0 0 0 ${x0} ${y0}Z"/>`;
-    labs += `<g class="lab e${el}${sub}" data-x="${lx}" data-y="${ly}">${K.cell(i).map(t => `<text class="${t[0]}" y="${t[1]}">${t[2]}</text>`).join('')}</g>`;
+    const [lx, ly] = P(rl, i * s), cls = `e${cells[i].el}${xiang(kind, i) ? ' sub' : ''}${cells[i].el === 5 && i % 2 ? ' alt' : ''}`;
+    secs += `<path class="sec ${cls}" d="${wedge(r0, r1, i * s - s / 2, i * s + s / 2)}"/>`;
+    labs += `<g class="lab ${cls}" data-x="${lx}" data-y="${ly}">${K.cell(i).map(t => `<text class="${t[0]}" y="${t[1]}">${t[2]}</text>`).join('')}</g>`;
   }
-  // 바깥 자리 이름: 물레와 함께 돌지 않는다
-  for (let i = 1; i < n; i++) {
-    const [t, u] = K.side(i); if (!t || (K.foot && i === n / 2)) continue;
-    const [x, y] = P(109, i * s);
-    pos += `<text class="pos side" x="${x}" y="${y + (u ? -1 : 4)}">${t}</text>` + (u ? `<text class="pos side sub" x="${x}" y="${y + 10}">${u}</text>` : '');
+  if (K.ring) for (let i = 0; i < 6; i++) {                                                 // 바깥 고리: 主氣
+    const h = ML.HOST[(i + 2) % 6], q = QI(h), [x, y] = P(90, i * 60), sub = h === 3 ? ' sub' : '';
+    ring += `<path class="rsec e${q.el}${sub}" d="${wedge(74, 106, i * 60 - 30, i * 60 + 30)}"/><g class="rtx e${q.el}${sub}"><text x="${x}" y="${y - 2}">${esc(q.name)}</text><text x="${x}" y="${y + 11}">${esc(q.root)}</text></g>`;
   }
   const puffs = [[-74, 8], [-55, 10], [-34, 9], [-12, 10], [10, 9], [32, 10], [54, 9], [74, 8]].map(p => `<circle cx="${p[0]}" cy="1" r="${p[1]}"/>`).join('');
   const cloud = K.cloud ? `<g class="cloud"><path d="M${-R1 - 2} 0A${R1 + 2} ${R1 + 2} 0 0 1 ${R1 + 2} 0Z"/>${puffs}</g>` : '';
-  return `<svg viewBox="-120 -124 240 250" aria-hidden="true">
-    <circle class="rim" r="${R1 + 3}"/>
-    <g class="disc">${secs}${labs}</g>${cloud}
-    <circle class="hub" r="${R0 - 3}"/><text class="hubt" y="5">${K.hub}</text>
-    <path class="ptr" d="M0 ${-R1 + 7}L-8 ${-R1 - 11}L8 ${-R1 - 11}Z"/><text class="pos top" y="-111">${K.top}</text>
+  const ptr = `<path class="ptr" d="M0 ${-top + 7}L-8 ${-top - 11}L8 ${-top - 11}Z"/>`, rays = [0, 45, 90, 135].map(a => `<path d="M0 -12.5V12.5" transform="rotate(${a})"/>`).join('');
+  return `<svg viewBox="${view(kind).join(' ')}" aria-hidden="true">
+    <circle class="rim" r="${K.ring ? 109 : r1 + 3}"/>${ring}
+    ${K.sun ? `${secs}${labs}<g class="disc">${ptr}<g class="sun" transform="translate(0 -103)">${rays}<circle r="8"/></g></g>` : `<g class="disc">${secs}${labs}</g>`}${cloud}
+    <circle class="hub" r="${r0 - 3}"/><text class="hubt" y="5">${K.hub}</text>
+    ${K.sun ? '' : ptr}<text class="pos top" y="${-top - 27}"></text><path class="ask" d=""/>
     ${K.foot ? `<path class="ptr" d="M0 ${R1 - 7}L-8 ${R1 + 11}L8 ${R1 + 11}Z"/><text class="pos top" y="120">${K.foot}</text>` : ''}
-    ${pos}</svg>`;
+    <g class="names"></g></svg>`;
+}
+// 위 바늘의 이름 · 바깥 자리 이름 · 묻는 자리. 물음마다 다르고, 물레와 함께 돌지 않는다
+function setNames(w) {
+  const q = w.q, K = KIND[w.kind], n = w.n, side = q.side || K.side, r = K.out || 109; let out = '';
+  for (let i = 1; i < n; i++) {
+    const [t, u, gold] = side(i); if (!t || (K.foot && i === n / 2)) continue;
+    const [x, y] = P(r, i * 360 / n), [sx, sy] = P(K.ring ? r + 1 : 99, i * 360 / n), mine = q.ask === i, end = K.ring && Math.abs(x) > 9 ? ` style="text-anchor:${x > 0 ? 'start' : 'end'}"` : '';
+    out += `<g class="side${gold ? ' gold' : ''}${mine ? ' mine' : ''}"><text class="pos long" x="${x}" y="${y + (u ? -1 : i === n / 2 ? 9 : 4)}"${end}>${t}</text>${u ? `<text class="pos long sub" x="${x}" y="${y + 10}">${u}</text>` : ''}<text class="pos short" x="${sx}" y="${sy + 5}">${t[0]}</text></g>`;
+  }
+  w.names.innerHTML = out; w.topEl.textContent = q.top !== undefined ? q.top : K.top || '';
+  w.askEl.setAttribute('d', q.ask === undefined ? '' : wedge(20, 107, q.ask * 60 - 30, q.ask * 60 + 30));
 }
 // 이번 물음에 쓰는 물레를 자리마다 맞춘다. 꼴이 그대로면 다시 그리지 않는다
 function setWheels(q) {
+  for (const k of SLOTS) { const x = q.wheels.find(v => v.slot === k) || null, w = W[k]; w.q = x; w.was = w.kind; w.kind = x && x.kind; }      // 먼저 어느 자리를 쓰는지 정한다(보는 자리가 물레 수에 달렸다)
   for (const k of SLOTS) {
-    const w = W[k], x = q.wheels.find(v => v.slot === k) || null;
-    w.btn = w.btn || $('wheel' + k); w.box = w.box || $('box' + k); w.cap = w.cap || $('cap' + k);
-    w.q = x; w.box.hidden = !x;
-    if (!x) { w.kind = null; w.on = false; w.ease = null; continue; }
+    const w = W[k], x = w.q;
+    w.btn = w.btn || $('wheel' + k); w.box = w.box || $('box' + k); w.cap = w.cap || $('cap' + k); w.box.hidden = !x;
+    if (!x) { w.on = false; w.ease = null; continue; }
     w.btn.setAttribute('aria-label', x.name + ' 물레 세우기');
-    if (w.kind === x.kind) continue;
-    w.kind = x.kind; w.n = ML.cells(D, x.kind).length;
-    w.btn.innerHTML = wheelSvg(x.kind); w.svg = w.btn.firstElementChild;
-    w.disc = w.btn.querySelector('.disc'); w.secs = Array.from(w.btn.querySelectorAll('.sec'));
-    w.labs = Array.from(w.btn.querySelectorAll('.lab')).map(g => ({ g, x: g.dataset.x, y: g.dataset.y }));
-    w.th = -G.R.rnd() * 360; w.w = 0; w.on = false; w.idx = null; w.shown = null; w.ease = null; w.last = -1; w.cog = 0; w.ok = null; w.zoom = w.zoom || 1; G.sig = '';
+    if (w.was !== x.kind) {
+      w.n = ML.cells(D, x.kind).length;
+      w.btn.innerHTML = wheelSvg(x.kind); w.svg = w.btn.firstElementChild;
+      w.disc = w.btn.querySelector('.disc'); w.names = w.btn.querySelector('.names'); w.topEl = w.btn.querySelector('.pos.top'); w.askEl = w.btn.querySelector('.ask'); w.secs = Array.from(w.btn.querySelectorAll('.sec'));
+      w.labs = Array.from(w.btn.querySelectorAll('.lab')).map(g => ({ g, x: g.dataset.x, y: g.dataset.y }));
+      w.th = -G.R.rnd() * 360; w.w = 0; w.on = false; w.idx = null; w.shown = null; w.ease = null; w.last = -1; w.cog = 0; w.ok = null; w.zoom = w.zoom || 1; G.sig = '';
+    }
+    setNames(w);
   }
 }
 function draw(w) {
-  w.disc.setAttribute('transform', `rotate(${w.th.toFixed(2)})`);
-  const back = (-w.th).toFixed(2), z = w.zoom === 1 ? '' : ` scale(${w.zoom})`;
+  const sun = KIND[w.kind].sun;
+  w.disc.setAttribute('transform', `rotate(${(sun ? -w.th : w.th).toFixed(2)})`);
+  const back = sun ? 0 : (-w.th).toFixed(2), z = w.zoom === 1 ? '' : ` scale(${w.zoom})`;
   for (const L of w.labs) L.g.setAttribute('transform', `translate(${L.x} ${L.y})${z} rotate(${back})`);     // 글자는 늘 바로 선다
 }
-function mark(w, idx) {                          // 바늘 밑의 칸만 밝게(六氣 물레는 아래 바늘의 칸도)
-  const at = i => idx !== null && i === idx, at2 = i => idx !== null && w.kind === 'qi' && i === (idx + 3) % 6;
+function mark(w, idx) {                          // 바늘 밑의 칸만 밝게(六氣 물레는 아래 바늘의 칸도, 客主加臨은 묻는 자리의 칸도)
+  const off = w.kind === 'qi' ? 3 : w.kind === 'mq' ? w.q.ask : 0, at = i => idx !== null && i === idx, at2 = i => idx !== null && off > 0 && i === (idx + off) % 6;
   w.secs.forEach((p, i) => { p.classList.toggle('at', at(i)); p.classList.toggle('at2', at2(i)); });
   w.labs.forEach((L, i) => { L.g.classList.toggle('at', at(i)); L.g.classList.toggle('at2', at2(i)); });
   w.btn.classList.toggle('stopped', idx !== null); w.shown = idx;
@@ -1765,20 +2142,20 @@ const outBack = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + 
 const inOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 
 // ---------- 화면의 짜임 ----------
-// 창의 크기에 맞춰 셋 가운데 하나: T 물레를 한 줄에 크게, 그 아래에 넓은 칸 · S 오른쪽에 좁은 칸(낮은 창) · P 위에서 아래로(휴대폰 세로)
-// 물레가 작아지면(tight) 바깥 자리 이름을 빼고 칸의 글자를 키운다
+// 창의 크기에 맞춰 셋 가운데 하나: T 물레를 한 줄에 크게, 그 아래에 넓은 칸(「세 물레」만) · S 오른쪽에 좁은 칸 · P 위에서 아래로(휴대폰 세로)
+// 물레가 작아지면(tight) 바깥 자리 이름을 빼거나 한 글자로 줄이고 칸의 글자를 키운다
 function layout() {
   if ($('scrGame').hidden) return;
-  const w = window.innerWidth, h = window.innerHeight, n = live().length || 1, box = $('wheels'), cs = document.body;
-  const lay = w <= 640 || w < h ? 'P' : n > 2 && h >= 720 ? 'T' : 'S', gap = lay === 'P' ? 6 : 14;
-  cs.dataset.lay = lay;
-  const bw = box.clientWidth, room = c => lay === 'P' ? h * .36 : box.clientHeight - c - 16;                 // c 물레 밑에 적는 글의 높이
-  const wide = (bw - gap * (n - 1)) / n;
-  let size = Math.min(wide, room(24) * .96); const tight = size < 190;
-  if (tight) size = Math.min(wide, room(38) / 1.34);
+  const w = window.innerWidth, h = window.innerHeight, ks = live(), n = ks.length || 1, box = $('wheels'), cs = document.body;
+  const lay = w <= 640 || w < h ? 'P' : G.R && G.R.mode === 'same' && h >= 720 ? 'T' : 'S', gap = lay === 'P' ? 6 : 14;
+  cs.dataset.lay = lay; cs.dataset.n = n; cs.dataset.mode = G.R ? G.R.mode : '';
+  const bw = box.clientWidth, room = c => lay === 'P' ? h * (n === 1 ? .4 : .36) : box.clientHeight - c - 16;                 // c 물레 밑에 적는 글의 높이
+  const wide = (bw - gap * (n - 1)) / n, tall = t => Math.max(...ks.map(k => { const v = view(W[k].kind, t); return v[3] / v[2]; }));      // 너비가 1 일 때의 높이
+  let size = Math.min(wide, room(24) / tall(false)); const tight = size < 190;
+  if (tight) size = Math.min(wide, room(38) / tall(true));
   size = Math.max(84, Math.floor(size));
-  box.style.setProperty('--ws', size + 'px'); box.classList.toggle('tight', tight);
-  for (const k of live()) { const v = W[k]; v.zoom = tight ? 1.24 : 1; v.svg.setAttribute('viewBox', tight ? '-90 -120 180 240' : '-120 -124 240 250'); draw(v); }
+  box.style.setProperty('--ws', size + 'px'); box.classList.toggle('tight', tight); box.classList.toggle('few', n < 3);
+  for (const k of ks) { const v = W[k], b = view(v.kind, tight); v.zoom = tight && !VIEW[v.kind] ? 1.24 : 1; v.svg.setAttribute('viewBox', b.join(' ')); v.btn.style.aspectRatio = b[2] + '/' + b[3]; draw(v); }
   if (G.links) drawLinks(true);
 }
 window.addEventListener('resize', layout);
@@ -1808,7 +2185,7 @@ function drawLinks(still) {
 }
 
 // ---------- 상태 ----------
-const G = { R: null, run: 0, phase: '', t: 0, frac: 1, call: null, msg: '', hold: false, timeout: false, ovKeys: null, ovKind: '', links: null, fresh: [] };
+const G = { R: null, run: 0, phase: '', t: 0, frac: 1, call: null, msg: '', hold: false, timeout: false, ovKeys: null, ovKind: '', links: null, was: 0, moved: 0 };
 const paused = () => !$('ov').hidden || G.hold || PD.held();
 
 let raf = 0, lastT = 0;
@@ -1845,59 +2222,79 @@ function drawBar() {
 
 // ---------- 그리기 ----------
 const cellName = (w, i) => ML.cells(D, w.kind)[i];
+const cellText = c => c.y ? `${c.h}(${c.y[0]})` : c.h;                                       // 主運 · 客運은 五音까지
 const saidText = (c, v) => c.many ? c.opts.filter(o => v.indexOf(o.v) >= 0).map(o => o.h).join(' · ') : (c.opts.find(o => o.v === v) || { h: '' }).h;
 const regTag = b => b.reg ? '<em class="reg">正位</em>' : '<em class="reg out">正位 아님</em>';
+const unit = () => G.R.M.unit || '해';
+const NUM = { 2: '둘', 3: '셋', 4: '넷', 6: '여섯', 10: '열' }, ORD = n => ['첫', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'][n];
 // 물레 밑의 글. 세우는 동안에는 이름과 글쇠, 다 세운 뒤에는 무엇이 섰는지
 function capHtml(w) {
-  const q = w.q, y = G.R.Y.y, k = w.k;
+  const q = w.q, k = w.k, Y = G.R.Y;
   if (G.phase === 'spin') return `<span>${q.name}</span>${w.on ? `<kbd>${KEYCAP[k]}</kbd><kbd class="padonly">${PADCAP[k]}</kbd>` : ' <span class="fine">섰어</span>'}`;
   if (G.phase === 'judge') return `<span>${q.name}</span>`;
-  if (w.kind === 'qi') return `<span>司天 <b>${esc(QI(y.u).h)}</b></span><span>在泉 <b>${esc(QI(y.v).h)}</b></span>`;
-  if (w.kind === 'ji') return `<span>歲支 ${esc(q.from.h)} <b>${hk(EL(q.want))}</b></span>${G.phase === 'done' || G.R.Y.free ? `<span>${regTag(q.from)}</span>` : ''}`;
-  return `<span>大運 <b>${hk(EL(q.want))}</b></span>`;
+  if (w.kind === 'qi') return `<span>司天 <b>${esc(QI(q.want).h)}</b></span><span>在泉 <b>${esc(QI((q.want + 3) % 6).h)}</b></span>`;
+  if (w.kind === 'mq') return `<span>司天 <b>${esc(QI(q.want).h)}</b></span><span>${QIPOS[q.ask]}의 客氣 <b>${esc(QI((q.want + q.ask) % 6).h)}</b></span>`;
+  if (w.kind === 'ji') return `<span>歲支 ${esc(q.from.h)} <b>${hk(EL(q.want))}</b></span>${G.phase === 'done' || Y.aid ? `<span>${regTag(q.from)}</span>` : ''}`;
+  if (w.kind === 'un') return `<span>大運 <b>${hk(EL(q.want))}</b></span>`;
+  return `<span>${q.name} <b>${esc(cellText(cellName(w, q.want)))}</b></span>`;
 }
 function resRows(Y) {
-  const row = (ok, label, body, wide) => `<div class="r ${ok ? 'ok' : 'no'}${wide ? ' wide' : ''}"><span>${label}</span><div>${body}</div><em>${ok ? '맞음' : '틀림'}</em></div>`, out = [];
-  Y.q.wheels.forEach(w => { const ok = Y.wheels.ok[w.slot]; out.push(row(ok, w.name, `<b>${esc(cellName(w, w.want).h)}</b>${ok ? '' : ` <u>${esc(cellName(w, Y.wheels.at[w.slot]).h)}에 세움</u>`}`)); });
-  if (Y.call) Y.q.calls.forEach(c => { const ok = Y.call.ok[c.id], s = saidText(c, Y.call.said[c.id]); out.push(row(ok, c.name, `<b>${esc(c.text)}</b>${ok ? '' : ` <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`}`, c.many)); });
+  const row = (ok, label, body, wide) => `<div class="r ${ok ? 'ok' : 'no'}${wide || label.length + body.replace(/<[^>]+>/g, '').length > 13 ? ' wide' : ''}"><span>${label.replace('그날의 ', '')}</span><div>${body}</div><em>${ok ? '맞음' : '틀림'}</em></div>`, out = [];
+  Y.q.wheels.forEach(w => { const ok = Y.wheels.ok[w.slot]; out.push(row(ok, w.name, `<b>${esc(cellText(cellName(w, w.want)))}</b>${ok ? '' : ` <u>${esc(cellName(w, Y.wheels.at[w.slot]).h)}에 세움</u>`}`)); });
+  if (Y.call) Y.q.calls.forEach(c => { const ok = Y.call.ok[c.id], s = saidText(c, Y.call.said[c.id]); out.push(row(ok, c.short || c.name, `<b>${esc(c.text)}</b>${ok ? '' : ` <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`}`, c.many)); });
   return `<div class="res">${out.join('')}</div>`;
 }
-// 처음 보는 해에만 놓는 표: 어느 물레끼리 같은 빛깔이면 무슨 이름인가
+// 풀이 표(core.js 의 grids): 물은 칸이 든 줄을 금색으로 두른다
+function gridHtml(g) {
+  const c = (x, i) => `<td class="${i === g.at ? 'at' : ''}${x.gold ? ' gold' : ''}${x.mark ? ' m-' + x.mark : ''}">${x.list ? x.list.join('<br>') : `<b class="${x.el >= 0 ? 'c' + x.el : ''}">${x.h.length === 4 ? x.h.slice(0, 2) + '<br>' + x.h.slice(2) : x.h}</b>`}</td>`;
+  return `<table class="grid"><tr><th></th>${g.head.map((h, i) => `<th class="${i === g.at ? 'at' : ''}">${h}</th>`).join('')}</tr>${g.rows.map(r => `<tr><th>${r.name}</th>${r.cells.map(c).join('')}</tr>`).join('')}</table>`;
+}
+// 쉬움 단과 첫 해에 놓는 표: 어느 물레끼리 같은 빛깔이면 무슨 이름인가
 const RULE3 = [['天符', '왼쪽 = 오른쪽 위'], ['歲會', '왼쪽 = 가운데(正位)'], ['同天符', '왼쪽 = 오른쪽 아래, 太過'], ['同歲會', '왼쪽 = 오른쪽 아래, 不及']];
+// 외칠 것의 단추를 몇 줄로 놓나: [넓은 칸 · 휴대폰, 좁은 칸]
+const colsOf = c => { const n = c.opts.length, L = Math.max(...c.opts.map(o => o.h.length)); return n === 6 ? [L < 3 ? 6 : 3, L < 2 ? 6 : 3] : n === 5 ? [5, L > 2 ? 2 : 3] : n === 8 ? [4, 4] : n === 4 ? [4, 2] : [n, n]; };
+const KB = { 1: '<span><kbd>Space</kbd></span>', 2: '<span><kbd>F</kbd> 왼쪽</span> <span><kbd>J</kbd> 오른쪽</span>', 3: '<span><kbd>F</kbd> 왼쪽</span> <span><kbd>Space</kbd> 가운데</span> <span><kbd>J</kbd> 오른쪽</span>' };
 function panelHtml() {
-  const R = G.R, Y = R.Y, q = Y.q;
+  const R = G.R, Y = R.Y, q = Y.q, n = q.wheels.length;
   if (G.phase === 'spin' || G.phase === 'judge') {
-    const what = { un: w => `天干 <b>${esc(w.from.h)}</b> → 그해의 <b>大運</b>`, ji: w => `地支 <b>${esc(w.from.h)}</b> → 그 글자의 <b>오행</b>`, qi: w => `地支 <b>${esc(w.from.h)}</b> → 그해의 <b>司天</b>` };
-    return `<ol class="steps">${q.wheels.map(w => `<li class="${W[w.slot].on ? '' : 'set'}"><span>${SIDE[w.slot]}</span>${what[w.kind](w)}</li>`).join('')}</ol>
-      <p class="fine">${Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레의 위쪽이 안 보여. 아래 바늘에 올 在泉을 보고 세워.' : '맞는 칸이 위 바늘 밑에 왔을 때 물레를 눌러.<span class="kb"> <kbd>F</kbd> 왼쪽 <kbd>Space</kbd> 가운데 <kbd>J</kbd> 오른쪽</span>'}</p>`;
+    const kind = q.wheels[0].kind, how = kind === 'hq' ? '해가 맞는 자리에 왔을 때 눌러.' : kind === 'mq' ? '그해의 司天이 <b>위 바늘</b> 밑에 왔을 때 눌러.' : '맞는 칸이 <b>위 바늘</b> 밑에 왔을 때 물레를 눌러.';
+    return `<ol class="steps">${q.wheels.map(w => `<li class="${W[w.slot].on ? '' : 'set'}">${n > 1 ? `<span>${SIDE[w.slot]}</span>` : ''}${w.hint}</li>`).join('')}</ol>${Y.aid && q.aid ? `<p class="aid">${q.aid}</p>` : ''}
+      <p class="fine">${Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레의 위쪽이 안 보여. 아래 바늘에 올 在泉을 보고 세워.' : `${how}<span class="kb">${KB[n]}</span>`}</p>`;
   }
   if (G.phase === 'call') {
-    const grp = (c, g) => `<div class="grp"><h3>${c.name}${c.many ? ' <span class="fine">맞는 것을 모두</span>' : ''}</h3><div class="seg" style="--n:${c.opts.length}">${c.opts.map((o, i) => {
+    const grp = (c, g) => { const [a, b] = colsOf(c); return `<div class="grp"><h3>${c.name}${c.many ? ` <span class="fine">${c.need ? NUM[c.need] + '을 골라' : '맞는 것을 모두'}</span>` : ''}</h3><div class="seg" style="--n:${a};--s:${b}">${c.opts.map((o, i) => {
       const on = c.many ? G.call[c.id].indexOf(o.v) >= 0 : G.call[c.id] === o.v;
-      return `<button class="opt${on ? ' on' : ''}" data-pick="${c.id}:${i}">${o.h}<i>${esc(o.k)}</i><kbd>${CALLKEY[g][i]}</kbd></button>`; }).join('')}</div></div>`;
-    const sm = G.call.sm || [], both = sm.indexOf('tf') >= 0 && sm.indexOf('sh') >= 0;
-    const tip = both ? '<b class="cl">天符 + 歲會 = 太乙天符</b>' : Y.free ? RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('') : '세 물레의 빛깔을 견줘 봐. 아무 이름도 안 서면 고르지 말고 외쳐.';
-    return `<div class="calls">${q.calls.map(grp).join('')}</div><p class="fine tip">${tip}</p>
+      return `<button class="opt l${o.h.length}${on ? ' on' : ''}" data-pick="${c.id}:${i}">${o.h}<i>${o.h.length > 3 ? `<kbd>${CALLKEY[g][i]}</kbd> ` : ''}${esc(o.k)}</i>${o.h.length > 3 ? '' : `<kbd>${CALLKEY[g][i]}</kbd>`}</button>`; }).join('')}</div></div>`; };
+    let tip = Y.aid && q.aid || '';
+    if (R.mode === 'same') { const sm = G.call.sm || [], both = sm.indexOf('tf') >= 0 && sm.indexOf('sh') >= 0; tip = both ? '<b class="cl">天符 + 歲會 = 太乙天符</b>' : Y.aid ? RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('') : '세 물레의 빛깔을 견줘 봐. 아무 이름도 안 서면 고르지 말고 외쳐.'; }
+    return `<div class="calls">${q.calls.map(grp).join('')}</div>${tip ? `<p class="fine tip${R.mode === 'same' ? '' : ' aid'}">${tip}</p>` : ''}
       <div class="foot"><button class="big" data-act="shout">외치기<kbd>Enter</kbd><kbd class="padonly">X</kbd></button></div>`;
   }
   const why = q.why.map(l => `<li class="${l.t}">${esc(l.text)}</li>`).join('');
   const gain = `<p class="gain">실 <b>+${Y.gain}자</b>${Y.peek ? ' <span class="cl">표를 봐서 덤 없음</span>' : Y.mult > 1 ? ` <span>이음 ×${Y.mult}</span>` : ''}</p>`;
-  return `${resRows(Y)}<ul class="why">${why}</ul><div class="foot">${gain}<button class="big" data-act="next">${R.over ? '결과 보기' : '다음 해'}<kbd>Enter</kbd></button></div>`;
+  return `${resRows(Y)}<ul class="why">${why}</ul>${q.grids ? `<div class="grids">${q.grids.map(gridHtml).join('')}</div>` : ''}<div class="foot">${gain}<button class="big" data-act="next">${R.over ? '결과 보기' : '다음 ' + unit()}<kbd>Enter</kbd></button></div>`;
+}
+// 판에 적는 물음. 글자 수에 맞춰 크기가 줄어든다(style.css 의 --u)
+function plateHtml(q) {
+  const u = q.plate.reduce((a, x) => a + (x.e ? x.e.length * .55 : (x.h || x.s).length + x.k.length * .3) + .4, 0);
+  return `<div class="gz" style="--u:${u.toFixed(1)}">${q.plate.map(x => x.e ? `<em>${x.e}</em>` : `<span${x.s ? ' class="ask"' : ''}>${x.h || x.s}<i>${x.k}</i></span>`).join('')}</div>`;
 }
 function render() {
   const R = G.R, Y = R && R.Y; if (!Y) return;
-  const y = Y.y, m = ML.mult(R), sel = $('panel').dataset.phase;
-  $('hudYear').innerHTML = `<b>${Y.n + 1}</b> / ${R.n}해${Y.cloud ? ' <span class="cl">구름</span>' : ''}`;
-  $('hudLives').innerHTML = `가닥<span class="lv">${Array.from({ length: U.lives }, (_, i) => `<i class="${i < R.lives ? '' : 'off'}"></i>`).join('')}</span>`;
-  $('hudCombo').innerHTML = R.combo > 0 ? `<span class="more1">${R.combo}해 </span>이음<span class="more1"> · 다음</span> ×${m}` : '';
+  const q = Y.q, m = ML.mult(R), sel = $('panel').dataset.phase, done = G.phase === 'done';
+  $('hudYear').innerHTML = `<b>${Y.n + 1}</b> / ${R.n}${unit()}${Y.cloud ? ' <span class="cl">구름</span>' : ''}<span class="lvn"> · ${lvName(R.lv)}</span>`;
+  $('hudLives').innerHTML = `가닥<span class="lv">${Array.from({ length: R.U.lives }, (_, i) => `<i class="${i < R.lives ? '' : 'off'}"></i>`).join('')}</span>`;
+  $('hudCombo').innerHTML = R.combo > 0 ? `<span class="more1">${R.combo}번 </span>이음<span class="more1"> · 다음</span> ×${m}` : '';
   $('hudThread').innerHTML = `실 <b>${R.thread}</b>자`;
-  $('plate').innerHTML = `<div class="gz"><span class="s">${hk(D.stems[y.s])}</span><span class="b">${hk(D.branches[y.b])}</span><em>年</em></div><div id="bar"><i id="barFill"></i></div>`;
+  $('plate').innerHTML = `${plateHtml(q)}<div id="bar"><i id="barFill"></i></div>`;
   $('panel').innerHTML = panelHtml(); $('panel').dataset.phase = G.phase === 'judge' ? 'spin' : G.phase;
   if (sel !== $('panel').dataset.phase) $('panel').scrollTop = 0;
   for (const k of live()) {
-    const w = W[k]; w.cap.innerHTML = capHtml(w); w.btn.disabled = !(G.phase === 'spin' && w.on);
-    w.box.classList.toggle('cloudy', w.kind === 'qi' && Y.cloud && G.phase === 'spin'); w.box.classList.toggle('spin', w.on);
-    if (w.kind === 'ji') { w.btn.classList.toggle('open', G.phase === 'done'); w.btn.querySelectorAll('.br tspan').forEach(t => t.classList.toggle('me', t.dataset.b === w.q.from.h)); }
+    const w = W[k], cl = w.box.classList; w.cap.innerHTML = capHtml(w); w.btn.disabled = !(G.phase === 'spin' && w.on);
+    cl.toggle('cloudy', w.kind === 'qi' && Y.cloud && G.phase === 'spin'); cl.toggle('spin', w.on);
+    cl.toggle('hush', !done && (w.q.hush === 2 || (w.q.hush === 1 && !Y.aid)));                 // 바깥 이름을 감춘다
+    cl.toggle('veil', !done && !!R.U.hard);                                                    // 어려움: 客主加臨의 바깥 고리(主氣)를 가린다
+    if (w.kind === 'ji') { w.btn.classList.toggle('open', done); w.btn.querySelectorAll('.br tspan').forEach(t => t.classList.toggle('me', t.dataset.b === w.q.from.h)); }
   }
   $('msg').innerHTML = G.msg || '';
   const sig = [window.innerWidth, window.innerHeight, live().map(k => W[k].kind).join(), $('wheels').clientHeight, $('wheels').clientWidth].join(); if (sig !== G.sig) { G.sig = sig; layout(); }      // 판이 다 놓인 뒤에 물레의 크기를 잰다
@@ -1910,11 +2307,12 @@ function startRun() {
   auInit(); closeOv();
   G.run++;
   const seed = FAST && window.__seed ? window.__seed : (Date.now() ^ (db.runs * 2654435761)) >>> 0;
-  G.R = ML.newRun(D, seed, { book: db.book, now: nowMin() }); G.fresh = [];
-  ST.begin('mulle', { mode: '열 해', name: '세 물레' });
+  const mode = db.mode, lv = lvOf(mode);
+  G.R = ML.newRun(D, seed, { mode, lv, book: db.book, now: nowMin() }); G.was = ML.progress(D, mode, db.book)[0]; G.moved = 0;
+  ST.begin('mulle', { mode: lvName(lv), name: ML.MODES[mode].name });
   for (const k of SLOTS) W[k].kind = null;                 // 판마다 물레를 새로 놓는다
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
-  if (!db.seen || !db.seen3) { db.seen = db.seen3 = true; save(); }
+  if (!sawHow(mode)) { if (mode === 'same') db.seen = db.seen3 = true; else db.how[mode] = 1; save(); }
   if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); }
   startYear();
 }
@@ -1924,7 +2322,8 @@ function startYear() {
   G.phase = 'spin'; G.t = 0; G.frac = 1; G.call = null; G.timeout = false; G.peeked = false; G.auto = {}; G.links = null;
   setWheels(Y.q);
   for (const k of live()) { const w = W[k]; w.on = true; w.idx = null; w.w = (360 / w.n) / Y.dwell; mark(w, null); ring(w, null); }
-  G.msg = Y.free ? '첫 해야. 막히면 <b>표</b>를 봐. 첫 해는 거저야.' : Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레는 아래 바늘의 在泉을 보고 세워.' : `${Y.n + 1}번째 해. 물레가 조금 더 빨라졌어.`;
+  const u = unit(), it = ML.josa(u, '은');
+  G.msg = Y.free ? `첫 ${u}${u === '해' ? '야' : '이야'}. 막히면 <b>표</b>를 봐. 첫 ${u}${it} 거저야.` : Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레는 아래 바늘의 在泉을 보고 세워.' : `${Y.n + 1}번째 ${u}. 물레가 조금 더 빨라졌어.`;
   SFX.year(); render();
 }
 function stopWheel(k) {
@@ -1936,15 +2335,14 @@ function stopWheel(k) {
   SFX.stop(k);
   const left = live().filter(x => W[x].on);
   if (!left.length) return judge();
-  const [p, q] = left.map(x => SIDE[x]);
-  G.msg = q ? `하나 섰어. ${p}${ML.josa(p, '과')} ${q}${ML.josa(q, '이')} 남았어.` : `하나 남았어. ${p} 물레도 세워.`; render();
+  const [p, o] = left.map(x => SIDE[x]);
+  G.msg = o ? `하나 섰어. ${p}${ML.josa(p, '과')} ${o}${ML.josa(o, '이')} 남았어.` : `하나 남았어. ${p} 물레도 세워.`; render();
 }
 function timeUp() {
   if (G.phase !== 'spin') return;
   for (const k of live()) { const w = W[k]; G.auto[k] = w.on; if (w.on) { w.on = false; w.idx = ML.top(w.th, w.n); easeTo(w, ML.angleAt(w.th, w.idx, w.n), 170, true); mark(w, w.idx); } }      // 시간이 다 돼 저절로 선 물레는 통계에 틀림으로 남기지 않는다(답만 본 것으로)
   G.timeout = true; judge();
 }
-const COUNT = { 2: '둘', 3: '셋' };
 async function judge() {
   const R = G.R, Y = R.Y, q = Y.q, run = G.run, at = {};
   G.phase = 'judge';
@@ -1952,12 +2350,12 @@ async function judge() {
   for (const k of live()) at[k] = W[k].idx;
   const r = ML.judgeWheels(R, at, G.frac), right = [], wrong = [], shown = [];
   q.wheels.forEach(w => { ring(W[w.slot], r.ok[w.slot]); (G.auto[w.slot] ? shown : r.ok[w.slot] ? right : wrong).push(w.key); });
-  ST.ask({ right, wrong, shown, hint: G.peeked, miss: G.timeout, q: Y.y.id + '年 물레', a: q.wheels.map(w => cellName(w, at[w.slot]).h).join(' · ') });
+  ST.ask({ right, wrong, shown, hint: G.peeked, miss: G.timeout, q: q.id + ' 물레', a: q.wheels.map(w => cellName(w, at[w.slot]).h).join(' · ') });
   note([...right.map(k => [k[0], G.peeked ? 'h' : 'o']), ...wrong.map(k => [k[0], 'x']), ...shown.map(k => [k[0], 'h'])]);
-  if (r.all) { SFX.ok(); G.msg = `<span class="good">${COUNT[q.wheels.length] ? COUNT[q.wheels.length] + ' 다 ' : ''}맞게 세웠어.</span> 실 +${r.pts}자${r.speed ? ` (빨라서 +${r.speed})` : ''}`; }
+  if (r.all) { SFX.ok(); G.msg = `<span class="good">${q.wheels.length > 1 ? NUM[q.wheels.length] + ' 다 ' : ''}맞게 세웠어.</span> 실 +${r.pts}자${r.speed ? ` (빨라서 +${r.speed})` : ''}`; }
   else {
     SFX.snap();
-    const list = q.wheels.filter(w => !r.ok[w.slot]).map(w => { const c = cellName(w, w.want); return `${w.name}${ML.josa({ 大運: '운', 司天: '천' }[w.name] || w.name, '은')} <b>${esc(c.h)}</b>`; });
+    const list = q.wheels.filter(w => !r.ok[w.slot]).map(w => { const c = cellName(w, w.want); return `${w.name}${ML.josa(ML.tail(w.name), '은')} <b>${esc(cellText(c))}</b>`; });
     G.msg = `<span class="bad">${G.timeout ? '시간이 다 됐어. ' : ''}실 한 가닥이 끊어졌어.</span> ${list.join(' · ')}.`;
   }
   render();
@@ -1967,31 +2365,39 @@ async function judge() {
   if (!r.all) { await wait(800); if (run !== G.run) return; }
   if (Y.phase === 'done') return closeYear();                                              // 가닥이 다 끊어졌으면 외침 없이 해를 닫는다
   G.phase = 'call'; G.call = {}; q.calls.forEach(c => { G.call[c.id] = c.many ? [] : null; });
-  const u = Y.y.u; SFX.sky(u); G.msg += ` <span class="sky"><b>${SKY[u].h}</b><i>${SKY[u].k}</i> ${SKY[u].say}.</span> 이제 외쳐.`; render();
+  const u = q.sky; if (u !== undefined) { SFX.sky(u); G.msg += ` <span class="sky"><b>${SKY[u].h}</b><i>${SKY[u].k}</i> ${SKY[u].say}.</span>`; }      // 그해 司天(主氣 판에서는 그때의 主氣)의 하늘
+  G.msg += ' 이제 외쳐.'; render();
 }
 function choose(id, i) {
   if (G.phase !== 'call') return;
   const c = G.R.Y.q.calls.find(x => x.id === id), o = c && c.opts[i]; if (!o) return;
   if (c.many) { const a = G.call[id], j = a.indexOf(o.v); if (j >= 0) a.splice(j, 1); else a.push(o.v); } else G.call[id] = o.v;
-  SFX.pick(); render();
+  SFX.pick(); render(); toOpen();
+}
+const unset = c => c.need ? G.call[c.id].length !== c.need : !c.many && G.call[c.id] === null;                 // 아직 안 고른 물음인가
+function toOpen() {                               // 칸이 넘쳐 다음 물음이 안 보이면 밀어 올린다
+  const i = G.R.Y.q.calls.findIndex(unset), g = i >= 0 && $('panel').querySelectorAll('.grp')[i]; if (g) g.scrollIntoView({ block: 'nearest' });
 }
 function shout() {
   if (G.phase !== 'call') return;
-  const Y = G.R.Y, q = Y.q, empty = q.calls.find(c => !c.many && G.call[c.id] === null);
-  if (empty) { G.msg = `<span class="bad">${empty.ask} 먼저 골라.</span>`; SFX.nudge(); return render(); }
-  const C = ML.judgeCall(G.R, G.call), right = q.calls.filter(c => C.ok[c.id]).map(c => c.key), wrong = q.calls.filter(c => !C.ok[c.id]).map(c => c.key);
-  ST.ask({ right, wrong, hint: G.peeked, q: Y.y.id + '年 외침', a: q.calls.map(c => saidText(c, C.said[c.id])).filter(Boolean).join(' · ') });
-  note([...right.map(k => [k[0], G.peeked ? 'h' : 'o']), ...wrong.map(k => [k[0], 'x'])]);
+  const Y = G.R.Y, q = Y.q, empty = q.calls.find(unset);
+  if (empty) { G.msg = `<span class="bad">${empty.need ? `${NUM[empty.need]}을 골라야 해. 지금은 ${G.call[empty.id].length}개야.` : `먼저 골라: ${empty.name}.`}</span>`; SFX.nudge(); render(); return toOpen(); }
+  const C = ML.judgeCall(G.R, G.call), told = c => c.tell && Y.aid, of = f => q.calls.filter(f).map(c => c.key), right = of(c => C.ok[c.id] && !told(c)), wrong = of(c => !C.ok[c.id]), shown = of(c => C.ok[c.id] && told(c));      // shown 귀띔에 답이 보였던 것
+  ST.ask({ right, wrong, shown, hint: G.peeked, q: q.id + ' 외침', a: q.calls.map(c => saidText(c, C.said[c.id])).filter(Boolean).join(' · ') });
+  note([...right.map(k => [k[0], G.peeked ? 'h' : 'o']), ...wrong.map(k => [k[0], 'x']), ...shown.map(k => [k[0], 'h'])]);
   closeYear();
 }
 function closeYear() {
-  const R = G.R, Y = R.Y, C = Y.call, key = 'yr/' + Y.y.id, was = ML.state(db.book[key]);
+  const R = G.R, Y = R.Y, C = Y.call, q = Y.q, r = rec(R.mode);
   ML.endYear(R);
   G.phase = 'done';
-  note([[key, Y.perfect ? 'o' : 'x']]);
-  if (Y.perfect && was < 2) G.fresh.push(Y.y.id);                                          // 이번 판에 새로 칠한 해
-  if (R.over) { db.runs++; if (R.won) db.wins++; if (R.thread > db.best) db.best = R.thread; save(); ST.end(R.won ? 'clear' : 'loss', { points: R.thread }); }
-  const names = ML.truth(Y.y);
+  if (q.tag) note([[q.tag, Y.perfect ? 'o' : 'x']]);
+  if (R.over) {
+    r.runs++; if (R.won) r.wins++; if (R.thread > r.best) r.best = R.thread;
+    if (db.lvMode === 'auto' && !Q.has('lv')) { db.lv[R.mode] = ML.adapt(R.lv, R); G.moved = db.lv[R.mode] - R.lv; }      // 맞춤: 다음 판의 단
+    save(); ST.end(R.won ? 'clear' : 'loss', { points: R.thread });
+  }
+  const names = R.mode === 'same' ? ML.truth(Y.y) : [];
   if (C && names.length) { G.links = { names, miss: names.filter(k => C.said.sm.indexOf(k) < 0) }; }
   if (!C) { G.msg = '<span class="bad">가닥이 다 끊어졌어.</span> 풀이를 읽고 결과를 봐.'; SFX.lose(); }
   else if (Y.perfect) { G.msg = `<span class="good">다 맞았어!</span> 실 +${Y.gain}자${Y.mult > 1 ? ` (이음 ×${Y.mult})` : ''}`; SFX.good(); }
@@ -2008,28 +2414,75 @@ function next() {
 // ---------- 겹쳐 뜨는 창 ----------
 function openOv(html, keys, kind) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovKind = kind || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; PD.sync(); }
 function closeOv() { $('ov').hidden = true; G.ovKeys = null; G.ovKind = ''; $('scrTitle').inert = $('scrGame').inert = false; lastT = performance.now(); PD.sync(); }
-function tableHtml() {
-  const S = D.stems, B = D.branches, th = xs => `<tr>${xs.map(x => `<th>${x}</th>`).join('')}</tr>`, td = xs => `<tr>${xs.map(x => `<td>${x}</td>`).join('')}</tr>`;
-  const run = [0, 1, 2, 3, 4].map(i => td([`${S[i].h} · ${S[i + 5].h}`, `<b class="c${S[i].d}">${EL(S[i].d).h}運</b>`])).join('');
-  const sky = D.pairs.map(p => { const b = B.find(x => x.h === p[0]); return td([`${p[0]} · ${p[1]}`, `<b class="c${QI(b.u).el}">${QI(b.u).h}</b>`, `<b class="c${QI((b.u + 3) % 6).el}">${QI((b.u + 3) % 6).h}</b>`]); }).join('');
-  const land = D.els.map((e, i) => td([`<b class="c${i}">${e.h}</b>`, B.filter(b => b.el === i && b.reg).map(b => b.h).join(' '), `<span class="out">${B.filter(b => b.el === i && !b.reg).map(b => b.h).join(' ') || '·'}</span>`])).join('');
-  const rules = D.rules.map(r => td([`<b>${r.h}</b><i>${esc(r.k)}</i>`, esc(r.rule), `${r.n}해`])).join('');
-  return `<div class="tabs3">
-    <div><h3>왼쪽 · 天干 → 大運</h3><table>${th(['天干', '大運'])}${run}</table>
+// 표. 판마다 한 장이고, 위의 단추로 다른 판의 표도 본다. 칸의 밑줄은 장부의 색: 금색 맞힌 것 · 붉은색 마지막에 틀린 것
+const trow = (xs, tag) => `<tr>${xs.map(x => { const [h, c] = Array.isArray(x) ? x : [x, '']; return `<${tag || 'td'}${c ? ` class="${c}"` : ''}>${h}</${tag || 'td'}>`; }).join('')}</tr>`, thead = xs => trow(xs, 'th');
+const tone = (...keys) => { const v = keys.map(k => ML.state(db.book[k])); return v.some(x => x === 1) ? 'k1' : v.some(x => x > 1) ? 'k2' : ''; };
+const elB = (i, t) => `<b class="c${i}">${t}</b>`, qiB = (u, two) => elB(QI(u).el, two ? QI(u).name + '<br>' + QI(u).root : QI(u).h), pairB = p => D.branches.find(b => b.h === p[0]), ST6 = ML.STEP.map(x => x[0] + '之氣'), ST5 = D.ord.map(o => o + '運');
+const TABLE = {
+  same() {
+    const S = D.stems, B = D.branches;
+    const run = [0, 1, 2, 3, 4].map(i => trow([`${S[i].h} · ${S[i + 5].h}`, [elB(S[i].d, EL(S[i].d).h + '運'), tone('un/' + S[i].h, 'un/' + S[i + 5].h)]])).join('');
+    const sky = D.pairs.map(p => { const b = pairB(p); return trow([`${p[0]} · ${p[1]}`, [qiB(b.u), tone('qi/' + p[0], 'qi/' + p[1])], qiB((b.u + 3) % 6)]); }).join('');
+    const land = D.els.map((e, i) => trow([elB(i, e.h), B.filter(b => b.el === i && b.reg).map(b => b.h).join(' '), `<span class="out">${B.filter(b => b.el === i && !b.reg).map(b => b.h).join(' ') || '·'}</span>`])).join('');
+    const rules = D.rules.map(r => trow([`<b>${r.h}</b><i>${esc(r.k)}</i>`, esc(r.rule), `${r.n}해`])).join('');
+    return `<div class="tabs3">
+    <div><h3>왼쪽 · 天干 → 大運</h3><table>${thead(['天干', '大運'])}${run}</table>
       <p>陽干 ${S.filter(s => s.yang).map(s => s.h).join(' ')} → <b>太過</b><br>陰干 ${S.filter(s => !s.yang).map(s => s.h).join(' ')} → <b>不及</b></p></div>
-    <div><h3>가운데 · 歲支의 오행</h3><table>${th(['오행', '正位', '正位 아님'])}${land}</table>
+    <div><h3>가운데 · 歲支의 오행</h3><table>${thead(['오행', '正位', '正位 아님'])}${land}</table>
       <p>寅 申 巳 亥는 오행이 같아도 歲會가 안 돼.</p></div>
-    <div><h3>오른쪽 · 地支 → 司天 · 在泉</h3><table>${th(['地支', '司天', '在泉'])}${sky}</table>
+    <div><h3>오른쪽 · 地支 → 司天 · 在泉</h3><table>${thead(['地支', '司天', '在泉'])}${sky}</table>
       <p>물레에서 司天과 在泉은 늘 마주 봐.</p></div>
-    <div class="wide"><h3>運氣同化</h3><table>${th(['이름', '판정 기준', '60갑자 가운데'])}${rules}</table></div></div>
+    <div class="wide"><h3>運氣同化</h3><table>${thead(['이름', '판정 기준', '60갑자 가운데'])}${rules}</table></div></div>
     <p class="fine">읽는 법: 대운 = 大運 · 사천 = 司天 · 재천 = 在泉 · 세지 = 歲支(그해의 地支) · 정위 = 正位. 왼쪽 물레를 세우고 위에서 시계 방향으로 읽으면 그해 客運이야(初運이 大運). 오른쪽 물레는 司天이 아래를, 在泉이 위를 보고 선 것으로 쳐서 그렸어. 그래서 司天의 왼쪽인 四之氣가 그림에서는 오른쪽에 와.</p>`;
+  },
+  yun() {
+    const S = D.stems, by = t => S.filter((x, i) => ML.taiHost({ d: x.d, yang: x.yang }, 0) === t).map(x => x.h), line = t => [0, 1, 2, 3, 4].map(p => elB(p, ((t ^ (p & 1)) ? '太' : '少') + ML.YIN[p][0]));
+    return `<div class="tabs1"><div><h3>主運 · 해마다 같음</h3><table>${thead([''].concat(ST5))}${trow(['主運'].concat(D.els.map((e, i) => [elB(i, `${e.h} ${ML.YIN[i][0]}`), tone('yz/' + D.ord[i])])))}${trow(['드는 날'].concat(ML.JIEDAY.map(x => `<small>${x}</small>`)))}</table></div>
+    <div><h3>客運 · 그해 大運에서 시작해 相生 차례로</h3><table>${thead(['天干'].concat(ST5))}${[0, 1, 2, 3, 4].map(i => trow([`${S[i].h} · ${S[i + 5].h}`].concat([0, 1, 2, 3, 4].map(n => { const p = (S[i].d + n) % 5; return [elB(p, `${EL(p).h} ${ML.YIN[p][0]}`), (n ? '' : 'gold ') + tone('yk/' + S[i].h + D.ord[n], 'yk/' + S[i + 5].h + D.ord[n])]; })))).join('')}</table></div>
+    <div><h3>主運의 太少</h3><table>${thead(['天干'].concat(ST5))}${[1, 0].map(t => trow([by(t).join(' ')].concat(line(t)))).join('')}</table>
+      <p>大運과 같은 자리에 大運의 太少(陽干은 太, 陰干은 少)를 놓고 앞뒤로 번갈아 가. 그러면 이 두 줄 가운데 하나가 돼.</p>
+      <p>客運의 太少는 大運에서 시작해 번갈아 가. 羽에서 角으로 넘어간 뒤는 교재에 두 가지로 적혀 있어서 묻지 않아.</p></div></div>`;
+  },
+  seat() {
+    return `<div class="tabs1"><div><h3>해마다 여섯 걸음의 客氣</h3><table class="six6">${thead([''].concat(ST6))}${thead(['地支'].concat(ML.SEAT.map((x, i) => [x[0] + (x[1] ? '<br>' + x[1] : ''), i === 2 ? 'gold' : ''])))}${D.pairs.map(p => { const u = pairB(p).u; return trow([`${p[0]} · ${p[1]}`].concat(ML.STEP.map((x, i) => [qiB(ML.guest(u, i), true), (i === 2 ? 'gold ' : '') + tone('gq/' + p[0] + x[0], 'gq/' + p[1] + x[0], 'gr/' + x[0] + QI(ML.guest(u, i)).h)]))); }).join('')}</table></div>
+    <p>客氣의 차례(厥陰風木 · 少陰君火 · 太陰濕土 · 少陽相火 · 陽明燥金 · 太陽寒水)를 그해 <b>司天이 三之氣</b>에 오게 놓으면 다 나와. <b>在泉은 終之氣</b>야.</p>
+    <p>司天과 在泉은 마주 보고 서서 저마다 제 왼쪽과 오른쪽을 세. 그래서 司天의 左間은 四之氣, 右間은 二之氣, 在泉의 左間은 初之氣, 右間은 五之氣야.</p></div>`;
+  },
+  host() {
+    return `<div class="tabs1"><div><h3>主氣 · 해마다 같음</h3><table>${thead(['', '主氣', '절기 넷(大寒부터)', '下承之氣'])}${ML.HOST.map((h, i) => trow([ST6[i], qiB(h), `<span class="jie">${ML.JIE.slice(i * 4, i * 4 + 4).map(j => `<span class="${tone('jq/' + j[0])}">${j[0]}<i>${j[1]}</i></span>`).join('')}</span>`, [`<b>${ML.UNDER[i][0]}</b>`, tone('uc/' + QI(h).h)]])).join('')}</table></div>
+    <p>主氣는 相生 차례(木 火 火 土 金 水)라서 <b>少陽相火가 太陰濕土보다 앞</b>이야. 客氣의 차례와는 여기가 달라.</p>
+    <p>下承之氣는 그 기운이 지나칠 때 뒤에서 눌러 주는 기운이야. 君火만 陰精이고 나머지는 저를 克하는 오행이야.</p></div>`;
+  },
+  meet() {
+    const fire = (step, g) => `${D.pairs.find(p => ML.guest(pairB(p).u, step) === g)}年 ${ST6[step]}`;      // 그 걸음의 客氣가 g 인 해
+    return `<div class="tabs1"><div><h3>해마다 여섯 걸음의 客主加臨</h3><table class="six6">${thead(['地支'].concat(ST6))}${trow(['主氣'].concat(ML.HOST.map(h => qiB(h, true))))}${D.pairs.map(p => { const u = pairB(p).u; return trow([`${p[0]} · ${p[1]}`].concat(ML.STEP.map((x, i) => { const g = ML.guest(u, i), c = ML.clash(D, g, ML.HOST[i]); return [`${qiB(g, true)}<em class="m-${c.r}">${ML.SN[c.r][0]}</em>`, tone('gj/' + p + x[0])]; }))); }).join('')}</table></div>
+    <p><b>順</b> 客氣가 主氣를 生하거나(客生主) 克할 때(客克主). <b>逆</b> 主氣가 客氣를 生하거나(主生客) 克할 때(主克客). <b>同氣</b> 둘이 같은 기운일 때.</p>
+    <p>둘 다 불이면 君火가 相火 위에 올 때(${fire(2, 1)})는 順, 相火가 君火 위에 올 때(${fire(1, 3)})는 逆이야.</p></div>`;
+  },
+  name() {
+    const cnt = v => { const l = D.years.filter(y => ML.lin(D, y) === v); return [`${l.filter(y => ML.state(db.book['xl/' + y.id]) > 1).length} / ${l.length}`, tone(...l.map(y => 'xl/' + y.id))]; }, sg = (d, i) => tone(...D.years.filter(y => y.d === d && ML.ji3(D, y) === i).map(y => 'sg/' + y.id)), py = f => D.years.filter(y => y.id !== '丁卯' && ML.ping(D, y) && f(y)).map(y => y.id).join(' ');
+    return `<div class="tabs2"><div><h3>運氣相臨 · 司天(氣)과 大運(運)</h3><table>${thead(['사이', '이름', '맞힌 해'])}${['shun', 'xing', 'ni', 'buhe', 'fu'].map(v => trow([ML.XL[v][2], `<b>${ML.XL[v][0]}</b><i>${ML.XL[v][1]}</i>`, cnt(v)])).join('')}</table></div>
+    <div><h3>五運三氣의 이름</h3><table>${thead(['', '平氣', '不及', '太過'])}${D.els.map((e, i) => trow([elB(i, e.h)].concat(ML.JI3[i].map((x, v) => [`<b>${x[0]}</b><i>${x[1]}</i>`, sg(i, v)])))).join('')}</table></div>
+    <div class="wide"><h3>平氣가 되는 해</h3><p><b>太過인데 司天이 大運을 克함(被抑)</b><br>${py(y => y.yang)}</p><p><b>不及인데 司天이나 歲支가 大運과 같은 오행(得助)</b><br>${py(y => !y.yang)}</p>
+      <p>太過한 해는 눌려야, 不及한 해는 도움을 받아야 平氣가 돼. 丁卯年은 책마다 달라서 묻지 않아.</p></div></div>`;
+  },
+  whole() {
+    return `<div class="tabs1"><div><h3>절기 → 몇째 氣 · 몇째 運</h3><table>${thead(['', '主氣', '절기와 그날의 運'])}${ML.HOST.map((h, i) => trow([ST6[i], qiB(h), `<span class="jie">${ML.JIE.slice(i * 4, i * 4 + 4).map((j, k) => { const r = ML.JIEYUN[i * 4 + k]; return `<span class="${tone('jy/' + j[0])}">${j[0]}<i>${r < 0 ? '안 물음' : ST5[r]}</i></span>`; }).join('')}</span>`])).join('')}</table></div>
+    <div><h3>運이 드는 날과 主運</h3><table>${thead(ST5)}${trow(D.els.map((e, i) => elB(i, `${e.h} ${ML.YIN[i][0]}`)))}${trow(ML.JIEDAY.map(x => `<small>${x}</small>`))}</table></div>
+    <ol><li>天干으로 <b>大運</b>. 客運은 거기서 시작해 그날의 運까지 세어 가.</li><li>地支로 <b>司天</b>. 그것을 三之氣에 놓고 그날의 氣까지 세면 <b>客氣</b>야.</li><li>主運과 主氣는 해마다 같으니 절기만 보면 돼.</li><li>客氣가 主氣를 生하거나 克하면 順, 거꾸로면 逆.</li></ol>
+    <p>運이 바뀌는 날은 책마다 며칠씩 달라. 處暑는 책마다 답이 갈려서 묻지 않아.</p></div>`;
+  }
+};
+function openTable(tab, txt) {
+  const note = G.R && G.phase === 'spin' ? '표를 보는 동안 물레와 시간은 멈춰 있어.' : '금색 밑줄은 맞힌 것, 붉은 밑줄은 마지막에 틀린 것이야.';
+  G.tab = [tab, txt];
+  openOv(`<h2>표 · <span class="em">${txt || '운기 한눈에'}</span></h2><div class="chips">${ML.ORDER.map(m => `<button class="chip${m === tab ? ' on' : ''}" data-tab="${m}" aria-pressed="${m === tab}">${ML.MODES[m].name}</button>`).join('')}</div>${TABLE[tab]()}
+    <div class="next"><span class="fine">${note}</span><button class="big" data-act="close">닫기<kbd>Enter</kbd></button></div>`, { Enter: closeOv, Escape: closeOv, KeyH: closeOv }, 'table');
 }
 function ovTable() {
-  const R = G.R, on = R && R.Y && !R.Y.closed;
-  let txt = '';
-  if (on) { G.peeked = true; ST.hint('표'); const p = ML.peek(R); txt = p.free ? '첫 해라 거저야.' : '표를 봤으니 이번 해에는 덤(빠르기 · 이음 곱)이 없어.'; render(); }
-  openOv(`<h2>표 · <span class="em">${on ? txt : '운기 한눈에'}</span></h2>${tableHtml()}
-    <div class="next"><span class="fine">${on && G.phase === 'spin' ? '표를 보는 동안 물레와 시간은 멈춰 있어.' : ''}</span><button class="big" data-act="close">닫기<kbd>Enter</kbd></button></div>`, { Enter: closeOv, Escape: closeOv, KeyH: closeOv }, 'table');
+  const R = G.R, on = R && R.Y && !R.Y.closed; let txt = '';
+  if (on) { G.peeked = true; ST.hint('표'); const p = ML.peek(R), u = unit(); txt = p.free ? `첫 ${u}라 거저야.`.replace('물음라', '물음이라') : `표를 봤으니 이번 ${u}에는 덤(빠르기 · 이음 곱)이 없어.`; render(); }
+  openTable(R ? R.mode : db.mode, txt);
 }
 // 60갑자 표: 도움 없이 통째로 다 맞힌 해에 색이 찬다. 해를 누르면 풀이가 나온다
 const painted = () => D.years.filter(y => ML.state(db.book['yr/' + y.id]) >= 2).length;
@@ -2047,44 +2500,87 @@ function ovSixty(sel) {
     <div class="next"><span></span><button class="big" data-act="close">닫기<kbd>Enter</kbd></button></div>`, { Enter: closeOv, Escape: closeOv }, 'sixty');
   $('ovBody').scrollTop = keep;
 }
+// 놀이법. 판마다 [작은 제목, 줄들]
+const HOW = {
+  same: ['세우고, 견주고, 외친다', () => ['해 이름(干支)이 뜨면 물레 셋이 돌아. 맞는 칸이 <b>위 바늘</b> 밑에 왔을 때 눌러 세워.',
+    '<b>왼쪽</b>은 天干을 보고 그해 <b>大運</b>에, <b>가운데</b>는 地支를 보고 그 글자의 <b>오행</b>에, <b>오른쪽</b>은 地支를 보고 그해 <b>司天</b>에. 司天을 맞추면 <b>在泉</b>은 저절로 아래 바늘에 와.',
+    `다 섰으면 <b>빛깔을 견줘</b>. 왼쪽과 같은 빛깔이 어디에 섰느냐로 이름이 붙어.
+      <span class="rules">${RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('')}<span class="rule"><b>太乙天符</b> 天符와 歲會가 함께</span></span>`,
+    '寅 申 巳 亥는 <b>正位</b>가 아니라서, 왼쪽과 가운데가 같은 빛깔이어도 歲會가 아니야.',
+    '太過인지 不及인지 고르고, 맞는 이름을 모두 골라 <b>외쳐</b>. 아무 이름도 안 서면 고르지 않고 외쳐.',
+    '다섯째 해부터는 구름이 껴서 아래쪽만 보이는 해도 있어. 어디까지 맞혔는지는 처음 화면의 <b>60갑자</b>에 색으로 남아.']],
+  yun: ['세우고, 太少를 외친다', () => ['해와 <b>몇째 運</b>이 뜨면 물레 둘이 돌아. 왼쪽은 <b>主運</b>, 오른쪽은 <b>客運</b>이야. 그 運의 오행이 위 바늘 밑에 왔을 때 눌러 세워.',
+    '<b>主運</b>은 해마다 같아. 木(角)에서 시작해 火 土 金 水로 가.',
+    '<b>客運</b>은 그해 <b>大運</b>에서 시작해. 天干으로 大運을 알아내고, 거기서 몇째 運까지 세어 가.',
+    '다 섰으면 그 소리가 <b>太</b>인지 <b>少</b>인지 외쳐. 主運은 大運과 같은 자리에 大運의 太少(陽干은 太, 陰干은 少)를 놓고 앞뒤로 번갈아 가. 客運은 大運에서 시작해 번갈아 가.']],
+  seat: ['司天을 세우고, 자리를 센다', () => ['해와 <b>자리</b>(在泉의 左間, 二之氣 …)가 뜨면 왼쪽 물레를 그해 <b>司天</b>에, 오른쪽 물레를 그 자리의 <b>客氣</b>에 세워.',
+    '司天은 <b>三之氣</b>, 在泉은 <b>終之氣</b>야. 客氣의 차례를 司天이 三之氣에 오게 놓고 물은 자리까지 세면 돼.',
+    '司天의 左間은 四之氣, 右間은 二之氣. 在泉의 左間은 初之氣, 右間은 五之氣. 마주 보고 서서 저마다 제 왼쪽과 오른쪽을 세는 거야.',
+    '다 섰으면 그 자리가 <b>몇째 氣</b>인지(또는 자리의 이름을) 외쳐.',
+    '가끔은 거꾸로 물어. 「在泉의 右間이 太陽寒水인 해」면 司天을 알아내고, 그 地支를 세워.']],
+  host: ['해가 主氣의 고리를 돈다', () => ['<b>主氣</b>는 해마다 같아. 그래서 고리는 서 있고 <b>해</b>가 시계 방향으로 돌아.',
+    '절기가 뜨면 그 무렵의 主氣 자리에 해가 왔을 때 눌러. <b>大寒</b>부터 네 절기씩 初之氣, 二之氣 … 終之氣야.',
+    '세웠으면 그 절기가 <b>몇째 氣</b>인지, 그 主氣의 <b>下承之氣</b>가 무엇인지 외쳐.',
+    '거꾸로 「四之氣」처럼 몇째 氣가 뜨면 主氣를 세우고 그때의 <b>절기 넷</b>을 골라.']],
+  meet: ['主氣의 고리 안에서 客氣가 돈다', () => ['바깥 고리는 <b>主氣</b>, 안쪽 물레는 <b>客氣</b>야. 그해 <b>司天</b>이 위 바늘 밑에 왔을 때 눌러 세우면 여섯 자리의 客氣가 한꺼번에 놓여.',
+    '금색으로 두른 자리가 물은 자리야. 거기서 안쪽 客과 바깥 主를 견줘.',
+    '客이 主를 生하거나 克하면 <b>順</b>, 主가 客을 生하거나 克하면 <b>逆</b>, 같은 기운이면 <b>同氣</b>.',
+    '둘 다 불일 때는 君火가 相火 위에 오면 順, 相火가 君火 위에 오면 逆이야.']],
+  name: ['두 물레의 사이를 외친다', () => ['왼쪽은 天干을 보고 <b>大運</b>에, 오른쪽은 地支를 보고 <b>司天</b>에 세워.',
+    '司天이 氣, 大運이 運이야. 氣生運이면 <b>順化</b>, 氣克運이면 <b>天刑</b>, 運生氣면 <b>小逆</b>, 運克氣면 <b>不和</b>, 같으면 <b>天符</b>.',
+    '이어서 그해가 平氣인지 太過인지 不及인지 따져 <b>五運三氣의 이름</b>(備化 · 卑監 · 敦阜 …)을 골라.',
+    '太過인데 司天이 大運을 克하면 눌려서 平氣, 不及인데 司天이나 歲支가 大運과 같은 오행이면 도움을 받아 平氣야.']],
+  whole: ['해와 절기만 보고 여섯 가지', () => ['「庚辰年 淸明」처럼 해와 절기가 뜨면 물레 셋을 <b>大運</b>, 그날의 <b>客運</b>, 그날의 <b>客氣</b>에 세워.',
+    '절기를 보고 그날이 <b>몇째 運</b>이고 <b>몇째 氣</b>인지부터 따져. 客運은 大運에서, 客氣는 司天(三之氣)에서 세어 가.',
+    '다 섰으면 그날의 <b>主運</b>과 <b>主氣</b>, 客主加臨이 <b>順</b>인지 <b>逆</b>인지 외쳐.',
+    '한 판은 여섯 해야. 다른 판을 먼저 익히고 오면 쉬워.']]
+};
 function ovHow(first) {
-  const go = first ? startRun : closeOv;
-  openOv(`<h2>놀이법 · <span class="em">세우고, 견주고, 외친다</span></h2>
-    <ol><li>해 이름(干支)이 뜨면 물레 셋이 돌아. 맞는 칸이 <b>위 바늘</b> 밑에 왔을 때 눌러 세워.</li>
-    <li><b>왼쪽</b>은 天干을 보고 그해 <b>大運</b>에, <b>가운데</b>는 地支를 보고 그 글자의 <b>오행</b>에, <b>오른쪽</b>은 地支를 보고 그해 <b>司天</b>에. 司天을 맞추면 <b>在泉</b>은 저절로 아래 바늘에 와.</li>
-    <li>다 섰으면 <b>빛깔을 견줘</b>. 왼쪽과 같은 빛깔이 어디에 섰느냐로 이름이 붙어.
-      <span class="rules">${RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('')}<span class="rule"><b>太乙天符</b> 天符와 歲會가 함께</span></span></li>
-    <li>寅 申 巳 亥는 <b>正位</b>가 아니라서, 왼쪽과 가운데가 같은 빛깔이어도 歲會가 아니야.</li>
-    <li>太過인지 不及인지 고르고, 맞는 이름을 모두 골라 <b>외쳐</b>. 아무 이름도 안 서면 고르지 않고 외쳐.</li>
-    <li>물레를 하나라도 틀리게 세우거나 시간이 다 되면 <b>실 가닥</b>이 하나 끊어져. 네 가닥이 다 끊어지면 끝이야. 다 맞힌 해가 이어지면 실에 곱이 붙어(×3까지).</li>
-    <li>해가 갈수록 물레가 빨라지고, 다섯째 해부터는 구름이 껴서 아래쪽만 보이는 해도 있어. 막히면 <b>표</b>를 봐. 대신 그해에는 덤이 없어.</li>
-    <li>틀린 해와 아직 안 나온 해는 자주, 맞힌 해는 드물게 나와. 어디까지 맞혔는지는 처음 화면의 <b>60갑자</b>에 색으로 남아.</li></ol>
-    <p>물레가 한 칸 도는 것은 한 해가 가는 것과 같아. 大運도 司天도 해마다 이 방향으로 한 칸씩 옮겨 가. 오른쪽 물레가 서면 그해 司天의 하늘(風 熱 濕 火 燥 寒)이 소리와 떨림으로 와.</p>
+  const mode = G.R ? G.R.mode : db.mode, M = ML.MODES[mode], u = M.unit || '해', go = first ? startRun : closeOv;
+  openOv(`<h2>${M.name} · <span class="em">${HOW[mode][0]}</span></h2>
+    <ol>${HOW[mode][1]().map(x => `<li>${x}</li>`).join('')}
+    <li>물레를 하나라도 틀리게 세우거나 시간이 다 되면 <b>실 가닥</b>이 하나 끊어져. 가닥이 다 끊어지면 끝이야. 다 맞힌 ${u}${ML.josa(u, '이')} 이어지면 실에 곱이 붙어(×3까지).</li>
+    <li>막히면 <b>표</b>를 봐. 대신 그 ${u}에는 덤이 없어. 틀린 것과 아직 안 나온 것은 자주, 맞힌 것은 드물게 나와.</li>
+    <li><b>쉬움</b>은 느리고 귀띔이 늘 보여. <b>보통</b>은 첫 ${u}에만 귀띔이 보이고, <b>어려움</b>은 빠르고 귀띔이 없어. <b>맞춤</b>으로 두면 잘 맞힐 때 오르고 많이 틀릴 때 내려가.</li></ol>
+    ${mode === 'same' ? '<p>물레가 한 칸 도는 것은 한 해가 가는 것과 같아. 大運도 司天도 해마다 이 방향으로 한 칸씩 옮겨 가. 오른쪽 물레가 서면 그해 司天의 하늘(風 熱 濕 火 燥 寒)이 소리와 떨림으로 와.</p>' : ''}
     <div class="next"><span></span><button class="big" data-act="${first ? 'go' : 'close'}">${first ? '시작' : '알았어'}<kbd>Enter</kbd></button></div>`, { Enter: go, Escape: closeOv }, 'how');
 }
 function ovEnd() {
-  const R = G.R, L = R.log, slips = [], calls = L.filter(x => x.call);
+  const R = G.R, L = R.log, r = rec(R.mode), slips = [], calls = L.filter(x => x.call), u = unit(), its = ML.josa(u, '을'), [got, all] = ML.progress(D, R.mode, db.book), fresh = got - G.was;
   L.forEach(x => {
-    const y = x.q.y, li = t => slips.push(`<b>${y.id}</b>${esc(y.k)} · ${t}`);
-    x.q.wheels.forEach(w => { if (!x.wheels.ok[w.slot]) li(`${w.name} <b>${esc(cellName(w, w.want).h)}</b> <u>${esc(cellName(w, x.wheels.at[w.slot]).h)}에 세움</u>`); });
-    if (x.call) x.q.calls.forEach(c => { if (x.call.ok[c.id]) return; const s = saidText(c, x.call.said[c.id]); li(`<b>${esc(c.text)}</b> <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`); });
+    const li = t => slips.push(`<b>${x.q.id}</b> · ${t}`);
+    x.q.wheels.forEach(w => { if (!x.wheels.ok[w.slot]) li(`${w.name} <b>${esc(cellText(cellName(w, w.want)))}</b> <u>${esc(cellName(w, x.wheels.at[w.slot]).h)}에 세움</u>`); });
+    if (x.call) x.q.calls.forEach(c => { if (x.call.ok[c.id]) return; const s = saidText(c, x.call.said[c.id]); li(`${R.mode === 'same' ? '' : (c.short || c.name) + ' '}<b>${esc(c.text)}</b> <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`); });
   });
-  const head = R.won ? `열 해를 다 자았어 · <span class="em">실 ${R.thread}자</span>` : `가닥이 다 끊어졌어 · <span class="em">${L.length}번째 해에서 멈춤</span>`;
+  const head = R.won ? `${NUM[R.n]} ${u}${its} 다 자았어 · <span class="em">실 ${R.thread}자</span>` : `가닥이 다 끊어졌어 · <span class="em">${L.length}번째 ${u}에서 멈춤</span>`;
   (R.won ? SFX.win : SFX.lose)();
   openOv(`<h2>${head}</h2>
-    <div class="sumrow"><div><b>${R.thread}자</b>자은 실${R.thread >= db.best && R.thread > 0 ? ' · 최고' : ''}</div><div><b>${L.filter(x => x.wheels.all).length} / ${L.length}</b>물레를 다 맞게 세운 해</div><div><b>${calls.filter(x => x.call.all).length} / ${calls.length}</b>외침을 다 맞힌 해</div><div><b>${painted()} / 60</b>맞힌 해${G.fresh.length ? ` · 새로 ${G.fresh.length}` : ''}</div></div>
+    <div class="sumrow"><div><b>${R.thread}자</b>자은 실${R.thread >= r.best && R.thread > 0 ? ' · 최고' : ''}</div><div><b>${L.filter(x => x.wheels.all).length} / ${L.length}</b>물레를 다 맞게 세운 ${u}</div><div><b>${calls.filter(x => x.call.all).length} / ${calls.length}</b>외침을 다 맞힌 ${u}</div><div><b>${got} / ${all}</b>${R.mode === 'same' ? '맞힌 해' : '맞힌 것'}${fresh > 0 ? ` · 새로 ${fresh}` : ''}</div></div>
+    ${G.moved ? `<p class="moved">맞춤 난이도가 <b>${lvName(R.lv + G.moved)}</b>으로 ${G.moved > 0 ? '올랐어' : '내려갔어'}. 다음 판부터야.</p>` : ''}
     ${slips.length ? `<h3>이번에 틀린 대목 <span class="fine">굵은 글씨가 맞는 답</span></h3><ul class="slips">${slips.map(s => `<li>${s}</li>`).join('')}</ul>` : '<p>틀린 대목이 없어.</p>'}
-    <div class="next"><span class="row"><button class="pill" data-act="title">처음으로</button><button class="pill" data-act="sixty">60갑자</button></span><button class="big" data-act="again">다시 열 해<kbd>Enter</kbd></button></div>`, { Enter: startRun }, 'end');
+    <div class="next"><span class="row"><button class="pill" data-act="title">처음으로</button>${R.mode === 'same' ? '<button class="pill" data-act="sixty">60갑자</button>' : '<button class="pill" data-act="study">표</button>'}</span><button class="big" data-act="again">다시 ${NUM[R.n]} ${u}<kbd>Enter</kbd></button></div>`, { Enter: startRun }, 'end');
 }
-function title() {
-  ST.end('quit');                                          // 열 해를 다 가기 전에 나오면 그만둔 판으로 남는다
-  G.run++; G.R = null; G.phase = ''; G.links = null; closeOv();
-  if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  $('scrGame').hidden = true; $('scrTitle').hidden = false;
+// 처음 화면: 판을 고르고(카드), 난이도를 고르고, 돌린다
+function pickMode(m) {
+  if (m === db.mode) return $('scrTitle').querySelector('[data-act="start"]').click();      // 고른 판을 한 번 더 누르면 시작
+  db.mode = m; save(); SFX.pick(); showTitle();
+}
+function showTitle() {
+  const m = db.mode, M = ML.MODES[m], r = rec(m), u = M.unit || '해', n = M.years || ML.RULE.years;
+  $('modes').innerHTML = ML.ORDER.map((id, i) => { const [a, b] = ML.progress(D, id, db.book); return `<button class="mode${id === m ? ' on' : ''}" data-mode="${id}" aria-pressed="${id === m}"><b>${ML.MODES[id].name}</b><span>${ML.MODES[id].sub}</span><i class="pg"><u style="width:${(a / b * 100).toFixed(1)}%"></u></i><em>${a} / ${b}</em><kbd>${i + 1}</kbd></button>`; }).join('');
+  $('line').innerHTML = M.line;
+  $('lvRow').innerHTML = ['auto', 1, 2, 3].map(v => `<button class="pill lv${String(db.lvMode) === String(v) ? ' on' : ''}" data-lv="${v}" aria-pressed="${String(db.lvMode) === String(v)}">${v === 'auto' ? `맞춤<i>${lvName(autoLv(m))}</i>` : lvName(v)}</button>`).join('');
   $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   $('btnSixty').textContent = `60갑자 ${painted()} / 60`;
-  $('best').textContent = db.runs ? `${db.runs}판 해서 ${db.wins}판을 열 해까지 감 · 가장 긴 실 ${db.best}자` : '기록은 이 브라우저에만 남아.';
-  PD.note(); PD.sync();
+  $('best').textContent = r.runs ? `${r.runs}판 해서 ${r.wins}판을 ${NUM[n]} ${u}까지 감 · 가장 긴 실 ${r.best}자` : '기록은 이 브라우저에만 남아.';
+  PD.sync();
+}
+function title() {
+  ST.end('quit');                                          // 끝까지 가기 전에 나오면 그만둔 판으로 남는다
+  G.run++; G.R = null; G.phase = ''; G.links = null; closeOv();
+  if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = '';
+  showTitle(); PD.note(); PD.sync();
 }
 
 // ---------- 입력 ----------
@@ -2101,14 +2597,18 @@ document.addEventListener('click', e => {
     const w = t.closest('[data-w]'); if (w) { auInit(); return stopWheel(w.dataset.w); }
     const o = t.closest('[data-pick]'); if (o) { auInit(); const [id, i] = o.dataset.pick.split(':'); return choose(id, +i); }
   }
+  const md = t.closest('button[data-mode]'); if (md) { auInit(); return pickMode(md.dataset.mode); }
+  const lv = t.closest('button[data-lv]'); if (lv) { auInit(); db.lvMode = lv.dataset.lv === 'auto' ? 'auto' : +lv.dataset.lv; save(); SFX.pick(); return showTitle(); }
+  const tb = t.closest('button[data-tab]'); if (tb) { auInit(); SFX.page(); return openTable(tb.dataset.tab, G.tab[1]); }
   const yr = t.closest('button[data-yr]'); if (yr) { auInit(); SFX.page(); return ovSixty(+yr.dataset.yr); }
   const b = t.closest('[data-act]'); if (!b) return;
   auInit();
   const a = b.dataset.act;
-  if (a === 'start') { if (!db.seen || !db.seen3) ovHow(true); else startRun(); }
+  if (a === 'start') { if (!sawHow(db.mode)) ovHow(true); else startRun(); }
   else if (a === 'go' || a === 'again') startRun();
   else if (a === 'how') ovHow(false);
   else if (a === 'sixty') { if (G.R) title(); SFX.page(); ovSixty(); }                      // 결과 창에서 열면 처음 화면으로 나온 뒤에 연다
+  else if (a === 'study') { if (G.R) title(); SFX.page(); ovTable(); }
   else if (a === 'close') closeOv();
   else if (a === 'sound') { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) { JU.unlock(); JU.play('wood'); } $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; }
   else if (a === 'buzz') { db.buzz = !db.buzz; JU.still = !db.buzz; save(); $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; JU.feel('press'); }
@@ -2124,12 +2624,17 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Tab') { tabbed = true; return; }
   if (tabbed && (e.code === 'Enter' || e.code === 'Space') && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
   if (!$('ov').hidden) { const f = G.ovKeys && G.ovKeys[e.code]; if (f) { e.preventDefault(); auInit(); f(); } return; }
-  if (!G.R) { if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); } return; }
   const k = e.code.replace(/^Key|^Digit|^Numpad/, '');
+  if (!G.R) {                                                        // 처음 화면: 숫자로 판을 고르고 Enter 로 시작 · H 표
+    if (k === 'Enter') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); }
+    else if (k === 'H') { e.preventDefault(); auInit(); SFX.page(); ovTable(); }
+    else if (ML.ORDER[k - 1] && ML.ORDER[k - 1] !== db.mode) { e.preventDefault(); auInit(); pickMode(ML.ORDER[k - 1]); }
+    return;
+  }
   if (e.repeat) return;                                              // 누르고 있다고 물레가 잇달아 서지 않게
   if (k === 'H') { e.preventDefault(); auInit(); SFX.page(); return ovTable(); }
   if (G.phase === 'spin') {
-    const slot = k === 'F' ? 'A' : k === 'J' ? 'B' : k === 'Space' ? 'C' : ''; if (!slot) return;
+    const slot = only(k === 'F' ? 'A' : k === 'J' ? 'B' : k === 'Space' ? (W.C.kind ? 'C' : live().find(x => W[x].on)) : ''); if (!slot || !W[slot].kind) return;      // 가운데 물레가 없는 판의 Space 는 남은 물레를 왼쪽부터
     e.preventDefault(); auInit(); return stopWheel(slot);
   }
   if (G.phase === 'call') {
@@ -2150,14 +2655,14 @@ function padNote(st) {
   else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 세우기 <b>ZL</b>(L) 왼쪽 · <b>A</b> 가운데 · <b>ZR</b>(R) 오른쪽 · 방향 단추나 스틱으로 옮기고 <b>A</b> 고르기 · <b>X</b> 외치기 · <b>B</b> 창 닫기 · <b>+</b> 표 · <b>−</b> 놀이법. 칸이 바늘을 지날 때마다 왼쪽 물레는 왼손에, 오른쪽 물레는 오른손에, 가운데는 두 손에 톡 하고 와. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A 야.`;
 }
 const inGame = () => !!(G.R && $('ov').hidden && !$('scrGame').hidden);
-const padStop = k => { if (inGame() && G.phase === 'spin') stopWheel(k); };
+const padStop = k => { if (inGame() && G.phase === 'spin') stopWheel(only(k)); };
 const firstOn = () => ['C', 'A', 'B'].find(k => W[k].kind && W[k].on);
 PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.R ? $('scrGame') : $('scrTitle'),
   ctx: () => !$('ov').hidden ? 'o' + G.ovKind : !G.R ? 't' : G.phase + (G.phase === 'spin' ? live().filter(k => W[k].on).join('') : '') + (G.R.Y ? G.R.Y.n : ''),
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.act === 'start') || null
     : G.phase === 'spin' ? ls.find(e => e.dataset.w === firstOn()) || null : G.phase === 'call' ? ls.find(e => e.dataset.pick) || null : ls.find(e => e.classList.contains('big')) || null,
-  key: el => { const d = el.dataset; return d.w ? 'w' + d.w : d.pick ? 'p' + d.pick : d.yr ? 'y' + d.yr : d.act ? 'a' + d.act : ''; },
+  key: el => { const d = el.dataset; return d.w ? 'w' + d.w : d.pick ? 'p' + d.pick : d.yr ? 'y' + d.yr : d.mode ? 'm' + d.mode : d.lv ? 'l' + d.lv : d.tab ? 't' + d.tab : d.act ? 'a' + d.act : ''; },
   zone: el => el.closest('#hud') ? 'hud' : '',
   wrap: el => el.classList.contains('opt'),
   scroll: () => !$('ov').hidden ? $('ovBody') : null,
@@ -2182,7 +2687,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 window.__ml = {                                                       // 검사용 창구
-  G, W, ML, D, SFX, live, layout, db: () => db, top: k => ML.top(W[k].th, W[k].n),
+  G, W, ML, D, SFX, live, layout, lvOf, db: () => db, pickMode: m => { db.mode = m; showTitle(); }, start: startYear, top: k => ML.top(W[k].th, W[k].n),
   stopAt: (k, i) => { const w = W[k]; w.ease = null; w.th = ML.angleAt(w.th, i, w.n); stopWheel(k); },
   timeUp: () => timeUp(), hold: v => { G.hold = !!v; }
 };
