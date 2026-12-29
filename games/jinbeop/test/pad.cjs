@@ -69,7 +69,7 @@ async function run(browser, kind, id, night, dan) {
   const tip = await page.evaluate(() => window.JINBEOP.G.tip), home = tip ? (tip.g > 0 ? 'j' : 's') + tip.r : 'j0'; ok(await cur() === home && !!tip === (night === 'yin'), P('첫 줄의 정격을 짚고 있다(첫 밤에는 짚어 준 처방)')); await reach('판'); ok((await page.$$eval('kbd.padonly', e => e.filter(k => k.offsetParent).length)) > 0 && (await page.$$eval('kbd.keyonly', e => e.filter(k => k.offsetParent).length)) === 0, P('컨트롤러가 잡히면 글쇠 표시가 단추 표시로 바뀐다'));
   await go('j0'); await press('down'); s = await st(); ok(await cur() === 'j1' && (await ring()).seen && s.pre && s.pre.r === 1 && s.pre.g === 1, P('아래: 다음 줄 · 테가 보이고 그 처방을 미리 보여 준다')); await press('right'); ok(await cur() === 's1' && (await st()).pre.g === -1, P('오른쪽: 승격')); await press('up'); ok(await cur() === 's0', P('위')); await press('left'); ok(await cur() === 'j0', P('왼쪽: 정격'));
   // L · R 은 짚은 줄의 정격 · 승격
-  await press('down', 'down', 'L'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === 1, P('L: 짚은 줄의 정격')); await reach('처방을 고른 화면(표 +, 놀이법 −, 거두기 B, 네 자리 ZR 은 제 단추가 있고 그만은 거둔 뒤에)', ['htable', 'hhow', 'hquit', 'drop', 'shape']); await press('B'); s = await st(); ok(!s.aim && s.acts === 2 && await cur() === 'j2', P('B 로 거두면 그 줄로 돌아온다'));
+  await press('down', 'down', 'L'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === 1, P('L: 짚은 줄의 정격')); await reach('처방을 고른 화면(힌트 ZL, 표 +, 놀이법 −, 거두기 B, 네 자리 ZR 은 제 단추가 있고 그만은 거둔 뒤에)', ['hhint', 'htable', 'hhow', 'hquit', 'drop', 'shape']); await press('B'); s = await st(); ok(!s.aim && s.acts === 2 && await cur() === 'j2', P('B 로 거두면 그 줄로 돌아온다'));
   // 침을 놓은 뒤의 B 는 마지막 침 하나를 거둔다. 다 거두면 그다음 B 가 처방을 거둔다. 네 침을 놓으면 진 확정을 짚고, X 로도 확정한다
   await press('L'); s = await st(); const c9 = await cur(); await press('A'); ok((await st()).aim.taps === 1, P('A 로 침 하나')); await press('B'); ok((await st()).aim.taps === 0 && await cur() === c9, P('B: 마지막 침을 거두고 그 칸에 남는다')); await press('X'); ok((await st()).aim && (await st()).turn === 0, P('침을 놓는 동안 X 는 경을 끝내지 않는다')); await press('B'); ok(!(await st()).aim && await cur() === 'j2', P('한 번 더 B: 처방을 거둔다'));
   await press('R'); s = await st(); ok(s.aim && s.aim.r === 2 && s.aim.g === -1, P('R: 짚은 줄의 승격')); await press('B');
@@ -96,7 +96,7 @@ async function run(browser, kind, id, night, dan) {
   };
   for (let t = 0; t < 5; t++) {
     s = await st(); ok(s.turn === t && s.run && await cur() !== '', P(`${t + 1}경`));
-    if (t === 1) { await press('ZL'); s = await st(); ok(s.tip && s.helps >= 1, P('ZL 로 훈수')); }
+    if (t === 1) { await press('ZL'); ok(await page.evaluate(() => SH.on), P('ZL 로 힌트')); await press('B'); await page.waitForFunction(() => !SH.on); await step(20); s = await st(); ok(s.tip && s.helps >= 1, P('B 로 그만 보면 놓을 처방이 빛난다')); }
     if (t === 2 && s.path[2].length) { const [r, g] = s.path[2][0]; await cast(r, g); ok((await st()).acts === 1, P('하나 놓음')); await press('Y'); s = await st(); ok(s.undo === 0 && s.acts === 2, P('Y 로 무른다')); await press('Y'); ok((await st()).acts === 2, P('두 번은 못 무른다')); }
     const k0 = presses, cnt = s.path[t].length; for (const [r, g] of s.path[t]) await cast(r, g);
     s = await st(); ok(s.acts === 2 - cnt, P(`${t + 1}경 처방 ${cnt}개`)); if (cnt === 2) ok(await cur() === '#btnEnd', P('처방을 다 놓으면 경 끝내기를 짚는다')); if (t === 0) { await reach('처방을 놓은 뒤'); console.log(`  ${kind}: 처방 하나에 ${((presses - k0) / Math.max(1, cnt)).toFixed(1)}번 누름`); }

@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const PAGE = process.env.PAGE || ['../dist/index.html', '../index.html'].map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
-const hanja = require('../../kit/test/hanja.cjs'), KEY = 'jinbeop.v1';
+const hanja = require('../../kit/test/hanja.cjs'), peep = require('../../kit/test/peep.cjs'), KEY = 'jinbeop.v1';
 const WANT = ['fan', 'bu', 'xi', 'bent', 'form', 'gauge', 'push', 'snap', 'rim', 'drum', 'slide', 'heoHit', 'silHit', 'dark', 'page', 'tap', 'bell', 'dawn', 'lose', 'stamp', 'press'];      // 여러 밤을 돌면 꼭 나가야 하는 떨림 무늬
 let n = 0; const bad = [];
 const ok = (c, msg) => { n++; if (!c) { bad.push(msg); console.log('  ✗ ' + msg); } };
@@ -83,7 +83,7 @@ async function run(browser, kind) {
   await page.click(`[data-rx="${r0},${gg}"]`); s = await st(); ok(!s.aim.guide && (await page.$$('.cell.gd')).length === 0 && !(await page.$('#desk .shape')), P('한 번 바르게 놓은 처방은 네 자리를 가린다')); await page.click('[data-act="shape"]'); s = await st(); ok(s.aim.help && s.helps === 1 && (await page.$$('.cell.gd')).length === 4 && !(await page.$('[data-act="shape"]')), P('네 자리 보기를 누르면 보이고 도움으로 센다')); await page.click('[data-act="drop"]');
   const g9 = s.g.slice(); await cast(r0, gg, [1]); s = await st(); ok(s.miss === 1 && s.acts === 1 && s.g[r0] === g9[r0], P('하나라도 헛찌르면 장부가 안 움직이고 처방은 하나 준다')); ok((await page.$$('#desk .last .pt.no')).length === 1, P('놓친 혈에 밑줄')); d = await db(); ok(d.f[m0 + (gg > 0 ? '+' : '-')].g === 1, P('헛찌른 처방은 다음에 네 자리를 다시 보여 준다')); await agree('헛찌른 뒤');
   const before = await page.evaluate(() => JSON.stringify([JINBEOP.G.snap.S.g, JINBEOP.G.snap.S.foes, JINBEOP.G.snap.S.marks])); await page.click('[data-act="undo"]'); s = await st(); ok(s.undo === 0 && s.acts === 2 && s.miss === 1 && before === await page.evaluate(() => JSON.stringify([JINBEOP.G.S.g, JINBEOP.G.S.foes, JINBEOP.G.S.marks])) && await page.$eval('[data-act="undo"]', b => b.disabled), P('무르기는 이번 경의 처음으로 · 하룻밤에 한 번')); await agree('무른 뒤');
-  await page.click('[data-act="tip"]'); s = await st(); ok(s.helps === 2 && s.tip && /훈수/.test(await T('#desk .tipline')) && (await page.$$('.rx.tip')).length === 1, P('훈수는 처방 하나를 짚고 도움으로 센다')); await sweep('훈수');
+  ok(await peep(page), P('힌트를 누르면 대신 두어 보인다')); s = await st(); ok(s.helps === 2 && s.tip && /힌트대로 놓아 보자/.test(await T('#desk .tipline')) && (await page.$$('.rx.tip')).length === 1, P('힌트를 보고 나면 그 처방이 빛나고 도움으로 센다')); await sweep('힌트 뒤');
   // 처방 표를 펴고 놓으면 도움
   await page.keyboard.press('r'); ok((await st()).ov === 'table' && /다음 처방은 도움을 받은 것으로/.test(await T('#ovBody')), P('놀이 중에 표를 펴면 알린다')); await page.keyboard.press('r'); ok((await st()).ov === '', P('R 로 다시 덮는다'));
   const key2 = learned.find(([m, g]) => !(m === m0 && g === gg)) || learned[0], ok0 = (await db()).f[key2[0] + (key2[1] > 0 ? '+' : '-')].ok; await cast(s.rows.indexOf(key2[0]), key2[1]); ok((await db()).f[key2[0] + (key2[1] > 0 ? '+' : '-')].ok === ok0, P('표를 보고 놓은 처방은 안 보고 맞힌 것으로 안 센다'));
@@ -115,14 +115,14 @@ async function run(browser, kind) {
     // 정격은 어느 경이나 같은 길: ← 찌르고 ↑ 찌르고, ← ↑ 찌르고 ↓ ↓ 찌른다
     for (const k of ['ArrowLeft', 'Enter', 'ArrowUp', 'Enter', 'ArrowLeft', 'ArrowUp', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter']) await page.keyboard.press(k); ok((await at()) === 'btnFire' && (await st()).acts === 2, P('네 침을 놓으면 진 확정에 가 있다')); await page.keyboard.press('Escape'); ok((await st()).aim.taps === 3, P('Esc 는 마지막 침을 거둔다')); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await calm(); s = await st(); ok(s.acts === 1 && s.miss === 0, P('폐 정격을 화살표로 놓고 Enter 로 확정한다'));
     await page.keyboard.press('1'); await page.keyboard.press('d'); for (const k of ['ArrowLeft', 'Enter', 'ArrowUp', 'Enter', 'ArrowLeft', 'ArrowUp', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter', ' ']) await page.keyboard.press(k); await calm(); s = await st(); ok(s.acts === 0 && s.miss === 0, P('간 정격도 똑같은 손놀림(판의 끝과 끝이 이어진다) · Space 로도 확정한다')); ok((await at()) === 'btnEnd', P('처방을 다 놓으면 경 끝내기에 가 있다'));
-    await page.keyboard.press(' '); await calm(); s = await st(); ok(s.turn === 1, P('Space 로 경을 끝낸다')); await page.keyboard.press('f'); ok((await st()).aim.key.endsWith('-'), P('F 는 승격')); await page.keyboard.press('Escape'); ok(!(await st()).aim, P('Esc 로 거둔다')); await page.keyboard.press('e'); ok((await st()).tip, P('E 는 훈수'));
+    await page.keyboard.press(' '); await calm(); s = await st(); ok(s.turn === 1, P('Space 로 경을 끝낸다')); await page.keyboard.press('f'); ok((await st()).aim.key.endsWith('-'), P('F 는 승격')); await page.keyboard.press('Escape'); ok(!(await st()).aim, P('Esc 로 거둔다')); ok(await peep(page, () => page.keyboard.press('e')) && (await st()).tip, P('E 는 힌트'));
     await open('&seed=9&go=yang&dan=2'); await page.keyboard.press('Enter'); await page.keyboard.press('d'); s = await st(); for (const i of s.aim.pts) await page.keyboard.press(String(s.aim.tray.indexOf(i) + 1)); await page.keyboard.press('Enter'); await calm(); s = await st(); ok(s.acts === 1 && s.miss === 0, P('이름 고르기는 숫자 1 ~ 8 로'));
   }
 
   // ---------- 떨림 · 소리 · 통계 ----------
   const felt = await page.evaluate(() => JSON.parse(sessionStorage.getItem('fl') || '[]')), miss = WANT.filter(x => !felt.includes(x)); ok(miss.length === 0, P('떨림 무늬가 다 나갔다 ' + miss.join(' ')));
   { const none = await page.evaluate(() => sessionStorage.getItem('none') || ''); ok(!none, P('부른 소리가 모두 있는 악기다' + none)); }
-  await require('../../kit/test/rec.cjs')(page, 'jinbeop', (c, m) => ok(c, P(m)), { done: true, right: true, wrong: true, hint: '훈수', shown: true, quiz: 1 });
+  await require('../../kit/test/rec.cjs')(page, 'jinbeop', (c, m) => ok(c, P(m)), { done: true, right: true, wrong: true, hint: '힌트', shown: true, quiz: 1 });
   const keys = await page.evaluate(() => ST.all().then(r => r.filter(s => s.side === 'jinbeop').flatMap(s => s.events.filter(e => e.kind === 'quiz').flatMap(e => e.direct.concat(e.help, e.errors))))); ok(keys.length >= 4 && keys.every(k => /^sj\/[A-Z]{2}[+-]\/[\u3400-\u9fff\uf900-\ufaff]+$/.test(k)), P('통계 열쇠의 꼴 ' + keys.slice(0, 2).join(' ')));
   ok(errs.length === 0, P('콘솔 오류 없음: ' + errs.slice(0, 3).join(' | ')));
   console.log(`  ${kind}: 훑은 화면 ${screens}개 · 한자 ${glyphs}자 · 가장 작은 독음 ${small.toFixed(1)}px · 가장 흐린 독음 ${dim.toFixed(1)}:1`);

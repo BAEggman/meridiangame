@@ -295,6 +295,7 @@ body.kb :focus-visible { outline: 3px solid #e0761c; outline-offset: 2px; z-inde
   .meld .tile, #table.some .meld .tile, #table.many .meld .tile { font-size: 14.5px; } .meld .tile.l3, #table.some .meld .tile.l3, #table.many .meld .tile.l3 { font-size: 12.5px; }
   .bl, .br { gap: 4px; } .btns .help { padding: 9px 2px; font-size: 12px; } .btns .big { font-size: 12.5px; padding: 10px 4px; }
   #tray, #tray.r3 { grid-template-columns: repeat(6, minmax(0, 1fr)); } #tray .tile.op, #tray.r1 .tile.op, #tray.r3 .tile.op { font-size: 14px; } #tray .tile.l3, #tray.r1 .tile.l3, #tray.r3 .tile.l3, #tray.r3 .tile.op.l3 { font-size: 14px; }
+  #gate { gap: 3px; padding: 3px; }
   .gs .tile { font-size: 12.5px; } .gs .tile.l3 { font-size: 11px; letter-spacing: -.03em; } #hudFoe b small { display: none; }
   .os { grid-template-columns: 52px repeat(5, minmax(0, 1fr)); } .ot.l3 { font-size: 12.5px; }
 }
@@ -319,5 +320,10 @@ body.kb :focus-visible { outline: 3px solid #e0761c; outline-offset: 2px; z-inde
   #tray .tile .c i, #tray.r1 .tile .c i { font-size: 10px; } #tray .tile.op .c i { font-size: 9.5px; } #tray .mk, #tray.r1 .mk, #tray.r3 .mk { font-size: 9.5px; gap: 2px; flex-direction: row; width: auto; white-space: nowrap; }
   #ovBody { padding: 12px 18px 14px; } #ovBody h2 { font-size: 24px; } .os { grid-template-columns: 104px repeat(5, minmax(0, 1fr)); } .om { flex-direction: row; justify-content: space-between; padding: 1px 8px; font-size: 16px; } .om small { font-size: 13px; } .ot { min-height: 34px; font-size: 16px; }
 }
+/* 세로 휴대폰: 윗줄이 두 줄이다(../kit/show.css). 굴리면 앞줄은 올라가고 단추 줄만 붙어 있다 */
+@media (max-width: 480px) and (min-height: 560px) { #scrGame { grid-template-rows: 78px auto; } #hud { top: -38px; } }
+/* 힌트를 보는 동안: 휴대폰에서 밑에 붙어 있던 내 패가 설명 줄 위로 올라앉는다 */
+:root { --sh-bg: #16384b; }
+@media (max-width: 860px), (max-height: 559px) { :root.showing #desk { bottom: var(--showh, 120px); } }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tile.tip, .meld.tip, .meld.aim::after, .newm.aim::after, .gs.aim::after { animation: none !important; } }

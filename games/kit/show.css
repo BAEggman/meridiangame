@@ -1,0 +1,62 @@
+
+/* ---------- 힌트: 대신 두어 보이기(kit/show.js) ---------- */
+/* 큰 창에서는 놀이 화면이 통째로 조금 줄고 그 밑에 띠가 들어선다(가리는 것이 없다). 휴대폰에서는 띠가 밑에 붙고 화면이 그만큼 더 굴러간다. 색은 게임마다의 --sh-bg · --sh-ink · --sh-ac */
+#showBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 92; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; padding: 7px 18px 8px 22px; background: var(--sh-bg, #16213a); color: var(--sh-ink, #fbf4e2); --ro: var(--sh-ink, #fbf4e2); border-top: 3px solid var(--sh-ac, #f0c257); font: 500 18px/1.42 var(--f-body); }
+#showBar .sh-say { margin: 0; }
+#showBar .sh-say b { color: var(--sh-ac, #f0c257); font-weight: 700; }
+#showBar .sh-say .c b { color: inherit; }
+#showBar .sh-say .c { font-size: 1.12em; }
+#showBar .sh-say .c i { font-size: 10px; }
+#showBar .jg { color: #ffb6a5; --ro: #ffb6a5; } #showBar .sg { color: #aecbff; --ro: #aecbff; }
+#showBar .sh-time { position: absolute; left: 0; top: -3px; width: 100%; height: 3px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+#showBar.held .sh-time { opacity: .35; }
+#showBar .sh-btns { display: flex; gap: 8px; align-items: center; }
+#showBar .sh-btns button { padding: 9px 14px; border-radius: 7px; border: 1.5px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); color: inherit; font: 600 15px/1.2 var(--f-body); white-space: nowrap; }
+#showBar .sh-btns button b { color: var(--sh-ac, #f0c257); font-weight: 700; }
+#showBar .sh-btns button.main { background: var(--sh-ac, #f0c257); border-color: var(--sh-ac, #f0c257); color: #231a05; }
+@media (hover: hover) { #showBar .sh-btns button:hover { border-color: #fff; } }
+#showBar .sh-btns button:focus { outline: none; }
+#showBar .sh-btns button.padc, body.kb #showBar .sh-btns button:focus { outline: 3px solid #fff; outline-offset: 2px; }
+#showDim { position: fixed; inset: 0; z-index: 84; pointer-events: none; opacity: 0; transition: opacity .22s; }
+#showDim.on { opacity: 1; }
+#showDim svg { display: block; width: 100%; height: 100%; }
+#showDim .shade { fill: rgba(9, 12, 24, .5); }
+#showDim .rims rect { fill: none; stroke: #ffd24a; stroke-width: 3px; }
+#showHand { position: fixed; left: 0; top: 0; z-index: 93; pointer-events: none; opacity: 0; transition: opacity .18s; }
+#showHand.on { opacity: 1; }
+#showHand svg { display: block; width: 44px; height: 55px; margin: -3px 0 0 -17px; overflow: visible; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .45)); transform-origin: 17px 4px; transition: transform .11s; }
+#showHand.tap svg { transform: scale(.8); }
+#showHand path { fill: #fffdf6; stroke: #1d1a16; stroke-width: 2.4px; stroke-linejoin: round; stroke-linecap: round; }
+#showHand .ln { fill: none; stroke-width: 1.6px; opacity: .55; }
+/* 보는 동안에는 포인터가 판에 안 닿고(대어 본 칸이 바뀌지 않게) 글쇠의 테도 안 보인다 */
+:root.showing #scrGame { pointer-events: none; }
+:root.showing #scrGame :focus { outline-color: transparent !important; }
+/* 「힌트」 단추: 셋 다 윗줄의 같은 자리에 같은 꼴로 */
+#hud .mini.hint { background: #f0c257; border-color: #f0c257; color: #2a1c04; font-weight: 700; }
+@media (hover: hover) { #hud .mini.hint:hover { background: #ffdc85; border-color: #fff; } }
+/* 세로 휴대폰: 윗줄에 단추가 넷이라 두 줄로 나눈다. 앞줄은 지금 어떤지, 뒷줄은 단추. 굴리면 앞줄은 올라가고 단추 줄만 위에 붙어 있다 */
+@media (max-width: 480px) and (min-height: 560px) {
+  #hud { flex-wrap: wrap; align-content: center; height: 78px; gap: 0 6px; }
+  #hud .sp { order: 1; flex: 0 0 100%; height: 5px; }
+  #hud .mini { order: 2; flex: 1; padding: 7px 2px; font-size: 13px; text-align: center; }
+  #hudLamps, #hudTry, #hudDeck { margin-left: auto; margin-right: 0; }
+}
+@media (min-width: 861px) and (min-height: 560px) {
+  :root.showing { --u: min(100vw / 1024, 89.5vh / 700); }
+  :root.showing #scrGame { height: 89.5vh; min-height: 0; }
+  #showBar { height: 10.5vh; padding-top: 4px; padding-bottom: 5px; }
+}
+@media (max-width: 860px), (max-height: 559px) {
+  :root.showing #app { padding-bottom: var(--showh, 120px); }
+  #showBar { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 8px 12px 9px; font-size: 15.5px; line-height: 1.4; }
+  #showBar .sh-say { min-height: 44px; }
+  #showBar .sh-say .c i { font-size: 9.5px; }
+  #showBar .sh-btns button { flex: 1 1 auto; padding: 10px 6px; font-size: 14px; }
+  #showHand svg { width: 36px; height: 45px; margin: -3px 0 0 -14px; transform-origin: 14px 3px; }
+}
+@media (max-height: 559px) {
+  #showBar { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 5px 12px 6px; font-size: 14px; }
+  #showBar .sh-say { min-height: 0; }
+  #showBar .sh-btns button { flex: none; padding: 8px 10px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { #showDim, #showHand, #showHand svg { transition: none; } }

@@ -576,3 +576,11 @@ em.k0, em.k1 { color: var(--seal); } em.k2, em.k3 { color: #2c4f8f; }
   #desk.aim .dk.now { padding-bottom: 4px; }
   .dk h2 small.fb { font-size: 12px; }
 }
+/* 세로 휴대폰: 윗줄이 두 줄이라(../kit/show.css) 판의 줄을 그만큼 낮춘다 */
+@media (max-width: 480px) and (min-height: 560px) {
+  #scrGame #hud { height: 74px; } #scrGame #hud .mini { padding-top: 5px; padding-bottom: 5px; }
+  #board { grid-template-rows: 28px repeat(var(--n), clamp(50px, calc((100vh - 406px) / var(--n)), 78px)); }
+  #board.n6.d2 { grid-template-rows: 28px repeat(6, clamp(46px, calc((100vh - 406px) / 6), 78px)); }      /* 이름을 가린 여섯 줄: 고를 이름 열이 굴리지 않고 다 보이게 */
+}
+/* 눕힌 휴대폰: 윗줄이 오른쪽 단(300px)에 들어가 단추 넷이 빠듯하다 */
+@media (max-height: 559px) and (max-width: 760px) { #hud { gap: 3px; } #hud .mini { padding: 5px 4px; font-size: 11px; } #hudGyeong { gap: 3px; } }
