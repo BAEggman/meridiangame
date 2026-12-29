@@ -76,13 +76,13 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
       ok(rq.low <= 0, `${at} 고를 이름이 굴리지 않고 다 보인다 (${rq.low}px 모자람)`);
       // ---------- 추리로 한 문제를 끝까지: 틀린 답안 · 배혈 재도전까지 ----------
       const run = await p.evaluate(async () => {
-        const { G, D, GU, choose, stab, openTube, next, answer, advise } = GURI; LT.res = []; let turns = 0, fixed = 0, wrong = 0; const wait = async () => { for (let n = 0; n < 300 && G.busy; n++) await new Promise(r => setTimeout(r, 2)); }, close = () => { document.getElementById('ov').hidden = true; };
+        const { G, D, GU, choose, stab, openTube, next, answer } = GURI; LT.res = []; const peep = async () => { GURI.hint(); SH.stop(); for (let n = 0; n < 900 && SH.on; n++) await new Promise(r => setTimeout(r, 2)); }; let turns = 0, fixed = 0, wrong = 0; const wait = async () => { for (let n = 0; n < 300 && G.busy; n++) await new Promise(r => setTimeout(r, 2)); }, close = () => { document.getElementById('ov').hidden = true; };
         for (const seed of [3, 11]) {
           start(G.exam, seed); LT.all('여는 창'); close(); enter(); const rnd = GU.rng(seed); LT.all('첫 차례');
           for (let t = 0; t < 8 && G.run; t++) {
             const pool = G.P.pool.filter(i => i !== G.P.secret), i = pool[Math.floor(rnd() * pool.length)]; choose(i); LT.all(`${t + 1}차례 시험 처방`);
             for (let q = 0; q < 3; q++) { const k = G.P.tubes.findIndex((_, k) => !document.querySelector(`[data-tube="${k}"]`).disabled); if (k < 0) break; openTube(k); await wait(); LT.all(`${t + 1}차례 대롱 ${G.P.tubes[k].card}`); }
-            if (t % 3 === 2) { advise(); LT.all('훈수'); }
+            if (t % 3 === 2) { await peep(); LT.all('힌트 뒤'); }
             if (t === 1 && seed === 3) { await answer(); LT.all('답안 고르기'); choose(i); const p4 = D.F[i].p; p4.forEach(q => stab(q)); await new Promise(r => setTimeout(r, 4)); await wait(); wrong++; }
             else if (t === 3) { const f = G.P.secret, p4 = D.F[f].p; await answer(); choose(f); const off = G.ans.tray.filter(q => !p4.includes(q)); stab(p4[0]); stab(off[0]); stab(p4[2]); stab(p4[3]); for (let n = 0; n < 300 && !(G.phase === 'fix' && !G.busy); n++) await new Promise(r => setTimeout(r, 2)); if (G.phase === 'fix') { fixed++; LT.all('배혈 재도전'); stab(off[1]); for (let n = 0; n < 300 && (G.busy || G.ans.taps !== 3); n++) await new Promise(r => setTimeout(r, 2)); LT.all('배혈 다시 틀림'); stab(p4[1]); } break; }
             else { next(); await new Promise(r => setTimeout(r, 4)); await wait(); }
@@ -105,13 +105,13 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
       ok(rx.low <= 0, `${at} 고를 이름이 굴리지 않고 다 보인다 (${rx.low}px 모자람)`);
       // ---------- 한 문제를 끝까지: 나오는 말마다 ----------
       const play = await p.evaluate(async () => {
-        const { G, D, GU, choose, stab, openTube, next, answer, advise } = GURI; LT.res = []; let turns = 0; const wait = async () => { for (let n = 0; n < 200 && G.busy; n++) await new Promise(r => setTimeout(r, 2)); }, close = () => { document.getElementById('ov').hidden = true; };
+        const { G, D, GU, choose, stab, openTube, next, answer } = GURI; LT.res = []; const peep = async () => { GURI.hint(); SH.stop(); for (let n = 0; n < 900 && SH.on; n++) await new Promise(r => setTimeout(r, 2)); }; let turns = 0; const wait = async () => { for (let n = 0; n < 200 && G.busy; n++) await new Promise(r => setTimeout(r, 2)); }, close = () => { document.getElementById('ov').hidden = true; };
         for (const seed of [3, 11]) {
           start(G.exam, seed); LT.all('여는 창'); close(); enter(); const rnd = GU.rng(seed); LT.all('첫 차례');
           for (let t = 0; t < 8 && G.run; t++) {
             const pool = G.P.pool.filter(i => i !== G.P.secret), i = pool[Math.floor(rnd() * pool.length)]; choose(i); const p4 = D.F[i].p, off = G.cur.tray.filter(q => !p4.includes(q)); for (let k = 0; k < 4; k++) stab(t % 4 === k ? off[k] : p4[k]); await wait(); LT.all(`${t + 1}차례 침`);
             for (let q = 0; q < 3; q++) { const k = G.P.tubes.findIndex((_, k) => !document.querySelector(`[data-tube="${k}"]`).disabled); if (k < 0) break; openTube(k); await wait(); LT.all(`${t + 1}차례 대롱 ${G.P.tubes[k].card}`); }
-            if (t === 1 && seed === 3) answer(); else next(); await wait(); if (!G.run) break; LT.all(`${t + 2}차례`); if (t % 3 === 2) { advise(); LT.all('훈수'); } turns++;
+            if (t === 1 && seed === 3) answer(); else next(); await wait(); if (!G.run) break; LT.all(`${t + 2}차례`); if (t % 3 === 2) { await peep(); LT.all('힌트 뒤'); } turns++;
           }
           for (let n = 0; n < 200 && !(G.ovId === 'end' && !G.busy); n++) await new Promise(r => setTimeout(r, 2)); LT.all('끝'); const body = document.getElementById('ovBody'), box = document.getElementById('ovBox').getBoundingClientRect(); if (body.scrollWidth > body.clientWidth + 1 || box.bottom > innerHeight + 1 || box.top < -1) LT.res.push('끝 창이 넘침'); body.querySelectorAll('.rxc .four,.rxc .hd,.why li,.st,.row button').forEach(e => LT.put('끝 창', LT.over(e, e.parentElement, 3)));
         }

@@ -104,6 +104,6 @@ ok(GU.CARDS.every(c => [...Object.values(cards)].some(s => s.has(c.id)) || /^yuk
   const six4 = C.nan64.h.replace(/[ ,.]/g, ''), P5 = ['井', '滎', '兪', '經', '合']; eq(six4, P5.map((p, k) => `陰${p}${D.el[M('LU').pts.map(i => pt(i).el)[k]]}陽${p}${D.el[M('LI').pts.map(i => pt(i).el)[k]]}`).join(''), '六十四難과 자료의 오행이 같다');
   // Noto Serif KR 은 KS X 1001 의 한자만 있다: 거기에 없는 글자는 Noto Serif TC 를 부르는 줄에 들어 있어야 한다
   const kr = new TextDecoder('euc-kr'), has = new Set(); for (let a = 0xCA; a <= 0xFD; a++) for (let b = 0xA1; b <= 0xFE; b++) has.add(kr.decode(new Uint8Array([a, b])).normalize('NFC'));
-  const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + JSON.stringify(DATA) + rd('../src/icons.js') + rd('../src/core.js')).filter(c => HAN.test(c))); const miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); void kit;
+  const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + JSON.stringify(DATA) + rd('../src/icons.js') + rd('../src/core.js') + rd('../src/hint.js')).filter(c => HAN.test(c))); const miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); void kit;
 }
 console.log(`core ok · 확인 ${n}개 · 문제 하나 만드는 데 가장 오래 ${slow}ms`);

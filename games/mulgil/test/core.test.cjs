@@ -78,7 +78,7 @@ eq(MG.deal('mun', 42), MG.deal('mun', 42), '같은 씨앗이면 같은 판'); ok
   ok(fn.PLAIN.every(h => T.some(t => t.han === h)) && fn.PLAIN.length === 5, '경의 이름 없이 쓰는 혈 다섯'); ok(seen.size >= 55, '강의 말은 거의 다 다르다 ' + seen.size);
   // Noto Serif KR 은 KS X 1001 의 한자만 있다: 거기에 없는 글자는 Noto Serif TC 를 부르는 줄에 들어 있어야 한다
   const src = rd('../src/index.tpl.html'), kr = new TextDecoder('euc-kr'), has = new Set(); for (let a = 0xCA; a <= 0xFD; a++) for (let b = 0xA1; b <= 0xFE; b++) has.add(kr.decode(new Uint8Array([a, b])).normalize('NFC'));
-  const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + JSON.stringify(DATA) + rd('../src/icons.js') + rd('../src/core.js')).filter(c => HAN.test(c))), miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); }
+  const extra = decodeURIComponent((src.match(/text=([%0-9A-F]+)/) || [])[1] || ''), all = new Set(Array.from(app + src + JSON.stringify(DATA) + rd('../src/icons.js') + rd('../src/core.js') + rd('../src/hint.js')).filter(c => HAN.test(c))), miss = [...all].filter(c => !has.has(c) && !extra.includes(c)); eq(miss, [], '글꼴에 없는 한자 ' + encodeURIComponent(miss.join(''))); }
 // ---------- 눈에 보이는 묶음 하나씩 ----------
 { const by = h => T.find(t => t.han === h).i, g = (hs, id) => MG.group(hs.map(by), id || 'dul'), lung = ['少商', '魚際', '太淵', '經渠', '尺澤'], gold = ['經渠', '商丘', '關衝', '商陽', '中封'];
   eq(lung.map(h => [T[by(h)].m, T[by(h)].c]), [0, 1, 2, 3, 4].map(c => ['LU', c]), '폐경의 井 · 滎 · 兪 · 經 · 合'); eq(gold.map(h => [T[by(h)].e, T[by(h)].yy, T[by(h)].c]), [[3, 0, 3], [3, 0, 3], [3, 1, 0], [3, 1, 0], [3, 0, 3]], '金 다섯: 음경의 經 셋 · 양경의 井 둘');

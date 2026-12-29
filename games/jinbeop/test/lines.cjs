@@ -37,7 +37,9 @@ const ok = (c, msg) => { n++; if (!c) { bad.push(msg); if (bad.length < 40) cons
           G.aim.cs.forEach((c, k) => { G.aim.put[k] = { pt: c.pt, ok: true }; G.aim.taps = k + 1; }); G.aim.taps = 3; desk(); look(name + ' 침 셋'); G.aim.taps = 4; G.aim.hit = [1, 1, 1, 1]; paint(); desk(); look(name + ' 진 확정 앞'); G.aim.hit = [1, 0, 1, 0]; paint(); desk(); look(name + ' 헛침이 섞인 진 확정 앞');
           G.aim = null; G.last = { m: S.rows[r], g, hit: [1, 0, 1, 1], res: true }; paint(); desk(); look(name + ' 놓은 뒤'); i++;
         }
-        // 경고 줄이 가장 길 때 · 훈수
+        // 힌트를 본 뒤의 한 줄
+        G.last = null; JINBEOP.hint(); SH.stop(); for (let n = 0; n < 900 && SH.on; n++) await new Promise(r => setTimeout(r, 2)); if (!G.tip) res.push('힌트가 남긴 말이 없다'); look('힌트 뒤'); G.tip = null;
+        // 경고 줄이 가장 길 때
         G.last = null; S.g = S.rows.map(() => 1); S.foes.forEach(f => { f.kind = 1; }); S.rows.forEach((_, r) => S.foes.push({ id: 800 + r, kind: 1, hp: 1, go: 2, r, c: 0 })); paint(); desk(); look('모두 위험할 때');
         return { res, i, low, page: [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight] };
       }, { dan });

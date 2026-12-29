@@ -14,7 +14,7 @@ const unit = page => page.evaluate(() => { const p = document.createElement('i')
 const SMALL = { munjigi: [860, 559, 14] };      // 본문 글자가 15px 가 아닌 좁은 화면: [너비 아래로, 높이 아래로, 글자]
 const TEXT = { jinbeop: 14, guri: 14, mulgil: 14, hwalja: 14 };      // 본문 글자(적지 않은 게임은 15px)
 const LOW = { munjigi: [861, 560], jinbeop: [861, 560], guri: [861, 560], mulgil: [861, 560], hwalja: [861, 560] };      // 설계 크기보다 작아도 이만큼은 되는 창에서는 통째로 줄어드는 게임(build.py 의 LOW 와 같다)
-const SLACK = { hwalja: 6 };      // 두 배 창에서 봐줄 어긋남(px, 적지 않은 게임은 4): 활자판은 칸을 정수로 맞춰 판의 자리가 칸 수의 반쯤 어긋날 수 있다
+const SLACK = { hwalja: 6 };      // 두 배 창에서 봐줄 어긋남(px, 적지 않은 게임은 4): 활자판은 칸을 정수로 맞춰 판의 자리가 칸 수의 반쯤 어긋날 수 있다. 「힌트」를 보여 주는 화면(-show)은 8: 판이 0.9배쯤 줄어 글자마다 너비가 정수로 반올림된다
 const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720], [1180, 820]];      // 큰 모니터 · 노트북 창 · 16:10 · 가로로 긴 모니터 · 스위치 · 태블릿 가로
 
 (async () => {
@@ -30,8 +30,8 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
     const rest = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '').replace(def[0], '').match(/-?[\d.]*[1-9][\d.]*px/g) || [];
     ok(rest.length === 0, P('고정 크기(px)가 남지 않았다: ' + rest.slice(0, 5).join(' ')));
     ok((css.match(/calc\([-\d.]+ \* var\(--u\)\)/g) || []).length > 300, P('크기들이 --u 로 바뀌어 들어갔다'));
-    const back = css.replace(/calc\((-?[\d.]+) \* var\(--u\)\)/g, '$1px'), src = fs.readFileSync(path.join(ROOT, g, 'src/style.css'), 'utf8');
-    ok(back.includes(src), P('바꿔 넣은 것을 되돌리면 원본 스타일과 글자까지 같다(숫자 · 부호가 그대로)'));
+    const back = css.replace(/calc\((-?[\d.]+) \* var\(--u\)\)/g, '$1px'), src = fs.readFileSync(path.join(ROOT, g, 'src/style.css'), 'utf8'), show = /#showBar/.test(css) ? fs.readFileSync(path.join(ROOT, 'kit/show.css'), 'utf8') : '';      // 「힌트」를 쓰는 게임은 kit/show.css 도 함께 묶는다
+    ok(back.includes(src) && back.includes(show), P('바꿔 넣은 것을 되돌리면 원본 스타일과 글자까지 같다(숫자 · 부호가 그대로)'));
     const media = css.match(/@media[^{]*\{/g) || [];
     ok(media.some(m => /\(max-width: \d+px\)/.test(m)) && media.every(m => !m.includes('var(')), P('@media 조건은 진짜 창 크기(px)를 그대로 본다: ' + media.join(' ').slice(0, 120)));
 
@@ -60,7 +60,7 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
         for (let i = 0; i < Math.min(ra.length, rb.length); i++) {
           const p = ra[i], q = rb[i]; boxes++;
           if (p[0] !== q[0]) { off.push('다른 칸 ' + p[0].split('>').pop() + ' / ' + q[0].split('>').pop()); continue; }
-          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(SLACK[g] || 4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
+          for (let k = 1; k <= 4; k++) if (Math.abs(q[k] - 2 * p[k]) > Math.max(/-show$/.test(x.value) ? 8 : SLACK[g] || 4, .03 * Math.abs(q[k]))) { off.push(`${p[0].split('>').pop()} ${'xywh'[k - 1]} ${p[k]} → ${q[k]}`); break; }      // 글줄 높이는 글꼴마다 반올림이 달라 3%까지 봐준다(안 커진 칸은 50%쯤 어긋난다)
         }
         ok(off.length === 0, P(`${x.value}: 칸마다 자리 · 크기가 두 배 (어긋난 칸 ${off.length}개: ${off.slice(0, 4).join(' | ')})`));
       }
@@ -88,11 +88,11 @@ const SIZES = [[1920, 1080], [1512, 860], [1440, 900], [2560, 1080], [1280, 720]
 
     // ---------- 5. 설계 크기 · 휴대폰에서는 px 원본과 같은 화면 ----------
     const raw = path.join(os.tmpdir(), `fit-raw-${g}-${process.pid}.html`);
-    fs.writeFileSync(raw, html.replace(css, '<style>\n' + fs.readFileSync(path.join(ROOT, g, 'src/style.css'), 'utf8')));
+    fs.writeFileSync(raw, html.replace(css, () => '<style>\n' + src + '\n' + show));
     for (const [label, opt] of [[`${BW}×${BH}`, { viewport: { width: BW, height: BH } }], ['휴대폰', { ...devices['iPhone 14'] }]]) {
       const a = await open(browser, g, opt, raw), b = await open(browser, g, opt), ta = TOURS[g](a), tb = TOURS[g](b), off = []; let states = 0;
       for (;;) {
-        const x = await ta.next(), y = await tb.next(); if (x.done || y.done) break; states++;
+        const x = await ta.next(), y = await tb.next(); if (x.done || y.done) break; states++; if (/-show$/.test(x.value)) continue;      // 보여 주는 동안에는 판이 띠만큼 줄어든다(px 원본에는 그 배율이 없다)
         const ra = await rects(a), rb = await rects(b);
         if (ra.length !== rb.length) { off.push(`${x.value} 칸 수 ${ra.length} / ${rb.length}`); continue; }
         for (let i = 0; i < ra.length; i++) if (ra[i][0] !== rb[i][0] || [1, 2, 3, 4].some(k => Math.abs(ra[i][k] - rb[i][k]) > 1)) { off.push(`${x.value} ${ra[i][0].split('>').pop()} ${ra[i].slice(1).join(',')} → ${rb[i].slice(1).join(',')}`); break; }

@@ -310,6 +310,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid #e0761c; outline-offs
   .meld .tile, #table.some .meld .tile, #table.many .meld .tile { font-size: calc(14.5 * var(--u)); } .meld .tile.l3, #table.some .meld .tile.l3, #table.many .meld .tile.l3 { font-size: calc(12.5 * var(--u)); }
   .bl, .br { gap: calc(4 * var(--u)); } .btns .help { padding: calc(9 * var(--u)) calc(2 * var(--u)); font-size: calc(12 * var(--u)); } .btns .big { font-size: calc(12.5 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   #tray, #tray.r3 { grid-template-columns: repeat(6, minmax(0, 1fr)); } #tray .tile.op, #tray.r1 .tile.op, #tray.r3 .tile.op { font-size: calc(14 * var(--u)); } #tray .tile.l3, #tray.r1 .tile.l3, #tray.r3 .tile.l3, #tray.r3 .tile.op.l3 { font-size: calc(14 * var(--u)); }
+  #gate { gap: calc(3 * var(--u)); padding: calc(3 * var(--u)); }
   .gs .tile { font-size: calc(12.5 * var(--u)); } .gs .tile.l3 { font-size: calc(11 * var(--u)); letter-spacing: -.03em; } #hudFoe b small { display: none; }
   .os { grid-template-columns: calc(52 * var(--u)) repeat(5, minmax(0, 1fr)); } .ot.l3 { font-size: calc(12.5 * var(--u)); }
 }
@@ -334,8 +335,76 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid #e0761c; outline-offs
   #tray .tile .c i, #tray.r1 .tile .c i { font-size: calc(10 * var(--u)); } #tray .tile.op .c i { font-size: calc(9.5 * var(--u)); } #tray .mk, #tray.r1 .mk, #tray.r3 .mk { font-size: calc(9.5 * var(--u)); gap: calc(2 * var(--u)); flex-direction: row; width: auto; white-space: nowrap; }
   #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } #ovBody h2 { font-size: calc(24 * var(--u)); } .os { grid-template-columns: calc(104 * var(--u)) repeat(5, minmax(0, 1fr)); } .om { flex-direction: row; justify-content: space-between; padding: calc(1 * var(--u)) calc(8 * var(--u)); font-size: calc(16 * var(--u)); } .om small { font-size: calc(13 * var(--u)); } .ot { min-height: calc(34 * var(--u)); font-size: calc(16 * var(--u)); }
 }
+/* 세로 휴대폰: 윗줄이 두 줄이다(../kit/show.css). 굴리면 앞줄은 올라가고 단추 줄만 붙어 있다 */
+@media (max-width: 480px) and (min-height: 560px) { #scrGame { grid-template-rows: calc(78 * var(--u)) auto; } #hud { top: calc(-38 * var(--u)); } }
+/* 힌트를 보는 동안: 휴대폰에서 밑에 붙어 있던 내 패가 설명 줄 위로 올라앉는다 */
+:root { --sh-bg: #16384b; }
+@media (max-width: 860px), (max-height: 559px) { :root.showing #desk { bottom: var(--showh, calc(120 * var(--u))); } }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tile.tip, .meld.tip, .meld.aim::after, .newm.aim::after, .gs.aim::after { animation: none !important; } }
+
+
+/* ---------- 힌트: 대신 두어 보이기(kit/show.js) ---------- */
+/* 큰 창에서는 놀이 화면이 통째로 조금 줄고 그 밑에 띠가 들어선다(가리는 것이 없다). 휴대폰에서는 띠가 밑에 붙고 화면이 그만큼 더 굴러간다. 색은 게임마다의 --sh-bg · --sh-ink · --sh-ac */
+#showBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 92; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(6 * var(--u)) calc(20 * var(--u)); padding: calc(7 * var(--u)) calc(18 * var(--u)) calc(8 * var(--u)) calc(22 * var(--u)); background: var(--sh-bg, #16213a); color: var(--sh-ink, #fbf4e2); --ro: var(--sh-ink, #fbf4e2); border-top: calc(3 * var(--u)) solid var(--sh-ac, #f0c257); font: 500 calc(18 * var(--u))/1.42 var(--f-body); }
+#showBar .sh-say { margin: 0; }
+#showBar .sh-say b { color: var(--sh-ac, #f0c257); font-weight: 700; }
+#showBar .sh-say .c b { color: inherit; }
+#showBar .sh-say .c { font-size: 1.12em; }
+#showBar .sh-say .c i { font-size: calc(10 * var(--u)); }
+#showBar .jg { color: #ffb6a5; --ro: #ffb6a5; } #showBar .sg { color: #aecbff; --ro: #aecbff; }
+#showBar .sh-time { position: absolute; left: 0; top: calc(-3 * var(--u)); width: 100%; height: calc(3 * var(--u)); background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+#showBar.held .sh-time { opacity: .35; }
+#showBar .sh-btns { display: flex; gap: calc(8 * var(--u)); align-items: center; }
+#showBar .sh-btns button { padding: calc(9 * var(--u)) calc(14 * var(--u)); border-radius: calc(7 * var(--u)); border: calc(1.5 * var(--u)) solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); color: inherit; font: 600 calc(15 * var(--u))/1.2 var(--f-body); white-space: nowrap; }
+#showBar .sh-btns button b { color: var(--sh-ac, #f0c257); font-weight: 700; }
+#showBar .sh-btns button.main { background: var(--sh-ac, #f0c257); border-color: var(--sh-ac, #f0c257); color: #231a05; }
+@media (hover: hover) { #showBar .sh-btns button:hover { border-color: #fff; } }
+#showBar .sh-btns button:focus { outline: none; }
+#showBar .sh-btns button.padc, body.kb #showBar .sh-btns button:focus { outline: calc(3 * var(--u)) solid #fff; outline-offset: calc(2 * var(--u)); }
+#showDim { position: fixed; inset: 0; z-index: 84; pointer-events: none; opacity: 0; transition: opacity .22s; }
+#showDim.on { opacity: 1; }
+#showDim svg { display: block; width: 100%; height: 100%; }
+#showDim .shade { fill: rgba(9, 12, 24, .5); }
+#showDim .rims rect { fill: none; stroke: #ffd24a; stroke-width: calc(3 * var(--u)); }
+#showHand { position: fixed; left: 0; top: 0; z-index: 93; pointer-events: none; opacity: 0; transition: opacity .18s; }
+#showHand.on { opacity: 1; }
+#showHand svg { display: block; width: calc(44 * var(--u)); height: calc(55 * var(--u)); margin: calc(-3 * var(--u)) 0 0 calc(-17 * var(--u)); overflow: visible; filter: drop-shadow(0 calc(4 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, .45)); transform-origin: calc(17 * var(--u)) calc(4 * var(--u)); transition: transform .11s; }
+#showHand.tap svg { transform: scale(.8); }
+#showHand path { fill: #fffdf6; stroke: #1d1a16; stroke-width: calc(2.4 * var(--u)); stroke-linejoin: round; stroke-linecap: round; }
+#showHand .ln { fill: none; stroke-width: calc(1.6 * var(--u)); opacity: .55; }
+/* 보는 동안에는 포인터가 판에 안 닿고(대어 본 칸이 바뀌지 않게) 글쇠의 테도 안 보인다 */
+:root.showing #scrGame { pointer-events: none; }
+:root.showing #scrGame :focus { outline-color: transparent !important; }
+/* 「힌트」 단추: 셋 다 윗줄의 같은 자리에 같은 꼴로 */
+#hud .mini.hint { background: #f0c257; border-color: #f0c257; color: #2a1c04; font-weight: 700; }
+@media (hover: hover) { #hud .mini.hint:hover { background: #ffdc85; border-color: #fff; } }
+/* 세로 휴대폰: 윗줄에 단추가 넷이라 두 줄로 나눈다. 앞줄은 지금 어떤지, 뒷줄은 단추. 굴리면 앞줄은 올라가고 단추 줄만 위에 붙어 있다 */
+@media (max-width: 480px) and (min-height: 560px) {
+  #hud { flex-wrap: wrap; align-content: center; height: calc(78 * var(--u)); gap: 0 calc(6 * var(--u)); }
+  #hud .sp { order: 1; flex: 0 0 100%; height: calc(5 * var(--u)); }
+  #hud .mini { order: 2; flex: 1; padding: calc(7 * var(--u)) calc(2 * var(--u)); font-size: calc(13 * var(--u)); text-align: center; }
+  #hudLamps, #hudTry, #hudDeck { margin-left: auto; margin-right: 0; }
+}
+@media (min-width: 861px) and (min-height: 560px) {
+  :root.showing { --u: min(100vw / 1024, 89.5vh / 700); }
+  :root.showing #scrGame { height: 89.5vh; min-height: 0; }
+  #showBar { height: 10.5vh; padding-top: calc(4 * var(--u)); padding-bottom: calc(5 * var(--u)); }
+}
+@media (max-width: 860px), (max-height: 559px) {
+  :root.showing #app { padding-bottom: var(--showh, calc(120 * var(--u))); }
+  #showBar { grid-template-columns: minmax(0, 1fr); gap: calc(7 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u)); font-size: calc(15.5 * var(--u)); line-height: 1.4; }
+  #showBar .sh-say { min-height: calc(44 * var(--u)); }
+  #showBar .sh-say .c i { font-size: calc(9.5 * var(--u)); }
+  #showBar .sh-btns button { flex: 1 1 auto; padding: calc(10 * var(--u)) calc(6 * var(--u)); font-size: calc(14 * var(--u)); }
+  #showHand svg { width: calc(36 * var(--u)); height: calc(45 * var(--u)); margin: calc(-3 * var(--u)) 0 0 calc(-14 * var(--u)); transform-origin: calc(14 * var(--u)) calc(3 * var(--u)); }
+}
+@media (max-height: 559px) {
+  #showBar { grid-template-columns: minmax(0, 1fr) auto; gap: calc(4 * var(--u)) calc(12 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u)); font-size: calc(14 * var(--u)); }
+  #showBar .sh-say { min-height: 0; }
+  #showBar .sh-btns button { flex: none; padding: calc(8 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) { #showDim, #showHand, #showHand svg { transition: none; } }
 
 </style>
 </head>
@@ -367,6 +436,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid #e0761c; outline-offs
       <span id="hudFoe"></span>
       <span class="sp"></span>
       <span id="hudDeck"></span>
+      <button class="mini hint" data-act="hint" data-k="hhint" aria-label="힌트: 대신 두는 것을 본다">힌트<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd></button>
       <button class="mini" data-act="table" data-k="htable">오수혈 지도<kbd class="keyonly">R</kbd><kbd class="padonly">+</kbd></button>
       <button class="mini" data-act="how" data-k="hhow">놀이법<kbd class="padonly">−</kbd></button>
       <button class="mini" data-act="quit" data-k="hquit">그만</button>
@@ -1375,6 +1445,201 @@ const ST = (() => {
   return { begin, ask, show, hint, end, input, all, ready, on: () => !!chan, peek: () => seg, open: () => !!seg && !seg.outcome && hands > 0, GAMES, DB, VER, STORE };
 })();
 
+/* 대신 두어 보이기(SH) — 「힌트」 단추가 부른다. 손 하나가 누를 곳으로 가서 누르고, 화면 밑의 띠에 무엇을 왜 하는지 적는다. 보는 사람은 가만히 있으면 된다.
+   사암진법 · 구리 사람 · 열두 물길이 함께 쓴다(build.py 가 이 파일을 KIT 에, show.css 를 style.css 뒤에 넣는다).
+
+   SH.start({
+     script: async s => { … },     보여 줄 차례. 아래 s 의 함수로 적는다
+     done:   why => { … },         끝났거나('end') 그만두었을 때('stop') 한 번. 게임이 하던 판을 그대로 되돌려 놓는다
+   })
+     SH.back(G, keep, { … })       done 에서 쓴다: 판 G 를 시작할 때 베껴 둔 keep 과 똑같게 되돌린다(셋째 값만 다르게)
+     s.say(글, { at: 칸 | [칸, …], hand: 칸, ms })   글을 적고 그 칸만 밝힌다(나머지는 어둡게). hand 를 주면 손이 그리로 가고, 안 주면 손은 숨는다.
+                                            글을 읽을 만큼 기다린다. 멈춰 두면 「다음」을 누를 때까지 기다린다
+     s.look(칸)                             손이 그 칸에 가서 머문다(대어 보기)
+     s.press(칸, 할 일, 빨리)               손이 가서 누르고 할 일을 부른다. 밝힌 것을 걷어 판이 다 보이게 한다. 되풀이하는 누름은 빨리(참)
+     s.until(() => 참)                      게임이 제 일을 마칠 때까지 기다린다
+     s.ask(글, [[이름, 단추 글], …], 이름)  단추를 내놓고 고른 이름을 돌려준다. 셋째 값을 주면 가만히 있을 때 잠시 뒤 그것으로 이어 간다
+   칸 = 요소 · 고르개(CSS 선택자, 걸리는 것 모두) · 요소를 돌려주는 함수. 다시 그려도 따라가도록 장면마다 새로 찾는다
+
+   보는 동안 게임은 누름 · 글쇠 · 컨트롤러를 하나도 받지 않는다(여기서 먼저 받아 막는다):
+     아무 데나 · Space · Enter · → · A = 다음      P · Y = 멈춤 / 이어서      S · X = 빠르기(느리게 · 보통 · 빠르게, 세 게임이 함께 기억한다)      Esc · B = 그만 보기 */
+(function (root) {
+  'use strict';
+  const doc = root.document, STOP = { stop: true };
+  const PACE = [['느리게', .6], ['보통', 1], ['빠르게', 1.8]], KEY = 'show.pace';
+  const SH = root.SH = { on: false, held: false, rate: 1, log: [] };      // rate 는 검사에서만 바꾼다(빨리 돌려 보기) · log 는 이번에 적은 글들
+  const HAND = '<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M19 3c-3.200 0-5.500 2.400-5.500 5.600v24.200l-3.300-3.500c-2.300-2.400-5.700-2.500-7.700-.6-2 2-1.900 4.800-.2 7.300l9.900 14.600C15 54.500 18.800 57 24 57h6.500C39 57 45 51 45 42.500V27.800c0-3-2.100-5-4.700-5-1.500 0-2.800.6-3.700 1.700-.6-2.400-2.500-3.900-4.900-3.900-1.600 0-3 .7-3.900 1.900-.7-1.500-2-2.400-3.300-2.600V8.600C24.500 5.400 22.200 3 19 3z"/><path class="ln" d="M27.800 24v8M36.600 25.500v7"/></svg>';
+  let pace = 1; try { const v = root.localStorage.getItem(KEY); if (v !== null && PACE[+v]) pace = +v; } catch (e) { /* 저장이 막힌 곳 */ }
+  let cfg = null, els = null, wake = null, picks = null, stopping = false, raf = 0, kept = null, born = 0, at0 = 0, drawn = '', marks = [], tip = null, pos = null;
+  const now = () => root.performance.now();
+  const live = () => { if (stopping) throw STOP; };
+
+  function build() {
+    if (els) return;
+    const make = (id, html, host) => { const e = doc.createElement('div'); e.id = id; e.hidden = true; e.innerHTML = html; host.appendChild(e); return e; };
+    const dim = make('showDim', '<svg aria-hidden="true"><defs><mask id="showMask"><rect width="100%" height="100%" fill="#fff"/><g fill="#000"></g></mask></defs><rect class="shade" width="100%" height="100%" mask="url(#showMask)"/><g class="rims"></g></svg>', doc.body);
+    const hand = make('showHand', HAND, doc.body);
+    const bar = make('showBar', '<i class="sh-time" aria-hidden="true"></i><p class="sh-say" aria-live="polite"></p><div class="sh-btns"></div>', doc.getElementById('app') || doc.body);
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '대신 두어 보이기');
+    els = { dim, holes: dim.querySelector('mask g'), rims: dim.querySelector('.rims'), hand, bar, say: bar.querySelector('.sh-say'), btns: bar.querySelector('.sh-btns'), time: bar.querySelector('.sh-time') };
+  }
+
+  // ---------- 밝히는 자리와 손 ----------
+  const find = t => typeof t === 'function' ? [].concat(t() || []) : typeof t === 'string' ? Array.from(doc.querySelectorAll(t)) : [t];
+  const boxes = ts => ts.reduce((a, t) => a.concat(find(t)), []).filter(e => e && e.isConnected).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+  function shade() {
+    const rs = boxes(marks), u = root.JU.unit(), pad = 5 * u, key = rs.map(r => [r.left, r.top, r.width, r.height].map(Math.round).join()).join(';');
+    if (key === drawn) return; drawn = key;
+    els.dim.classList.toggle('on', rs.length > 0); if (!rs.length) return;
+    els.holes.innerHTML = els.rims.innerHTML = rs.map(r => `<rect x="${(r.left - pad).toFixed(1)}" y="${(r.top - pad).toFixed(1)}" width="${(r.width + pad * 2).toFixed(1)}" height="${(r.height + pad * 2).toFixed(1)}" rx="${(8 * u).toFixed(1)}"/>`).join('');
+  }
+  // 손끝은 칸의 가운데보다 조금 아래를 짚는다(칸에 적힌 글을 덜 가리게). 다시 그려져 칸이 없어지면 있던 자리에 머문다
+  function aim() { const r = tip && boxes([tip.t])[0]; if (r) tip.to = { x: r.left + r.width * .5, y: r.top + r.height * .66 }; return tip && tip.to; }
+  function reach() {
+    const to = aim(); els.hand.classList.toggle('on', !!to); if (!to) return;      // 숨어도 있던 자리(pos)는 기억한다: 다음에는 거기서 떠난다
+    const k = tip.ms ? Math.min(1, (now() - tip.t0) / tip.ms) : 1, e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+    pos = { x: tip.from.x + (to.x - tip.from.x) * e, y: tip.from.y + (to.y - tip.from.y) * e };
+    els.hand.style.transform = `translate(${pos.x.toFixed(1)}px,${pos.y.toFixed(1)}px)`;
+  }
+  function frame() { raf = 0; if (!SH.on) return; shade(); reach(); raf = root.requestAnimationFrame(frame); }
+  // 손을 옮긴다. 걸리는 시간(ms)을 돌려준다
+  function point(t) {
+    if (!t) { tip = null; return 0; }
+    const r = boxes([t])[0]; if (!r) return 0;
+    const to = { x: r.left + r.width * .5, y: r.top + r.height * .66 }, from = pos || { x: root.innerWidth * .5, y: els.bar.getBoundingClientRect().top }, far = Math.hypot(to.x - from.x, to.y - from.y) / root.JU.unit();
+    tip = { t, from, to, t0: now(), ms: root.JU.fast || root.JU.calm ? 0 : Math.min(1250, 520 + far * .9) };
+    return tip.ms;
+  }
+  // 제 안에서 굴러가는 칸(패가 많은 내 패 칸 …)에 가려 있으면 그 칸을 굴린다
+  function unhide(e) {
+    for (let p = e.parentElement; p && p !== doc.body; p = p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 2 || !/auto|scroll/.test(root.getComputedStyle(p).overflowY)) continue;
+      const a = p.getBoundingClientRect(), b = e.getBoundingClientRect(); if (b.top < a.top) p.scrollTop += b.top - a.top - 8; else if (b.bottom > a.bottom) p.scrollTop += Math.min(b.top - a.top - 8, b.bottom - a.bottom + 8);
+    }
+  }
+  // 굴러가는 화면(휴대폰)에서는 말하는 자리가 띠와 윗줄 사이에 오게 굴린다. 밑에 붙어 있는 책상(열두 물길의 내 패)이 있으면 그 위까지다
+  let goal = 0, goalAt = -1e9; const calm = () => root.JU.fast || root.JU.calm, roll = top => { goal = Math.max(0, Math.min(top, doc.scrollingElement.scrollHeight - root.innerHeight)); goalAt = now(); root.scrollTo({ top: goal, behavior: calm() ? 'auto' : 'smooth' }); };
+  function bring(ts) {
+    const se = doc.scrollingElement; if (now() - goalAt < 900 && Math.abs(root.scrollY - goal) > 1) root.scrollTo({ top: goal, behavior: 'auto' });      // 아직 굴러가는 중이면 다 간 자리에서 잰다
+    doc.documentElement.style.setProperty('--showh', els.bar.offsetHeight + 'px');
+    ts.forEach(t => find(t).forEach(e => { if (e && e.isConnected) unhide(e); }));
+    if (se.scrollHeight <= root.innerHeight + 2) return;
+    const rs = boxes(ts), hud = doc.getElementById('hud'), stuck = hud && root.getComputedStyle(hud).position === 'sticky'; if (!rs.length) return;
+    if (stuck && ts.some(t => find(t).some(e => e && hud.contains(e)))) { if (rs.some(r => r.top < 0)) roll(0); return; }      // 붙어 있는 윗줄의 것은 맨 위로 굴려야 다 나온다
+    const desk = doc.getElementById('desk'), low = desk && root.getComputedStyle(desk).position === 'sticky' ? desk : null; if (low && ts.every(t => find(t).every(e => e && low.contains(e)))) return;      // 붙어 있는 책상 안의 것은 늘 보인다
+    const a = (stuck ? hud.getBoundingClientRect().bottom : 0) + 10, b = (low || els.bar).getBoundingClientRect().top - 10;
+    const top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom)); if (top >= a && bot <= b) return;
+    roll(root.scrollY + (bot - top > b - a ? top - a : (top + bot) / 2 - (a + b) / 2));
+  }
+
+  // ---------- 때 ----------
+  // ms 동안 쉰다. read 면 글을 읽는 때라서 멈춰 두면 시간이 안 간다. 「다음」이면 바로 끝난다. 화면이 가려지거나 첫 화면이 묻는 동안에도 안 간다
+  function nap(ms, read) {
+    live(); if ((root.JU.fast && !(read && SH.held)) || ms <= 0) return Promise.resolve().then(live);      // 연출을 끈 채로도 멈춰 두면 한 마디씩 볼 수 있다(검사)
+    return new Promise((ok, no) => {
+      let left = ms, last = now(), id = 0;
+      const end = why => { root.cancelAnimationFrame(id); wake = null; if (read) els.time.style.transform = 'scaleX(0)'; if (why === 'stop') no(STOP); else ok(); };
+      const go = () => {
+        const t = now(), dt = Math.min(200, t - last) * SH.rate * PACE[pace][1]; last = t;
+        if (!(read && SH.held) && !(root.PD && root.PD.held())) left -= dt;
+        if (read) els.time.style.transform = `scaleX(${Math.max(0, left / ms).toFixed(3)})`;
+        if (left <= 0) end(); else id = root.requestAnimationFrame(go);
+      };
+      wake = { end, read }; id = root.requestAnimationFrame(go);
+    });
+  }
+  const reading = () => 1800 + 130 * els.say.textContent.replace(/\s/g, '').length;      // 소리 내어 읽는 빠르기에 밝힌 칸을 찾아볼 틈을 더한 것
+  function write(html) { els.say.innerHTML = html; SH.log.push(els.say.textContent.replace(/\s+/g, ' ').trim()); }
+  const S = {
+    async say(html, o = {}) { live(); write(html); marks = o.at ? [].concat(o.at) : []; bring(marks); if (o.hand) point(o.hand); else tip = null; if (root.JU.fast) shade(); await nap(o.ms || reading(), true); live(); },
+    async look(t) { live(); bring([t]); await nap(point(t)); live(); },
+    async press(t, fn, quick) {
+      live(); bring([t]); await nap(point(t) * (quick ? .75 : 1)); await nap(quick ? 80 : 260);
+      els.hand.classList.add('tap'); if (pos) root.JU.ring(pos.x, pos.y, { color: '#ffd24a', r0: 6, r: 46, life: 320 });
+      await nap(130); els.hand.classList.remove('tap'); live();
+      marks = []; root.JU.rush = false; if (fn) fn(); await nap(quick ? 160 : 420); live();
+    },
+    async until(fn) { for (;;) { live(); if (fn()) { root.JU.rush = false; return; } await new Promise(r => root.setTimeout(r, root.JU.fast ? 0 : 40)); } },
+    async rest(ms) { await nap(ms); live(); },
+    async ask(html, list, auto) {
+      live(); write(html); marks = []; tip = null; bring(marks); const held = SH.held; SH.held = false;
+      const k = await new Promise((ok, no) => { picks = { ok, no, list }; buttons(); if (auto && !held) nap(reading() + 2500, true).then(() => ok(auto), no); });
+      picks = null; if (wake) wake.end(); SH.held = held; buttons(); live(); return k;
+    },
+  };
+
+  // ---------- 띠의 단추 ----------
+  const kbd = (key, pad) => `<kbd class="keyonly">${key}</kbd><kbd class="padonly">${pad}</kbd>`;
+  function buttons() {
+    els.btns.innerHTML = picks ? picks.list.map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-show="pick" data-v="${k}" data-k="sh${k}">${t}</button>`).join('')
+      : `<button data-show="hold" data-k="shhold">${SH.held ? '이어서' : '멈춤'}${kbd('P', 'Y')}</button><button class="main" data-show="next" data-k="shnext">다음${kbd('Space', 'A')}</button><button data-show="pace" data-k="shpace" aria-label="빠르기 ${PACE[pace][0]}, 누르면 바뀐다">빠르기 <b>${PACE[pace][0]}</b>${kbd('S', 'X')}</button><button data-show="stop" data-k="shstop">그만 보기${kbd('Esc', 'B')}</button>`;
+    els.bar.classList.toggle('asking', !!picks); els.bar.classList.toggle('held', SH.held); doc.documentElement.style.setProperty('--showh', els.bar.offsetHeight + 'px');
+    if (root.PD) root.PD.sync();
+  }
+  function act(what, b) {
+    if (!SH.on || now() - born < 350 && !root.JU.fast) return;      // 「힌트」를 두 번 누른 둘째 누름은 흘린다
+    if (what === 'pick' && picks) { root.JU.play('tick', { g: .12 }); return picks.ok(b.dataset.v); }
+    if (what === 'stop') { stopping = true; root.JU.rush = true; if (picks) picks.no(STOP); if (wake) wake.end('stop'); return; }
+    if (picks) return;
+    if (what === 'hold') { SH.held = !SH.held; root.JU.play('tick', { g: .12 }); return buttons(); }
+    if (what === 'pace') { pace = (pace + 1) % PACE.length; try { root.localStorage.setItem(KEY, pace); } catch (e) { /* 저장이 막힌 곳 */ } root.JU.play('tick', { g: .12 }); return buttons(); }
+    if (what === 'next') { if (wake) wake.end(); else root.JU.rush = true; }      // 게임이 움직이는 동안에는 그 움직임을 빨리 돌린다
+  }
+  const inBar = t => t && t.closest ? t.closest('#showBar button') : null;
+  // 게임보다 먼저(창에서 · 내려가는 길에) 듣고 아래로 내려보내지 않는다
+  function hear(e) {
+    if (!SH.on) return;
+    if (e.type === 'keydown' || e.type === 'keyup') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      e.stopImmediatePropagation(); if (!/^F\d+$/.test(e.key)) e.preventDefault(); if (e.type === 'keyup' || e.repeat) return;
+      const ls = Array.from(els.btns.querySelectorAll('button')), cur = ls.indexOf(doc.activeElement), step = d => { const b = ls[(cur < 0 ? (d > 0 ? 0 : ls.length - 1) : (cur + d + ls.length) % ls.length)]; doc.body.classList.add('kb'); if (b) b.focus(); };
+      if (e.key === 'Escape' || e.key === 'Backspace') return act('stop');
+      if (e.key === 'Tab') return step(e.shiftKey ? -1 : 1);
+      if (e.key === 'Enter' || e.key === ' ') { const b = ls[cur] || (picks ? ls[0] : null); if (!b) return act('next'); act(b.dataset.show, b); if (!b.isConnected && SH.on) { const same = els.btns.querySelector(`[data-k="${b.dataset.k}"]`); if (same) same.focus(); } return; }
+      if (picks) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1); return; }
+      if (e.key === 'ArrowRight') return act('next');
+      if (e.code === 'KeyP' || e.key === 'p') return act('hold');
+      if (e.code === 'KeyS' || e.key === 's') return act('pace');
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.type !== 'click') return;
+    e.preventDefault(); const b = inBar(e.target); if (b) { act(b.dataset.show, b); if (b.isConnected) b.blur(); } else if (!(e.target.closest && e.target.closest('#showBar'))) act('next');
+  }
+  const EVS = ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout', 'pointercancel', 'mousedown', 'mouseup', 'mousemove', 'mouseover', 'dblclick', 'contextmenu', 'dragstart', 'click', 'keydown', 'keyup', 'focusin'];
+  const pads = ['root', 'ctx', 'pick', 'key', 'zone', 'wrap', 'scroll', 'back', 'on', 'dir', 'move', 'any'];
+  function takePad(on) {
+    const c = root.PD && root.PD.cfg; if (!c) return;
+    if (!on) { pads.forEach(k => { c[k] = kept[k]; }); kept = null; return; }
+    kept = {}; pads.forEach(k => { kept[k] = c[k]; });
+    Object.assign(c, { root: () => els.bar, ctx: () => picks ? 'showask' : 'show', pick: ls => ls.find(b => b.classList.contains('main')) || ls[0] || null, key: null, zone: null, wrap: () => true, scroll: () => doc.scrollingElement,
+      back: () => () => act('stop'), on: { y: () => act('hold'), x: () => act('pace') }, dir: null, move: () => root.JU.play('tick', { g: .05 }), any: () => root.JU.unlock() });
+  }
+
+  // ---------- 시작과 끝 ----------
+  SH.start = async c => {
+    if (SH.on) return; build();
+    cfg = c; stopping = false; marks = []; tip = pos = null; drawn = ''; picks = wake = null; born = now(); at0 = root.scrollY;
+    SH.on = true; SH.held = false; SH.log = []; root.JU.rush = false;
+    if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+    EVS.forEach(k => root.addEventListener(k, hear, true)); takePad(true);
+    els.say.textContent = ''; els.bar.hidden = els.dim.hidden = els.hand.hidden = false; doc.documentElement.classList.add('showing'); buttons();
+    root.dispatchEvent(new root.Event('resize'));      // 화면이 띠만큼 줄었다: 배율과 판 위의 선을 다시 잰다
+    root.JU.enter(els.bar, { y: 40, ms: 220, s: 1 }); frame();
+    let why = 'end';
+    try { await c.script(S); } catch (e) { why = 'stop'; if (e !== STOP) { why = 'error'; root.console.error(e); } }      // 보여 주다 잘못돼도 하던 판은 되돌려 놓는다
+    SH.on = false; SH.held = false; stopping = true; marks = []; picks = wake = null; root.cancelAnimationFrame(raf); raf = 0; root.JU.rush = false;
+    EVS.forEach(k => root.removeEventListener(k, hear, true)); takePad(false);
+    els.dim.classList.remove('on'); els.hand.classList.remove('on', 'tap'); els.bar.hidden = els.dim.hidden = els.hand.hidden = true; doc.documentElement.classList.remove('showing'); doc.documentElement.style.removeProperty('--showh');
+    root.dispatchEvent(new root.Event('resize'));
+    cfg = null; c.done(why); root.scrollTo(0, at0); if (root.PD) root.PD.sync();
+  };
+  // 판을 갈아 끼웠다가 되돌리기: G 를 keep 과 똑같게 한다. 보는 동안 새로 생긴 값은 지운다
+  SH.back = (G, keep, more) => { Object.keys(G).forEach(k => { if (!(k in keep)) delete G[k]; }); return Object.assign(G, keep, more); };
+  SH.stop = () => act('stop');
+  SH.waiting = () => picks ? 'ask' : wake && wake.read ? 'say' : '';      // 검사가 본다: 글을 읽는 때인가 · 고르기를 기다리는 때인가
+})(window);
+
 /* 한자와 독음(HN) — 한자 한 글자마다 밑에 작은 독음을 단다. 독음은 어느 단계에서도 가리지 않는다. games/ 의 게임이 함께 쓴다(구리 사람 · 열두 물길 · 살아 있는 활자).
    한 글자 = <span class="c"><b>한자</b><i>독음</i></span>. 이 꼴을 kit/test/hanja.cjs 가 훑어서 독음이 빠지거나 작거나 흐린 데를 찾는다.
      HN.cell('肺', '폐')            글자 하나
@@ -1715,13 +1980,129 @@ const BOAT = '<svg class="boat" viewBox="0 0 40 26" aria-hidden="true"><path cla
 const FOEF = k => `<svg class="foe" viewBox="0 0 40 40" aria-hidden="true"><path class="rb1" d="M6 40c1-9 7-12 14-12s13 3 14 12z"/><path class="rb2" d="M15 28l5 6 5-6"/><ellipse class="skin" cx="20" cy="19" rx="8.5" ry="10"/><path class="ey" d="M15.5 19h3M21.5 19h3M17.5 24.5c2 1 3 1 5 0"/>${['<path class="straw" d="M20 1L36 15.500c-9-4-23-4-32 0z"/><path class="sl" d="M20 1l-9 13M20 1l9 13M20 1v12"/>', '<path class="hat" d="M10.5 15.500C10 7 14 4 20 4s10 3 9.500 11.500c-6-3-13-3-19 0z"/><path class="hat" d="M28 13l7 6-2 1.500-6-4z"/>', '<path class="hat" d="M11 14.500V9c0-1 1.500-2 3-2V4.500C14 3 26 3 26 4.500V7c1.500 0 3 1 3 2v5.500c-6-2.500-12-2.500-18 0z"/><path class="hat" d="M11 11C5 8 2 9 1.500 11.500S6 14 11 13zM29 11c6-3 9-2 9.500.5S34 14 29 13z"/>'][k]}</svg>`;
 const STAR = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 11.5 12.5 1.2-9.4 8.3 2.8 12.3L20 29.8 9.1 36.3l2.8-12.300-9.400-8.300L15 14.5z"/></svg>`;
 
+/* 열두 물길 — 힌트: 지금 판을 베껴서 한 차례씩 대신 두어 보인다(../kit/show.js). 어떤 패가 왜 묶이고 · 어디를 눌러 놓고 · 언제 차례를 끝내는지를 한 줄씩 적는다.
+   두는 수는 MG.best 가 고른 것이고(이번 차례에 가장 많이 내는 길 · 바닥의 패는 덜 옮기는 쪽) 연습에서는 정해 둔 묶음이다. 보는 동안의 일은 기록 · 별 · 통계의 맞힘에 안 남는다.
+   app.js 보다 먼저 묶이므로 여기에는 함수와 글자만 둔다(app.js 의 상수는 부를 때 읽는다). */
+
+const hTile = i => `#field .tile[data-i="${i}"]`, hTiles = ls => ls.map(hTile), hMer = r => `${rb(D.row[r].han, D.row[r].ko)}경`, hEl = e => cell(D.el[e], D.elko[e]);
+// 패 여러 장을 이어 적는다. 여섯 장이 넘으면 수로 말한다
+const hList = (ls, a, b) => ls.length > 5 ? `이 ${jang(ls.length)}${pp('장', a, b)}` : ls.map(nameHTML).join(' · ') + pp(T[ls[ls.length - 1]].ko, a, b);
+const hJang = (n, a, b) => jang(n) + pp('장', a, b);
+// 이번 차례에 둘 것. 낼 것이 없으면 덜 된 묶음을 채우는 길, 그것도 없으면 null(패를 뜬다)
+function hPlan() {
+  const L = G.S.loc.slice();
+  if (G.prac) { const z = PRAC[G.prac.n]; return { n: z.goal.length - 1, rx: null, moves: z.goal.map(byHan).sort((a, b) => (L[a] === 'A') - (L[b] === 'A')).map(i => ({ i, from: L[i], to: z.k })) }; }
+  const b = MG.best(L, 'A', G.map, !G.sealed && !G.cha); if (b) return b;
+  const f = MG.fix(L, 'A', G.map); return f && f.length ? { n: 0, moves: f, rx: null } : null;
+}
+// 같은 묶음으로 가는 패끼리 모은다: hand 손에서 내는 것 · table 바닥에서 옮겨 오는 것. 손의 패만으로 되는 쉬운 것부터
+const hKey = (i, to) => to + (to === 'R' ? T[i].r : T[i].e);
+function hGroups(p) {
+  const gs = []; p.moves.forEach(m => { const id = hKey(m.i, m.to); let g = gs.find(x => x.id === id); if (!g) gs.push(g = { id, to: m.to, k: m.to === 'R' ? T[m.i].r : T[m.i].e, hand: [], table: [] }); (m.from === 'A' ? g.hand : g.table).push(m.i); });
+  return gs.sort((a, b) => a.table.length - b.table.length);
+}
+// 판에 남겨 두는 표시: 낼 패를 빛낸다. 빛나는 패를 집으면 갈 묶음(없으면 빈 바닥)이 빛난다
+function hTip() {
+  const p = hPlan(), on = {}; if (!p) return { tip: null, say: G.sealed ? '힌트대로 해 보자: <b>차례 끝내기</b>를 누른다.' : G.S.deck.length ? '힌트대로 해 보자: 낼 패가 없으니 <b>패 뜨기</b>를 누른다.' : '힌트대로 해 보자: 낼 패가 없으니 차례를 넘긴다.' };
+  p.moves.forEach(m => { on[m.i] = m.to; }); if (p.rx) p.rx.p.forEach(i => { on[i] = 'K'; });
+  return { tip: { on, rx: p.rx }, say: '힌트대로 해 보자: 빛나는 패를 누르면 갈 데가 빛난다.' };
+}
+
+// 묶음 하나를 만든다(또는 이어 붙인다). home = 패마다 이번 차례가 끝날 때 있을 묶음. 아직 안 옮긴 패는 거기 없다
+async function hGroup(s, g, first, home) {
+  const run = g.to === 'R', all = g.table.concat(g.hand), kind = `<b>${run ? '강' : '못'}</b>`, own = () => G.melds.find(m => m.t.some(j => home[j] === g.id)), old = own(), pond = M().pond;
+  const inRow = ls => ls.slice().sort((a, b) => T[a].c - T[b].c), poss = ls => inRow(ls).map(i => cell(D.pos[T[i].c], D.posko[T[i].c])).join(' · '), hd = run ? inRow(g.hand) : g.hand, lone = hd.length === 1;
+  G.tip = { on: {} }; all.forEach(i => { G.tip.on[i] = g.to; }); paint();
+  // 왜 묶이나
+  if (old && hd.length) await s.say(`바닥에 ${run ? hMer(g.k) : hEl(g.k)} ${kind}이 있다. 손의 ${hList(hd, '도', '도')} ${run ? `${hMer(g.k)}의 ${poss(hd)}${lone ? '혈' : ''}이라 빈틈없이 이어진다.` : `${hEl(g.k)}${pp(D.elko[g.k], '이라', '라')} 붙일 수 있다.`}`, { at: hTiles(hd).concat(`.meld[data-meld="${old.id}"]`) });
+  else if (!g.table.length) await s.say(run ? `손의 ${hList(hd, '은', '는')} 모두 ${hMer(g.k)}이고, ${poss(hd)} 차례로 빈틈없이 이어진다. <b>세 장</b>부터 ${kind}이 된다.` : `손의 ${hList(hd, '은', '는')} 모두 ${hEl(g.k)}${pp(D.elko[g.k], '이다', '다')}. 같은 오행이 <b>${jang(pond)}</b>부터 ${kind}이 된다.`, { at: hTiles(hd) });
+  else if (hd.length) await s.say(run ? `손의 ${hList(hd, '은', '는')} ${hMer(g.k)}의 ${poss(hd)}${lone ? '혈' : ''}이다. 이어지는 세 장이 안 돼 이대로는 ${kind}이 못 된다.` : `손의 ${hList(hd, '은', '는')} ${lone ? '' : '모두 '}${hEl(g.k)}${pp(D.elko[g.k], '이지만', '지만')}, ${kind}은 <b>${jang(pond)}</b>부터라 ${hd.length < pond ? `${jang(pond - hd.length)}이 모자란다` : '바닥의 것까지 모은다'}.`, { at: hTiles(hd) });
+  // 바닥에서 빌려 온다
+  if (g.table.length) {
+    const from = G.melds.filter(m => m.t.some(i => g.table.indexOf(i) >= 0)), stay = from.map(m => m.t.filter(j => home[j] !== undefined && g.table.indexOf(j) < 0)), whole = stay.every(t => t.length && stateOf(t).ok), gone = stay.every(t => !t.length);
+    await s.say(`바닥의 ${from.map(m => meldName(m.t)).join('과 ')}에 있는 ${hList(g.table, '이', '가')} ${run ? `${hMer(g.k)}의 ${poss(g.table)}${g.table.length === 1 ? '혈' : ''}이다` : `${hEl(g.k)}${pp(D.elko[g.k], '이다', '다')}`}. ${hd.length ? '빌려 온다' : '옮겨 온다'}. ${whole ? (from.length > 1 ? '빼도 남은 묶음은 그대로다.' : `빼도 ${hJang(stay[0].length, '이', '가')} 남아 그대로다.`) : gone ? '그 묶음은 이번에 다 풀어 쓴다.' : '빠진 자리는 곧 다시 채운다.'}${first ? ' 바닥의 묶음은 <b>누가 놓았든</b> 풀어 써도 된다.' : ''}`, { at: hTiles(g.table).concat(from.map(m => `.meld[data-meld="${m.id}"]`)) });
+  }
+  for (let k = 0; k < all.length; k++) {
+    const i = all[k], quick = k > 0; await s.press(hTile(i), () => pick(i), quick);
+    const m = own(); if (!k && first) await s.say(m ? '패를 누르면 갈 묶음이 빛난다. 거기를 누르면 붙는다.' : '패를 누르고 <b>빈 바닥</b>을 누르면 새 묶음이 생긴다.', { at: [hTile(i), m ? `.meld[data-meld="${m.id}"]` : '.newm'], hand: m ? `.meld[data-meld="${m.id}"]` : '.newm' });
+    await s.press(m ? `.meld[data-meld="${m.id}"]` : '.newm', () => join(i, m ? m.id : -1), quick); home[i] = g.id;
+  }
+  const m = own(); if (first && m && stateOf(m.t).ok) await s.say('빠진 데 없이 모이면 묶음이 <b>물빛</b>으로 찬다. 모자라면 붉은 점선이다.', { at: `.meld[data-meld="${m.id}"]` });
+}
+// 수문: 처방의 네 혈을 넣는다
+async function hGate(s, x) {
+  G.tip = { on: {}, rx: x }; x.p.forEach(i => { G.tip.on[i] = 'K'; }); paint();
+  await s.say(`${rxHTML(x)}의 네 혈이 손과 바닥에 다 있다. <b>수문</b>에 넣으면 넷이 한꺼번에 나가고 상대는 패를 ${num(R.gate)} 더 뜬다.`, { at: hTiles(x.p).concat('#gate') });
+  for (let k = 0; k < 4; k++) { const i = x.p[k], w = k < 2 ? 'bo' : 'sa'; if (k % 2 === 0) await s.say(`<b>${k ? '사' : '보'}</b>할 둘은 ${hList(x.p.slice(k, k + 2), '이다', '다')}.`, { at: hTiles(x.p.slice(k, k + 2)).concat(`[data-gate="${w}"]`) }); await s.press(hTile(i), () => pick(i), k > 0); await s.press(`[data-gate="${w}"]`, () => toGate(i, w), k > 0); }
+  await s.until(() => !G.busy);
+}
+// 한 차례. n = 이번 보기에서 몇째 차례인가
+async function hTurn(s, n) {
+  const solo = !!(G.prac || G.cha), who = FOE[G.foe], foe0 = hand('B').length, p = hPlan(), pond = M().pond;
+  if (!n) {
+    await s.say('대신 두어 보인다. 하던 판은 그대로 남으니 편하게 보면 된다.');
+    await s.say(solo ? '아래가 <b>내 패</b>다. 묶음을 만들어 바닥에 내려놓는다. 이 판은 한 차례만 둔다.' : `아래가 <b>내 패</b>다. 묶음을 만들어 바닥에 내려놓는다. 상대보다 <b>먼저 손을 비우면</b> 이긴다.`, { at: '#tray' });
+    await s.say('패마다 <b>오행</b>과, <b>어느 경의 어느 자리</b>인지 적어 두었다. 이 둘만 보고 묶는다.', { at: hTiles(G.order.slice(0, 1)) });
+    await s.say(`묶음은 두 가지다. 같은 <b>경</b>의 혈이 차례로 세 장 이상 이어지면 <b>강</b>, 같은 <b>오행</b>의 혈이 ${jang(pond)} 이상 모이면 <b>못</b>이다.`, { at: '#tray' });
+  } else await s.say(`다시 내 차례다. 손에 <b>${jang(hand('A').length)}</b> 남았다.`, { at: '#tray' });
+  if (!p && !G.sealed) {
+    const b = '#bar [data-act="draw"]', deck = G.S.deck.length;
+    await s.say(`같은 경으로 이어지는 세 장도, 같은 오행 ${jang(pond)}도 없고 바닥에 붙일 패도 없다. 이럴 때는 <b>${deck ? '패 뜨기' : '넘기기'}</b>를 누른다.${deck ? ' 한 장을 받고 차례가 넘어간다.' : ''}`, { at: b, hand: b });
+    await s.press(b, drawOne);
+  } else {
+    if (p && p.rx) await hGate(s, p.rx);
+    const gs = p ? hGroups(p) : [], out = {}, home = {}; if (p) p.moves.forEach(m => { out[m.i] = 1; });
+    G.melds.forEach(m => m.t.forEach(j => { if (!out[j]) home[j] = hKey(j, loc(j)); }));
+    for (let k = 0; k < gs.length; k++) await hGroup(s, gs[k], !n && !k, home);
+    G.tip = null; paint(); const b = '#bar [data-act="end"]', left = hand('A').length; if (!allOk() || !putN()) throw new Error('힌트가 묶음을 다 못 채웠다');
+    await s.say(`이번 차례에 <b>${jang(putN())}</b>을 냈다. ${left ? `${gs.length && !n ? '남은 패로는 더 낼 것이 없다. ' : ''}바닥의 묶음이 모두 물빛이면 ${solo ? '<b>확정</b>을' : '<b>차례 끝내기</b>를'} 누른다.` : '<b>손이 비었다.</b>'}`, { at: b, hand: b });
+    await s.press(b, endTurn);
+  }
+  await s.until(() => mine() || G.ended); if (G.ended) return true;
+  const now = hand('B').length, d = foe0 - now, mv = Object.keys(G.touch);
+  await s.say(d > 0 ? `${who}${pp(who, '이', '가')} ${hJang(d, '을', '를')} 냈다. 주황 테를 두른 패가 방금 건드린 것이다. 상대 손에는 <b>${jang(now)}</b> 남았다.` : `${who}${pp(who, '은', '는')} 낼 것이 없어 패를 떴다. 상대 손에는 <b>${jang(now)}</b> 남았다.`, { at: ['#hudFoe'].concat(d > 0 ? hTiles(mv) : []) });
+  if (!n) await s.say(`<b>요령</b> : 손에서 이어지는 세 장, 같은 오행 ${hJang(pond, '을', '를')} 먼저 찾는다. 없으면 바닥의 묶음에 붙이거나 한 장 빌려 온다.`);
+  return false;
+}
+// 힌트를 부른다. 하던 판(이번 차례에 옮겨 보던 것까지)은 그대로 두고, 차례의 처음으로 돌린 베낀 판에서 보여 준 뒤 되돌린다
+function hint() {
+  if (SH.on || !mine()) return;
+  const keep = Object.assign({}, G), h0 = keep.hist[0], moved = keep.hist.length > 0; let went = '';
+  JU.play('bell', { g: .1 }); JU.feel('bell'); ST.hint('힌트');
+  const set = () => {
+    const h = h0 || keep, loc0 = (h0 ? h0.loc : keep.S.loc).slice(), flip = Object.assign({}, keep.flip); MG.hand(loc0, 'A').forEach(i => { flip[i] = 1; });      // 보는 동안에는 패마다 제 자리를 적어 둔다
+    Object.assign(G, { demo: true, busy: false, ended: false, turn: 'A', S: Object.assign({}, keep.S, { loc: loc0, deck: keep.S.deck.slice(), gates: keep.S.gates.slice() }), melds: copyMelds(h.melds), order: h.order.slice(), gate: { bo: [], sa: [] }, from: {}, hist: [], sel: -1, tip: null, note: null, news: [], start: keep.start.slice(), sealed: keep.sealed,
+      show: Object.assign({}, keep.show), flip, bad: Object.assign({}, keep.bad), asked: Object.assign({}, keep.asked), tipped: Object.assign({}, keep.tipped), touch: {}, replay: null, dim: null, memo: null, turns: keep.turns, prac: keep.prac ? Object.assign({}, keep.prac) : null });
+    sortBy('r', true); paint();
+  };
+  set();
+  SH.start({
+    async script(s) {
+      for (let n = 0; ; n++) {
+        const over = await hTurn(s, n), solo = !!(G.prac || G.cha);
+        if (!over) { if (await s.ask('한 차례가 끝났다. 이렇게 <b>손을 먼저 비우면</b> 이긴다. 가만히 두면 다음 차례도 보여 준다.', [['mine', '내가 해 본다'], ['more', '다음 차례도 본다']], 'more') === 'mine') return; continue; }
+        await s.say(solo ? '손에 든 패끼리 안 묶여도, <b>바닥의 묶음을 풀어 다시 짜면</b> 낼 수 있다.' : G.won === 'A' ? '손을 먼저 비워 <b>이긴 판</b>이다.' : G.won ? '이 판은 상대가 먼저 손을 비웠다. 패가 안 붙는 날도 있다.' : '더 낼 것도 뜰 패도 없어 비긴 판이다.', { at: solo ? '#table' : '#hudFoe' });
+        const k = await s.ask('여기까지다. <b>이제 직접 해 본다.</b> 하던 자리로 돌아간다.', keep.cha ? [['mine', '내가 해 본다'], ['new', '다음 도전'], ['again', '다시 본다']] : [['mine', '내가 해 본다'], ['again', '다시 본다']]);
+        if (k !== 'again') { went = k; return; } set(); n = -1;
+      }
+    },
+    done() {
+      SH.back(G, keep, { busy: false }); G.helps++; JU.rush = false; if (JU.bed.on) JU.bed.bpm = tempo();
+      G.peeked = true;      // 자리가 적힌 패를 보았으니 이번 차례에 내는 것은 도움을 받은 것으로 적힌다
+      if (went === 'new') return challenge();
+      if (moved) tell('힌트는 이번 차례의 처음부터 둔 것이다. 그대로 해 보려면 <b>차례 전체 복원</b>부터 누른다.', 'tip'); else { const t = hTip(); G.sel = -1; G.tip = t.tip; if (!G.prac) tell(t.say, 'tip'); }
+      paint(); focusGo();
+    },
+  });
+}
+
 /* 열두 물길 — 화면 · 소리 · 조작. 바닥에는 실제로 놓인 묶음만 있다(G.melds). 규칙은 core.js(MG), 그림은 icons.js, 손맛과 소리는 kit/juice.js(JU) + kit/water.js, 컨트롤러는 kit/pad.js(PD), 한자와 독음은 kit/hanja.js(HN). */
 const $ = id => document.getElementById(id);
 const { esc, pp, cell, rb } = HN;
 const D = MG.load(DATA), T = D.T, R = MG.RULE, N = T.length;
 const KEY = 'mulgil.v1';
 let db = { sound: true, buzz: true, aBelow: false, guide: 'slow', best: {}, p: {}, prac: false, pdone: 0, lastX: '' };      // prac 연습을 열어 봤나 · pdone 마친 연습 · lastX 마지막에 고른 판
-const G = { S: null, map: '', seed: 0, foe: 0, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '', melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null };
+const G = { S: null, map: '', seed: 0, foe: 0, demo: false, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '', melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
 const MAPX = {
@@ -1823,7 +2204,7 @@ function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 힌트 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
 }
 
 // ---------- 한 판 ----------
@@ -1890,9 +2271,9 @@ const copyMelds = ms => ms.map(m => ({ id: m.id, t: m.t.slice() }));
 // ---------- 그리기: 바닥 ----------
 const L3 = i => T[i].han.length > 2 ? ' l3' : '';      // 이름이 세 글자인 혈(陰陵泉 …)은 좁은 칸에서 조금 작게 쓴다
 const tileIn = i => `<span class="tile${L3(i)}" data-i="${i}">${rb(T[i].han, T[i].ko)}</span>`;
-// 집은 패가 갈 수 있는 묶음을 빛내도 되는가. 자리가 적혀 있거나(안 익은 혈) 바닥에 놓였던 패, 훈수에 든 패만 빛낸다(가린 패는 스스로 떠올린다)
+// 집은 패가 갈 수 있는 묶음을 빛내도 되는가. 자리가 적혀 있거나(안 익은 혈) 바닥에 놓였던 패, 힌트에 든 패만 빛낸다(가린 패는 스스로 떠올린다)
 const lit = i => i >= 0 && (loc(i) !== 'A' || open(i) || !!(G.tip && G.tip.on[i]));
-// 훈수가 가리키는 묶음: 있으면 그 번호, 새로 지어야 하면 -1, 훈수에 없으면 null
+// 힌트가 가리키는 묶음: 있으면 그 번호, 새로 지어야 하면 -1, 힌트에 없으면 null
 const tipMeld = i => {
   const w = G.tip && G.tip.on[i]; if (w !== 'R' && w !== 'P') return null; const same = x => x.t.indexOf(i) < 0 && x.t.every(j => w === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e);
   const m = G.melds.find(x => same(x) && kindOf(x.t) === w) || G.melds.find(x => same(x) && x.t.length === 1 && G.tip.on[x.t[0]] === undefined); return m ? m.id : -1;      // 한 장짜리 묶음은 제자리에 간 패일 때만(아직 옮길 패가 아닐 때만)
@@ -1940,7 +2321,6 @@ function paintBar() {
   $('bar').innerHTML = `<p class="say ${cls}" aria-live="polite">${say}</p><div class="btns"><span class="bl">`
     + (G.replay && !G.hist.length && me ? B('replay', 'replay', '방금 수 다시 보기', true, 'help', '<kbd class="keyonly">V</kbd>') : '')
     + (sel ? B('peek', 'peek', '이 패 알아보기', true, 'help', '<kbd class="keyonly">G</kbd><kbd class="padonly">ZR</kbd>') : '')
-    + B('tip', 'tip', G.prac ? '도움' : '훈수', me, 'help', '<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd>')
     + B('sort', 'sort', '정리', me, 'help', '<kbd class="keyonly">T</kbd><kbd class="padonly">R</kbd>') + '</span><span class="br">'
     + B('undo', 'undo', '한 수 취소', me && G.hist.length > 0, 'help', '<kbd class="keyonly">Z</kbd><kbd class="padonly">B</kbd>')
     + B('reset', 'reset', '차례 전체 복원', me && G.hist.length > 0, 'help', '<kbd class="keyonly">C</kbd>')
@@ -1977,7 +2357,7 @@ function slide(render, o = {}) {
 const news = html => { G.news.push(html); tell(G.news.join(' '), 'news'); paintBar(); };
 // 화면이 창보다 길 때(휴대폰): 지금 볼 데로 굴린다
 function look(el) {
-  const s = document.scrollingElement; if (!$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('table'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
+  const s = document.scrollingElement; if (G.demo || !$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('table'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + (parseFloat(getComputedStyle($('hud')).top) || 0) + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
   const by = a.top < top ? a.top - top : a.bottom > bottom ? Math.min(a.top - top, a.bottom - bottom) : 0; if (Math.abs(by) > 4) s.scrollBy({ top: by, behavior: JU.fast || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -2052,7 +2432,8 @@ function toGate(i, k) {
 }
 // 놓는 것을 맞는 것으로 적는다. 차례를 끝낼 때 부른다. 한 판에 혈마다 강 · 못 한 번씩만 센다
 function learn(i, to) {
-  const k = i + to; if (G.asked[k]) return; G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || G.tipped[i]);
+  const k = i + to; if (G.demo || G.asked[k]) return;      // 대신 둔 것은 안 적는다(hint.js)
+  G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || G.tipped[i]);
   if (free) ST.show([stKey(i, to)]); else ST.ask({ right: [stKey(i, to)], hint, q: t.ko, a: to === 'R' ? `${merKo(t.r)} ${posKo(t.c)}` : D.elko[t.e] });
   if (G.prac) return;      // 연습에서 본 것은 「본 것」으로만 남는다
   const p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 }); p.n++; if (!G.bad[i]) p.g = 0; if (!free && !hint && !G.bad[i]) p.ok++; save();
@@ -2086,7 +2467,7 @@ async function unlock() {
   }
   if (!all.some(i => G.start.indexOf(i) >= 0)) return undoGate('바닥의 패만으로는 수문이 안 열린다. 내 패가 하나는 들어가야 한다.');
   if (!MG.fix(base(), 'A', G.map, all)) return undoGate(`<b>${rxName(rx)}</b>이 맞지만, 이 넷을 빼면 바닥에 남은 패로 묶음을 다 채울 길이 없다.`);
-  G.busy = true; const hint = !!(G.peeked || (G.tip && G.tip.rx && G.tip.rx.k === rx.k)); if (hint) ST.ask({ right: rxKeys(rx), hint: true, q: rxName(rx), a: all.map(i => T[i].ko).join(' ') }); else ST.ask({ right: rxKeys(rx), q: rxName(rx), a: all.map(i => T[i].ko).join(' ') });
+  G.busy = true; const hint = !!(G.peeked || (G.tip && G.tip.rx && G.tip.rx.k === rx.k)); if (G.demo) { /* 대신 둔 것은 안 적는다 */ } else if (hint) ST.ask({ right: rxKeys(rx), hint: true, q: rxName(rx), a: all.map(i => T[i].ko).join(' ') }); else ST.ask({ right: rxKeys(rx), q: rxName(rx), a: all.map(i => T[i].ko).join(' ') });
   const g = $('gate'); g.classList.add('go'); JU.play('winch', { g: .4 }); JU.play('gong', { g: .4, at: .42 }); JU.play('pour', { g: .4, dur: 1.6, seed: 5, at: .46 }); JU.play('run', { notes: rx.g > 0 ? [2, 5, 7, 9] : [9, 7, 5, 2], gap: .09, g: .14, at: .5 }); JU.feel('gate');
   await JU.wait(620); if (G.S !== P) return; const m = JU.mid(g); JU.burst(m.x, m.y, { n: 26, colors: WATER, speed: 340, grav: 600, life: 700, size: 4 }); JU.flash('#dff4fb', { a: .3, ms: 320 });
   // 수문으로 나간 넷은 이제 못 돌아온다: 되돌릴 기록을 비우고, 이 차례의 처음을 지금으로 삼는다
@@ -2111,16 +2492,8 @@ function peek(i) {
   const k = i === undefined || i.nodeType ? G.sel : i; if (!mine() || k < 0 || loc(k) !== 'A' || open(k)) return;
   G.flip[k] = 1; G.helps++; ST.hint('이 패 알아보기'); JU.play('paper', { g: .26 }); JU.feel('page'); tell(`<b>${T[k].ko}</b>${pp(T[k].ko, '은', '는')} ${merKo(T[k].r)}의 ${posKo(T[k].c)}, ${D.elko[T[k].e]}이다.`, 'tip'); paint(); focusGo(); sync();
 }
-// 이번 차례를 시작할 때의 자리(훈수 · 수문이 쓴다)
+// 이번 차례를 시작할 때의 자리(수문이 쓴다)
 const base = () => (G.hist.length ? G.hist[0].loc : G.S.loc).slice();
-// 훈수: 지금 낼 수 있는 가장 좋은 길에 드는 패를 빛낸다. 빛나는 패를 집으면 갈 묶음(없으면 빈 바닥)이 빛난다. 옮겨 보던 것이 있으면 차례의 처음으로 되돌리고 보여 준다
-function advise() {
-  if (!mine()) return; if (G.prac) return pracHelp(); const undone = G.hist.length > 0; if (undone) { back(G.hist[0]); G.hist = []; } G.sel = -1;
-  const L = G.S.loc.slice(), b = MG.best(L, 'A', G.map, !G.sealed && !G.cha), f = b ? null : MG.fix(L, 'A', G.map), on = {}; G.helps++; ST.hint('훈수'); JU.play('bell', { g: .1 }); JU.feel('bell');
-  (b ? b.moves : f || []).forEach(m => { on[m.i] = m.to; }); if (b && b.rx) b.rx.p.forEach(i => { on[i] = 'K'; });
-  const n = Object.keys(on).length, mv = (b ? b.moves : f || []).filter(m => m.from !== 'A').length; G.tip = n ? { on, rx: b && b.rx } : null; Object.keys(on).forEach(i => { G.tipped[i] = 1; });
-  tell((undone ? '차례를 처음으로 되돌렸다. ' : '') + (!b && !n ? `지금은 낼 패가 없다. ${G.cha ? '' : G.S.deck.length ? '패를 뜬다.' : '차례를 넘긴다.'}` : !b ? '낼 패는 없다. 빛나는 패를 옮겨 덜 된 묶음을 채운다.' : `${b.rx ? `<b>${rxName(b.rx)}</b>의 네 혈이 다 있다. ` : ''}이번 차례에 <b>${jang(b.n)}</b>까지 낼 수 있다.${mv ? ` 바닥의 패를 ${jang(mv)} 옮겨야 한다.` : ''} 빛나는 패를 집으면 갈 데가 빛난다.`), 'tip'); slide(paint); focusGo(); sync();
-}
 
 // ---------- 차례 끝내기 · 패 뜨기 ----------
 async function endTurn() {
@@ -2128,6 +2501,7 @@ async function endTurn() {
   // 기록은 여기서 한다: 이번 차례에 내 손에서 나가 바닥에 남은 패만
   G.start.filter(i => loc(i) === 'R' || loc(i) === 'P').forEach(i => learn(i, loc(i)));
   const n = putN(); G.busy = true; G.sel = -1; G.tip = null; G.hist = []; G.touch = {}; G.replay = null; G.S.t++; G.S.pass = 0; G.news = []; tell(''); JU.play('stamp', { g: .34 }); JU.feel('stamp'); tidy(); slide(paint); wave();
+  if (G.demo && (G.prac || G.cha)) { Object.assign(G, { ended: true, busy: false, turn: '' }); paint(); return; }      // 대신 둔 한 차례짜리 판은 여기까지
   if (G.prac) return pracDone(); if (G.cha) return chaDone(n);
   const o = MG.over(G.S); if (o) return finish(o); await foeTurn();
 }
@@ -2147,7 +2521,7 @@ function tableMove(i, to) {
   const m = G.melds.find(x => x.t.length && x.t.every(j => G.S.loc[j] === to && (to === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e)));
   if (m) m.t.push(i); else G.melds.push({ id: ++G.mid, t: [i] }); G.melds = G.melds.filter(x => x.t.length); return from;
 }
-// 차례가 끝나면 같은 오행의 못은 하나로 모은다(같은 오행은 한 못이다 · 다음 차례의 셈과 훈수가 눈에 보이는 묶음과 늘 같아진다)
+// 차례가 끝나면 같은 오행의 못은 하나로 모은다(같은 오행은 한 못이다 · 다음 차례의 셈과 힌트가 눈에 보이는 묶음과 늘 같아진다)
 function tidy() {
   G.melds = G.melds.filter(m => m.t.length);
   [0, 1, 2, 3, 4].forEach(e => { const ps = G.melds.filter(m => m.t.every(j => G.S.loc[j] === 'P' && T[j].e === e)); ps.slice(1).forEach(m => { ps[0].t = ps[0].t.concat(m.t); m.t = []; }); });
@@ -2190,17 +2564,11 @@ const byHan = h => T.find(t => t.han === h).i, nameHTML = i => `<span class="nb"
 // 정해 둔 묶음이 되었나: 목표의 패가 모두 한 묶음에 있고 그 묶음이 다 찼다
 const pracOk = () => { const z = PRAC[G.prac.n], g = z.goal.map(byHan), m = meldOf(g[0]); return !!m && g.every(i => m.t.indexOf(i) >= 0) && kindOf(m.t) === z.k && allOk(); };
 function pracSay() {
+  if (G.demo) return '대신 두는 중이다. 손가락이 가리키는 곳을 보자.';
   const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'), out = putN();
   if (pracOk()) return '다 됐다. <b>확정</b>을 누른다.';
   if (n === 1) return !moved ? '손에 든 패끼리는 묶이지 않는다. <b>바닥에서 한 장을 빌려 보자.</b>' : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} ${an('金')}이다. 손에서 <b>${an('金')} 석 장</b>을 찾아 붙인다.${out ? '' : ' 폐경 강은 석 장이 남아 그대로 흐른다.'}`;
   return !moved ? `상대가 ${an('金')} 다섯 장을 놓았다. <b>여기서 한 장을 꺼내 내 강을 잇는다.</b>` : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} 폐경의 ${an('經')}혈이다. 손에서 폐경의 <b>${an('兪')}혈과 ${an('合')}혈</b>을 찾아 붙인다.${out ? '' : ` ${an('金')} 못은 넉 장이 남아 그대로다.`}`;
-}
-// 도움: 한 번은 「한 장을 빼도 되는 묶음」, 두 번째는 뺄 패와 붙일 패
-function pracHelp() {
-  const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'); G.prac.help++; G.helps++; ST.hint('연습 도움'); JU.play('bell', { g: .1 }); JU.feel('bell'); G.sel = -1;
-  if (G.prac.help === 1 && m && !moved) { G.tip = { on: {}, meld: m.id }; tell(n === 1 ? '<b>한 장을 빼도 석 장이 남는 줄</b>을 찾는다. 강은 빈틈없이 석 장이면 된다.' : '<b>한 장을 빼도 넉 장이 남는 못</b>을 찾는다. 못은 넉 장이면 된다.', 'tip'); }
-  else { const on = {}; if (!moved) on[lend] = z.k; z.goal.map(byHan).forEach(i => { if (i !== lend && loc(i) === 'A') on[i] = z.k; }); G.tip = { on }; tell(moved ? '빛나는 패를 집어 그 묶음에 붙인다.' : `${nameHTML(lend)}${pp(T[lend].ko, '을', '를')} 집어 <b>빈 바닥</b>에 놓는다. 그리고 빛나는 패를 거기에 붙인다.`, 'tip'); }
-  paint(); focusGo(); sync();
 }
 function practice(n) {
   JU.unlock(); const S = MG.scene(n); if (!S) return;
@@ -2228,7 +2596,7 @@ function challenge(seed) {
 async function chaDone(n) {
   const P = G.S, max = G.cha.max, win = n >= 2, b = db.best.cha || (db.best.cha = { runs: 0, wins: 0, tops: 0 }); G.ended = true; G.run = false; G.turn = ''; bedStop(); b.runs++; if (win) b.wins++; if (n >= max) b.tops++; save(); ST.end(win ? 'clear' : 'loss', { points: n }); paint();
   JU.play(win ? 'pour' : 'paper', { g: .3, dur: 1.2, seed: 5 }); if (win) JU.feel('sea'); await JU.wait(900); if (G.S !== P) return;
-  ov('end', `<h2>${n >= max ? `${jang(n)}을 냈다. 가장 많이 낼 수 있는 수다` : win ? `${jang(n)}을 냈다` : `${jang(n)}만 냈다`} <small>가장 많이 낼 수 있는 수 ${max}장${G.helps ? ' · 훈수를 받았다' : ''}</small></h2>
+  ov('end', `<h2>${n >= max ? `${jang(n)}을 냈다. 가장 많이 낼 수 있는 수다` : win ? `${jang(n)}을 냈다` : `${jang(n)}만 냈다`} <small>가장 많이 낼 수 있는 수 ${max}장${G.helps ? ' · 도움을 받았다' : ''}</small></h2>
     <p class="sum">도전 ${b.runs}번 가운데 ${b.wins}번 두 장 이상 · ${b.tops}번 가장 많이</p>${classic('sui')}
     <div class="row"><button class="big" data-act="cha" data-k="again">다음 도전</button><button class="big ghost" data-act="home" data-k="home">처음 화면</button></div>`);
   G.busy = false; sync();
@@ -2237,6 +2605,10 @@ async function chaDone(n) {
 // ---------- 끝 ----------
 async function finish(o) {
   const P = G.S; if (!P || G.ended) return; const win = o.win === 'A', draw = !o.win; tell('');
+  if (G.demo) {      // 대신 둔 판: 물이 드는 것까지만 보인다(기록도 별도 없다)
+    Object.assign(G, { ended: true, sel: -1, tip: null, turn: '', won: o.win, touch: {}, replay: null }); JU.rush = false; paint();
+    if (win) { JU.play('pour', { g: .42, dur: 2.2, seed: 5 }); JU.play('run', { notes: [2, 4, 5, 7, 9, 10, 12], at: .2, gap: .1 }); JU.feel('sea'); wave(); } G.busy = false; return;
+  }
   Object.assign(G, { ended: true, run: false, busy: true, sel: -1, tip: null, turn: '', won: o.win, touch: {}, replay: null }); JU.rush = false; bedStop();
   const clean = !G.miss, alone = !G.helps, st = win ? [true, clean, alone] : [false, false, false], b = db.best[G.map] || (db.best[G.map] = { runs: 0, wins: 0, stars: [false, false, false], foe: 0, lose: 0 }), foe0 = b.foe; b.runs++;
   if (win) { b.wins++; b.lose = 0; b.foe = Math.min(2, Math.max(b.foe, G.foe + 1)); } else if (!draw && ++b.lose >= 2) { b.lose = 0; b.foe = Math.max(0, b.foe - 1); }      // 이기면 한 급 위, 거푸 지면 한 급 아래
@@ -2300,9 +2672,10 @@ function openHow() {
       <li><b>도전</b>: 바닥을 안 건드리면 낼 패가 없는 한 차례. 다시 짜서 두 장 이상 낸다.</li>
       <li>상대는 사공, 물길잡이, 치수관 차례로 세진다. 이기면 한 급 위가 나온다.</li>
     </ol>${classic('chul')}
-    <p class="fine">도움: <b>훈수</b>는 낼 수 있는 패를 빛내 준다 · <b>이 패 알아보기</b> · <b>오수혈 지도</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
-    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 한 수 취소 · <b>C</b> 차례 전체 복원 · <b>V</b> 방금 수 다시 보기 · <b>T</b> 정리 · <b>E</b> 훈수 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 지도 · <b>Tab</b> 바닥과 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
-    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도 · <b>−</b> 놀이법.</p>
+    <p><b>어떻게 두는지 모르겠으면 「힌트」를 누른다.</b> 지금 판을 베껴서 한 차례씩 대신 두어 보이고, 무엇을 왜 하는지 밑에 적는다. 다 보면 하던 자리로 돌아온다.</p>
+    <p class="fine">도움: <b>힌트</b> · <b>이 패 알아보기</b> · <b>오수혈 지도</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
+    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 한 수 취소 · <b>C</b> 차례 전체 복원 · <b>V</b> 방금 수 다시 보기 · <b>T</b> 정리 · <b>E</b> 힌트 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 지도 · <b>Tab</b> 바닥과 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
+    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 힌트 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도 · <b>−</b> 놀이법.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
@@ -2312,7 +2685,7 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, reset: resetTurn, replay, sort, tip: advise, peek: () => peek(),
+  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, reset: resetTurn, replay, sort, hint, peek: () => peek(),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('jagi', { g: .3 }); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
   dual() { DS.go(); },
@@ -2404,7 +2777,7 @@ document.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === ' ') { e.preventDefault(); endTurn(); return; }
   if (k === 'Tab') { e.preventDefault(); const to = zoneNow() === 'desk' ? $('table').querySelector('button:not(:disabled)') : $('tray').querySelector('.tile'); if (to) { to.focus({ preventScroll: true }); remember(to); } return; }
-  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 'c') resetTurn(); else if (k === 'v') replay(); else if (k === 't') sort(); else if (k === 'e') advise(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
+  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 'c') resetTurn(); else if (k === 'v') replay(); else if (k === 't') sort(); else if (k === 'e') hint(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
 });
 
 // ---------- 컨트롤러 ----------
@@ -2430,7 +2803,7 @@ PD.init({
     x: () => { if (inGame()) endTurn(); }, y: () => { if (inGame()) drawOne(); },
     l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(-1); } else if (inGame()) { const z = zoneNow() === 'desk' ? 'table' : 'tray'; if (PD.jump(z)) { remember(PD.cur()); JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(1); } else if (inGame()) sort(); },
-    zl: () => { if (inGame()) advise(); }, zr: () => { if (inGame()) { const e = PD.cur(); peek(G.sel >= 0 ? G.sel : e && e.closest('#tray') && e.dataset.i ? +e.dataset.i : -1); } },
+    zl: () => { if (inGame()) hint(); }, zr: () => { if (inGame()) { const e = PD.cur(); peek(G.sel >= 0 ? G.sel : e && e.closest('#tray') && e.dataset.i ? +e.dataset.i : -1); } },
     plus: () => { if (G.ovId === 'table' && !$('ov').hidden) ovClose(); else if ($('ov').hidden || G.ovId === 'intro') openTable(); }, minus: () => { if (G.ovId === 'how' && !$('ov').hidden) ovClose(); else if ($('ov').hidden) openHow(); },
   },
 });
@@ -2444,7 +2817,7 @@ function boot(d) {
   title();
   if (Q.has('go') && MAPX[Q.get('go')]) start(Q.get('go')); else if (Q.has('cha')) challenge(); else if (Q.has('prac') || !db.prac) practice(Q.get('prac') === '2' ? 2 : 1);
 }
-window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, join, toHand, toGate, endTurn, drawOne, undo, resetTurn, replay, advise, sort, peek, practice, challenge, chk, hand, base, clause, riverQ, open, slide, paint, look, kindOf, stateOf, meldOf, allOk, pracOk, putN, fits, lit, mine };
+window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, join, toHand, toGate, endTurn, drawOne, undo, resetTurn, replay, hint, sort, peek, practice, challenge, chk, hand, base, clause, riverQ, open, slide, paint, look, kindOf, stateOf, meldOf, allOk, pracOk, putN, fits, lit, mine };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 

@@ -4,7 +4,7 @@ const { esc, pp, cell, rb } = HN;
 const D = MG.load(DATA), T = D.T, R = MG.RULE, N = T.length;
 const KEY = 'mulgil.v1';
 let db = { sound: true, buzz: true, aBelow: false, guide: 'slow', best: {}, p: {}, prac: false, pdone: 0, lastX: '' };      // prac 연습을 열어 봤나 · pdone 마친 연습 · lastX 마지막에 고른 판
-const G = { S: null, map: '', seed: 0, foe: 0, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '', melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null };
+const G = { S: null, map: '', seed: 0, foe: 0, demo: false, run: false, busy: false, ended: false, turn: '', hist: [], sel: -1, gate: { bo: [], sa: [] }, sealed: 0, asked: {}, show: {}, flip: {}, bad: {}, miss: 0, helps: 0, tip: null, tipped: {}, order: [], note: null, news: [], from: {}, turns: 0, lost: 0, draws: 0, won: '', ovId: '', ovDone: null, tab: '', melds: [], mid: 0, touch: {}, replay: null, dim: null, memo: null, prac: null, cha: null };
 const Q = new URLSearchParams(location.search);
 const hot = window.claude && window.claude.hot;
 const MAPX = {
@@ -106,7 +106,7 @@ function padNote(st) {
   const el = $('padNote'); if (!el) return;
   if (st.blocked) el.textContent = '이 브라우저에서는 컨트롤러 입력을 읽을 수 없다.';
   else if (!st.on) el.textContent = '컨트롤러를 쓰려면 연결한 뒤 아무 단추나 누른다.';
-  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
+  else el.innerHTML = `컨트롤러 <b>${esc(st.name)}</b> · 방향 단추로 옮기고 <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 힌트 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도. 단추는 닌텐도 자리로 읽는다. 지금은 <b>${st.flip ? '아래쪽' : '오른쪽'}</b> 단추가 A.`;
 }
 
 // ---------- 한 판 ----------
@@ -173,9 +173,9 @@ const copyMelds = ms => ms.map(m => ({ id: m.id, t: m.t.slice() }));
 // ---------- 그리기: 바닥 ----------
 const L3 = i => T[i].han.length > 2 ? ' l3' : '';      // 이름이 세 글자인 혈(陰陵泉 …)은 좁은 칸에서 조금 작게 쓴다
 const tileIn = i => `<span class="tile${L3(i)}" data-i="${i}">${rb(T[i].han, T[i].ko)}</span>`;
-// 집은 패가 갈 수 있는 묶음을 빛내도 되는가. 자리가 적혀 있거나(안 익은 혈) 바닥에 놓였던 패, 훈수에 든 패만 빛낸다(가린 패는 스스로 떠올린다)
+// 집은 패가 갈 수 있는 묶음을 빛내도 되는가. 자리가 적혀 있거나(안 익은 혈) 바닥에 놓였던 패, 힌트에 든 패만 빛낸다(가린 패는 스스로 떠올린다)
 const lit = i => i >= 0 && (loc(i) !== 'A' || open(i) || !!(G.tip && G.tip.on[i]));
-// 훈수가 가리키는 묶음: 있으면 그 번호, 새로 지어야 하면 -1, 훈수에 없으면 null
+// 힌트가 가리키는 묶음: 있으면 그 번호, 새로 지어야 하면 -1, 힌트에 없으면 null
 const tipMeld = i => {
   const w = G.tip && G.tip.on[i]; if (w !== 'R' && w !== 'P') return null; const same = x => x.t.indexOf(i) < 0 && x.t.every(j => w === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e);
   const m = G.melds.find(x => same(x) && kindOf(x.t) === w) || G.melds.find(x => same(x) && x.t.length === 1 && G.tip.on[x.t[0]] === undefined); return m ? m.id : -1;      // 한 장짜리 묶음은 제자리에 간 패일 때만(아직 옮길 패가 아닐 때만)
@@ -223,7 +223,6 @@ function paintBar() {
   $('bar').innerHTML = `<p class="say ${cls}" aria-live="polite">${say}</p><div class="btns"><span class="bl">`
     + (G.replay && !G.hist.length && me ? B('replay', 'replay', '방금 수 다시 보기', true, 'help', '<kbd class="keyonly">V</kbd>') : '')
     + (sel ? B('peek', 'peek', '이 패 알아보기', true, 'help', '<kbd class="keyonly">G</kbd><kbd class="padonly">ZR</kbd>') : '')
-    + B('tip', 'tip', G.prac ? '도움' : '훈수', me, 'help', '<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd>')
     + B('sort', 'sort', '정리', me, 'help', '<kbd class="keyonly">T</kbd><kbd class="padonly">R</kbd>') + '</span><span class="br">'
     + B('undo', 'undo', '한 수 취소', me && G.hist.length > 0, 'help', '<kbd class="keyonly">Z</kbd><kbd class="padonly">B</kbd>')
     + B('reset', 'reset', '차례 전체 복원', me && G.hist.length > 0, 'help', '<kbd class="keyonly">C</kbd>')
@@ -260,7 +259,7 @@ function slide(render, o = {}) {
 const news = html => { G.news.push(html); tell(G.news.join(' '), 'news'); paintBar(); };
 // 화면이 창보다 길 때(휴대폰): 지금 볼 데로 굴린다
 function look(el) {
-  const s = document.scrollingElement; if (!$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('table'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
+  const s = document.scrollingElement; if (G.demo || !$('ov').hidden || s.scrollHeight <= innerHeight + 4) return; const e = el || $('table'), a = e.getBoundingClientRect(), top = $('hud').offsetHeight + (parseFloat(getComputedStyle($('hud')).top) || 0) + 4, bottom = innerHeight - $('desk').offsetHeight - 6;
   const by = a.top < top ? a.top - top : a.bottom > bottom ? Math.min(a.top - top, a.bottom - bottom) : 0; if (Math.abs(by) > 4) s.scrollBy({ top: by, behavior: JU.fast || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -335,7 +334,8 @@ function toGate(i, k) {
 }
 // 놓는 것을 맞는 것으로 적는다. 차례를 끝낼 때 부른다. 한 판에 혈마다 강 · 못 한 번씩만 센다
 function learn(i, to) {
-  const k = i + to; if (G.asked[k]) return; G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || G.tipped[i]);
+  const k = i + to; if (G.demo || G.asked[k]) return;      // 대신 둔 것은 안 적는다(hint.js)
+  G.asked[k] = 1; const t = T[i], free = !!G.show[i], hint = !!(G.flip[i] || G.peeked || G.tipped[i]);
   if (free) ST.show([stKey(i, to)]); else ST.ask({ right: [stKey(i, to)], hint, q: t.ko, a: to === 'R' ? `${merKo(t.r)} ${posKo(t.c)}` : D.elko[t.e] });
   if (G.prac) return;      // 연습에서 본 것은 「본 것」으로만 남는다
   const p = db.p[t.han] || (db.p[t.han] = { n: 0, ok: 0, miss: 0, g: 1 }); p.n++; if (!G.bad[i]) p.g = 0; if (!free && !hint && !G.bad[i]) p.ok++; save();
@@ -369,7 +369,7 @@ async function unlock() {
   }
   if (!all.some(i => G.start.indexOf(i) >= 0)) return undoGate('바닥의 패만으로는 수문이 안 열린다. 내 패가 하나는 들어가야 한다.');
   if (!MG.fix(base(), 'A', G.map, all)) return undoGate(`<b>${rxName(rx)}</b>이 맞지만, 이 넷을 빼면 바닥에 남은 패로 묶음을 다 채울 길이 없다.`);
-  G.busy = true; const hint = !!(G.peeked || (G.tip && G.tip.rx && G.tip.rx.k === rx.k)); if (hint) ST.ask({ right: rxKeys(rx), hint: true, q: rxName(rx), a: all.map(i => T[i].ko).join(' ') }); else ST.ask({ right: rxKeys(rx), q: rxName(rx), a: all.map(i => T[i].ko).join(' ') });
+  G.busy = true; const hint = !!(G.peeked || (G.tip && G.tip.rx && G.tip.rx.k === rx.k)); if (G.demo) { /* 대신 둔 것은 안 적는다 */ } else if (hint) ST.ask({ right: rxKeys(rx), hint: true, q: rxName(rx), a: all.map(i => T[i].ko).join(' ') }); else ST.ask({ right: rxKeys(rx), q: rxName(rx), a: all.map(i => T[i].ko).join(' ') });
   const g = $('gate'); g.classList.add('go'); JU.play('winch', { g: .4 }); JU.play('gong', { g: .4, at: .42 }); JU.play('pour', { g: .4, dur: 1.6, seed: 5, at: .46 }); JU.play('run', { notes: rx.g > 0 ? [2, 5, 7, 9] : [9, 7, 5, 2], gap: .09, g: .14, at: .5 }); JU.feel('gate');
   await JU.wait(620); if (G.S !== P) return; const m = JU.mid(g); JU.burst(m.x, m.y, { n: 26, colors: WATER, speed: 340, grav: 600, life: 700, size: 4 }); JU.flash('#dff4fb', { a: .3, ms: 320 });
   // 수문으로 나간 넷은 이제 못 돌아온다: 되돌릴 기록을 비우고, 이 차례의 처음을 지금으로 삼는다
@@ -394,16 +394,8 @@ function peek(i) {
   const k = i === undefined || i.nodeType ? G.sel : i; if (!mine() || k < 0 || loc(k) !== 'A' || open(k)) return;
   G.flip[k] = 1; G.helps++; ST.hint('이 패 알아보기'); JU.play('paper', { g: .26 }); JU.feel('page'); tell(`<b>${T[k].ko}</b>${pp(T[k].ko, '은', '는')} ${merKo(T[k].r)}의 ${posKo(T[k].c)}, ${D.elko[T[k].e]}이다.`, 'tip'); paint(); focusGo(); sync();
 }
-// 이번 차례를 시작할 때의 자리(훈수 · 수문이 쓴다)
+// 이번 차례를 시작할 때의 자리(수문이 쓴다)
 const base = () => (G.hist.length ? G.hist[0].loc : G.S.loc).slice();
-// 훈수: 지금 낼 수 있는 가장 좋은 길에 드는 패를 빛낸다. 빛나는 패를 집으면 갈 묶음(없으면 빈 바닥)이 빛난다. 옮겨 보던 것이 있으면 차례의 처음으로 되돌리고 보여 준다
-function advise() {
-  if (!mine()) return; if (G.prac) return pracHelp(); const undone = G.hist.length > 0; if (undone) { back(G.hist[0]); G.hist = []; } G.sel = -1;
-  const L = G.S.loc.slice(), b = MG.best(L, 'A', G.map, !G.sealed && !G.cha), f = b ? null : MG.fix(L, 'A', G.map), on = {}; G.helps++; ST.hint('훈수'); JU.play('bell', { g: .1 }); JU.feel('bell');
-  (b ? b.moves : f || []).forEach(m => { on[m.i] = m.to; }); if (b && b.rx) b.rx.p.forEach(i => { on[i] = 'K'; });
-  const n = Object.keys(on).length, mv = (b ? b.moves : f || []).filter(m => m.from !== 'A').length; G.tip = n ? { on, rx: b && b.rx } : null; Object.keys(on).forEach(i => { G.tipped[i] = 1; });
-  tell((undone ? '차례를 처음으로 되돌렸다. ' : '') + (!b && !n ? `지금은 낼 패가 없다. ${G.cha ? '' : G.S.deck.length ? '패를 뜬다.' : '차례를 넘긴다.'}` : !b ? '낼 패는 없다. 빛나는 패를 옮겨 덜 된 묶음을 채운다.' : `${b.rx ? `<b>${rxName(b.rx)}</b>의 네 혈이 다 있다. ` : ''}이번 차례에 <b>${jang(b.n)}</b>까지 낼 수 있다.${mv ? ` 바닥의 패를 ${jang(mv)} 옮겨야 한다.` : ''} 빛나는 패를 집으면 갈 데가 빛난다.`), 'tip'); slide(paint); focusGo(); sync();
-}
 
 // ---------- 차례 끝내기 · 패 뜨기 ----------
 async function endTurn() {
@@ -411,6 +403,7 @@ async function endTurn() {
   // 기록은 여기서 한다: 이번 차례에 내 손에서 나가 바닥에 남은 패만
   G.start.filter(i => loc(i) === 'R' || loc(i) === 'P').forEach(i => learn(i, loc(i)));
   const n = putN(); G.busy = true; G.sel = -1; G.tip = null; G.hist = []; G.touch = {}; G.replay = null; G.S.t++; G.S.pass = 0; G.news = []; tell(''); JU.play('stamp', { g: .34 }); JU.feel('stamp'); tidy(); slide(paint); wave();
+  if (G.demo && (G.prac || G.cha)) { Object.assign(G, { ended: true, busy: false, turn: '' }); paint(); return; }      // 대신 둔 한 차례짜리 판은 여기까지
   if (G.prac) return pracDone(); if (G.cha) return chaDone(n);
   const o = MG.over(G.S); if (o) return finish(o); await foeTurn();
 }
@@ -430,7 +423,7 @@ function tableMove(i, to) {
   const m = G.melds.find(x => x.t.length && x.t.every(j => G.S.loc[j] === to && (to === 'R' ? T[j].r === T[i].r : T[j].e === T[i].e)));
   if (m) m.t.push(i); else G.melds.push({ id: ++G.mid, t: [i] }); G.melds = G.melds.filter(x => x.t.length); return from;
 }
-// 차례가 끝나면 같은 오행의 못은 하나로 모은다(같은 오행은 한 못이다 · 다음 차례의 셈과 훈수가 눈에 보이는 묶음과 늘 같아진다)
+// 차례가 끝나면 같은 오행의 못은 하나로 모은다(같은 오행은 한 못이다 · 다음 차례의 셈과 힌트가 눈에 보이는 묶음과 늘 같아진다)
 function tidy() {
   G.melds = G.melds.filter(m => m.t.length);
   [0, 1, 2, 3, 4].forEach(e => { const ps = G.melds.filter(m => m.t.every(j => G.S.loc[j] === 'P' && T[j].e === e)); ps.slice(1).forEach(m => { ps[0].t = ps[0].t.concat(m.t); m.t = []; }); });
@@ -473,17 +466,11 @@ const byHan = h => T.find(t => t.han === h).i, nameHTML = i => `<span class="nb"
 // 정해 둔 묶음이 되었나: 목표의 패가 모두 한 묶음에 있고 그 묶음이 다 찼다
 const pracOk = () => { const z = PRAC[G.prac.n], g = z.goal.map(byHan), m = meldOf(g[0]); return !!m && g.every(i => m.t.indexOf(i) >= 0) && kindOf(m.t) === z.k && allOk(); };
 function pracSay() {
+  if (G.demo) return '대신 두는 중이다. 손가락이 가리키는 곳을 보자.';
   const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'), out = putN();
   if (pracOk()) return '다 됐다. <b>확정</b>을 누른다.';
   if (n === 1) return !moved ? '손에 든 패끼리는 묶이지 않는다. <b>바닥에서 한 장을 빌려 보자.</b>' : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} ${an('金')}이다. 손에서 <b>${an('金')} 석 장</b>을 찾아 붙인다.${out ? '' : ' 폐경 강은 석 장이 남아 그대로 흐른다.'}`;
   return !moved ? `상대가 ${an('金')} 다섯 장을 놓았다. <b>여기서 한 장을 꺼내 내 강을 잇는다.</b>` : `${nameHTML(lend)}${pp(T[lend].ko, '은', '는')} 폐경의 ${an('經')}혈이다. 손에서 폐경의 <b>${an('兪')}혈과 ${an('合')}혈</b>을 찾아 붙인다.${out ? '' : ` ${an('金')} 못은 넉 장이 남아 그대로다.`}`;
-}
-// 도움: 한 번은 「한 장을 빼도 되는 묶음」, 두 번째는 뺄 패와 붙일 패
-function pracHelp() {
-  const n = G.prac.n, z = PRAC[n], lend = byHan(z.lend), m = meldOf(lend), moved = !!m && kindOf(m.t) !== (n === 1 ? 'R' : 'P'); G.prac.help++; G.helps++; ST.hint('연습 도움'); JU.play('bell', { g: .1 }); JU.feel('bell'); G.sel = -1;
-  if (G.prac.help === 1 && m && !moved) { G.tip = { on: {}, meld: m.id }; tell(n === 1 ? '<b>한 장을 빼도 석 장이 남는 줄</b>을 찾는다. 강은 빈틈없이 석 장이면 된다.' : '<b>한 장을 빼도 넉 장이 남는 못</b>을 찾는다. 못은 넉 장이면 된다.', 'tip'); }
-  else { const on = {}; if (!moved) on[lend] = z.k; z.goal.map(byHan).forEach(i => { if (i !== lend && loc(i) === 'A') on[i] = z.k; }); G.tip = { on }; tell(moved ? '빛나는 패를 집어 그 묶음에 붙인다.' : `${nameHTML(lend)}${pp(T[lend].ko, '을', '를')} 집어 <b>빈 바닥</b>에 놓는다. 그리고 빛나는 패를 거기에 붙인다.`, 'tip'); }
-  paint(); focusGo(); sync();
 }
 function practice(n) {
   JU.unlock(); const S = MG.scene(n); if (!S) return;
@@ -511,7 +498,7 @@ function challenge(seed) {
 async function chaDone(n) {
   const P = G.S, max = G.cha.max, win = n >= 2, b = db.best.cha || (db.best.cha = { runs: 0, wins: 0, tops: 0 }); G.ended = true; G.run = false; G.turn = ''; bedStop(); b.runs++; if (win) b.wins++; if (n >= max) b.tops++; save(); ST.end(win ? 'clear' : 'loss', { points: n }); paint();
   JU.play(win ? 'pour' : 'paper', { g: .3, dur: 1.2, seed: 5 }); if (win) JU.feel('sea'); await JU.wait(900); if (G.S !== P) return;
-  ov('end', `<h2>${n >= max ? `${jang(n)}을 냈다. 가장 많이 낼 수 있는 수다` : win ? `${jang(n)}을 냈다` : `${jang(n)}만 냈다`} <small>가장 많이 낼 수 있는 수 ${max}장${G.helps ? ' · 훈수를 받았다' : ''}</small></h2>
+  ov('end', `<h2>${n >= max ? `${jang(n)}을 냈다. 가장 많이 낼 수 있는 수다` : win ? `${jang(n)}을 냈다` : `${jang(n)}만 냈다`} <small>가장 많이 낼 수 있는 수 ${max}장${G.helps ? ' · 도움을 받았다' : ''}</small></h2>
     <p class="sum">도전 ${b.runs}번 가운데 ${b.wins}번 두 장 이상 · ${b.tops}번 가장 많이</p>${classic('sui')}
     <div class="row"><button class="big" data-act="cha" data-k="again">다음 도전</button><button class="big ghost" data-act="home" data-k="home">처음 화면</button></div>`);
   G.busy = false; sync();
@@ -520,6 +507,10 @@ async function chaDone(n) {
 // ---------- 끝 ----------
 async function finish(o) {
   const P = G.S; if (!P || G.ended) return; const win = o.win === 'A', draw = !o.win; tell('');
+  if (G.demo) {      // 대신 둔 판: 물이 드는 것까지만 보인다(기록도 별도 없다)
+    Object.assign(G, { ended: true, sel: -1, tip: null, turn: '', won: o.win, touch: {}, replay: null }); JU.rush = false; paint();
+    if (win) { JU.play('pour', { g: .42, dur: 2.2, seed: 5 }); JU.play('run', { notes: [2, 4, 5, 7, 9, 10, 12], at: .2, gap: .1 }); JU.feel('sea'); wave(); } G.busy = false; return;
+  }
   Object.assign(G, { ended: true, run: false, busy: true, sel: -1, tip: null, turn: '', won: o.win, touch: {}, replay: null }); JU.rush = false; bedStop();
   const clean = !G.miss, alone = !G.helps, st = win ? [true, clean, alone] : [false, false, false], b = db.best[G.map] || (db.best[G.map] = { runs: 0, wins: 0, stars: [false, false, false], foe: 0, lose: 0 }), foe0 = b.foe; b.runs++;
   if (win) { b.wins++; b.lose = 0; b.foe = Math.min(2, Math.max(b.foe, G.foe + 1)); } else if (!draw && ++b.lose >= 2) { b.lose = 0; b.foe = Math.max(0, b.foe - 1); }      // 이기면 한 급 위, 거푸 지면 한 급 아래
@@ -583,9 +574,10 @@ function openHow() {
       <li><b>도전</b>: 바닥을 안 건드리면 낼 패가 없는 한 차례. 다시 짜서 두 장 이상 낸다.</li>
       <li>상대는 사공, 물길잡이, 치수관 차례로 세진다. 이기면 한 급 위가 나온다.</li>
     </ol>${classic('chul')}
-    <p class="fine">도움: <b>훈수</b>는 낼 수 있는 패를 빛내 준다 · <b>이 패 알아보기</b> · <b>오수혈 지도</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
-    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 한 수 취소 · <b>C</b> 차례 전체 복원 · <b>V</b> 방금 수 다시 보기 · <b>T</b> 정리 · <b>E</b> 훈수 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 지도 · <b>Tab</b> 바닥과 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
-    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 훈수 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도 · <b>−</b> 놀이법.</p>
+    <p><b>어떻게 두는지 모르겠으면 「힌트」를 누른다.</b> 지금 판을 베껴서 한 차례씩 대신 두어 보이고, 무엇을 왜 하는지 밑에 적는다. 다 보면 하던 자리로 돌아온다.</p>
+    <p class="fine">도움: <b>힌트</b> · <b>이 패 알아보기</b> · <b>오수혈 지도</b>. 도움을 받으면 셋째 별이 안 켜진다.</p>
+    <p class="fine">글쇠: 화살표와 <b>Enter</b> · <b>Space</b> 차례 끝내기 · <b>D</b> 패 뜨기 · <b>Z</b> 한 수 취소 · <b>C</b> 차례 전체 복원 · <b>V</b> 방금 수 다시 보기 · <b>T</b> 정리 · <b>E</b> 힌트 · <b>G</b> 이 패 알아보기 · <b>R</b> 오수혈 지도 · <b>Tab</b> 바닥과 내 패 사이 · <b>Esc</b> 집은 것 놓기 · <b>M</b> 소리.</p>
+    <p class="fine padonly">컨트롤러: <b>A</b> 집기와 놓기 · <b>B</b> 한 수 취소 · <b>X</b> 차례 끝내기 · <b>Y</b> 패 뜨기 · <b>L</b> 바닥과 내 패 사이 · <b>R</b> 정리 · <b>ZL</b> 힌트 · <b>ZR</b> 이 패 알아보기 · <b>+</b> 오수혈 지도 · <b>−</b> 놀이법.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
@@ -595,7 +587,7 @@ function openQuit() {
 
 // ---------- 누르기 ----------
 const ACT = {
-  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, reset: resetTurn, replay, sort, tip: advise, peek: () => peek(),
+  how: openHow, table: openTable, quit: openQuit, close: ovClose, enter, end: endTurn, draw: drawOne, undo, reset: resetTurn, replay, sort, hint, peek: () => peek(),
   sound() { db.sound = !db.sound; JU.muted = !db.sound; save(); setOpts(); if (db.sound) { JU.unlock(); JU.play('jagi', { g: .3 }); } if (G.S && G.run) bedStart(); },
   buzz() { db.buzz = !db.buzz; JU.still = !db.buzz; save(); setOpts(); JU.feel('press'); },
   dual() { DS.go(); },
@@ -687,7 +679,7 @@ document.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === ' ') { e.preventDefault(); endTurn(); return; }
   if (k === 'Tab') { e.preventDefault(); const to = zoneNow() === 'desk' ? $('table').querySelector('button:not(:disabled)') : $('tray').querySelector('.tile'); if (to) { to.focus({ preventScroll: true }); remember(to); } return; }
-  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 'c') resetTurn(); else if (k === 'v') replay(); else if (k === 't') sort(); else if (k === 'e') advise(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
+  if (k === 'd') drawOne(); else if (k === 'z' || k === 'Backspace') undo(); else if (k === 'c') resetTurn(); else if (k === 'v') replay(); else if (k === 't') sort(); else if (k === 'e') hint(); else if (k === 'g') { const a = document.activeElement; peek(G.sel >= 0 ? G.sel : a && a.dataset.i ? +a.dataset.i : -1); } else if (k === 'r') openTable(); else if (k === 'h') openHow();
 });
 
 // ---------- 컨트롤러 ----------
@@ -713,7 +705,7 @@ PD.init({
     x: () => { if (inGame()) endTurn(); }, y: () => { if (inGame()) drawOne(); },
     l: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(-1); } else if (inGame()) { const z = zoneNow() === 'desk' ? 'table' : 'tray'; if (PD.jump(z)) { remember(PD.cur()); JU.play('tick', { g: .06, f: JU.note(9) }); JU.feel('tick'); } } },
     r: () => { if (!$('ov').hidden) { if (G.ovId === 'table') tabStep(1); } else if (inGame()) sort(); },
-    zl: () => { if (inGame()) advise(); }, zr: () => { if (inGame()) { const e = PD.cur(); peek(G.sel >= 0 ? G.sel : e && e.closest('#tray') && e.dataset.i ? +e.dataset.i : -1); } },
+    zl: () => { if (inGame()) hint(); }, zr: () => { if (inGame()) { const e = PD.cur(); peek(G.sel >= 0 ? G.sel : e && e.closest('#tray') && e.dataset.i ? +e.dataset.i : -1); } },
     plus: () => { if (G.ovId === 'table' && !$('ov').hidden) ovClose(); else if ($('ov').hidden || G.ovId === 'intro') openTable(); }, minus: () => { if (G.ovId === 'how' && !$('ov').hidden) ovClose(); else if ($('ov').hidden) openHow(); },
   },
 });
@@ -727,6 +719,6 @@ function boot(d) {
   title();
   if (Q.has('go') && MAPX[Q.get('go')]) start(Q.get('go')); else if (Q.has('cha')) challenge(); else if (Q.has('prac') || !db.prac) practice(Q.get('prac') === '2' ? 2 : 1);
 }
-window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, join, toHand, toGate, endTurn, drawOne, undo, resetTurn, replay, advise, sort, peek, practice, challenge, chk, hand, base, clause, riverQ, open, slide, paint, look, kindOf, stateOf, meldOf, allOk, pracOk, putN, fits, lit, mine };
+window.MULGIL = { G, D, MG, T, MAPX, RIVER, CLASSIC, db: () => db, start, enter, pick, join, toHand, toGate, endTurn, drawOne, undo, resetTurn, replay, hint, sort, peek, practice, challenge, chk, hand, base, clause, riverQ, open, slide, paint, look, kindOf, stateOf, meldOf, allOk, pracOk, putN, fits, lit, mine };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
