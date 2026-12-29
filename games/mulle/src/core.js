@@ -40,7 +40,7 @@ const TAIL = { 運: '운', 天: '천', 間: '간', 泉: '천', 氣: '기', 支: 
 ML.tail = name => TAIL[name[name.length - 1]] || name;                                       // 大運 → 운(토씨를 고를 때)
 const shuffle = (rnd, xs) => { const a = xs.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // 무게대로 하나를 고른다
-const pickW = (rnd, xs, w) => { const ws = xs.map(w); let r = rnd() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < xs.length - 1 && (r -= ws[k]) > 0) k++; return xs[k]; };
+const pickW = ML.pickW = (rnd, xs, w) => { const ws = xs.map(w); let r = rnd() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < xs.length - 1 && (r -= ws[k]) > 0) k++; return xs[k]; };
 ML.lerp = (a, b, t) => a + (b - a) * t;
 
 // ---------- 물레의 각도 ----------
@@ -400,15 +400,18 @@ ML.pickYears = function (D, rnd, n, book, now) {
 // opt: mode 어느 판(ML.MODES) · lv 난이도(1 ~ 3) · book 장부 · now 지금(분)
 ML.newRun = function (D, seed, opt) {
   const o = opt || {}, mode = o.mode || 'same', lv = o.lv || 2, M = ML.MODES[mode], U = ML.rule(lv), rnd = ML.rng(seed), n = M.years || U.years;
-  return { D, M, U, mode, lv, rnd, seed, n, items: M.plan(D, rnd, n, o.book || {}, o.now || 0, lv), i: -1, lives: U.lives, thread: 0, combo: 0, best: 0, clouds: 0, log: [], over: false, won: false, Y: null };
+  const R = { D, M, U, mode, lv, rnd, seed, n, book: o.book || {}, now: o.now || 0, items: M.plan(D, rnd, n, o.book || {}, o.now || 0, lv), i: -1, lives: U.lives, thread: 0, combo: 0, best: 0, clouds: 0, log: [], over: false, won: false, Y: null };
+  if (M.begin) M.begin(R, o);                             // 엽전 놀이(yeop.js): 가닥 대신 엽전으로 셈하고, 해는 그때그때 뽑는다
+  return R;
 };
 ML.newYear = function (R) {
-  const U = R.U; R.i++;
-  const t = R.n > 1 ? R.i / (R.n - 1) : 0, q = R.M.make(R.D, R.items[R.i], R.rnd, R.lv), slow = (R.M.slow || 1) * [0, .7, .85, 1][q.wheels.length];      // 세울 물레가 적으면 시간도 짧다
+  const U = R.U; R.i++; if (R.M.draw) R.items.push(R.M.draw(R));
+  const t = R.M.pace ? R.M.pace(R) : R.n > 1 ? R.i / (R.n - 1) : 0, q = R.M.make(R.D, R.items[R.i], R.rnd, R.lv, R), slow = (R.M.slow || 1) * [0, .7, .85, 1][q.wheels.length];      // 세울 물레가 적으면 시간도 짧다
   let cloud = false;
   if (q.cloudy && R.i >= U.cloudFrom && R.clouds < U.cloudMax && R.rnd() < U.cloudP) { cloud = true; R.clouds++; }
   R.Y = { n: R.i, q, y: q.y, dwell: ML.lerp(U.dwell[0], U.dwell[1], t), limit: ML.lerp(U.limit[0], U.limit[1], t) * slow, cloud, aid: !!(U.aid || (R.i === 0 && !U.hard)),      // aid 귀띔을 보이나: 쉬움 단은 늘, 보통 단은 첫 물음에만
           free: R.i === 0, peek: false, wheels: null, call: null, pts: 0, gain: 0, mult: 1, perfect: false, phase: 'spin', closed: false };
+  if (R.M.tune) R.M.tune(R);
   return R.Y;
 };
 ML.peek = function (R) {                                  // 표 보기: 첫 해는 거저 · 그 뒤로는 그해의 덤(빠르기 · 이음 곱)이 없다
@@ -424,8 +427,8 @@ ML.judgeWheels = function (R, at, frac) {
   Y.q.wheels.forEach(w => { ok[w.slot] = at[w.slot] === w.want; if (ok[w.slot]) pts += w.pts; });
   const all = Y.q.wheels.every(w => ok[w.slot]);
   if (all && !Y.peek) { speed = Math.round(R.U.speed * Math.max(0, Math.min(1, frac || 0))); pts += speed; }
-  if (!all) R.lives--;
-  Y.wheels = { at: Object.assign({}, at), ok, all, speed, pts }; Y.pts += pts;
+  if (!all && !R.M.settle) R.lives--;
+  Y.frac = frac || 0; Y.wheels = { at: Object.assign({}, at), ok, all, speed, pts }; Y.pts += pts;
   Y.phase = R.lives > 0 ? 'call' : 'done';
   return Y.wheels;
 };
@@ -444,11 +447,12 @@ ML.judgeCall = function (R, said) {
 ML.endYear = function (R) {
   const Y = R.Y; if (Y.phase !== 'done' || Y.closed) throw new Error('해를 닫을 때가 아님');
   Y.perfect = !!(Y.wheels && Y.wheels.all && Y.call && Y.call.all && !Y.peek);
-  Y.mult = Y.perfect ? ML.mult(R) : 1;                    // 곱은 다 맞힌 해에만 붙는다(앞서 이어 온 해 수만큼)
-  Y.gain = Math.round(Y.pts * Y.mult);
+  if (R.M.settle) R.M.settle(R);
+  else { Y.mult = Y.perfect ? ML.mult(R) : 1; Y.gain = Math.round(Y.pts * Y.mult); }      // 곱은 다 맞힌 해에만 붙는다(앞서 이어 온 해 수만큼)
   R.thread += Y.gain; R.combo = Y.perfect ? R.combo + 1 : 0; R.best = Math.max(R.best, R.combo);
-  R.log.push({ n: Y.n, q: Y.q, wheels: Y.wheels, call: Y.call, peek: Y.peek, cloud: Y.cloud, gain: Y.gain, mult: Y.mult, perfect: Y.perfect });
+  R.log.push({ n: Y.n, q: Y.q, wheels: Y.wheels, call: Y.call, peek: Y.peek, cloud: Y.cloud, gain: Y.gain, mult: Y.mult, perfect: Y.perfect, pay: Y.pay });
   Y.closed = true;
+  if (R.M.settle) return { gain: Y.gain, mult: Y.mult, perfect: Y.perfect };
   if (R.lives <= 0) { R.over = true; R.won = false; }
   else if (R.i >= R.n - 1) { R.over = true; R.won = true; }
   return { gain: Y.gain, mult: Y.mult, perfect: Y.perfect };

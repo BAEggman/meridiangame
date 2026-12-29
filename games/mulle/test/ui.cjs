@@ -289,8 +289,8 @@ const PART = {
   // 처음 화면: 판 고르기 · 난이도 고르기 · 판마다 따로 남는 기록
   async pick(browser) {
     const page = await open(browser, desk, 5, SEEN);
-    ok(await page.locator('#modes .mode').count() === 7 && (await page.textContent('#modes .mode.on b')) === '세 물레' && await page.locator('#lvRow .lv').count() === 4 && /맞춤\s*보통/.test(await page.textContent('#lvRow .on')), '판 일곱 · 처음에는 「세 물레」 · 맞춤(보통)');
-    ok(await page.evaluate(() => Array.from(document.querySelectorAll('.mode em')).map(e => e.textContent.replace(/\s/g, '')).join()) === '0/60,0/100,0/72,0/30,0/36,0/118,0/60', '판마다 맞힌 수 / 물을 수 있는 것');
+    ok(await page.locator('#modes .mode').count() === 8 && (await page.textContent('#modes .mode.on b')) === '세 물레' && await page.locator('#lvRow .lv').count() === 4 && /맞춤\s*보통/.test(await page.textContent('#lvRow .on')), '판 일곱과 엽전 놀이 · 처음에는 「세 물레」 · 맞춤(보통)');
+    ok(await page.evaluate(() => Array.from(document.querySelectorAll('.mode em')).map(e => e.textContent.replace(/\s/g, '')).join()) === '0/60,0/100,0/72,0/30,0/36,0/118,0/60,0/6', '판마다 맞힌 수 / 물을 수 있는 것 · 갚은 빚');
     await page.keyboard.press('Digit3'); ok((await db(page)).mode === 'seat' && (await page.textContent('#modes .mode.on b')) === '客氣의 자리' && /在泉의 左間/.test(await page.textContent('#line')) && /맞춤\s*쉬움/.test(await page.textContent('#lvRow .on')), '숫자로 판을 고름 · 새 판의 맞춤은 쉬움에서');
     await page.click('[data-lv="3"]'); ok((await db(page)).lvMode === 3 && await page.locator('[data-lv="3"].on').count() === 1, '난이도를 직접 고름');
     await page.click('[data-mode="yun"]'); ok((await db(page)).mode === 'yun' && await page.isVisible('#scrTitle') && await page.locator('[data-lv="3"].on').count() === 1, '다른 판을 눌러도 고른 난이도는 그대로');
@@ -404,7 +404,7 @@ const PART = {
     await page.tap('[data-act="shout"]'); await phase(page, 'done'); let t = await st(page);
     ok(t.perfect && t.thread === t.gain, '휴대폰: 오른쪽 물레부터 눌러서 한 해를 다 맞힘');
     await page.tap('[data-act="next"]'); await phase(page, 'spin'); ok((await st(page)).n === 1, '휴대폰: 다음 해');
-    const a = await rects(page); await page.setViewportSize({ width: 750, height: 340 }); await page.waitForTimeout(150); const b = await rects(page);
+    const a = await rects(page); await page.setViewportSize({ width: 750, height: 340 }); await page.waitForFunction(() => document.body.dataset.lay === 'S', null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(150); const b = await rects(page);
     ok(a.lay === 'P' && b.lay === 'S' && b.sw <= 750 && b.rim[0].w > 100 && !b.w.some(x => cut(x, b.panel)), '휴대폰을 눕히면 짜임이 바뀜');
     ok(page.errs.length === 0, '오류 없음(phone) ' + page.errs.join(' | '));
     await page.context().close();
@@ -441,7 +441,8 @@ const PART = {
 
 (async () => {
   const want = process.argv.slice(2).filter(a => PART[a]), names = want.length ? want : Object.keys(PART), browser = await chromium.launch();
-  await Promise.all(names.map(async k => { const t = Date.now(); try { await PART[k](browser); } catch (e) { fails.push(k); console.log(`  ✗ ${k} 조각이 멈춤: ${e.stack || e}`); } if (process.env.TIME) console.log(`  ${k} ${((Date.now() - t) / 1000).toFixed(1)}초`); }));
+  const run = async k => { const t = Date.now(); try { await PART[k](browser); } catch (e) { fails.push(k); console.log(`  ✗ ${k} 조각이 멈춤: ${e.stack || e}`); } if (process.env.TIME) console.log(`  ${k} ${((Date.now() - t) / 1000).toFixed(1)}초`); };
+  await Promise.all(names.filter(k => k !== 'real').map(run)); if (names.includes('real')) await run('real');      // 진짜 빠르기로 세우는 조각은 기계가 바쁘면 칸을 놓치므로 혼자 돌린다
   await browser.close();
   console.log(fails.length ? `ui FAIL ${fails.length}/${n}` : `ui ok · 확인 ${n}개`);
   process.exit(fails.length ? 1 : 0);

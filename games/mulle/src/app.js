@@ -167,6 +167,7 @@ const inOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 // 물레가 작아지면(tight) 바깥 자리 이름을 빼거나 한 글자로 줄이고 칸의 글자를 키운다
 function layout() {
   if ($('scrGame').hidden) return;
+  if (inRoom()) { document.body.dataset.mode = 'coin'; document.body.dataset.lay = window.innerWidth <= 640 || window.innerWidth < window.innerHeight ? 'P' : 'S'; return; }
   const w = window.innerWidth, h = window.innerHeight, ks = live(), n = ks.length || 1, box = $('wheels'), cs = document.body;
   const lay = w <= 640 || w < h ? 'P' : G.R && G.R.mode === 'same' && h >= 720 ? 'T' : 'S', gap = lay === 'P' ? 6 : 14;
   cs.dataset.lay = lay; cs.dataset.n = n; cs.dataset.mode = G.R ? G.R.mode : '';
@@ -206,7 +207,7 @@ function drawLinks(still) {
 }
 
 // ---------- 상태 ----------
-const G = { R: null, run: 0, phase: '', t: 0, frac: 1, call: null, msg: '', hold: false, timeout: false, ovKeys: null, ovKind: '', links: null, was: 0, moved: 0 };
+const G = { R: null, run: 0, phase: '', t: 0, frac: 1, call: null, msg: '', hold: false, timeout: false, ovKeys: null, ovKind: '', links: null, was: 0, moved: 0, sum: null, paid: null, warn: '', selling: -1, more: false, fresh: false, news: [], quit: '' };
 const paused = () => !$('ov').hidden || G.hold || PD.held();
 
 let raf = 0, lastT = 0;
@@ -259,11 +260,12 @@ function capHtml(w) {
   if (w.kind === 'un') return `<span>大運 <b>${hk(EL(q.want))}</b></span>`;
   return `<span>${q.name} <b>${esc(cellText(cellName(w, q.want)))}</b></span>`;
 }
-function resRows(Y) {
+function resRows(Y, bad) {                          // bad 틀린 줄만(엽전 놀이는 셈이 먼저 보여야 한다)
   const row = (ok, label, body, wide) => `<div class="r ${ok ? 'ok' : 'no'}${wide || label.length + body.replace(/<[^>]+>/g, '').length > 13 ? ' wide' : ''}"><span>${label.replace('그날의 ', '')}</span><div>${body}</div><em>${ok ? '맞음' : '틀림'}</em></div>`, out = [];
   Y.q.wheels.forEach(w => { const ok = Y.wheels.ok[w.slot]; out.push(row(ok, w.name, `<b>${esc(cellText(cellName(w, w.want)))}</b>${ok ? '' : ` <u>${esc(cellName(w, Y.wheels.at[w.slot]).h)}에 세움</u>`}`)); });
   if (Y.call) Y.q.calls.forEach(c => { const ok = Y.call.ok[c.id], s = saidText(c, Y.call.said[c.id]); out.push(row(ok, c.short || c.name, `<b>${esc(c.text)}</b>${ok ? '' : ` <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`}`, c.many)); });
-  return `<div class="res">${out.join('')}</div>`;
+  const xs = bad ? out.filter(x => x.indexOf('class="r no') >= 0) : out;
+  return xs.length ? `<div class="res">${xs.join('')}</div>` : '';
 }
 // 풀이 표(core.js 의 grids): 물은 칸이 든 줄을 금색으로 두른다
 function gridHtml(g) {
@@ -280,18 +282,19 @@ function panelHtml() {
   if (G.phase === 'spin' || G.phase === 'judge') {
     const kind = q.wheels[0].kind, how = kind === 'hq' ? '해가 맞는 자리에 왔을 때 눌러.' : kind === 'mq' ? '그해의 司天이 <b>위 바늘</b> 밑에 왔을 때 눌러.' : '맞는 칸이 <b>위 바늘</b> 밑에 왔을 때 물레를 눌러.';
     return `<ol class="steps">${q.wheels.map(w => `<li class="${W[w.slot].on ? '' : 'set'}">${n > 1 ? `<span>${SIDE[w.slot]}</span>` : ''}${w.hint}</li>`).join('')}</ol>${Y.aid && q.aid ? `<p class="aid">${q.aid}</p>` : ''}
-      <p class="fine">${Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레의 위쪽이 안 보여. 아래 바늘에 올 在泉을 보고 세워.' : `${how}<span class="kb">${KB[n]}</span>`}</p>`;
+      ${R.Z ? payHtml(false) + actsHtml() : ''}<p class="fine">${Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레의 위쪽이 안 보여. 아래 바늘에 올 在泉을 보고 세워.' : `${how}<span class="kb">${KB[n]}</span>`}</p>`;
   }
   if (G.phase === 'call') {
-    const grp = (c, g) => { const [a, b] = colsOf(c); return `<div class="grp"><h3>${c.name}${c.many ? ` <span class="fine">${c.need ? NUM[c.need] + '을 골라' : '맞는 것을 모두'}</span>` : ''}</h3><div class="seg" style="--n:${a};--s:${b}">${c.opts.map((o, i) => {
+    const grp = (c, g) => { const [a, b] = colsOf(c); return `<div class="grp"><h3>${c.name}${c.many ? ` <span class="fine">${c.need ? NUM[c.need] + '을 골라' : c.opts.length > 1 ? '맞는 것을 모두' : '맞으면 골라'}</span>` : ''}</h3><div class="seg" style="--n:${a};--s:${b}">${c.opts.map((o, i) => {
       const on = c.many ? G.call[c.id].indexOf(o.v) >= 0 : G.call[c.id] === o.v;
-      return `<button class="opt l${o.h.length}${on ? ' on' : ''}" data-pick="${c.id}:${i}">${o.h}<i>${o.h.length > 3 ? `<kbd>${CALLKEY[g][i]}</kbd> ` : ''}${esc(o.k)}</i>${o.h.length > 3 ? '' : `<kbd>${CALLKEY[g][i]}</kbd>`}</button>`; }).join('')}</div></div>`; };
+      return `<button class="opt l${o.h.length}${on ? ' on' : ''}" data-pick="${c.id}:${i}">${o.h}<i>${o.h.length > 3 ? `<kbd>${CALLKEY[g][i]}</kbd> ` : ''}${esc(o.k)}${R.Z ? ` ×${YJ.mulOf(R.Z, o.v)}` : ''}</i>${o.h.length > 3 ? '' : `<kbd>${CALLKEY[g][i]}</kbd>`}</button>`; }).join('')}</div></div>`; };
     let tip = Y.aid && q.aid || '';
-    if (R.mode === 'same') { const sm = G.call.sm || [], both = sm.indexOf('tf') >= 0 && sm.indexOf('sh') >= 0; tip = both ? '<b class="cl">天符 + 歲會 = 太乙天符</b>' : Y.aid ? RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('') : '세 물레의 빛깔을 견줘 봐. 아무 이름도 안 서면 고르지 말고 외쳐.'; }
-    return `<div class="calls">${q.calls.map(grp).join('')}</div>${tip ? `<p class="fine tip${R.mode === 'same' ? '' : ' aid'}">${tip}</p>` : ''}
+    if (R.mode === 'same' || R.Z) { const sm = G.call.sm || [], both = sm.indexOf('tf') >= 0 && sm.indexOf('sh') >= 0; tip = both ? `<b class="cl">天符 + 歲會 = 太乙天符</b>${R.Z ? ' ×' + (YJ.mulOf(R.Z, 'tf') + YJ.mulOf(R.Z, 'sh') + YJ.mulOf(R.Z, 'tai')) : ''}` : Y.aid ? RULE3.map(r => `<span class="rule"><b>${r[0]}</b> ${r[1]}</span>`).join('') : '세 물레의 빛깔을 견줘 봐. 아무 이름도 안 서면 고르지 말고 외쳐.'; if (R.Z && R.Z.step >= YJ.RULE.xing) tip = `${both || Y.aid ? tip : ''} <span class="rule"><b>天刑</b> 오른쪽(司天)이 왼쪽(大運)을 克</span>`; }
+    return `<div class="calls">${q.calls.map(grp).join('')}</div>${tip ? `<p class="fine tip${R.mode === 'same' || R.Z ? '' : ' aid'}">${tip}</p>` : ''}
       <div class="foot"><button class="big" data-act="shout">외치기<kbd>Enter</kbd><kbd class="padonly">X</kbd></button></div>`;
   }
   const why = q.why.map(l => `<li class="${l.t}">${esc(l.text)}</li>`).join('');
+  if (R.Z) return `${resRows(Y, true)}${calcHtml(Y.pay)}<ul class="why">${why}</ul><div class="foot"><button class="big" data-act="next">${R.Z.left > 0 ? '다음 해' : '절기 마치기'}<kbd>Enter</kbd></button></div>`;
   const gain = `<p class="gain">실 <b>+${Y.gain}자</b>${Y.peek ? ' <span class="cl">표를 봐서 덤 없음</span>' : Y.mult > 1 ? ` <span>이음 ×${Y.mult}</span>` : ''}</p>`;
   return `${resRows(Y)}<ul class="why">${why}</ul>${q.grids ? `<div class="grids">${q.grids.map(gridHtml).join('')}</div>` : ''}<div class="foot">${gain}<button class="big" data-act="next">${R.over ? '결과 보기' : '다음 ' + unit()}<kbd>Enter</kbd></button></div>`;
 }
@@ -301,12 +304,14 @@ function plateHtml(q) {
   return `<div class="gz" style="--u:${u.toFixed(1)}">${q.plate.map(x => x.e ? `<em>${x.e}</em>` : `<span${x.s ? ' class="ask"' : ''}>${x.h || x.s}<i>${x.k}</i></span>`).join('')}</div>`;
 }
 function render() {
+  if (coin() && inRoom()) return renderRoom();
   const R = G.R, Y = R && R.Y; if (!Y) return;
   const q = Y.q, m = ML.mult(R), sel = $('panel').dataset.phase, done = G.phase === 'done';
+  if (R.Z) hudCoin(); else {
   $('hudYear').innerHTML = `<b>${Y.n + 1}</b> / ${R.n}${unit()}${Y.cloud ? ' <span class="cl">구름</span>' : ''}<span class="lvn"> · ${lvName(R.lv)}</span>`;
   $('hudLives').innerHTML = `가닥<span class="lv">${Array.from({ length: R.U.lives }, (_, i) => `<i class="${i < R.lives ? '' : 'off'}"></i>`).join('')}</span>`;
   $('hudCombo').innerHTML = R.combo > 0 ? `<span class="more1">${R.combo}번 </span>이음<span class="more1"> · 다음</span> ×${m}` : '';
-  $('hudThread').innerHTML = `실 <b>${R.thread}</b>자`;
+  $('hudThread').innerHTML = `실 <b>${R.thread}</b>자`; }
   $('plate').innerHTML = `${plateHtml(q)}<div id="bar"><i id="barFill"></i></div>`;
   $('panel').innerHTML = panelHtml(); $('panel').dataset.phase = G.phase === 'judge' ? 'spin' : G.phase;
   if (sel !== $('panel').dataset.phase) $('panel').scrollTop = 0;
@@ -329,22 +334,23 @@ function startRun() {
   G.run++;
   const seed = FAST && window.__seed ? window.__seed : (Date.now() ^ (db.runs * 2654435761)) >>> 0;
   const mode = db.mode, lv = lvOf(mode);
-  G.R = ML.newRun(D, seed, { mode, lv, book: db.book, now: nowMin() }); G.was = ML.progress(D, mode, db.book)[0]; G.moved = 0;
+  G.R = ML.newRun(D, seed, { mode, lv, book: db.book, now: nowMin(), open: rec(mode).deep || 0 }); G.was = ML.progress(D, mode, db.book)[0]; G.moved = 0; G.more = false; G.sum = G.paid = null;
   ST.begin('mulle', { mode: lvName(lv), name: ML.MODES[mode].name });
   for (const k of SLOTS) W[k].kind = null;                 // 판마다 물레를 새로 놓는다
   $('scrTitle').hidden = true; $('scrGame').hidden = false;
   if (!sawHow(mode)) { if (mode === 'same') db.seen = db.seen3 = true; else db.how[mode] = 1; save(); }
   if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); }
-  startYear();
+  if (G.R.Z) showRoom(); else startYear();
 }
 function startYear() {
   closeOv();
-  const R = G.R, Y = ML.newYear(R);
+  const R = G.R, Y = ML.newYear(R); $('room').hidden = true; $('main').hidden = false;
   G.phase = 'spin'; G.t = 0; G.frac = 1; G.call = null; G.timeout = false; G.peeked = false; G.auto = {}; G.links = null;
   setWheels(Y.q);
   for (const k of live()) { const w = W[k]; w.on = true; w.idx = null; w.w = (360 / w.n) / Y.dwell; mark(w, null); ring(w, null); }
   const u = unit(), it = ML.josa(u, '은');
   G.msg = Y.free ? `첫 ${u}${u === '해' ? '야' : '이야'}. 막히면 <b>표</b>를 봐. 첫 ${u}${it} 거저야.` : Y.cloud ? '<b class="cl">구름 낀 해.</b> 六氣 물레는 아래 바늘의 在泉을 보고 세워.' : `${Y.n + 1}번째 ${u}. 물레가 조금 더 빨라졌어.`;
+  if (R.Z) G.msg = Y.free ? '첫 해야. 막히면 <b>표</b>를 봐. 첫 해는 거저야.' : R.Z.today === 1 ? `${jieOf(R.Z, R.Z.day)[0]}에는 이 한 해뿐이야.` : `${jieOf(R.Z, R.Z.day)[0]}의 ${ORD(R.Z.today - R.Z.left)} 해${R.Z.left === 1 ? ', 이 절기의 마지막이야' : '야'}.`;
   SFX.year(); render();
 }
 function stopWheel(k) {
@@ -373,11 +379,11 @@ async function judge() {
   q.wheels.forEach(w => { ring(W[w.slot], r.ok[w.slot]); (G.auto[w.slot] ? shown : r.ok[w.slot] ? right : wrong).push(w.key); });
   ST.ask({ right, wrong, shown, hint: G.peeked, miss: G.timeout, q: q.id + ' 물레', a: q.wheels.map(w => cellName(w, at[w.slot]).h).join(' · ') });
   note([...right.map(k => [k[0], G.peeked ? 'h' : 'o']), ...wrong.map(k => [k[0], 'x']), ...shown.map(k => [k[0], 'h'])]);
-  if (r.all) { SFX.ok(); G.msg = `<span class="good">${q.wheels.length > 1 ? NUM[q.wheels.length] + ' 다 ' : ''}맞게 세웠어.</span> 실 +${r.pts}자${r.speed ? ` (빨라서 +${r.speed})` : ''}`; }
+  if (r.all) { SFX.ok(); G.msg = `<span class="good">${q.wheels.length > 1 ? NUM[q.wheels.length] + ' 다 ' : ''}맞게 세웠어.</span>${R.Z ? '' : ` 실 +${r.pts}자${r.speed ? ` (빨라서 +${r.speed})` : ''}`}`; }
   else {
-    SFX.snap();
+    if (R.Z) SFX.meh(); else SFX.snap();
     const list = q.wheels.filter(w => !r.ok[w.slot]).map(w => { const c = cellName(w, w.want); return `${w.name}${ML.josa(ML.tail(w.name), '은')} <b>${esc(cellText(c))}</b>`; });
-    G.msg = `<span class="bad">${G.timeout ? '시간이 다 됐어. ' : ''}실 한 가닥이 끊어졌어.</span> ${list.join(' · ')}.`;
+    G.msg = `<span class="bad">${G.timeout ? '시간이 다 됐어. ' : ''}${R.Z ? '틀린 칸은 값을 못 받아.' : '실 한 가닥이 끊어졌어.'}</span> ${list.join(' · ')}.`;
   }
   render();
   await wait(r.all ? 450 : 900);
@@ -406,7 +412,7 @@ function shout() {
   const C = ML.judgeCall(G.R, G.call), told = c => c.tell && Y.aid, of = f => q.calls.filter(f).map(c => c.key), right = of(c => C.ok[c.id] && !told(c)), wrong = of(c => !C.ok[c.id]), shown = of(c => C.ok[c.id] && told(c));      // shown 귀띔에 답이 보였던 것
   ST.ask({ right, wrong, shown, hint: G.peeked, q: q.id + ' 외침', a: q.calls.map(c => saidText(c, C.said[c.id])).filter(Boolean).join(' · ') });
   note([...right.map(k => [k[0], G.peeked ? 'h' : 'o']), ...wrong.map(k => [k[0], 'x']), ...shown.map(k => [k[0], 'h'])]);
-  closeYear();
+  if (G.R.Z) closeCoin(); else closeYear();
 }
 function closeYear() {
   const R = G.R, Y = R.Y, C = Y.call, q = Y.q, r = rec(R.mode);
@@ -429,8 +435,11 @@ function closeYear() {
 }
 function next() {
   if (G.phase !== 'done' || !G.R) return;
+  if (G.R.Z) return nextCoin();
   if (G.R.over) ovEnd(); else startYear();
 }
+
+/*{{ROOM}}*/
 
 // ---------- 겹쳐 뜨는 창 ----------
 function openOv(html, keys, kind) { $('ovBody').innerHTML = html; $('ov').hidden = false; G.ovKeys = keys || {}; G.ovKind = kind || ''; $('ovBody').scrollTop = 0; $('scrTitle').inert = $('scrGame').inert = true; PD.sync(); }
@@ -502,8 +511,8 @@ function openTable(tab, txt) {
 }
 function ovTable() {
   const R = G.R, on = R && R.Y && !R.Y.closed; let txt = '';
-  if (on) { G.peeked = true; ST.hint('표'); const p = ML.peek(R), u = unit(); txt = p.free ? `첫 ${u}라 거저야.`.replace('물음라', '물음이라') : `표를 봤으니 이번 ${u}에는 덤(빠르기 · 이음 곱)이 없어.`; render(); }
-  openTable(R ? R.mode : db.mode, txt);
+  if (on) { G.peeked = true; ST.hint('표'); const p = ML.peek(R), u = unit(); txt = p.free ? `첫 ${u}라 거저야.`.replace('물음라', '물음이라') : R.Z ? '표를 봤으니 이번 해에는 이름의 곱이 없어.' : `표를 봤으니 이번 ${u}에는 덤(빠르기 · 이음 곱)이 없어.`; render(); }
+  const m = R ? R.mode : db.mode; openTable(TABLE[m] ? m : 'same', txt);
 }
 // 60갑자 표: 도움 없이 통째로 다 맞힌 해에 색이 찬다. 해를 누르면 풀이가 나온다
 const painted = () => D.years.filter(y => ML.state(db.book['yr/' + y.id]) >= 2).length;
@@ -554,25 +563,36 @@ const HOW = {
   whole: ['해와 절기만 보고 여섯 가지', () => ['「庚辰年 淸明」처럼 해와 절기가 뜨면 물레 셋을 <b>大運</b>, 그날의 <b>客運</b>, 그날의 <b>客氣</b>에 세워.',
     '절기를 보고 그날이 <b>몇째 運</b>이고 <b>몇째 氣</b>인지부터 따져. 客運은 大運에서, 客氣는 司天(三之氣)에서 세어 가.',
     '다 섰으면 그날의 <b>主運</b>과 <b>主氣</b>, 客主加臨이 <b>順</b>인지 <b>逆</b>인지 외쳐.',
-    '한 판은 여섯 해야. 다른 판을 먼저 익히고 오면 쉬워.']]
+    '한 판은 여섯 해야. 다른 판을 먼저 익히고 오면 쉬워.']],
+  coin: ['물레로 번 엽전으로 빚을 갚는다', () => ['물레 셋은 「세 물레」와 같아. 맞게 세운 칸마다 그 오행의 값을 <b>엽전</b>으로 받아. 水 1 · 火 2 · 木 3 · 金 4 · 土 5닢(河圖의 生數)이고, 제철인 오행은 두 배야.',
+    '이름을 맞게 외치면 곱이 붙어. 天符와 歲會는 ×4, 둘이 함께 서면 <b>太乙天符</b> ×12. 同天符와 同歲會는 ×3.',
+    '절기 <b>넷</b> 안에 빚만큼 모아 갚아. 모자라면 판이 끝나. 빚은 初之氣부터 終之氣까지 여섯이고 점점 커져.',
+    '절기마다 <b>세 해</b>나 <b>한 해</b>를 돌려. 한 해만 돌리면 엽전은 적지만 <b>타래</b>를 더 받아.',
+    '타래로 <b>노리개</b>를 사면 값과 곱이 커져. 빚을 갚을 때마다 <b>서찰</b>도 하나 골라.',
+    '셋째 빚부터는 <b>天刑</b>(司天이 大運을 克하는 해)도 외쳐. 못 알아보면 그 절기에 번 엽전을 잃어.',
+    '막히면 <b>표</b>를 봐. 대신 그해에는 곱이 없어. <b>쉬움</b>은 빚이 적고 느려. <b>어려움</b>은 빚이 많고 빨라.']]
 };
 function ovHow(first) {
   const mode = G.R ? G.R.mode : db.mode, M = ML.MODES[mode], u = M.unit || '해', go = first ? startRun : closeOv;
   openOv(`<h2>${M.name} · <span class="em">${HOW[mode][0]}</span></h2>
     <ol>${HOW[mode][1]().map(x => `<li>${x}</li>`).join('')}
-    <li>물레를 하나라도 틀리게 세우거나 시간이 다 되면 <b>실 가닥</b>이 하나 끊어져. 가닥이 다 끊어지면 끝이야. 다 맞힌 ${u}${ML.josa(u, '이')} 이어지면 실에 곱이 붙어(×3까지).</li>
+    ${mode === 'coin' ? '</ol>' : `<li>물레를 하나라도 틀리게 세우거나 시간이 다 되면 <b>실 가닥</b>이 하나 끊어져. 가닥이 다 끊어지면 끝이야. 다 맞힌 ${u}${ML.josa(u, '이')} 이어지면 실에 곱이 붙어(×3까지).</li>
     <li>막히면 <b>표</b>를 봐. 대신 그 ${u}에는 덤이 없어. 틀린 것과 아직 안 나온 것은 자주, 맞힌 것은 드물게 나와.</li>
-    <li><b>쉬움</b>은 느리고 귀띔이 늘 보여. <b>보통</b>은 첫 ${u}에만 귀띔이 보이고, <b>어려움</b>은 빠르고 귀띔이 없어. <b>맞춤</b>으로 두면 잘 맞힐 때 오르고 많이 틀릴 때 내려가.</li></ol>
+    <li><b>쉬움</b>은 느리고 귀띔이 늘 보여. <b>보통</b>은 첫 ${u}에만 귀띔이 보이고, <b>어려움</b>은 빠르고 귀띔이 없어. <b>맞춤</b>으로 두면 잘 맞힐 때 오르고 많이 틀릴 때 내려가.</li></ol>`}
     ${mode === 'same' ? '<p>물레가 한 칸 도는 것은 한 해가 가는 것과 같아. 大運도 司天도 해마다 이 방향으로 한 칸씩 옮겨 가. 오른쪽 물레가 서면 그해 司天의 하늘(風 熱 濕 火 燥 寒)이 소리와 떨림으로 와.</p>' : ''}
     <div class="next"><span></span><button class="big" data-act="${first ? 'go' : 'close'}">${first ? '시작' : '알았어'}<kbd>Enter</kbd></button></div>`, { Enter: go, Escape: closeOv }, 'how');
 }
-function ovEnd() {
-  const R = G.R, L = R.log, r = rec(R.mode), slips = [], calls = L.filter(x => x.call), u = unit(), its = ML.josa(u, '을'), [got, all] = ML.progress(D, R.mode, db.book), fresh = got - G.was;
-  L.forEach(x => {
+function slipsOf(R) {                                      // 이번 판에서 틀린 대목의 줄들
+  const slips = [], one = R.mode === 'same' || R.Z;
+  R.log.forEach(x => {
     const li = t => slips.push(`<b>${x.q.id}</b> · ${t}`);
     x.q.wheels.forEach(w => { if (!x.wheels.ok[w.slot]) li(`${w.name} <b>${esc(cellText(cellName(w, w.want)))}</b> <u>${esc(cellName(w, x.wheels.at[w.slot]).h)}에 세움</u>`); });
-    if (x.call) x.q.calls.forEach(c => { if (x.call.ok[c.id]) return; const s = saidText(c, x.call.said[c.id]); li(`${R.mode === 'same' ? '' : (c.short || c.name) + ' '}<b>${esc(c.text)}</b> <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`); });
+    if (x.call) x.q.calls.forEach(c => { if (x.call.ok[c.id]) return; const s = saidText(c, x.call.said[c.id]); li(`${one ? '' : (c.short || c.name) + ' '}<b>${esc(c.text)}</b> <u>${s ? esc(s) + '라고 외침' : '고르지 않고 외침'}</u>`); });
   });
+  return slips;
+}
+function ovEnd() {
+  const R = G.R, L = R.log, r = rec(R.mode), slips = slipsOf(R), calls = L.filter(x => x.call), u = unit(), its = ML.josa(u, '을'), [got, all] = ML.progress(D, R.mode, db.book), fresh = got - G.was;
   const head = R.won ? `${NUM[R.n]} ${u}${its} 다 자았어 · <span class="em">실 ${R.thread}자</span>` : `가닥이 다 끊어졌어 · <span class="em">${L.length}번째 ${u}에서 멈춤</span>`;
   (R.won ? SFX.win : SFX.lose)();
   openOv(`<h2>${head}</h2>
@@ -581,26 +601,27 @@ function ovEnd() {
     ${slips.length ? `<h3>이번에 틀린 대목 <span class="fine">굵은 글씨가 맞는 답</span></h3><ul class="slips">${slips.map(s => `<li>${s}</li>`).join('')}</ul>` : '<p>틀린 대목이 없어.</p>'}
     <div class="next"><span class="row"><button class="pill" data-act="title">처음으로</button>${R.mode === 'same' ? '<button class="pill" data-act="sixty">60갑자</button>' : '<button class="pill" data-act="study">표</button>'}</span><button class="big" data-act="again">다시 ${NUM[R.n]} ${u}<kbd>Enter</kbd></button></div>`, { Enter: startRun }, 'end');
 }
-// 처음 화면: 판을 고르고(카드), 난이도를 고르고, 돌린다
+// 처음 화면: 판을 고르고(카드), 난이도를 고르고, 돌린다. 여덟째 카드가 엽전 놀이(표가 따로 없어 ML.ORDER 에는 없다)
+const CARDS = ML.ORDER.concat('coin');
 function pickMode(m) {
   if (m === db.mode) return $('scrTitle').querySelector('[data-act="start"]').click();      // 고른 판을 한 번 더 누르면 시작
   db.mode = m; save(); SFX.pick(); showTitle();
 }
 function showTitle() {
   const m = db.mode, M = ML.MODES[m], r = rec(m), u = M.unit || '해', n = M.years || ML.RULE.years;
-  $('modes').innerHTML = ML.ORDER.map((id, i) => { const [a, b] = ML.progress(D, id, db.book); return `<button class="mode${id === m ? ' on' : ''}" data-mode="${id}" aria-pressed="${id === m}"><b>${ML.MODES[id].name}</b><span>${ML.MODES[id].sub}</span><i class="pg"><u style="width:${(a / b * 100).toFixed(1)}%"></u></i><em>${a} / ${b}</em><kbd>${i + 1}</kbd></button>`; }).join('');
+  $('modes').innerHTML = CARDS.map((id, i) => { const [a, b] = id === 'coin' ? [Math.min(6, rec(id).deep || 0), 6] : ML.progress(D, id, db.book); return `<button class="mode${id === m ? ' on' : ''}" data-mode="${id}" aria-pressed="${id === m}"><b>${ML.MODES[id].name}</b><span>${ML.MODES[id].sub}</span><i class="pg"><u style="width:${(a / b * 100).toFixed(1)}%"></u></i><em>${a} / ${b}</em><kbd>${i + 1}</kbd></button>`; }).join('');
   $('line').innerHTML = M.line;
   $('lvRow').innerHTML = ['auto', 1, 2, 3].map(v => `<button class="pill lv${String(db.lvMode) === String(v) ? ' on' : ''}" data-lv="${v}" aria-pressed="${String(db.lvMode) === String(v)}">${v === 'auto' ? `맞춤<i>${lvName(autoLv(m))}</i>` : lvName(v)}</button>`).join('');
   $('btnSound').textContent = db.sound ? '소리 켬' : '소리 끔'; $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔';
   $('btnSixty').textContent = `60갑자 ${painted()} / 60`;
-  $('best').textContent = r.runs ? `${r.runs}판 해서 ${r.wins}판을 ${NUM[n]} ${u}까지 감 · 가장 긴 실 ${r.best}자` : '기록은 이 브라우저에만 남아.';
+  $('best').textContent = m === 'coin' ? (r.runs ? `${r.runs}판 해서 ${r.wins}판에서 여섯 빚을 다 갚음 · 가장 많이 갚은 빚 ${r.deep || 0} · 가장 큰 한 해 ${nyang(r.best)}닢` : '한 판에 10분에서 20분쯤 걸려. 기록은 이 브라우저에만 남아.') : r.runs ? `${r.runs}판 해서 ${r.wins}판을 ${NUM[n]} ${u}까지 감 · 가장 긴 실 ${r.best}자` : '기록은 이 브라우저에만 남아.';
   PD.sync();
 }
 function title() {
   ST.end('quit');                                          // 끝까지 가기 전에 나오면 그만둔 판으로 남는다
   G.run++; G.R = null; G.phase = ''; G.links = null; closeOv();
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = '';
+  $('scrGame').hidden = $('room').hidden = true; $('main').hidden = false; $('scrTitle').hidden = false; document.body.dataset.mode = '';
   showTitle(); PD.note(); PD.sync();
 }
 
@@ -617,6 +638,7 @@ document.addEventListener('click', e => {
   if (G.R && $('ov').hidden) {
     const w = t.closest('[data-w]'); if (w) { auInit(); return stopWheel(w.dataset.w); }
     const o = t.closest('[data-pick]'); if (o) { auInit(); const [id, i] = o.dataset.pick.split(':'); return choose(id, +i); }
+    const c = t.closest('[data-buy],[data-sell],[data-go],[data-letter],[data-use]'), v = c && c.dataset; if (v) { auInit(); return v.buy ? buy(+v.buy) : v.sell ? sellAt(+v.sell) : v.go ? openDay(+v.go) : v.letter ? letter(+v.letter) : useCharm(v.use); }
   }
   const md = t.closest('button[data-mode]'); if (md) { auInit(); return pickMode(md.dataset.mode); }
   const lv = t.closest('button[data-lv]'); if (lv) { auInit(); db.lvMode = lv.dataset.lv === 'auto' ? 'auto' : +lv.dataset.lv; save(); SFX.pick(); return showTitle(); }
@@ -638,6 +660,11 @@ document.addEventListener('click', e => {
   else if (a === 'table') { SFX.page(); ovTable(); }
   else if (a === 'shout') shout();
   else if (a === 'next') next();
+  else if (a === 'pay') payDebt();
+  else if (a === 'roll') reroll();
+  else if (a === 'slot') addSlot();
+  else if (a === 'more') goOn();
+  else if (a === 'quit' && G.R && G.R.Z && G.R.log.length && G.quit !== G.R.log.length + G.phase) { G.quit = G.R.log.length + G.phase; G.msg = G.warn = '<span class="bad">그만을 한 번 더 누르면 이 판을 버려.</span>'; SFX.nudge(); render(); }      // 엽전 놀이는 판이 길어서 한 번 더 묻는다
   else if (a === 'title' || a === 'quit') title();
 });
 document.addEventListener('keydown', e => {
@@ -649,11 +676,17 @@ document.addEventListener('keydown', e => {
   if (!G.R) {                                                        // 처음 화면: 숫자로 판을 고르고 Enter 로 시작 · H 표
     if (k === 'Enter') { e.preventDefault(); $('scrTitle').querySelector('[data-act="start"]').click(); }
     else if (k === 'H') { e.preventDefault(); auInit(); SFX.page(); ovTable(); }
-    else if (ML.ORDER[k - 1] && ML.ORDER[k - 1] !== db.mode) { e.preventDefault(); auInit(); pickMode(ML.ORDER[k - 1]); }
+    else if (CARDS[k - 1] && CARDS[k - 1] !== db.mode) { e.preventDefault(); auInit(); pickMode(CARDS[k - 1]); }
     return;
   }
   if (e.repeat) return;                                              // 누르고 있다고 물레가 잇달아 서지 않게
   if (k === 'H') { e.preventDefault(); auInit(); SFX.page(); return ovTable(); }
+  if (G.phase === 'letter') { if (G.R.Z.letters[k - 1]) { e.preventDefault(); auInit(); letter(k - 1); } return; }
+  if (G.phase === 'room') {                                          // 가게: 숫자로 사고 · R 다시 놓기 · T 자리 늘리기 · Enter Q W 는 왼쪽의 단추 차례대로
+    const d = doors(G.R.Z)[['Enter', 'Q', 'W'].indexOf(k)], f = d ? (d.act ? payDebt : () => openDay(d.go)) : k === 'R' ? reroll : k === 'T' ? addSlot : G.R.Z.shop[k - 1] ? () => buy(k - 1) : null;
+    if (f) { e.preventDefault(); auInit(); f(); } return;
+  }
+  if (G.phase === 'spin' && G.R.Z && +k) { const c = G.R.Z.charms.filter(c => YJ.C[c.id].act)[k - 1]; if (c) { e.preventDefault(); auInit(); useCharm(c.id); } return; }
   if (G.phase === 'spin') {
     const slot = only(k === 'F' ? 'A' : k === 'J' ? 'B' : k === 'Space' ? (W.C.kind ? 'C' : live().find(x => W[x].on)) : ''); if (!slot || !W[slot].kind) return;      // 가운데 물레가 없는 판의 Space 는 남은 물레를 왼쪽부터
     e.preventDefault(); auInit(); return stopWheel(slot);
@@ -682,8 +715,8 @@ PD.init({
   root: () => !$('ov').hidden ? $('ovBody') : G.R ? $('scrGame') : $('scrTitle'),
   ctx: () => !$('ov').hidden ? 'o' + G.ovKind : !G.R ? 't' : G.phase + (G.phase === 'spin' ? live().filter(k => W[k].on).join('') : '') + (G.R.Y ? G.R.Y.n : ''),
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] || null : ctx === 't' ? ls.find(e => e.dataset.act === 'start') || null
-    : G.phase === 'spin' ? ls.find(e => e.dataset.w === firstOn()) || null : G.phase === 'call' ? ls.find(e => e.dataset.pick) || null : ls.find(e => e.classList.contains('big')) || null,
-  key: el => { const d = el.dataset; return d.w ? 'w' + d.w : d.pick ? 'p' + d.pick : d.yr ? 'y' + d.yr : d.mode ? 'm' + d.mode : d.lv ? 'l' + d.lv : d.tab ? 't' + d.tab : d.act ? 'a' + d.act : ''; },
+    : G.phase === 'spin' ? ls.find(e => e.dataset.w === firstOn()) || null : G.phase === 'call' ? ls.find(e => e.dataset.pick) || null : ls.find(e => e.classList.contains('big') || e.classList.contains('first')) || null,
+  key: el => { const d = el.dataset; return d.w ? 'w' + d.w : d.pick ? 'p' + d.pick : d.yr ? 'y' + d.yr : d.mode ? 'm' + d.mode : d.lv ? 'l' + d.lv : d.tab ? 't' + d.tab : d.act ? 'a' + d.act : ['buy', 'sell', 'go', 'letter', 'use'].filter(k => d[k]).map(k => k + d[k]).join(''); },
   zone: el => el.closest('#hud') ? 'hud' : '',
   wrap: el => el.classList.contains('opt'),
   scroll: () => !$('ov').hidden ? $('ovBody') : null,
@@ -693,7 +726,7 @@ PD.init({
   back: () => !$('ov').hidden ? G.ovKeys && G.ovKeys.Escape : null,
   on: {
     zl: () => padStop('A'), l: () => padStop('A'), zr: () => padStop('B'), r: () => padStop('B'),
-    x: () => { if (inGame() && G.phase === 'call') shout(); },
+    x: () => { if (!inGame()) return; if (G.phase === 'call') shout(); else if (G.phase === 'room') reroll(); else if (G.phase === 'spin' && G.R.Z) { const c = G.R.Z.charms.find(c => YJ.C[c.id].act && c.left); if (c) useCharm(c.id); } },
     plus: () => { if (!$('ov').hidden) { if (G.ovKind === 'table') closeOv(); } else if (inGame()) { SFX.page(); ovTable(); } },
     minus: () => { if (!$('ov').hidden) { if (G.ovKind === 'how') { const f = G.ovKeys && G.ovKeys.Escape; if (f) f(); } } else ovHow(false); }
   }
@@ -708,7 +741,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 window.__ml = {                                                       // 검사용 창구
-  G, W, ML, D, SFX, live, layout, lvOf, db: () => db, pickMode: m => { db.mode = m; showTitle(); }, start: startYear, top: k => ML.top(W[k].th, W[k].n),
+  G, W, ML, D, SFX, live, layout, render, lvOf, db: () => db, pickMode: m => { db.mode = m; showTitle(); }, start: startYear, top: k => ML.top(W[k].th, W[k].n),
   stopAt: (k, i) => { const w = W[k]; w.ease = null; w.th = ML.angleAt(w.th, i, w.n); stopWheel(k); },
   timeUp: () => timeUp(), hold: v => { G.hold = !!v; }
 };
