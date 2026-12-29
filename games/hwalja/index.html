@@ -375,6 +375,9 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
 /* 세로로도 짧은 휴대폰(320 × 568): 방향 단추와 되돌리기까지 한 화면에 */
 @media (max-width: 340px) { .kan { gap: calc(2 * var(--u)); padding: calc(8 * var(--u)) 0; } .kan .ln { font-size: calc(18.5 * var(--u)); } .kan small { font-size: calc(11 * var(--u)); } }
 @media (max-width: 559px) and (max-height: 620px) { #stage { padding: calc(9 * var(--u)) calc(12 * var(--u)); } #say { min-height: calc(44 * var(--u)); font-size: calc(13.5 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); } #pad { margin: calc(10 * var(--u)) 0 calc(9 * var(--u)); grid-template-rows: repeat(2, calc(45 * var(--u))); } }
+/* 판이 높거나 글이 길 때(app.js 의 snug) */
+@media (max-width: 860px) { .tight #head { padding-top: calc(6 * var(--u)); } .tight #stage { padding: calc(9 * var(--u)) calc(12 * var(--u)); } .tight #say { min-height: calc(44 * var(--u)); padding: calc(5 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.34; } .tight #say .ls { font-size: calc(17 * var(--u)); } .tight #pad { margin: calc(8 * var(--u)) 0 calc(7 * var(--u)); grid-template-rows: repeat(2, calc(42 * var(--u))); } .tight .mini { padding: calc(9 * var(--u)) calc(3 * var(--u)); } }
+@media (max-width: 559px) and (max-height: 620px) { .tight #pad { margin: calc(6 * var(--u)) 0; gap: calc(4 * var(--u)); grid-template-rows: repeat(2, calc(37 * var(--u))); } .tight .mini { padding: calc(7 * var(--u)) calc(3 * var(--u)); } .tight #stage { padding: calc(7 * var(--u)) calc(12 * var(--u)); } }
 /* 눕힌 휴대폰: 판은 왼쪽, 글과 단추는 오른쪽에서 스스로 넘긴다 */
 @media (max-height: 559px) and (min-width: 560px) {
   #scrTitle { display: block; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); } #scrTitle header { display: flex; gap: calc(18 * var(--u)); } .lt { width: calc(38 * var(--u)); height: calc(38 * var(--u)); font-size: calc(24 * var(--u)); } .lc { width: calc(34 * var(--u)); height: calc(34 * var(--u)); } .lead { margin: 0; font-size: calc(13 * var(--u)); line-height: 1.45; }
@@ -386,7 +389,7 @@ body.kb :focus-visible { outline: calc(3 * var(--u)) solid var(--foc); outline-o
   #board { box-shadow: 0 0 0 calc(4 * var(--u)) var(--barD), 0 0 0 calc(5 * var(--u)) var(--barH); }
   #side { display: flex; gap: calc(7 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)); overflow-y: auto; } #head { order: 0; padding: 0; grid-template-columns: auto minmax(0, 1fr) auto; } #head.hard #goal { grid-column: 1 / 4; } #lvName { font-size: calc(16.5 * var(--u)); } #goal { grid-column: 3; min-height: 0; } .gl { font-size: calc(16 * var(--u)); } .pips i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); } #lvNo { width: calc(24 * var(--u)); height: calc(24 * var(--u)); font-size: calc(13 * var(--u)); }
   #say { order: 0; margin: 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; min-height: calc(50 * var(--u)); } #say .ls { font-size: calc(17 * var(--u)); } #pad { order: 0; margin: 0; grid-template-columns: repeat(3, calc(54 * var(--u))); grid-template-rows: repeat(2, calc(42 * var(--u))); } #btns { order: 0; padding: 0; margin: 0; } .mini { padding: calc(7 * var(--u)) calc(2 * var(--u)); font-size: calc(12.5 * var(--u)); } #lines { order: 9; flex: none; padding: 0; margin: 0; }
-  #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } #ovBody .pq { min-height: calc(34 * var(--u)); margin: 0 0 calc(6 * var(--u)); font-size: calc(17 * var(--u)); } .pl { padding: calc(7 * var(--u)) calc(8 * var(--u)); } .pl .ty, .pl .slot, .pl.lg .ty, .pl.lg .slot { height: calc(40 * var(--u)); font-size: calc(20 * var(--u)); } .po { gap: calc(8 * var(--u)) calc(6 * var(--u)); margin: calc(10 * var(--u)) 0 calc(2 * var(--u)); } .po .ty { width: calc(44 * var(--u)); height: calc(42 * var(--u)); font-size: calc(21 * var(--u)); } #ovBox.press .row { margin-top: calc(9 * var(--u)); } #ovBody .pr { min-height: 0; margin-top: calc(9 * var(--u)); } .bks { gap: 0 calc(16 * var(--u)); } #ovBody .bks p { grid-template-columns: calc(90 * var(--u)) minmax(0, 1fr); font-size: calc(17 * var(--u)); } #ovBody .end { flex-direction: row; }
+  #ovBody { padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)); } #ovBox.press #ovBody { padding: calc(9 * var(--u)) calc(18 * var(--u)) calc(11 * var(--u)); } #ovBox.press h2 { font-size: calc(20 * var(--u)); margin: 0; } #ovBody .pq { min-height: calc(34 * var(--u)); margin: 0 0 calc(5 * var(--u)); font-size: calc(17 * var(--u)); } .pl { padding: calc(6 * var(--u)) calc(8 * var(--u)); } .pl .ty, .pl .slot, .pl.lg .ty, .pl.lg .slot { height: calc(40 * var(--u)); font-size: calc(20 * var(--u)); } .po { gap: calc(8 * var(--u)) calc(6 * var(--u)); margin: calc(10 * var(--u)) 0 calc(2 * var(--u)); } .po .ty { width: calc(44 * var(--u)); height: calc(42 * var(--u)); font-size: calc(21 * var(--u)); } #ovBox.press .row { margin-top: calc(9 * var(--u)); } #ovBody .pr { min-height: 0; margin-top: calc(9 * var(--u)); } .bks { gap: 0 calc(16 * var(--u)); } #ovBody .bks p { grid-template-columns: calc(90 * var(--u)) minmax(0, 1fr); font-size: calc(17 * var(--u)); } #ovBody .end { flex-direction: row; }
 }
 @media (prefers-reduced-motion: reduce) { .tube.run .t2, .tear.held .hold, .pot.boil .fire, .pot.boil .steam path, .gr::before, .col.new .ln, .me.up .in, .me.down .in, .vent.boil .s2, .spot svg { animation: none; } }
 @media (max-width: 359px) { #ovBody .pq { margin: calc(4 * var(--u)) 0 calc(10 * var(--u)); font-size: calc(17.5 * var(--u)); } .po { gap: calc(9 * var(--u)) calc(6 * var(--u)); margin: calc(13 * var(--u)) 0 calc(3 * var(--u)); } .po .ty { width: calc(45 * var(--u)); height: calc(47 * var(--u)); font-size: calc(24 * var(--u)); } #ovBox.press .row { margin-top: calc(10 * var(--u)); } }
@@ -3710,7 +3713,13 @@ function drawBoard() {
 // 판의 칸 크기: 남은 자리에 꼭 맞춘다(많아야 설계 크기로 92). 세로로 긴 화면에서는 창 높이의 절반 남짓까지
 function fit() {
   if (!G.L) return; const st = $('stage'), cs = getComputedStyle(st), tall = getComputedStyle($('side')).display === 'contents', w = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = (tall ? innerHeight * (innerHeight < 620 ? .5 : .54) : st.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px');
+  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px'); $('scrGame').classList.remove('tight'); snug();
+}
+// 세워 든 휴대폰: 판이 높거나 글이 길어 되돌리기가 화면 밑으로 밀리면, 글과 방향 단추를 조이고 그래도 모자라면 판을 줄인다. 푸는 동안에는 줄이기만 한다
+function snug() {
+  if (!G.L || $('scrGame').hidden || getComputedStyle($('side')).display !== 'contents') return;
+  const low = () => $('btns').querySelector('[data-act="undo"]').getBoundingClientRect().bottom + scrollY + 3 - innerHeight; if (low() <= 0) return;
+  $('scrGame').classList.add('tight'); const over = low(); if (over > 0) { G.c = Math.max(Math.min(26, G.c), G.c - Math.ceil(over / G.L.H)); $('board').style.setProperty('--c', G.c + 'px'); }
 }
 const dkey = (k, i) => k + ':' + i;
 // 활자 그림. 내가 글자인 판에서 내 글자는 구름이다
@@ -3774,7 +3783,7 @@ function paintLines() {
   if (!G.i && !db.done[G.L.id]) $('lines').insertAdjacentHTML('beforeend', '<p id="coach"><b>빛나는 문장</b>이 여기에 모인다.<span class="keyonly">걷기는 화살표, 되돌리기는 <b>Z</b>. 활자에 부딪히면 민다.</span><span class="padonly">걷기는 방향 단추, 되돌리기는 <b>B</b>. 활자에 부딪히면 민다.</span><span class="touch">방향 단추를 누르거나 판을 쓸어 걷는다. 활자에 부딪히면 민다.</span></p>');
 }
 // 말: 비우면 이 판의 문제로 돌아간다
-function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); }
+function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); snug(); }
 // 이 판의 문제. 보통부터는 「무엇이 비어 있다」는 말을 빼고(비어 있는 글자가 더 많다), 보통은 맞출 문장의 뜻을, 어려움은 몇 개인지만 알려 준다
 const wq = s => `<span class="wq">「${plain(HW.INFO[s][1])}」</span>`;
 function sayOf(L) {

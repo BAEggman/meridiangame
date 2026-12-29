@@ -139,7 +139,13 @@ function drawBoard() {
 // 판의 칸 크기: 남은 자리에 꼭 맞춘다(많아야 설계 크기로 92). 세로로 긴 화면에서는 창 높이의 절반 남짓까지
 function fit() {
   if (!G.L) return; const st = $('stage'), cs = getComputedStyle(st), tall = getComputedStyle($('side')).display === 'contents', w = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = (tall ? innerHeight * (innerHeight < 620 ? .5 : .54) : st.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px');
+  G.c = Math.max(24, Math.floor(Math.min(w / G.L.W, h / G.L.H, 92 * JU.unit()))); $('board').style.setProperty('--c', G.c + 'px'); $('scrGame').classList.remove('tight'); snug();
+}
+// 세워 든 휴대폰: 판이 높거나 글이 길어 되돌리기가 화면 밑으로 밀리면, 글과 방향 단추를 조이고 그래도 모자라면 판을 줄인다. 푸는 동안에는 줄이기만 한다
+function snug() {
+  if (!G.L || $('scrGame').hidden || getComputedStyle($('side')).display !== 'contents') return;
+  const low = () => $('btns').querySelector('[data-act="undo"]').getBoundingClientRect().bottom + scrollY + 3 - innerHeight; if (low() <= 0) return;
+  $('scrGame').classList.add('tight'); const over = low(); if (over > 0) { G.c = Math.max(Math.min(26, G.c), G.c - Math.ceil(over / G.L.H)); $('board').style.setProperty('--c', G.c + 'px'); }
 }
 const dkey = (k, i) => k + ':' + i;
 // 활자 그림. 내가 글자인 판에서 내 글자는 구름이다
@@ -203,7 +209,7 @@ function paintLines() {
   if (!G.i && !db.done[G.L.id]) $('lines').insertAdjacentHTML('beforeend', '<p id="coach"><b>빛나는 문장</b>이 여기에 모인다.<span class="keyonly">걷기는 화살표, 되돌리기는 <b>Z</b>. 활자에 부딪히면 민다.</span><span class="padonly">걷기는 방향 단추, 되돌리기는 <b>B</b>. 활자에 부딪히면 민다.</span><span class="touch">방향 단추를 누르거나 판을 쓸어 걷는다. 활자에 부딪히면 민다.</span></p>');
 }
 // 말: 비우면 이 판의 문제로 돌아간다
-function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); }
+function tell(html, cls) { const e = $('say'); e.className = cls || ''; e.innerHTML = html ? (/</.test(html) ? html : annot(html)) : G.L.tier ? sayOf(G.L) : annot(G.L.say); snug(); }
 // 이 판의 문제. 보통부터는 「무엇이 비어 있다」는 말을 빼고(비어 있는 글자가 더 많다), 보통은 맞출 문장의 뜻을, 어려움은 몇 개인지만 알려 준다
 const wq = s => `<span class="wq">「${plain(HW.INFO[s][1])}」</span>`;
 function sayOf(L) {

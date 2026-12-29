@@ -212,7 +212,7 @@ const pad = () => {
       if (g.dir === 'hwalja') {
         // 푼 판은 잃을 것이 없다: 묻지 않고, 「마침」으로 남는다
         await enter(); await page.focus('#collectionGame'); for (const c of await o.eval('G.L.sol')) await page.keyboard.press({ U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[c]);
-        ok(await o.till('G.ovId === "press"'), P('첫 판을 풀면 통째로 찍기가 뜬다')); await o.press(no); ok(await o.till('G.ovId === "win"') && await o.at(g) && !(await o.up()), P('찍기에서 B 는 건너뛰기다. 나가지 않는다')); await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('푼 뒤에는 B 로 묻지 않고 돌아온다'));
+        ok(await o.till('G.ovId === "press"'), P('첫 판을 풀면 통째로 찍기가 뜬다')); await o.press(no); ok(await o.till('G.ovId === "win"') && await o.game() && !(await o.up()), P('찍기에서 B 는 건너뛰기다. 나가지 않는다')); await o.takes(false); await o.press(no); ok(await o.home() && !(await o.up()) && await o.at(g), P('푼 뒤에는 B 로 묻지 않고 돌아온다'));
         await page.waitForTimeout(300); ok((await o.log()).some(r => r.i === 111 && r.outcome === 'clear'), P('푼 판은 「마침」으로 남는다'));
       }
     }
