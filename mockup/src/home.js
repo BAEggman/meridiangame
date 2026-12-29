@@ -23,10 +23,7 @@ ART.a = (() => {
   const quilt = Array.from({ length: 24 }, (_, i) => `<path d="M${i * 34 - 200} 0l200 200M${i * 34} 0l-200 200"/>`).join('');
   return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><rect width="400" height="200" fill="#1d3152"/><g stroke="#fff" stroke-opacity=".07">${quilt}</g>${[[-23, 96, 'pic', 'mailbox', '#2f7d55'], [-8, 160, 'name', '', '#c8372d'], [8, 226, 'text', '', '#b7791a'], [23, 290, 'book', '', '#2b5fa8']].map(one).join('')}</svg>`;
 })();
-ART.b = (() => {
-  const g = (f, hat, x, y, k, o) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="50" cy="150" rx="46" ry="9" fill="#000" opacity=".4"/>${BA.gob(f, hat, o)}${o.tag ? '<g transform="translate(50 162)"><rect x="-16" y="-13" width="32" height="27" rx="8" fill="#f4ecd8" stroke="#1a1310" stroke-width="2"/><text y="7" text-anchor="middle" font-family="Noto Serif KR,serif" font-weight="900" font-size="21" fill="#8a1f18">?</text></g>' : ''}</g>`;
-  return `<svg viewBox="180 200 640 320" preserveAspectRatio="xMidYMid slice">${BA.room(2)}${g(4, 'bang', 235, 262, 1.25, { arm: 'up', tag: 1 })}${g(1, 'du', 560, 250, 1.2, { arm: 'wide', turn: 1, tag: 1 })}${g(2, 'mask', 398, 296, 1.32, { tag: 1 })}</svg>`;
-})();
+ART.b = `<div class="abx">${BA.room()}${['gyu', 'ubak', 'bed', 'nan', 'jo'].map(k => `<span class="spr" style="${BA.pos(k)}">${k === 'bed' ? BA.bed() : BA.body(k, false)}</span>`).join('')}</div>`;
 ART.c = (() => {
   const zh = (t, k, y, z, c, x = 0) => Array.from(t).map((h, i, a) => { const at = (x + (i - (a.length - 1) / 2) * z * 1.03).toFixed(1); return `<text x="${at}" y="${y}" text-anchor="middle" font-family="Noto Serif KR,serif" font-weight="900" font-size="${z}" fill="${c || '#1c1612'}">${h}</text><text x="${at}" y="${y + z * .56}" text-anchor="middle" font-family="-apple-system,Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="700" font-size="${(z * .5).toFixed(1)}" fill="#5c4d3d">${k[i]}</text>`; }).join('');
   const ball = (x, y, r, bg, m, col, inner) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${bg}" stroke="#5b4530" stroke-opacity=".25" stroke-width="5"/>${[1, 2, 4, 8].map((b, i) => { if (!(m & b)) return ''; const a = -Math.PI * .75 + i * Math.PI / 2 + .08, z = a + Math.PI / 2 - .16; return `<path d="M${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}A${r} ${r} 0 0 1 ${(Math.cos(z) * r).toFixed(1)} ${(Math.sin(z) * r).toFixed(1)}" fill="none" stroke="${col}" stroke-width="5"/>`; }).join('')}<ellipse cx="${-r * .3}" cy="${-r * .5}" rx="${r * .34}" ry="${r * .18}" fill="#fff" opacity=".6"/>${inner}</g>`;
@@ -37,15 +34,16 @@ ART.c = (() => {
 })();
 const GAMES3 = [
   ['a', '학설 맞고', '맞고', '화투의 한 달이 학설 하나입니다. 물건 · 이름 · 원문 · 책 넉 장을 이어 먹고, 두꺼비 영감과 고 · 스톱을 겨룹니다. 학설 스물여섯에서 골라 나옵니다.', () => { const a = K.db.a; return a.n ? `${a.n}판 · ${a.win || 0}번 이김 · 엽전 ${a.coin}냥` : '아직 안 해 봄'; }],
-  ['b', '글도깨비의 밤', '오브라 딘 호의 귀환', '불이 나 명패가 모두 탔습니다. 멈춘 세 순간을 둘러보고, 누가 누구인지 밝혀 명부를 채웁니다. 셋을 맞힐 때마다 도장이 찍힙니다. 명문 학설 열하나만 나옵니다.', () => { const n = Object.keys(K.db.b.done || {}); return n.length ? `푼 단: ${n.map(t => K.TIER[t].name).join(' · ')}` : '아직 안 해 봄'; }],
+  ['b', '글도깨비의 밤', '', '밤이 되면 글도깨비는 제 책에 命門이라 적힌 자리를 찾아가 잡니다. 그림을 둘러보고 책을 펴서 문장의 빈칸을 채웁니다. 학설을 몰라도 화면에 있는 것만으로 풀립니다.', () => { const g = K.B.state(); return g.won ? `첫 사건을 ${g.won}번 풀었음` : g.phase ? '풀던 데가 남아 있음' : '첫 사건 · 5분쯤'; }],
   ['c', '환약 단지', '수박게임', '단지에 환약을 떨어뜨립니다. 같은 학설끼리 닿으면 붙어서 커지고, 넷이 다 모이면 터지며 약장 서랍 하나가 채워집니다. 서랍은 스물여섯입니다.', () => { const c = K.db.c; return c.best ? `최고 ${c.best}점 · 약장 ${Object.keys(c.box || {}).length} / 26` : '아직 안 해 봄'; }]];
 function home() {
   K.shut();
   const cards = GAMES3.map(([k, n, of, p, st]) => {
     const rec = K.db.tier[k] || 1, ts = [1, 2, 3, 4].map(t => `<button data-act="play" data-g="${k}" data-tier="${t}" data-k="${k}${t}" class="${t === rec ? 'rec' : ''}">${K.TIER[t].name}</button>`).join('');
-    return `<article class="gc g${k.toUpperCase()}"><div class="art">${ART[k]}</div><div class="bd"><span class="of">본뜬 놀이: ${of}</span><h2>${n}</h2><p>${p}</p><span class="st">${st()}</span><div class="tiers">${ts}</div></div></article>`;
+    const go = { a: '../games/matgo/', c: '../games/hwanyak/' }[k];
+    return `<article class="gc g${k.toUpperCase()}"><div class="art">${ART[k]}</div><div class="bd"><span class="of">${of ? '본뜬 놀이: ' + of : '새로 짬 · 그림 보고 빈칸 채우기'}</span><h2>${n}</h2><p>${HN.annot(p)}</p><span class="st">${st()}</span>${k === 'b' ? `<button class="case" data-act="play" data-g="b" data-tier="1" data-k="b1"><b>첫 사건</b>빈 꿀단지</button>` : `<a class="case" href="${go}" data-pad="1" data-k="${k}0"><b>정식 게임</b>여기를 열면 됩니다</a><div class="tiers old">${ts}</div>`}</div></article>`;
   }).join('');
-  $('#home').innerHTML = `<div class="hm"><div class="hmh"><h1>${rb('命門', '명문')}${rb('心包', '심포')}${rb('三焦', '삼초')}</h1><p>시제품 셋입니다. 하나씩 해 보고 키울 것만 고르면 됩니다. 한 놀이에서 익힌 학설은 다른 놀이에도 이어집니다.</p><button class="btn" data-act="book" data-k="book">학설첩 펴 보기</button></div>
+  $('#home').innerHTML = `<div class="hm"><div class="hmh"><h1>${rb('命門', '명문')}${rb('心包', '심포')}${rb('三焦', '삼초')}</h1><p>맞고와 환약 단지는 정식 게임으로 키웠습니다. 아래의 난이도 단추는 처음 만든 시제품입니다. 글도깨비는 첫 사건을 새로 짰습니다.</p><button class="btn" data-act="book" data-k="book">학설첩 펴 보기</button></div>
   <div class="g3">${cards}</div><div class="tl">${K.TIER.slice(1).map(t => `<div><b>${t.name}</b>${t.say}</div>`).join('')}</div>
   <p class="fn">처음 보는 학설과 지난번에 틀린 학설은 어느 단에서나 그림이 붙어서 나옵니다. 원문과 독음은 어느 단에서도 가리지 않습니다. <button class="mini lt" data-act="sound" data-k="sound">${K.db.sound ? '소리 켬' : '소리 끔'}</button> <button class="mini lt" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button></p><p class="fn" id="dualNote" hidden></p></div>`;
   show('home');
@@ -67,7 +65,7 @@ const PADG = () => { const g = ({ gA: K.A, gB: K.B, gC: K.C })[K.now]; return g 
 PD.init({
   root: () => !$('#ov').hidden ? $('#ovBody') : K.now === 'gC' && K.C.playing() ? null : $('#' + (K.now || 'home')),
   ctx: () => !$('#ov').hidden ? 'o' + K.ov.id : PADG() ? PADG().ctx() : K.now || 'home',
-  pick: (ls, ctx, pt) => !$('#ov').hidden ? ls.find(e => e.classList.contains('big')) || ls[0] : K.now === 'home' ? ls.find(e => e.classList.contains('rec')) || ls[0] : (PADG() && PADG().pick(ls, ctx, pt)) || ls[0] || null,
+  pick: (ls, ctx, pt) => !$('#ov').hidden ? ls.find(e => e.classList.contains('big')) || ls[0] : K.now === 'home' ? ls.find(e => e.dataset.k === 'b1') || ls[0] : (PADG() && PADG().pick(ls, ctx, pt)) || ls[0] || null,
   zone: el => $('#ov').hidden && PADG() && PADG().zone ? PADG().zone(el) : '',
   scroll: () => !$('#ov').hidden ? $('#ovBody') : K.now === 'home' ? $('#home') : null,
   back: () => !$('#ov').hidden ? K.ov.close || (() => {}) : K.now === 'home' ? null : (PADG() && PADG().back && PADG().back()) || home,
@@ -79,7 +77,7 @@ PD.init({
     plus: () => { if ($('#ov').hidden) book(); else if (K.ov.id === 'book') K.ov.close(); },
     minus: () => {},
   },
-  swap: () => false, note: () => {}, move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); }, any: () => JU.unlock(),
+  swap: () => false, note: () => {}, move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); if (K.now === 'gB') K.B.look($('.padc')); }, any: () => JU.unlock(),
 });
 home();
 // 듀얼센스 떨림판. 이 틀 없이 떨림을 보내면 떨림판이 쉰 것을 적어 두지 못해, 같은 사이트의 다른 게임까지 떨림이 멎는다

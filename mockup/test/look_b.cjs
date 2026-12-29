@@ -1,23 +1,15 @@
-// 글도깨비의 밤을 한 밤 풀며 화면을 찍는다: node test/look_b.cjs [desktop|phone] [단] [씨앗]
+// 글도깨비의 밤 첫 사건을 처음부터 끝까지 풀며 화면을 찍는다: node test/look_b.cjs [desktop|low|phone] [real]     real 이면 실제 빠르기
 const { chromium, devices } = require('playwright'); const path = require('path');
 (async () => {
-  const kind = process.argv[2] || 'desktop', tier = +(process.argv[3] || 1), seed = +(process.argv[4] || 7);
-  const b = await chromium.launch(); const ctx = await b.newContext(kind === 'phone' ? { ...devices['iPhone 14'], deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 800 } });
-  const p = await ctx.newPage(), errs = []; p.setDefaultTimeout(6000); process.on('unhandledRejection', e => { console.log('멈춤', String(e).slice(0, 300), errs); process.exit(1); }); p.on('pageerror', e => errs.push(String(e.stack || e))); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); });
-  await p.addInitScript(s => { window.__seed = s; }, seed); await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?fast=1'); await p.waitForTimeout(600);
-  const shot = n => p.screenshot({ path: `/tmp/v/b_${kind}_${tier}_${n}.png` });
-  await p.click(`[data-act="play"][data-g="b"][data-tier="${tier}"]`); await p.waitForTimeout(300); await shot('intro'); await p.click('[data-k="go"]'); await shot('s1');
-  const cast = await p.evaluate(() => GB.TIER[K.B.G.tier].cast);
-  await p.click(`#bReg [data-f="${cast[1]}"]`); await p.waitForTimeout(80); await shot('s1sel');
-  await p.click('[data-k="tab2"]'); await p.waitForTimeout(150); await shot('s2'); await p.click('[data-k="tab3"]'); await p.waitForTimeout(150); await shot('s3');
-  await p.click('[data-k="pick"]'); await p.waitForTimeout(150); await shot('pick'); await p.click('#ovBody [data-k="x"]');
-  if (tier < 4) { await p.click('[data-k="peek"]'); await p.waitForTimeout(80); await shot('peek'); }
-  let i = 0; for (const f of cast) {
-    await p.click(`#bReg [data-f="${f}"]`); await p.click('[data-k="pick"]'); await p.click(`#ovBody [data-n="${f}"]`); await p.waitForTimeout(60); i++;
-    if (i === 2) await shot('two');
-    if (await p.evaluate(() => K.ov.id === 'bok')) { if (i === 3) await shot('three'); await p.click('#ovBody [data-k="ok"]'); await p.waitForTimeout(80); }
-  }
-  await shot('who'); await p.evaluate(() => document.querySelector('#bScene [data-f="nan"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(80); await shot('whono');
-  await p.evaluate(() => document.querySelector('#bScene [data-f="son"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(150); await shot('end');
-  console.log(await p.evaluate(() => ({ phase: K.B.G.phase, done: Object.keys(K.B.G.done).length, b: K.db.b, k: K.db.k }))); console.log('오류', errs); await b.close();
+  const kind = process.argv[2] || 'desktop', real = process.argv[3] === 'real', b = await chromium.launch(), ctx = await b.newContext(kind === 'phone' ? { ...devices['iPhone 14'], deviceScaleFactor: 1 } : { viewport: kind === 'low' ? { width: 1024, height: 640 } : { width: 1280, height: 800 } });
+  const p = await ctx.newPage(), errs = []; p.setDefaultTimeout(6000); process.on('unhandledRejection', e => { console.log('멈춤', String(e).slice(0, 300), errs); process.exit(1); }); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text().slice(0, 300)); });
+  await p.addInitScript(() => { window.__seed = 4; }); await p.goto('file://' + path.resolve(__dirname, '../index.html') + (real ? '' : '?fast=1')); await p.waitForTimeout(600);
+  let n = 0; const wait = ms => p.waitForTimeout(real ? ms : 50), shot = t => p.screenshot({ path: `/tmp/v/b_${kind}${real ? '_r' : ''}_${String(++n).padStart(2, '0')}_${t}.png` }), hit = async (k, ms = 450) => { await p.waitForFunction(k => { const e = document.querySelector(`section:not([hidden]) [data-k="${k}"], #ovBody [data-k="${k}"]`); return e && !e.disabled; }, k, { timeout: 12000 }); await p.evaluate(k => document.querySelector(`section:not([hidden]) [data-k="${k}"], #ovBody [data-k="${k}"]`).click(), k); await wait(ms); };
+  await hit('b1', 900); await shot('intro'); await hit('next'); await hit('next'); await shot('intro3'); await hit('next'); await shot('q1');
+  await hit('s-jo'); await shot('q1see'); await hit('bk-ubak'); await hit('bk-ubak'); await shot('q1no'); await hit('bk-jo'); await shot('q1book'); await hit('bk-jo', 160); await shot('q1ok'); await wait(700); await hit('next');
+  await hit('s-ubak'); await shot('q2see'); await hit('bk-ubak'); await hit('bk-ubak'); await shot('q2half'); await hit('hint'); await shot('q2hint'); await hit('s-gyu'); await hit('bk-gyu'); await hit('bk-gyu', 700); await shot('q2ok'); await hit('next', 2600); await shot('bell');
+  await p.waitForFunction(() => K.B.G.phase === 'q', null, { timeout: 15000 }); await wait(300); await shot('q3'); await hit('s-nan'); await shot('q3nan'); await hit('bk-nan'); await hit('bk-nan'); await hit('pl-L'); await hit('pl-R'); await shot('q3no'); await hit('pl-R'); await hit('pl-L', 700); await shot('q3ok'); await hit('next', 700);
+  for (let i = 1; i <= 7; i++) { await shot('night' + i); if (real && [3, 5].includes(i)) { await wait(700); await shot('night' + i + 'b'); } await hit('next', 700); }
+  await shot('dark'); for (let i = 0; i < 4; i++) { await p.waitForFunction(() => !K.B.G.busy, null, { timeout: 6000 }); const c = await p.evaluate(() => K.B.G.cur); if (!i) { await hit(c === 'jo' ? 'bk-gyu' : 'bk-jo'); await shot('darkno'); } await hit('bk-' + c, 700); if (i === 1) await shot('dark2'); }
+  await wait(2600); await shot('end'); console.log(kind, real ? '실제 빠르기' : '빨리', '그림', n, await p.evaluate(() => JSON.stringify([K.ov.id, K.db.g, K.db.k])), '오류', errs); await b.close();
 })();

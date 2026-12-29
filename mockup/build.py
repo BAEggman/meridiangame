@@ -18,7 +18,7 @@ css = [fit_css(rd('src/' + f), *BASE, low=LOW) for f in ['common.css', 'a.css', 
 css = '\n'.join([css[0]] + [c.split('\n', 3)[3] for c in css[1:]])      # 크기를 재는 머리 석 줄은 한 번만 둔다
 parts = {'/*{{CSS}}*/': css, '/*{{KIT}}*/': kit, '/*{{DATA}}*/': data,
          '/*{{LIB}}*/': kitf('munjigi/src/icons.js').replace("'use strict';", '', 1) + '\n' + rd('src/keys.js') + '\n' + rd('src/common.js'),
-         '/*{{GAMES}}*/': '\n'.join(rd('src/' + f) for f in ['a_core.js', 'a_app.js', 'b_core.js', 'b_story.js', 'b_art.js', 'b_app.js', 'c_core.js', 'c_app.js', 'home.js'])}
+         '/*{{GAMES}}*/': '\n'.join(rd('src/' + f) for f in ['a_core.js', 'a_app.js', 'b_case.js', 'b_art.js', 'b_app.js', 'c_core.js', 'c_app.js', 'home.js'])}
 for k, v in parts.items():
     if tpl.count(k) != 1:
         sys.exit('자리 표시가 하나가 아님: ' + k)
