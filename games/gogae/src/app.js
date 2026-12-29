@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets, X = D.six;
+const D = GG.load(DATA), R = GG.RULE, KO = D.ko, BK = D.buckets, X = D.all || D.six;      // 길 이름 · 시렁을 찾는 표(總臨床 한 판의 표가 六經 한 판의 것을 다 품는다)
 const KEY = 'gogae.v1';
 let db = { sound: true, buzz: true, aBelow: false, ch: {}, rx: {}, lvMode: 'auto', lv: {} };      // lvMode: 'auto'(맞춤) 또는 1~5 · lv[장] = 맞춤이 지금 잡고 있는 단
 const G = { S: null, busy: false, mark: false, off: {}, ovId: '', ovDone: null, res: null, pulse: GG.pulse([]), front: 0, pt: 0, shown: 0, say: 0 };
@@ -38,9 +38,9 @@ function drawLv() {
 }
 function drawChapters() {
   const m = fixedLv();
-  $('chapters').innerHTML = D.chapters.filter(ch => ch.six).concat(D.chapters.filter(ch => !ch.six)).map(ch => {      // 六經 한 판이 맨 앞
+  $('chapters').innerHTML = D.chapters.filter(ch => ch.six).concat(D.chapters.filter(ch => !ch.six)).map(ch => {      // 六經 한 판 · 總臨床 한 판이 맨 앞
     const r = db.ch[ch.id], top = r && (r.top || (r.pass ? GG.TOP : 0));
-    return `<li${ch.six ? ' class="six"' : ''}><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">${m ? '' : `<em class="lvtag">${lvName(autoLv(ch))}</em> · `}${ch.six ? `시렁 ${X.shelves.length} · ` : ''}서랍 ${ch.cases.length}</span><span class="rec">${ch.six ? '太陽에서 厥陰까지 · 病歷을 읽고 經부터 짚는다 · ' : ''}${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
+    return `<li${ch.six ? ' class="six"' : ''}><button class="chap${r && r.pass ? ' done' : ''}" data-ch="${ch.i}" data-k="ch${ch.i}"><span class="sub">${esc(ch.sub)}</span><b>${esc(ch.title)}</b><span class="n">${m ? '' : `<em class="lvtag">${lvName(autoLv(ch))}</em> · `}${ch.six ? `시렁 ${ch.X.shelves.length} · ` : ''}서랍 ${ch.cases.length}</span><span class="rec">${ch.all ? '총임상 · 傷寒과 溫病이 한 진료소에 · 病歷을 읽고 經이나 병부터 짚는다 · ' : ch.six ? '太陽에서 厥陰까지 · 病歷을 읽고 經부터 짚는다 · ' : ''}${r && r.days ? `${r.days}일 · 최고 ${r.best}냥${r.pass ? ' · 뗌' : top ? ` · ${top}단 통과` : ''}` : '첫날은 의서가 거저'}</span></button><button class="mini" data-bookch="${ch.i}" data-k="bk${ch.i}" aria-label="${esc(ch.title)} 의서 읽기">의서</button></li>`;
   }).join('');
 }
 
@@ -124,35 +124,42 @@ function drawDrawers() {
 }
 function note(msg, ms) {
   clearTimeout(G.say);
-  const S = G.S, seat = S && S.six && S.cur && !S.cur.shelf, base = !S ? '' : S.phase === 'verdict' ? '' : G.mark ? '제쳐 둘 서랍을 누른다' : seat ? '病歷을 읽고 經을 짚는다. 맞아야 서랍이 열린다' : S.beads < R.ask ? '구슬이 떨어졌다. 서랍을 열어야 한다' : '알겠으면 서랍을 연다';
+  const S = G.S, seat = S && S.six && S.cur && !S.cur.shelf, base = !S ? '' : S.phase === 'verdict' ? '' : G.mark ? '제쳐 둘 서랍을 누른다' : seat ? (GG.chapter(S).all ? '病歷을 읽고 經이나 병을 짚는다. 맞아야 서랍이 열린다' : '病歷을 읽고 經을 짚는다. 맞아야 서랍이 열린다') : S.beads < R.ask ? '구슬이 떨어졌다. 서랍을 열어야 한다' : '알겠으면 서랍을 연다';
   $('cabNote').textContent = msg || base;
   if (msg) { JU.punch($('cabNote'), { s: 1.08 }); G.say = setTimeout(() => note(), ms || 2200); }
 }
 // ---------- 六經 한 판: 病歷 쪽지 · 六經 판 ----------
-const shHan = id => id === '?' ? '여러 經' : id === 'bz' ? '太陽 變證' : GG.shelf(id).han + '病';
+const shHan = id => id === '?' ? '여러 經' : id === 'bz' ? '太陽 變證' : GG.shelf(id).side === 'w' ? GG.shelf(id).han : GG.shelf(id).han + '病';
 const wayKo = w => { const o = X.ways.find(x => x.han === w); return o ? o.ko : ''; };
 const waySay = w => { const o = X.ways.find(x => x.han === w); return o ? o.say : ''; };
 // 쪽지에는 앞 經 · 까닭 · 길 이름 가운데 그 단에서 보여 주는 것만 적힌다. 經을 맞게 짚으면 가려진 것이 마저 적힌다
+// 溫病 환자의 쪽지에는 앓기 시작한 철(늘) + 유형(新感 · 伏邪) · 성질(溫熱 · 濕熱)이 적힌다
 function drawHist(pop) {
   const S = G.S, el = $('hist'), v = S && S.cur ? GG.noteView(S) : null;
   el.hidden = !v; if (!v) return;
   const open = !!S.cur.shelf || S.phase === 'verdict', from = open ? v.from : v.seen;
-  const path = (from.length ? from.map(f => `<b class="ft">${esc(shHan(f))}</b>`).join('<i class="plus">+</i>') : '<b class="ft none">앞선 병 없음</b>') + `<i class="arr">→</i><b class="ft now${open ? ' on' : ''}">${open ? esc(shHan(v.to)) : '?'}</b>`;
+  const path = (v.warm ? `<b class="ft">${esc(v.season)}</b><span class="when">에 앓기 시작</span>` : from.length ? from.map(f => `<b class="ft">${esc(shHan(f))}</b>`).join('<i class="plus">+</i>') : '<b class="ft none">앞선 병 없음</b>') + `<i class="arr">→</i><b class="ft now${open ? ' on' : ''}">${open ? esc(shHan(v.to)) : '?'}</b>`;
+  const wl = v.warm ? '유형' : '길';
   const cause = v.show !== 'way' || open ? `<span class="cz">${v.mine ? `<em class="mine">내가 연 ${esc(v.by)}</em>` : ''}${esc(v.cause)}</span>` : '';
-  const way = v.show !== 'cause' || open ? `<span class="wy${open && v.show === 'cause' ? ' new' : ''}"><em>길</em><b>${esc(v.way)}</b><i>${esc(wayKo(v.way))}</i></span>` : '<span class="wy q"><em>길</em><b>?</b></span>';
+  const way = v.show !== 'cause' || open ? `<span class="wy${open && v.show === 'cause' ? ' new' : ''}"><em>${wl}</em><b>${esc(v.way)}</b><i>${esc(wayKo(v.way))}</i></span>` : `<span class="wy q"><em>${wl}</em><b>?</b></span>`;
   el.innerHTML = `<span class="lab">病歷</span><span class="path">${path}</span>${way}${cause}`;
   if (pop) { JU.punch(el.querySelector('.now'), { s: 1.35 }); const w = el.querySelector('.wy.new'); if (w) JU.enter(w, { y: 0, s: 1.4, ms: 220 }); }
 }
 function drawSeats() {
-  const S = G.S, el = $('seats'); el.hidden = !(S && S.six); $('cab').classList.toggle('six', !!(S && S.six)); if (el.hidden) return;
+  const S = G.S, el = $('seats'); el.hidden = !(S && S.six); $('cab').classList.toggle('six', !!(S && S.six)); $('cab').classList.toggle('all', !!(S && GG.chapter(S).all)); $('desk').classList.toggle('six', !!(S && S.six)); if (el.hidden) return;
   const cur = S.cur, end = S.phase === 'verdict', t = GG.truth(S);
-  const row = yy => `<div class="yy"><span class="yl">${yy === '陽' ? '三陽' : '三陰'}</span>${X.shelves.filter(s => s.yy === yy).map(s => {
+  const XS = GG.chapter(S).X.shelves, all = GG.chapter(S).all, YL = { '陽': '三陽', '陰': '三陰' };
+  const grp = yy => { const ss = XS.filter(s => s.yy === yy); return `<div class="yy${ss.some(s => cur.shelf === s.id || (end && t.shelf === s.id)) ? ' has' : ''}" style="flex:${ss.length} 1 0"><span class="yl">${YL[yy] || yy}</span>${ss.map(s => {
     const on = cur.shelf === s.id || (end && t.shelf === s.id), x = !!cur.tried[s.id], out = cur.seats.indexOf(s.id) < 0;
-    return `<button class="seat${on ? ' on' : ''}${x ? ' x' : ''}${out ? ' out' : ''}" data-seat="${s.id}" data-k="s-${s.id}"${on || x || out || end || cur.shelf ? ' disabled' : ''} aria-label="${s.han} ${s.ko}"><b>${s.han}</b><i>${s.ko}</i><small>${esc(s.nat)}</small></button>`;
-  }).join('')}</div>`;
-  el.innerHTML = row('陽') + row('陰');
+    return `<button class="seat${on ? ' on' : ''}${x ? ' x' : ''}${out ? ' out' : ''}${s.han.length > 2 ? ' long' : ''}" data-seat="${s.id}" data-k="s-${s.id}"${on || x || out || end || cur.shelf ? ' disabled' : ''} aria-label="${s.han} ${s.ko}"><b>${s.han}</b><i>${s.ko}</i><small>${s.feat ? s.feat.map(f => `<span>${esc(f)}</span>`).join('') : esc(s.nat)}</small></button>`;
+  }).join('')}</div>`; };
+  // 六經 한 판은 三陽 · 三陰 두 줄. 總臨床 한 판은 傷寒 한 줄(三陽 + 三陰) · 溫病 한 줄(溫熱 + 濕熱)이고, 좁은 화면에서는 네 줄로 접힌다
+  el.innerHTML = all ? `<div class="yrow">${grp('陽')}${grp('陰')}</div><div class="yrow">${grp('溫熱')}${grp('濕熱')}</div>` : grp('陽') + grp('陰');
+  el.classList.toggle('all', all);
   el.classList.toggle('open', !!cur.shelf || end);
 }
+// 휴대폰에서는 책상(차트 + 약장)이 굴러간다: 새 환자가 오면 위로, 서랍이나 판정 쪽지가 나오면 아래로 옮겨 준다. 굴릴 것이 없으면 아무 일도 없다
+function deskTo(low) { const d = $('desk'); d.scrollTop = low ? d.scrollHeight : 0; }
 function drawAll() { drawHud(); drawWho(); drawHist(); drawChart(); drawWhy(); drawSeats(); drawDrawers(); }
 // 經을 짚는다: 맞으면 시렁이 열리고 서랍이 쏟아진다. 틀리면 구슬이 튄다
 function seatPick(id) {
@@ -161,18 +168,19 @@ function seatPick(id) {
   const r = GG.seat(S, id), sh = GG.shelf(id), el = $('seats').querySelector(`[data-seat="${id}"]`);
   if (r.ok) {
     JU.play('slide', { g: .3 }); JU.play('wood', { f: JU.note(7), g: .4, at: .05 }); JU.play('run', { notes: [5, 9, 12], at: .1, gap: .06, g: .16 }); JU.feel('press'); JU.feel('slide', { at: .05 });
-    drawHist(true); drawSeats(); drawDrawers(); drawHud();
+    drawHist(true); drawSeats(); drawDrawers(); drawHud(); deskTo(true);
     Array.from($('drawers').children).forEach((d, i) => JU.enter(d, { y: -10, s: .94, ms: 170, delay: 40 + i * 24 }));
     if (r.peek) { G.shown = S.coins; $('coinN').textContent = G.shown; const m = JU.mid($('seats').querySelector('.seat.on')); JU.float(m.x, m.y - 24 * JU.unit(), `한눈에 +${r.peek}냥`, { rise: 150 }); JU.play('coin', { g: .2, at: .16 }); JU.feel('coin', { at: .16 }); }
-    note(`${sh.han}${id === 'bz' ? '' : '病'}이 맞다. 서랍을 연다`);
+    note(sh.side === 'w' ? `맞다, ${sh.han}. 서랍을 연다` : `${sh.han}${id === 'bz' ? '' : '病'}이 맞다. 서랍을 연다`);
     PD.sync(); return;
   }
   JU.play('thud', { g: .42 }); JU.feel('deny'); JU.shake($('cab'), { power: r.yy ? 5 : 9, ms: 220 }); if (el) JU.punch(el, { s: .9 });
   if (r.cost) { JU.play('clack', { g: .22, at: .04 }); JU.shake($('rod'), { power: 4 }); JU.punch($('beadN'), { s: 1.25, ms: 180 }); }
-  const gang = sh.gang.length ? ` ${sh.han}病의 提綱은 ${sh.gang.slice(0, sh.id === 'ti' || sh.id === 'gy' ? 4 : 9).join(' ')}.` : '';
+  const gang = sh.side === 'w' ? ` ${sh.han}: ${sh.season} · ${sh.type} · ${sh.yy}.` : sh.gang.length ? ` ${sh.han}病의 提綱은 ${sh.gang.slice(0, sh.id === 'ti' || sh.id === 'gy' ? 4 : 9).join(' ')}.` : '';
+  const mineW = GG.shelf(GG.truth(S).shelf).side === 'w';
   if (r.closed) { pulseStop(); G.res = { ok: false, truth: GG.truth(S), picked: null, diff: [], earn: 0, bonus: 0, back: false, over: true, shut: true }; drawAll(); $('sheet').classList.add('done'); showSlip(G.res); PD.sync(); return; }
   drawSeats(); drawHud(); drawWho(); drawWhy();
-  note(`${r.yy ? '陰陽은 맞았다. 經이 다르다' : '陰陽부터 다르다'} · ${r.cost ? `구슬 −${r.cost}` : '구슬이 없어 평판 −1'}.${gang}`, 5200);
+  note(`${!r.side ? '傷寒과 溫病부터 다르다' : mineW ? (r.yy ? '溫熱 · 濕熱은 맞았다. 병이 다르다' : '溫熱 · 濕熱부터 다르다') : r.yy ? '陰陽은 맞았다. 經이 다르다' : '陰陽부터 다르다'} · ${r.cost ? `구슬 −${r.cost}` : '구슬이 없어 평판 −1'}.${gang}`, 5200);
   PD.sync();
 }
 
@@ -208,7 +216,7 @@ function pulseStop() { JU.bed.stop(); if (G.pt) { clearInterval(G.pt); G.pt = 0;
 function enter() {
   const S = G.S; G.off = {}; G.mark = false; G.res = null; G.busy = false; JU.rush = false;
   $('slip').hidden = true; $('stamp').className = ''; $('stamp').textContent = ''; $('sheet').classList.remove('done');
-  drawAll();
+  drawAll(); deskTo(false);
   JU.play('bell'); JU.play('paper', { at: .06 }); JU.feel('bell', { at: .08 });      // 아침의 북(첫 환자와 같은 때에 난다)이 손에서 묻히지 않게 조금 뒤에
   JU.enter($('who'), { x: -26, y: 0, ms: 240 });
   Array.from($('chart').children).forEach((c, i) => JU.enter(c, { y: 0, s: .97, ms: 160, delay: 20 + i * 14 }));
@@ -314,7 +322,7 @@ function showSlip(res) {
   if (t.why.length) h += `<p class="ln"><em>병증</em>${names(t.why)} ${esc(reads(t.why))}</p>`;
   if (t.cure.length) h += `<p class="ln"><em>치법</em>${names(t.cure)} ${esc(reads(t.cure))}</p>`;
   const nv = S.six ? GG.noteView(S) : null;
-  if (nv) h += `<p class="ln road"><em>온 길</em>${nv.from.length ? nv.from.map(f => `<b>${esc(shHan(f))}</b>`).join(' + ') : '<b>앞선 병 없음</b>'} → <b>${esc(shHan(nv.to))}</b> · <b class="wayn">${esc(nv.way)}</b> ${esc(wayKo(nv.way))} <span class="say">${esc(waySay(nv.way))}</span></p><p class="ln"><em>속내</em>${esc(nv.more)} <span class="src">${esc(nv.src)}</span></p>`;
+  if (nv) h += `<p class="ln road"><em>${nv.warm ? '병' : '온 길'}</em>${nv.warm ? `<b>${esc(nv.season)}</b>에 앓기 시작 · ${esc(GG.shelf(nv.to).yy)}` : nv.from.length ? nv.from.map(f => `<b>${esc(shHan(f))}</b>`).join(' + ') : '<b>앞선 병 없음</b>'} → <b>${esc(shHan(nv.to))}</b> · <b class="wayn">${esc(nv.way)}</b> ${esc(wayKo(nv.way))} <span class="say">${esc(waySay(nv.way))}</span></p><p class="ln"><em>속내</em>${esc(nv.more)} <span class="src">${esc(nv.src)}</span></p>`;
   if (res.shut) {
     h += '<p class="ln">經을 짚지 못한 채 구슬도 평판도 다 떨어졌다.</p>'; foot = '<p class="ln">평판을 다 잃어서 오늘은 문을 닫는다.</p>';
   } else if (!res.ok) {
@@ -329,8 +337,8 @@ function showSlip(res) {
   }
   h += '<p class="ln">차트의 흐린 글씨는 묻지 않은 칸이다.</p>';
   sl.className = res.ok ? '' : 'bad';
-  sl.innerHTML = `<div id="slipBody">${h}</div><div id="slipFoot"><button class="big" id="btnNext" data-act="next" data-k="next">${GG.gangDue(S) ? '提綱 가리기' : res.over ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>${foot}</div>`;
-  sl.hidden = false; $('slipBody').scrollTop = 0;
+  sl.innerHTML = `<div id="slipBody">${h}</div><div id="slipFoot"><button class="big" id="btnNext" data-act="next" data-k="next">${GG.gangDue(S) ? (GG.shelf(t.shelf).side === 'w' ? '衛氣營血 가리기' : '提綱 가리기') : res.over ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>${foot}</div>`;
+  sl.hidden = false; $('slipBody').scrollTop = 0; deskTo(true);
   JU.enter(sl, { y: 46, ms: 230, s: 1 }); JU.play('paper', { g: .22 }); JU.feel('page');
   if (!PD.on) { const nb = $('btnNext'); if (nb && nb.focus) nb.focus({ preventScroll: true }); }
 }
@@ -341,13 +349,16 @@ function next() {
   if (GG.next(S) === 'end') return endDay();
   enter();
 }
-// ---------- 提綱 가리기(그날 그 經의 첫 환자 뒤에 한 번) ----------
+// ---------- 提綱 가리기(그날 그 經의 첫 환자 뒤에 한 번) · 衛氣營血 가리기(總臨床 한 판의 溫病 환자 뒤) ----------
 function openGang() {
   const S = G.S, g = GG.gangOpen(S); if (!g) return;
-  const sh = GG.shelf(g.shelf);
+  const st = g.kind === 'stage';
   JU.play('paper', { g: .3 }); JU.feel('page');
-  ov('gang', `<h2>提綱 가리기 · ${sh.han}病</h2>
-    <p>아래에서 <b>${sh.han}病의 提綱</b>에 드는 구절만 모두 고른다. 나머지는 방금 본 환자의 증상이거나 다른 經의 提綱이다. 다 맞히면 <b>+${R.gang}냥</b>. 틀려도 잃는 것은 없다.</p>
+  ov('gang', (st ? `<h2>衛氣營血 가리기 · ${g.han}</h2>
+    <p>${g.rx ? `이 환자의 약 <b>${esc(g.rx)}</b>은 <b>${g.han}</b>의 대표방이다. ` : g.why ? `이 환자의 병증은 <b>${esc(g.why)}</b>이다. ` : '溫病은 衛 · 氣 · 營 · 血로 깊이를 가른다. '}아래에서 <b>${g.han}證</b>에 드는 것만 모두 고른다. 나머지는 다른 단계의 것이다. 다 맞히면 <b>+${R.gang}냥</b>. 틀려도 잃는 것은 없다.</p>
+` : `<h2>提綱 가리기 · ${g.han}病</h2>
+    <p>아래에서 <b>${g.han}病의 提綱</b>에 드는 구절만 모두 고른다. 나머지는 방금 본 환자의 증상이거나 다른 經의 提綱이다. 다 맞히면 <b>+${R.gang}냥</b>. 틀려도 잃는 것은 없다.</p>
+`) + `
     <div class="chips" id="gangChips">${g.items.map((it, i) => `<button class="chip" data-g="${i}" data-k="g${i}" aria-pressed="false"><b>${esc(it.t)}</b><i>${esc(KO[it.t] || '')}</i></button>`).join('')}</div>
     <p class="fine" id="gangOut"></p>
     <div class="row"><button class="big" data-act="gangGo" data-k="ggo" id="btnGang">다 골랐다</button></div>`);
@@ -360,13 +371,13 @@ function gangTap(t) {
 function gangGo() {
   const S = G.S, g0 = S && S.cur && S.cur.gang; if (!g0 || g0.done) return;
   const chips = Array.from($('gangChips').children), picks = chips.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => +c.dataset.g);
-  const g = GG.gangAnswer(S, picks), sh = GG.shelf(g.shelf);
+  const g = GG.gangAnswer(S, picks), st = g.kind === 'stage';
   chips.forEach((c, i) => {
     const it = g.items[i], on = picks.indexOf(i) >= 0;
     c.disabled = true; c.classList.add(it.yes ? 'yes' : 'no'); if (on !== it.yes) c.classList.add('miss');
-    c.insertAdjacentHTML('beforeend', `<small>${it.yes ? '提綱' : it.of ? `${GG.shelf(it.of).han}病의 提綱` : '이 환자의 증상'}</small>`);
+    c.insertAdjacentHTML('beforeend', `<small>${it.yes ? (st ? g.han : '提綱') : it.of ? (st ? GG.gangFrom(S, it.of).han : `${GG.gangFrom(S, it.of).han}病의 提綱`) : '이 환자의 증상'}</small>`);
   });
-  $('gangOut').innerHTML = `<b class="han">${sh.han}之爲病 ${sh.gang.map(esc).join(' ')}</b> · ${g.ok ? `다 맞혔다. <b>+${g.earn}냥</b>` : '다 맞히지는 못했다. 테두리가 굵은 것이 놓쳤거나 잘못 고른 것이다.'}`;
+  $('gangOut').innerHTML = `<b class="han">${st ? `${g.han}證 ${g.full.map(esc).join(' ')}` : `${g.han}之爲病 ${g.full.map(esc).join(' ')}`}</b> · ${g.ok ? `다 맞혔다. <b>+${g.earn}냥</b>` : '다 맞히지는 못했다. 테두리가 굵은 것이 놓쳤거나 잘못 고른 것이다.'}`;
   $('btnGang').outerHTML = `<button class="big" data-act="gangNext" data-k="gnx" id="btnGang">${S.pos + 1 >= S.queue.length ? '하루 마감' : '다음 환자'}<kbd class="padonly">A</kbd></button>`;
   if (g.ok) { JU.play('run', { notes: [7, 9, 12, 14], gap: .07 }); JU.play('coin', { at: .2 }); JU.feel('stamp'); G.shown = S.coins; $('coinN').textContent = G.shown; }
   else { JU.play('run', { notes: [7, 5], dark: true, inst: 'pluck', gap: .12, g: .17 }); JU.feel('deny'); }
@@ -390,7 +401,7 @@ async function endDay() {
   const nextCh = ch.six || (D.chapters[ch.i + 1] || {}).six ? null : D.chapters[ch.i + 1];
   ov('end', `<h2>하루 마감 · ${esc(ch.title)}</h2>
     <p>환자 ${r.seen}명 가운데 <b>${r.cured}명</b>을 맞혔다${r.wrong ? `. 틀린 것 ${r.wrong}번` : ''}. 구슬은 ${r.used}알을 썼다.</p>
-    <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd>${S.six ? `<dt>한눈에 짚은 덤 · 提綱 가리기</dt><dd id="ldSix">${r.peek + r.gang}</dd>` : ''}<dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
+    <dl class="ledger"><dt>약값</dt><dd id="ldFee">0</dd><dt>연속 덤${r.top > 1 ? ` (가장 길게 ${r.top}연속)` : ''}</dt><dd id="ldBonus">0</dd><dt>${r.closed ? '남은 구슬 (문을 닫은 날은 못 쳐 준다)' : `남은 구슬 ${r.beads}알`}</dt><dd id="ldLeft">0</dd>${S.six ? `<dt>한눈에 짚은 덤 · ${ch.all ? '提綱 · 衛氣營血 가리기' : '提綱 가리기'}</dt><dd id="ldSix">${r.peek + r.gang}</dd>` : ''}<dt class="sum">오늘 벌이</dt><dd class="sum" id="ldSum">0</dd></dl>
     <p class="verdict${r.pass ? ' pass' : ''}" id="ldVerdict" style="visibility:hidden">${r.pass ? `${R.pass}냥을 넘겼다. ${lv0 === GG.TOP ? '이 장을 뗐다.' : `${lvName(lv0)} 통과.`}` : r.closed ? '평판을 다 잃어 문을 닫았다.' : `${R.pass}냥에 ${R.pass - r.profit}냥 모자란다.`}${isBest && r.profit > 0 ? ' 새 기록.' : ''}</p>
     <p class="fine" id="ldLv">${lvLine}</p>
     <div class="row"><button class="big" data-act="again" data-k="again">한 번 더</button>${r.pass && nextCh ? `<button class="big ghost" data-act="nextch" data-k="nextch">다음 장 · ${esc(nextCh.title)}</button>` : ''}<button class="big ghost" data-act="home" data-k="home">장 고르기</button></div>`);
@@ -424,15 +435,18 @@ function ovClose() {
   const f = G.ovDone; G.ovDone = null; if (f) f();
   PD.sync();
 }
-// 六經 한 판의 의서: 옮아가는 길의 이름 풀이 → 시렁마다 提綱 · 오는 길 · 서랍
+// 六經 한 판 · 總臨床 한 판의 의서: 옮아가는 길의 이름 풀이 → 시렁마다 提綱 · 오는 길 · 서랍 (溫病의 시렁은 철 · 유형 · 성질 · 特徵 · 서랍) → 衛氣營血
 function bookSix(ch) {
+  const B = ch.X;
   const row = c => `<tr><th><b>${c.rx.map(esc).join('<br>')}</b><i>${esc(reads(c.rx))}</i></th><td>${BK.filter(b => c.cells[b.id].length).map(b => `<span class="tg"><em>${b.han}</em>${c.cells[b.id].map(s => `<b>${esc(s)}</b>`).join(' ')}</span>`).join('')}</td></tr>`;
-  const ways = `<table class="book ways">${X.ways.map(w => `<tr><th><b>${esc(w.han)}</b><i>${esc(w.ko)}</i></th><td>${esc(w.say)}</td></tr>`).join('')}</table>`;
-  const body = X.shelves.map(s => {
-    const roads = X.routes.filter(r => r.to === s.id).map(r => `<li>${r.from.length ? r.from.map(f => esc(shHan(f))).join(' + ') : '앞선 병 없음'} → <b>${esc(r.way)}</b> · ${esc(X.cause[r.cause])} <span class="rx">${r.c.map(i => esc(ch.cases[i].main)).join(' · ')}</span> <span class="src">${esc(r.src)}</span></li>`).join('');
+  const ways = `<table class="book ways">${B.ways.map(w => `<tr><th><b>${esc(w.han)}</b><i>${esc(w.ko)}</i></th><td>${esc(w.say)}</td></tr>`).join('')}</table>`;
+  const body = B.shelves.map(s => {
+    if (s.side === 'w') return `<tr class="grp"><td colspan="2">${s.han} ${esc(s.ko)} · ${esc(s.season)}(${esc(s.pos)}) · ${esc(s.type)} · ${esc(s.yy)} · 特徵 ${s.feat.map(esc).join(' · ')}${s.alias.length ? ` · 관련 이름 ${s.alias.map(esc).join(' · ')}` : ''}</td></tr>` + ch.cases.filter(c => c.shelf === s.id).map(row).join('');
+    const roads = B.routes.filter(r => r.to === s.id).map(r => `<li>${r.from.length ? r.from.map(f => esc(shHan(f))).join(' + ') : '앞선 병 없음'} → <b>${esc(r.way)}</b> · ${esc(B.cause[r.cause])} <span class="rx">${r.c.map(i => esc(ch.cases[i].main)).join(' · ')}</span> <span class="src">${esc(r.src)}</span></li>`).join('');
     return `<tr class="grp"><td colspan="2">${s.id === 'bz' ? '太陽 變證' : s.han + '病'} ${esc(s.ko)} · ${s.yy} · ${esc(s.nat)}${s.gang.length ? ` · 提綱 ${s.gang.map(esc).join(' ')}` : ''}</td></tr><tr><td colspan="2"><ul class="roads">${roads}</ul></td></tr>` + ch.cases.filter(c => c.shelf === s.id).map(row).join('');
   }).join('');
-  return `<h3>옮아가는 길의 이름</h3>${ways}<h3>시렁마다: 提綱 · 오는 길 · 서랍</h3><table class="book">${body}</table>`;
+  const stages = !ch.all ? '' : `<h3>衛氣營血: 단계마다의 증상 · 치법 · 대표방</h3><table class="book ways">${B.stages.map(o => `<tr><th><b>${esc(o.han)}</b><i>${esc(o.ko)}</i></th><td>${o.gang.map(esc).join(' ')} · ${o.cure.map(esc).join(' ')} · <b>${o.rx.map(esc).join(' ')}</b></td></tr>`).join('')}</table>`;
+  return `<h3>${ch.all ? '옮아가는 길의 이름 · 溫病의 유형' : '옮아가는 길의 이름'}</h3>${ways}${stages}<h3>${ch.all ? '시렁마다: 提綱 · 오는 길 · 서랍 (溫病은 철 · 유형 · 성질 · 特徵)' : '시렁마다: 提綱 · 오는 길 · 서랍'}</h3><table class="book">${body}</table>`;
 }
 function bookHTML(ch) {
   if (ch.six) return bookSix(ch);
@@ -470,12 +484,13 @@ function openHow() {
       <li>하루가 끝나면 남은 구슬도 한 알에 ${R.left}냥. <b>${R.pass}냥</b>을 벌면 그 단을 통과한 것이고, 맨 윗단에서 벌면 그 장을 뗀 것이다.</li>
       <li><b>六經 한 판</b>은 傷寒 다섯 장을 하나로 합친 판이다. 환자마다 <b>病歷 쪽지</b>(어느 經에서 왔는지 · 까닭 · 길 이름)가 붙어 온다. 약장 위 <b>六經 판</b>에서 經을 맞게 짚어야 그 經의 서랍이 열린다. 틀리면 구슬 ${R.seat}알(陰陽부터 틀리면 ${R.seatFar}알)을 잃고, 구슬이 없으면 평판을 잃는다. 구슬을 한 알도 안 쓰고 한 번에 짚으면 +${R.peek}냥.</li>
       <li>六經 한 판에서 <b>약을 잘못 쓰면 병이 옮아간다</b>. 表虛에 센 發汗劑를 쓰면 過汗으로 陽明이나 少陰으로, 表가 안 풀렸는데 下法을 쓰면 結胸 · 痞나 太陰으로 가는 식이다. 그 환자는 다른 병이 되어 하루 끝에 다시 온다. 그날 처음 본 經마다 <b>提綱 가리기</b>가 한 번 나온다(다 맞히면 +${R.gang}냥).</li>
+      <li><b>總臨床 한 판</b>은 傷寒(六經 한 판의 시렁 일곱)과 溫病(風溫 · 春溫 · 暑溫 · 濕溫 · 伏暑 · 秋燥 · 大頭溫 · 爛喉痧) 환자가 한 진료소에 섞여 오는 판이다. 溫病 환자의 病歷에는 <b>앓기 시작한 철 · 유형(新感 · 伏邪) · 성질(溫熱 · 濕熱)</b>이 적혀 있고, 그것으로 병을 짚어야 그 병의 서랍이 열린다. 溫熱 · 濕熱부터 틀리거나 傷寒 · 溫病부터 틀리면 구슬 ${R.seatFar}알. 溫病 환자 뒤에는 <b>衛氣營血 가리기</b>(그 단계의 증상만 고르기 · +${R.gang}냥)가 나온다.</li>
       <li><b>난이도</b>는 다섯 단이다. 처음 화면에서 「맞춤」을 고르면 장마다 1단에서 시작해 통과할 때마다 한 단씩 오르고, 크게 못 벌면 한 단 내린다. 단을 직접 골라 둘 수도 있다.${GG.LEVELS.map(L => `<br><b>${lvName(L.n)}</b> ${lvText(L)}`).join('')}</li>
     </ol>
     <p class="fine">서랍을 제쳐 두려면 「제쳐 두기」를 켜고 누르거나 마우스 오른쪽 단추를 누른다. 표시일 뿐 점수와는 상관없다.</p>
     <p class="fine padonly">컨트롤러: 방향 단추나 스틱으로 옮기고 <b>A</b> 묻기 · 서랍 열기, <b>B</b> 창 닫기, <b>X</b> 서랍 제쳐 두기, <b>Y</b> 스승께 여쭙기, <b>L</b> 차트로, <b>R</b> 약장으로, <b>+</b> 의서, <b>−</b> 놀이법. 차트 오른쪽 끝에서 더 가면 옆의 약장으로 건너간다.</p>
     <p class="fine">맥 칸을 물으면 깔려 있던 맥박 소리가 그 환자의 맥으로 바뀐다. <span class="han">浮</span>는 얕게, <span class="han">沈</span>은 깊게, <span class="han">數</span>은 빠르게, <span class="han">遲 · 緩</span>은 느리게, <span class="han">緊 · 弦</span>은 팽팽하게, <span class="han">洪 · 大</span>는 크게, <span class="han">微 · 細</span>는 작게, <span class="han">結 · 代</span>는 거르며 뛴다. 글자 뜻을 소리로 옮긴 꾸밈이고 교재 내용은 아니다.</p>
-    <p class="fine">열두 칸은 증상 이름의 글자로 나눈 이 놀이의 칸이다. 증상과 처방, 병증, 치법, 提綱은 모두 한의카드 설한패(傷寒 · 溫病) 덱에서 가져왔다. 六經 한 판의 病歷과 옮아가는 길은 총강 654~668쪽 · 개론 178~179쪽의 글과 傷寒論 조문에서 가져왔고, 쪽지마다 근거를 적었다. 循經傳 · 越經傳 · 表裏傳의 풀이와 倂病은 교재 본문에 없어 통설과 傷寒論 조문을 따랐다.</p>
+    <p class="fine">열두 칸은 증상 이름의 글자로 나눈 이 놀이의 칸이다. 증상과 처방, 병증, 치법, 提綱은 모두 한의카드 설한패(傷寒 · 溫病) 덱에서 가져왔다. 六經 한 판의 病歷과 옮아가는 길은 총강 654~668쪽 · 개론 178~179쪽의 글과 傷寒論 조문에서 가져왔고, 쪽지마다 근거를 적었다. 循經傳 · 越經傳 · 表裏傳의 풀이와 倂病은 교재 본문에 없어 통설과 傷寒論 조문을 따랐다. 總臨床 한 판의 溫病 쪽(철 · 유형 · 성질 · 特徵 · 衛氣營血)은 덱의 온병 묶음에서 가져왔다. 三焦辨證은 넣지 않았다.</p>
     <div class="row"><button class="big" data-act="close" data-k="close">알겠다<kbd class="padonly">B</kbd></button><button class="pill" data-act="sound" data-k="snd">${db.sound ? '소리 켬' : '소리 끔'}</button></div>`);
 }
 function openQuit() {
@@ -539,7 +554,7 @@ PD.init({
 });
 
 // ---------- 시작 ----------
-function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('ch')) start(Q.get('ch') === 'six' ? D.chapters.findIndex(c => c.six) : Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
+function boot(d) { load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx }); title(); if (Q.has('ch')) start(Q.get('ch') === 'six' ? D.chapters.findIndex(c => c.six && !c.all) : Q.get('ch') === 'all' ? D.chapters.findIndex(c => c.all) : Math.max(0, Math.min(D.chapters.length - 1, +Q.get('ch')))); }
 window.GOGAE = { G, D, R };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

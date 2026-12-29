@@ -365,6 +365,63 @@ def six_chapter(chapters, cold):
     return ch, six
 
 
+# ---------- 總臨床 한 판(傷寒 六經 + 溫病 여덟 병을 한 진료소에) ----------
+# 傷寒 쪽은 六經 한 판의 시렁 · 서랍 · 길을 그대로 쓴다(서랍 번호도 같다). 溫病 쪽은 병 하나가 시렁 하나다.
+# 병마다의 철 · 유형(新感 · 伏邪) · 성질(溫熱 · 濕熱) · 特徵 · 관련 이름은 덱 온병 둘째 묶음(온병 8종)의 연결에서, 서랍은 풍온·춘온 / 서온·습온 / 복서·추조 등 세 장에서,
+# 衛氣營血 가리기의 단계마다의 증상 · 대표방은 첫째 묶음(위기영혈)에서 가져온다. 손으로 적은 것은 열쇠와 新感 · 伏邪의 풀이뿐이다.
+WARM_SHELVES = [('wf', '風溫'), ('wc', '春溫'), ('ws', '暑溫'), ('wd', '濕溫'), ('wb', '伏暑'), ('wj', '秋燥'), ('wt', '大頭溫'), ('wh', '爛喉痧')]
+WARM_WAYS = [
+    ('新感', '신감', '邪氣를 받자 바로 앓음. 처음에 表熱證이 주로 나타나는 꼴 (병이 表에서 생김)'),
+    ('伏邪', '복사', '邪氣가 숨어 있다가 뒤에 드러남. 처음부터 裏熱證이 주로 나타나는 꼴 (병이 裏에서 생김 · 春溫과 伏暑)'),
+]
+WARM_CAUSE = {'溫熱': '溫熱의 병이다 (濕이 끼지 않았다).', '濕熱': '濕熱의 병이다 (濕이 끼었다).'}
+
+
+def all_chapter(chapters, six_ch, six, warm):
+    by = {ch['id']: ch for ch in chapters}
+    P1 = warm[1]
+    cases = [dict(c) for c in six_ch['cases']]        # 앞 마흔세 서랍은 六經 한 판과 같은 차례 → 길 · 잘못 다스림의 번호를 그대로 쓴다
+    shelves, routes = [], []
+    for sid, han in WARM_SHELVES:
+        one = lambda kind: P1.of(han, kind)
+        typ, nat, season = one('유형'), one('성질'), one('계절')
+        feat = [y for y in one('특징') if P1.kind[y] == '특징']
+        say = [y for y in one('특징') if P1.kind[y] != '특징']
+        alias = one('별칭')
+        if len(typ) != 1 or len(nat) != 1 or len(season) != 1 or not feat or typ[0] not in [w[0] for w in WARM_WAYS] or nat[0] not in WARM_CAUSE:
+            sys.exit('溫病 시렁의 철 · 유형 · 성질 · 特徵 을 못 찾음: ' + han)
+        mine = []
+        for cid in ('w2', 'w3', 'w4'):
+            for c in by[cid]['cases']:
+                if c.get('dis') == [han]:
+                    mine.append(len(cases))
+                    cases.append(dict(c, shelf=sid))
+                elif han in c.get('dis', []):
+                    sys.exit('두 병에 걸친 서랍: ' + c['rx'][0])
+        if not mine:
+            sys.exit('서랍이 없는 병: ' + han)
+        shelves.append({'id': sid, 'han': han, 'ko': P1.ko[han], 'side': 'w', 'yy': nat[0], 'pos': season[0], 'nat': ' · '.join(feat), 'type': typ[0], 'season': P1.ko[season[0]], 'feat': feat, 'alias': alias, 'gang': []})
+        more = '特徵은 ' + ' · '.join(feat) + '.' + (' ' + ' '.join(say) + '.' if say else '') + (' 관련 이름 ' + ' · '.join(alias) + '.' if alias else '')
+        routes.append({'id': sid, 'from': [], 'to': sid, 'way': typ[0], 'cause': nat[0], 'season': P1.ko[season[0]], 'warm': True, 'more': more, 'src': '덱 온병 8종', 'c': mine})
+    n_warm = sum(len(by[c]['cases']) for c in ('w2', 'w3', 'w4'))
+    if len(cases) != len(six_ch['cases']) + n_warm:
+        sys.exit('總臨床: 溫病 서랍 수가 세 장의 합과 다름')
+    seen = collections.Counter(c['rx'][0] for c in cases)
+    for c in cases:                                   # 白虎湯 은 陽明 · 風溫 · 暑溫 에 하나씩 있다: 기록의 열쇠를 따로 둔다
+        if seen[c['rx'][0]] > 1:
+            c['key'] = c['rx'][0] + '@' + c['shelf']
+    stages = []
+    for i, (rx, signs, st, cure) in enumerate(stage_cases(warm[0])):
+        if rx and signs:
+            stages.append({'id': 'st%d' % i, 'han': st[0], 'ko': warm[0].ko[st[0]], 'rx': rx, 'gang': signs, 'cure': cure})
+    if len(stages) != 4:
+        sys.exit('衛氣營血 네 단계를 못 찾음')
+    ch = {'id': 'all', 'title': '總臨床 한 판', 'sub': '寒溫 총괄', 'six': True, 'all': True, 'free': None, 'cases': cases,
+          'tip': '病歷부터 읽어. 앞선 經과 까닭이 적혔으면 傷寒, 철과 新感 · 伏邪가 적혔으면 溫病이야. 같은 봄이라도 風溫은 新感, 春溫은 伏邪.'}
+    allb = {'shelves': shelves, 'routes': routes, 'cause': WARM_CAUSE, 'ways': [{'han': w[0], 'ko': w[1], 'say': w[2]} for w in WARM_WAYS], 'stages': stages}
+    return ch, allb
+
+
 def main(show=False):
     D = load()
     cold = [Pack(p) for p in D['packs']]
@@ -433,6 +490,8 @@ def main(show=False):
 
     six_ch, six = six_chapter(chapters, cold)
     chapters.append(six_ch)                           # 맨 뒤에 붙인다(앞 아홉 장의 번호가 안 바뀌게). 화면에서는 맨 앞에 보인다
+    all_ch, allb = all_chapter(chapters, six_ch, six, warm)
+    chapters.append(all_ch)                           # 그 뒤에 總臨床 한 판(열한째)
 
     signs = {}
     for ch in chapters:
@@ -449,12 +508,17 @@ def main(show=False):
             used.update(c.get('dis', []))
     for sh in six['shelves']:
         used.update(sh['gang'])
+    for sh in allb['shelves']:
+        used.update([sh['han'], sh['yy'], sh['pos'], sh['type']] + sh['feat'] + sh['alias'])
+    for st in allb['stages']:
+        used.update([st['han']] + st['rx'] + st['gang'] + st['cure'])
     out = {
         'buckets': [{'id': b[0], 'han': b[1], 'ko': b[2], 'ask': b[3]} for b in BUCKETS],
         'chapters': chapters,
         'signs': signs,
         'ko': {k: ko[k] for k in sorted(used) if k in ko},
         'six': six,
+        'all': allb,
     }
     if show:
         for ch in chapters:

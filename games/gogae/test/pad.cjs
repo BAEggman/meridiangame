@@ -68,7 +68,8 @@ async function run(browser, kind, id) {
   // 처음 화면에서 옮기기
   await reach('처음 화면');
   await press('right'); ok(await cur() === 'bk9', P('오른쪽: 그 장의 의서 단추'));
-  await press('left'); await press('down'); ok(await cur() === (kind === 'phone' ? 'ch0' : 'ch1'), P('아래: 六經 한 판 바로 아래의 장(책상 크기에서는 넓은 단추의 가운데 아래)'));
+  await press('left'); await press('down'); ok(await cur() === 'ch10', P('아래: 六經 한 판 바로 아래의 總臨床 한 판'));
+  await press('down'); ok(await cur() === (kind === 'phone' ? 'ch0' : 'ch1'), P('아래: 總臨床 한 판 바로 아래의 장(책상 크기에서는 넓은 단추의 가운데 아래)'));
   const under = kind === 'phone' ? 'ch1' : 'ch4';      // 책상 크기에서는 장이 세 줄로 놓인다
   await press('down'); ok(await cur() === under, P('아래: 바로 아래 장'));
   await press('L'); await press('R'); ok(await cur() === under && await page.evaluate(() => window.GOGAE.G.S === null), P('처음 화면에서 L · R 은 아무 일도 없다'));
