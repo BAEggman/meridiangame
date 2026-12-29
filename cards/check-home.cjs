@@ -42,9 +42,14 @@ for(const [order,W,H] of [[rows.wide,1600,900],[rows.tall,820,1480],[rows.tall,8
   assert(apart(p,{x:name.x-60,y:name.y-20,w:120,h:40},4),at(i,'leaves the heading free'));
  });
  assert(within({x:name.x-60,y:name.y-20,w:120,h:40},panel,20),'the heading is in the panel');
- // The others are in even rows under their own title.
- rest.forEach((p,i)=>{assert(Math.abs(p.x-rest[i%cols].x)<.01&&Math.abs(p.y-rest[i-i%cols].y)<.01,at(i,'in line'));if(i%cols)assert(p.x>rest[i-1].x)});
- assert(rest.length%cols===0&&Math.abs(title-(rest[0].x+rest[cols-1].x+rest[0].w)/2)<.01,'the title is over them');
+ // The others are in even rows under their own title. One or two over stand in the last row, which is as wide as the rest.
+ const deep=Math.floor(rest.length/cols),last0=(deep-1)*cols;assert(rest.length%cols<3);
+ rest.forEach((p,i)=>{
+  const first=i<last0?i-i%cols:last0;assert(Math.abs(p.y-rest[first].y)<.01,at(i,'in line'));if(i>first)assert(p.x>rest[i-1].x);
+  if(i<last0||rest.length%cols===0)assert(Math.abs(p.x-rest[i%cols].x)<.01,at(i,'in its column'))
+ });
+ assert(Math.abs(rest[last0].x-rest[0].x)<.01&&Math.abs(rest.at(-1).x+rest.at(-1).w-rest[cols-1].x-rest[cols-1].w)<.01,'the last row is as wide as the others');
+ assert(Math.abs(title-(rest[0].x+rest[cols-1].x+rest[0].w)/2)<.01,'the title is over them');
  // Under each deck is the game that wears its colours.
  for(const i of [0,1,2,4,5,6]){const p=boxes[ids.indexOf(i)],under=boxes.findIndex(q=>Math.abs(q.x-p.x)<.01&&q.y>p.y);assert.equal(list[under].like,i,books[i].title)}
  // The arrows reach every tile, and going back leads where one came from, into the panel and out of it too.
@@ -52,7 +57,7 @@ for(const [order,W,H] of [[rows.wide,1600,900],[rows.tall,820,1480],[rows.tall,8
  for(const j of seen)for(let d=1;d<=4;d++){const route=walk(),k=route.find(nodes,j,d);if(k!==j){seen.add(k);assert.equal(route.find(nodes,k,d%2?d+1:d-1),j,at(j)+'→ '+at(k)+'and back')}}
  assert.equal(seen.size,list.length,W+'x'+H+' every tile by the arrows');
  const last=rest.length-1,go=(j,d)=>list[walk().find(nodes,j,d)].life;
- if(H>W)for(let j=0;j<cols;j++)assert(go(last-j,4),'down into the panel');else for(let j=cols-1;j<=last;j+=cols)assert(go(j,2),'right into the panel');
+ if(H>W)for(let j=last0;j<=last;j++)assert(go(j,4),'down into the panel');else for(let j=0;j<deep;j++)assert(go(j===deep-1?last:j*cols+cols-1,2),'right into the panel');
 }
 for(const i of rows.wide)assert.equal(shown(i),i);
 for(const i of [3,7]){assert(!rows.wide.includes(i));assert(rows.wide.includes(shown(i)),'a tile to land on after '+books[i].title);assert.equal(item(shown(i)).subject,books[i].subject)}

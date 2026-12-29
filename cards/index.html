@@ -267,25 +267,29 @@ const sides={
  108:{title:'사암진법',subject:'사암침법',line:'두 수로 등불 지키기',dir:'jinbeop',key:'jinbeop.v1',like:7,note:'오수혈 표에서 처방의 네 혈로 사기를 밀고 뽑으며 새벽까지 버티는 싸움'},
  109:{title:'구리 사람',subject:'사암침법',line:'대롱을 열어 숨은 처방 찾기',dir:'guri',key:'guri.v1',like:7,note:'시험 처방을 올리고 대롱의 물을 보며 숨은 처방을 먼저 알아맞히는 추리'},
  110:{title:'열두 물길',subject:'오수혈',line:'바닥 패를 다시 짜서 손 비우기',dir:'mulgil',key:'mulgil.v1',accent:'#a4dcff',tones:['#1f6480','#164866','#0b2643'],note:'바닥에 놓인 강과 못을 다시 짜서 손의 혈 패를 먼저 비우는 패놀이'},
- 111:{title:'살아 있는 활자',subject:'정기신혈진액',dir:'hwalja',key:'hwalja.v1',like:3,note:'나무 활자를 밀어 교재의 문장을 맞추면 몸이 그대로 움직이는 퍼즐'}
+ 111:{title:'살아 있는 활자',subject:'정기신혈진액',dir:'hwalja',key:'hwalja.v1',like:3,note:'나무 활자를 밀어 교재의 문장을 맞추면 몸이 그대로 움직이는 퍼즐'},
+ 117:{title:'운기 공방',subject:'오운육기',line:'저절로 도는 기계 짓기',dir:'gongbang',key:'gongbang.v1',like:6,note:'팔에게 할 일을 한 박씩 적어, 干支 구슬을 날라 그해의 大運 · 司天 · 在泉을 짓는 기계를 만드는 조립 퍼즐. 주문 스물둘에 해마다 주문까지'}
 };
 for(const g of Object.values(sides))if(g.like!=null)[g.accent,g.tones]=[books[g.like].accent,books[g.like].tones];
 const item=i=>books[i]||sides[i];
-// The shelf in reading order: six tiles across, or three on a tall screen. A deck has the game on the same subject right
+// The shelf in reading order: six tiles across, or three on a tall screen. One or two games over share the last row, in narrower tiles. A deck has the game on the same subject right
 // under it. The biology games (life) come last and stand apart, in a panel of their own. 영천패 and 사암패 are not on the
 // shelf; coming back from them lands on the game on their subject.
-const rows={wide:[0,1,2,4,5,6,106,105,100,103,104,102,101,111,107,108,109,110,112,113,114,115,116],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,112,113,114,115,116]};
+const rows={wide:[0,1,2,4,5,6,106,105,100,103,104,102,101,111,107,108,109,110,117,112,113,114,115,116],tall:[0,1,2,106,105,100,4,5,6,103,104,102,101,111,107,108,109,110,117,112,113,114,115,116]};
 // Where everything stands: a box for each game of list, in its order, and the panel with the place of its heading. On a
 // wide screen the panel is a column at the right whose tiles share the height of the rows beside them; on a tall one it is
 // below the rows, and its heading has the first of the three places.
 function place(list,W,H){
  const tall=H>W,cols=tall?3:6,w=tall?252:210,gap=tall?17:12,left=tall?15:16,top=tall?146:143,foot=tall?109:116,edge=tall?10:12;
- const life=list.filter(b=>b.life).length,rest=list.length-life,deep=Math.ceil(rest/cols),low=tall?Math.ceil((life+1)/cols):0;
+ const life=list.filter(b=>b.life).length,rest=list.length-life,over=rest%cols,deep=over&&over<3&&rest>cols?Math.floor(rest/cols):Math.ceil(rest/cols),low=tall?Math.ceil((life+1)/cols):0;
  const h=(H-top-foot-gap*(deep+low-1)-(tall?edge*2+4:0))/(deep+low),end=top+deep*(h+gap)-gap,right=left+cols*(w+gap)-gap;
  const y=end+gap+edge+4,x=right+38,each=(end-top-gap*(life-1))/life;
  let a=0,b=0;
  const boxes=list.map(g=>{
-  if(!g.life){const i=a++;return {x:left+i%cols*(w+gap),y:top+Math.floor(i/cols)*(h+gap),w,h}}
+  if(!g.life){
+   const i=a++,row=Math.min(deep-1,Math.floor(i/cols)),n=row===deep-1&&rest>deep*cols?rest-row*cols:cols,wide=(right-left-gap*(n-1))/n;
+   return {x:left+(i-row*cols)*(wide+gap),y:top+row*(h+gap),w:wide,h}
+  }
   const i=b++;
   return tall?{x:left+(i+1)%cols*(w+gap),y:y+Math.floor((i+1)/cols)*(h+gap),w,h}:{x,y:top+i*(each+gap),w:W-left-edge-x,h:each}
  });
@@ -2157,7 +2161,7 @@ function recallHistory(rows,since=0,select=()=>true){
 
 // The games under games/ write to the same store (games/kit/stats.js). Their numbers start at 100 and one play is one run:
 // unit '판', one gate, every answer a 'quiz' event. Keep this list equal to GAMES in games/kit/stats.js.
-const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방',114:'콩팥 물꼬지기',115:'신호탑',116:'세포막 검문소'};
+const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방',114:'콩팥 물꼬지기',115:'신호탑',116:'세포막 검문소',117:'운기 공방'};
 const sideDuel=[100,109,110];   // 상대가 있는 게임
 const sideSay=(i,o)=>o==='clear'?(sideDuel.includes(i)?'이김':'마침'):o==='loss'?(sideDuel.includes(i)?'짐':'실패'):o==='draw'?'비김':o==='quit'?'그만둠':'진행 중';
 // Reduce segments from resumed sessions without counting a hand twice.
@@ -3181,6 +3185,13 @@ const ink='#35203a',drawings={
  <path d="M222 452v-54a78 78 0 0 1 156 0v54q-34 26-78 26t-78-26z" fill="#4b1f2c"/>
  </g><path d="M300 340c12 38 54 50 50 92-3 28-24 40-50 40s-47-12-50-40c-2-22 14-32 18-52 10 6 14 14 16 22 14-16 20-36 16-62z" fill="#ff8a33"/><path d="M300 402c4 20 24 28 22 48-2 14-10 20-22 20s-21-6-22-20c0-12 8-16 10-26 6 4 8 8 8 12 4-8 6-20 4-34z" fill="#ffe27a"/>
  <g fill="#ffd9a0" stroke="${ink}" stroke-width="6"><circle cx="164" cy="326" r="9"/><circle cx="436" cy="326" r="9"/></g>`],
+ // A workshop arm on its painted hub, holding a bead, with the beads of the year around it.
+ 117:[['#e2fbef','#6fc7a8'],`<g stroke="${ink}" stroke-width="10" stroke-linejoin="round">
+ <path d="M300 60L508 180V420L300 540L92 420V180Z" fill="#1f5b5e"/><path d="M300 108L466 204V396L300 492L134 396V204Z" fill="#2f7f78" stroke-width="6"/>
+ ${[[300,84,'#d8452f'],[487,192,'#2b3f78'],[487,408,'#e0a92c'],[300,516,'#f2f4f5'],[113,408,'#2f9e6a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="52" fill="${c}"/><path d="M${x-28} ${y-16}q10-18 30-18" fill="none" stroke="#fff" stroke-width="8" opacity=".7"/>`).join('')}
+ <path d="M316 330L172 246L196 206L340 290Z" fill="#d8452f"/><path d="M196 164A62 62 0 1 0 184 250" fill="none" stroke="${ink}" stroke-width="34"/><path d="M196 164A62 62 0 1 0 184 250" fill="none" stroke="#ffd465" stroke-width="16"/>
+ <circle cx="142" cy="204" r="42" fill="#e0a92c"/>
+ ${['#d8452f','#2f9e6a','#e0a92c','#4a93d0','#fff6dc','#b98be0'].map((c,i)=>`<circle cx="${(328+44*Math.sin(i*Math.PI/3)).toFixed(0)}" cy="${(312-44*Math.cos(i*Math.PI/3)).toFixed(0)}" r="26" fill="${c}" stroke-width="7"/>`).join('')}<circle cx="328" cy="312" r="28" fill="#fff6dc" stroke-width="8"/></g>`],
  // The two wheels: five movements and six qi.
  102:[['#ffeebb','#f0a566'],(()=>{
   const wheel=(x,y,r,cols,turn)=>{
