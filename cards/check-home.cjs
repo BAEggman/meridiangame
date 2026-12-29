@@ -1,7 +1,8 @@
 // Run with: node cards/check-home.cjs
-// The first screen is the only one: six decks and our own games (../games/) stand on it side by side.
-//  - Both orders of the shelf, wide and tall, hold the same tiles. 영천패 and 사암패 are not among them, but keep their
-//    numbers, their records and an address.
+// The first screen is the only one: a list of the subjects, and beside it the games of the open one, six decks and our own
+// games (../games/) alike. The page that opens first has the games played of late and the subjects left alone.
+//  - Every game stands on the page of one subject. 영천패 and 사암패 do not, but keep their numbers, their records and an
+//    address.
 //  - Every one of our games opens under the same bar and leads back to the first screen: 「게임 선택」, the browser's Back,
 //    B with nothing to take back in the game (or held down) and, on the game's own first screen, Esc. A play that would be
 //    lost is asked about first, on the page, where a controller can answer.
@@ -13,60 +14,53 @@ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),read=file=>
 const same=(a,b,why)=>assert.equal(JSON.stringify(a),JSON.stringify(b),why);
 const between=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,'found: '+a);assert.equal(html.indexOf(a,i+1),-1,'once: '+a);return html.slice(i,j)};
 const device=(...down)=>({index:0,id:'stand-in',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:down.includes(i),value:+down.includes(i)}))});
-const A=1,B=0,X=3,Y=2,MINUS=8,PLUS=9,LEFT=14,RIGHT=15,UP=12,DOWN=13;
+const A=1,B=0,X=3,Y=2,L=4,R=5,MINUS=8,PLUS=9,LEFT=14,RIGHT=15,UP=12,DOWN=13;
 
-// The shelf.
-const shelfCode=between('const books=[\n','function artwork(');
-const {books,sides,item,rows,place,shown}=vm.runInNewContext(shelfCode+';({books,sides,item,rows,place,shown})');
+// The subjects and their games.
+const {books,sides,item,subjects,shown,front,ago,did}=vm.runInNewContext(between('const books=[\n','const get=id=>document.getElementById(id);\n')+';({books,sides,item,subjects,shown,front,ago,did})');
 const sideGames=vm.runInNewContext('('+html.match(/^const sideGames=(\{.*?\});?$/m)[1]+')');
-const ours=Object.keys(sides).map(Number);
+const ours=Object.keys(sides).map(Number),shelf=subjects.flatMap(s=>s.games),home=i=>subjects.find(s=>s.games.includes(i));
 assert.equal(books.length,8);
-same([...rows.wide].sort((a,b)=>a-b),[0,1,2,4,5,6,...ours],'six decks and every one of our games, once each');
-same([...rows.tall].sort((a,b)=>a-b),[...rows.wide].sort((a,b)=>a-b),'the tall order has the same tiles');
-same(rows.wide.slice(0,6),[0,1,2,4,5,6],'digits 1 to 6 open the decks');
-// Where the tiles stand, on a wide screen and on tall ones, and with fewer or more biology games than now.
-const walk=vm.runInNewContext('('+between('function directionRoute(){','// One press per flick.')+')');
-same(ours.filter(i=>sides[i].life),[112,113,114,115,116],'the biology games');
-for(const [order,W,H] of [[rows.wide,1600,900],[rows.tall,820,1480],[rows.tall,820,1640],[rows.tall,820,1780]])for(const more of [-1,0,1,2]){
- const cols=H>W?3:6,ids=more<0?order.slice(0,more):[...order,...['x','y'].slice(0,more)],list=ids.map(i=>item(i)||{life:true});
- if(H<=W&&list.filter(g=>g.life).length>5)continue;   // the column at the right of a wide screen holds five; a sixth needs a new arrangement
- const {boxes,panel,title,name}=place(list,W,H),at=(i,say='')=>W+'x'+H+' '+(list[i].title||ids[i])+' '+say;
- const within=(a,b,by)=>a.x-b.x>=by&&a.y-b.y>=by&&b.x+b.w-a.x-a.w>=by&&b.y+b.h-a.y-a.h>=by,apart=(a,b,by)=>a.x+a.w+by<=b.x||b.x+b.w+by<=a.x||a.y+a.h+by<=b.y||b.y+b.h+by<=a.y;
- const shelf={x:0,y:0,w:W,h:H-96},rest=boxes.filter((_,i)=>!list[i].life);
- assert.equal(boxes.length,list.length);assert(within(panel,shelf,4),W+'x'+H+' the panel is on the screen, clear of the foot');
- boxes.forEach((p,i)=>{
-  assert(p.w>150&&p.h>110,at(i,'large enough'));assert(within(p,shelf,8),at(i,'on the screen'));
-  boxes.forEach((q,j)=>{if(j>i)assert(apart(p,q,10),at(i,'and ')+at(j,'do not touch'))});
-  // The biology games are in the panel and nothing else is.
-  assert(list[i].life?within(p,panel,9):apart(p,panel,9),at(i,list[i].life?'in the panel':'outside the panel'));
-  assert(apart(p,{x:name.x-60,y:name.y-20,w:120,h:40},4),at(i,'leaves the heading free'));
- });
- assert(within({x:name.x-60,y:name.y-20,w:120,h:40},panel,20),'the heading is in the panel');
- // The others are in even rows under their own title. One or two over stand in the last row, which is as wide as the rest.
- const deep=Math.floor(rest.length/cols),last0=(deep-1)*cols;assert(rest.length%cols<3);
- rest.forEach((p,i)=>{
-  const first=i<last0?i-i%cols:last0;assert(Math.abs(p.y-rest[first].y)<.01,at(i,'in line'));if(i>first)assert(p.x>rest[i-1].x);
-  if(i<last0||rest.length%cols===0)assert(Math.abs(p.x-rest[i%cols].x)<.01,at(i,'in its column'))
- });
- assert(Math.abs(rest[last0].x-rest[0].x)<.01&&Math.abs(rest.at(-1).x+rest.at(-1).w-rest[cols-1].x-rest[cols-1].w)<.01,'the last row is as wide as the others');
- assert(Math.abs(title-(rest[0].x+rest[cols-1].x+rest[0].w)/2)<.01,'the title is over them');
- // Under each deck is the game that wears its colours.
- for(const i of [0,1,2,4,5,6]){const p=boxes[ids.indexOf(i)],under=boxes.findIndex(q=>Math.abs(q.x-p.x)<.01&&q.y>p.y);assert.equal(list[under].like,i,books[i].title)}
- // The arrows reach every tile, and going back leads where one came from, into the panel and out of it too.
- const nodes=boxes.map((b,j)=>({id:ids[j],...b})),seen=new Set([0]);
- for(const j of seen)for(let d=1;d<=4;d++){const route=walk(),k=route.find(nodes,j,d);if(k!==j){seen.add(k);assert.equal(route.find(nodes,k,d%2?d+1:d-1),j,at(j)+'→ '+at(k)+'and back')}}
- assert.equal(seen.size,list.length,W+'x'+H+' every tile by the arrows');
- const last=rest.length-1,go=(j,d)=>list[walk().find(nodes,j,d)].life;
- if(H>W)for(let j=last0;j<=last;j++)assert(go(j,4),'down into the panel');else for(let j=0;j<deep;j++)assert(go(j===deep-1?last:j*cols+cols-1,2),'right into the panel');
+same([...shelf].sort((a,b)=>a-b),[0,1,2,4,5,6,...ours],'six decks and every one of our games, once each');
+assert.equal(subjects.length,10,'a subject for each of the digits 1 to 9 and 0');assert.equal(new Set(subjects.map(s=>s.name)).size,10);
+same(subjects.map(s=>!!s.life),[...Array(9).fill(false),true],'biology stands apart, at the end');
+for(const i of shelf)assert.equal(item(i).subject.startsWith('생물'),!!home(i).life,item(i).title+' is on the right page');
+// Small print is readable on a card, whether the cursor is on it or not (WCAG AA: 4.5).
+const light=c=>[1,3,5].reduce((sum,at,j)=>{const v=parseInt(c.slice(at,at+2),16)/255;return sum+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0),contrast=(a,b)=>{const [x,y]=[light(a),light(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+for(const {name,tones:[field,dim,accent]} of subjects)for(const card of [field,dim])for(const ink of [accent,'#ece4cf'])assert(contrast(ink,card)>=4.5,name+' '+ink+' on '+card+' '+contrast(ink,card).toFixed(2));
+for(const i of shelf)assert.equal(shown(i),i);
+for(const i of [3,7]){assert(!shelf.includes(i));assert(shelf.includes(shown(i)),'a card to land on after '+books[i].title);assert.equal(item(shown(i)).subject,books[i].subject)}
+{
+ // The page that opens first. An empty browser: one game to begin with and one of every other subject that has room.
+ let f=front(null,{});
+ assert.equal(f.hero,shelf[0]);same(f.now,[]);same(f.rest,subjects.slice(1,9).map(s=>s.games[0]));
+ // Only the log of what was opened last is there (a browser from before the times were kept).
+ f=front(104,{});assert.equal(f.hero,104);same(f.now,[]);assert(!f.rest.some(i=>home(i)===home(104)));
+ // Any history: the last game first, then the four before it, then the subjects that are not there yet, the longest left first.
+ let seed=7;const roll=n=>(seed=(seed*48271)%2147483647)%n;
+ for(let round=0;round<3000;round++){
+  const times=Object.fromEntries(shelf.filter(()=>roll(3)<round%4).map(i=>[i,1e12+roll(5e8)])),t=i=>times[i]||0,order=Object.keys(times).map(Number).sort((a,b)=>t(b)-t(a)),last=roll(5)?order[0]??null:shelf[roll(shelf.length)];
+  const {hero,now,rest}=front(last,times),all=[hero,...now,...rest];
+  assert.equal(new Set(all).size,all.length,'no game twice');assert(all.every(i=>shelf.includes(i)));
+  assert.equal(hero,last??shelf[0]);
+  same(now.map(t),order.filter(i=>i!==hero).slice(0,4).map(t),'the four opened last before it');
+  const left=subjects.filter(s=>![hero,...now].some(i=>s.games.includes(i)));
+  assert.equal(rest.length,Math.min(left.length,now.length?4:8));assert.equal(new Set(rest.map(home)).size,rest.length);
+  const since=s=>Math.max(...s.games.map(t));
+  same(rest.map(t),left.map(since).sort((a,b)=>a-b).slice(0,rest.length),'the subjects left alone longest, each by its last game')
+ }
+ // Days go by the calendar.
+ const now=new Date(2026,11,29,0,10).getTime(),day=864e5;
+ for(const [t,say] of [[0,'아직 안 해 봄'],[undefined,'아직 안 해 봄'],[now-6e4,'오늘'],[now+6e4,'오늘'],[now-20*6e4,'어제'],[now-day,'어제'],[now-2*day,'2일 전'],[now-13*day,'13일 전'],[now-14*day,'2주 전'],[now-59*day,'8주 전'],[now-60*day,'2달 전'],[now-400*day,'13달 전']])assert.equal(ago(t,now),say);
+ same([0,now,now-day,now-3*day].map(t=>did(t,now)),['아직 안 해 봄','오늘 했음','어제 했음','3일 전에 했음'])
 }
-for(const i of rows.wide)assert.equal(shown(i),i);
-for(const i of [3,7]){assert(!rows.wide.includes(i));assert(rows.wide.includes(shown(i)),'a tile to land on after '+books[i].title);assert.equal(item(shown(i)).subject,books[i].subject)}
 same(ours,Object.keys(sideGames).map(Number),'the same games as in the statistics');
-assert.equal(new Set(rows.wide.map(i=>item(i).title)).size,rows.wide.length);
+assert.equal(new Set(shelf.map(i=>item(i).title)).size,shelf.length);assert(shelf.every(i=>item(i).line),'what one does in it, in a few words');
 for(const i of ours){
  const g=sides[i],page=read(g.dir+'/index.html');
- assert.equal(g.title,sideGames[i]);assert(g.subject&&g.note&&g.accent&&g.tones.length===3,g.title);
- assert(html.includes('\n '+i+':[['),'a picture for '+g.title);
+ assert.equal(g.title,sideGames[i]);assert(g.subject,g.title);
+ const frame=html.match(new RegExp(`\\n ${i}:\\['(\\d+) (\\d+) (\\d+) (\\d+)',(?:\`[<$]|\\(\\(\\)=>)`))?.slice(1).map(Number);
+ assert(frame&&frame[0]+frame[2]<=600&&frame[1]+frame[3]<=600,'a picture for '+g.title+' and the part of its sheet');
  // What the bar needs of the page: its play log, and for all but the free one its first screen, its window and its settings.
  assert(/stats\.js|const ST = /.test(page),g.title+' keeps the play log');
  if(g.free){assert(!g.key);continue}
@@ -77,7 +71,8 @@ assert.equal(ours.filter(i=>sides[i].free).join(),'106');
 
 // The markup: no second way in, and nothing left of the two decks.
 const menu=between('<main id="menu"','</main>');
-assert(!/otherGames|다른 게임|class="pick"/.test(menu+between('<style>','</style>')));
+assert(!/otherGames|다른 게임|class="pick"|<canvas/.test(menu+between('<style>','</style>')));
+for(const [id,role] of [['subjects','tablist'],['page','tabpanel'],['notice','status']])assert.match(menu,new RegExp(`id="${id}" role="${role}"`));
 assert(!/영천패|사암패/.test(menu));
 assert.match(html,/<title>한의학 게임 2\.10\.0<\/title>/);
 // The old list leads here, by script, without one, and by hand.
@@ -97,11 +92,11 @@ function stand(document){
 }
 function hub(){
  const calls=[],stored={},document={activeElement:null,hasFocus:()=>box.focus},notes=stand(document),el=id=>notes[id]??={textContent:'',title:''};
- const box={calls,stored,book:{tagName:'BUTTON'},active:null,selection:2,pad:false,dirty:false,old:[],focus:true,statsKeys:false,statsPad:false,device:null,
-  item:i=>box.games[i]??={swap:false},games:{},rows,read:key=>stored[key]??null,get:el,
+ const box={calls,stored,book:{tagName:'BUTTON'},active:null,selection:2,pad:false,old:[],focus:true,statsKeys:false,statsPad:false,device:null,
+  item:i=>box.games[i]??={swap:false},games:{},menu:{classList:{toggle(name,on){assert.equal(name,'pad');box.marks=on}}},read:key=>stored[key]??null,get:el,
   window:{addEventListener(type,fn,capture){assert.equal(type,'keydown');assert.equal(capture,true);box.keydown=fn}},
   desk:{key:()=>box.statsKeys,padKey:()=>box.statsPad},
-  backKey:()=>calls.push('game key'),arrow:d=>calls.push('arrow '+d),openGame:(i,fromPad=false)=>calls.push('open '+i+(fromPad?' by pad':'')),toMenu:sure=>calls.push(sure?'menu at once':'menu'),
+  backKey:()=>calls.push('game key'),arrow:d=>calls.push('arrow '+d),press:fromPad=>calls.push('press'+(fromPad?' by pad':'')),turn:(n,game)=>calls.push('page '+n+(game===true?' first game':' ?')),flip:d=>calls.push('flip '+d),finger:on=>{box.touch=on},toMenu:sure=>calls.push(sure?'menu at once':'menu'),
   stick:{lock(){box.locked=true},read:(b,axes,t,action)=>action?0:b[LEFT]?1:b[RIGHT]?2:b[UP]?3:b[DOWN]?4:0},
   navigator:{getGamepads:()=>box.device?[box.device]:[]},document};
  vm.runInNewContext(question+watch+input+';this.state={get open(){return asking.open},get marks(){return asking.classList.marks}}',box);
@@ -124,33 +119,38 @@ function hub(){
  return box
 }
 {
- // Keys on the first screen.
+ // Keys on the first screen: the button under the cursor, the four directions, a subject for each digit, Esc for the page
+ // that opened first. Any of them brings the cursor back after a finger.
  const h=hub();
- for(const code of ['Enter','Space','NumpadEnter'])same(h.key(code),['open 2',true],code);
- same(h.key('Enter',{repeat:true}),['',false]);
- ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach((code,j)=>same(h.key(code),['arrow '+(j+1),true]));
- for(let n=1;n<=6;n++)for(const k of ['Digit','Numpad'])same(h.key(k+n),['open '+rows.wide[n-1],true]);
- for(const code of ['Digit7','Digit8','Digit9','Digit0','KeyG','KeyY','KeyH','KeyI','KeyM','Escape'])same(h.key(code),['',false],code);
+ for(const code of ['Enter','Space','NumpadEnter'])same(h.key(code),['press',true],code);
+ ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach((code,j)=>{h.touch=true;same(h.key(code),['arrow '+(j+1),true]);same(h.key(code,{repeat:true}),['arrow '+(j+1),true]);assert.equal(h.touch,false)});
+ for(let n=0;n<10;n++)for(const k of ['Digit','Numpad'])same(h.key(k+n),['page '+(n?n-1:9)+' first game',true]);
+ same(h.key('Escape'),['page -1 first game',true]);
+ for(const code of ['Enter','Space','Digit1','Escape'])same(h.key(code,{repeat:true}),['',false],code+' held');
+ h.touch=true;for(const code of ['KeyG','KeyY','KeyH','KeyI','KeyM','NumpadAdd','Tab'])same(h.key(code),['',false],code);assert.equal(h.touch,true);
  for(const mod of ['metaKey','ctrlKey','altKey','isComposing'])same(h.key('Digit1',{[mod]:true}),['',false],mod);
  // Over the statistics the key is theirs. Inside a deck it is the deck's.
  h.statsKeys=true;same(h.key('Digit1'),['',false]);h.statsKeys=false;
  h.active={};same(h.key('Digit1'),['game key',false]);same(h.key('Escape'),['game key',false]);
 }
 {
- // The pad on the first screen: A opens, the lower button where A and B are exchanged, the four directions move, the rest is still.
+ // The pad on the first screen: A is Enter and B is Esc, the other way round where they are exchanged, L and R turn the
+ // page, the four directions move, the rest is still.
  let h=hub();
- assert.equal(h.read16(A),'open 2 by pad','the first press on a pad the page has not seen yet counts');
+ assert.equal(h.read16(A),'press by pad','the first press on a pad the page has not seen yet counts');
  h=hub();h.read16();
- assert.equal(h.read16(A),'open 2 by pad');assert.equal(h.read16(A),'','held');h.read16();
- h.item(2).swap=true;assert.equal(h.read16(B),'open 2 by pad');h.read16();assert.equal(h.read16(A),'');h.read16();h.item(2).swap=false;
- [LEFT,RIGHT,UP,DOWN].forEach((b,j)=>{assert.equal(h.read16(b),'arrow '+(j+1));h.read16()});
- for(const b of [B,X,Y,4,5,6,7,MINUS,PLUS,10,16]){assert.equal(h.read16(b),'','button '+b);h.read16()}
+ assert.equal(h.read16(A),'press by pad');assert.equal(h.read16(A),'','held');h.read16();
+ assert.equal(h.read16(B),'page -1 first game');assert.equal(h.read16(B),'','held');h.read16();
+ h.item(2).swap=true;assert.equal(h.read16(B),'press by pad');h.read16();assert.equal(h.read16(A),'page -1 first game');h.read16();h.item(2).swap=false;
+ [LEFT,RIGHT,UP,DOWN].forEach((b,j)=>{h.touch=true;assert.equal(h.read16(b),'arrow '+(j+1));assert.equal(h.touch,false);h.read16()});
+ [L,R].forEach((b,j)=>{assert.equal(h.read16(b),'flip '+(j?1:-1));assert.equal(h.read16(b),'','held');h.read16()});
+ h.touch=true;for(const b of [X,Y,6,7,MINUS,PLUS,10,16]){assert.equal(h.read16(b),'','button '+b);h.read16()}assert.equal(h.touch,true);
  // Over the statistics the pad is theirs, and a button held while they close is not a new press.
- h.statsPad=true;assert.equal(h.read16(A),'');h.statsPad=false;assert.equal(h.read16(A),'');h.read16();assert.equal(h.read16(A),'open 2 by pad');h.read16();
+ h.statsPad=true;assert.equal(h.read16(A),'');h.statsPad=false;assert.equal(h.read16(A),'');h.read16();assert.equal(h.read16(A),'press by pad');h.read16();
  // Away from the window nothing is read, and a button held on the way back is not a new press. Nor is one held on another pad.
  h.focus=false;assert.equal(h.read16(A),'');h.focus=true;assert.equal(h.read16(A),'');h.read16();
  h.device=device(A);h.device.id='another';h.calls.length=0;h.poll(1e4);assert.equal(h.calls.join(),'');
- h.read16(null);assert.equal(h.pad,false);assert.equal(h.read16(),'');assert.equal(h.pad,true);
+ h.read16(null);assert.equal(h.pad,false);assert.equal(h.marks,false);assert.equal(h.read16(),'');assert.equal(h.pad,true);assert.equal(h.marks,true,'the foot tells the buttons of the pad');
  // Inside a deck − goes back and the rest is the deck's, B among them however long it is held.
  h.active={};for(const b of [A,B,X,Y,PLUS]){assert.equal(h.hold(1000,b),'');h.read16()}assert.equal(h.read16(MINUS),'menu');h.read16();
 }
@@ -244,7 +244,7 @@ const leave=between('function toMenu(sure=false){\n',"get('back').addEventListen
 function way(){
  const log=[],stack=[null],document={title:'',activeElement:null},notes=stand(document);let at=0;
  const box={log,active:null,selection:0,asked:0,later:[],pad:false,menu:{hidden:false},players:{hidden:true},home:'home',nightKey:'n',books,sides,shown,read:()=>null,get:id=>notes[id],
-  stick:{lock(){},read:()=>0},desk:{report(){}},records(){},fit(){},select(i,focus){box.selection=i;log.push('on '+i+(focus?'':' unfocused'))},document,
+  stick:{lock(){},read:()=>0},desk:{report(){}},records(){},old:[],land(){log.push('on '+box.selection)},document,
   confirm(text){box.asked++;return box.answered},setTimeout(fn,ms){box.later.push([fn,ms])},
   // Two pages of history at most are this page's own; the null under them is where the player came from.
   history:{get state(){return stack[at]??null},pushState(s){stack.splice(++at,9,s)},back(){log.push('back');box.press()}},
@@ -269,7 +269,7 @@ function way(){
  // Nothing done yet, or the play is over: no question. The page stays a moment for its last record, out of sight and deaf to the pad.
  for(const seg of [null,{outcome:'',events:[]},{outcome:'clear',events:[1]}]){
   const w=way(),f=w.frame(102,false,seg);w.toMenu();
-  assert(!w.up());same(f.ended,[seg?.outcome||'quit']);assert(f.hidden&&f.asking&&!f.id&&!f.removed);assert.equal(w.active,null);assert.equal(w.menu.hidden,false);assert.equal(w.selection,102);
+  assert(!w.up());same(f.ended,[seg?.outcome||'quit']);assert(f.hidden&&f.asking&&!f.id&&!f.removed);assert.equal(w.active,null);assert.equal(w.menu.hidden,false);same(w.log,['on 102']);
   assert.equal(w.later.length,1);assert(w.later[0][1]>=200&&w.later[0][1]<=1000);w.later[0][0]();assert(f.removed)
  }
  // A play under way is asked about. No goes on with it, yes ends it as given up.
@@ -287,6 +287,16 @@ function way(){
  // A deck keeps its run and goes unasked. Where storage is refused the browser asks, unless the player has just said yes.
  w=way();f=w.deck(false);assert.equal(w.freely(),false);w.toMenu();assert.equal(w.asked,0);assert(f.removed&&f.ended===1&&!w.up());
  w=way();f=w.deck(true);w.answered=false;w.toMenu();assert.equal(w.asked,1);assert.equal(w.active,f);w.toMenu(true);assert.equal(w.asked,1);assert.equal(w.active,null);
+}
+{
+ // The button that led out is still down when the first screen is back, and a deck, which reads the pad by itself, leaves
+ // before this page has seen it. However long it is held, it opens and turns nothing here. The next press does, also the
+ // first one on a pad that only shows itself now.
+ for(const pad of [true,false])for(const b of [A,B,L,R]){
+  const w=way(),h=hub();w.deck(false);h.active={};if(pad)h.read16();else h.read16(null);w.toMenu();h.active=w.active;h.old=w.old;
+  if(pad){assert.equal(h.hold(900,b),'','button '+b);h.read16()}else h.read16(null);
+  assert.equal(h.read16(b),{[A]:'press by pad',[B]:'page -1 first game',[L]:'flip -1',[R]:'flip 1'}[b])
+ }
 }
 {
  // Back leads to the first screen; from there it leaves the page in one press, however the last game was left.
@@ -309,7 +319,7 @@ function way(){
  // Where the deck is not wired (?classic=1, 사암야행) B keeps its meaning and the bar says so.
  for(const more of [{isClassic:true},{night:true}]){delete frame.leavePlay;run(more);assert(!frame.leavePlay);frame.titleChanged(false);assert.equal(notes.padBackNote.textContent,'M　/　패드 −');frame.titleChanged(true);assert.equal(notes.padBackNote.textContent,'B · 게임 선택　/　M · −')}
 }
-// The addresses of the two decks that have no tile.
+// The addresses of the two decks that have no card.
 assert(html.includes("{yeongcheon:3,saam:7}[new URLSearchParams(location.search).get('game')]"));
 
-console.log('one first screen: '+rows.wide.length+' tiles in two orders ('+ours.length+' of our own games); keys, pad, B, the question, leaving, Back; games/ leads here');
+console.log('one first screen: '+shelf.length+' games on '+subjects.length+' pages ('+ours.length+' of our own); what stands first; keys, pad, B, the question, leaving, Back; games/ leads here');
