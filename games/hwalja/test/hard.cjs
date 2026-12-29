@@ -4,10 +4,10 @@ const box = vm.createContext({ console }); for (const f of require('./src.cjs'))
 const HW = box.HW, bad = []; let n = 0; const ok = (c, m) => { n++; if (!c) { bad.push(m); console.log('  ✗ ' + m); } };
 // 걸어서 갈 수 있는 바닥(문은 열린다고 친다)
 const floor = (L, c) => c >= 0 && !L.wall[c] && !L.solid[c] && L.tube[c] < 0, reach = L => { const s = new Set([L.me0]), q = [L.me0]; while (q.length) { const c = q.shift(); for (const d of 'LRUD') { const n = HW.next(L, c, d); if (floor(L, n) && !s.has(n)) { s.add(n); q.push(n); } } } return s; }, dead = L => { const s = reach(L); let n = 0; for (let c = 0; c < L.W * L.H; c++) if (floor(L, c) && !s.has(c)) n++; return n; };
-const free = L => L.w.filter((w, i) => !L.fix[i] && i !== L.selfI), sum = { 1: [0, 0, 0], 2: [0, 0, 0], 3: [0, 0, 0] };
+const free = L => L.w.filter((w, i) => !L.fix[i] && i !== L.selfI), sum = { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] };
 for (const id of Object.keys(HW.HARD)) ok(HW.LEVELS.some(L => L.id === id), id + ' 는 없는 판');
 for (const L0 of HW.LEVELS) {
-  const E = HW.parse(L0), given = L => { const p = HW.play(L, L.sol), at = new Set(); HW.read(L, p.s.t).on.filter(r => L.ask.includes(r.s)).forEach(r => r.ids.forEach((i, k) => { if (!L.fix[i] && i !== L.selfI) at.add(r.cells[k]); })); return at.size; }, put = (t, L) => { sum[t][0] += given(L); sum[t][1] += free(L).length; sum[t][2] += L.sol.length; };
+  const E = HW.parse(L0), put = (t, L) => { const seen = new Set(); HW.read(L, HW.play(L, L.sol).s.t).on.filter(r => L.ask.includes(r.s) && !seen.has(r.s) && seen.add(r.s)).forEach(r => { sum[t][0] += r.ids.filter(i => !L.fix[i] && i !== L.selfI).length; sum[t][3] += r.ids.length; }); sum[t][1] += free(L).length; sum[t][2] += L.sol.length; };
   put(1, E); ok(HW.level(E, 1) === E, L0.id + ' 쉬움은 예전 판 그대로'); let prev = E;
   for (const t of [2, 3]) {
     const h = (HW.HARD[L0.id] || {})[t]; ok(!!h, `${L0.id} ${t}단의 판이 있다`); if (!h) continue; const L = HW.level(E, t), at = `${L0.id} ${HW.TIERS[t].ko}`; put(t, L);
@@ -25,5 +25,5 @@ for (const L0 of HW.LEVELS) {
 let k = 7; const r = m => { k = (k * 48271) % 2147483647; return k % m; }, cnt = a => Array.from(a).sort().join('');
 for (const s of Object.keys(HW.SENT)) for (const m of [4, 6]) { const p = HW.pool(s, m, r), rest = p.slice(); Array.from(s).forEach(c => { const i = rest.indexOf(c); ok(i >= 0, `${s}: ${c} 가 있다`); rest.splice(i, 1); }); ok(rest.length === m && new Set(rest).size === m && rest.every(c => !s.includes(c) && HW.RD[c]), `${s}: 헷갈리는 글자 ${rest.join('')}`); }
 let m = null; const days = []; for (let d = 100, i = 0; i < 7; i++) { m = HW.mark(m, true, d); days.push(m.d - d); d = m.d; } ok(days.join() === '1,3,7,16,35,70,70', '맞힐 때마다 뜸해진다 ' + days); const e = HW.mark(m, true, 5); ok(e.b === m.b && e.d === m.d, '날이 되기 전에 맞힌 것은 뒤로 안 미룬다'); const w = HW.mark(m, false, 900); ok(w.b === 0 && w.d === 901 && w.no === 1, '틀리면 내일부터 다시');
-for (const t of [1, 2, 3]) console.log(`  ${HW.TIERS[t].ko}: 맞출 문장에 내가 넣는 글자 ${sum[t][0]} · 미는 활자 ${sum[t][1]} · 풀이 걸음 ${sum[t][2]}`);
+for (const t of [1, 2, 3]) console.log(`  ${HW.TIERS[t].ko}: 맞출 문장의 글자 ${sum[t][3]} 가운데 내가 놓는 것 ${sum[t][0]}(${Math.round(sum[t][0] / sum[t][3] * 100)}%) · 미는 활자 ${sum[t][1]} · 풀이 걸음 ${sum[t][2]}`);
 console.log(bad.length ? `hard 실패 ${bad.length} / ${n}` : `hard ok · 확인 ${n}개`); process.exit(bad.length ? 1 : 0);
