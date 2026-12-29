@@ -21,7 +21,7 @@ body:not(.padon) .padonly, body.padon .nopad, body:not(.keys) .keyonly { display
 .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
 .fine { font-size: 13px; color: var(--soft); text-align: center; }
 
-/* 첫 화면: 제목 · 판 여섯 · 아랫줄을 세로로 쌓는다. 컨트롤러 · 듀얼센스를 이어 아랫줄이 커져도 판을 덮지 않고 밀어 올린다 */
+/* 첫 화면: 제목 · 여섯 장 · 이어 하기 줄 · 아랫줄을 세로로 쌓는다. 컨트롤러 · 듀얼센스를 이어 아랫줄이 커져도 판을 덮지 않고 밀어 올린다 */
 #scrTitle { display: flex; flex-direction: column; padding: 14px 0 12px; }
 .mast { position: relative; flex: none; text-align: center; pointer-events: none; }
 .mast h1 { font-size: 54px; line-height: 1.05; color: #fff; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); letter-spacing: .02em; }
@@ -175,24 +175,58 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 .fast *, .fast *::before, .fast *::after { animation: none !important; transition: none !important; }
 
 /* ---------- 여기부터 이 게임의 것 ---------- */
-/* 첫 화면: 판 여섯을 고른 칸에(방향 단추로 옮겨도 건너뛰지 않게 줄 · 칸을 맞춘다) */
+/* 첫 화면: 장 하나가 한 칸, 그 안에 판 여섯(방향 단추로 옮겨도 건너뛰지 않게 줄 · 칸을 맞춘다) */
 #scrTitle::before { content: ''; position: absolute; inset: 0; background: rgba(110, 40, 36, .42); }
-#nodes { position: relative; list-style: none; margin: auto; display: grid; grid-template-columns: repeat(3, 276px); gap: 14px; }
-.node { position: relative; width: 100%; height: 116px; display: grid; grid-template-columns: 50px 1fr 58px; grid-template-rows: auto auto auto; align-content: center; column-gap: 8px; padding: 6px 8px 6px 10px; text-align: left; background: var(--cream); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); transition: transform .12s; }
-.node:hover { transform: translateY(-3px); }
-.node.done { background: #e4f8da; }
-.node.next { background: var(--gold); }
-.node > b { grid-row: 1 / 4; align-self: center; justify-self: center; font-weight: 400; font-size: 40px; line-height: 1; width: 50px; height: 50px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 50%; }
-.node .neph { grid-column: 3; grid-row: 1 / 4; align-self: center; width: 58px; height: 66px; }
-.node .nm { font-size: 19px; line-height: 1.16; min-width: 0; text-wrap: balance; }
-.node .ln { font: 500 12px/1.35 'Noto Sans KR', sans-serif; color: var(--soft); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.node .st { display: flex; gap: 2px; margin-top: 3px; }
+#nodes { position: relative; list-style: none; margin: auto; display: grid; grid-template-columns: repeat(3, 304px); gap: 12px; }
+.ch { background: var(--cream); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); padding: 5px 10px 10px; }
+.ch.now { background: #fff0c4; }
+.ch h2 { display: flex; align-items: center; gap: 7px; font-size: 20px; line-height: 1.15; }
+.ch h2 .neph { width: 40px; height: 45px; flex: none; } .ch h2 span { flex: 1; text-align: left; } .ch h2 em { font-style: normal; font-size: 16px; color: var(--soft); white-space: nowrap; }
+.sts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 3px; }
+.nd { display: grid; justify-items: center; align-content: center; gap: 2px; height: 48px; border-radius: 12px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.nd b { font-weight: 400; font-size: 21px; line-height: 1; }
+.nd .st { display: flex; gap: 1px; } .nd .st i { width: 10px; height: 10px; }
+.nd:hover:not(:disabled) { transform: translateY(-2px); }
+.nd.done { background: #d9f3cb; } .nd.next { background: var(--gold); }
+.nd:disabled { cursor: default; box-shadow: none; background: #eadcc4; border-color: #b69a80; color: #a98c74; } .nd:disabled .st { visibility: hidden; }
+#play { position: relative; flex: none; margin: 0 0 12px; gap: 10px; }
+#play .big { font-size: 21px; padding: 8px 24px; } #play .big i { font-style: normal; opacity: .72; margin: 0 2px; }
+#play .pill { min-height: 48px; font-size: 17px; gap: 5px; padding: 4px 14px 4px 8px; } #play .pill img { width: 36px; height: 36px; margin: -6px 0; } #play .pill small { font-size: 14px; color: var(--red); margin-left: 3px; }
+
+/* 판 소개 · 카드 고르기: 구간마다 무엇이 떠내려오나 */
+.pre { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 10px 0 2px; }
+.pre li { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 5px; background: #e6f4fd; border: 2px solid #b5d9ef; border-radius: 13px; padding: 2px 9px 2px 4px; text-align: left; }
+.pre .neph { width: 30px; height: 34px; grid-row: 1 / 3; } .pre b { font: 400 14px/1.15 'Jua', sans-serif; } .pre span { display: flex; gap: 2px; min-height: 27px; }
+.pre span img { width: 27px; height: 27px; } .pre img.v { background: #f9b3a8; border-radius: 8px; } .pre img.d { background: #ffe9a8; border-radius: 8px; } .pre img.x { background: #fff; border-radius: 8px; }
+.rules { list-style: none; display: grid; gap: 6px; max-width: 620px; margin: 10px auto 0; text-align: left; }
+.rules li { display: flex; align-items: center; gap: 9px; background: #fff3da; border: 2px solid var(--line); border-radius: 13px; padding: 3px 12px 3px 6px; font-size: 14.5px; line-height: 1.42; }
+.rules img { width: 46px; height: 46px; flex: none; } .rules b { display: block; font: 400 16px/1.2 'Jua', sans-serif; color: var(--red); }
+.pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 760px; margin: 0 auto; }
+.pc { position: relative; width: 78px; height: 88px; border-radius: 13px; background: #fff; border: 3px solid var(--line); display: grid; justify-items: center; align-content: start; font-size: 13px; padding-top: 1px; }
+.pc > img { width: 50px; height: 50px; margin-bottom: -4px; } .pc b { font-weight: 400; white-space: nowrap; line-height: 1.15; letter-spacing: -.02em; } .pc u { text-decoration: none; display: flex; align-items: center; font-size: 13px; line-height: 1; color: var(--blue); } .pc u img { width: 15px; height: 15px; }
+.pc.on { background: var(--gold); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); } .pc.on::after { content: '✓'; position: absolute; right: -5px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; border: 2px solid var(--ink); font: 700 13px/18px 'Noto Sans KR', sans-serif; }
+.pc i { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); font: 400 11.5px/1.2 'Jua', sans-serif; font-style: normal; background: var(--red); color: #fff; border-radius: 8px; padding: 1px 7px; white-space: nowrap; }
+#pkN { font-weight: 400; color: var(--red); font-size: 21px; }
+.warn { min-height: 22px; font-size: 14.5px; color: var(--red); font-weight: 700; margin-top: 6px; }
+/* 가게 */
+.coin { width: 30px; height: 30px; vertical-align: -9px; } #purse { font: 400 21px/1 'Jua', sans-serif; color: var(--red); }
+.wares { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; text-align: left; }
+.wares li { display: flex; align-items: center; gap: 8px; background: #fff3da; border: 2px solid var(--line); border-radius: 14px; padding: 5px 9px 5px 5px; }
+.wares li.top { background: #e4f8da; border-color: #b7dba4; }
+.wares li > img { width: 52px; height: 52px; flex: none; } .wares span { flex: 1; font-size: 13.5px; line-height: 1.38; } .wares b { display: flex; align-items: center; gap: 7px; font: 400 17px/1.2 'Jua', sans-serif; }
+.pips { display: inline-flex; gap: 3px; } .pips u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; } .pips u.on { background: var(--gold); }
+.wares .btn { min-width: 74px; font-size: 16px; padding: 4px 9px; opacity: .6; } .wares .btn.can { background: var(--gold); opacity: 1; } .wares .btn img { width: 24px; height: 24px; margin: -4px 1px -4px -3px; } .wares .btn:disabled { box-shadow: none; background: none; border-color: transparent; color: var(--green); opacity: 1; }
+.opt.gift { width: 184px; height: 170px; padding: 6px 10px; } .opt.gift small { font: 500 13px/1.4 'Noto Sans KR', sans-serif; margin-top: 3px; }
+/* 판이 끝난 뒤 */
+.gain { display: flex; align-items: center; justify-content: center; gap: 5px; font: 400 21px/1.2 'Jua', sans-serif; margin-top: 6px; } .gain img { width: 38px; height: 38px; } .gain b { font-weight: 400; color: var(--green); } .gain small { font-size: 14px; color: var(--soft); margin-left: 5px; }
+.news { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .news li { display: flex; align-items: center; gap: 7px; background: #fff3da; border: 2px solid var(--gold2); border-radius: 14px; padding: 3px 14px 3px 5px; text-align: left; font-size: 13.5px; } .news img { width: 54px; height: 54px; } .news b { display: block; font: 400 19px/1.2 'Jua', sans-serif; }
 
 /* 머리줄의 Na⁺ 기울기 */
 #pow img { width: 30px; height: 30px; margin: 0 -3px 0 -2px; }
 #pow span { min-width: 38px; text-align: right; font-size: 21px; }
 #pow.no { animation: hit .35s; background: #ffe1da; }
-#wave b { font-weight: 400; font-size: 21px; } #wave i { font-style: normal; color: var(--soft); margin-left: 3px; }
+#wave b { font-weight: 400; font-size: 21px; } #wave i { font-style: normal; color: var(--soft); margin-left: -3px; }
+.flags { display: flex; align-items: flex-end; gap: 3px; text-decoration: none; margin-left: 2px; } .flags s { width: 9px; height: 9px; border-radius: 50%; background: #dcc6a6; } .flags s.flag { height: 17px; border-radius: 2px 5px 5px 2px; } .flags s.on { background: var(--red); }      /* 큰 물결은 깃발로 선다 */
 
 /* 카드 줄: 수송체 카드 · 삽 · 호르몬 */
 #bar { position: absolute; left: 10px; right: 10px; top: 53px; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 2; }
@@ -205,13 +239,15 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 .cd .cool { position: absolute; inset: 0; background: rgba(59, 28, 20, .58); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); pointer-events: none; }
 .cd.poor > img, .cd.poor b { opacity: .45; } .cd.poor u { color: var(--red); }
 .cd.on { background: var(--gold); transform: translateY(4px); box-shadow: 0 0 0 var(--ink), 0 0 0 4px #fff; }
+#cards.belt { background: repeating-linear-gradient(90deg, #6d5a50 0 14px, #7c675b 14px 28px); border: 3px solid var(--ink); border-radius: 15px; padding: 2px 4px 5px; margin-top: -3px; flex: 0 1 auto; min-width: min(620px, 60%); } .belt .cd.dig { margin-left: auto; } .belt .cd:last-of-type { animation: none; }      /* 카드가 저절로 오는 띠 */
 .cd.dig { background: #ead9c4; } .cd.dig.on { background: var(--gold); }
+.many .cd > img { width: 36px; height: 36px; } .many .cd b { white-space: normal; word-break: keep-all; font-size: 11.5px; line-height: 1.04; letter-spacing: -.04em; min-height: 24px; } .many .cd sup { line-height: 0; } .many .cd u { font-size: 12.5px; } .many .cd u img { width: 12px; height: 12px; }      /* 카드가 열둘을 넘으면 이름을 두 줄로 */
 .cd kbd { position: absolute; left: 1px; top: 1px; margin: 0; background: var(--ink); color: #fff; z-index: 2; }
 #bar #horms { position: static; flex: none; flex-direction: row; gap: 7px; margin-left: auto; pointer-events: auto; }
 #bar .hb { height: 80px; width: 68px; border-radius: 13px; }
 
 /* 칸 · 구간 이름 · 막 이름 */
-#tags, #says, #tiles, #aims, #peeks { position: absolute; inset: 0; pointer-events: none; }
+#tags, #says, #tiles, #aims, #peeks { position: absolute; inset: 0; pointer-events: none; } #says { z-index: 1; }
 .tag { transform: translate(0, -50%); display: grid; justify-items: center; font-size: 13.5px; line-height: 1.12; padding: 3px 5px 4px; text-align: center; min-width: 82px; box-shadow: 0 3px 0 var(--ink); }
 .neph { width: 50px; height: 56px; display: block; }
 .neph path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .neph .o { stroke: #8a6552; stroke-width: 6.5; } .neph .n { stroke: #f2dcc0; stroke-width: 3.6; } .neph .h { stroke: var(--red); stroke-width: 6.5; } .neph .g { fill: #f2dcc0; stroke: #8a6552; stroke-width: 1.6; }
@@ -219,10 +255,13 @@ td .tc.weak { border-color: var(--red); background: #ffe9e4; }
 .mem b { font-weight: 400; display: block; white-space: nowrap; }
 .mb { background: #c93a33; } .mf { background: #1f78cc; }
 :where(.tall) .tag { grid-auto-flow: column; align-items: center; gap: 4px; min-width: 0; padding: 1px 10px 1px 4px; font-size: 18px; z-index: 1; } :where(.tall) .tag .neph { width: 28px; height: 31px; } :where(.tall) .tag br { display: none; }      /* 세운 화면: 구간 이름은 구간 사이의 틈에 */
+.gk { font-style: normal; }
+.tag.q { min-width: 0; } .tag.q span { font-size: 20px; } .tag.q ~ .mem { min-width: 30px; }
 :where(.tall) .mem { min-width: 0; padding: 3px 5px; font-size: 14px; border-radius: 8px; }
 .tl { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; border-radius: 12px; }
 .tl:hover::after { content: ''; position: absolute; inset: 3px; border-radius: 12px; border: 3px solid var(--gold); box-shadow: 0 0 0 2px var(--ink); }
 .tl em { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); font-style: normal; font-size: 14px; color: #fff; background: var(--red); border: 2px solid var(--ink); border-radius: 9px; padding: 1px 7px; white-space: nowrap; animation: bob .5s ease-in-out infinite; pointer-events: none; }
+.tl em.up { top: auto; bottom: 3px; left: auto; right: 3px; transform: none; font-size: 13px; padding: 0 5px; background: #8a6552; animation: none; } .tl em.up.can { background: var(--green); }      /* 든 카드로 키울 수 있는 칸: 키우는 값 */
 .tl.here::before { content: ''; position: absolute; inset: 6px 3px; border-radius: 10px; border: 3px solid #fff; background: rgba(255, 220, 80, .45); box-shadow: 0 0 0 2px var(--gold2), 0 0 14px 4px var(--gold); animation: here .5s ease-in-out infinite alternate; }      /* 틀린 뒤: 맞는 줄 */
 @keyframes here { from { opacity: .35; } }
 .aiming .tl { pointer-events: none; }
@@ -254,29 +293,40 @@ td.no { color: var(--soft); background: #f1ece6; }
 @media (max-height: 469px) {
   #scrTitle { padding: 6px 0; } .mast h1 { font-size: 34px; -webkit-text-stroke-width: 7px; } .mast .lead { font-size: 13px; margin-top: 2px; }
   .foot { gap: 4px; } #dualNote { display: none; } .pill { padding: 4px 10px; min-height: 32px; font-size: 14px; }
-  #nodes { grid-template-columns: repeat(3, 210px); gap: 8px; } .node { height: 76px; grid-template-columns: 34px 1fr 46px; column-gap: 6px; padding: 4px 8px; } .node > b { width: 34px; height: 34px; font-size: 23px; } .node .neph { width: 46px; height: 52px; } .node .nm { font-size: 16px; } .node .ln { display: none; } .st i { width: 13px; height: 13px; }
+  #nodes { grid-template-columns: repeat(3, minmax(0, 232px)); gap: 6px; } .ch { padding: 1px 6px 6px; border-radius: 14px; } .ch h2 { font-size: 15px; } .ch h2 .neph { width: 25px; height: 28px; } .ch h2 em { font-size: 13px; } .sts { gap: 3px; margin-top: 0; } .nd { height: 36px; border-radius: 9px; } .nd b { font-size: 17px; } .nd .st i { width: 7px; height: 7px; }
+  #play { margin-bottom: 6px; gap: 6px; } #play .big { font-size: 16px; min-height: 36px; padding: 4px 16px; } #play .pill { min-height: 36px; font-size: 14px; } #play .pill img { width: 26px; height: 26px; } #play .pill small { font-size: 12px; } .mast .lead { display: none; }
+  .pre { margin-top: 6px; gap: 5px; } .pre .neph { width: 22px; height: 25px; } .pre b { font-size: 12px; } .pre span { min-height: 21px; } .pre span img { width: 21px; height: 21px; } .pc { width: 60px; height: 68px; font-size: 11px; } .pc > img { width: 36px; height: 36px; } .pc u { font-size: 11px; } .pc u img { width: 12px; height: 12px; } .rules li { font-size: 12.5px; } .rules img { width: 34px; height: 34px; } .warn { font-size: 12.5px; }
+  .wares li > img { width: 38px; height: 38px; } .wares span { font-size: 12px; } .wares b { font-size: 15px; } .opt.gift { width: 172px; height: 138px; padding: 3px 6px; } .opt.gift img { width: 50px; height: 50px; } .opt.gift b { font-size: 16px; } .opt.gift small { font-size: 11.5px; margin-top: 1px; } .flags { display: none; } .tl em.up { font-size: 10.5px; padding: 0 3px; bottom: 1px; right: 1px; border-width: 1.5px; }
   #hud { padding: 5px 6px 0; gap: 5px; } .gauge, .chip, #hud .btn { height: 32px; min-height: 32px; font-size: 15px; } .gauge > i { width: 76px; } .gauge.salt > i { width: 44px; }
   #bar { top: 41px; gap: 5px; } #cards { gap: 4px; } .cd { flex-basis: 54px; } #bar .hb { width: 54px; } .cd, #bar .hb { height: 60px; font-size: 10.5px; border-radius: 11px; } .cd > img { width: 32px; height: 32px; margin-bottom: -5px; } .cd u { font-size: 12px; } .cd u img { width: 12px; height: 12px; } .hb img { width: 32px; height: 32px; } .hb b { font-size: 9.5px; }
+  .many .cd > img { width: 25px; height: 25px; margin-bottom: -3px; } .many .cd b { font-size: 9.2px; min-height: 19px; } .many .cd u { font-size: 11px; } .many .cd u img { display: none; } .many .cd.dig b { padding-top: 0; }
   .tag { font-size: 10.5px; padding: 1px 3px 2px; min-width: 62px; } .tag .neph { width: 28px; height: 31px; } .mem { font-size: 11px; min-width: 46px; padding: 1px 4px 2px; }
-  #tags[data-n="4"] .tag { grid-auto-flow: column; align-items: center; gap: 2px; padding: 1px 4px 1px 1px; } #tags[data-n="4"] .tag .neph { width: 20px; height: 22px; } #tags[data-n="4"] .mem { min-width: 0; font-size: 10px; } #tags[data-n="4"] .mem b { display: inline; }      /* 네 구간이면 줄 사이가 좁다 */
+  #tags[data-n="4"] .tag { grid-auto-flow: column; align-items: center; gap: 1px; padding: 1px 3px 1px 1px; letter-spacing: -.04em; } #tags[data-n="4"] .tag .neph { width: 17px; height: 19px; } #tags[data-n="4"] .mem { min-width: 0; font-size: 10px; } #tags[data-n="4"] .mem b { display: inline; } #tags[data-n="4"] .gk { display: none; }      /* 네 구간이면 줄 사이가 좁다 */
   #tut p { font-size: 15.5px; padding: 4px 12px; }
   .go { width: 60px; height: 60px; left: -30px; top: -30px; font-size: 16px; } .go b { font-size: 12px; } #call { right: 40px; bottom: 40px; } .pk img { width: 18px; height: 18px; } .pk { font-size: 12px; }
   .ts { font-size: 14px; padding: 2px 10px; } .ts img { width: 24px; height: 24px; } .banner { font-size: 44px; }
-  #ovBody { padding: 12px 16px; } #ovBody h2 { font-size: 23px; } .card { width: 168px; } .card img { width: 58px; height: 58px; } .stars i { width: 42px; height: 42px; }
+  #ovBody { padding: 12px 16px; } #ovBody h2 { font-size: 23px; } .card { width: 168px; } .cards.many .card { width: 147px; padding: 5px 7px 7px; } .card img { width: 58px; height: 58px; } .stars i { width: 42px; height: 42px; }
   .row.end { margin: 8px -16px -12px; padding: 5px 16px 10px; bottom: -12px; } .ask h2 { font-size: 20px !important; } .opt { height: 104px; } .opt img { width: 58px; height: 58px; } .opt.word { height: 66px; }
 }
 @media (max-height: 469px) and (max-width: 779px) {      /* 눕힌 작은 휴대폰 */
-  #hud { gap: 4px; } .gauge, .chip, #hud .btn { font-size: 14px; padding-left: 7px; padding-right: 7px; } .gauge > i { width: 44px; } .gauge.salt > i { width: 26px; } .gauge.salt em span { display: none; } #bar { gap: 4px; } #cards { gap: 2px; } #bar #horms { gap: 3px; } #bar .hb { width: 46px; } .hb b { font-size: 9px; letter-spacing: -.04em; } .cd { border-width: 2px; font-size: 10px; } .cd b { letter-spacing: -.02em; } .cd u img { display: none; } .cd > img { width: 30px; height: 30px; } #cards:has(.cd:nth-child(11)) .cd { font-size: 9.2px; }
+  #tags[data-n="4"] .tag { font-size: 9.8px; } #tags[data-n="4"] .mem { padding: 1px 3px 2px; }
+  #hud { gap: 4px; } .gauge, .chip, #hud .btn { font-size: 14px; padding-left: 7px; padding-right: 7px; } .gauge > i { width: 44px; } .gauge.salt > i { width: 26px; } .gauge.salt em span { display: none; } #bar { gap: 4px; } #cards { gap: 2px; } #bar #horms { gap: 3px; } #bar .hb { width: 46px; } .hb b { font-size: 9px; letter-spacing: -.04em; } .cd { border-width: 2px; font-size: 10px; } .cd b { letter-spacing: -.02em; } .cd u img { display: none; } .cd > img { width: 30px; height: 30px; } #cards:has(.cd:nth-child(11)) .cd { font-size: 9.2px; } .many .cd b { font-size: 8.4px; letter-spacing: -.07em; }
 }
 /* 세운 휴대폰: 좁다 */
 @media (max-width: 759px) and (min-height: 470px) {
   #scrTitle { padding: 4vh 0 3vh; } .mast h1 { font-size: 44px; } #dualNote { display: none; }
-  #nodes { grid-template-columns: repeat(2, minmax(0, 46vw)); gap: 9px; } .node { height: 92px; grid-template-columns: 30px 1fr 34px; padding: 6px 6px 6px 7px; column-gap: 4px; } .node > b { width: 30px; height: 30px; font-size: 21px; } .node .neph { width: 34px; height: 39px; } .node .nm { font-size: min(16px, 4.1vw); white-space: normal; } .node .ln { display: none; }
+  #nodes { grid-template-columns: repeat(2, minmax(0, 46vw)); gap: 8px; } .ch { padding: 2px 7px 8px; border-radius: 16px; } .ch h2 { font-size: min(14.5px, 3.7vw); letter-spacing: -.05em; gap: 3px; min-height: 28px; } .ch h2 .neph { width: 24px; height: 27px; } .ch h2 em { font-size: 13px; } .sts { grid-template-columns: repeat(3, 1fr); } .nd { height: 42px; } #play { gap: 7px; padding: 0 8px; margin-bottom: 8px; } #play .big { font-size: 18px; width: 100%; max-width: 420px; } #play .pill { font-size: 14.5px; min-height: 42px; padding: 3px 9px 3px 5px; } #play .pill img { width: 28px; height: 28px; } #play .pill small { font-size: 12.5px; }
+  .wares { grid-template-columns: 1fr; } .pc { width: 68px; height: 80px; } .pc > img { width: 44px; height: 44px; } .pre li { padding-right: 6px; } .pre b { font-size: 13px; } .pre span img { width: 24px; height: 24px; } .opt.gift { width: 100%; height: auto; min-height: 84px; grid-template-columns: 62px 1fr; justify-items: start; text-align: left; column-gap: 8px; } .opt.gift img { width: 60px; height: 60px; grid-row: 1 / 3; } .flags { display: none; } .tl em.up { font-size: 10.5px; padding: 0 3px; bottom: 1px; right: 1px; border-width: 1.5px; } #bar:has(.belt) { min-height: 138px; align-content: flex-start; }
   #hud { flex-wrap: wrap; gap: 6px; padding: 7px 7px 0; } .gauge, .chip, #hud .btn { height: 34px; min-height: 34px; font-size: 15px; } #hud .btn { padding: 0 9px; order: 3; } #hud .btn[data-act="speed"] { margin-left: auto; } .gauge > i { width: 52px; } .gauge img { width: 24px; height: 24px; } #hud .sp { order: 1; flex: 0 0 100%; height: 0; margin-top: -6px; } .gauge.salt { order: 2; } .gauge.salt > i { width: 36px; } .gauge.salt span { min-width: 34px; font-size: 14px; } .gauge.salt em span { display: none; }
   #bar { top: 90px; flex-wrap: wrap; gap: 6px 5px; left: 8px; right: 8px; } #cards { display: contents; } .cd, #bar .hb { flex: none; width: calc((100vw - 42px) / 6); } #bar #horms { position: fixed; left: 8px; right: auto; bottom: 14px; gap: 5px; margin: 0; }      /* 카드는 한 줄에 여섯씩, 호르몬은 왼쪽 아래(물결 단추 옆) */
-  .cd, #bar .hb { height: 66px; font-size: 11px; } .cd > img { width: 36px; height: 36px; margin-bottom: -5px; } .cd u { font-size: 12px; } .cd u img { width: 13px; height: 13px; } .hb b { font-size: 9.8px; }
-  .tag { font-size: 12.5px; box-shadow: 0 2px 0 var(--ink); } :where(.tall) .tag { padding: 0 7px 0 2px; } :where(.tall) .tag .neph { width: 19px; height: 21px; } :where(.tall) .mem { padding: 2px 3px; font-size: 11px; border-radius: 7px; } #tags[data-n="4"] .mem b { display: inline; } #tags[data-n="4"] .tag { font-size: 11.5px; } #tags[data-n="4"] .tag .neph { width: 16px; height: 18px; }
+  .cd, #bar .hb { height: 66px; font-size: 11px; } .cd > img, .many .cd > img { width: 36px; height: 36px; margin-bottom: -5px; } .cd u { font-size: 12px; } .cd u img { width: 13px; height: 13px; } .hb b { font-size: 9.8px; } .many .cd b { white-space: nowrap; min-height: 0; font-size: 10.5px; line-height: 1.15; }
+  .tag { font-size: 12.5px; box-shadow: 0 2px 0 var(--ink); } :where(.tall) .tag { padding: 0 7px 0 2px; } :where(.tall) .tag .neph { width: 19px; height: 21px; } :where(.tall) .mem { padding: 2px 3px; font-size: 11px; border-radius: 7px; } #tags[data-n="4"] .mem b { display: inline; } #tags[data-n="4"] .tag { font-size: 11.5px; } #tags[data-n="4"] .tag .neph { width: 16px; height: 18px; } #tags[data-n="4"] .tag.q span { font-size: 15px; }
   .ts { font-size: 14px; padding: 3px 10px; } .banner { font-size: 44px; -webkit-text-stroke-width: 8px; }
   #ovBody { padding: 16px 14px; min-width: 0; } .card { width: 152px; } .opt { width: 132px; } .opt.word { width: 150px; } #tut p { font-size: 16px; white-space: normal; width: 190px; } .row.end { margin: 10px -14px -16px; padding: 6px 14px 14px; bottom: -16px; }
   .pk img { width: 20px; height: 20px; } .pk { font-size: 13px; } .whens { grid-template-columns: 1fr; } .ask { gap: 8px; } .ask h2 { font-size: 19px !important; }
 }
+@media (max-width: 759px) and (min-height: 470px) and (max-height: 719px) {      /* 세운 작은 휴대폰 */
+  #scrTitle { padding: 10px 0 8px; } .mast h1 { font-size: 34px; -webkit-text-stroke-width: 7px; } .mast .lead { display: none; } .nd { height: 35px; } .nd b { font-size: 17px; } .ch { padding-bottom: 6px; } #play { gap: 5px; margin-bottom: 5px; } #play .big { min-height: 40px; padding: 4px; } #play .pill { min-height: 36px; } .foot { gap: 4px; } .foot .pill { min-height: 32px; padding: 3px 9px; font-size: 14px; }
+  .tl em.up { font-size: 9px; padding: 0 2px; right: 0; } .many .cd { width: calc((100vw - 51px) / 8); height: 56px; border-width: 2px; } .many .cd > img { width: 25px; height: 25px; margin-bottom: -3px; } .many .cd b { white-space: normal; font-size: 8.6px; line-height: 1.04; min-height: 18px; letter-spacing: -.07em; } .many .cd u { font-size: 10.5px; } .many .cd u img { display: none; }      /* 카드가 많으면 한 줄에 여덟씩 */
+}
+@media (max-width: 379px) and (min-height: 470px) { #hud { gap: 5px; } .gauge, .chip { padding-left: 6px; padding-right: 7px; } .gauge > i { width: 34px; } .gauge img { width: 21px; height: 21px; } }      /* 좁은 휴대폰: 기울기가 네 자리여도 두 줄에 든다 */
