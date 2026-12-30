@@ -1294,7 +1294,7 @@ Object.assign(JU_REC.wav, {"slap1": "UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6AAA
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118, hwanyak: 119 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1855,7 +1855,7 @@ K.orig = (c, i) => { const p = c.ph[i || 0], hs = p.han.join(''), cells = p.line
 // 학설 한 장. o.i 몇째 구절 · o.all 구절마다의 원문을 모두
 K.sheet = (id, o = {}) => { const c = K.by[id], p = K.CAMP[c.camp], q = c.ph[o.i || 0], ls = o.all ? c.ph.filter((x, j) => c.ph.findIndex(y => y.line === x.line) === j) : [q];
   return `<div class="sheet${o.cls ? ' ' + o.cls : ''}" style="--c:${p.col};--cs:${p.soft}"><div class="shh"><span class="shi">${icon(c.ic)}</span><span class="shn"><b>${K.name(c)}</b>${q.book ? `<span class="shb">${rb(q.book, q.bko)}</span>` : ''}</span><span class="sht">${K.badge(c)}${c.t === 'sc' ? `<em>${rb(p.han, p.ko)}</em>` : ''}</span></div>
-  ${ls.map((x, j) => `<div class="sho">${j && x.book !== q.book ? `<span class="shb">${rb(x.book, x.bko)}</span> ` : ''}${K.orig(c, x.i)}</div><div class="shm">${HN.annot(x.line.mean)}</div>`).join('')}<div class="shs"><i>외우는 말</i>${K.say(c)}</div></div>`; };
+  ${ls.map((x, j) => `<div class="sho">${j && x.book !== q.book ? `<span class="shb">${rb(x.book, x.bko)}</span> ` : ''}${K.orig(c, x.i)}</div><div class="shm">${HN.annot(x.line.mean)}</div>`).join('')}<div class="shs"><i>${c.say ? '외우는 말' : '외우는 물건'}</i>${c.say ? K.say(c) : `<mark>${esc(c.tag)}</mark>`}</div></div>`; };
 // 학설첩
 K.book = at => { const T = [['sb', '心包', '심포'], ['sc', '三焦', '삼초'], ['mm', '命門', '명문']];
   return `<div class="bar bkh"><h2>학설첩</h2><span class="sp"></span>${T.map(([t, h, k]) => `<button class="btn${t === at ? ' on' : ''}" data-act="book" data-t="${t}" data-k="bk-${t}">${rb(h, k)}<small>${K.claims.filter(c => c.t === t).length}</small></button>`).join('')}<button class="btn" data-act="close" data-k="x">닫기</button></div><div class="grid2">${K.claims.filter(c => c.t === at).map(c => K.sheet(c.id, { cls: 'sm', all: true })).join('')}</div>`; };

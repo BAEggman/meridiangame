@@ -379,7 +379,8 @@ const sides={
  115:{title:'신호탑',subject:'생물 · 세포 신호',line:'신호 카드로 싸우며 탑 오르기',dir:'sinho',key:'sinho.v1'},
  116:{title:'세포막 검문소',subject:'생물 · 바이러스',line:'바이러스 서류에서 틀린 값 찾기',dir:'simsa',key:'simsa.v1'},
  117:{title:'운기 공방',subject:'오운육기',line:'저절로 도는 기계 짓기',dir:'gongbang',key:'gongbang.v1'},
- 118:{title:'학설 맞고',subject:'명문 · 심포 · 삼초',line:'학설 넉 장을 이어 먹는 맞고',dir:'matgo',key:'matgo.v1'}
+ 118:{title:'학설 맞고',subject:'명문 · 심포 · 삼초',line:'학설 넉 장을 이어 먹는 맞고',dir:'matgo',key:'matgo.v1'},
+ 119:{title:'환약 단지',subject:'명문 · 심포 · 삼초',line:'같은 학설을 붙여 터뜨리기',dir:'hwanyak',key:'hwanyak.v1'}
 };
 const item=i=>books[i]||sides[i];
 // The list at the left of the first screen: the subjects, by the digits 1 to 9 and 0, and the games on each in the order
@@ -393,7 +394,7 @@ const subjects=[
  {name:'방제',games:[5,104],tones:['#795211','#402c0f','#f2ce9e']},
  {name:'오운육기',games:[6,102,117],tones:['#006972','#01383c','#9ee8ef']},
  {name:'정기신혈진액',games:[101,111],tones:['#604f88','#332b48','#d8cbff']},
- {name:'명문 · 심포 · 삼초',games:[107,118],tones:['#7f4466','#432536','#fac1df']},
+ {name:'명문 · 심포 · 삼초',games:[107,118,119],tones:['#7f4466','#432536','#fac1df']},
  {name:'사암 · 오수혈',games:[108,109,110],tones:['#86434b','#472528','#ffc1c5']},
  {name:'생물학',games:[112,114,113,115,116],tones:['#45662e','#25361a','#c0e0ae'],life:true}
 ];
@@ -2288,7 +2289,7 @@ function recallHistory(rows,since=0,select=()=>true){
 
 // The games under games/ write to the same store (games/kit/stats.js). Their numbers start at 100 and one play is one run:
 // unit '판', one gate, every answer a 'quiz' event. Keep this list equal to GAMES in games/kit/stats.js.
-const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방',114:'콩팥 물꼬지기',115:'신호탑',116:'세포막 검문소',117:'운기 공방',118:'학설 맞고'};
+const sideGames={100:'약령시 화투',101:'단로',102:'천기 물레',103:'진단 스무고개',104:'처방전 검수대',105:'원님 재판',106:'二十八脈',107:'문과 문지기',108:'사암진법',109:'구리 사람',110:'열두 물길',111:'살아 있는 활자',112:'콩팥 수비대',113:'캘빈 주방',114:'콩팥 물꼬지기',115:'신호탑',116:'세포막 검문소',117:'운기 공방',118:'학설 맞고',119:'환약 단지'};
 const sideDuel=[100,109,110];   // 상대가 있는 게임
 const sideSay=(i,o)=>o==='clear'?(sideDuel.includes(i)?'이김':'마침'):o==='loss'?(sideDuel.includes(i)?'짐':'실패'):o==='draw'?'비김':o==='quit'?'그만둠':'진행 중';
 // Reduce segments from resumed sessions without counting a hand twice.
@@ -3284,6 +3285,17 @@ function plate(frame,body){
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${frame}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`
 }
 const ink='#35203a',drawings={
+ // A jar of pills cut open: the ones with the same mark have run together and grown, one of honey is on its way down.
+ 119:['25 114 550 418',`<g stroke="${ink}" stroke-width="10">
+ <path d="M104 236v222q0 58 58 58h276q58 0 58-58V236z" fill="#fff1cf"/><path d="M104 236h392v52H104z" fill="#e9cf9b" stroke="none"/>
+ <circle cx="196" cy="428" r="74" fill="#ffd970"/><path d="M196 470c-46-30-54-56-44-76 9-18 34-18 44 3 10-21 35-21 44-3 10 20 2 46-44 76z" fill="#f2566c" stroke-width="8"/>
+ <circle cx="342" cy="420" r="82" fill="#9fdc9a"/><path d="M296 446c-4-62 40-88 92-80 4 58-34 92-92 80z" fill="#2f8f5b" stroke-width="8"/><path d="M286 462q34-40 72-68" fill="none" stroke-width="8"/>
+ <circle cx="438" cy="466" r="36" fill="#f7a8c4"/><path d="M424 452h28M424 466h28M424 480h16" fill="none" stroke-width="8"/>
+ <circle cx="258" cy="322" r="50" fill="#8fc7f2"/><path d="M266 288l-30 40h22l-8 30 32-42h-22z" fill="#fff3a8" stroke-width="7"/>
+ <circle cx="422" cy="336" r="46" fill="#c9b6f2"/><path d="M402 324l20-14 20 14v34h-40z" fill="#fffaea" stroke-width="7"/>
+ <path d="M104 226v232q0 58 58 58h276q58 0 58-58V226" fill="none" stroke-width="44"/><path d="M104 226v232q0 58 58 58h276q58 0 58-58V226" fill="none" stroke="#a5673a" stroke-width="26"/>
+ <path d="M74 214h60v30H74zM466 214h60v30h-60z" fill="#c98a55"/>
+ <path d="M300 122v-4M262 132v-14M338 132v-14" fill="none" stroke="#e8b84a" stroke-width="12"/><circle cx="300" cy="196" r="52" fill="#ffb92e"/><path d="M270 184q8-22 30-24" fill="none" stroke="#fff3c4" stroke-width="10"/></g>`],
  // Three cards of one school of thought: a ribbon for the name, a book, and between them the bright one, a heart under the moon. Coins won.
  118:['25 114 550 418',`<g stroke="${ink}" stroke-width="10">
  <g transform="rotate(-21 300 640)"><rect x="196" y="150" width="208" height="318" rx="20" fill="#d2402f"/><rect x="216" y="170" width="168" height="278" rx="8" fill="#fff3d3" stroke-width="5"/>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>환약 단지</title>
+<meta name="claude:search" content="心包 三焦 命門 학설 스물여섯을 환약 떨어뜨리기로 외우는 놀이. 학설 하나가 그림 · 이름 · 원문 · 책 네 조각이고, 같은 학설끼리 닿으면 붙어 커지다가 넷이 모이면 터져 약장의 서랍을 채운다. 虞搏, 趙獻可, 難經, 孫一奎, 張介賓, 滑壽, 李梴, 劉完素 등의 원문 구절 예순세 개에 글자마다 독음이 붙어 있다. 아는 학설부터 빛깔과 그림이 빠지고, 단지 흔들기 · 바꿔 들기 · 꿀환과 네 단 난이도가 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<!-- Noto Serif KR 에 없는 드문 한자(俞摶杲梴滙漚膲膻蔕裹)만 따로 받는다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap&text=%E4%BF%9E%E6%91%B6%E6%9D%B2%E6%A2%B4%E6%BB%99%E6%BC%9A%E8%86%B2%E8%86%BB%E8%94%95%E8%A3%B9">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast">
+      <div>
+        <h1>환약 단지</h1>
+        <p class="lead">같은 학설의 <b>그림 · 이름 · 원문 · 책</b>을 맞붙이면 커지고, 넷이 모이면 터지면서 약장의 서랍이 하나 찹니다.</p>
+      </div>
+      <div id="mine"></div>
+    </header>
+    <div id="cab" role="group" aria-label="약장"></div>
+    <div class="go"><div><div class="row" id="lvRow" role="group" aria-label="난이도"></div><p class="fine" id="lvNote"></p></div><button class="btn big" id="btnStart" data-act="start" data-k="start">새 단지</button></div>
+    <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">학설첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="read" data-k="read">읽기 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button><div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div></div>
+    <p class="fine" id="padNote"></p>
+    <p class="fine" id="dualNote" hidden></p>
+  </section>
+  <section id="scrGame" hidden></section>
+  <div id="ov" hidden><div id="ovBody" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" aria-live="polite"></div>
+</div>
+<script>
+const DATA = /*{{DATA}}*/;
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

@@ -1,105 +1,218 @@
-/* 글도깨비의 밤 — 화면 */
+/* 글도깨비의 밤 — 화면. 그림(#bScene) 아래에 채울 문장(#bAsk)이 늘 보이고, 오른쪽(#bSide)에 방금 누른 것과 펼친 책이 나란히 놓인다. */
 'use strict';
 (() => {
-const G = { on: false }, T = () => GB.TIER[G.tier], cl = f => K.by['mm-' + f], nm = n => { const w = DATA.who[n]; return rb(w.han, w.ko); };
-const left = () => T().cast.filter(f => !G.done[f]);
-const cells = c => { let out = '', open = ''; c.forEach(x => { if (x.length > 1) { if (open) out += `<span class="w">${open}</span>`; open = HN.cell(x[0], x[1]); } else open += `<span class="c p"><b>${x[0]}</b><i></i></span>`; }); return `<span class="ln">${out}${open ? `<span class="w">${open}</span>` : ''}</span>`; };
-const pat = p => Array.from(p).map(x => x === '□' ? '<span class="c bx"><b>□</b><i>탐</i></span>' : HN.cell(x, HN.RD[x] || '')).join('');
-const save = () => { K.db.b.cur = G.phase === 'end' ? null : { tier: G.tier, seed: G.seed, as: G.as, done: G.done, miss: G.miss, seen: G.seen, peek: G.peek, bare: G.bare }; K.save(); };
+const G = { on: false }, C = GC, by = id => K.by[id], who = id => DATA.who[id], nm = id => rb(who(id).han, who(id).ko);
+const LIVE = ['gyu', 'ubak', 'nan', 'jo'], ALL = ['gyu', 'ubak', 'bed', 'nan', 'jo'], BK = Object.keys(C.books);
+const bold = t => HN.annot(t).replace(/\*([^*]+)\*/g, '<mark>$1</mark>'), W = ms => JU.wait(ms), S = JU.SFX;
+Object.assign(S, {
+  snore: (A, t, o) => { JU.nz(A, t, { type: 'lowpass', f: 190, f2: 460, dur: .8, g: o.g || .1, q: 2.2, a: .3 }); JU.nz(A, t + 1.05, { type: 'lowpass', f: 520, f2: 170, dur: .7, g: (o.g || .1) * .7, q: 1.6, a: .12 }); },
+  cricket: (A, t, o) => { for (let i = 0; i < 4; i++) JU.osc(A, t + i * .055, { f: 4300 + (i % 2) * 90, dur: .03, g: o.g || .018, a: .006 }); },
+  slurp: (A, t) => { [0, .34, .62].forEach((d, i) => { JU.nz(A, t + d, { f: 520 + i * 60, f2: 1500, dur: .17, g: .34, q: 3.2, a: .05 }); S.pop(A, t + d + .16, { f: 300 + i * 40, g: .2 }); }); },
+  drift: (A, t) => { JU.osc(A, t, { f: 330, f2: 520, glide: 1.1, dur: 1.4, g: .1, a: .2, vib: 6, vibAmt: .03 }); JU.osc(A, t + .1, { f: 495, f2: 780, glide: 1.1, dur: 1.2, g: .05, a: .2 }); },
+  sneak: (A, t) => { for (let i = 0; i < 5; i++) S.wood(A, t + i * .15, { f: 300 + (i % 2) * 50, g: .13 }); },
+});
+const save = () => { K.db.g = G.phase === 'end' ? { won: (K.db.g && K.db.g.won || 0) } : { won: K.db.g && K.db.g.won || 0, step: G.step, phase: G.phase === 'q' || G.phase === 'ok' ? 'q' : G.phase, named: G.named, miss: G.miss, tips: G.tips }; K.save(); };
+const awake = () => G.phase === 'end' || (G.step === 2 && G.phase !== 'bell0');
+const q = () => C.q[G.step];
 
-function start(tier, fresh) {
-  K.db.tier.b = tier; const cur = !fresh && K.db.b.cur && K.db.b.cur.tier === tier ? K.db.b.cur : null;
-  const seed = cur ? cur.seed : window.__seed || Math.floor(Math.random() * 1e9), r = K.rng(seed), cast = GB.TIER[tier].cast;
-  const fc = K.shuffle(BA.FACE.map((_, i) => i), r), a = K.shuffle(cast.slice(), r), b = K.shuffle(cast.slice(), r), ring = BA.ring(cast.length);
-  Object.assign(G, { on: true, tier, seed, scene: 1, sel: null, phase: 'solve', as: cur ? cur.as : {}, done: cur ? cur.done : {}, miss: cur ? cur.miss : {}, seen: cur ? cur.seen : { 1: true }, peek: cur ? cur.peek : tier === 3 ? 3 : tier === 4 ? 0 : 99, tip: '' });
-  G.bare = cur && cur.bare || Object.fromEntries(cast.map(f => [f, K.aid('mm-' + f, tier) === 2]));      // 처음 보거나 지난번에 틀린 학설은 물건을 덮지 않는다
-  G.fc = {}; cast.forEach((f, i) => { G.fc[f] = fc[i]; }); G.pos = { 1: {}, 3: {} }; a.forEach((f, i) => { G.pos[1][f] = ring[i]; }); b.forEach((f, i) => { G.pos[3][f] = ring[i]; });
-  G.order = a; K.save(); K.shut(); shell(); show('gB'); PD.ctx = null; draw(); if (!Object.keys(G.done).length && !Object.keys(G.as).length) intro(); else if (!left().length) ask();
+function start(fresh) {
+  const cur = !fresh && K.db.g && K.db.g.phase ? K.db.g : null; G.run = (G.run || 0) + 1;
+  Object.assign(G, { on: true, step: cur ? cur.step : 0, phase: cur ? cur.phase : 'intro', named: cur ? Object.assign({}, cur.named) : {}, miss: cur ? cur.miss : 0, tips: cur ? cur.tips : 0, cap: 0, sel: null, book: null, act: 0, fill: [], seen: {}, read: {}, tip: 0, msg: null, last: '', said: [], busy: false, dq: null, got: 0 });
+  if (G.phase === 'bell') G.phase = 'q'; if (G.phase === 'q' && G.step === 2) G.said = LIVE.slice();
+  K.shut(); shell(); show('gB'); PD.ctx = null; mode(); draw(); lampTo(500, 300, true); ambient();
+  if (G.phase === 'intro') intro(0); else if (G.phase === 'night') night(0); else if (G.phase === 'dark') dark();
 }
-function intro() {
-  K.open('bintro', `<div class="bin"><svg viewBox="0 170 1000 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BA.room(2)}</svg><h2>${BS.title}</h2>${BS.intro.map(p => `<p>${p}</p>`).join('')}<ol class="how">${BS.how.map(p => `<li>${p}</li>`).join('')}</ol><p class="fn">${tierNote()}</p><div class="foot"><button class="btn big" data-act="close" data-k="go">향을 피운다</button></div></div>`, { cls: 'dark' });
-}
-const tierNote = () => ({ 1: '입문: 도깨비 여섯. 저마다 제 물건을 들었고, 이름마다 외우는 문장이 붙어 있습니다.', 2: '쉬움: 도깨비 아홉. 물건은 들고 있지만 외우는 문장은 없습니다.', 3: '보통: 도깨비 아홉. 이미 익힌 학설은 물건을 보자기로 덮었고, 오늘 안 온 이름 셋이 명부에 섞여 있습니다. 귀띔 세 번.', 4: '어려움: 도깨비 열하나, 명부의 이름 열다섯. 익힌 학설은 물건을 덮었고, 원문에 뜻이 붙지 않고, 귀띔이 없습니다.' })[G.tier];
-
+// ---------- 틀 ----------
 function shell() {
-  $('#gB').innerHTML = `<div class="bw"><header class="bar bh"><button class="mini" data-act="home" data-k="home">←<span class="w9"> 셋 고르기</span></button><b>글도깨비의 밤</b><span class="tn">${K.TIER[G.tier].name}</span><span class="sp"></span><button class="mini" data-act="b:hats" data-k="hats">차림 보는 법</button><button class="mini" data-act="b:intro" data-k="intro">이야기</button><button class="mini" data-act="b:again" data-k="again">처음부터</button><button class="mini snd" data-act="sound" data-k="sound">${K.db.sound ? '소리 켬' : '소리 끔'}</button></header>
-  <div class="bl"><nav id="bTabs"></nav><div id="bScene"></div><div id="bReg"></div></div><div class="br"><div id="bNote"></div><div id="bText"></div></div></div>`;
+  $('#gB').innerHTML = `<div class="bw"><header class="bar bh"><button class="mini" data-act="home" data-k="home">←<span class="w9"> 셋 고르기</span></button><b>글도깨비의 밤</b><span class="tn">${C.no} 「${C.title}」</span><span class="sp"></span><button class="mini" data-act="b:again" data-k="again">처음부터</button><button class="mini snd" data-act="sound" data-k="sound">${K.db.sound ? '소리 켬' : '소리 끔'}</button></header>
+  <div id="bScene">${BA.room()}<div class="blb lbL">${rb('左腎', '좌신')}</div><div class="blb lbR">${rb('右腎', '우신')}</div><div class="blb lbS">${rb('心包絡', '심포락')}</div>${ALL.map(k => `<button class="spr s-${k}" data-act="b:see" data-id="${k}" data-k="s-${k}" style="${BA.pos(k)}" aria-label="${C.see[k].look}"><span class="bod"></span><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span><span class="nt" hidden></span></button>`).join('')}<div class="pot" hidden>${BA.potSvg()}</div><div class="bub" hidden></div><div class="tint"></div><div class="lamp"><i></i></div><div class="qs"><b>${C.ask}</b><span>${bold(C.rule)}</span></div></div>
+  <div id="bAsk"></div><div id="bSide"><section id="bSee"></section><section id="bBook"></section></div></div>`;
+  const sc = $('#bScene'); sc.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !['q', 'ok'].includes(G.phase)) return; const r = sc.getBoundingClientRect(); lampTo((e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.height * 550); }); bodies();
 }
-function draw() { tabs(); scene(); text(); note(); reg(); PD.sync(); }
-function tabs() { $('#bTabs').innerHTML = [1, 2, 3].map(i => `<button class="tab${G.scene === i ? ' on' : ''}" data-act="b:tab" data-i="${i}" data-k="tab${i}"><i class="inc n${i}"></i><span><b>${BS.scene[i].tab}</b><small>${BS.scene[i].sub}</small></span></button>`).join(''); }
-const label = f => G.done[f] ? DATA.who[f] : G.as[f] ? DATA.who[G.as[f]] : null;
-function person(f, x, y, s, arm, sc) {
-  const w = label(f), n = GB.NAME[f], turned = sc === 3 && T().turn && n.sur === '李', ob = T().obj || G.done[f] || G.bare[f], c = cl(f);
-  const extra = (f === 'yi' && sc === 2 ? `<path d="M12 52L${((566 - x) / s + 50).toFixed(0)} ${((206 - y) / s + 150).toFixed(0)}" stroke="#e05a4a" stroke-width="4" fill="none"/>` : '') + (f === 'seo' && sc === 2 ? '<g transform="translate(74 118)"><path d="M0 0h52v14H0zM6 16h52v14H6zM12 32h52v14H12z" fill="#f4ecd8" stroke="#5e4a30" stroke-width="2"/></g>' : '');
-  const obj = ob ? `<g transform="translate(60 96)"><circle cx="26" cy="26" r="27" fill="#fffaf0" stroke="#5e4a30" stroke-width="2"/><g transform="translate(6 6) scale(.83)">${IC[c.ic]}</g></g>` : (sc === 1 ? '<path d="M66 118c-6-10 2-20 14-18 4-9 20-7 20 3 12 2 12 18 2 22-6 9-30 8-36-7z" fill="#6f5a8c" stroke="#2f2440" stroke-width="2"/><path d="M76 104c4 5 14 5 20 0" stroke="#2f2440" stroke-width="2" fill="none"/>' : '');
-  const bk = sc === 3 && T().burnt[f] ? `<g transform="translate(-34 112) rotate(-8)"><path d="M0 0h46v32l-8-4-6 6-10-5-9 5-13-4z" fill="#38628a" stroke="#0f2233" stroke-width="2"/><path d="M9 4h26v20H9z" fill="#fbf4e0"/><path d="M0 26l13 4 9-5 10 5 6-6 8 4v6H0z" fill="#1a1310"/></g>` : '';
-  const tag = w ? `<g transform="translate(50 160)"><rect x="-47" y="-15" width="94" height="36" rx="7" fill="${G.done[f] ? '#b7322a' : '#f4ecd8'}" stroke="#1a1310" stroke-width="2"/><text y="4" text-anchor="middle" class="zh t" style="fill:${G.done[f] ? '#fff' : '#241c17'}">${w.han}</text><text y="17" text-anchor="middle" class="ko t" style="fill:${G.done[f] ? '#fff' : '#5a4c3c'}">${w.ko}</text></g>` : '<g transform="translate(50 160)"><rect x="-15" y="-12" width="30" height="25" rx="8" fill="#f4ecd8" stroke="#1a1310" stroke-width="2"/><text y="7" text-anchor="middle" class="zh t" style="fill:#8a1f18">?</text></g>';
-  const bub = sc === 1 ? '<g transform="translate(76 -8)"><path d="M0 0h40a9 9 0 019 9v9a9 9 0 01-9 9H16l-9 9V27H0a9 9 0 01-9-9V9A9 9 0 010 0z" fill="#fffaf0" stroke="#1a1310" stroke-width="2"/><g fill="#1a1310"><circle cx="8" cy="14" r="3"/><circle cx="20" cy="14" r="3"/><circle cx="32" cy="14" r="3"/></g></g>' : turned ? '<g transform="translate(88 6)"><path d="M0 0l10-24M12 6l22-14M14 20l24 0" stroke="#ffd36a" stroke-width="5" stroke-linecap="round"/></g>' : '';
-  return `<g class="who2${G.sel === f ? ' sel' : ''}" data-act="b:face" data-f="${f}" data-pad="1" data-k="s-${f}" tabindex="0" role="button" aria-label="${BA.FACE[G.fc[f]].n} 도깨비" transform="translate(${x - 50 * s} ${y - 150 * s}) scale(${s})"><ellipse cx="50" cy="150" rx="46" ry="9" fill="#000" opacity=".35"/><ellipse class="halo" cx="50" cy="84" rx="62" ry="80"/>${extra}${BA.gob(G.fc[f], n.hat, { arm: f === 'yi' && sc === 2 ? 'up' : arm, turn: turned })}${obj}${bk}${tag}${bub}</g>`;
+const spr = k => $(`#bScene .s-${k}`);
+function bodies() { ALL.forEach(k => { spr(k).querySelector('.bod').innerHTML = k === 'bed' ? BA.bed() : BA.body(k, awake() && k !== 'bed'); }); tags(); }
+function tags() { LIVE.forEach(k => { const e = spr(k).querySelector('.nt'); e.innerHTML = G.named[k] ? nm(k) : ''; e.hidden = !G.named[k]; }); }
+// 때: q 새벽(등잔) · day 아침 · night 그날 밤 · dark 불 끔
+function mode() { const m = G.phase === 'night' ? 'night' : G.phase === 'dark' ? 'dark' : awake() ? 'day' : 'dim'; $('#gB').dataset.m = m; $('#gB').dataset.p = G.phase; $('#gB').classList.toggle('up', awake() && G.phase !== 'night' && G.phase !== 'dark'); }
+// ---------- 등잔 불빛: 손이 가는 곳을 따라간다 ----------
+const L = { x: 500, y: 300, tx: 500, ty: 300, raf: 0 };
+function lampTo(x, y, now) { L.tx = x; L.ty = y; if (now || JU.fast || JU.calm) { L.x = x; L.y = y; return lampSet(); } if (!L.raf) L.raf = requestAnimationFrame(lampRun); }
+function lampSet() { const e = $('#bScene .lamp'); if (e) e.style.transform = `translate(${(L.x / 10 - 50).toFixed(2)}%,${(L.y / 5.5 - 50).toFixed(2)}%)`; }
+function lampRun() { L.raf = 0; L.x += (L.tx - L.x) * .16; L.y += (L.ty - L.y) * .16; lampSet(); if (Math.abs(L.tx - L.x) + Math.abs(L.ty - L.y) > .6) L.raf = requestAnimationFrame(lampRun); }
+const midOf = k => { if (k === 'heart') return [500, 160]; const [x, y, w] = BA.AT[k], h = k === 'bed' ? 110 : k === 'ubak' ? 190 : 130; return [x + (k === 'gyu' ? 40 : 0), y - h * .55 + w * 0]; };
+const lampOn = (k, now) => { const m = midOf(k); lampTo(m[0], m[1], now); };
+// ---------- 밤의 소리: 코 고는 소리와 귀뚜라미 ----------
+function ambient() { clearInterval(G.amb); if (JU.fast) return; let i = 0; G.amb = setInterval(() => { if (K.now !== 'gB' || document.hidden || awake() || ['night', 'dark', 'end'].includes(G.phase)) return; i++; if (i % 2) JU.play('snore', { g: .05 }); JU.play('cricket', { at: .9 }); if (i % 3 === 0) JU.play('cricket', { at: 1.5 }); }, 3100); }
+
+// ---------- 그리기 ----------
+function draw() { side(); ask(); marks(); PD.sync(); }
+function marks() {
+  const t = todo().at || []; ALL.forEach(k => { const e = spr(k); e.classList.toggle('sel', G.sel === k); e.classList.toggle('beat', t.includes('s-' + k)); });
+  $('#bScene').classList.toggle('cap', !!G.lines);
 }
-function scene() {
-  const sc = G.scene, ps = T().cast.map(f => { const q = sc === 2 ? BA.RUN[f] : G.pos[sc][f]; return { f, x: q[0], y: q[1], s: q[2] , a: q[3] }; }).sort((a, b) => a.y - b.y);
-  $('#bScene').innerHTML = `<svg viewBox="0 0 1000 642" class="sc${sc}">${BA.room(sc)}${sc === 2 && T().cast.includes('hwal') ? '<path d="M250 298L750 304" stroke="#1a1310" stroke-width="15"/><path d="M250 297L750 303" stroke="#d9a45c" stroke-width="10"/>' : ''}${ps.map(p => person(p.f, p.x, p.y, p.s, p.a, sc)).join('')}</svg>`;
+// 지금 할 일: 언제나 한 줄. at 은 두근거리게 할 것
+function todo() {
+  if (G.msg) return G.msg; const s = G.step;
+  if (G.phase === 'ok') return { t: q().ok, ok: true };
+  if (s === 0) {
+    if (!G.seen.jo) return { t: '두 항아리 사이에 *쪼그려 자는 도깨비*를 눌러 보세요.', at: ['s-jo'] };
+    if (!G.book) return { t: '이 도깨비는 「*사이*」에서 잡니다. 아래 책을 펴서, 命門이 「*사이*」에 있다고 적은 책을 찾으세요.', at: BK.map(b => 'bk-' + b) };
+    if (G.book !== 'jo') return { t: `이 책은 命門이 「*${C.books[G.book].word}*」라고 했습니다. 다른 책을 펴 보세요.`.replace('신*」라고', '신*」이라고').replace('락*」라고', '락*」이라고'), at: BK.filter(b => !G.read[b]).map(b => 'bk-' + b) };
+    return { t: '「*사이*」라고 적혀 있습니다. 같은 책을 *한 번 더* 눌러 빈칸에 넣으세요.', at: ['bk-jo'] };
+  }
+  if (s === 1) { const un = q().slot.filter((x, i) => !G.fill[i] && !G.seen[x.of]); return { t: '이번에는 둘입니다. 도깨비가 *자는 자리*를 보고, 그 자리를 命門이라 적은 책을 넣으세요.', at: un.map(x => 's-' + x.of) }; }
+  return { t: '한 도깨비만 *제자리가 아닌 데서* 잤습니다. 넷의 말과 책을 견주어 문장을 채우세요.', at: [] };
 }
-function text() {
-  const sc = G.scene, s = BS.scene[sc], ls = sc === 3 ? GB.LINES[G.tier] : [];
-  $('#bText').innerHTML = G.phase === 'who' ? `<p class="nar who3">${BS.who}</p>` : `<p class="nar">${HN.annot(s.nar)}</p>${ls.map(l => `<p class="ls">${l.by ? `<button class="spk" data-act="b:face" data-f="${l.by}" data-k="l-${l.by}" aria-label="말한 도깨비">${BA.port(G.fc[l.by], GB.NAME[l.by].hat)}</button>` : '<span class="spk nn">※</span>'}<span>${l.by ? '「' : ''}${HN.annot(l.t)}${l.by ? '」' : ''}</span></p>`).join('')}`;
-  $('#bText').scrollTop = 0;
+function senHtml() {
+  const s = q(); let out = '';
+  s.text.split(/(\{\w+\}|\[\d\]\S*)/).forEach(p => {
+    let m; if ((m = p.match(/^\{(\w+)\}$/))) out += `<span class="bfc">${BA.port(m[1], awake())}</span>`;
+    else if ((m = p.match(/^\[(\d)\](\S*)$/))) { const i = +m[1], v = G.fill[i], done = G.phase === 'ok' || (v && s.slot[i].of); out += `<span class="nb"><button class="slot${v ? ' on' : ''}${done ? ' done' : ''}${!v && i === G.act && G.phase === 'q' ? ' now' : ''}" data-act="b:slot" data-i="${i}" data-k="slot${i}"${done ? ' disabled' : ''}>${v ? (s.slot[i].name ? nm(v) : esc(C.place[v])) : '<b>?</b>'}</button>${esc(m[2])}</span>`; }
+    else out += HN.annot(p);
+  });
+  return out;
 }
-function lines(f, o = {}) {
-  const c = cl(f), n = GB.NAME[f], h = GB.HAT[n.hat], full = T().mean || G.done[f], out = [];
-  out.push(['말', BS.say[f].map(i => `<div class="q">${cells(c.lines[i].c)}</div>${full ? `<div class="mn">${HN.annot(c.lines[i].mean)}</div>` : ''}`).join('')]);
-  if (G.seen[2]) out.push(['불', HN.annot(GB.PLACE[f][1])]);
-  if (G.seen[3]) { const a = []; if (T().turn) a.push(n.sur === '李' ? `「${rb('李', '이')} 선생!」에 돌아보았습니다.` : ''); if (T().burnt[f]) a.push(`곁에 탄 책: <span class="bkp">${pat(T().burnt[f])}</span>`); const t = a.filter(Boolean).join(' '); if (t) out.push(['새벽', t]); }
-  if (T().obj || G.done[f] || G.bare[f]) out.push(['물건', `<span class="ob">${icon(c.ic)} ${esc(c.tag)}</span>`]);
-  if (!o.bare) out.push(['차림', `<b>${h.n}</b> · ${h.s}`]);
-  return out.map(([k, v]) => `<div class="nl"><i>${k}</i><div>${v}</div></div>`).join('');
+const PLK = Object.keys(C.place);
+function ask() {
+  const el = $('#bAsk');
+  if (G.lines) { const c = G.lines[G.cap]; el.className = 'cap'; el.innerHTML = `<p class="big2">${bold(c.t)}</p>${c.orig || ''}<div class="capf"><span class="dots">${G.lines.map((x, i) => `<i class="${i <= G.cap ? 'on' : ''}"></i>`).join('')}</span><button class="btn big" data-act="b:cap" data-k="next">${G.cap < G.lines.length - 1 ? '다음' : G.lines.last || '다음'}</button></div>`; return; }
+  if (G.phase === 'dark') return darkAsk(el);
+  const t = todo(), s = q(), ok = G.phase === 'ok'; el.className = 's' + G.step + (ok ? ' ok' : '');
+  el.innerHTML = `<div class="todo${t.ok ? ' yes' : t.no ? ' no' : ''}"><b>${t.ok ? '맞음' : t.no ? '다시' : G.phase === 'bell' ? '아침' : '할 일'}</b><span>${bold(t.t)}</span>${ok ? `<button class="btn big" data-act="b:next" data-k="next">${G.step < 2 ? '다음 문장' : '그날 밤 보기'}</button>` : s.hint && G.phase === 'q' ? `<button class="mini lt" data-act="b:hint" data-k="hint">귀띔</button>` : ''}</div>
+  <div class="sen"><span class="sno">${G.step + 1}<small>/3</small></span><p>${senHtml()}</p></div>
+  <div class="bks">${BK.map(bookBtn).join('')}</div>${s.slot.some(x => x.place) ? `<div class="pls">${PLK.map(p => `<button class="bpl${G.fill.includes(p) ? ' used' : ''}" data-act="b:place" data-p="${p}" data-k="pl-${p}"${ok ? ' disabled' : ''}>${C.place[p]}</button>`).join('')}</div>` : ''}`;
+  $$('#bAsk .slot').forEach(e => { const i = +e.dataset.i; if (G.pop === i) { G.pop = null; JU.slam(e, { from: 1.7, rot: .001, rot0: -8, ms: 260 }); } });
 }
-function note() {
-  const f = G.sel; if (!f) { $('#bNote').innerHTML = `<div class="nt0"><b>수첩</b><p>그림 속 도깨비를 누르면 여기에 한 말과 뛰어간 곳, 차림새가 모입니다.</p><p>${tierNote()}</p></div>`; return; }
-  const w = label(f), F = BA.FACE[G.fc[f]];
-  $('#bNote').innerHTML = `<div class="nth">${BA.port(G.fc[f], GB.NAME[f].hat, { cls: 'big' })}<div><b>${F.n} 도깨비</b>${G.done[f] ? `<span class="ok">${nm(f)}<em>확인</em></span>` : `<button class="btn nmb${w ? ' has' : ''}" data-act="b:pick" data-k="pick">${w ? `${rb(w.han, w.ko)}<small>고치기</small>` : '이 도깨비는 누구?'}</button>`}${!G.done[f] && G.peek > 0 ? `<button class="hintb" data-act="b:peek" data-k="peek">귀띔${G.peek < 9 ? ` ${G.peek}` : ''}</button>` : ''}</div></div>${G.tip && G.tipf === f ? `<div class="tip2">${G.tip}</div>` : ''}<div class="nls">${lines(f)}</div>`;
-  $('#bNote').scrollTop = 0;
+function bookBtn(b) {
+  const B = C.books[b], c = by(B.ids[0]), open = G.book === b, done = G.named[b], t = todo().at || [], d = G.phase === 'dark', can = G.phase === 'q' && !(q().slot[0].of && done);
+  return `<button class="bbk${open && !d ? ' open' : ''}${done && !d ? ' done' : ''}${t.includes('bk-' + b) ? ' beat' : ''}" data-act="b:book" data-id="${b}" data-k="bk-${b}" style="--c:${B.col}"><span class="bkn">${nm(b)}</span><span class="bkt">${b === 'nan' ? '지은이 모름' : rb(c.book, c.bko)}</span><em>${d ? '이 이름' : open && can ? '빈칸에 넣기' : open ? '펼쳐 둠' : G.read[b] ? '다시 펴기' : '펴 보기'}</em></button>`;
 }
-function reg() {
-  const n = Object.keys(G.done).length, all = T().cast.length;
-  $('#bReg').innerHTML = `<div class="rgh"><b>명부</b><span>${n} / ${all} 확인${left().length ? ` · 맞은 이름이 ${Math.min(3, left().length)}개가 되면 도장이 찍힙니다` : ''}</span></div><div class="rg">${G.order.map(f => { const w = label(f); return `<button class="rf${G.done[f] ? ' done' : ''}${G.sel === f ? ' sel' : ''}" data-act="b:face" data-f="${f}" data-k="r-${f}">${BA.port(G.fc[f], GB.NAME[f].hat)}<span>${w ? rb(w.han, w.ko) : '모름'}</span></button>`; }).join('')}</div>`;
+// 오른쪽: 그림에서 본 것 · 펼친 책. 휴대폰에서는 마지막에 누른 것 하나만 보인다
+function side() {
+  const se = $('#bSee'), bo = $('#bBook'), sd = $('#bSide'); sd.className = (G.last === 'book' ? 'lb2' : 'ls2') + (G.step === 2 ? ' s2s' : '');
+  if (G.step === 2 && G.said.length) {
+    se.innerHTML = `<h3>넷의 말</h3><div class="says">${G.said.concat(G.said.length === 4 ? ['bed'] : []).map(k => `<button class="say${G.sel === k ? ' on' : ''}" data-act="b:see" data-id="${k}" data-k="v-${k}"><span class="bfc">${k === 'bed' ? BA.bed() : BA.port(k, true)}</span><span>${G.named[k] ? `<b>${nm(k)}</b>` : `<b class="un">${k === 'bed' ? '빈 잠자리' : '이름 모름'}</b>`}<q class="${k === 'bed' ? 'nq' : ''}">${bold(C.see[k].say)}</q></span></button>`).join('')}</div>`;
+  } else if (!G.sel) se.innerHTML = `<h3>그림에서 본 것</h3><p class="mt">그림 속 도깨비를 누르면 어디서 자는지 여기에 나옵니다.</p><p class="rule">${bold(C.rule)}</p>`;
+  else { const k = G.sel, x = C.see[k]; se.innerHTML = `<h3>그림에서 본 것</h3><div class="seen"><span class="pic${k === 'bed' ? ' wide' : ''}">${k === 'bed' ? BA.bed() : BA.port(k, awake())}</span><div>${k === 'bed' ? '<b class="un">빈 잠자리</b>' : G.named[k] ? `<b class="nmd">${nm(k)}의 도깨비</b>` : '<b class="un">이름 모름</b>'}<p class="bst">${bold(x.see)}</p>${x.zz ? `<q>${bold(x.zz)}</q>` : ''}</div></div>`; }
+  if (!G.book) bo.innerHTML = '<h3>펼친 책</h3><p class="mt">아래의 책을 누르면 命門이 어디라고 적혀 있는지 나옵니다.</p>'.replace('命門', rb('命門', '명문'));
+  else { const b = G.book, B = C.books[b], c = by(B.ids[0]), done = G.named[b]; bo.innerHTML = `<h3>펼친 책</h3><div class="pgh" style="--c:${B.col}"><b>${nm(b)}</b><span>${rb(c.book, c.bko)}</span>${done ? '<em class="okm">맞음</em>' : ''}</div>${B.ids.map((id, i) => page(id, B.mark, i ? by(id) : null)).join('')}${done ? `<div class="bmn"><span class="ob">${icon(c.ic)}</span><span><i>외우는 말</i>${K.say(c)}</span></div>` : ''}`; }
 }
-function face(b) {
-  const f = b.dataset.f; if (G.phase === 'who') return guess(f);
-  G.sel = f; JU.play('wood', { g: .3 }); JU.feel('tap'); $$('#bScene .who2').forEach(e => e.classList.toggle('sel', e.dataset.f === f)); note(); reg(); PD.sync(); if (innerWidth < 900) $('#gB').scrollTop = 0;
+function page(id, mark, more) { const c = by(id); let m = c.line.mean.replace('(내경이 말한) ', '').replace('(두 신 가운데) ', ''); mark.forEach(w => { m = m.replace(w, `*${w}*`); }); return `<div class="bpg" style="--c:${K.CAMP[c.camp].col}">${more ? `<small class="mr">${rb(c.book, c.bko)}</small>` : ''}<div class="or">${K.orig(c)}</div><p>${bold(m)}</p></div>`; }
+
+// ---------- 누르기 ----------
+function see(b) {
+  if (G.busy || !['q', 'ok'].includes(G.phase)) return; const k = b.dataset.id; G.sel = k; G.seen[k] = true; G.last = 'see'; if (G.msg && G.msg.no) G.msg = null;
+  JU.play('wood', { g: .24, f: 620 }); JU.feel('tap'); JU.punch(spr(k).querySelector('.bod'), { s: 1.06, ms: 220 }); lampOn(k); if (awake() && k !== 'bed') bubble(k); draw();
 }
-function tab(b) { const i = +b.dataset.i; G.scene = i; const first = !G.seen[i]; G.seen[i] = true; JU.play(i === 2 ? 'fire' : 'brush', { g: .3 }); JU.feel(i === 2 ? 'drum' : 'brush'); draw(); if (first) save(); const s = $('#bScene svg'); JU.enter(s, { y: 0, s: 1.02, ms: 420 }); }
-function pick() {
-  const f = G.sel; if (!f || G.done[f]) return; const by = {}; Object.keys(G.as).forEach(x => { by[G.as[x]] = x; });
-  const names = T().names.slice().sort((a, b) => DATA.who[a].ko < DATA.who[b].ko ? -1 : 1);
-  K.open('bpick', `<div class="pkh">${BA.port(G.fc[f], GB.NAME[f].hat)}<div><h2>이 도깨비는 누구입니까?</h2><div class="nls">${lines(f)}</div></div></div><div class="pks">${names.map(n => { const w = DATA.who[n], at = by[n], done = G.done[n]; return `<button class="pk${done ? ' off' : ''}${at === f ? ' on' : ''}" data-act="b:set" data-n="${n}" data-k="n-${n}"${done ? ' disabled' : ''}><span class="pn">${rb(w.han, w.ko)}</span><span class="pe">${GB.NAME[n].era}</span><span class="pb">${rb(GB.BOOK[n], GB.BKO[n])}</span>${at ? `<span class="pa">${BA.port(G.fc[at], GB.NAME[at].hat)}</span>` : ''}${T().say && K.by['mm-' + n] ? `<span class="ps">${K.say(K.by['mm-' + n])}</span>` : ''}</button>`; }).join('')}</div><div class="foot">${G.as[f] ? '<button class="btn" data-act="b:clear" data-k="clr">이름 떼기</button>' : ''}<button class="btn" data-act="close" data-k="x">닫기</button></div>`, { cls: 'wide dark' });
+function book(b) {
+  const id = b.dataset.id; if (G.busy) return; if (G.phase === 'dark') return darkPick(id); if (!['q', 'ok'].includes(G.phase)) return;
+  const now = performance.now(), can = G.phase === 'q' && !(q().slot[0].of && G.named[id]);
+  if (G.book === id && can) { if (!JU.fast && now - G.openAt < 380) return; return put('name', id); }      // 두 번 톡톡 누른 것은 넣기로 치지 않는다
+  G.book = id; G.read[id] = true; G.openAt = now; G.last = 'book'; G.msg = null; JU.play('paper', { g: .34 }); JU.play('brush', { g: .12, at: .05 }); JU.feel('brush'); draw(); JU.enter($('#bBook'), { x: 0, y: 10, ms: 200 });
 }
-function set(b) {
-  const f = G.sel, n = b.dataset.n; Object.keys(G.as).forEach(x => { if (G.as[x] === n) delete G.as[x]; }); G.as[f] = n; if (n !== f) G.miss[f] = (G.miss[f] || 0) + 1;
-  K.shut(); JU.play('brush', { g: .5 }); JU.feel('brush'); draw(); save(); check();
+function place(b) { if (G.phase === 'q' && !G.busy) put('place', b.dataset.p); }
+// 빈칸을 누르면 거기를 고른다. 이미 고른 빈칸이면 펼쳐 둔 책을 넣는다
+function slot(b) { const i = +b.dataset.i, s = q().slot[i]; if (G.phase !== 'q' || G.busy) return; if (G.fill[i]) G.fill[i] = null; else if (i === G.act && s.name && G.book && !(s.of && G.named[G.book])) return put('name', G.book); G.act = i; JU.play('paper', { g: .14 }); draw(); }
+function put(kind, v) {
+  const s = q(); let i = s.slot[G.act] && s.slot[G.act][kind] && !G.fill[G.act] ? G.act : s.slot.findIndex((x, j) => x[kind] && !G.fill[j]);
+  if (i < 0) i = s.slot[G.act] && s.slot[G.act][kind] ? G.act : s.slot.findIndex(x => x[kind]);
+  if (s.slot[i].of) return s.slot[i].name === v ? hit(i, v) : miss(i, v);
+  G.fill[i] = v; G.pop = i; G.msg = null; const nx = s.slot.findIndex((x, j) => !G.fill[j]); G.act = nx < 0 ? i : nx; JU.play('brush', { g: .4 }); JU.feel('press'); draw(); if (nx < 0) judge();
 }
-function check() {
-  const L = left(), ok = L.filter(f => G.as[f] === f), need = Math.min(3, L.length); if (ok.length < need) return;
-  const got = ok.slice(0, need); got.forEach(f => { G.done[f] = true; delete G.as[f]; if (G.miss[f]) K.rec('mm-' + f, false); K.rec('mm-' + f, true, G.tier < 3 || !!G.miss[f]); }); save(); draw();
-  JU.play('stamp', { g: .8 }); JU.play('run', { at: .25, notes: [5, 7, 9, 12], gap: .1 }); JU.feel('stamp');
-  setTimeout(() => { K.open('bok', `<h2>${got.length === 1 ? '맞았습니다' : `${got.length === 2 ? '둘' : '셋'}이 맞았습니다`}</h2><p class="fn">도장이 찍힌 도깨비는 명패를 되찾았습니다. ${left().length ? `남은 도깨비는 ${left().length}입니다.` : ''}</p><div class="grid2 g3s">${got.map(f => `<div class="gots">${BA.port(G.fc[f], GB.NAME[f].hat)}${K.sheet('mm-' + f, { cls: 'sm' })}</div>`).join('')}</div><div class="foot"><button class="btn big" data-act="b:next" data-k="ok">${left().length ? '계속 찾기' : '하나 더 남았습니다'}</button></div>`, { close: next, cls: 'wide' }); $$('#ovBody .gots').forEach((e, i) => JU.slam(e, { from: 1.25, rot: .001, rot0: .001, ms: 300, delay: i * 130 })); }, JU.fast ? 0 : 420);
+// 맞음: 도깨비에게 이름표가 붙는다
+function hit(i, v) {
+  const s = q(), g = s.slot[i].of; G.fill[i] = v; G.pop = i; G.named[g] = true; G.msg = null; const nx = s.slot.findIndex((x, j) => !G.fill[j]); G.act = nx; K.rec('mm-' + g, true, true);
+  if (nx < 0) G.phase = 'ok'; save(); mode(); tags(); draw(); stampOn(g); if (nx < 0) JU.play('run', { notes: [5, 7, 9, 12], gap: .09, at: .22, g: .16 });
 }
-function next() { K.shut(); if (!left().length) ask(); }
-function ask() { G.phase = 'who'; G.scene = 2; G.sel = null; draw(); $('#gB').scrollTop = 0; JU.play('gong', { g: .35 }); }
-function guess(f) {
-  if (f !== 'son') { G.whoNo = (G.whoNo || 0) + 1; JU.play('thud', { g: .4 }); JU.feel('deny'); $('#bText').innerHTML = `<p class="nar who3">${BS.whoNo}</p>`; return; }
-  JU.play('run', { notes: [5, 7, 9, 10, 12, 14], gap: .1 }); JU.feel('good'); G.phase = 'end'; K.db.b.done = K.db.b.done || {}; K.db.b.done[G.tier] = true; const miss = Object.values(G.miss).reduce((a, b) => a + b, 0), n = T().cast.length; save(); draw();
-  const nx = miss <= n / 3 && G.tier < 4 ? G.tier + 1 : G.tier, cast = T().cast;
-  K.open('bend', `<h2>날이 샙니다</h2>${BS.end.map(p => `<p>${HN.annot(p)}</p>`).join('')}<h3>오늘 밝힌 것: 명문은 어디인가</h3><div class="spots">${BS.spot.map(([s, a]) => { const v = a.filter(f => cast.includes(f)); return v.length ? `<div><b>${s}</b>${v.map(f => `<span>${BA.port(G.fc[f], GB.NAME[f].hat)}${nm(f)}<small>${esc(BS.at[f] || cl(f).key.m)}</small></span>`).join('')}</div>` : ''; }).join('')}</div><p class="fn">잘못 적은 이름 ${miss}번</p><div class="foot"><button class="btn big" data-act="b:new" data-tier="${nx}" data-k="nx">「${K.TIER[nx].name}」으로 ${nx === G.tier ? '한 번 더' : '한 밤 더'}</button><button class="btn" data-act="home" data-k="home">셋 고르기</button></div>`, { close: null, cls: 'wide' });
+function stampOn(g) {
+  const e = spr(g).querySelector('.nt'), m = JU.mid(e); JU.play('stamp', { g: .8 }); JU.feel('stamp', { on: e }); JU.slam(e, { from: 2.4, ms: 300 }); JU.ring(m.x, m.y, { color: '#ffd36a', r: 110 }); JU.burst(m.x, m.y, { n: 18, colors: ['#ffd36a', '#c8372d', '#fff3cf'], speed: 300, life: 620, size: 4 }); lampOn(g === 'nan' && G.phase === 'dark' ? 'bed' : g);
 }
-function hats() { K.open('bhat', `<h2>차림새로 때를 안다</h2><div class="hatg">${Object.keys(GB.HAT).map(h => `<div>${BA.port(6, h)}<b>${GB.HAT[h].n}</b><span>${GB.HAT[h].s}</span></div>`).join('')}</div><p class="fn">명부에는 이름마다 때와 책이 적혀 있습니다. 도깨비의 생김새와 별명은 판마다 바뀝니다.</p><div class="foot"><button class="btn big" data-act="close" data-k="ok">알겠습니다</button></div>`, { cls: 'dark' }); }
-function peek() {
-  const f = G.sel; if (!f || G.done[f] || !G.peek) return; if (G.peek < 9) G.peek--; const t = T(), done = new Set(Object.keys(G.done));
-  const cand = t.names.filter(n => !done.has(n) && GB.NAME[n].hat === GB.NAME[f].hat && (!t.turn || !G.seen[3] || (GB.NAME[f].sur === '李') === (GB.NAME[n].sur === '李')) && (!t.burnt[f] || !G.seen[3] || GB.fit(t.burnt[f], n)));
-  G.tipf = f; G.tip = `차림새${t.turn && G.seen[3] ? '와 새벽에 본 것' : ''}만 보면 ${cand.length === 1 ? '하나뿐입니다' : `${cand.length}명 가운데 하나입니다`}: ${cand.map(nm).join(', ')}`; JU.play('bell'); save(); note(); PD.sync();
+const iran = w => /[신락]$/.test(w) ? '이라고' : '라고';
+function miss(i, v) {
+  const g = q().slot[i].of, w = C.books[v].word; G.miss++; G.msg = { no: true, t: `${who(v).han}의 책에는 命門이 「*${w}*」${iran(w)} 적혀 있습니다. 이 도깨비는 「*${C.see[g].spot}*」에서 잡니다.`, at: ['s-' + g] };
+  JU.play('thud', { g: .45 }); JU.feel('deny'); save(); draw(); const e = $(`#bAsk [data-i="${i}"]`); JU.shake(e, { power: 7 });
 }
-Object.assign(K.act, { 'b:face': face, 'b:tab': tab, 'b:pick': pick, 'b:set': set, 'b:clear': () => { delete G.as[G.sel]; K.shut(); draw(); save(); }, 'b:next': next, 'b:intro': intro, 'b:hats': hats, 'b:peek': peek, 'b:again': () => start(G.tier, true), 'b:new': b => start(+b.dataset.tier, true) });
-document.addEventListener('keydown', e => { if ($('#gB').hidden || !$('#ov').hidden) return; if ('123'.includes(e.key)) tab({ dataset: { i: e.key } }); else if (e.key === 'Enter') { const g = document.activeElement; if (g && g.dataset && g.dataset.f) face(g); else if (G.sel && G.phase === 'solve') pick(); } });
-K.B = { start, G, pad: { ctx: () => 'b' + G.phase + G.scene, pick: ls => ls.find(e => e.dataset.k === 'pick') || ls.find(e => (e.dataset.k || '').startsWith('s-')), zone: el => el.closest('#bScene') ? 'sc' : el.closest('#bNote') ? 'note' : el.closest('#bReg') ? 'reg' : el.closest('#bTabs') ? 'tab' : el.closest('.bh') ? 'top' : 'tx', back: () => G.sel && G.phase === 'solve' ? () => { G.sel = null; draw(); } : null, on: { x: () => G.sel && G.phase === 'solve' && pick(), y: () => peek(), l: () => tab({ dataset: { i: Math.max(1, G.scene - 1) } }), r: () => tab({ dataset: { i: Math.min(3, G.scene + 1) } }) } } };
+function judge() {
+  const s = q(), bad = s.slot.map((x, i) => (x.name || x.place) === G.fill[i] ? -1 : i).filter(i => i >= 0);
+  if (!bad.length) { G.phase = 'ok'; G.named.nan = true; G.sel = 'nan'; K.rec('mm-nan', true, true); save(); mode(); tags(); draw(); stampOn('nan'); bubble('nan', C.caught); JU.play('gong', { g: .3, at: .1 }); JU.play('run', { notes: [5, 7, 9, 12, 14], gap: .09, at: .3, g: .16 }); return; }
+  G.miss++; const n = G.fill[0], right = n === 'nan', t = !right ? `${who(n).han}의 도깨비는 제 책에 적힌 자리에서 잤습니다. 책과 *자리가 어긋난* 도깨비를 찾아보세요.` : G.fill[1] === 'L' && G.fill[2] === 'R' ? '거꾸로입니다. 難經을 펴서 어느 쪽이 命門인지 다시 보세요.' : bad.includes(1) ? '제자리가 아닙니다. 難經을 펴서 命門이 *어느 쪽*인지 보세요.' : '그 도깨비가 *기대어 있던 데*를 그림에서 다시 보세요.';
+  bad.forEach(i => { G.fill[i] = null; }); G.act = bad[0]; G.msg = { no: true, t, at: right ? [] : ['s-nan'] }; JU.play('thud', { g: .45 }); JU.feel('deny'); save(); draw(); bad.forEach(i => JU.shake($(`#bAsk [data-i="${i}"]`), { power: 7 }));
+}
+function hint() {
+  const s = q(); if (!s.hint || G.phase !== 'q') return; const i = s.slot.findIndex((x, j) => !G.fill[j]), x = s.slot[i], h = s.hint[Math.min(G.tip, 2)]; G.tip++; G.tips++; JU.play('bell'); JU.feel('tap');
+  const g = x.of || 'nan', at = h.at === 'of' ? ['s-' + g] : h.at === 'book' ? ['bk-' + g] : h.at === 'bed' ? ['s-bed'] : [];
+  if (h.at === 'put') { G.tip = 0; if (x.of) hit(i, x.name); else { s.slot.forEach((y, j) => { G.fill[j] = y.name || y.place; }); judge(); } return; }
+  G.msg = { t: h.t, at }; draw(); if (at[0] && at[0].startsWith('s-')) lampOn(at[0].slice(2));
+}
+function next() {
+  if (G.phase !== 'ok' || G.busy) return; JU.play('wood'); JU.feel('press');
+  if (G.step === 2) { G.phase = 'night'; save(); return night(0); }
+  G.step++; Object.assign(G, { phase: 'q', fill: [], act: 0, tip: 0, msg: null, sel: null, book: null, last: '', read: {} }); if (G.step === 2) return bell(); save(); draw(); JU.enter($('#bAsk .sen'), { y: 14, ms: 260 });
+}
+// ---------- 이어지는 장면(처음 이야기 · 그날 밤): 문장 자리에 큰 글, 「다음」으로 넘긴다 ----------
+function lines(ls, last, each, end) { G.lines = ls; ls.last = last; G.cap = 0; G.each = each; G.fin = end; line(); }
+function line() { const c = G.lines[G.cap]; if (G.each) G.each(c, G.cap); draw(); JU.enter($('#bAsk .big2'), { y: 10, ms: 260 }); }
+function cap() { if (!G.lines) return; JU.play('paper', { g: .22 }); JU.feel('press'); if (G.cap < G.lines.length - 1) { G.cap++; line(); return; } const f = G.fin; G.lines = null; f(); }
+function intro() { lines(C.intro, '시작', c => { lampOn(c.at); if (c.at === 'bed') JU.play('drum', { g: .22, f: 82 }); }, () => { G.phase = 'q'; mode(); save(); draw(); }); }
+// 종: 넷이 깨어 차례로 말한다
+async function bell() {
+  const run = G.run; G.phase = 'bell'; G.busy = true; G.said = []; G.msg = { t: C.bell }; mode(); bodies(); draw(); lampTo(500, 260); JU.play('gong', { g: .45 }); JU.feel('gong'); JU.flash('#fff3cf', { a: .3, ms: 420 }); LIVE.forEach((k, i) => JU.squash(spr(k).querySelector('.bod'), { k: .16, ms: 380 + i * 60 }));
+  await W(1100); for (const k of ['ubak', 'jo', 'gyu', 'nan']) { if (G.run !== run) return; G.said.push(k); side(); bubble(k, true); JU.play('pluck', { f: JU.note(3 + G.said.length), g: .16 }); JU.enter($('#bSee .say:last-child'), { x: 16, y: 0 }); await W(1500); }
+  if (G.run !== run) return; bubble(null); G.phase = 'q'; G.busy = false; G.msg = null; save(); mode(); draw(); JU.enter($('#bAsk .sen'), { y: 14, ms: 260 });
+}
+// 말풍선: 도깨비 곁에 한마디
+const BUB = { gyu: [31, 4, 'r'], ubak: [66, 40, 'l'], jo: [51, 4, 'd'], nan: [1.5, 35, 'b'] };
+function bubble(k, t0) { const e = $('#bScene .bub'); if (!k || k === 'bed') { e.hidden = true; return; } const [x, y, t] = BUB[k]; e.hidden = false; e.className = 'bub q' + t; e.style.cssText = t === 'r' ? `right:${100 - x}%;top:${y}%` : t === 'b' ? `left:${x}%;bottom:${y}%;max-width:23%` : t === 'd' ? `left:${x}%;bottom:${y}%` : `left:${x}%;top:${y}%`; e.innerHTML = bold(typeof t0 === 'string' ? t0 : C.see[k].say); JU.enter(e, { y: 8, s: .8, ms: 180 }); clearTimeout(G.bt); G.bt = setTimeout(() => { e.hidden = true; }, 4200); }
+
+// ---------- 그날 밤 ----------
+const setAt = (k, at) => { spr(k).style.cssText = BA.pos(k === 'nan' ? 'nan' : k, at); };
+function night() {
+  G.phase = 'night'; mode(); bubble(null); G.sel = null; G.book = null; G.last = ''; const nan = spr('nan'), bod = nan.querySelector('.bod'), bed = spr('bed').querySelector('.bod'), pot = $('#bScene .pot'), low = [856, 520, 158];
+  LIVE.forEach(k => { if (k !== 'nan') spr(k).querySelector('.bod').innerHTML = BA.body(k, false); }); G.nite = true;
+  const ORIG = `<div class="or" style="--c:${K.CAMP.mm.col}">${K.orig(by('mm-nan'))}</div>`, NAME = `<div class="or" style="--c:${K.CAMP.sb.col}">${K.orig(by('sb-nan'))}</div>`, ls = C.night.map(x => Object.assign({}, x, x.do === 'orig' ? { orig: ORIG } : x.do === 'say' ? { orig: NAME } : {}));
+  lines(ls, '등잔을 끈다', c => {
+    const d = c.do;
+    if (d === 'bed') { nan.classList.remove('bare'); nan.style.transition = 'none'; setAt('nan', low); bod.innerHTML = BA.body('nan', false); bed.innerHTML = BA.bed({ dry: true, jar: false }); pot.hidden = false; pot.style.cssText = BA.pos('pot', [619, 512, 38]); lampOn('bed'); JU.play('drum', { g: .2, f: 74 }); JU.play('cricket', { at: .4 }); }
+    if (d === 'bare') { nan.classList.add('bare'); bod.innerHTML = BA.body('nan', true, { bare: true }); JU.play('drift'); JU.feel('swish'); }
+    if (d === 'float') { pot.style.transition = 'left 1.5s cubic-bezier(.45,0,.4,1), top .75s ease-out'; pot.classList.add('fly'); requestAnimationFrame(() => { pot.style.left = '79%'; pot.style.top = '66%'; }); lampTo(720, 430); JU.play('drift'); JU.feel('swish'); }
+    if (d === 'spill') { pot.hidden = true; pot.classList.remove('fly'); bed.innerHTML = BA.bed(); JU.squash(bed, { k: .1 }); lampOn('bed'); JU.play('slurp'); JU.play('thud', { g: .3, at: .9 }); JU.feel('deny'); spr('jo').querySelector('.bod').innerHTML = BA.body('jo', true); }
+    if (d === 'left') { nan.classList.remove('bare'); bod.innerHTML = BA.body('nan', true, { honey: true }); requestAnimationFrame(() => { nan.style.transition = 'left 1.3s cubic-bezier(.4,0,.3,1), top 1.3s'; setAt2(nan, BA.AT.nan); }); lampOn('nan'); JU.play('sneak'); JU.feel('tap'); }
+    if (d === 'orig') { $('#bScene').classList.add('glow'); $('#bScene .lbR').innerHTML = rb('命門', '명문'); lampTo(500, 380); JU.play('gong', { g: .25 }); JU.feel('stamp'); JU.slam($('#bScene .lbR'), { from: 2, rot: .001, rot0: -8, ms: 300 }); }
+    if (d === 'say') { lampOn('nan'); JU.play('pluck', { f: JU.note(4), g: .2 }); JU.play('pluck', { f: JU.note(2), g: .2, at: .16 }); }
+  }, () => { G.phase = 'dark'; save(); dark(); });
+}
+function setAt2(el, at) { const m = BA.pos('nan', at).split(';').map(x => x.split(':')); m.forEach(([k, v]) => { el.style[k] = v; }); }
+
+// ---------- 등잔을 끄고 떠올리기 ----------
+function dark() {
+  G.phase = 'dark'; G.nite = false; $('#bScene').classList.remove('glow'); $('#bScene .lbR').innerHTML = rb('右腎', '우신'); $('#bScene .pot').hidden = true; const nan = spr('nan'); nan.classList.remove('bare'); nan.style.transition = 'none'; setAt('nan', [856, 520, 158]);
+  spr('bed').querySelector('.bod').innerHTML = BA.bed({ dry: true, jar: false }); LIVE.forEach(k => { spr(k).querySelector('.bod').innerHTML = BA.body(k, true); }); mode();
+  const r = K.rng(window.__seed || Math.floor(Math.random() * 1e9)); G.dq = K.shuffle(LIVE.slice(), r); G.dn = {}; G.got = 0; G.dmsg = null; JU.play('whoosh'); JU.feel('swish'); darkNext();
+}
+function darkNext() { G.cur = G.dq[0]; LIVE.forEach(k => { spr(k).classList.toggle('off', !G.dn[k]); }); if (G.cur) { lampTo(...(G.cur === 'nan' ? midOf('bed') : midOf(G.cur))); } draw(); }
+function darkAsk(el) {
+  el.className = 'dk'; const k = G.cur, n = Object.keys(G.dn).length; if (!k) return;
+  el.innerHTML = `<div class="todo${G.dmsg ? (G.dmsg.no ? ' no' : ' yes') : ''}"><b>${G.dmsg ? (G.dmsg.no ? '다시' : '맞음') : `${n + 1} / 4`}</b><span>${bold(G.dmsg ? G.dmsg.t : C.dark.t)}</span></div><div class="sen"><p>「${bold(C.dark.q[k])}」 <button class="slot now" data-act="b:none" data-k="slot0" disabled><b>?</b></button></p></div><div class="bks">${BK.map(bookBtn).join('')}</div>`;
+}
+async function darkPick(id) {
+  if (G.busy || !G.cur) return; const k = G.cur, right = id === k, run = G.run, first = !(G.dbad || {})[k];
+  if (!right) { G.dbad = Object.assign({}, G.dbad, { [k]: 1 }); G.miss++; K.rec('mm-' + k, false); G.dmsg = { no: true, t: `그 이름은 命門이 「*${C.books[id].word}*」${iran(C.books[id].word)} 한 쪽입니다. 다시 골라 보세요.` }; JU.play('thud', { g: .45 }); JU.feel('deny'); draw(); JU.shake($(`#bAsk [data-id="${id}"]`), { power: 6 }); return; }
+  G.busy = true; if (first) { G.got++; K.rec('mm-' + k, true, false); } G.dn[k] = true; G.dq.shift(); G.named[k] = true; tags(); spr(k).classList.remove('off'); const sl = $('#bAsk .slot'); sl.innerHTML = nm(k); sl.className = 'slot on done'; $('#bAsk .todo').className = 'todo yes'; $('#bAsk .todo').innerHTML = `<b>맞음</b><span>${esc(C.see[k].look)}, ${HN.annot(who(k).han)}의 도깨비입니다.</span>`; stampOn(k); JU.slam(sl, { from: 1.7, rot: .001, rot0: -8, ms: 260 }); JU.play('chime', { at: .16, f: JU.note(6 + Object.keys(G.dn).length * 2) });
+  await W(1700); if (G.run !== run) return; G.busy = false; G.dmsg = null; if (G.dq.length) darkNext(); else finish();
+}
+function finish() {
+  G.phase = 'end'; G.cur = null; G.dq = null; K.db.g = { won: (K.db.g && K.db.g.won || 0) + 1 }; K.save(); mode(); lampTo(500, 280); JU.play('run', { notes: [5, 7, 9, 10, 12, 14], gap: .1 }); JU.play('gong', { g: .3 }); JU.feel('win');
+  $('#bAsk').className = 'cap'; $('#bAsk').innerHTML = `<p class="big2">${esc(C.end)}</p><div class="capf"><button class="btn big" data-act="b:sum" data-k="next">밝힌 것 보기</button></div>`; PD.sync(); JU.fast ? sum() : setTimeout(() => { if (G.phase === 'end' && K.now === 'gB') sum(); }, 1500);
+}
+function sum() {
+  if (K.ov.id === 'gend') return; K.open('gend', `<h2>${C.no} 「${C.title}」을 풀었습니다</h2><p class="fn">책을 덮고 떠올린 것 ${G.got} / 4 · 귀띔 ${G.tips}번 · 다시 고른 것 ${G.miss}번</p><div class="grid2 two">${['jo', 'ubak', 'gyu', 'nan'].map(k => K.sheet('mm-' + k, { cls: 'sm' })).join('')}</div><div class="foot"><button class="btn big" data-act="home" data-k="home2">셋 고르기</button><button class="btn" data-act="b:again" data-k="again2">처음부터 다시</button></div>`, { close: () => K.shut(), cls: 'wide' });
+}
+Object.assign(K.act, { 'b:see': see, 'b:book': book, 'b:place': place, 'b:slot': slot, 'b:hint': hint, 'b:next': next, 'b:cap': cap, 'b:again': () => start(true), 'b:sum': sum });
+document.addEventListener('keydown', e => {
+  if (K.now !== 'gB' || !$('#ov').hidden || e.metaKey || e.ctrlKey || e.altKey) return; const press = s => { const b = $(s); if (b && !b.disabled) { b.click(); return true; } };
+  if ('1234'.includes(e.key)) press(`#bAsk [data-k="bk-${BK[e.key - 1]}"]`); else if (e.key === 'h' || e.key === 'H') hint(); else if ((e.key === 'Enter' || e.key === ' ') && (!document.activeElement || document.activeElement === document.body) && press('#bAsk [data-k="next"]')) e.preventDefault();
+});
+K.B = { start: () => start(false), G, state: () => K.db.g || {}, look: el => { const k = el && el.dataset.id; if (k && el.classList.contains('spr')) lampOn(k); },
+  pad: { ctx: () => 'b' + G.phase + G.step + (G.lines ? 'c' + G.cap : G.phase === 'q' && !G.step && G.seen.jo ? 'x' : '') + (G.phase === 'dark' ? G.cur : ''), pick: ls => { const f = k => ls.find(e => e.dataset.k === k); return f('next') || (G.phase === 'q' && !G.step && G.seen.jo && f('bk-ubak')) || (G.phase === 'q' && G.step < 2 && f('s-' + q().slot[Math.max(0, G.act)].of)) || (G.phase === 'q' && f('s-nan')) || f('bk-ubak'); },
+    zone: el => el.closest('#bScene') ? 'sc' : el.closest('#bSide') ? 'side' : el.closest('.bh') ? 'top' : 'ask', back: () => null, on: { x: () => { if (G.phase === 'q' && G.book && !(q().slot[0].of && G.named[G.book])) put('name', G.book); }, y: () => hint() } } };
 })();
