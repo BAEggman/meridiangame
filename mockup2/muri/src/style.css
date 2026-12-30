@@ -1,0 +1,157 @@
+/* 섬의 무리 — 꼴. px 는 build.py 가 창 크기에 맞춰 키운다(../kit/fit.py). 설계 크기 1024 × 640 */
+:root { --sea: #123a4a; --sea2: #1c5468; --sand: #f6ecd6; --ink: #2b2118; --mut: #a8c3cc; --gold: #f2c04d; --red: #e0564a; --green: #5fbf8a; --blue: #58a6e8; --brown: #b5733f; --a: #e8a33d; --b: #7a4a1c; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--sea); color: #f4f1ea; font-family: 'Noto Sans KR', system-ui, sans-serif; font-weight: 500; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: default; }
+.keys button:focus-visible, .padon .padc { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--blue) !important; z-index: 30; }
+button:focus { outline: none; }
+body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; }
+kbd { font: inherit; font-size: 12px; font-weight: 900; background: #0003; border-radius: 5px; padding: 1px 6px; margin-left: 6px; }
+sup { font-size: .68em; line-height: 0; }
+h1, h2, h3, .big, .pill, .btn, .no, .over, .chip b { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-weight: 400; }
+#app { position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 0%, var(--sea2) 0%, var(--sea) 64%); }
+[hidden] { display: none !important; }
+
+/* 첫 화면 */
+#scrTitle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 16px 20px 10px; gap: 8px; overflow: auto; }
+.mast { text-align: center; }
+.mast h1 { margin: 0; font-size: 46px; letter-spacing: 2px; color: var(--gold); text-shadow: 0 3px 0 #6b4a17, 0 8px 18px #0008; }
+.lead { margin: 2px 0 0; color: var(--mut); font-size: 15px; }
+#stages { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; width: min(100%, 640px); }
+.stage { width: 100%; display: grid; grid-template-columns: 58px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 8px 14px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--a) 30%, #18404f), #18404f 70%); border: 2px solid color-mix(in srgb, var(--a) 60%, #0000); box-shadow: 0 3px 0 #0006; }
+.stage .no { grid-row: 1 / 3; font-size: 22px; color: var(--a); text-align: center; }
+.stage b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 20px; }
+.stage em { grid-column: 2; font-style: normal; font-size: 15px; color: #e9e4d6dd; }
+.stage .tg { grid-column: 3; grid-row: 1; font-size: 13.5px; color: var(--a); text-align: right; white-space: nowrap; }
+.stage .rec { grid-column: 3; grid-row: 2; text-align: right; }
+.stars { font-style: normal; color: var(--gold); letter-spacing: 2px; font-size: 15px; }
+.stage:disabled { filter: saturate(.25) brightness(.6); }
+.stage.next { box-shadow: 0 0 0 2px var(--a), 0 3px 0 #0006; }
+.stage.done .no::after { content: ' ✓'; }
+.foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.row.end { margin-top: 14px; }
+a.pill { color: inherit; }
+.pill, .btn { padding: 6px 14px; border-radius: 999px; background: #24586b; border: 2px solid #3d7a90; font-size: 15px; box-shadow: 0 2px 0 #0006; }
+.btn { border-radius: 10px; }
+.big { padding: 9px 22px; border-radius: 12px; font-size: 18px; background: linear-gradient(#f6cf63, #e0a22e); color: #3a2a08; border: 2px solid #7a5a12; box-shadow: 0 3px 0 #5a4210; }
+.fine { margin: 0; font-size: 14px; color: var(--mut); text-align: center; }
+
+/* 판 */
+#scrGame { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8px 12px 10px; gap: 8px; }
+#hud { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.chip { padding: 5px 12px; border-radius: 999px; background: #0003; font-size: 15px; white-space: nowrap; }
+.chip b { color: var(--a); font-size: 17px; margin-right: 4px; }
+#dots { display: flex; gap: 6px; }
+#dots i { width: 13px; height: 13px; border-radius: 50%; background: #0004; border: 2px solid #ffffff44; }
+#dots i.on { background: var(--green); border-color: var(--green); }
+#dots i.now { border-color: var(--gold); box-shadow: 0 0 0 3px #f2c04d44; }
+#clock { font-variant-numeric: tabular-nums; color: var(--mut); }
+.sp { flex: 1; }
+#field { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.panel { min-height: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#isle { background: radial-gradient(90% 80% at 50% 55%, #8fcf7a 0%, #6cb55e 55%, #e9d9a6 78%, #4aa3b8 92%); box-shadow: inset 0 0 0 3px #ffffff22; }
+#chart { background: var(--sand); color: var(--ink); box-shadow: inset 0 0 0 3px #00000012; }
+.panel svg { width: 100%; height: 100%; display: block; }
+#ask { background: #0b2b37cc; border-radius: 16px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; border: 2px solid color-mix(in srgb, var(--a) 50%, #0000); }
+#q { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.4; min-height: 25px; }
+.qn { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--a); color: #2b1a08; font-family: 'Jua', sans-serif; font-weight: 400; margin-right: 8px; font-size: 15px; vertical-align: 2px; }
+#said { min-height: 44px; font-size: 15px; line-height: 1.45; }
+#said p { margin: 0 0 2px; padding: 5px 10px; border-radius: 9px; }
+#said .good { background: #1e5a3e; } #said .bad { background: #6a2622; } #said .info { background: #1f4766; }
+#said b { margin-right: 6px; } #said em { font-style: normal; color: var(--gold); }
+#said .hn { display: block; margin-top: 3px; color: #ffe6a8; }
+#choices { display: grid; gap: 8px; }
+#choices.num { grid-template-columns: repeat(var(--n, 4), 1fr) auto; }
+#choices.txt { grid-template-columns: 1fr 1fr auto; }
+#choices.txt .hint { grid-column: 3; grid-row: 1 / 3; }
+.ch { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #f6ecd6; color: var(--ink); font-size: 18px; font-weight: 900; box-shadow: 0 3px 0 #9c8a62; text-align: left; min-height: 48px; }
+.txt .ch { font-size: 15px; font-weight: 700; }
+.ch kbd { background: #2b211822; color: #5b4a33; margin: 0; }
+.ch:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.ch.off { background: #6a5a4a55; color: #f4f1ea77; box-shadow: none; text-decoration: line-through; }
+.ch.yes { background: #a8e6c0; box-shadow: 0 3px 0 #3f8c62; }
+.ch.guide { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 #9c8a62; animation: glow 1.2s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px #f2c04d88, 0 3px 0 #9c8a62; } }
+.arrow { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); color: var(--gold); font-style: normal; font-size: 20px; text-shadow: 0 2px 0 #0008; animation: bob .8s infinite; pointer-events: none; }
+@keyframes bob { 50% { transform: translate(-50%, -6px); } }
+.hint { padding: 8px 14px; border-radius: 12px; background: #24586b; border: 2px solid var(--gold); color: #ffe6a8; font-family: 'Jua', sans-serif; font-size: 16px; }
+.hint.used { opacity: .45; border-color: #3d7a90; }
+.fast .ch.guide, .fast .arrow { animation: none; }
+
+/* 그림. 무리 · 막대 그림의 글 크기는 em 이다: art.js 가 svg 에 font-size="10"(그림 칸 단위)을 달아 두므로 1.4em = 그림 칸 14. px 로 쓰면 build.py 가 창 크기를 곱해 그림 안에서 한 번 더 커진다 */
+.herd .fur { fill: var(--brown); stroke: #5b3418; stroke-width: 1.2; }
+.herd .w .fur, .one .w .fur { fill: #fbf7ee; stroke: #8c7a62; }
+.one .fur { fill: var(--brown); stroke: #5b3418; stroke-width: 1.2; }
+.herd .sh, .one .sh { fill: #00000022; }
+.str { fill: none; stroke: #3b2212; stroke-width: 2.2; stroke-linecap: round; }
+.eye { fill: #2b1a0e; } .mo { fill: none; stroke: #2b1a0e; stroke-width: 1.1; stroke-linecap: round; }
+.al.A { fill: #2b1a0e; stroke: #fff; stroke-width: 1; } .al.a { fill: #fff; stroke: #2b1a0e; stroke-width: 1.4; }
+.yy { fill: none; stroke: #2b1a0e; stroke-width: 1.3; stroke-linecap: round; }
+.an { transition: opacity .35s; }
+.an.gone { opacity: .1; }
+.herd .cap { font-size: 1.6em; fill: #0b2b37; text-anchor: middle; font-weight: 700; paint-order: stroke; stroke: #ffffffaa; stroke-width: 3; }
+.herd .blab { font-size: 1.5em; fill: #0b2b37; font-weight: 900; }
+.isle { fill: #e9d9a6; stroke: #c9b27a; stroke-width: 3; } .wave { fill: none; stroke: #ffffff88; stroke-width: 2.5; stroke-linecap: round; }
+.chart text { font-family: 'Noto Sans KR', sans-serif; fill: var(--ink); }
+.chart .ttl { font-size: 1.6em; font-weight: 900; } .chart .hist { font-size: 1.35em; fill: #5b4a33; font-weight: 700; }
+.chart .ax { font-size: 1.25em; text-anchor: end; fill: #6b5a43; } .chart .gx { font-size: 1.25em; text-anchor: middle; fill: #6b5a43; }
+.chart .lab { font-size: 1.35em; fill: #5b4a33; font-weight: 700; }
+.chart .base { stroke: #2b2118; stroke-width: 1.5; } .chart .grid { stroke: #2b211833; stroke-dasharray: 3 4; } .chart .grid.d { stroke: #2b211866; }
+.chart .pA { fill: #a0602f; } .chart .pa { fill: #fff; stroke: #8c7a62; } .chart .pqx { fill: #2b211812; stroke: #2b211855; stroke-dasharray: 4 3; }
+.chart .pqt { font-size: 1.4em; font-weight: 900; text-anchor: middle; } .chart .pqt.l { text-anchor: start; fill: #fff; } .chart .pqt.r { text-anchor: end; }
+.chart .ph0 { fill: #c88b55; } .chart .ph1 { fill: #fff; stroke: #8c7a62; } .chart .pht { font-size: 1.3em; text-anchor: middle; font-weight: 700; } .chart .pht.r { text-anchor: end; }
+.chart .bar.exp, .chart .sw.exp { fill: #fff8; stroke: #2b2118; stroke-width: 1.6; stroke-dasharray: 4 2.5; } .chart .bar.act, .chart .sw.act { fill: var(--a); stroke: var(--b); stroke-width: 1.2; }
+.chart .bar.q { fill: #2b211810; stroke: #2b211866; stroke-dasharray: 3 3; }
+.chart .bv { font-size: 1.4em; font-weight: 900; text-anchor: middle; } .chart .gl { font-size: 1.6em; font-weight: 900; text-anchor: middle; } .chart .su { font-size: .72em; }
+.chart .sexl { font-size: 1.4em; fill: #6b5a43; font-weight: 900; text-anchor: middle; } .chart .brk { fill: none; stroke: #6b5a4399; stroke-width: 1.4; }
+.chart .bv.exp { fill: #5b4a33; }
+.chart .lg { font-size: 1.4em; } .chart .note { font-size: 1.4em; text-anchor: middle; fill: #4a3b28; font-weight: 700; }
+.chart polyline.exp { fill: none; stroke: var(--b); stroke-width: 2.4; } .chart polyline.half { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .dot.exp { fill: var(--b); } .chart .dot.act { fill: none; stroke: var(--a); stroke-width: 2.4; } .chart .pv { font-size: 1.25em; text-anchor: middle; fill: var(--b); font-weight: 700; } .chart .pv.s { text-anchor: start; }
+.chart .dl { fill: none; stroke-width: 2.2; stroke-linejoin: round; opacity: .85; } .chart .dl.sm { stroke: var(--red); } .chart .dl.bg { stroke: var(--blue); }
+#owlFly { position: absolute; left: -140px; top: 22%; width: 120px; pointer-events: none; z-index: 40; }
+#owlFly.fly { animation: fly .9s ease-in-out forwards; }
+@keyframes fly { 0% { transform: translate(0, 0); } 50% { transform: translate(38vw, 14vh) scale(1.2); } 100% { transform: translate(110vw, -6vh); } }
+.owl { width: 100%; } .owl .ow { fill: #6d5a8c; stroke: #2b2140; stroke-width: 1.5; } .owl .oe { fill: #ffe08a; } .owl .op { fill: #2b2140; } .owl .ob { fill: #e8a33d; }
+
+/* 창 */
+#ov { position: fixed; inset: 0; background: #06161dcc; display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+#ovBox { width: min(100%, 680px); max-height: 100%; display: flex; flex-direction: column; background: #163f4e; border: 2px solid #3d7a90; border-radius: 18px; box-shadow: 0 18px 50px #000a; }
+#ovBody { overflow: auto; padding: 18px 22px 18px; }
+#ovBody h2 { margin: 0 0 6px; font-size: 26px; color: var(--gold); }
+#ovBody .over { margin: 0; color: var(--mut); font-size: 14px; }
+#ovBody .lead { font-size: 15px; color: #e9e4d6; line-height: 1.55; }
+.steps { margin: 6px 0 0; padding-left: 22px; line-height: 1.6; font-size: 15px; } .steps li { margin-bottom: 4px; }
+.pics { display: flex; justify-content: center; gap: 14px; margin: 10px 0 8px; }
+.pics .one, .leg .one { width: 64px; height: 52px; }
+.leg { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.leg li { display: flex; align-items: center; gap: 12px; background: #0002; border-radius: 10px; padding: 4px 10px; font-size: 15px; }
+.leg li b { color: var(--gold); margin-right: 4px; }
+.starrow { list-style: none; display: flex; justify-content: center; gap: 18px; margin: 6px 0 4px; padding: 0; }
+.starrow li { display: flex; flex-direction: column; align-items: center; color: #ffffff77; font-size: 14px; }
+.starrow li b { font-size: 34px; line-height: 1; }
+.starrow li.on { color: #fff; } .starrow li.on b { color: var(--gold); text-shadow: 0 2px 0 #7a5a12; }
+.kcard { margin-top: 10px; background: var(--sand); color: var(--ink); border-radius: 14px; padding: 10px 14px 12px; border-left: 8px solid var(--a); }
+.kcard .kh { margin: 0; font-size: 13px; font-weight: 900; color: #7a6a52; }
+.kcard .short { margin: 4px 0 8px; font-size: 19px; font-weight: 900; }
+.kcard table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.kcard th { text-align: left; font-size: 13px; color: #7a6a52; border-bottom: 2px solid #2b211833; padding: 3px 6px; }
+.kcard td { padding: 4px 6px; border-bottom: 1px solid #2b21181c; } .kcard td.k { font-weight: 900; white-space: nowrap; }
+.kcard.locked { background: #ffffff14; color: var(--mut); border-left-color: #ffffff33; } .kcard.locked .kh { color: var(--mut); } .kcard.locked .short { font-size: 15px; }
+.v-book .cards { display: flex; flex-direction: column; }
+
+/* 좁은 화면(휴대폰) */
+@media (max-width: 759px), (max-height: 474px) {
+  html, body { overflow: auto; }
+  #app { position: static; min-height: 100%; }
+  #scrGame { position: static; min-height: 100vh; }
+  #field { grid-template-columns: 1fr; }
+  .panel { min-height: 220px; }
+  #choices.num { grid-template-columns: 1fr 1fr; }
+  #choices.txt { grid-template-columns: 1fr; }
+  #choices .hint, #choices.txt .hint { grid-column: auto; grid-row: auto; }
+  #hud { flex-wrap: wrap; }
+  .panel svg.chart, .panel svg.herd { font-size: 11px; }      /* 그림이 화면 폭만큼 줄어드니 그림 글만 1.1 배(svg 의 font-size="10" 을 덮는다) */
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>유전 감별기</title>
+<meta name="claude:search" content="유전 방식과 유전자 지도를 맞히는 짧은 추리 놀이. 숨은 답 하나를 기계(가계 질문 · 자손 무리 세기 · 이중교차 세기)에 넣어 보고 좁혀 간다. 판 다섯: 유전 방식 감별(상염색체 우성 · 열성 · X 연관 · 미토콘드리아 · Y 연관) · 3점 검정교배로 가운데 유전자와 양 끝 거리 · 일치계수와 간섭 · 가계 확률(사촌혼 1/64 · 정상 형제 2/3 · 정확히 하나) · 예외(종성 · 한성 · 생식선 모자이크 · 침투도). 판을 풀면 핵심직관 카드. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast"><h1>유전 감별기</h1><p class="lead">기계에 물어 숨은 답을 좁혀 가세요 · 한 판 1 ~ 3분</p></header>
+    <ol id="stages" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">핵심직관 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <div class="chip" id="where"></div>
+      <div class="chip" id="tries"></div>
+      <div class="chip" id="clock"></div>
+      <span class="sp"></span>
+      <button class="btn hint" data-act="hint" data-k="hint" hidden>귀띔<kbd class="padonly">X</kbd><kbd class="keyonly">H</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <div id="ask"><h2 id="askQ"></h2><p id="askNote"></p></div>
+    <main id="main">
+      <section id="mach" aria-label="기계"></section>
+      <section id="board" aria-live="polite"></section>
+      <section id="cand" aria-label="후보"></section>
+    </main>
+    <div id="said" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

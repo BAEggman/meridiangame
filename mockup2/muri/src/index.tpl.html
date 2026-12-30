@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>섬의 무리</title>
+<meta name="claude:search" content="집단 유전을 몸으로 익히는 짧은 섬 게임. 털색이 다른 솜뭉이 무리를 보고 하디-바인베르크 빈도 q² → q → 2pq 를 세고, 무작위 교배 · 올빼미의 선택(열성 치사는 1/q 가 세대마다 1 씩 는다) · 작은 섬의 부동과 창시자 효과 · 근친교배 · X 연관 형질의 암수 빈도를 판 다섯으로 푼다. 세대마다 p, q 와 기댓값 대 실제 막대를 보여 준다. 판을 풀면 핵심직관 카드가 모인다. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast"><h1>섬의 무리</h1><p class="lead">솜뭉이 무리의 털색으로 집단 유전을 셉니다</p></header>
+    <ol id="stages" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">핵심직관 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <div class="chip" id="where"></div>
+      <div id="dots" aria-label="물음"></div>
+      <div class="chip" id="clock">0:00</div>
+      <span class="sp"></span>
+      <button class="btn" data-act="legend" data-k="hlegend">그림 보기<kbd class="padonly">X</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <div id="field">
+      <div id="isle" class="panel"></div>
+      <div id="chart" class="panel"></div>
+    </div>
+    <div id="ask">
+      <p id="q"></p>
+      <div id="said" role="status" aria-live="polite"></div>
+      <div id="choices"></div>
+    </div>
+    <div id="owlFly" aria-hidden="true"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
