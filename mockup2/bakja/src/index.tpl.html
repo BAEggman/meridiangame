@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>활동전위 박자</title>
+<meta name="claude:search" content="활동전위와 신경 · 근육을 박자로 익히는 리듬 게임. 막전위 그래프가 흘러오고, 표가 지금 줄에 닿는 박에 맞춰 알맞은 통로를 연다: 역치에서 Na⁺ 통로, 꼭대기에서 K⁺ 통로, 불응기에는 쉼. 판 다섯: 활동전위 한 번 · 독소 맞히기(TTX · TEA · 리도카인 · 우아바인) · 신경근 접합부(보툴리눔 · 파상풍 · 쿠라레 · 사린) · 흥분-수축 차례 · 평형전위와 예외. 판을 풀면 핵심직관 카드. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast"><h1>활동전위 박자</h1><p class="lead">막전위가 그려지는 박에 맞춰 통로를 여세요</p></header>
+    <ol id="stages" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="bookAll" data-k="book">핵심직관 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="slow" data-k="slow">박자 보통</button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">박 소리 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <div class="chip" id="where"></div>
+      <div class="chip" id="prog"></div>
+      <div class="chip" id="score"></div>
+      <span class="sp"></span>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">−</kbd></button>
+      <button class="btn" data-act="pause" data-k="pause">멈춤<kbd class="padonly">+</kbd><kbd class="keyonly">Esc</kbd></button>
+    </header>
+    <div id="diag"></div>
+    <div id="scope"><svg id="graph" viewBox="0 0 1000 300" aria-label="막전위 그래프"><g id="gAxis"></g><g id="gGhost"></g><g id="gLine"></g><polyline id="gFut" class="fut" points=""/><polyline id="gGlow" class="glow" points=""/><polyline id="gTrace" class="tr" points=""/><g id="gLab"></g><g id="gNotes"></g><line id="gHead" class="head" x1="340" x2="340" y1="8" y2="292"/></svg><div id="pop" aria-hidden="true"></div></div>
+    <div id="ask" aria-live="polite"></div>
+    <div id="said" role="status" aria-live="polite"></div>
+    <div id="lanes">
+      <button class="lane" data-act="lane" data-lane="0" data-k="lane0"><span class="gl"><kbd class="padonly">Y</kbd><kbd class="keyonly">← 1</kbd></span><b></b><em></em><i class="arrow">▼</i></button>
+      <button class="lane" data-act="lane" data-lane="1" data-k="lane1"><span class="gl"><kbd class="padonly">X</kbd><kbd class="keyonly">↑ 2</kbd></span><b></b><em></em><i class="arrow">▼</i></button>
+      <button class="lane" data-act="lane" data-lane="2" data-k="lane2"><span class="gl"><kbd class="padonly">A</kbd><kbd class="keyonly">→ 3</kbd></span><b></b><em></em><i class="arrow">▼</i></button>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

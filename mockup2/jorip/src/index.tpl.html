@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>유전자 조립 공장</title>
+<meta name="claude:search" content="분자생물학의 방향과 자리를 익히는 짧은 조립 퍼즐. RNA 중합효소는 주형 가닥을 3′→5′ 로 읽고 mRNA 를 5′→3′ 로 만든다. 판 다섯: 전사(주형 가닥 고르기 · mRNA 붙이기) · 스플라이싱(GU…AG · 엑손 건너뛰기 · RT-PCR 겔) · 번역(첫 AUG · 종결 코돈 · 코돈표) · 돌연변이 실험실(침묵 · 과오 · 무의미 · 틀이동 · ΔF508 · 웨스턴 블롯) · 고급(이노신 워블 · 억제 tRNA · ApoB 편집 · 내재적 종결 · AZT). 판마다 핵심직관 카드. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast"><h1>유전자 조립 공장</h1><p class="lead">방향과 자리만 맞으면 단백질이 나옵니다</p></header>
+    <ol id="stages" aria-label="판 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="bookAll" data-k="book">핵심직관 도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="codes" data-k="codes">코돈표<kbd class="padonly">X</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <div class="chip" id="where"></div>
+      <div class="chip" id="prog"></div>
+      <div class="chip" id="clock"></div>
+      <span class="sp"></span>
+      <button class="btn" data-act="codes" data-k="hcodes">코돈표<kbd class="padonly">X</kbd><kbd class="keyonly">K</kbd></button>
+      <button class="btn" data-act="hint" data-k="hhint">귀띔<kbd class="padonly">Y</kbd><kbd class="keyonly">H</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <main id="work">
+      <p id="order"></p>
+      <div id="bench"></div>
+      <div id="ask"></div>
+      <div id="opts"></div>
+      <div id="said" role="status" aria-live="polite"></div>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
