@@ -254,7 +254,7 @@ mark{background:none;color:var(--c,var(--red));font-weight:800}
     </header>
     <div id="foes" role="group" aria-label="상대 고르기"></div>
     <div class="go"><div><div class="row" id="lvRow" role="group" aria-label="난이도"></div><p class="fine" id="lvNote"></p></div><button class="btn big" id="btnStart" data-act="start" data-k="start"></button></div>
-    <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">학설첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button><span class="fine" id="optNote"></span></div>
+    <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">학설첩<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" id="btnVoice" data-act="voice" data-k="voice">추임새 켬</button><button class="pill" id="btnBuzz" data-act="buzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button><span class="fine" id="optNote"></span></div>
     <p class="fine" id="padNote"></p>
     <p class="fine" id="dualNote" hidden></p>
     <div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>
@@ -908,6 +908,110 @@ Object.assign(JU_REC.wav, {"slap1": "UklGRqQqAABXQVZFZm10IBAAAAABAAEAAH0AAAD6AAA
     JU.shake(o.shake || (doc && doc.getElementById('app')) || el, { power: o.power || 9, ms: 300 });
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* 추임새(VO) — 맞고 둘(hwatu · matgo)에서 사람이 외치는 말. 「원고!」 「뻑이요!」 「얼씨구!」
+   · 내 목소리는 판이 시작될 때 하나를 뽑아 그 판이 끝날 때까지 쓴다. 열두 목소리를 섞어 한 바퀴 다 돌 때까지 같은 목소리가 다시 안 나오고, 마주 앉은 상대의 목소리는 뺀다.
+   · 상대의 목소리는 사람마다 정해져 있다(CAST).
+   · 녹음은 voice/<목소리><녹음>.js 에 따로 있다(하나에 0.55 MB). 그 판에 앉은 사람의 것만 받는다. 못 받았으면 그 말만 조용히 넘어간다.
+   · 한 번에 한 사람만 외친다. 새 일이 생기면 앞의 말을 줄여 끊고(say), 이어지는 말은 앞의 말이 끝난 뒤에 한다(then).
+   목소리: A 맞고 아가씨 · L 발랄한 아가씨 · C 시장 아주머니 · J 시골 할머니 · B 걸걸한 아저씨 · D 까부는 총각 · E 시골 영감 · H 호랑이 대감 · F 양반집 부인 · G 여우 마님 · I 아나운서 · K 꼬마 도깨비 */
+(function (root) {
+  'use strict';
+  const VO = root.VO = {};
+  // 상대마다의 목소리: 두꺼비 영감 · 까치 서방 · 자라 부인 · 여우 마님 · 호랑이 대감(학설 맞고) / 너구리 거간 · 여우 거간 · 오소리 거간(약령시 화투)
+  VO.CAST = { toad: 'E', magpie: 'D', turtle: 'F', fox: 'G', tiger: 'H', nuguri: 'B', yeou: 'G', osori: 'E' };
+  // 일 → 외칠 말. 여럿이면 그 판에서 덜 한 말부터 고른다. 여기 없는 이름은 그 이름의 말 하나(stop · jjok · eat · mission …)
+  VO.SAY = {
+    open: ['first', 'deal'], ppuk: ['ppuk', 'ssat', 'ssane', 'ppuk1'], ttadak: ['ttadak', 'ttadak2'], sweep: ['sweep', 'sweep2'], rob: ['rob', 'rob2'],
+    shake: ['shake', 'shake2'], bomb: ['bomb', 'bomb2'], win: ['win', 'win2'], good: ['good', 'eol'],
+  };
+  const ALL = Array.from('ABCDEFGHIJKL'), KEY = 'chuimsae.v1';
+  const LAG = .12, GAP = .09, VOL = .95, LATE = 4000;          // 패 소리보다 이만큼(초) 늦게 · 이어지는 말 사이 · 크기 · 이보다(ms) 밀린 말은 버린다
+  const REST = { oops: 9000, good: 4000 };                     // 잦으면 시끄러운 말은 이만큼 쉰다
+  let cfg = { dir: '', ctx: () => null, on: () => false, dry: false };
+  const PK = {}, asked = {}, BUF = {};
+  let foes = [], next = '', used = {}, last = {}, now = null, pend = false, line = [], tok = 0, tm = 0, mem = [];
+  const rnd = a => a[Math.floor(Math.random() * a.length)], tell = (what, c, o) => { if (root.__vo) root.__vo.push(Object.assign({ do: what }, c, o)); };      // __vo 는 검사가 읽는 기록
+
+  // ---------- 꾸러미 받기 ----------
+  VO.pack = (k, m) => { PK[k] = m; };
+  function load(k) {
+    if (!k || cfg.dry || !cfg.on() || PK[k] || asked[k]) return;
+    const s = root.document.createElement('script'); asked[k] = 1; s.async = true; s.src = cfg.dir + k + '.js';
+    s.onload = () => s.remove(); s.onerror = () => { delete asked[k]; s.remove(); };      // 못 받았으면 다음 판에 다시
+    root.document.head.appendChild(s);
+  }
+  // 섞은 열두 목소리를 앞에서부터 하나씩 꺼낸다. 남은 것이 모두 상대의 목소리면 새로 섞는다
+  const bag = () => { try { const b = JSON.parse(root.localStorage.getItem(KEY)); return Array.isArray(b) ? b.filter(v => ALL.includes(v)) : mem; } catch (e) { return mem; } };
+  const keep = b => { mem = b; try { root.localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) { /* 저장이 막힌 창에서는 이 창에서만 */ } };
+  const mix = () => { const a = ALL.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function draw() {
+    const no = foes.map(f => VO.CAST[f]); let b = bag(), i = b.findIndex(v => !no.includes(v));
+    if (i < 0) { b = mix(); i = b.findIndex(v => !no.includes(v) && v !== (VO.me || '')[0]); }
+    const v = b.splice(i, 1)[0]; keep(b); return v + rnd('12');
+  }
+  // 자리에 앉은 상대(차례대로). 그 녹음과 다음 판에 쓸 내 목소리를 미리 받아 둔다
+  VO.seat = list => {
+    foes = list.slice(); foes.forEach(f => load(VO.CAST[f] + '1'));
+    if (next && foes.some(f => VO.CAST[f] === next[0])) { keep([next[0]].concat(bag())); next = ''; }
+    if (!next) next = draw(); load(next);
+  };
+  // 판이 시작된다: 내 목소리를 정한다. 다음 판 것은 조금 있다가 받는다
+  VO.round = list => {
+    VO.stop(); VO.seat(list); VO.me = next; next = ''; used = {}; last = {}; tell('round', { k: VO.me, foes: foes.slice() });
+    const on = foes.map(f => VO.CAST[f] + '1').concat(VO.me); Object.keys(BUF).forEach(x => { if (!on.includes(x.split('/')[0])) delete BUF[x]; });
+    clearTimeout(tm); if (!cfg.dry) tm = setTimeout(() => VO.seat(foes), 5000);
+  };
+
+  // ---------- 고르기 ----------
+  // who 0 은 나, 1 부터는 앉은 차례대로 상대. o.n 몇 번째 고 · o.p 외칠 몫(0 ~ 1)
+  function choose(who, what, o) {
+    if (!cfg.on() || (o.p !== undefined && Math.random() >= o.p)) return null;
+    const k = who ? VO.CAST[foes[who - 1]] && VO.CAST[foes[who - 1]] + '1' : VO.me, t = Date.now(), u = used[who] || (used[who] = {}); if (!k) return null;
+    if (REST[what] && t - (last[what] || 0) < REST[what]) return null; last[what] = t;
+    let ids = VO.SAY[what] || [what]; if (what === 'go') ids = o.n > 5 || (!u.nogo && Math.random() < .2) ? ['nogo'] : ['go' + (o.n || 1)];      // 「못 먹어도 고!」는 한 판에 한 번쯤
+    const least = Math.min(...ids.map(i => u[i] || 0)), id = rnd(ids.filter(i => (u[i] || 0) === least)); u[id] = (u[id] || 0) + 1;
+    return { who, k, id, what };
+  }
+
+  // ---------- 외치기 ----------
+  const clip = (A, c, ok) => {                                  // 꾸러미의 글자를 소리로. 그 판에서 한 번 푼 것은 둔다
+    const key = c.k + '/' + c.id, m = PK[c.k]; if (BUF[key]) return ok(BUF[key]); if (!m || !m[c.id]) return ok(null);
+    let done = false; const end = b => { if (done) return; done = true; if (b) { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; b.lead = i < d.length ? Math.max(0, i / b.sampleRate - .012) : 0; BUF[key] = b; } ok(b || null); };      // lead: 풀 때 앞에 붙는 빈 자리(브라우저마다 다르다)
+    try { const s = root.atob(m[c.id]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const p = A.decodeAudioData(u.buffer, end, () => end(null)); if (p && p.catch) p.catch(() => end(null)); } catch (e) { end(null); }
+  };
+  function hush(A, at) {                                        // 하던 말을 at 에 맞춰 줄여 끊는다
+    const n = now; now = null; if (!n) return; n.s.onended = null;
+    if (n.at > A.currentTime - .03) { n.g.disconnect(); return; }                          // 아직 입을 떼기 전이면 없던 일로
+    try { const t = Math.max(A.currentTime, at - .05); n.g.gain.setValueAtTime(VOL, t); n.g.gain.linearRampToValueAtTime(.0001, t + .06); n.s.stop(t + .07); } catch (e) { /* 이미 끝난 소리 */ }
+  }
+  const after = () => { while (line.length) { const x = line.shift(); if (x.by > Date.now()) return play(x.c, GAP); tell('late', x.c); } };
+  function play(c, wait) {
+    if (cfg.dry) return tell('say', c);
+    const my = ++tok, t0 = Date.now() + wait * 1000; pend = true;
+    (function go(n) {
+      if (my !== tok) return; const A = cfg.ctx(), miss = why => { pend = false; tell('miss', c, { why }); if (!now) after(); };
+      if (!A || A.state !== 'running') return n < 6 ? void setTimeout(go, 80, n + 1) : miss('asleep');      // 첫 누름에 소리 장치가 깨는 동안만 기다린다
+      clip(A, c, b => {
+        if (my !== tok) return; if (!b) return miss('none'); pend = false;
+        const s = A.createBufferSource(), g = A.createGain(), at = A.currentTime + Math.max(.01, (t0 - Date.now()) / 1000); s.buffer = b; g.gain.value = VOL; s.connect(g); hush(A, at);
+        const side = c.who && foes.length > 1 && A.createStereoPanner ? (c.who - 1) / (foes.length - 1) * .9 - .45 : 0; if (side) { const p = A.createStereoPanner(); p.pan.value = side; g.connect(p); p.connect(A.destination); } else g.connect(A.destination);      // 넷이 칠 때는 앉은 쪽에서 들린다
+        now = { s, g, at }; s.onended = () => { if (now && now.s === s) { now = null; after(); } }; s.start(at, b.lead); tell('say', c, { at, dur: b.duration - b.lead });
+      });
+    })(0);
+  }
+  VO.say = (who, what, o = {}) => { const c = choose(who, what, o); if (!c) return false; line = []; play(c, LAG); return true; };
+  VO.then = (who, what, o = {}) => { const c = choose(who, what, o); if (!c) return false; if (cfg.dry || !(now || pend || line.length)) play(c, LAG); else if (line.length < 3) line.push({ c, by: Date.now() + LATE }); return true; };
+  // 여러 말을 차례로: 첫 말은 지금, 나머지는 이어서
+  VO.run = (who, list) => list.forEach((w, i) => (i ? VO.then : VO.say)(who, w));
+  VO.stop = () => { tok++; line = []; pend = false; const A = cfg.ctx(); if (A && now) hush(A, A.currentTime); now = null; };
+  // 켰을 때 들려주는 한마디: 다음 판에 쓸 내 목소리로
+  VO.hello = () => { VO.stop(); VO.seat(foes); const k = next, c = { who: 0, k, id: rnd(VO.SAY.good), what: 'good' }, my = tok; if (cfg.dry) return play(c, 0); (function f(n) { if (my !== tok || !cfg.on()) return; if (PK[k]) play(c, 0); else if (n < 40) setTimeout(f, 80, n + 1); })(0); };
+  // 판 도중에 소리를 켰을 때: 못 받아 둔 녹음을 받는다
+  VO.wake = () => { foes.forEach(f => load(VO.CAST[f] + '1')); load(VO.me); load(next); };
+  VO.init = o => { cfg = Object.assign(cfg, o); };
+  VO.has = k => !!PK[k];
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 
 /* 컨트롤러 틀(PD) — 방향 단추 · 스틱으로 「지금 누를 수 있는 단추」 사이를 옮겨 다니고 A 로 누른다. games/ 의 게임이 함께 쓴다.
    브라우저가 맞춰 주는 표준 배열을 읽는다: 0 아래 · 1 오른쪽 · 2 왼쪽 · 3 위 · 4 L · 5 R · 6 ZL · 7 ZR · 8 − · 9 + · 12~15 방향 단추 · 축 0,1 왼쪽 스틱 · 축 3 오른쪽 스틱 위아래.
@@ -1784,14 +1888,14 @@ const LINE = {
 'use strict';
 const Q = new URLSearchParams(location.search);
 const LS = 'matgo.v1';
-const db = { coin: MG.PURSE, foe: 0, left: MG.FOES.map(f => f.purse), beat: MG.FOES.map(() => 0), lvMode: 'auto', lv: 1, run: 0, stake: 1, last: '', low: 0, n: 0, win: 0, best: 0, sound: true, buzz: true, aBelow: false };
+const db = { coin: MG.PURSE, foe: 0, left: MG.FOES.map(f => f.purse), beat: MG.FOES.map(() => 0), lvMode: 'auto', lv: 1, run: 0, stake: 1, last: '', low: 0, n: 0, win: 0, best: 0, sound: true, voice: true, buzz: true, aBelow: false };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s && s.left) Object.assign(db, s);
   else if (K.old) { const a = K.old.a || {}; db.coin = Math.max(MG.PURSE, a.coin || 0); db.n = a.n || 0; db.win = a.win || 0; db.lv = Math.min(MG.TOP, Math.max(1, (K.old.tier || {}).a || 1)); db.sound = K.old.sound !== false; db.buzz = K.old.buzz !== false; }      // 시제품에서 모은 엽전과 단을 이어받는다
 } catch (e) { /* 저장이 막힌 창에서도 그대로 논다 */ }
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { /* 위와 같다 */ } };
-const G = { S: null, run: 0, busy: false, phase: '', sel: null, fl: null, slot: [], aid: {}, fresh: {}, tries: 0, peek: 0, peeked: {}, log: [], res: {}, shk: null, mood: '', ovId: '' };
+const G = { S: null, run: 0, busy: false, phase: '', sel: null, fl: null, slot: [], aid: {}, fresh: {}, tries: 0, peek: 0, peeked: {}, log: [], res: {}, shk: null, mood: '', ovId: '', pk: [0, 0] };
 const claims = K.claims.map(c => ({ id: c.id, camp: c.camp }));
 const W = ms => { const r = G.run; return JU.wait(ms).then(() => r === G.run ? undefined : new Promise(() => {})); };      // 판이 바뀌면 앞 판의 남은 동작은 이어지지 않는다
 const narrow = () => innerWidth < 900 || innerHeight < 580, floorCols = () => innerWidth < 600 ? 5 : 7;
@@ -1893,6 +1997,19 @@ const EV = {
   ppuk: ['뻑!', '석 장이 눌러앉았습니다', 'ppeok'], ttadak: ['따닥!', '넉 장 모두', 'ttadak'], jjok: ['쪽!', '', 'jjok'], sweep: ['쓸!', '바닥을 비움', 'sseul'],
   ppukeat: ['뻑 먹기!', '넉 장 모두', 'eat'], jappuk: ['자뻑!', '넉 장 모두', 'eat'], four: ['넉 장!', '한 학설을 통째로', 'take'], bomb: ['폭탄!', '넉 장 모두', 'bomb'],
 };
+// ---------- 추임새(../kit/voice.js) ----------
+// 0 나(판마다 다른 목소리 하나) · 1 상대(늘 제 목소리). 한 차례에 일어난 일을 큰 것부터 셋까지 이어서 외친다
+const VOE = { ppukeat: 'eat' };
+function shout(p, r, was, now) {
+  if (r.ev[0] === 'ppuk') { VO.say(p, 'ppuk'); if (++G.pk[p] > 1) VO.then(1 - p, 'again'); return; }      // 두 번째로 싸면 맞은편이 놀린다
+  const has = (s, k) => s.list.filter(l => l.k === k).length, q = r.ev.filter(e => e !== 'bomb').map(e => VOE[e] || e);      // 폭탄은 낼 때 이미 외쳤다
+  if (r.stole.length && Math.random() < .75) q.push('rob');
+  if (has(now, 'godori') > has(was, 'godori')) q.push('godori');
+  if (now.gw > was.gw && G.S.R.light[now.gw]) q.push('g' + now.gw);
+  if (!q.length && has(now, 'dan') > has(was, 'dan')) q.push('good');
+  if (q.length) { if (r.ev.includes('bomb')) q.forEach(w => VO.then(p, w)); else VO.run(p, q.slice(0, 3)); } else if (!r.ev.length && r.got.length && now.pt > was.pt) VO.say(p, 'good', { p: p ? .35 : .5 });
+}
+const tally = p => Object.assign(MG.score(G.S, p), { gw: MG.count(G.S, p, 'gwang') });
 
 // ---------- 통계 ----------
 const stK = id => { const c = K.by[id]; return ['hs/' + id, `${c.who.han} · ${K.CAMP[c.camp].topic} · ${c.tag}`]; };
@@ -1901,13 +2018,14 @@ const cardName = c => { const k = G.S.cards[c], q = K.by[k.id], f = q.ph[k.ph]; 
 // ---------- 한 판 ----------
 function start(foeAt) {
   if (foeAt !== undefined && isOpen(foeAt)) db.foe = foeAt;
+  const again = G.ovId === 'end'; VO.round([MG.FOES[db.foe].id]);
   const lv = level(), seed = window.__seed || Math.floor(Math.random() * 1e9), rng = MG.rng(seed); G.run++; clearTimeout(G.sayT);
   G.rng = rng; const S = G.S = MG.deal(claims, lv, rng, { need: K.need, near: K.near, phrase: id => K.phrase(id, rng), foe: db.foe, first: db.last === 'lose' ? 1 : 0, stake: db.stake }), cups = MG.cups(db.low); S.cups = cups; S.skill = MG.dull(S.skill, cups);
-  Object.assign(G, { busy: false, phase: 'hand', sel: null, fl: null, glow: null, shk: null, tries: 0, peek: S.R.peek, peeked: {}, log: [], res: {}, mood: '', booked: false, slot: Array(14).fill(null), aid: {}, fresh: {} });
+  Object.assign(G, { busy: false, phase: 'hand', sel: null, fl: null, glow: null, shk: null, tries: 0, peek: S.R.peek, peeked: {}, log: [], res: {}, mood: '', booked: false, slot: Array(14).fill(null), aid: {}, fresh: {}, pk: [0, 0] });
   S.floor.forEach(c => { G.slot[spare()] = [c]; });
   S.ids.forEach(id => { G.aid[id] = K.aid(id, lv); const f = K.by[id].ph[S.ph[id]]; if (K.fresh(id, S.ph[id])) G.fresh[id] = f.book !== K.by[id].ph[0].book ? 2 : 1; });      // 처음 나온 구절은 그 원문 패에(책이 바뀌었으면 책 패에도) 그림이 붙는다
   save(); ST.begin('matgo', { mode: K.LEVEL[lv], name: foe().name, n: db.foe + 1, level: K.LEVEL[lv] });
-  shell(); shut(); $('#scrTitle').hidden = true; $('#scrGame').hidden = false; render(); PD.ctx = null; PD.sync(); JU.rush = false; JU.play('deal'); JU.feel('deal');
+  shell(); shut(); $('#scrTitle').hidden = true; $('#scrGame').hidden = false; render(); PD.ctx = null; PD.sync(); JU.rush = false; JU.play('deal'); JU.feel('deal'); if (again) VO.say(0, 'more', { p: .6 }); VO.then(S.turn, 'open');
   $$('#aHand .hc').forEach((e, i) => JU.enter(e, { y: 46, ms: 240, delay: 80 + i * 38 })); $$('#aFloor .hc').forEach((e, i) => JU.enter(e, { y: -40, ms: 220, delay: i * 24 }));
   $('#aSheet').innerHTML = `<div class="tip"><b>이번 판의 편</b>${S.use.map(k => K.CAMP[k]).map(p => `<span class="cp" style="--c:${p.col}">${rb(p.han, p.ko)}<small>${p.topic} 세 학설</small></span>`).join('')}${S.stake > 1 ? `<p class="stk2">지난 판이 나가리라 이번 판은 <b>×${S.stake}</b></p>` : ''}${cups ? `<p class="stk2">내리 ${db.low}판을 져서 ${foe().name}${HN.pp(foe().name, '이', '가')} <b>${cups > 1 ? '두 잔' : '한잔'}</b> 했습니다. 패를 덜 알아봅니다.</p>` : ''}<p>${lv < 3 ? '같은 학설의 <b>물건 · 이름 · 원문 · 책</b>끼리 먹으세요. 먹으면 여기에 그 학설 한 장이 펼쳐집니다.' : '먹은 학설은 여기에 펼쳐집니다.'}</p></div>`;
   $('#aLog').innerHTML = ''; say(cups ? 'cup' : 'hi'); if (S.turn === 1) oppTurn(); else hint();
@@ -1948,7 +2066,7 @@ function right(c, t) {
 }
 function wrong(c, t) {
   const S = G.S, a = S.cards[c].id, z = S.cards[t].id; if (!G.tries) { S.stat.no++; ST.ask({ wrong: [stK(a)], q: cardName(c), a: cardName(t) }); } G.tries++; K.rec(a, false); G.res[a] = 'no'; G.aid[a] = 2; if (G.aid[z] < 2) G.aid[z] = 2;
-  JU.play('miss'); JU.feel('wrong', { on: at(t) }); shows([a, z]); const left = G.tries <= S.R.retry; paint(null, 100); JU.shake(at(t), { power: 7 });
+  JU.play('miss'); JU.feel('wrong', { on: at(t) }); shows([a, z]); VO.say(0, 'oops', { p: .35 }); const left = G.tries <= S.R.retry; paint(null, 100); JU.shake(at(t), { power: 7 });
   msg('다른 학설입니다.', `낸 패는 ${K.short(a)}, 짚은 패는 ${K.short(z)}. ${left ? narrow() ? '다시 짚으세요.' : '오른쪽을 보고 다시 짚으세요.' : '이번에는 바닥에 놓입니다.'}`);
   if (!left) { G.busy = true; acts(); W(1300).then(() => { if (G.phase === 'flip') flipDone(null); else mine(c, null); }); }
 }
@@ -1956,7 +2074,7 @@ function putDown() {
   if (!mineNow() || G.shk) return; const S = G.S, c = G.phase === 'flip' ? G.fl : G.sel; if (!c) return; const m = MG.mates(S, c), id = S.cards[c].id;
   if (m.length) {
     if (S.R.retry > 1) { G.glow = m; G.tries++; JU.play('rim', { g: .3 }); JU.feel('missed'); paint(null, 100); msg('짝이 있습니다. 빛나는 패를 짚으세요.', K.say(K.by[id])); return; }
-    S.stat.miss++; K.rec(id, false); G.res[id] = 'no'; G.aid[id] = 2; ST.ask({ wrong: [stK(id)], q: cardName(c), a: '짝 없음' }); shows([id]); log(0, `놓친 짝: ${K.short(id)}`, 'bad'); JU.play('miss'); JU.feel('missed');
+    S.stat.miss++; K.rec(id, false); G.res[id] = 'no'; G.aid[id] = 2; ST.ask({ wrong: [stK(id)], q: cardName(c), a: '짝 없음' }); shows([id]); log(0, `놓친 짝: ${K.short(id)}`, 'bad'); JU.play('miss'); JU.feel('missed'); VO.say(0, 'oops', { p: .6 });
   }
   if (G.phase === 'flip') flipDone(null); else mine(c, null);
 }
@@ -1976,7 +2094,7 @@ async function flip(p) {
 }
 async function flipDone(t) { const s = G.fl; G.busy = true; G.phase = 'hand'; G.glow = null; G.tries = 0; await hit(0, s, t); settle(0, s, t); }
 async function settle(p, s, sto) {
-  const S = G.S, had = MG.missionOf(S), was = MG.score(S, p).pt, r = MG.settle(S, G.st, s, sto), ids = uniq(r.got.map(c => S.cards[c].id)); G.fl = null; G.mood = '';
+  const S = G.S, had = MG.missionOf(S), b4 = tally(p), was = b4.pt, r = MG.settle(S, G.st, s, sto), ids = uniq(r.got.map(c => S.cards[c].id)); G.fl = null; G.mood = '';
   G.slot = G.slot.map(x => { const y = (x || []).filter(c => S.floor.includes(c)); return y.length ? y : null; });
   const ev = r.ev, pt = MG.score(S, p).pt, big = ev.length || pt - was >= 3;
   if (ev.length) { const e = ev[0], own = p === 0 || e === 'ppuk'; JU.play(own ? EV[e][2] : e === 'bomb' ? 'oppBomb' : 'oppBig'); JU.feel(p === 0 ? EV[e][2] : e === 'ppuk' ? 'oppPpeok' : e === 'bomb' ? 'oppBomb' : 'oppBig'); if (e === 'bomb') { JU.flash('#ffcf6b', { a: .4 }); JU.shake($('#aTable'), { power: 14, ms: 460, n: 11 }); } }
@@ -1984,10 +2102,11 @@ async function settle(p, s, sto) {
     if (!ev.length) { JU.play(p ? 'take' : pt > was ? 'big' : 'take', { g: p ? .3 : .5 }); JU.feel(p ? 'oppTake' : pt > was ? 'big' : 'take'); } G.mood = big ? (p ? 'op' : 'me') : ''; paint(null, 340); if (p === 0) shows(ids);
     log(p, `<b>${WHO(p)}</b> ${ids.map(K.short).join(', ')}`);
   } else paint(null, 100);
+  shout(p, r, b4, tally(p));
   await W(240);
   for (const e of ev) { const n = r.stole.length; log(p, `<b>${EV[e][0].replace('!', '')}</b>${e === 'ppuk' ? '' : n ? ` · 피 ${n}장 뺏음` : ''}`, e === 'ppuk' ? 'bad' : 'ev'); if (p === 1 || e === 'ppuk') say(e === 'ppuk' ? (p ? 'ppuk' : 'take') : e === 'bomb' ? 'bomb' : 'take'); else say('hurt'); await banner(EV[e][0], [EV[e][1], e !== 'ppuk' && n ? `피 ${n}장 뺏음` : ''].filter(Boolean).join(' · '), e === 'ppuk' ? '#5b4a78' : p ? '#4a6b2f' : '#c8372d', e === 'bomb'); }
   if (p === 1 && r.stole.length) { JU.play('robbed'); JU.feel('robbed'); }
-  if (had === 'on' && MG.missionOf(S) === 'yes') { JU.play('go', { n: 3 }); JU.feel('go3'); log(0, '<b>미션 완성</b> · 이기면 ×2', 'ev'); await banner('미션!', '이기면 두 배', '#8a5a00', true); }
+  if (had === 'on' && MG.missionOf(S) === 'yes') { JU.play('go', { n: 3 }); JU.feel('go3'); VO.say(0, 'mission'); log(0, '<b>미션 완성</b> · 이기면 ×2', 'ev'); await banner('미션!', '이기면 두 배', '#8a5a00', true); }
   await W(p ? 220 : 120);
   if (MG.canStop(S, p)) return goStop(p); next(p);
 }
@@ -2003,8 +2122,8 @@ async function oppTurn() {
   const t = MG.aiShake(S, 1, S.skill, G.rng);
   if (t) {
     const r = MG.shake(S, 1, t.cards, t.four);
-    if (r.bomb) { G.st = r.st; t.cards.forEach(c => place(c, t.four)); paint(Object.fromEntries(t.cards.map(c => [c, hand])), 280, { slam: t.cards }); JU.play('oppBomb'); JU.feel('oppBomb'); await W(420); return flip(1); }
-    if (r.ok) { JU.play('shake'); JU.feel('oppBig'); say('shake'); log(1, `<b>흔들기</b> ${K.short(t.id)}`, 'ev'); render(); await banner('흔들기!', `${f.name} · 이기면 두 배`, '#4a6b2f'); }
+    if (r.bomb) { G.st = r.st; t.cards.forEach(c => place(c, t.four)); paint(Object.fromEntries(t.cards.map(c => [c, hand])), 280, { slam: t.cards }); JU.play('oppBomb'); JU.feel('oppBomb'); VO.say(1, 'bomb'); await W(420); return flip(1); }
+    if (r.ok) { JU.play('shake'); JU.feel('oppBig'); VO.say(1, 'shake'); say('shake'); log(1, `<b>흔들기</b> ${K.short(t.id)}`, 'ev'); render(); await banner('흔들기!', `${f.name} · 이기면 두 배`, '#4a6b2f'); }
   }
   const mv = MG.ai(S, 1, S.skill, G.rng, S.cups ? { ...f, wit: f.wit * (1 - MG.EASE.wit * S.cups) } : f); G.st = MG.put(S, 1, mv.c, mv.to); await hit(1, mv.c, mv.to, { [mv.c]: hand }); await W(120); await flip(1);
 }
@@ -2023,12 +2142,12 @@ async function shakeNow(to) {
     if (r.again) { G.shk = null; msg('이미 흔든 석 장입니다.', '바닥에 넷째 장이 나오면 폭탄을 낼 수 있습니다.'); render(); return; }
     const odd = cs.every((c, i) => ids[i] === ids[0]) ? [S.cards[to].id] : uniq(ids).length === 3 ? uniq(ids) : uniq(ids).filter(id => ids.filter(x => x === id).length === 1);      // 섞여 든 학설만 틀린 것으로 적는다
     odd.forEach(id => { K.rec(id, false); G.res[id] = 'no'; G.aid[id] = 2; }); S.stat.no++; ST.ask({ wrong: odd.map(stK), q: to ? '폭탄' : '흔들기', a: cs.concat(to || []).map(cardName).join(' · ') });
-    G.shk = null; G.glow = null; JU.play('shakeNo'); JU.feel('shakeNo'); shows(uniq(ids.concat(to ? S.cards[to].id : []))); render(); log(0, `<b>헛흔들기</b>${S.R.fine ? ' · −1점' : ''}`, 'bad'); msg('한 학설이 아닙니다.', `섞인 것: ${odd.map(K.short).join(', ')}`); PD.sync(); return;
+    G.shk = null; G.glow = null; JU.play('shakeNo'); JU.feel('shakeNo'); VO.say(0, 'shakeno'); shows(uniq(ids.concat(to ? S.cards[to].id : []))); render(); log(0, `<b>헛흔들기</b>${S.R.fine ? ' · −1점' : ''}`, 'bad'); msg('한 학설이 아닙니다.', `섞인 것: ${odd.map(K.short).join(', ')}`); PD.sync(); return;
   }
   const id = r.id, aided = G.aid[id] > 0 || S.R.tell === 2; K.rec(id, true, aided); G.res[id] = G.res[id] === 'no' ? 'no' : aided ? 'aid' : 'ok'; S.stat.ok++; ST.ask({ right: [stK(id)], hint: aided, q: r.bomb ? '폭탄' : '흔들기', a: cs.map(cardName).join(' · ') });
   G.shk = null; G.glow = null; shows([id]);
-  if (r.bomb) { G.busy = true; G.st = r.st; cs.forEach(c => place(c, to)); paint(null, 300, { slam: cs }); JU.play('bomb', { at: .06 }); JU.feel('bomb', { at: .06 }); await W(230); land(cs[2], 1.6, '#ffcf6b'); JU.flash('#ffcf6b', { a: .3 }); await W(420); return flip(0); }
-  JU.play('shake'); JU.feel('shake'); JU.shake($('#aHand'), { power: 9, ms: 420, n: 11 }); log(0, `<b>흔들기</b> ${K.short(id)}`, 'ev'); G.busy = true; render(); await banner('흔들기!', '이기면 두 배', '#c8372d'); G.busy = false; render(); hint(); PD.sync();
+  if (r.bomb) { G.busy = true; G.st = r.st; cs.forEach(c => place(c, to)); paint(null, 300, { slam: cs }); JU.play('bomb', { at: .06 }); JU.feel('bomb', { at: .06 }); VO.say(0, 'bomb'); await W(230); land(cs[2], 1.6, '#ffcf6b'); JU.flash('#ffcf6b', { a: .3 }); await W(420); return flip(0); }
+  JU.play('shake'); JU.feel('shake'); VO.say(0, 'shake'); JU.shake($('#aHand'), { power: 9, ms: 420, n: 11 }); log(0, `<b>흔들기</b> ${K.short(id)}`, 'ev'); G.busy = true; render(); await banner('흔들기!', '이기면 두 배', '#c8372d'); G.busy = false; render(); hint(); PD.sync();
 }
 async function passTurn() { const S = G.S; if (!mineNow() || G.phase !== 'hand' || !S.free[0]) return; G.busy = true; G.sel = null; G.shk = null; G.st = MG.pass(S, 0); render(); await flip(0); }
 
@@ -2037,12 +2156,19 @@ const jok = l => l.k === 'dan' ? `${rb(K.CAMP[l.camp].han, K.CAMP[l.camp].ko)} �
 const chips = f => `<div class="chips">${f.list.map(l => `<span>${jok(l)}</span>`).join('')}${f.go ? `<span>${f.go}고 <b>+${f.go}</b></span>` : ''}${f.x.map(x => `<span class="x">${x}</span>`).join('')}</div>`;
 async function goStop(p) {
   const S = G.S, left = S.hands[p].length + S.free[p], f = foe();
-  if (p === 1) { if (left && MG.aiGo(S, 1, G.rng, f)) { MG.go(S, 1); JU.play('go', { n: S.goes[1] }); JU.feel('oppGo'); say('go'); log(1, `<b>${S.goes[1]}고</b>`, 'ev'); render(); await banner(`${S.goes[1]}고!`, f.name, '#4a6b2f'); return next(1); } return endRound(1); }
+  if (p === 1) { if (left && MG.aiGo(S, 1, G.rng, f)) { MG.go(S, 1); JU.play('go', { n: S.goes[1] }); JU.feel('oppGo'); VO.say(1, 'go', { n: S.goes[1] }); say('go'); log(1, `<b>${S.goes[1]}고</b>`, 'ev'); render(); await banner(`${S.goes[1]}고!`, f.name, '#4a6b2f'); return next(1); } if (left) VO.say(1, 'stop'); return endRound(1); }
   if (!left) return endRound(0);
-  const now = MG.final(S, 0), his = MG.score(S, 1).pt, n = S.goes[0] + 1; G.phase = 'go'; G.busy = false; JU.rush = false; JU.play('knock'); JU.feel('ask');
+  const now = MG.final(S, 0), his = MG.score(S, 1).pt, n = S.goes[0] + 1; G.phase = 'go'; G.busy = false; JU.rush = false; JU.play('knock'); JU.feel('ask'); VO.then(1, 'ask');
   open('gostop', `<h2>고? 스톱?</h2>${chips(now)}<p class="sum">지금 멈추면 <b>${now.total}점</b> ${nyang(Math.min(now.total * f.unit, db.left[S.foe]))}</p><p>${f.name}은(는) ${his}점, 내 손패는 ${S.hands[0].length}장 남았습니다.</p><div class="foot"><button class="btn big" data-act="stop" data-k="stop">스톱</button><button class="btn" data-act="go" data-k="go">${n}고 <small>${n < 3 ? '+1점' : `+1점 · ×${Math.pow(2, n - 2)}`}</small></button></div>`.replace('은(는)', HN.pp(f.name, '은', '는')), { close: false });
 }
-async function goOn() { const S = G.S; if (G.phase !== 'go') return; shut(); G.phase = 'hand'; MG.go(S, 0); G.busy = true; const n = S.goes[0]; JU.play('go', { n }); JU.feel(n >= 3 ? 'go3' : 'go'); log(0, `<b>${n}고</b>`, 'ev'); render(); await banner(`${n}고!`, n >= 3 ? `이기면 ×${Math.pow(2, n - 2)}` : '한 점 더', '#c8372d', n >= 3); next(0); }
+async function goOn() { const S = G.S; if (G.phase !== 'go') return; shut(); G.phase = 'hand'; MG.go(S, 0); G.busy = true; const n = S.goes[0]; JU.play('go', { n }); JU.feel(n >= 3 ? 'go3' : 'go'); VO.say(0, 'go', { n }); log(0, `<b>${n}고</b>`, 'ev'); render(); await banner(`${n}고!`, n >= 3 ? `이기면 ×${Math.pow(2, n - 2)}` : '한 점 더', '#c8372d', n >= 3); next(0); }
+const halt = () => { if (G.phase !== 'go') return; VO.say(0, 'stop'); endRound(0); };
+// 끝난 판의 추임새: 이긴 쪽이 박(없으면 났다)을, 이어서 진 쪽이 한마디. 주머니를 다 털었으면 그 말로
+function shoutEnd(w, fin, bust) {
+  if (w < 0) { VO.then(Math.random() < .5 ? 0 : 1, 'nagari'); return; }
+  const bak = [['광박', 'gwangbak'], ['피박', 'pibak'], ['고박', 'gobak']].filter(b => fin.x.some(x => x.startsWith(b[0]))).slice(0, 2);
+  if (bak.length) bak.forEach(b => VO.then(w, b[1])); else VO.then(w, 'win'); if (bust) VO.then(0, 'bust'); else VO.then(1 - w, 'lose');
+}
 // w 0 내가 남 · 1 상대가 남 · -1 나가리
 async function endRound(w = 0) {
   const S = G.S; if (S.over && G.ovId === 'end') return; shut(); G.run++; S.over = true; S.win = w; G.phase = 'over'; G.busy = true; G.sel = null; G.shk = null; JU.rush = false;
@@ -2051,7 +2177,7 @@ async function endRound(w = 0) {
   if (pay.bust) { db.beat[S.foe]++; db.left[S.foe] = f.purse; }
   const n = S.stat.ok + S.stat.no + S.stat.miss, rate = S.stat.ok / Math.max(1, n), lv0 = db.lv; if (db.lvMode === 'auto') { const z = MG.fit(db.lv, db.run, rate, n); db.lv = z.lv; db.run = z.run; }
   save(); ST.end(w === 0 ? 'clear' : w === 1 ? 'loss' : 'draw', { points: w === 0 ? fin.total : 0 });
-  G.mood = w === 0 ? 'me' : w === 1 ? 'op' : ''; const bak = fin && fin.x.some(x => /박/.test(x)); render(); JU.play(w === 0 ? (bak ? 'bak' : 'win') : w === 1 ? (bak ? 'bakMe' : 'lose') : 'knock'); JU.feel(w === 0 ? (bak ? 'bak' : 'win') : w === 1 ? (bak ? 'bakMe' : 'lose') : 'ask'); say(w === 0 ? (pay.bust ? 'bust' : 'lose') : w === 1 ? 'win' : '');
+  G.mood = w === 0 ? 'me' : w === 1 ? 'op' : ''; const bak = fin && fin.x.some(x => /박/.test(x)); render(); JU.play(w === 0 ? (bak ? 'bak' : 'win') : w === 1 ? (bak ? 'bakMe' : 'lose') : 'knock'); JU.feel(w === 0 ? (bak ? 'bak' : 'win') : w === 1 ? (bak ? 'bakMe' : 'lose') : 'ask'); say(w === 0 ? (pay.bust ? 'bust' : 'lose') : w === 1 ? 'win' : ''); shoutEnd(w, fin, pay.bust);
   if (w === 0) { const e = $('#aOpp .who'), m = JU.mid(e); JU.burst(m.x, m.y, { n: 34, shape: 'coin', colors: ['#e8b84a', '#c98f2a', '#f6d98a'], size: 8, speed: 620, life: 1100, grav: 1200, angle: Math.PI / 2, spread: 2.4 }); }
   await W(w < 0 ? 400 : 820);
   const ids = S.ids, no = ids.filter(id => G.res[id] === 'no'), yes = ids.filter(id => G.res[id] === 'ok' || G.res[id] === 'aid'), next = pay.bust && S.foe < MG.FOES.length - 1 ? S.foe + 1 : -1;
@@ -2070,7 +2196,7 @@ async function endRound(w = 0) {
 // ---------- 첫 화면 ----------
 const LVSAY = { auto: () => `지금은 「${K.LEVEL[db.lv]}」입니다. 두 판 잇달아 잘 맞히면 한 단 오르고, 많이 틀리면 한 단 내립니다.`, 1: () => '패마다 물건 그림이 붙어 있어 그림만 맞추면 됩니다. 틀려도 다시 짚습니다. 손패 일곱 장, 5점부터.', 2: () => '그림을 떼고, 고르면 외우는 문장이 보입니다. 틀려도 다시 짚습니다. 손패 일곱 장, 5점부터.', 3: () => '이름 · 원문 · 책만 보입니다. 다시 짚기 한 번, 귀띔 세 번. 손패 열 장, 7점부터.', 4: () => '헷갈리는 학설끼리 모여 나옵니다. 다시 짚기와 귀띔이 없습니다. 손패 열 장, 7점부터.' };
 function title() {
-  if (G.S && !G.S.over) ST.end('quit'); G.run++; G.S = null; G.busy = false; clearTimeout(G.sayT); shut(); $('#scrGame').hidden = true; $('#scrGame').innerHTML = ''; $('#scrTitle').hidden = false; draw(); PD.ctx = null; PD.sync();
+  if (G.S && !G.S.over) ST.end('quit'); G.run++; G.S = null; G.busy = false; clearTimeout(G.sayT); VO.stop(); shut(); $('#scrGame').hidden = true; $('#scrGame').innerHTML = ''; $('#scrTitle').hidden = false; draw(); PD.ctx = null; PD.sync();
 }
 function draw() {
   if (!isOpen(db.foe)) db.foe = 0; const f = MG.FOES[db.foe], met = K.claims.filter(c => !K.isNew(c.id)).length, solo = K.claims.filter(c => { const r = K.know(c.id); return r[0] > 0 && r[3]; }).length;
@@ -2078,7 +2204,7 @@ function draw() {
   $('#foes').innerHTML = MG.FOES.map((x, i) => { const op = isOpen(i), left = db.left[i]; return `<button class="foe${i === db.foe ? ' on' : ''}${op ? '' : ' shut'}" data-act="foe" data-foe="${i}" data-k="foe${i}"${op ? '' : ' disabled'}>${op ? FACE(x.id, i === db.foe ? '' : '') : `<span class="fc shade">${FACE(x.id, '', '')}</span>`}<b>${x.name}</b><i class="un">점당 ${x.unit}냥</i>${op ? `<span class="pb"><u style="width:${left / x.purse * 100}%"></u></span><i class="lf2">주머니 ${left}/${x.purse}</i><span class="sy">${x.say}</span>` : `<span class="lk">${MG.FOES[i - 1].name}의 주머니를 털면 열립니다</span>`}${db.beat[i] ? `<span class="seal on">털음${db.beat[i] > 1 ? ' ' + db.beat[i] : ''}</span>` : ''}</button>`; }).join('');
   $('#lvRow').innerHTML = `<span class="lab">난이도</span>` + [['auto', '맞춤'], [1, '입문'], [2, '쉬움'], [3, '보통'], [4, '어려움']].map(([v, n]) => `<button class="pill${String(db.lvMode) === String(v) ? ' on' : ''}" data-act="lv" data-lv="${v}" data-k="lv${v}">${n}</button>`).join('');
   $('#lvNote').textContent = LVSAY[db.lvMode](); $('#btnStart').innerHTML = `${f.name}${HN.pp(f.name, '과', '와')} 한 판${db.stake > 1 ? ` <small>지난 판 나가리 ×${db.stake}</small>` : ''}`;
-  $$('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('#btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; $('#optNote').textContent = `이어 본 학설 ${met} / ${K.claims.length} · 도움 없이 이은 학설 ${solo}`;
+  $$('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); $('#btnVoice').textContent = db.voice ? '추임새 켬' : '추임새 끔'; $('#btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; VO.seat([f.id]); $('#optNote').textContent = `이어 본 학설 ${met} / ${K.claims.length} · 도움 없이 이은 학설 ${solo}`;
 }
 function padNote(st) {
   const el = $('#padNote'); if (!el) return;
@@ -2101,9 +2227,9 @@ function how() {
 // ---------- 누르기 ----------
 const ACT = {
   start: b => start(b.dataset.foe === undefined ? undefined : +b.dataset.foe), foe: b => { db.foe = +b.dataset.foe; save(); JU.play('pick'); JU.feel('tap', { on: b }); draw(); say2(b); PD.sync(); }, lv: b => { db.lvMode = b.dataset.lv === 'auto' ? 'auto' : +b.dataset.lv; save(); JU.play('pick'); JU.feel('tap', { on: b }); draw(); PD.sync(); },
-  hand: tapHand, floor: tapFloor, fl: () => {}, put: putDown, shake: shakeMode, shno: shakeQuit, pass: passTurn, peek, stop: () => { if (G.phase === 'go') endRound(0); }, go: goOn, how, book, close: shut, title,
+  hand: tapHand, floor: tapFloor, fl: () => {}, put: putDown, shake: shakeMode, shno: shakeQuit, pass: passTurn, peek, stop: halt, go: goOn, how, book, close: shut, title,
   quit: () => { if (!ST.open()) return title(); open('quit', `<h2>판을 그만둘까요?</h2><p>엽전은 그대로 두고, 이 판은 통계에 「그만둠」으로 남습니다.</p><div class="foot"><button class="btn big" data-act="close" data-k="stay">이어 하기</button><button class="btn" data-act="title" data-k="leave">그만두기</button></div>`); },
-  sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) JU.play('slap'); $$('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); if (db.buzz) JU.feel('slap'); draw(); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
+  sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); if (db.sound) { JU.play('slap'); VO.wake(); } else VO.stop(); $$('[data-act="sound"]').forEach(b => { b.textContent = db.sound ? '소리 켬' : '소리 끔'; }); }, voice: () => { db.voice = !db.voice; save(); if (db.voice) VO.hello(); else VO.stop(); draw(); PD.sync(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); if (db.buzz) JU.feel('slap'); draw(); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
 };
 function say2(b) { const f = MG.FOES[+b.dataset.foe], e = $(`.foe[data-foe="${b.dataset.foe}"] .fc`); JU.punch(e, { s: 1.12 }); toast(`「${LINE[f.id].hi}」`, 1400); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; JU.unlock(); const f = ACT[b.dataset.act]; if (f) f(b, e); });
@@ -2111,7 +2237,7 @@ document.addEventListener('pointerdown', () => { JU.unlock(); if (G.busy && G.S 
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; JU.unlock();
   if (e.key === 'Escape') { if (!$('#ov').hidden) { if (G.ovShut) { e.preventDefault(); shut(); } } else if (G.shk) shakeQuit(); else if (G.sel && mineNow()) { G.sel = null; render(); hint(); } else if (G.S) ACT.quit(); return; }
-  if (!$('#ov').hidden) { if (G.ovId === 'gostop') { if (e.key === 's' || e.key === 'S') endRound(0); else if (e.key === 'g' || e.key === 'G') goOn(); } return; }
+  if (!$('#ov').hidden) { if (G.ovId === 'gostop') { if (e.key === 's' || e.key === 'S') halt(); else if (e.key === 'g' || e.key === 'G') goOn(); } return; }
   if (!G.S) return; const n = '1234567890'.indexOf(e.key);
   if (n >= 0) { const b = $$('#aHand .hc')[n]; if (b) tapHand(b); } else if (e.key === ' ') { e.preventDefault(); putDown(); } else if (e.key === 's' || e.key === 'S') shakeMode(); else if (e.key === 'h' || e.key === 'H') peek();
 });
@@ -2136,7 +2262,7 @@ PD.init({
 
 // ---------- 시작 ----------
 JU.muted = !db.sound; JU.still = !db.buzz; if (JU.fast) document.documentElement.classList.add('fast');
-DS.init({ audio: () => JU.A && JU.A.ctx });
+DS.init({ audio: () => JU.A && JU.A.ctx }); VO.init({ dir: '../kit/voice/', ctx: () => JU.A && JU.A.ctx, on: () => db.sound && db.voice, dry: JU.fast });
 title();
 ST.ready.then(() => ST.all()).then(rows => { K.readPast(rows); });
 window.MATGO = { G, db, MG, K, start, endRound, title };
