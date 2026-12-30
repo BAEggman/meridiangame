@@ -23,7 +23,7 @@ def slaps():
 
 tpl = rd('src/index.tpl.html')
 data = json.dumps(json.loads(rd('../munjigi/data.json')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-KIT = ['sounds', 'grain', 'feel', 'juice', 'pad', 'dual', 'stats', 'hanja']
+KIT = ['sounds', 'grain', 'feel', 'juice', 'voice', 'pad', 'dual', 'stats', 'hanja']
 kit = '\n'.join(rd('../kit/%s.js' % k) + ('\n' + slaps() if k == 'sounds' else '') for k in KIT) + '\n' + rd('../hwatu/src/feel.js') + '\n' + rd('src/sfx.js')
 app = '\n'.join(rd(p) for p in ['../munjigi/src/icons.js', 'src/keys.js', 'src/lib.js', 'src/foes.js', 'src/app.js'])
 parts = {'/*{{CSS}}*/': fit_css(rd('src/style.css'), *BASE, low=LOW), '/*{{DATA}}*/': data, '/*{{KIT}}*/': kit, '/*{{CORE}}*/': rd('src/core.js'), '/*{{APP}}*/': app}
