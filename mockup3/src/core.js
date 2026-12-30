@@ -116,7 +116,7 @@ const CORE = (() => {
       const p = toward(u, t); if (p) walk(u, p[0], p[1]); else { const n = foe(u).find(v => dist(u, v) <= u.range); if (n) u.tgt = n; }
     }
     function tick() { F.t += TICK; for (let i = later.length - 1; i >= 0; i--) if (later[i].t <= F.t) { const f = later.splice(i, 1)[0].f; if (!F.over) f(); } if (!F.over) for (const u of F.units) if (!u.dead && !F.over) turn(u, TICK); if (F.t > 60 && !F.over) { F.over = true; F.win = false; F.left = foe({ side: 0 }).length; say({ t: 'end', win: false }); } }
-    F.step = dt => { left += dt; let n = 0; while (left >= TICK && n++ < 30) { left -= TICK; tick(); } }; F.take = () => F.ev.splice(0); F.run = () => { while (!F.over) tick(); return F; };
+    F.step = dt => { left += dt; let n = 0; while (left >= TICK && n++ < 30 && !F.over) { left -= TICK; tick(); } }; F.take = () => F.ev.splice(0); F.run = () => { while (!F.over) tick(); return F; };
     return F;
   }
 

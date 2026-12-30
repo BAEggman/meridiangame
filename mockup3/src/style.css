@@ -4,7 +4,7 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: var(--cloth); overscroll-behavior: none; }
 body { font: 500 15px/1.45 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: manipulation; word-break: keep-all; }
-#app, #cv, #ink, section { position: absolute; inset: 0; }
+#app, #cv, #ink, section { position: absolute; inset: 0; } #app { overflow: hidden; overflow: clip; }      /* clip: 컨트롤러가 짚은 단추를 따라 화면이 밀려 올라가지 않게 */
 #cv, #ink { width: 100%; height: 100%; display: block; } #ink { pointer-events: none; }
 h1, h2, h3, button, .chip, .gauge, .ts, .banner, .combo, #todo, #bin { font-family: 'Jua', 'Noto Serif KR', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; font-weight: 400; }      /* 한글은 Jua, 한자는 Noto Serif KR */
 button { font-size: 16px; color: inherit; background: none; border: 0; cursor: pointer; line-height: 1.2; }
@@ -75,6 +75,7 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 
 /* 아래: 가게 */
 #bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 0 10px 10px; z-index: 2; transition: transform .25s; }
+.fighting #cells { display: none; }
 .fighting #bar { transform: translateY(120%); visibility: hidden; transition: transform .25s, visibility 0s .25s; }
 .acts { display: grid; gap: 7px; justify-items: stretch; width: 148px; } .acts .chip { justify-content: center; font-size: 20px; background: var(--deep); color: #fff; } .acts .chip .won { min-width: 30px; height: 28px; font-size: 20px; } #gold span { font-size: 16px; color: #d7e4f2; } #gold span.full { color: #bff7cf; } .acts .btn { padding: 4px 8px; }
 #shop { display: flex; gap: 7px; }
