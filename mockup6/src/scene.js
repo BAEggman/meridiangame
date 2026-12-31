@@ -81,16 +81,22 @@ const SCENE = (() => {
   function chip(look, ko, han, el, r, px) {
     const key = [look, ko, han, el, r, px].join(); if (store[key]) return store[key];
     const big = look === 'me', R = big ? r * 1.36 : look === 'faint' || look === 'gone' ? r * .84 : r, box = Math.ceil(R * 2 + 14), cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(box * px); const c = cv.getContext('2d'); c.scale(px, px); c.translate(box / 2, box / 2); c.lineJoin = 'round';
-    const fill = { bu: C.bu, sa: C.sa, plain: '#fffdf4', faint: '#efe4c8', blank: '#e3d2a8', me: EC[el], seal: EC[el], gone: '#c9bfae' }[look], ink = { bu: '#fff', sa: '#fff', plain: C.ink, faint: '#85765c', me: EI[el], seal: EI[el], gone: '#7d7364' }[look];
-    c.beginPath(); if (look === 'blank' && ko === 'q') { const q = R * .82; c.roundRect(-q, -q, q * 2, q * 2, 7); } else if (look === 'sa') { const q = R * .9; c.save(); c.rotate(Math.PI / 4); c.roundRect(-q, -q, q * 2, q * 2, R * .42); c.restore(); } else if (look === 'seal') { const q = R * .82; c.roundRect(-q, -q, q * 2, q * 2, 7); } else c.arc(0, 0, R, 0, PI2);
+    const fill = { bu: C.bu, sa: C.sa, plain: '#fffdf4', faint: '#efe4c8', blank: '#e3d2a8', me: EC[el], seal: EC[el], mark: '#fffdf4', gone: '#c9bfae' }[look], ink = { bu: '#fff', sa: '#fff', plain: C.ink, faint: '#85765c', me: EI[el], seal: EI[el], mark: C.ink, gone: '#7d7364' }[look];
+    c.beginPath(); if (look === 'blank' && ko === 'q') { const q = R * .82; c.roundRect(-q, -q, q * 2, q * 2, 7); } else if (look === 'sa') { const q = R * .9; c.save(); c.rotate(Math.PI / 4); c.roundRect(-q, -q, q * 2, q * 2, R * .42); c.restore(); } else if (look === 'seal' || look === 'mark') { const q = R * .82; c.roundRect(-q, -q, q * 2, q * 2, 7); } else c.arc(0, 0, R, 0, PI2);
     c.fillStyle = fill; c.fill(); c.lineWidth = look === 'faint' || look === 'gone' ? 1.6 : big ? 5 : 3.6; c.strokeStyle = look === 'faint' || look === 'gone' ? '#b9a884' : C.ink; c.stroke(); if (big) { c.beginPath(); c.arc(0, 0, R - 6, 0, PI2); c.lineWidth = 2; c.strokeStyle = el === 3 ? 'rgba(36,26,22,.35)' : 'rgba(255,255,255,.55)'; c.stroke(); }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink || C.ink;
     if (look === 'blank') { c.fillStyle = '#a58d5c'; c.beginPath(); c.arc(0, 0, R * .16, 0, PI2); c.fill(); }
-    else if (big || look === 'seal') { const k = R / (big ? 41 : 25); if (han) { c.font = `900 ${(han.length > 1 ? 23 : big ? 34 : 24) * k}px ${HAN}`; c.fillText(han, 0, (big ? -8 : -6) * k); c.font = `400 ${(big ? 21 : 16) * k}px ${KO}`; c.fillText(ko, 0, (big ? 21 : 15) * k); } else { c.font = `400 ${32 * k}px ${KO}`; c.fillText(ko, 0, 1); } }
+    else if (big || look === 'seal' || look === 'mark') { const k = R / (big ? 41 : 25); if (han) { c.font = `900 ${(han.length > 1 ? 23 : big ? 34 : 24) * k}px ${HAN}`; c.fillText(han, 0, (big ? -8 : -6) * k); c.font = `400 ${(big ? 21 : 16) * k}px ${KO}`; c.fillText(ko, 0, (big ? 21 : 15) * k); } else { c.font = `400 ${32 * k}px ${KO}`; c.fillText(ko, 0, 1); } }
     else { const k = R / 30, n = ko.length; c.font = `400 ${(n > 2 ? 18.5 : n > 1 ? 23.5 : 27) * k}px ${KO}`; c.fillText(ko, 0, (han ? -5.5 : 1) * k); if (han) { c.font = `900 ${(han.length > 2 ? 11.5 : 13.5) * k}px ${HAN}`; c.fillText(han, 0, 14.5 * k); } }
     return (store[key] = { cv, box });
   }
   const put = (c, s, x, y, k = 1) => c.drawImage(s.cv, x - s.box * k / 2, y - s.box * k / 2, s.box * k, s.box * k);
+
+  // 신이 올랐을 때 날리는 꽃잎. 때만으로 자리가 정해진다
+  function petals(c, L, t, k) {
+    const h = L.floor, R = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
+    for (let i = 0; i < 34; i++) { const p = (R(i) + t * (.13 + R(i + 50) * .1)) % 1, x = R(i + 99) * L.VW + Math.sin(t * 1.3 + i) * 26, y = -10 + p * h, a = t * (1 + R(i + 7) * 2) + i, q = 5 + R(i + 31) * 4; c.save(); c.globalAlpha = k * Math.min(1, p * 8, (1 - p) * 8); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, q * 1.5, q * (.45 + .4 * Math.abs(Math.sin(a))), 0, 0, PI2); c.fillStyle = ['#ffb7c5', '#fff1f4', '#ffd75e'][i % 3]; c.fill(); c.lineWidth = 1.6; c.strokeStyle = 'rgba(36,26,22,.75)'; c.stroke(); c.restore(); }
+  }
 
   // ---------- 장구 ----------
   // hit: { L, R } 친 뒤로 지난 초
@@ -126,7 +132,7 @@ const SCENE = (() => {
   }
   // 왼쪽(세운 화면은 위)의 푯말: 지금 처방
   function plate(c, L, o) {
-    const { y, h } = L.lane, flip = Math.exp(-o.age / .12); c.save();
+    const { y, h } = L.lane, flip = Math.exp(-Math.max(0, o.age) / .12); c.save();
     if (L.tall) { const py = y - L.plate - 2, ph = L.plate - 8; c.translate(0, py + ph / 2); c.scale(1, 1 - flip * .6); c.fillStyle = o.col; round(c, 156, -ph / 2, L.VW - 164, ph, 11); c.fill(); c.lineWidth = 3.4; c.strokeStyle = C.ink; c.stroke(); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; let x = 168; if (o.han) { c.font = `900 26px ${HAN}`; c.fillText(o.han, x, 0); x += c.measureText(o.han).width + 9; } c.font = `400 27px ${KO}`; c.fillText(o.big, x, 1); x += c.measureText(o.big).width + 9; c.font = `400 27px ${KO}`; c.fillText(o.small, x, 1); x += c.measureText(o.small).width;
       if (o.next) { let f = 20; const room = L.VW - 16 - x - 12; do { c.font = `400 ${f}px ${KO}`; f--; } while (c.measureText(o.next).width + 16 > room && f > 11); const w = c.measureText(o.next).width + 16; c.fillStyle = o.nextCol; round(c, L.VW - 16 - w, -14, w, 28, 8); c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(o.next, L.VW - 16 - w / 2, 1); } else dots(c, L.VW - 24, 0, o);
       c.restore(); return; }
@@ -135,5 +141,5 @@ const SCENE = (() => {
     c.font = `400 ${o.small.length > 5 ? 22 : 33}px ${KO}`; c.fillText(o.small, m, 15); dots(c, m + 22, 44, o); c.restore();
   }
   function dots(c, x, y, o) { if (!o.of) return; for (let i = 0; i < o.of; i++) { c.beginPath(); c.arc(x - (o.of - 1 - i) * 22, y, 6.5, 0, PI2); c.fillStyle = i < o.n ? C.gold : 'rgba(0,0,0,.3)'; c.fill(); c.lineWidth = 2; c.strokeStyle = C.ink; c.stroke(); } }
-  return { C, EC, EI, HAN, KO, layout, backdrop, person, chip, put, janggu, strip, post, plate, clear: () => { store = {}; }, clamp, mix };
+  return { C, EC, EI, HAN, KO, layout, backdrop, person, chip, put, petals, janggu, strip, post, plate, clear: () => { store = {}; }, clamp, mix };
 })();
