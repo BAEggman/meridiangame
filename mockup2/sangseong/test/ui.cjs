@@ -1,7 +1,6 @@
 // 화면 검사: 묶은 페이지를 ?fast=1 로 열어 첫 도장을 끝까지 하고(연습판 따라 하기 · 틀림 카드 · 결 바꾸기 · 고르기 · 끝 카드 · 저장),
 // 나머지 도장도 끝까지(기술 단추 글이 넘치지 않는가), 가짜 컨트롤러로 화면마다 방향만으로 모든 단추에 닿는지(WALK · AIM),
 // 창 1280×720 · 1024×640 · 390×844 · 844×390 에서 겹침 · 넘침 · 화면 밖 단추 · 글자 크기(15px 이상)를 본다. 스크린숏은 /tmp/shots_sangseong/.
-//   NODE_OPTIONS="-r /home/user/pwchrome/launch.cjs" node test/ui.cjs
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), records = require('../../../games/kit/test/rec.cjs');
 const root = path.resolve(__dirname, '..'), file = process.env.PAGE || root + '/index.html', SHOTS = '/tmp/shots_sangseong/';
 fs.mkdirSync(SHOTS, { recursive: true });

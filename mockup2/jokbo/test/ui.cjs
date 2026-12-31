@@ -1,6 +1,6 @@
 // 화면 검사: 묶은 페이지를 열어 1판(연습판)을 길잡이대로 시작해 끝까지 하고(가상 손이 화면의 카드 · 단추를 누른다), 이름 부르기 · 틀림 · 장터 · 도감 · 이어 하기를 본다.
 // 판마다 끝까지 · 꼴이 있는 족보(연관 · 집단 · 성별) · 창 크기 셋(1280×720 · 1024×640 · 390×844)에서 겹침 · 넘침 · 글자 크기 · 컨트롤러로 모든 단추에 닿기.
-//   NODE_OPTIONS="-r /home/user/pwchrome/launch.cjs" node test/ui.cjs        스크린숏은 /tmp/shots_jokbo/
+//   node test/ui.cjs        스크린숏은 /tmp/shots_jokbo/
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..'), file = process.env.PAGE || root + '/index.html', SHOTS = '/tmp/shots_jokbo';
 fs.mkdirSync(SHOTS, { recursive: true });
