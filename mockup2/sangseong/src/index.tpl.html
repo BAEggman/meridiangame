@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>세포 상성전</title>
+<meta name="claude:search" content="생물학 오답 25묶음을 상성표로 외우는 턴제 배틀. 상대가 관찰 하나(예: Km↑ · Vmax 그대로)를 띠고 나오면 내 정령의 기술 넷 가운데 맞는 것(경쟁 저해)을 고른다. 맞으면 효과가 정곡이고, 같은 계열의 틀린 것은 헛짚음이며 지름길 한 줄과 비교표가 뜬다. 정령 바꿔 내기 · 기술 횟수 · 상대의 다음 할 일 미리 보기 · 체력 관리 · 쉼터와 샘. 도장 여덟: 대사 · 신경 · 분자 · 내분비와 면역 · 가계 · 유전자 지도 · 생리 · 세포와 실험. 컨트롤러와 진동을 쓴다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scrTitle">
+    <header class="mast"><h1>세포 상성전</h1><p class="lead">상대가 띤 관찰을 보고, 맞는 기술로 도장을 깨세요</p></header>
+    <ol id="gyms" aria-label="도장 고르기"></ol>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="bookAll" data-k="book">도감<kbd class="padonly">+</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swapAB" data-k="swapAB">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <div class="chip" id="where"></div>
+      <div id="steps" aria-label="배틀 차례"></div>
+      <span class="sp"></span>
+      <span class="chip" id="potChip"></span>
+      <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <div id="arena">
+      <div id="meBox" class="side"></div>
+      <div id="obsBox" aria-live="polite"></div>
+      <div id="foeBox" class="side"></div>
+    </div>
+    <div id="said" role="status" aria-live="polite"></div>
+    <div id="cmd">
+      <div id="moves" aria-label="기술"></div>
+      <div id="sideCmd">
+        <div id="bench" aria-label="바꿔 내기"></div>
+        <div class="row tools"><button class="btn tool" data-act="basic" data-k="basic">들이받기<em>피해 5</em><kbd class="keyonly">5</kbd></button><button class="btn tool" data-act="pot" data-k="pot"><i class="ic"></i>회복약<em id="potN"></em><kbd class="keyonly">6</kbd></button></div>
+      </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
