@@ -114,6 +114,6 @@ body:not(.padon) .padonly, body:not(.keys) .keyonly { display: none !important; 
 @media (orientation: portrait) and (max-width: 385px) { .how { gap: 5px; } .how li { font-size: 13.5px; line-height: 1.5; } .wide td { font-size: 12.5px; } .wide .nm { font-size: 14px; } .wide .c i { font-size: 9.5px; } .wide td:first-child { border-left-width: 4px; } }
 @media (max-height: 469px) and (orientation: landscape) {
   #scrTitle { padding: 6px 0; } .mast h1 { font-size: 32px; } .mast .lead { font-size: 13px; margin-top: 2px; } .sheet { gap: 5px; margin-bottom: 4px; } .big { min-height: 42px; font-size: 20px; padding: 6px 26px; } .foot .row { gap: 5px; } .foot .pill, .solo .pill { min-height: 28px; padding: 3px 8px; font-size: 12.5px; } #scrTitle .fine { font-size: 12px; }
-  .chip { height: 34px; } #clock { font-size: 22px; min-width: 76px; } #hud .btn { min-height: 34px; } #todo { top: 46px; padding: 2px 12px 3px; } #tabs { left: auto; right: 6px; bottom: 6px; flex-direction: column; gap: 5px; } #tabs .btn { min-height: 34px; } #toast { bottom: 8px; }
+  .chip { height: 34px; } #clock { font-size: 22px; min-width: 76px; } #hud .btn { min-height: 34px; } #todo { top: 46px; padding: 2px 12px 3px; } #tabs { left: auto; right: 6px; bottom: 6px; flex-direction: column; gap: 5px; } #tabs .btn { min-height: 34px; } #toast { bottom: auto; top: 44px; }
   #ov.v-book { padding: 46px 6px 4px; }
 }
