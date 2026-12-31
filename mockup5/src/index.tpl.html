@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>복불복 장독대</title>
+<meta name="claude:search" content="사암침 처방(正格 · 勝格)을 외우는 뽑기 디펜스 게임. 독을 뽑아 같은 것 셋을 합치고, 돌이 된 장부를 누른 뒤 채울 자리와 쏟을 자리 둘만 고르면 처방이 된다. 처방 열둘을 따로 외우지 않고 둥근 장독대에서 「한 칸 뒤 채우고 두 칸 뒤 쏟는다」는 모양 하나로 푼다. 맞힐수록 알려 주는 것이 저절로 줄어든다. 正格 다섯 · 勝格 다섯 · 열두 처방 세 판과 쉬움 · 보통 · 어려움이 있고, 마우스 · 자판 · 터치 · 컨트롤러로 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <canvas id="ink" aria-hidden="true"></canvas>
+
+  <section id="scrTitle">
+    <header class="mast"><h1>복불복 장독대</h1><p class="lead">독을 뽑아 모으고, 자리 둘만 고르면 사암 처방이 됩니다</p></header>
+    <div class="sheet">
+      <div class="stages" id="stages" role="group" aria-label="판"></div>
+      <div class="line2">
+        <div class="seg" id="segLevel" role="group" aria-label="난이도"></div>
+        <div class="seg" id="segHelp" role="group" aria-label="알려 주기"></div>
+        <button class="big" data-act="start" data-k="start">시작<kbd class="padonly">+</kbd></button>
+      </div>
+    </div>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="book">처방 고리</button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="read" data-k="read">읽어 주기 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button><div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <div id="cells"></div>
+    <header id="hud">
+      <div class="chip" id="wave" aria-label="물결"></div>
+      <div class="gauge" id="yard" role="meter" aria-label="마당에 든 도깨비" aria-valuemin="0" aria-valuemax="30"><em>도깨비</em><i><b></b></i><span></span></div>
+      <span class="sp"></span>
+      <button class="btn hint" data-act="hint" data-k="hint">힌트<kbd class="padonly">ZL</kbd><kbd class="keyonly">E</kbd></button>
+      <button class="btn" data-act="speed" data-k="speed" aria-label="빠르기"><span>×1</span><kbd class="padonly">ZR</kbd></button>
+      <button class="btn" data-act="book" data-k="hbook"><span class="wide">처방</span> 고리<kbd class="padonly">−</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <p id="todo" role="status" aria-live="polite"></p>
+    <aside id="goal"></aside>
+    <div id="bar">
+      <div class="chip gold" id="gold" aria-label="엽전"></div>
+      <button class="big pull" data-act="pull" data-k="pull" id="pull"></button>
+      <button class="btn stick" data-act="stick" data-k="stick" id="stick"></button>
+    </div>
+    <div id="ask" hidden></div>
+    <div id="toast" aria-live="polite"></div>
+    <i id="hand" hidden aria-hidden="true"></i>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{THREE}}*/
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
