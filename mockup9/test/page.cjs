@@ -14,3 +14,5 @@ exports.open = async (b, o = {}) => {
   p.advise = () => p.evaluate(() => { const a = K.G.S.advise(); return { do: a.do, m: a.m, a: a.a, b: a.b, id: a.id, s: a.s, tab: a.id && DATA.GROW[a.id] ? DATA.GROW[a.id].tab : 1 }; });
   return p;
 };
+// 지금 짚은 단추(컨트롤러 .padc · 자판 초점)에서 그 단추로 가려면 어느 쪽부터 눌러 볼까: 1 왼 2 오 3 위 4 아래
+exports.way = k => { const t = document.querySelector(`[data-k="${k}"]`), e = document.querySelector('.padon .padc') || document.activeElement; if (!t) return null; if (!e || !e.dataset || !e.dataset.k) return [4, 3, 1, 2]; const a = e.getBoundingClientRect(), b = t.getBoundingClientRect(), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2; return [[1, -dx], [2, dx], [3, -dy], [4, dy]].sort((x, y) => y[1] - x[1]).map(x => x[0]); };
