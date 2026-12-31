@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>쿵덕 사암</title>
+<meta name="claude:search" content="사암침법 음경의 정격 · 승격을 장구 장단으로 익히는 박자 게임(리듬 게임). 왼손 쿵은 보(補), 오른손 덕은 사(瀉). 다섯 박에 木火土金水가 한 바퀴 돌고, 흘러오는 혈 이름에 맞춰 친다. 처음에는 색이 알려 주고, 잘 치면 색이 빠지고 이름도 가려진다. 일월오봉도 앞에서 다섯 장부 풍물패가 상모를 돌린다. 자판 · 마우스 · 터치 · 컨트롤러로 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Yeon+Sung&family=Noto+Sans+KR:wght@500;700&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+
+  <section id="scrTitle">
+    <header class="mast"><h1>쿵덕 사암</h1><p>왼손 쿵은 <b class="bu">보</b>, 오른손 덕은 <b class="sa">사</b>. 정격은 모두 한 장단, 승격도 모두 한 장단입니다</p></header>
+    <div class="sheet">
+      <div id="stages"></div>
+      <div class="row">
+        <div class="seg" id="segSpeed" role="group" aria-label="빠르기"></div>
+        <button class="pill" data-act="how" data-k="how">하는 법<kbd class="padonly">−</kbd></button>
+        <button class="pill" data-act="cal" data-k="cal">박자 맞추기</button>
+        <button class="pill" data-act="sound" data-k="snd"></button>
+        <button class="pill" data-act="music" data-k="mus"></button>
+        <button class="pill" data-act="speak" data-k="spk"></button>
+        <button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz"></button>
+        <button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button>
+        <button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button>
+      </div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+    </div>
+  </section>
+
+  <section id="scrGame" hidden>
+    <header id="hud">
+      <strong id="hudName"></strong>
+      <div id="gauge" role="meter" aria-label="기운" aria-valuemin="0" aria-valuemax="100"><i></i><s></s></div>
+      <span id="hudNum"></span>
+      <button class="btn" data-act="show" data-k="show"><span>대신 쳐 줘</span><kbd class="keyonly">E</kbd><kbd class="padonly">−</kbd></button>
+      <button class="btn" data-act="pause" data-k="pause"><span>멈춤</span><kbd class="keyonly">Esc</kbd><kbd class="padonly">+</kbd></button>
+    </header>
+    <p id="say" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"></div></div>
+</div>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{SOUND}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>
