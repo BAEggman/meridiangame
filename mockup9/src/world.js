@@ -73,8 +73,10 @@ varying float vS, vU; uniform float uLv[${N}], uT, uLen, uSel, uHot, uAim, uSeed
   }
   const UP = new T.Vector3(0, 1, 0), tmp = new T.Vector3(), tq = new T.Quaternion();
   // 혈 하나가 화면의 어느 인형에서 보이나 · 그 자리와 결(세상 좌표). 두 인형 모두 바깥쪽 팔다리(셈의 x < 0)를 쓴다
-  function place3(p, n, fig, other) { const f = figs[fig === undefined ? (n[2] > -.12 ? 0 : 1) : fig], q = other ? 1 : -1; f.g.updateMatrixWorld(); return { p: f.g.localToWorld(new T.Vector3(p[0] * q, p[1], p[2])), n: new T.Vector3(n[0] * q, n[1], n[2]).applyQuaternion(f.g.quaternion), fig: figs.indexOf(f) }; }
+  function place3(p, n, fig, other) { const f = figs[fig === undefined ? (n[2] > (p[1] < .6 ? -.4 : -.12) ? 0 : 1) : fig], q = other ? 1 : -1; f.g.updateMatrixWorld(); return { p: f.g.localToWorld(new T.Vector3(p[0] * q, p[1], p[2])), n: new T.Vector3(n[0] * q, n[1], n[2]).applyQuaternion(f.g.quaternion), fig: figs.indexOf(f) }; }
   const pointAt = name => { const b = BODY.point(name); return place3(b.p, b.n); };
+  // 유주에서 id 다음 경락과 만나는 자리
+  const meetAt = id => { const m = DATA.MEET[id]; if (typeof m === 'string') return pointAt(m); const p = BODY.stick([m[0], m[1], .55]); return place3(p, BODY.grad(p), 0, true); };
 
   // ---------- 방 ----------
   function room() {
@@ -122,6 +124,7 @@ varying float vS, vU; uniform float uLv[${N}], uT, uLen, uSel, uHot, uAim, uSeed
   // 발 이름표가 놓이는 접시 앞자락 · 두 인형 사이
   W.foot = (fig, x) => st.px(figs[fig].X + x, -.36, 1.75); W.mid = () => st.px(0, 6, 0);
   W.spot = n => { const a = pointAt(n); return Object.assign(W.px(a.p), { fig: a.fig }); };
+  W.meet = id => { const a = meetAt(id); return Object.assign(W.px(a.p), { v: a.p, fig: a.fig }); };
   W.end = (id, last) => { const l = BODY.lines[id], i = last ? l.pts.length - 1 : 0, a = place3(l.pts[i], l.nor[i]); return Object.assign(W.px(a.p), { v: a.p, fig: a.fig }); };
 
   // ---------- 때마다 ----------
@@ -145,6 +148,7 @@ varying float vS, vU; uniform float uLv[${N}], uT, uLen, uSel, uHot, uAim, uSeed
   // 붉은 알갱이들이 a 의 마디에서 b 의 마디로 건너간다
   W.travel = (a, b, road, done) => {
     const f = (id, i) => { const l = BODY.spot(id, i / (N - 1)); return place3(l.p, l.n).p; }, p = f(a, road.a), q = f(b, road.b), mid = p.clone().lerp(q, .5); mid.z += .8 + p.distanceTo(q) * .22; mid.y += p.distanceTo(q) * .12; ringAt(p, RED, .8);
+    if (road.k === 'flow') { const c = meetAt(a).p; if (c.distanceTo(p) > .3 && c.distanceTo(q) > .3) { mid.copy(c).multiplyScalar(2).addScaledVector(p, -.5).addScaledVector(q, -.5); ringAt(c, RED, .9); } }
     const n = JU.calm ? 0 : 9; for (let i = 0; i < n; i++) { const o = { p: new T.Vector3(), q: new T.Vector3() }, off = new T.Vector3((Math.random() - .5) * .5, (Math.random() - .5) * .5, Math.random() * .4); S3.tw(.75, k => { const u = 1 - k; o.p.set(0, 0, 0).addScaledVector(p, u * u).addScaledVector(mid, 2 * u * k).addScaledVector(q, k * k).addScaledVector(off, Math.sin(k * Math.PI)); sparks.burst(o.p.x, o.p.y, o.p.z, { n: 1, colors: ['#e33a22', '#ff7a4a', '#a3160c'], speed: .15, up: .1, size: .04, life: .3, grav: 0 }); }, { delay: i * .045, ease: S3.ease.io }); }
     S3.tw(.01, () => {}, { delay: n ? .8 : .05, done: () => { ringAt(q, RED); sparks.burst(q.x, q.y, q.z, { n: 12, colors: ['#c8321f', '#ff7a4a'], speed: 1.5, up: .8, size: .032, life: .5, grav: 1.5 }); if (done) done(); } });
   };

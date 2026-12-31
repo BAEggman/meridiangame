@@ -10,7 +10,7 @@ function load(d) { const take = o => { if (o && typeof o === 'object') db = Obje
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 
 // ---------- 글: 한자 밑에는 늘 작은 독음 ----------
-[['絡穴', '낙혈'], ['經穴', '경혈'], ['井穴', '정혈'], ['滎穴', '형혈'], ['兪穴', '수혈'], ['合穴', '합혈'], ['原穴', '원혈'], ['郄穴', '극혈'], ['募穴', '모혈'], ['起穴', '기혈'], ['止穴', '지혈'], ['背', '배'], ['脈會', '맥회'], ['筋骨髓血臟', '근골수혈장'], ['總穴', '총혈'], ['頭項', '두항'], ['腰', '요'], ['肚腹', '두복'], ['面口', '면구'], ['胸脇', '흉협'], ['任衝帶督', '임충대독'], ['陽維', '양유'], ['陰蹻', '음교'], ['正氣', '정기'], ['邪氣', '사기'], ['表裏', '표리'], ['同名', '동명'], ['奇經', '기경'], ['流注', '유주'], ['八脈交會穴', '팔맥교회혈'], ['目內眥', '목내자'], ['目銳眥', '목예자'], ['鼻旁', '비방'], ['食指', '식지'], ['小指', '소지'], ['無名指', '무명지'], ['足大趾', '족대지'], ['足小趾', '족소지'], ['叢毛', '총모'], ['心中', '심중'], ['肺中', '폐중'], ['氣街', '기가'], ['從胸走手', '종흉주수'], ['寸', '촌'], ['時', '시'], ['多少', '다소'], ['風濕火', '풍습화'], ['皮絡經腑臟', '피락경부장'], ['是主', '시주'], ['口乾', '구건']].forEach(([h, k]) => HN.learn(h, k));
+[['絡穴', '낙혈'], ['經穴', '경혈'], ['井穴', '정혈'], ['滎穴', '형혈'], ['兪穴', '수혈'], ['合穴', '합혈'], ['原穴', '원혈'], ['郄穴', '극혈'], ['募穴', '모혈'], ['起穴', '기혈'], ['止穴', '지혈'], ['背', '배'], ['脈會', '맥회'], ['筋骨髓血臟', '근골수혈장'], ['總穴', '총혈'], ['頭項', '두항'], ['腰', '요'], ['肚腹', '두복'], ['面口', '면구'], ['胸脇', '흉협'], ['任衝帶督', '임충대독'], ['陽維', '양유'], ['陰蹻', '음교'], ['正氣', '정기'], ['邪氣', '사기'], ['表裏', '표리'], ['同名', '동명'], ['奇經', '기경'], ['流注', '유주'], ['八脈交會穴', '팔맥교회혈'], ['目內眥', '목내자'], ['目銳眥', '목예자'], ['鼻旁', '비방'], ['食指', '식지'], ['小指', '소지'], ['無名指', '무명지'], ['足大趾', '족대지'], ['足小趾', '족소지'], ['叢毛', '총모'], ['心中', '심중'], ['肺中', '폐중'], ['氣街', '기가'], ['從胸走手', '종흉주수'], ['寸', '촌'], ['時', '시'], ['多少', '다소'], ['風濕火', '풍습화'], ['皮絡經腑臟', '피락경부장'], ['是主', '시주'], ['口乾', '구건'], ['陰器', '음기'], ['善行數變', '선행삭변'], ['重濁粘滯', '중탁점체'], ['耗氣傷津', '모기상진']].forEach(([h, k]) => HN.learn(h, k));
 ORDER.forEach(id => { const m = M[id]; HN.learn(m.gb, m.gb.replace(/多/g, '다').replace(/少/g, '소').replace(/氣/g, '기').replace(/血/g, '혈')); HN.learn(m.h, m.k); HN.learn(m.full, m.fk); HN.learn(m.six, m.fk.slice(1, 3)); [...m.easy, ...m.hard].forEach(x => HN.learn(x[0], x[1])); }); HOUR.forEach((h, i) => HN.learn(h, HOURK[i])); Object.values(P).forEach(p => HN.learn(p.n, p.k));
 const HAN = /[\u3400-\u9fff]/, an1 = t => t.split(/(大絡|懸鍾|膻中)/).map((w, i) => i % 2 ? HN.rb(w, { 大絡: '대락', 懸鍾: '현종', 膻中: '전중' }[w]) : HN.annot(w)).join('');
 const an = t => String(t).split(' ').map(w => HAN.test(w) ? `<span class="w">${an1(w)}</span>` : w).join(' ');      // 한자와 뒤에 붙은 토씨는 줄이 갈려도 함께 간다
@@ -39,7 +39,7 @@ function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `
 function start(o = {}) {
   const tut = o.tut !== undefined ? o.tut : !db.tut && !Q.has('notut'), seed = o.seed || (Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6) + 1), cfg = { seed, level: db.level, miss: db.miss }; if (tut) cfg.hour = 0; const S = G.S = CORE.run(cfg); G.demo = null; db.runs++; save();
   Object.assign(G, { at: 'play', sel: null, hot: null, grow: false, tab: 0, pick: null, pause: false, speed: 1, tut: -1, news: [], newsT: 0, got: [], told: {}, over: 0, hintRun: false, lowSaid: 0, nT: 0 }); const R = CORE.rng(seed + 5); G.order = ORDER.map(id => [R(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  document.body.dataset.at = 'game'; $('scrTitle').hidden = true; $('scrGame').hidden = false; $('ov').hidden = true; $('toast').innerHTML = ''; $('call').hidden = true; $('news').innerHTML = ''; seen = {}; W.clear(); $('scrGame').classList.remove('growing'); tags(); tagLook(); layout(); panel(); hud(); snd('gong', { g: .4 }); if (tut) { S.calm = true; tutGo(0); } else { news(an(TALK.calm[1])); todo(); } music(); PD.sync();
+  document.body.dataset.at = 'game'; $('scrTitle').hidden = true; $('scrGame').hidden = false; $('ov').hidden = true; $('toast').innerHTML = ''; $('call').hidden = true; $('news').innerHTML = $('pins').innerHTML = ''; pins = []; seen = {}; W.clear(); $('scrGame').classList.remove('growing'); tags(); tagLook(); layout(); panel(); hud(); snd('gong', { g: .4 }); if (tut) { S.calm = true; tutGo(0); } else { news(an(TALK.calm[1])); todo(); } music(); PD.sync();
 }
 const running = () => G.at === 'play' && G.S.started && !G.S.over && !G.pause && !G.grow && $('ov').hidden && (!SH.on || G.hintRun) && !PD.held() && !document.hidden && !(TUT[G.tut] && TUT[G.tut].stop);
 
@@ -138,7 +138,7 @@ function drain() { for (const e of G.S.take()) on(e); }
 function on(e) {
   const S = G.S; switch (e.t) {
     case 'enter': W.ring(e.id); W.puff(e.id, ['#e33a22', '#ff8a5a'], 5); snd('drum', { f: 78, g: .8 }); snd('whoosh', { g: .25, dur: .5 }); feel('creep'); got(an(`${M[e.id].from}에서 ${M[e.id].h}로 들어감`)); news(an(`살갗이 스르르합니다. 붉은 기운이 ${M[e.id].from}에서 ${M[e.id].to}으로 흐릅니다`)); tutEv('enter'); break;
-    case 'spread': W.travel(e.a, e.b, e.road, () => { feel('creep'); }); snd('whoosh', { g: .22, dur: .4, up: 1 }); [0, 1, 2].forEach(i => snd('pluck', { f: JU.note(5 + i * 2 + Math.min(4, S.count() / 3 | 0)), g: .18, at: .5 + i * .07 })); gain(e.gain, e.b); if (!e.seep) right('r:' + e.a + e.b); { const s = `<b>${M[e.a].h} → ${M[e.b].h}</b> ${KIND[e.k]} · ${why(e)}`; got(rich(s)); toast(rich(s) + (e.seep ? '<br>저절로 넘어갔습니다' : ''), 'good', 2600); } if (S.count() === 12) { banner('온몸에 번졌습니다'); snd('gong', { g: .5 }); feel('doom'); } tutEv('spread', e.b); break;
+    case 'spread': W.travel(e.a, e.b, e.road, () => { feel('creep'); }); snd('whoosh', { g: .22, dur: .4, up: 1 }); [0, 1, 2].forEach(i => snd('pluck', { f: JU.note(5 + i * 2 + Math.min(4, S.count() / 3 | 0)), g: .18, at: .5 + i * .07 })); gain(e.gain, e.b); if (!e.seep) right('r:' + e.a + e.b); { const s = `<b>${M[e.a].h} → ${M[e.b].h}</b> ${KIND[e.k]} · ${why(e)}`; got(rich(s)); toast(rich(s) + (e.seep ? '<br>저절로 넘어갔습니다' : ''), 'good', 2600); } if (Array.isArray(e.via)) { spotPin(e.via[0]); spotPin(e.via[1], '', .75); } else if (e.k === 'flow') pin(() => W.meet(e.a), an(e.via)); if (S.count() === 12) { banner('온몸에 번졌습니다'); snd('gong', { g: .5 }); feel('doom'); } tutEv('spread', e.b); break;
     case 'nospread': { const nx = M[e.a].next, s = `${M[e.a].h}와 ${M[e.b].h}는 이어지는 길이 없습니다. ${M[e.a].h}의 다음은 ${nx === e.b ? '' : M[nx].h}`; miss('r:' + e.a + nx); nope(); const t = `${josa(M[e.a].h, kor(e.a), '과', '와')} ${josa(M[e.b].h, kor(e.b), '은', '는')} 이어지는 길이 없습니다. ${M[e.a].h}의 다음은 ${M[nx].h}, 짝은 ${M[INN[e.a]].h}`; toast(an(t), 'bad', 4200); got(an(t), true); break; }
     case 'end': if (!S.has(M[e.id].next)) news(an(`${jo(e.id, '이', '가')} ${M[e.id].to}까지 다 번졌습니다`)); tutEv('end', e.id); break;
     case 'hour': snd('rim', { g: .07 }); break;
@@ -149,11 +149,20 @@ function on(e) {
     case 'nosym': { const s = `${syms(e.s).map(x => HN.rb(x[0], x[1])).join(' · ')}${an(`${HN.pp(syms(e.s)[1][1], '은', '는')} ${M[e.s].h}의 병입니다`)}`; miss('s:' + e.s); nope(); toast(s, 'bad', 4200); got(s, true); break; }
     case 'doctor': banner('의원이 왔습니다'); snd('drum', { f: 96, g: .7 }); snd('drum', { f: 72, g: .8, at: .22 }); snd('gong', { g: .35, at: .4 }); feel('doom'); news('의원이 문을 열고 들어와 침통을 내려놓습니다'); break;
     case 'needle': call(); W.hover(S.L.way ? e.p : null); snd('chime', { f: JU.note(14), g: .2 }); snd('chime', { f: JU.note(16), g: .2, at: .12 }); feel('needle'); break;
-    case 'dodge': { uncall(); W.drop(e.p, true); snd('clack', { g: .5, f: 1500, at: .3 }); snd('chime', { f: JU.note(12), g: .16, at: .32 }); feel('clink', { at: 300 }); gain(1, e.m); right('n:' + e.p); const s = `<b>${e.p}</b> ${M[e.m].h} · ${pName(e.p)}`; got(rich(s)); toast('빗맞았습니다<br>' + rich(s), 'good', 3000); tutEv('dodge'); break; }
-    case 'strike': { uncall(); W.drop(e.p, false, () => { W.puff(e.m, ['#ffffff', '#dbe7ff', '#e33a22'], 20); }); snd('stamp', { g: .6, at: .32 }); snd('snap', { g: .4, at: .33 }); feel('stab', { at: 320 }); miss('n:' + e.p); const s = `<b>${e.p}</b> ${M[e.m].h} · ${pName(e.p)}`; got(rich(s), true); toast((e.said ? '틀렸습니다. ' : '늦었습니다. ') + rich(s) + '<br>붉은 기운이 씻겨 나갔습니다', 'bad', 4600); if (G.sel === e.m) G.sel = null; break; }
+    case 'dodge': { uncall(); spotPin(e.p, 'ok', .2); W.drop(e.p, true); snd('clack', { g: .5, f: 1500, at: .3 }); snd('chime', { f: JU.note(12), g: .16, at: .32 }); feel('clink', { at: 300 }); gain(1, e.m); right('n:' + e.p); const s = `<b>${e.p}</b> ${M[e.m].h} · ${pName(e.p)}`; got(rich(s)); toast('빗맞았습니다<br>' + rich(s), 'good', 3000); tutEv('dodge'); break; }
+    case 'strike': { uncall(); spotPin(e.p, '', .2); W.drop(e.p, false, () => { W.puff(e.m, ['#ffffff', '#dbe7ff', '#e33a22'], 20); }); snd('stamp', { g: .6, at: .32 }); snd('snap', { g: .4, at: .33 }); feel('stab', { at: 320 }); miss('n:' + e.p); const s = `<b>${e.p}</b> ${M[e.m].h} · ${pName(e.p)}`; got(rich(s), true); toast((e.said ? '틀렸습니다. ' : '늦었습니다. ') + rich(s) + '<br>붉은 기운이 씻겨 나갔습니다', 'bad', 4600); if (G.sel === e.m) G.sel = null; break; }
     case 'over': G.over = 1.9; G.sel = null; uncall(); if (e.r === 'win') { banner('몸져누웠습니다'); snd('gong', { g: .7 }); snd('run', { notes: [9, 7, 5, 4, 2, 0], inst: 'pluck', dark: true, g: .2, gap: .12 }); W.shiver(2); feel('doom'); } else { banner(e.why === 'clean' ? '말끔히 씻겼습니다' : '탕약이 다 되었습니다'); snd('bell', { g: .3 }); snd('run', { notes: [5, 7, 9, 12, 14], inst: 'chime', g: .14, gap: .1 }); feel('good'); } break;
     default:
   }
+}
+// 혈이 몸의 어디인지: 이름을 그 자리에 잠깐 꽂아 둔다(인형이 살짝 돌아도 따라간다)
+let pins = []; const pin = (at, html, cls, wait = 0) => { const e = document.createElement('div'); e.className = 'pin ' + (cls || ''); e.innerHTML = html; e.hidden = true; $('pins').appendChild(e); pins.push({ e, at, t: -wait }); if (pins.length > 4) pins.shift().e.remove(); }, spotPin = (n, cls, wait) => pin(() => W.spot(n), HN.rb(P[n].n, P[n].k), cls, wait);
+function movePins(dt) { pins = pins.filter(p => { p.t += dt; if (p.t > 3.4) { p.e.remove(); return false; } if (p.t >= 0) { const q = p.at(); p.e.hidden = false; p.e.style.left = q.x.toFixed(1) + 'px'; p.e.style.top = q.y.toFixed(1) + 'px'; if (!p.set) { p.set = true; seatPin(p.e); } } return true; }); }
+// 혈 이름을 위 · 오른쪽 · 왼쪽 · 아래 · 더 위 가운데 경락 이름표나 다른 이름을 덜 가리는 쪽에 붙인다
+function seatPin(e) {
+  const SIDE = ['', 'pr', 'pl', 'pd', 'ph'], put = c => { e.classList.remove('pr', 'pl', 'pd', 'ph'); if (c) e.classList.add(c); }, box = [...document.querySelectorAll('#tags .tag, #pins .pin, #call, #toast, #todo')].filter(o => o !== e).map(o => o.getBoundingClientRect()).filter(r => r.width), all = $('cv').getBoundingClientRect(); let best = '', least = 1e9;
+  for (const c of SIDE) { put(c); const r = e.getBoundingClientRect(); let v = Math.max(0, all.left - r.left, r.right - all.right, r.bottom - all.bottom) * 200; for (const b of box) v += Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)) * Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top)); if (v < least - 1) { least = v; best = c; } if (!least) break; }
+  put(best);
 }
 const rich = s => s.split(/(<[^>]+>)/).map((w, i) => i % 2 ? w : an(w)).join('');
 function call() { const d = G.S.needle, p = P[d.p], c = $('call'), t = d.call; c.innerHTML = `<p>의원이 침을 놓습니다</p><span class="big1${t ? ' long' : ''}">${t ? an(t) : HN.rb(p.n, p.k)}</span><div class="bar"><b></b></div>`; c.hidden = false; under1(); JU.enter(c, { y: -16 }); G.sel = null; if (G.grow) openGrow(false); }
@@ -179,7 +188,7 @@ function todo() {
     const op = S.options(), c = cheap(), n = S.count(), sel = G.sel; if (G.grow && G.pick && names) G.aims = [G.pick.id];
     if (S.bub && S.bubSeen()) { s = `${HOUR[S.hour]}時, ${M[S.bub.m].h}에 邪氣가 맺혔습니다. 누르세요`; G.aims = [S.bub.m]; }
     else if (sel && op.some(o => o.a === sel)) { const to = op.filter(o => o.a === sel); s = names ? `${M[sel].h}에서 ${to.map(o => M[o.b].h).join(' · ')}로 번질 수 있습니다. 끌어가거나 누르세요` : `${M[sel].h}에서 이어지는 경락을 누르세요`; if (names) G.aims = to.map(o => o.b); }
-    else if (op.length) { s = names ? `${M[op[0].a].h}에서 ${M[op[0].b].h}로 끌어가세요` : '건너갈 수 있는 경락이 있습니다. 붉은 경락에서 다음 경락으로 끌어가세요'; if (names) G.aims = [op[0].a, op[0].b]; }
+    else if (op.length) { s = names ? `${M[op[0].a].h}에서 ${M[op[0].b].h}로 끌어가세요` : '건너갈 길이 있습니다. 붉은 경락에서 이어질 경락으로 끌어가세요'; if (names) G.aims = [op[0].a, op[0].b]; }
     else if (S.bub && !S.bubSeen()) s = `${HOUR[S.hour]}時입니다. 이 때의 경락을 먼저 누르면 邪氣를 하나 더 얻습니다`;
     else if (c === 'sym' && (n > 7 || S.doc)) s = `邪氣 ${S.dna}. 「키우기」에서 병증을 들이면 正氣가 깎입니다`; else if (c) s = `邪氣 ${S.dna}. 「키우기」를 눌러 길을 열거나 병증을 들이세요`;
     else s = S.syms() ? '正氣가 깎이는 중입니다. 邪氣를 모아 병증과 깊이를 더하세요' : '붉은 기운이 흐르는 중입니다';
@@ -310,7 +319,7 @@ function frame(dt, blank) {
   if (S && G.at !== 'title') {
     if (running()) { const t = TUT[G.tut]; S.tick(Math.min(dt, .1), G.speed); drain(); if (t && t.till && t.till(S)) tutGo(G.tut + 1); if (S.needle) { const b = $('call').querySelector('.bar b'); if (b) b.style.width = Math.max(0, S.needle.t / S.needle.T * 100) + '%'; W.lift(1 - S.needle.t / S.needle.T); } gossip(dt); heart -= dt; if (heart <= 0 && (S.cure > 80 || S.gi < 15)) { heart = 1.5; snd('beat', { g: .5 }); feel('beat'); } }
     if (S.over && G.at === 'play') { G.over -= dt; if (G.over <= 0 || JU.fast) finish(); }
-    if (blank) return; W.show(S, dt); W.ill = 1 - S.gi / 100; W.pale(W.ill); W.face(S.gi > 68 ? 0 : S.gi > 34 ? 1 : 2); W.day(S.hour + (S.hourT || 0) / CORE.K.hour); slow -= dt; if (slow <= 0 && G.at === 'play') { slow = .12; refresh(); music(); }
+    if (blank) return; movePins(dt); W.show(S, dt); W.ill = 1 - S.gi / 100; W.pale(W.ill); W.face(S.gi > 68 ? 0 : S.gi > 34 ? 1 : 2); W.day(S.hour + (S.hourT || 0) / CORE.K.hour); slow -= dt; if (slow <= 0 && G.at === 'play') { slow = .12; refresh(); music(); }
   } else if (G.demo) { const D = G.demo; D.tick(Math.min(dt, .1), 1.3); D.take(); if (blank) return; W.show(D, dt); W.day(3); if (D.count() === 12 && ORDER.every(id => D.lv(id) > .95)) { G.demoT += dt; if (G.demoT > 4) demo(); } }
   W.frame(dt);
 }
@@ -323,5 +332,5 @@ function boot(d) {
   }, 30);
 }
 const skip = s => { for (let i = 0; i < s * 20; i++) frame(.05, true); if (G.S || G.demo) W.show(G.S || G.demo, 0, true); slow = 0; frame(.001, 1); if (G.S) refresh(); };      // 시험용: 그리지 않고 빨리 감기
-window.K = window.MK_APP = { G, skip, st, db: () => db, frame, start, title, hit, openGrow, pickHex, buy, hint, finish, how, layout, refresh, ready: false, stop: Q.has('stop'), CORE, DATA, W: () => W };
+window.K = window.MK_APP = { G, skip, st, db: () => db, frame, start, title, hit, openGrow, pickHex, buy, hint, finish, how, layout, refresh, pin, spotPin, movePins, clearPins: () => { pins.forEach(p => p.e.remove()); pins = []; }, ready: false, stop: Q.has('stop'), CORE, DATA, W: () => W };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db })); if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
