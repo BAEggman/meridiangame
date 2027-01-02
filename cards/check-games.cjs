@@ -100,6 +100,20 @@ function writer(idb,clock){
  for(const [i,win,lose] of [[107,'마침','실패'],[108,'마침','실패'],[109,'이김','짐'],[110,'이김','짐'],[111,'마침','실패'],[112,'마침','실패'],[113,'마침','실패'],[116,'마침','실패']])assert.deepEqual([hub.sideSay(i,'clear'),hub.sideSay(i,'loss')],[win,lose],hub.sideGames[i]);
  assert.equal(hub.sideSay(110,'draw'),'비김');
 
+ // 3b. Time by calendar day: nothing lost, and a play over midnight falls on both days.
+ {const {playDays}=vm.runInNewContext(html.slice(html.indexOf('function playDays('),html.indexOf('// User-facing statistics.'))+'\n;({playDays})',{}),M=60000,at=(d,h,m)=>new Date(2026,11,d,h,m).getTime();
+  const seg=(i,start,updated,play,events=[],more={})=>({i,start,updated,play,study:0,show:0,shop:0,events,...more});
+  const plain=list=>JSON.parse(JSON.stringify(list.map(d=>[new Date(d.day).getDate(),Math.round(d.total/M),[...d.games].map(([k,v])=>[k,Math.round(v/M)])])));
+  assert.deepEqual(plain(playDays([seg(0,at(30,10,0),at(30,10,20),10*M,[],{show:2*M,shop:3*M,study:M}),seg(100,at(30,20,0),at(30,20,9),9*M),seg(100,at(31,0,0),at(31,0,5),5*M)])),[[31,5,[[100,5]]],[30,25,[[0,16],[100,9]]]]);
+  assert.deepEqual(plain(playDays([seg(100,at(30,23,50),at(31,0,20),30*M,[{at:at(30,23,55),ms:5*M},{at:at(31,0,15),ms:25*M}])])),[[31,20,[[100,20]]],[30,10,[[100,10]]]]);
+  // Put away at 22:10 and taken up again in the morning: the evening keeps its ten minutes.
+  assert.deepEqual(plain(playDays([seg(100,at(30,22,0),at(31,9,5),15*M,[{at:at(30,22,10),ms:10*M},{at:at(31,9,0),ms:10*M}])])),[[31,5,[[100,5]]],[30,10,[[100,10]]]]);
+  // Left open overnight, and more time than the clock allows: no day after the last one appears.
+  assert.deepEqual(plain(playDays([seg(100,at(29,23,0),at(31,8,0),4*M,[])])),[[29,4,[[100,4]]]]);
+  assert.deepEqual(plain(playDays([seg(0,at(30,23,57),at(30,23,59),2*M,[],{show:8*M})])),[[30,10,[[0,10]]]]);
+  assert.deepEqual(plain(playDays([seg(0,at(30,1,0),at(30,1,0),0)])),[]);
+  const whole=playDays(rows).reduce((n,d)=>n+d.total,0);assert(Math.abs(whole-rows.reduce((n,s)=>n+s.play,0))<1,'the days add up to the active time')}
+
  // 4. Nowhere to write: nothing thrown, nothing kept.
  const mute=writer(null,{t:0});
  mute.begin('hwatu',{});mute.ask({right:[['a','a']]});mute.end('clear');
@@ -124,6 +138,7 @@ function writer(idb,clock){
  }
  get('logGame').value='*';
  desk.change(0);assert(page().includes('약령시 화투'));assert(page().includes('성맥패'));assert(page().includes('천기 물레'));
+ assert(page().includes('하루 플레이 시간'));assert(page().includes('날짜별로 보기'));
  desk.change(1);assert(page().includes('다른 게임 · 한 판씩'));assert(page().includes('1관'),'the nine gates stay');
  desk.change(2);assert(get('jList').innerHTML.includes('當歸 = 補血藥'));
  desk.change(3);assert(page().includes('이김'));assert(page().includes('그만둠'));assert(page().includes('太陽 &lt;판&gt;'));assert(!page().includes('<판>'));
