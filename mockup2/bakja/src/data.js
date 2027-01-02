@@ -218,10 +218,19 @@
     c6: { n: '예외 셋', cut: '보통은 K⁺ 나감, 내림프에선 K⁺ 들어옴', pic: 'odd', head: ['헷갈리는 것', '가르는 기준', '답 쪽 신호'],
       rows: [['보통 세포 vs 유모세포', '바깥 K⁺: 낮음 vs 내림프는 매우 높음', '유모세포: K⁺ 들어와 탈분극'], ['교감신경 일반 vs 땀샘', '노르에피네프린 vs 아세틸콜린(무스카린성)', '땀 줄이기 = 아트로핀'], ['골격근 vs 심근', 'DHP 가 리아노딘 수용체를 당김 vs 밖 Ca²⁺ 이 방아쇠', '밖 Ca²⁺ 없애면 심근만 멈춤']] },
   };
+  // 따라 풀기의 첫 바퀴에서 곁에 보여 줄 카드의 줄: 판 → 표(k) → [카드, 줄 번호]('note' = 카드의 덧붙임 글).
+  // 여기 없는 표(4판의 차례 일곱)는 위의 차례 띠가 귀띔이다(test/learn.cjs 가 빠진 표 · 없는 줄을 본다)
+  const CLUE = {
+    1: { thr: ['c1', 0], peak: ['c1', 1], refr: ['c1', 3] },
+    2: { ttx: ['c2', 0], tea: ['c2', 1], lido: ['c2', 0], ouab: ['c2', 2], tea2: ['c2', 1], ttx2: ['c2', 0] },
+    3: { botu: ['c3', 0], cura: ['c3', 2], sarin: ['c3', 3], teta: ['c3', 1], fasc: ['c3', 3], same: ['c3', 'note'] },
+    4: { atp: ['c4', 2], serca: ['c4', 0], band: ['c4', 3] },
+    5: { kout: ['c5', 2], nain: ['c5', 2], clzero: ['c5', 3], hair: ['c6', 0], ecl: ['c5', 0], eca: ['c5', 1], sweat: ['c6', 1], heart: ['c6', 2] },
+  };
   // 처음 나올 때 괄호로 뜻을 붙여야 하는 영어 약어(검사가 본다)
   const ABBR = ['TTX', 'TEA', 'ACh', 'SNARE', 'AChE', 'GABA', 'DHP', 'SERCA', 'ATP'];
 
-  const DATA = { TIME, MV, nernst, STAGES, CARDS, CHAIN, ABBR, lanesOf: (st, s) => s.lanes || st.lanes };
+  const DATA = { TIME, MV, nernst, STAGES, CARDS, CLUE, CHAIN, ABBR, lanesOf: (st, s) => s.lanes || st.lanes };
   root.DATA = DATA;
   if (typeof module !== 'undefined') module.exports = DATA;
 })(typeof window !== 'undefined' ? window : globalThis);

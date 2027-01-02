@@ -7,6 +7,7 @@
    - 같은 표에서 두 번 막히면 바른 단추가 빛난다(귀띔 · 도움 받음).
    - guide 표(연습판의 처음 몇 개)는 표에서 시계가 서서 기다린다. 틀려도 시도로 세지 않고, 기다린 시간도 세지 않는다.
    - 별 셋: 다시 한 것(틀림 + 놓침)이 한 번 이하 · 귀띔(또는 판 중의 도감) 없이 · 제한 시간(곡 길이 × 1.15 + 6초) 안.
+   - 따라 풀기(app.js): start(id, { waitAll }) 이면 모든 표에서 시계가 서서 기다리고 틀린 단추도 세지 않는다(첫 바퀴). { noGuide } 이면 연습판의 기다림을 끈다.
    - 읽을 틈: 새 물음이 나온 때(앞 표)부터 그 표가 지금 줄에 닿기까지 적어도 readMs(물음 글자 수 · 바뀐 단추 이름) 를 둔다.
      모자라면 그 칸의 맨 앞에 그래프가 그대로 머무는 박을 반 박 단위로 더한다(물음이 긴 2 ~ 5판). 꼴이 이어져야 하는 칸(lead 가 빈 1판의 꼭대기 · 불응기)과 기다려 주는 표는 그대로. */
 (function (root) {
@@ -92,7 +93,7 @@
     if (S.phase === 'fail') { if (S.t >= S.failEnd) retry(S); return; }
     const n = cur(S);
     if (!n) { if (S.t >= S.C.end) finish(S); return; }
-    if (n.guide && !S.guided[n.i] && S.t >= n.tn) { S.real -= S.t - n.tn; S.t = n.tn; S.phase = 'wait'; say(S, 'wait', { i: n.i }); return; }
+    if (((n.guide && !S.o.noGuide) || S.o.waitAll) && !S.guided[n.i] && S.t >= n.tn) { S.real -= S.t - n.tn; S.t = n.tn; S.phase = 'wait'; say(S, 'wait', { i: n.i }); return; }
     if (S.t > n.tn + T.late) fail(S, n, 'miss', -1);
   }
   // 시계를 ms 만큼 흘린다(큰 값도 잘게 나눠 차례대로)
@@ -115,7 +116,7 @@
       return { ok: true, grade };
     }
     const bad = n.s.bad && n.s.bad[lane], why = bad ? bad.why : '';
-    if (S.phase === 'wait') { say(S, 'wrong', { i: n.i, lane, k: n.k, why, guide: true }); return { ok: false, guide: true, why }; }
+    if (S.phase === 'wait' || S.o.waitAll) { say(S, 'wrong', { i: n.i, lane, k: n.k, why, guide: true }); return { ok: false, guide: true, why }; }      // 기다려 주는 표 · 따라 풀기의 첫 바퀴: 까닭만 말하고 세지 않는다
     fail(S, n, 'wrong', lane);
     return { ok: false, why };
   }

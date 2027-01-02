@@ -3,7 +3,7 @@
 const boot = require('./fakedom.cjs'), path = require('path'), file = process.argv[2] || path.resolve(__dirname, '..') + '/index.html';
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗ ' + m); } };
 (async () => {
-  const T = boot(file, '?fast=1'), w = T.win, q = T.q;
+  const T = boot(file, '?fast=1&lv=2'), w = T.win, q = T.q;
   ok(!T.errors.length, '스크립트가 돈다 ' + T.errors.join(' / '));
   const SH = w.SH; if (!SH) { console.log('SH 없음'); process.exit(1); }
   const ov = () => q('#ov').hidden ? '' : SH.G.ovId, click = s => { const e = q(s); if (!e) throw new Error('없음 ' + s); e.click(); };

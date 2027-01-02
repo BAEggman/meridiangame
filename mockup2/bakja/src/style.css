@@ -154,6 +154,20 @@ a.pill { color: inherit; }
 .pic .axl { stroke: #ffffff55; stroke-width: calc(2px * var(--gu)); } .pic .tk { stroke: #fff; stroke-width: calc(2px * var(--gu)); } .pic .vm { fill: var(--tr); } .pic .arw { stroke-width: calc(4px * var(--gu)); marker-end: none; } .pic .arw.k { stroke: var(--blue); } .pic .arw.na { stroke: var(--gold); }
 .miss { text-align: left; font-size: 15px; color: #ffd0c8; margin: 8px 0 0; padding-left: 18px; }
 
+/* 따라 풀기: 판 앞 창의 두 길 · 첫 화면의 「따라 풂」 · 그래프 귀퉁이의 바퀴 · 빠르기 · 물음 곁의 카드 줄 */
+.ways { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.45; text-align: left; }
+.ways li { padding: 6px 12px; border-radius: 10px; background: #ffffff12; }
+.ways b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: 8px; }
+.fine.wd { margin-top: 10px; }
+.stage .rec .lrn { font-style: normal; font-size: 14px; letter-spacing: 0; color: var(--a); }
+#tempo { position: absolute; right: 8px; top: 6px; padding: 2px 10px; border-radius: 8px; background: #000a; font-size: 14px; color: #d9ebe6; pointer-events: none; white-space: nowrap; }
+#tempo b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: 6px; }
+#ask .clue { max-width: 100%; line-height: 1.4; }
+#ask .clue b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: 8px; }
+#ask .clue i { font-style: normal; } #ask .clue i + i::before { content: '·'; margin: 0 7px; color: #f2c04daa; }
+#ask .clue.shut { color: var(--mut); background: #183038cc; border-color: #2f5662; }
+#lanes.wait .lane:not(.guide):not(.hint):not(.ok):not(.no) { border-color: #7fd8c2; border-style: dashed; }
+
 /* 좁은 화면(휴대폰) */
 @media (max-width: 759px), (max-height: 474px) {
   #diag { height: 60px; padding: 0 6px; } #scope { margin: 2px 6px 0; }
@@ -164,5 +178,5 @@ a.pill { color: inherit; }
   #ovBody { padding: 14px 14px 16px; } #ovBody > .row.end:last-child { bottom: -16px; margin: 14px -14px -16px; padding: 10px 14px 14px; } .card { padding: 10px 10px 12px; } .card .cut { font-size: 17px; }
   .mast h1 { font-size: 34px; } .stage b { font-size: 17px; }
 }
-@media (max-height: 474px) { #diag { display: none; } .lane { height: 56px; } }
+@media (max-height: 474px) { #diag { display: none; } .lane { height: 56px; } #ask { gap: 3px 10px; } #ask .clue { font-size: 13.5px; padding: 1px 8px; } #scope { min-height: 110px; } #tempo { font-size: 13px; top: 4px; } }
 @media (max-width: 759px) and (min-height: 475px) { #diag { height: 80px; } #said { height: 86px; } #said p { max-height: 84px; -webkit-line-clamp: 4; } }

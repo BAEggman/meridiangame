@@ -1,4 +1,4 @@
-// 화면 검사: 묶은 페이지를 ?fast=1 로 열어(시계가 스스로 가지 않아 늘 같은 결과) 첫 판을 끝까지 하고, 연습 · 틀림 · 놓침 · 귀띔 · 멈춤 · 도감 · 핵심직관 카드 · 저장을 본다.
+// 화면 검사: 묶은 페이지를 ?fast=1&lv=2 로 열어(시계가 스스로 가지 않아 늘 같은 결과) 첫 판을 끝까지 하고, 연습 · 틀림 · 놓침 · 귀띔 · 멈춤 · 도감 · 핵심직관 카드 · 저장을 본다.
 // 나머지 판도 끝까지 하고(세 단추의 글이 넘치지 않는가), 가짜 컨트롤러로 화면마다 방향 단추만으로 모든 단추에 닿는지 · Y · X · A 가 세 단추인지 본다.   node test/ui.cjs
 const path = require('path'), { chromium } = require('playwright'), records = require('../../../games/kit/test/rec.cjs');
 const root = path.resolve(__dirname, '..'), file = process.env.PAGE || root + '/index.html';
@@ -22,7 +22,7 @@ const BTN = { L: 4, R: 5, ZL: 6, ZR: 7, minus: 8, plus: 9, up: 12, down: 13, lef
   const open = async (w, h, q, ds) => {
     const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), err = []; p.setDefaultTimeout(60000); p.on('pageerror', e => err.push((e.stack || '' + e).slice(0, 300)));
     await p.addInitScript(ds => { window.__pads = ds ? [{ id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', index: 0, connected: true, mapping: 'standard', vibrationActuator: { playEffect: () => Promise.resolve() }, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }] : []; window.__t = 1000; navigator.getGamepads = () => window.__pads; }, !!ds);
-    await p.goto('file://' + file + '?fast=1' + (q || '')); await p.waitForFunction('window.SH && document.querySelector("#stages li")');
+    await p.goto('file://' + file + '?fast=1&lv=2' + (q || '')); await p.waitForFunction('window.SH && document.querySelector("#stages li")');
     const pad = () => p.evaluate(() => { window.__pads = [{ id: 'Pro Controller', connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }]; });
     const press = (...ks) => p.evaluate(is => { for (const i of is) for (const on of [true, false]) { const b = window.__pads[0].buttons[i]; b.pressed = on; b.value = on ? 1 : 0; window.__t += 20; PD.step(window.__t); } }, ks.map(k => BTN[k]));
     const tap = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('없음 ' + s); e.click(); }, s);

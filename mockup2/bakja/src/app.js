@@ -4,10 +4,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chem = s => esc(s).replace(/GABA_A/g, 'GABA<sub>A</sub>').replace(/E_([A-Za-z]+)/g, 'E<sub>$1</sub>').replace(/²⁺/g, '<sup>2+</sup>').replace(/⁺/g, '<sup>+</sup>').replace(/⁻/g, '<sup>−</sup>');      // 글꼴에 없는 위 · 아래 글자를 태그로
 const { STAGES, CARDS, TIME } = DATA, KEY = 'bakja.v1';
-let db = { sound: true, music: true, buzz: true, aBelow: false, slow: false, how: false, clear: {}, cards: {}, miss: {} };
-const G = { mode: 'title', S: null, st: null, ovId: '', ovDone: null, last: 0, beat: null, dirT: {}, pdown: null, eLine: null, peek: false, flash: {}, dw: 1000, link: 0 };
+let db = { sound: true, music: true, buzz: true, aBelow: false, slow: false, how: false, clear: {}, cards: {}, miss: {}, learn: {} };
+const G = { mode: 'title', S: null, st: null, ovId: '', ovDone: null, last: 0, beat: null, dirT: {}, pdown: null, eLine: null, peek: false, flash: {}, dw: 1000, link: 0, learn: null };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o);
+const OLD = Q.get('lv') === '2';      // 예전 흐름(판 소개 → 시작 · 따라 풀기 없음). 검사(test/ui.cjs)가 쓴다
+// 따라 풀기: 첫 바퀴는 표마다 멈춰 기다리고(정확히 먼저), 둘째 바퀴는 느린 박에서 시작해 한 번에 맞힐 때마다 제 빠르기로 다가간다(빠르게는 나중)
+const RATE = { lo: .6, min: .5, down: .1 };
+const guideOn = (S, n) => n.guide && !S.o.noGuide && !S.guided[n.i];      // 연습판의 기다려 주는 표인가
 const GRADE = { perfect: ['딱!', 'good'], good: ['좋아요', 'good'], ok: ['괜찮아요', 'ok'], guide: ['좋아요', 'good'] };
 
 function load(d) {
@@ -16,7 +20,7 @@ function load(d) {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
 const stageOf = id => STAGES.find(s => s.id === id);
-const opened = st => st.id === 1 || !!db.clear[st.id - 1] || !!db.clear[st.id] || Q.has('all');      // 앞 판을 풀면 다음 판이 열린다
+const opened = st => st.id === 1 || !!db.clear[st.id - 1] || !!db.clear[st.id] || (!OLD && (!!db.learn[st.id - 1] || !!db.learn[st.id])) || Q.has('all');      // 앞 판을 풀면(따라 풀기만 끝내도) 다음 판이 열린다
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 // ---------- 첫 화면 ----------
@@ -30,7 +34,7 @@ function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `
 function title() {
   G.mode = 'title'; G.S = null; G.st = null; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
   const firstOpen = STAGES.find(s => opened(s) && !db.clear[s.id]);
-  $('stages').innerHTML = STAGES.map(st => { const on = opened(st), c = db.clear[st.id]; return `<li><button class="stage${firstOpen === st ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}</span><b>${chem(st.n)}${st.extra ? '<span class="opt">선택</span>' : ''}</b><em>${on ? chem(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="rec">${c ? starTxt(c.stars) : ''}</span></button></li>`; }).join('');
+  $('stages').innerHTML = STAGES.map(st => { const on = opened(st), c = db.clear[st.id]; return `<li><button class="stage${firstOpen === st ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}</span><b>${chem(st.n)}${st.extra ? '<span class="opt">선택</span>' : ''}</b><em>${on ? chem(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="rec">${c ? starTxt(c.stars) : !OLD && db.learn[st.id] ? '<i class="lrn">따라 풂</i>' : ''}</span></button></li>`; }).join('');
   toggles(); PD.sync();
 }
 
@@ -46,11 +50,16 @@ function how(done) {
 <li><b>판정은 넓습니다.</b> 표보다 0.55초 일찍부터 0.75초 늦게까지 받습니다. 놓치거나 틀리면 그 자리 조금 앞으로 되감아 다시 합니다.</li>
 <li><b>틀리면</b> 왜 틀렸는지 한 줄이 나오고, 틀린 단추가 만든 그래프가 잠깐 그려집니다. 같은 표에서 두 번 막히면 바른 단추가 빛납니다(귀띔).</li>
 <li><b>별 셋:</b> 다시 한 것이 한 번 이하 · 귀띔 없이 · 제때 끝내기. 판을 풀면 <b>핵심직관 카드</b>가 도감에 모입니다.</li>
-<li>Esc · 컨트롤러 B 는 멈춤입니다. 「박자 느리게」를 켜면 모든 판이 느려집니다.</li></ol>
+<li>Esc · 컨트롤러 B 는 멈춤입니다. 「박자 느리게」를 켜면 모든 판이 느려집니다.</li>${OLD ? '' : '<li><b>처음이면 「따라 풀기」부터.</b> 첫 바퀴는 표마다 멈춰서 기다리고, 둘째 바퀴는 느린 박에서 시작해 맞힐수록 제 빠르기로 돌아옵니다. 별은 없습니다.</li>'}</ol>
 <div class="row end"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`, done);
 }
+// 판 앞 창: 그 판의 핵심직관 카드를 먼저 보이고, 따라 풀기 · 혼자 풀기를 고른다(?lv=2 는 예전 소개 창)
 function intro(id) {
-  const st = stageOf(id), c = db.clear[id];
+  const st = stageOf(id), c = db.clear[id], did = db.learn[id] || c, sec = Math.round(CORE.chart(id, { slow: db.slow }).end / 1000 + 4);
+  if (!OLD) return ov('intro', `<p class="over">${id}판${st.extra ? ' · 선택' : ''} · ${chem(st.n)}</p><h2>먼저 보는 카드</h2><p class="lead">${chem(st.intro)}</p>${st.cards.map(k => cardHTML(k)).join('')}
+<p class="fine wd">${chem(st.words)}</p>${lanePre(st)}
+<ul class="ways"><li><b>따라 풀기</b>첫 바퀴는 표마다 멈춰서 기다리고, 처음 나온 것은 카드의 그 줄을 곁에 보여 줍니다. 둘째 바퀴는 느린 박에서 시작해 맞힐수록 제 빠르기로 돌아옵니다. 별은 없습니다.</li><li><b>혼자 풀기</b>제 빠르기로 풉니다. 별 셋 · 표 ${st.steps.length}개 · 약 ${sec}초${c ? ' · 지난 기록 ' + starTxt(c.stars) : ''}</li></ul>
+<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.mode === 'end' ? title : null);      // 끝난 판 위에서 열었으면 닫을 때 첫 화면으로
   ov('intro', `<p class="over">${id}판${st.extra ? ' · 선택' : ''}</p><h2>${chem(st.n)}</h2><p class="lead">${chem(st.intro)}</p><p class="fine">${chem(st.words)}</p>${lanePre(st)}
 <p class="fine">표 ${st.steps.length}개 · 약 ${Math.round(CORE.chart(id, { slow: db.slow }).end / 1000 + 4)}초${c ? ' · 지난 기록 ' + starTxt(c.stars) : ''}</p>
 <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button>${c ? `<button class="btn" data-act="cardOf" data-id="${id}" data-k="seecard">핵심직관 보기</button>` : ''}<button class="btn" data-act="close" data-k="close">닫기</button></div>`);
@@ -66,7 +75,7 @@ function book(only) {
   if (G.mode === 'play' && !G.peek) { G.peek = true; ST.hint('도감'); if (G.S) G.S.helped.book = true; }
   const ks = only ? stageOf(only).cards : Object.keys(CARDS), have = ks.filter(k => db.cards[k]).length;
   const miss = Object.entries(db.miss).filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  ov('book', `<h2>핵심직관 도감</h2><p class="lead">${only ? '' : `모은 카드 ${have} / ${ks.length}`}${G.mode === 'play' ? ' · 판 중에 펴면 「도움 없음」 별은 빠집니다' : ''}</p>${ks.map(k => cardHTML(k, !db.cards[k])).join('')}
+  ov('book', `<h2>핵심직관 도감</h2><p class="lead">${only ? '' : `모은 카드 ${have} / ${ks.length}`}${G.mode === 'play' && !G.learn ? ' · 판 중에 펴면 「도움 없음」 별은 빠집니다' : ''}</p>${ks.map(k => cardHTML(k, !db.cards[k] && !(G.learn && G.mode === 'play' && G.st.cards.includes(k)))).join('')}
 ${miss.length && !only ? `<h3>자주 틀린 것</h3><ul class="miss">${miss.map(([k]) => { const [s, n] = k.split(':'), stp = stageOf(+s).steps.find(x => x.k === n); return stp ? `<li>${+s}판 · ${chem(stp.q)}</li>` : ''; }).join('')}</ul>` : ''}
 <div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 }
@@ -74,21 +83,41 @@ function pause() {
   if (G.mode !== 'play' || !$('ov').hidden) return;
   snd('slide', { g: .2 });
   ov('pause', `<h2>멈춤</h2><p class="lead">${chem(G.st.n)} · 표 ${G.S.i} / ${G.S.C.notes.length}</p>
-<div class="row end"><button class="big" data-act="close" data-k="resume">이어 하기</button><button class="btn" data-act="go" data-id="${G.st.id}" data-k="again">처음부터</button><button class="btn" data-act="leave" data-k="leave">판 고르기</button></div>`);
+<div class="row end"><button class="big" data-act="close" data-k="resume">이어 하기</button><button class="btn" data-act="${G.learn ? 'learn' : 'go'}" data-id="${G.st.id}" data-k="again">처음부터</button><button class="btn" data-act="leave" data-k="leave">판 고르기</button></div>`);
 }
 
 // ---------- 한 판 ----------
-function start(id) {
-  $('ov').hidden = true; G.ovId = ''; G.ovDone = null; if (ST.open()) ST.end('quit');
-  const st = stageOf(id); G.st = st; G.S = CORE.start(id, { slow: db.slow }); G.mode = 'play'; G.peek = false; G.eLine = null; G.beat = null; G.flash = {};
+// learn = 따라 풀기(lap 1 첫 바퀴: 표마다 멈춤 · lap 2 둘째 바퀴: 느린 박에서 점점 빠르게). 혼자 풀기의 규칙 · 별은 그대로다
+function start(id, learn, lap) {
+  lap = learn ? (lap === 2 ? 2 : 1) : 0;
+  const st = stageOf(id), keep = lap === 2 && !!G.learn && G.st === st && ST.open();      // 둘째 바퀴는 첫 바퀴의 기록에 이어 적는다
+  $('ov').hidden = true; G.ovId = ''; G.ovDone = null; if (!keep && ST.open()) ST.end('quit');
+  const known = !OLD && !!(db.learn[id] || db.clear[id]);      // 따라 풀었거나 푼 판의 혼자 풀기에서는 연습판의 기다림(바른 단추 화살표)을 끈다
+  G.st = st; G.S = CORE.start(id, { slow: db.slow, waitAll: lap === 1, noGuide: lap === 2 || (!lap && known) }); G.mode = 'play'; G.peek = false; G.eLine = null; G.beat = null; G.flash = {};
+  G.learn = lap ? { lap, rate: lap === 2 ? RATE.lo : 1, up: (1 - RATE.lo) / Math.max(2, st.steps.length - 2), seen: {}, lit: -1, first: 0 } : null;
   $('scrTitle').hidden = true; $('scrGame').hidden = false; document.body.dataset.mode = 'play';
   $('scrGame').style.setProperty('--a', st.tone[0]);
-  $('where').innerHTML = `<b>${id}판</b>${chem(st.n)}`;
+  $('where').innerHTML = `<b>${id}판</b>${lap ? '따라 풀기' : chem(st.n)}`;
   G.link = 0; diag();
   $('said').innerHTML = ''; $('ask').innerHTML = '';
-  ST.begin('bakja', { mode: db.slow ? '느리게' : '판', name: st.n, n: id });
+  if (!keep) ST.begin('bakja', { mode: lap ? '따라 풀기' : db.slow ? '느리게' : '판', name: st.n, n: id });
   G.last = performance.now(); fitGraph(); lanes(); draw(); PD.sync();
-  say('info', id === 1 && !db.clear[1] ? '동그라미가 흰 세로줄에 닿을 때 누릅니다. 처음 세 번은 기다려 줍니다.' : '박에 맞춰 누르세요.');
+  say('info', lap === 1 ? '<b>첫 바퀴</b>표가 흰 줄에 닿으면 멈춰서 기다립니다. 천천히 고르세요.' : lap === 2 ? '<b>둘째 바퀴</b>이번에는 멈추지 않습니다. 느린 박에서 시작해 맞힐수록 빨라집니다.' : id === 1 && !G.S.o.noGuide && !db.clear[1] ? '동그라미가 흰 세로줄에 닿을 때 누릅니다. 처음 세 번은 기다려 줍니다.' : '박에 맞춰 누르세요.');
+}
+// 따라 풀기 첫 바퀴의 귀띔: 처음 나온 줄은 카드의 그 줄을 곁에 보이고, 다시 나온 줄은 떠올려 보게 한 뒤 틀리면 보인다
+function clueHTML(n) {
+  const L = G.learn, m = (DATA.CLUE[G.st.id] || {})[n.k], strip = !m && $('diag').offsetParent !== null, rk = m ? m.join(':') : strip ? 'strip' : n.k;      // 차례 띠가 안 보이는 낮은 화면에서는 차례를 글로 적는다
+  if (!(rk in L.seen)) L.seen[rk] = n.i;
+  const open = L.seen[rk] === n.i || L.lit === n.i;
+  if (!m) return !open || !n.s.link ? '' : strip ? '<span class="g clue"><b>귀띔</b><i>위의 차례 띠에서 금빛 점선 칸이 다음에 올 것입니다</i></span>' : `<span class="g clue"><b>차례</b><i>${chem(DATA.CHAIN[n.s.link - 1])} → ${chem(DATA.CHAIN[n.s.link])}</i></span>`;
+  if (!open) return '<span class="g clue shut">앞에서 본 줄입니다. 떠올려 고르세요(틀리면 그 줄을 다시 보여 줍니다)</span>';
+  const c = CARDS[m[0]], cells = m[1] === 'note' ? [c.note] : c.rows[m[1]];
+  return `<span class="g clue"><b>카드</b>${cells.map(x => `<i>${chem(x)}</i>`).join('')}</span>`;
+}
+// 그래프 귀퉁이의 글: 몇째 바퀴인지 · 지금 빠르기
+function tempo() {
+  const L = G.learn, el = $('tempo'); el.hidden = !L; if (!L) return;
+  el.innerHTML = L.lap === 1 ? `<b>첫 바퀴</b>${G.S.phase === 'wait' ? '기다리는 중 · 천천히 고르세요' : '표마다 멈춥니다'}` : `<b>둘째 바퀴</b>빠르기 ${Math.round(L.rate * 100)}%`;
 }
 // 위의 띠 그림: 좁은 화면(띠 폭이 설계 700px 아래)이면 좁은 꼴(폭 420)로 그려 글자가 작아지지 않게 한다
 const diagW = () => { const r = $('diag').getBoundingClientRect(), u = JU.unit() || 1; return r.width && r.width / u < 700 ? 420 : 1000; };
@@ -102,11 +131,13 @@ const cur = () => G.S && CORE.cur(G.S);
 const laneEl = k => document.querySelector(`.lane[data-lane="${k}"]`);
 // 세 단추의 이름: 지금 표가 바꾸면 그것, 아니면 판의 것
 function lanes() {
-  const n = cur() || G.S.C.notes[G.S.C.notes.length - 1], ls = n.lanes, S = G.S, wait = S.phase === 'wait' || (n.guide && !S.guided[n.i] && S.phase === 'play');
+  const n = cur() || G.S.C.notes[G.S.C.notes.length - 1], ls = n.lanes, S = G.S, L = G.learn, wait = S.phase === 'wait' || (guideOn(S, n) && S.phase === 'play');
+  const show = wait && cur() === n && (!L || L.lap !== 1 || n.guide || L.lit === n.i);      // 따라 풀기의 첫 바퀴는 기다리기만 하고, 틀린 뒤에야 바른 단추를 밝힌다(연습판의 처음 세 표는 본디 밝힌다)
   [0, 1, 2].forEach(k => { const el = laneEl(k), l = ls[k] || ['', '']; el.querySelector('b').innerHTML = chem(l[0]); el.querySelector('em').innerHTML = chem(l[1] || ''); el.classList.toggle('long', l[0].length > 9);
-    el.classList.toggle('hint', S.hint === k); el.classList.toggle('guide', wait && n.ok === k && cur() === n); });
+    el.classList.toggle('hint', S.hint === k); el.classList.toggle('guide', show && n.ok === k); });
+  $('lanes').classList.toggle('wait', !!L && S.phase === 'wait'); tempo();
   const q = cur();
-  $('ask').innerHTML = q ? `<span>${chem(q.s.q)}</span>${q.guide && !S.guided[q.i] && q.s.guide ? `<span class="g">${chem(q.s.guide)}</span>` : ''}` : '';
+  $('ask').innerHTML = q ? `<span>${chem(q.s.q)}</span>${guideOn(S, q) && q.s.guide ? `<span class="g">${chem(q.s.guide)}</span>` : L && L.lap === 1 ? clueHTML(q) : ''}` : '';
   $('prog').innerHTML = `<b>표</b>${S.i} / ${S.C.notes.length}`;
   const g = S.res.reduce((a, r) => { a[r.grade] = (a[r.grade] || 0) + 1; return a; }, {});
   $('score').innerHTML = `딱 ${g.perfect || 0} · 좋아요 ${(g.good || 0) + (g.guide || 0)} · 다시 ${S.tries}`;
@@ -134,7 +165,7 @@ function draw() {
   $('scope').classList.toggle('fail', S.phase === 'fail' && S.fail && S.fail.kind === 'wrong');
   // 연습판의 따라 할 길: 기다려 주는 표까지 흐린 노란 선
   const n = cur(), fut = [];
-  if (n && n.guide && !S.guided[n.i] && S.phase !== 'fail') { for (let u = t; u <= n.tn + C.bm * 1.6; u += step) fut.push(X(u) + ',' + Y(CORE.at(C.tl, u, C.st.v0))); }
+  if (n && guideOn(S, n) && S.phase !== 'fail') { for (let u = t; u <= n.tn + C.bm * 1.6; u += step) fut.push(X(u) + ',' + Y(CORE.at(C.tl, u, C.st.v0))); }
   $('gFut').setAttribute('points', fut.join(' '));
   // 흐린 정상 선(독 · 증상 판): 지금 줄까지만
   $('gGhost').innerHTML = C.ghosts.map(g => { if (!g.length || g[0].t0 > t || g[g.length - 1].t1 < t0) return ''; const a = Math.max(g[0].t0, t0), b = Math.min(g[g.length - 1].t1, t), ps = []; for (let u = a; u <= b; u += step) ps.push(X(u) + ',' + Y(CORE.at(g, u, C.st.v0))); return ps.length > 1 ? `<polyline class="gh" points="${ps.join(' ')}"/>` : ''; }).join('');
@@ -154,7 +185,7 @@ function draw() {
 
 // 규칙이 알려 준 일 → 소리 · 떨림 · 글 · 기록
 function flush() {
-  const S = G.S; if (!S) return;
+  const S = G.S, L = G.learn; if (!S) return;
   for (const e of CORE.take(S)) {
     const n = S.C.notes[e.i], stp = n && n.s, key = stp ? `${G.st.id}:${stp.k}` : '', name = stp ? [['bj:' + key, `${G.st.id}판 · ${stp.q} → ${(n.lanes[n.ok] || [''])[0]}`]] : [];
     if (e.t === 'hit') {
@@ -162,7 +193,8 @@ function flush() {
       snd('pluck', { f: JU.note([9, 6, 3][e.lane] + (e.grade === 'perfect' ? 2 : 0)), g: .3 }); snd('clack', { g: .25 }); if (e.grade === 'perfect') snd('chime', { g: .12, at: .04 });
       feel(e.grade === 'perfect' ? 'hit2' : 'hit', { on: el }); pop(word, cls); flashLane(e.lane, 'ok');
       say('good', `<b>✓ ${word}</b>${chem(stp.say)}`);
-      ST.ask({ right: name, hint: e.help || G.peek, q: stp.q, a: (n.lanes[n.ok] || [''])[0] });
+      ST.ask({ right: name, hint: e.help || G.peek || !!(L && L.lap === 1), q: stp.q, a: (n.lanes[n.ok] || [''])[0] });      // 첫 바퀴(멈춰서 · 카드의 줄을 보고)의 답은 「도움」으로 적힌다
+      if (L) { L.lit = -1; if (L.lap === 2 && !e.fails) { L.first++; L.rate = Math.min(1, L.rate + L.up); } }      // 둘째 바퀴: 한 번에 맞히면 빨라진다
       if (db.miss[key] && !e.fails) { db.miss[key] = Math.round((db.miss[key] - .34) * 100) / 100; if (db.miss[key] < .1) delete db.miss[key]; save(); }
       after(n);
     } else if (e.t === 'wrong' || e.t === 'miss') {
@@ -172,6 +204,7 @@ function flush() {
         ST.ask({ wrong: name, q: stp.q, a: (n.lanes[e.lane] || [''])[0] }); db.miss[key] = Math.min(6, (db.miss[key] || 0) + 1); save();
         if (G.st.diag === 'mem') oops(e.lane);
       } else { snd('thud', { g: .25 }); feel('deny'); pop('놓침', 'bad'); say('info', '<b>놓쳤습니다</b>조금 앞으로 되감아 다시 갑니다 — 표가 흰 줄에 닿을 때 누르세요'); }
+      if (L) { if (L.lap === 1) L.lit = e.i; else L.rate = Math.max(RATE.min, L.rate - RATE.down); }      // 첫 바퀴: 틀리면 카드의 줄과 바른 단추를 보인다 · 둘째 바퀴: 틀리거나 놓치면 느려진다
     } else if (e.t === 'hint') { ST.hint('귀띔'); toast('귀띔: 빛나는 단추가 바른 답입니다', 'info', 2200); }
     else if (e.t === 'retry') { snd('whoosh', { g: .15, up: true }); G.beat = null; }
     else if (e.t === 'wait') { snd('tick', { g: .15, f: JU.note(10) }); }
@@ -195,7 +228,26 @@ function after(n) {
 }
 function oops(k) { const ch = (G.st.id === 1 ? ['na', 'k', ''] : G.st.id === 2 ? ['na', 'k', 'pump'] : [])[k], g = ch && document.querySelector(`#diag .c-${ch}`); if (!g) return; g.classList.add('oops'); setTimeout(() => g.classList.remove('oops'), JU.fast ? 0 : 600); }
 
+// 첫 바퀴 끝: 이 창을 닫으면(단추 · B · Esc) 둘째 바퀴가 시작된다
+function lapEnd() {
+  const st = G.st; snd('chime', { g: .2 }); feel('hit2');
+  ov('lap', `<p class="over">${st.id}판 · 따라 풀기</p><h2>첫 바퀴 끝</h2><p class="lead">이제 같은 표를 박자에 맞춰 한 번 더 갑니다.</p>
+<ul class="ways"><li><b>둘째 바퀴</b>멈추지 않고, 카드의 줄도 없습니다. 느린 박(빠르기 ${Math.round(RATE.lo * 100)}%)에서 시작해 한 번에 맞힐 때마다 빨라지고, 틀리거나 놓치면 조금 느려집니다.</li></ul>
+<div class="row end"><button class="big" data-act="close" data-k="lap2">둘째 바퀴 시작</button><button class="btn" data-act="leave" data-k="leave">판 고르기</button></div>`, () => start(st.id, true, 2));
+}
+// 따라 풀기 끝: 별은 없고, 카드가 도감에 들어가고 다음 판이 열린다
+function learnEnd() {
+  const S = G.S, st = G.st, L = G.learn, nextSt = STAGES.find(s => s.id === st.id + 1);
+  G.mode = 'end'; ST.end('clear', { points: 0 });
+  const fresh = st.cards.filter(k => !db.cards[k]); st.cards.forEach(k => { db.cards[k] = 1; }); db.learn[st.id] = 1; save();
+  snd('run', { notes: [5, 7, 9, 12], g: .2 }); feel('done');
+  ov('end', `<p class="over">${st.id}판 · ${chem(st.n)}</p><h2>따라 풀기 끝</h2><p class="lead">둘째 바퀴에서 한 번에 맞힌 표 ${L.first} / ${S.C.notes.length} · 끝날 때 빠르기 ${Math.round(L.rate * 100)}%</p>
+<p class="fine">이제 제 빠르기로 혼자 풉니다. 막히면 언제든 다시 따라 풀 수 있습니다.${fresh.length ? ' 핵심직관 카드가 도감에 들어갔습니다.' : ''}</p>
+${st.cards.map(k => cardHTML(k)).join('')}
+<div class="row end"><button class="big" data-act="go" data-id="${st.id}" data-k="go">혼자 풀기</button>${nextSt ? `<button class="btn" data-act="stage" data-id="${nextSt.id}" data-k="nextst">${nextSt.id}판${nextSt.extra ? '(선택)' : ''}</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+}
 function finish() {
+  if (G.learn) return G.learn.lap === 1 ? lapEnd() : learnEnd();
   const S = G.S, st = G.st, sr = S.stars, old = db.clear[st.id];
   G.mode = 'end';
   ST.end('clear', { points: sr.n });
@@ -207,13 +259,13 @@ function finish() {
 <div class="why3"><span class="${sr.tries ? 'on' : ''}">다시 ${S.tries}번${sr.tries ? '' : ' (한 번 이하면 ★)'}</span><span class="${sr.help ? 'on' : ''}">${sr.help ? '귀띔 없이' : '귀띔 · 도감을 씀'}</span><span class="${sr.time ? 'on' : ''}">${Math.round(S.real / 1000)}초${sr.time ? '' : ` (${Math.round(S.C.par / 1000)}초 안이면 ★)`}</span></div>
 <p class="fine">딱 ${g.perfect || 0} · 좋아요 ${(g.good || 0) + (g.guide || 0)} · 괜찮아요 ${g.ok || 0}${fresh.length ? ' · 새 핵심직관 카드가 도감에 들어갔습니다' : ''}</p>
 ${st.cards.map(k => cardHTML(k)).join('')}
-<div class="row end">${nextSt ? `<button class="big" data-act="go" data-id="${nextSt.id}" data-k="nextst">${nextSt.id}판${nextSt.extra ? '(선택)' : ''}</button>` : ''}<button class="${nextSt ? 'btn' : 'big'}" data-act="go" data-id="${st.id}" data-k="again">다시</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row end">${nextSt ? `<button class="big" data-act="${OLD ? 'go' : 'stage'}" data-id="${nextSt.id}" data-k="nextst">${nextSt.id}판${nextSt.extra ? '(선택)' : ''}</button>` : ''}<button class="${nextSt ? 'btn' : 'big'}" data-act="go" data-id="${st.id}" data-k="again">다시</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 
 // ---------- 시계 ----------
 function adv(ms) {
   const S = G.S; if (!S || G.mode !== 'play') return;
-  CORE.tick(S, ms); beats(); flush(); if (G.S === S && G.mode === 'play') draw();
+  CORE.tick(S, ms * (G.learn ? G.learn.rate : 1)); beats(); flush(); if (G.S === S && G.mode === 'play') draw();      // 둘째 바퀴는 시계를 느리게 흘린다(판정의 폭도 그만큼 넉넉해진다)
 }
 // 박 소리: 박의 경계를 넘을 때 하나(다음 표가 있는 박은 조금 세게)
 function beats() {
@@ -238,9 +290,10 @@ function lane(k) {
   flush(); if (G.mode === 'play') draw();
 }
 const playing = () => G.mode === 'play' && $('ov').hidden;
-const leave = () => { if (ST.open()) ST.end('quit'); $('ov').hidden = true; G.ovId = ''; title(); };
+const leave = () => { if (ST.open()) ST.end('quit'); $('ov').hidden = true; G.ovId = ''; G.ovDone = null; title(); };
+const begin = (id, learn) => { if (db.how) return start(id, learn); db.how = true; save(); how(() => start(id, learn)); };      // 처음에는 놀이법부터. 창을 닫아야 판이 열린다
 const ACT = {
-  stage: b => intro(+b.dataset.id), go: b => { const id = +b.dataset.id; if (db.how) return start(id); db.how = true; save(); how(() => start(id)); },      // 처음에는 놀이법부터. 창을 닫아야 판이 열린다
+  stage: b => intro(+b.dataset.id), go: b => begin(+b.dataset.id, false), learn: b => begin(+b.dataset.id, true),
   close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, leave, how: () => how(), bookAll: () => book(0), book: () => book(0), cardOf: b => book(+b.dataset.id), pause,
   lane: b => lane(+b.dataset.lane),
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); }, music: () => { db.music = !db.music; save(); toggles(); }, slow: () => { db.slow = !db.slow; save(); toggles(); },
@@ -287,9 +340,9 @@ PD.init({
 function boot(d) {
   load(d); setGu(); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
   title(); requestAnimationFrame(t => { G.last = t; loop(t); });
-  if (Q.has('go')) start(+Q.get('go') || 1);
+  if (Q.has('go')) start(+Q.get('go') || 1, Q.has('learn'), +Q.get('lap'));      // ?go=2&learn = 2판 따라 풀기로 바로(&lap=2 는 둘째 바퀴)
 }
 // 검사 · 시연용
-window.SH = { G, db: () => db, start, title, adv, lane, CORE, DATA, ART, toNote: off => { const S = G.S; if (!S) return; if (CORE.cur(S)) CORE.toNote(S, off); else CORE.tick(S, S.C.end - S.t + 1); beats(); flush(); if (G.mode === 'play') draw(); }, test: { finish, book, how, pause, intro, draw } };
+window.SH = { G, db: () => db, start, title, adv, lane, CORE, DATA, ART, OLD, RATE, toNote: off => { const S = G.S; if (!S) return; if (CORE.cur(S)) CORE.toNote(S, off); else CORE.tick(S, S.C.end - S.t + 1); beats(); flush(); if (G.mode === 'play') draw(); }, test: { finish, book, how, pause, intro, draw } };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
