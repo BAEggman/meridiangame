@@ -34,7 +34,7 @@ for k, v in parts.items():
 if '--site' in sys.argv:      # 사이트용: 미리 보기 페이지에만 있는 것을 바꾼다
     for a, b in [('<meta name="claude:search" ', '<meta name="description" '),
                  ('<div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>',
-                  '<div class="row plat"><a class="pill" href="../" style="text-decoration:none">다른 게임</a></div>')]:
+                  '<div class="row plat"><a class="pill" href="../mockup/" style="text-decoration:none">다른 게임</a></div>')]:
         if tpl.count(a) != 1:
             sys.exit('사이트용으로 바꿀 자리가 하나가 아님: ' + a[:40])
         tpl = tpl.replace(a, b)
