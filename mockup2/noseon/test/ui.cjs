@@ -30,7 +30,7 @@ const BTN = { minus: 8, plus: 9, up: 12, down: 13, left: 14, right: 15, A: 1, B:
   const open = async (w, h, q, ds) => {
     const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), err = []; p.setDefaultTimeout(30000); p.on('pageerror', e => err.push((e.stack || '' + e).slice(0, 300)));
     await p.addInitScript(ds => { window.__pads = ds ? [{ id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', index: 0, connected: true, mapping: 'standard', vibrationActuator: { playEffect: () => Promise.resolve() }, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }] : []; window.__t = 1000; navigator.getGamepads = () => window.__pads; }, !!ds);
-    await p.goto('file://' + file + '?fast=1' + (q || '')); await p.waitForFunction('window.NS && document.querySelector("#stages li")');
+    await p.goto('file://' + file + '?fast=1&lv=2' + (q || '')); await p.waitForFunction('window.NS && document.querySelector("#stages li")');
     const pad = () => p.evaluate(() => { window.__pads = [{ id: 'Pro Controller', connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }]; });
     const press = (...ks) => p.evaluate(is => { for (const i of is) for (const on of [true, false]) { const b = window.__pads[0].buttons[i]; b.pressed = on; b.value = on ? 1 : 0; window.__t += 400; PD.step(window.__t); } }, ks.map(k => BTN[k]));
     const tap = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('없음 ' + s); e.click(); }, s);

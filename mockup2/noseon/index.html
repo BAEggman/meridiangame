@@ -120,7 +120,7 @@ button.st:hover i, button.pwr:hover i, .st.padc i, .pwr.padc i { transform: scal
 #led { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); align-items: center; padding: calc(8 * var(--u)) calc(10 * var(--u)); background: #1b2a36; border-radius: calc(12 * var(--u)); border: calc(2 * var(--u)) solid #2c4152; }
 .ltitle { font-family: 'Jua', sans-serif; font-size: calc(15 * var(--u)); color: var(--gold); margin-right: calc(4 * var(--u)); }
 .lchip { font-size: calc(14 * var(--u)); background: #263848; border-radius: calc(7 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); } .lchip b { color: #cfe3f5; font-weight: 700; margin-right: calc(3 * var(--u)); } .lchip.neg { background: #43302a; } .lchip.skip { text-decoration: line-through; opacity: .7; }
-.lsum { margin-left: auto; font-size: calc(15 * var(--u)); background: #224030; border-radius: calc(8 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .lsum b { color: var(--gold); font-size: calc(16 * var(--u)); }
+.lsum { margin-left: auto; font-size: calc(15 * var(--u)); background: #224030; border-radius: calc(8 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .lsum b { color: var(--gold); font-size: calc(16 * var(--u)); } .lsum em { font-style: normal; font-size: calc(14 * var(--u)); color: var(--mute, #9fb0c8); }
 .ledger { width: 100%; border-collapse: collapse; font-size: calc(15 * var(--u)); } .ledger th { color: var(--gold); font-weight: 700; text-align: center; padding: calc(2 * var(--u)) calc(4 * var(--u)); border-bottom: calc(2 * var(--u)) solid #2c4152; } .ledger td { text-align: center; padding: calc(3 * var(--u)) calc(4 * var(--u)); border-bottom: calc(1 * var(--u)) solid #2c4152; font-variant-numeric: tabular-nums; } .ledger td:first-child, .ledger th:first-child { text-align: left; }
 
 /* 효소 역과 그래프 */
@@ -142,17 +142,40 @@ button.st:hover i, button.pwr:hover i, .st.padc i, .pwr.padc i { transform: scal
 .over { margin: 0; color: var(--mut); font-size: calc(15 * var(--u)); }
 .steps { text-align: left; margin: calc(8 * var(--u)) 0 0; padding-left: calc(22 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.55; } .steps b { color: #ffe9b0; } .steps .fine { text-align: left; margin-top: calc(4 * var(--u)); }
 .kcards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); text-align: left; }
-.v-book > .row.end { position: sticky; bottom: calc(-18 * var(--u)); margin: calc(12 * var(--u)) calc(-22 * var(--u)) calc(-18 * var(--u)); padding: calc(10 * var(--u)) 0 calc(14 * var(--u)); background: linear-gradient(#1a273300, #1a2733 40%); }      /* 긴 도감에서도 닫기 단추가 늘 보인다 */
+.v-book > .row.end, .v-intro > .row.end, .v-end > .row.end { position: sticky; bottom: calc(-18 * var(--u)); margin: calc(12 * var(--u)) calc(-22 * var(--u)) calc(-18 * var(--u)); padding: calc(10 * var(--u)) 0 calc(14 * var(--u)); background: linear-gradient(#1a273300, #1a2733 40%); }      /* 긴 도감에서도 닫기 단추가 늘 보인다 */
 .stars { display: flex; justify-content: center; gap: calc(8 * var(--u)); margin: calc(6 * var(--u)) 0; } .stars .star { width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
 .why { list-style: none; margin: calc(4 * var(--u)) auto 0; padding: 0; display: flex; flex-direction: column; gap: calc(3 * var(--u)); font-size: calc(15 * var(--u)); color: var(--mut); width: fit-content; text-align: left; } .why li::before { content: '☆ '; } .why li.on { color: #f3e7c6; } .why li.on::before { content: '★ '; color: var(--gold); }
 .facts { list-style: none; margin: calc(2 * var(--u)) 0 calc(6 * var(--u)); padding: 0; text-align: left; font-size: calc(15 * var(--u)); line-height: 1.6; } .facts li { padding-left: calc(14 * var(--u)); position: relative; } .facts li::before { content: '·'; position: absolute; left: calc(3 * var(--u)); } .facts li.hot { color: #ffb0a6; font-weight: 700; }
 .ju-float { font-family: 'Jua', sans-serif; font-size: calc(22 * var(--u)); text-shadow: 0 calc(2 * var(--u)) 0 #000; }
 
+/* 카드 먼저 · 따라 풀기(먼저 해 보기 · 귀띔 사다리) · 혼자 풀기 */
+.stage .rec .lrn { font-style: normal; font-size: calc(13 * var(--u)); font-weight: 900; color: #222; background: var(--a); border-radius: calc(999 * var(--u)); padding: calc(1 * var(--u)) calc(9 * var(--u)); }
+.facts.first { font-size: calc(16 * var(--u)); background: #0003; border-radius: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)); margin: calc(8 * var(--u)) 0 0; } .facts.first li { color: #ffe9b0; }
+.ways { list-style: none; margin: calc(10 * var(--u)) 0 0; padding: 0; display: grid; gap: calc(6 * var(--u)); text-align: left; }
+.ways li { background: #0003; border-left: calc(5 * var(--u)) solid var(--gold); border-radius: calc(10 * var(--u)); padding: calc(7 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.5; }
+.ways li + li { border-color: var(--blue); }
+.ways li b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: calc(17 * var(--u)); color: var(--gold); margin-right: calc(10 * var(--u)); } .ways li + li b { color: #bcd6ff; }
+.ways li em { font-style: normal; color: #ffe9b0; }
+.lead.sub { margin-top: calc(4 * var(--u)); }
+#lab:empty { display: none; }
+#lab { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(10 * var(--u)); align-items: center; padding: calc(8 * var(--u)) calc(10 * var(--u)); background: #2a2a1c; border-radius: calc(12 * var(--u)); border: calc(2 * var(--u)) dashed #8a7a3a; font-size: calc(15 * var(--u)); line-height: 1.5; }
+.lt { font-family: 'Jua', sans-serif; font-size: calc(15 * var(--u)); color: #2a2208; background: var(--gold); border-radius: calc(999 * var(--u)); padding: calc(1 * var(--u)) calc(10 * var(--u)); flex: none; }
+.lx { flex: 1 1 calc(260 * var(--u)); } .lx b { color: #ffe9b0; margin-right: calc(4 * var(--u)); }
+.lcmp { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); align-items: center; color: var(--mut); }
+.lcmp i { font-style: normal; font-weight: 700; border-radius: calc(8 * var(--u)); padding: calc(1 * var(--u)) calc(9 * var(--u)); } .lcmp i.ok { background: #224030; color: #bfeccb; } .lcmp i.no { background: #432628; color: #ffc4bc; }
+.lrow { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); align-items: center; }
+.lbtn { padding: calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); background: #3a3a24; border: calc(2 * var(--u)) solid #8a7a3a; font-size: calc(15 * var(--u)); font-family: 'Jua', sans-serif; box-shadow: 0 calc(2 * var(--u)) 0 #0006; }
+.lbtn.on { background: #6b5a1c; border-color: var(--gold); color: #fff3cf; } .lbtn.go { background: linear-gradient(#f6cf63, #e0a22e); color: #3a2a08; border-color: #7a5a12; }
+.st.peek i, .pwr.peek i { box-shadow: 0 0 0 calc(4 * var(--u)) var(--gold); }
+.sums { list-style: none; margin: calc(6 * var(--u)) 0 0; padding: 0; width: 100%; display: grid; gap: calc(3 * var(--u)); font-size: calc(15 * var(--u)); } .sums li { background: #2a2a1c; border-radius: calc(8 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); } .sums b { color: #cfe3f5; font-weight: 700; margin-right: calc(10 * var(--u)); } .sums em { font-style: normal; font-weight: 900; color: var(--gold); font-size: calc(16 * var(--u)); }
+#hintN { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: calc(13 * var(--u)); color: var(--gold); }
+#said .hn + br + .hn { margin-top: calc(2 * var(--u)); }
+
 /* 좁은 화면(휴대폰) */
 @media (max-width: 759px), (max-height: 474px) {
   #scrGame { overflow: auto; } #main { display: flex; flex-direction: column; flex: none; padding: calc(8 * var(--u)); } #side { overflow: visible; }
   #hud { gap: calc(6 * var(--u)); padding: 0 calc(6 * var(--u)); position: sticky; top: 0; z-index: 40; background: #0e151c; } #hud .btn { padding: calc(4 * var(--u)) calc(9 * var(--u)); font-size: calc(15 * var(--u)); } #hud kbd, #where { display: none; }
-  .st, .pwr { width: calc(56 * var(--u)); } .st.lab-e, .st.lab-w, .pwr.lab-e { max-width: calc(84 * var(--u)); } .st b, .pwr b { font-size: calc(8.5 * var(--u)); } .st i { width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-width: calc(4 * var(--u)); } .st, .st.lab-s { transform: translate(-50%, calc(-10 * var(--u))); } .st.lab-n { transform: translate(-50%, calc(-100% + calc(10 * var(--u)))); } .st .tk { font-size: calc(9 * var(--u)); }
+  .st, .pwr { width: calc(56 * var(--u)); } .st.lab-e, .st.lab-w, .pwr.lab-e { max-width: calc(84 * var(--u)); } .st b, .pwr b { font-size: calc(8.5 * var(--u)); } .st i { width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-width: calc(4 * var(--u)); } .st, .st.lab-s { transform: translate(-50%, calc(-10 * var(--u))); } .st.lab-n { transform: translate(-50%, calc(-100% + calc(10 * var(--u)))); } .st .tk { font-size: calc(9 * var(--u)); white-space: normal; max-width: calc(76 * var(--u)); }      /* 오른쪽 끝 역의 표가 화면 밖으로 나가 쪽이 가로로 밀리지 않게 두 줄로 */
   .kcards { grid-template-columns: 1fr; } .mast h1 { font-size: calc(34 * var(--u)); } .stage { grid-template-columns: calc(40 * var(--u)) 1fr; } .stage .rec { grid-column: 2; grid-row: 3; flex-direction: row; align-items: center; }
 }
 .fast * { animation: none !important; transition: none !important; }
@@ -178,12 +201,12 @@ button.st:hover i, button.pwr:hover i, .st.padc i, .pwr.padc i { transform: scal
       <ol id="dots" aria-label="물음"></ol>
       <span class="chip" id="clock">0:00</span>
       <span class="sp"></span>
-      <button class="btn" data-act="hint" data-k="hint">귀띔<kbd class="padonly">Y</kbd><kbd class="keyonly">H</kbd></button>
+      <button class="btn" data-act="hint" data-k="hint">귀띔<span id="hintN"></span><kbd class="padonly">Y</kbd><kbd class="keyonly">H</kbd></button>
       <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
       <button class="btn" data-act="quit" data-k="quit">그만</button>
     </header>
     <main id="main">
-      <div id="left"><div id="mapBox"></div><div id="led" aria-live="polite"></div></div>
+      <div id="left"><div id="mapBox"></div><div id="lab" aria-live="polite"></div><div id="led" aria-live="polite"></div></div>
       <div id="side">
         <p id="q"></p>
         <div id="mk"></div>
@@ -1119,7 +1142,7 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118, hwanyak: 119 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1519,7 +1542,48 @@ const ST = (() => {
   function stars(st, t) { const a = t.wrong <= 1, b = !t.help, c = t.ms <= st.par * 1000; return { n: 1 * a + 1 * b + 1 * c, few: a, alone: b, fast: c }; }
   const stage = id => STAGES[id - 1];
 
-  const CORE = { flow, now, ledger, atpOf, glucose, mm, inhib, lb, resp, agon, cands, misfit, tkFits, pick, choose, after, stars, stage, works, stations, map };
+  // ---------- 따라 풀기: 먼저 해 보기(만져 보는 모형) · 귀띔 사다리 ----------
+  // 이 물음에서 답하기 전에 해 볼 수 있는 것. cut = 역 · 전원을 닫아 본다 · tk = 역의 표를 들여다본다 · kin = 저해제를 바꿔 넣는다 · reveal = 숨긴 선을 그려 본다 · skip = 우회로로 보낸다 · sum = 장부를 ATP 로 바꾼다 · 없으면 null
+  function lab(r) {
+    if (r.map === 'kin') return ['comp', 'non', 'unc'].includes(r.inh) ? { kind: 'kin', opts: ['comp', 'non', 'unc'] } : { kind: 'reveal' };
+    if (r.map === 'all') return { kind: 'sum' };
+    const M = map(r.map);
+    if (r.mk || r.cut) return { kind: 'cut', rule: r.now ? 'now' : 'flow', ids: r.type === 'pick' ? cands(r) : stations(M).concat(Object.keys(M.p || {})) };
+    if (r.type === 'pick' && r.tk) return { kind: 'tk', ids: cands(r) };
+    if (r.show && r.skip) return { kind: 'skip' };
+    return null;
+  }
+  // 닫아 본 결과: 쌓이는 것 · 비는 것 · (검사표가 있으면) 줄마다 맞는가
+  function tryCut(r, id) {
+    const L = lab(r); if (!L || L.kind !== 'cut' || !L.ids.includes(id)) return null;
+    const lv = L.rule === 'now' ? now(r.map, [id]) : flow(r.map, [id]), ks = Object.keys(map(r.map).m);
+    const mk = (r.mk || []).map(([m, want]) => ({ m, want, got: lv[m], ok: lv[m] === want }));
+    return { id, lv, up: ks.filter(m => lv[m] === 'up'), down: ks.filter(m => lv[m] === 'down'), mk, fits: mk.length > 0 && mk.every(x => x.ok) };
+  }
+  // 역의 표를 들여다본 결과: 표 · 지나는 승객 수 · 하는 일 · 이 물음이 찾는 역인가
+  function peekTk(r, id) {
+    const M = map(r.map), E = M.e[id]; if (!E || !cands(r).includes(id)) return null;
+    const L = ledger(r.map, { from: r.map === 'tca' ? 'acoa' : undefined });
+    return { id, tk: E.tk || null, n: (L.by[id] || {}).n || L.n[E.in[0]] || 0, say: E.say || '', fits: tkFits(r, id) };
+  }
+  // 저해제를 넣어 본 결과: 겉보기 Km · Vmax 가 몇 배인가, 라인위버-버크에서 무엇이 그대로인가
+  function tryInh(type) {
+    const K = inhib(type, 1), a = lb({ Vmax: 1, Km: 1 }), b = lb(K), eq = (x, y) => Math.abs(x - y) < 1e-9;
+    return { type, Km: K.Km, Vmax: K.Vmax, sameY: eq(a.y, b.y), sameX: eq(a.x, b.x), sameSlope: eq(a.slope, b.slope) };
+  }
+  // 포도당 장부를 ATP 로 바꾼 줄: [구간, 셈, ATP] 와 합
+  function sumRows(o) {
+    const g = glucose(o), cyto = RATE[(o && o.shuttle) || 'cyto'];
+    const rows = g.rows.map(([n, v], i) => { const k = i === 0 ? cyto : RATE.nadh, parts = [];
+      if (v.atp) parts.push(`ATP ${v.atp}`); if (v.gtp) parts.push(`GTP ${v.gtp}`); if (v.nadh) parts.push(`NADH ${v.nadh} × ${k}`); if (v.fadh) parts.push(`FADH₂ ${v.fadh} × ${RATE.fadh}`);
+      return [n, parts.join(' + '), (v.atp || 0) + (v.gtp || 0) + (v.nadh || 0) * k + (v.fadh || 0) * RATE.fadh]; });
+    return { rows, total: rows.reduce((a, x) => a + x[2], 0) };
+  }
+  // 귀띔 사다리: 1단 어디를 볼까(귀띔 글) · 2단 지름길 한 줄(카드의 첫 줄) · 3단 카드(비교표)
+  const RUNGS = 3;
+  const rung = (r, k) => k === 1 ? { t: '어디를 볼까', say: r.hint } : k === 2 ? { t: '지름길', say: r.card.k } : k === 3 ? { t: '카드', card: true } : null;
+
+  const CORE = { flow, now, ledger, atpOf, glucose, mm, inhib, lb, resp, agon, cands, misfit, tkFits, pick, choose, after, stars, stage, works, stations, map, lab, tryCut, peekTk, tryInh, sumRows, RUNGS, rung };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1545,7 +1609,7 @@ const ART = (() => {
     const c = lv === 'up' ? 'up' : lv === 'down' ? 'down' : 'norm';
     return `<g class="bdg ${c}"><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 7}" font-size="20">${LV[lv] || '?'}</text>${note ? `<text class="nt" x="${x + 20}" y="${y + 6}" font-size="14">${esc(note)}</text>` : ''}</g>`;
   }
-  // 노선도 하나. s = { lv 대사물마다 ↑↓ · cut 닫힌 역/전원 · show 보일 우회로 · alt 우회로 이름 · mk 검사표 · tk 역마다 표 · can 누를 수 있는 것 · picked 맞힌 것 · guide 화살표 · bad 방금 틀린 것 }
+  // 노선도 하나. s = { lv 대사물마다 ↑↓ · cut 닫힌 역/전원 · show 보일 우회로 · alt 우회로 이름 · mk 검사표 · tk 역마다 표 · can 누를 수 있는 것 · picked 맞힌 것 · guide 화살표 · bad 방금 틀린 것 · peek 해 보는 중인 것(따라 풀기) }
   function board(M, s) {
     s = s || {}; const H = M.h, lv = s.lv || {}, cut = s.cut || new Set(), can = s.can || new Set(), picked = s.picked || new Set(), mk = s.mk || {};
     const lines = M.ln.concat(...(s.show || []).map(k => (M.alt || {})[k] || []));
@@ -1566,12 +1630,12 @@ const ART = (() => {
     const pos = at => `left:${at[0] / 10}%;top:${at[1] / H * 100}%`;
     let btns = '';
     for (const e of Object.keys(M.e).filter(k => !M.e[k].auto)) {
-      const E = M.e[e], on = can.has(e), dead = cut.has(e) || Object.keys(M.p || {}).some(p => cut.has(p) && M.p[p].to.includes(e)), cls = `st lab-${E.lab || 's'}${dead ? ' cut' : ''}${picked.has(e) ? ' got' : ''}${s.guide === e ? ' guide' : ''}${s.bad === e ? ' bad' : ''}`;
+      const E = M.e[e], on = can.has(e), dead = cut.has(e) || Object.keys(M.p || {}).some(p => cut.has(p) && M.p[p].to.includes(e)), cls = `st lab-${E.lab || 's'}${dead ? ' cut' : ''}${picked.has(e) ? ' got' : ''}${s.guide === e ? ' guide' : ''}${s.bad === e ? ' bad' : ''}${s.peek === e ? ' peek' : ''}`;
       const inner = `<i></i><b>${esc(E.n)}${s.tk && s.tk[e] ? `<span class="tk">${s.tk[e]}</span>` : ''}</b>`;      // 표는 이름표 아래에 붙인다(선 위의 글과 겹치지 않게)
       btns += on ? `<button class="${cls}" data-act="st" data-id="${e}" data-k="st-${e}" style="${pos(E.at)}" aria-label="${esc(E.f || E.n)}">${inner}</button>` : `<span class="${cls} still" style="${pos(E.at)}">${inner}</span>`;
     }
     for (const pk in M.p || {}) {
-      const P = M.p[pk], on = can.has(pk), cls = `pwr lab-${P.lab || 'e'}${cut.has(pk) ? ' cut' : ''}${picked.has(pk) ? ' got' : ''}${s.guide === pk ? ' guide' : ''}${s.bad === pk ? ' bad' : ''}`, inner = `<i></i><b>${esc(P.n)}</b>`;
+      const P = M.p[pk], on = can.has(pk), cls = `pwr lab-${P.lab || 'e'}${cut.has(pk) ? ' cut' : ''}${picked.has(pk) ? ' got' : ''}${s.guide === pk ? ' guide' : ''}${s.bad === pk ? ' bad' : ''}${s.peek === pk ? ' peek' : ''}`, inner = `<i></i><b>${esc(P.n)}</b>`;
       btns += on ? `<button class="${cls}" data-act="st" data-id="${pk}" data-k="st-${pk}" style="${pos(P.at)}" aria-label="${esc(P.f || P.n)}">${inner}</button>` : `<span class="${cls} still" style="${pos(P.at)}">${inner}</span>`;
     }
     return `<div class="board" style="--ar:1000/${H};--c:${M.c}"><svg viewBox="0 0 1000 ${H}" aria-hidden="true">${svg}${top}</svg>${btns}</div>`;
@@ -1646,9 +1710,10 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹
 const marks = s => String(s).replace(/[₀-₉]+/g, m => '<sub>' + [...m].map(c => SUB.indexOf(c)).join('') + '</sub>').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => '<sup>' + [...m].map(c => c === '⁺' ? '+' : c === '⁻' ? '−' : SUP.indexOf(c)).join('') + '</sup>');      // 글꼴에 없는 위 · 아래 글자를 태그로
 const chem = s => marks(esc(s)), html = s => marks(s);      // html: 자료에 적어 둔 <b> 만 쓰는 글
 const { STAGES, TK } = DATA, KEY = 'noseon.v1';
-let db = { sound: true, buzz: true, aBelow: false, how: false, clear: {}, seen: {}, miss: {} };
-const G = { mode: 'title', st: null, ri: 0, r: null, picked: [], solved: false, rw: 0, helped: false, bad: null, tkOn: new Set(), tally: null, ovId: '', ovDone: null, guide: false, clock: 0 };
+let db = { sound: true, buzz: true, aBelow: false, how: false, clear: {}, seen: {}, miss: {}, learn: {} };
+const G = { mode: 'title', st: null, ri: 0, r: null, picked: [], solved: false, rw: 0, helped: false, bad: null, tkOn: new Set(), tally: null, ovId: '', ovDone: null, guide: false, clock: 0, learn: false, lab: { on: null, used: false, shut: false }, rungs: 0, lt: null };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
+const OLD = Q.get('lv') === '2';      // 예전 흐름(판을 누르면 바로 시작 · 따라 풀기 없음). 검사(test/ui.cjs · flow.cjs)가 쓴다
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o);
 const keyOf = r => 'ns:' + r.id, nameOf = r => { const st = DATA.stageOf(r.id); return `${st.n} · ${r.card.k}`; };
 
@@ -1657,7 +1722,7 @@ function load(d) {
   if (d && d.db) db = Object.assign(db, d.db); JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
-const open = id => id === 1 || !!db.clear[1] || Q.has('all');      // 연습판을 풀면 모두 열린다
+const open = id => id === 1 || !!db.clear[1] || (!OLD && !!db.learn[1]) || Q.has('all');      // 연습판을 풀면(따라 풀기만 끝내도) 모두 열린다
 const tkText = tk => Object.keys(tk || {}).map(t => `${TK[t]} ${tk[t] > 0 ? '+' : '−'}${Math.abs(tk[t])}`).join(' · ');
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const LVW = { up: '↑', down: '↓', norm: '그대로' };
@@ -1667,7 +1732,7 @@ function toggles() { document.querySelectorAll('[data-act="sound"]').forEach(b =
 function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · 방향으로 역 고르기 · A 누르기 · X 다음 · Y 귀띔 · + 도감 · − 놀이법` : ''; }
 function title() {
   G.mode = 'title'; G.st = null; G.r = null; stopClock(); $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
-  $('stages').innerHTML = STAGES.map(s => { const c = db.clear[s.id], on = open(s.id); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${s.id}" data-k="sg${s.id}" ${on ? '' : 'disabled'} style="--a:${s.tone}"><span class="no">${s.id}</span><b>${chem(s.n)}${s.practice ? ' <em class="tag">연습</em>' : ''}</b><em>${on ? chem(s.lead) : '연습판을 풀면 열립니다'}</em><span class="rec"><span class="ss">${[0, 1, 2].map(i => ART.star(c && c.stars > i)).join('')}</span><small>${c ? fmt(c.ms) : `물음 ${s.rounds.length}`}</small></span></button></li>`; }).join('');
+  $('stages').innerHTML = STAGES.map(s => { const c = db.clear[s.id], on = open(s.id); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${s.id}" data-k="sg${s.id}" ${on ? '' : 'disabled'} style="--a:${s.tone}"><span class="no">${s.id}</span><b>${chem(s.n)}${s.practice ? ' <em class="tag">연습</em>' : ''}</b><em>${on ? chem(s.lead) : '연습판을 풀면 열립니다'}</em><span class="rec"><span class="ss">${[0, 1, 2].map(i => ART.star(c && c.stars > i)).join('')}</span><small>${c ? fmt(c.ms) : !OLD && db.learn[s.id] ? '<i class="lrn">따라 풂</i>' : `물음 ${s.rounds.length}`}</small></span></button></li>`; }).join('');
   toggles(); PD.sync();
 }
 
@@ -1684,6 +1749,7 @@ function how(done) {
 <li>틀리면 왜 틀렸는지 한 줄로 알려 줍니다. 두 번 틀리면 귀띔이 저절로 나옵니다.</li>
 <li>풀면 <b>핵심직관 카드</b>(지름길 한 줄 + 헷갈리는 것 비교표)가 나오고 도감에 모입니다.</li>
 <li><b>별 셋</b>: 틀림 1번까지 · 귀띔 · 도감 없이 · 기준 시간 안.</li>
+${OLD ? '' : '<li><b>처음이면 「따라 풀기」부터.</b> 답하기 전에 노선도의 역을 닫아 보거나 저해제를 넣어 볼 수 있고, 귀띔이 세 단으로 하나씩 열립니다. 시간과 별은 재지 않습니다.</li>'}
 <li class="fine">ATP 환산: NADH 2.5 · FADH₂ 1.5 · GTP 1 (레닝거 관행). 세포질 NADH 는 글리세롤-3-인산 셔틀(1.5)로 셉니다.</li></ol>
 <div class="row end"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`, done);
 }
@@ -1696,49 +1762,103 @@ function book() {
 }
 
 // ---------- 한 판 ----------
-function go(id) { if (!open(id)) return; if (db.how) return begin(id); db.how = true; save(); how(() => begin(id)); }      // 처음에는 놀이법부터
-function begin(id) {
-  $('ov').hidden = true; G.ovId = ''; G.st = STAGES[id - 1]; G.ri = 0; G.tkOn = new Set(); G.tally = { wrong: 0, help: 0, shown: 0, t0: Date.now(), ms: 0 }; G.guide = !!G.st.practice && !db.clear[id] && !Q.has('noguide');
-  G.mode = 'play'; document.body.dataset.mode = 'play'; $('scrTitle').hidden = true; $('scrGame').hidden = false;
-  ST.begin('noseon', { mode: '판', name: G.st.n, n: id }); startClock(); round();
+// 판 앞 창: 그 판의 지름길(카드의 첫 줄)을 먼저 보이고 따라 풀기 · 혼자 풀기를 고른다(?lv=2 는 이 창 없이 바로 시작)
+function intro(id) {
+  if (!open(id)) return; const st = STAGES[id - 1], c = db.clear[id], did = c || db.learn[id];
+  ov('intro', `<p class="over">${st.id} · ${chem(st.n)}</p><h2>먼저 보는 지름길</h2><p class="lead">${chem(st.lead)}</p>
+<ul class="facts first">${st.rounds.map(r => `<li>${chem(r.card.k)}</li>`).join('')}</ul>
+<ul class="ways"><li><b>따라 풀기</b>물음 ${st.rounds.length}개를 시간을 재지 않고 풉니다. 답하기 전에 <em>먼저 해 볼 수</em> 있습니다 — 노선도의 역을 닫아 보고, 그래프에 저해제를 넣어 봅니다. 귀띔은 세 단(어디를 볼까 → 지름길 → 카드)으로 하나씩 열립니다. 별은 없습니다.</li><li><b>혼자 풀기</b>같은 물음을 해 보기 없이 풉니다. 별 셋.${c ? ` 지난 기록 ${'★'.repeat(c.stars)}${'☆'.repeat(3 - c.stars)} · ${fmt(c.ms)}` : ''}</li></ul>
+<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.mode === 'end' ? title : null);      // 끝난 판 위에서 열었으면 닫을 때 첫 화면으로
+}
+function go(id, learn) { if (!open(id)) return; if (db.how) return begin(id, learn); db.how = true; save(); how(() => begin(id, learn)); }      // 처음에는 놀이법부터
+function begin(id, learn) {
+  $('ov').hidden = true; G.ovId = ''; G.st = STAGES[id - 1]; G.ri = 0; G.tkOn = new Set(); G.tally = { wrong: 0, help: 0, shown: 0, t0: Date.now(), ms: 0 }; G.learn = !!learn; G.lt = { n: 0, clean: 0, lab: 0 };
+  G.guide = !learn && !!G.st.practice && !db.clear[id] && !Q.has('noguide') && (OLD || !db.learn[id]);      // 연습판 화살표는 처음 온 사람이 혼자 풀기부터 고를 때만
+  G.mode = 'play'; document.body.dataset.mode = 'play'; $('scrTitle').hidden = true; $('scrGame').hidden = false; $('clock').hidden = G.learn;
+  ST.begin('noseon', { mode: learn ? '따라 풀기' : '판', name: G.st.n, n: id }); if (G.learn) stopClock(); else startClock(); round();
 }
 function round() {
-  G.r = G.st.rounds[G.ri]; G.picked = []; G.solved = false; G.rw = 0; G.helped = false; G.bad = null;
+  G.r = G.st.rounds[G.ri]; G.picked = []; G.solved = false; G.rw = 0; G.helped = false; G.bad = null; G.rungs = 0;
+  G.lab = { on: null, used: false, shut: G.learn && G.st.rounds.length > 1 && G.ri === G.st.rounds.length - 1 && !!CORE.lab(G.r) };      // 따라 풀기의 마지막 물음은 해 보기를 덮어 둔다(먼저 짐작)
   if (G.r.map === 'gly' && G.r.skip) ['hk', 'pfk', 'gapdh', 'pgk', 'pk'].forEach(e => G.tkOn.add(e));      // 우회로 물음은 해당 장부를 펴 두고 시작한다
   $('said').innerHTML = G.guide && G.r.guide ? `<p class="info">${html(G.r.guide)}</p>` : ''; $('card').innerHTML = '';
   render(); snd('slide', { g: .2 });
 }
 function startClock() { stopClock(); G.clock = setInterval(() => { if (G.mode === 'play' && !PD.held()) $('clock').textContent = fmt(Date.now() - G.tally.t0); }, 500); }
 function stopClock() { if (G.clock) clearInterval(G.clock); G.clock = 0; }
+// 따라 풀기에서 지금 열려 있는 「먼저 해 보기」. 푼 뒤 · 덮어 둔 동안 · 혼자 풀기에서는 null
+const labOf = () => G.learn && !G.solved && G.r && !G.lab.shut ? CORE.lab(G.r) : null;
 function mapState() {
   const r = G.r, M = DATA.map(r.map), mk = {}; (r.mk || []).forEach(([m, l, note]) => { mk[m] = [l, note]; });
-  const cut = new Set(r.cut || (G.solved && r.mk ? r.ans : [])), tk = {};
+  const L = labOf(), onMap = L && (L.kind === 'cut' || L.kind === 'tk'), T = L && L.kind === 'cut' && G.lab.on ? CORE.tryCut(r, G.lab.on) : null;      // T = 닫아 본 결과
+  const cut = new Set(T ? [T.id] : L && L.kind === 'cut' ? [] : r.cut || (G.solved && r.mk ? r.ans : [])), tk = {};
   G.tkOn.forEach(e => { if (M.e[e] && M.e[e].tk) tk[e] = tkText(M.e[e].tk); });
+  if (L && L.kind === 'tk' && G.lab.on && M.e[G.lab.on]) tk[G.lab.on] = M.e[G.lab.on].tk ? tkText(M.e[G.lab.on].tk) : '표 없음';      // 들여다본 역의 표
   const target = G.guide && r.type === 'pick' && !G.solved ? r.ans.find(a => !G.picked.includes(a)) : G.rw >= 3 && !G.solved && r.type === 'pick' ? r.ans.find(a => !G.picked.includes(a)) : null;
-  return { lv: G.solved ? CORE.after(r) : null, cut, show: (r.show || []).concat(G.solved ? r.showAfter || [] : []), alt: r.alt, mk, tk, can: new Set(r.type === 'pick' && !G.solved ? CORE.cands(r) : []), picked: new Set(G.picked), guide: target, bad: G.bad };
+  return { lv: G.solved ? CORE.after(r) : T ? T.lv : null, cut, show: (r.show || []).concat(G.solved ? r.showAfter || [] : []), alt: r.alt, mk: T ? {} : mk, tk, can: new Set(onMap ? L.ids : r.type === 'pick' && !G.solved ? CORE.cands(r) : []), picked: new Set(G.picked), guide: target, bad: G.bad, peek: onMap ? G.lab.on : null };
 }
-function drawMap() { const r = G.r; $('mapBox').innerHTML = r.map === 'kin' ? ART.kin(r, G.solved) : ART.board(DATA.map(r.map), mapState()); }
+function drawMap() {
+  const r = G.r, L = labOf(), t = L && G.lab.on;
+  if (r.map !== 'kin') { $('mapBox').innerHTML = ART.board(DATA.map(r.map), mapState()); return; }
+  $('mapBox').innerHTML = t && L.kind === 'kin' ? ART.kin({ inh: t, calc: t === r.inh ? r.calc : null }, true) : ART.kin(r, G.solved || !!t);      // 저해제를 바꿔 넣어 본 그림 · 숨긴 선을 그려 본 그림
+}
+// 먼저 해 보기(따라 풀기): 노선도 밑의 칸. 무엇을 해 볼 수 있는지와 해 본 결과를 적는다
+const INH = { comp: '경쟁적', non: '비경쟁적', unc: '반경쟁적' };
+const times = x => x === 1 ? '그대로' : x === 2 ? '2배' : x === .5 ? '½배' : `${Math.round(x * 100) / 100}배`;
+function drawLab() {
+  const el = $('lab'), r = G.r, L0 = G.learn && !G.solved && r ? CORE.lab(r) : null; if (!L0) { el.innerHTML = ''; return; }
+  const head = '<span class="lt">먼저 해 보기</span>', btn = (act, k, t, o) => `<button class="lbtn${o && o.on ? ' on' : ''}${o && o.go ? ' go' : ''}" data-act="${act}" data-k="${k}"${o && o.v ? ` data-v="${o.v}"` : ''}>${t}</button>`;
+  if (G.lab.shut) { el.innerHTML = `${head}<span class="lx">마지막 물음입니다. 이번에는 해 보기 전에 먼저 짐작해 보세요. 막히면 열어도 됩니다.</span><span class="lrow">${btn('labopen', 'labopen', '해 보기 열기')}</span>`; return; }
+  const M = r.map !== 'kin' && r.map !== 'all' ? DATA.map(r.map) : null, X = id => M.e[id] || M.p[id], isP = id => !!(M.p && M.p[id]), ms = a => a.map(m => chem(M.m[m].n)).join(' · ');
+  let h = head;
+  if (L0.kind === 'cut') {
+    const T = G.lab.on ? CORE.tryCut(r, G.lab.on) : null;
+    if (!T) h += `<span class="lx">${r.type === 'pick' ? '역(동그라미)이나 전원(마름모)을 눌러 닫아 보세요. 닫힌 곳 앞은 쌓이고(↑) 뒤는 빕니다(↓). 검사표와 같아지는 곳이 답입니다.' : `${r.cut.map(id => `「${chem(X(id).n)}」`).join(' · ')}${r.cut.some(isP) ? ' 전원' : ' 역'}을 눌러 끊어 보세요. 다른 곳도 끊어서 견줘 볼 수 있습니다.`}</span>`;
+    else {
+      h += `<span class="lx"><b>「${chem(X(T.id).n)}」 ${isP(T.id) ? '전원을 끊으면' : '역을 닫으면'}</b> ${T.up.length ? `쌓임 ↑ ${ms(T.up)}` : ''}${T.up.length && T.down.length ? ' · ' : ''}${T.down.length ? `빔 ↓ ${ms(T.down)}` : ''}${T.up.length || T.down.length ? '' : '달라지는 것이 없습니다'}</span>`;
+      if (T.mk.length) h += `<span class="lcmp">검사표와 견주면${T.mk.map(x => `<i class="${x.ok ? 'ok' : 'no'}">${chem(M.m[x.m].n)} ${LVW[x.want]} ${x.ok ? '✓' : `✗ 여기서는 ${LVW[x.got]}`}</i>`).join('')}</span>`;
+      h += `<span class="lrow">${r.type === 'pick' ? btn('commit', 'commit', `이 ${isP(T.id) ? '전원' : '역'}으로 답하기`, { go: 1 }) : ''}${btn('labreset', 'labreset', '다시 열기')}</span>`;
+    }
+  } else if (L0.kind === 'tk') {
+    const P = G.lab.on ? CORE.peekTk(r, G.lab.on) : null;
+    if (!P) h += '<span class="lx">역을 눌러 보면 그 역이 하는 일과 표(ATP · NADH …)가 보입니다. 찾는 역이면 한 번 더 누르거나 「답하기」를 누릅니다.</span>';
+    else h += `<span class="lx"><b>「${chem(X(P.id).n)}」</b> ${chem(P.say)} · 표 ${P.tk ? chem(tkText(P.tk)) : '없음'} · 지나는 승객 ${P.n}명</span><span class="lrow">${btn('commit', 'commit', '이 역으로 답하기', { go: 1 })}${btn('labreset', 'labreset', '닫기')}</span>`;
+  } else if (L0.kind === 'kin') {
+    const t = G.lab.on, I = t ? CORE.tryInh(t) : null;
+    h += `<span class="lx">${I ? `<b>${INH[t]} 저해제</b> 겉보기 Km ${times(I.Km)} · Vmax ${times(I.Vmax)} → 라인위버-버크에서 ${I.sameY ? 'y 절편(1/Vmax)이 같습니다' : I.sameX ? 'x 절편(−1/Km)이 같습니다' : I.sameSlope ? '기울기(Km/Vmax)가 같습니다(평행)' : '절편과 기울기가 모두 달라집니다'}.` : '저해제를 바꿔 넣어 보세요. 개찰구 그림과 두 그래프가 함께 바뀝니다(회색 점선이 저해 전).'}</span><span class="lrow">${L0.opts.map(k => btn('labset', 'lab-' + k, INH[k], { v: k, on: t === k })).join('')}</span>`;
+  } else if (L0.kind === 'reveal') {
+    const two = r.inh === 'two', a = CORE.agon(30, 1), b = CORE.agon(15, 1), on = !!G.lab.on;
+    const said = two ? `0.01 mM 에서 A 의 속도는 B 의 ${Math.round(CORE.mm(.01, 100, 1) / CORE.mm(.01, 1000, 50) * 100) / 100}배 — kcat/Km 이 A 100 · B 20 입니다.` : `수용체를 절반 없애면 꼭대기는 ${Math.round(b.Emax / a.Emax * 100) / 100}배 · EC₅₀ 는 ${Math.round(b.EC50 / a.EC50 * 100) / 100}배(오른쪽으로).`;
+    h += `<span class="lx">${on ? `<b>그려 보았습니다</b> ${said}` : two ? '낮은 [S] 에서 B 의 선을 그려 A 와 견줘 보세요.' : '수용체를 절반 없앤 뒤의 곡선을 그려 보세요.'}</span><span class="lrow">${btn('labset', 'lab-draw', on ? '지우기' : '그려 보기', { v: '1', on })}</span>`;
+  } else if (L0.kind === 'skip') {
+    const on = !!G.lab.on; h += `<span class="lx">${on ? '<b>우회로로 보냈습니다</b> 장부에서 PGK 의 몫에만 줄이 그어집니다. 남은 역의 표는 그대로 셉니다.' : '1,3-BPG 를 모두 우회로(점선)로 보내 보고, 아래 장부에서 무엇이 빠지는지 보세요.'}</span><span class="lrow">${btn('labset', 'lab-skip', on ? '되돌리기' : '우회로로 보내 보기', { v: '1', on })}</span>`;
+  } else if (L0.kind === 'sum') {
+    const on = !!G.lab.on; h += `<span class="lx">${on ? '<b>ATP 로 바꿨습니다</b> 구간마다의 값을 더하면 답입니다.' : '아래 장부의 구간을 하나씩 ATP 로 바꿔 보세요(NADH 2.5 · FADH₂ 1.5 · 세포질 NADH 1.5).'}</span><span class="lrow">${btn('labset', 'lab-sum', on ? '되돌리기' : 'ATP 로 바꿔 보기', { v: '1', on })}</span>`;
+  }
+  el.innerHTML = h;
+}
 // 장부: 이 판에서 드러난 표를 승객 수만큼 곱해 더한다
 function drawLed() {
   const r = G.r, el = $('led');
-  if (r.map === 'all') { const g = CORE.glucose(); el.innerHTML = `<table class="ledger"><thead><tr><th>구간</th>${['atp', 'nadh', 'fadh', 'gtp', 'co2'].map(t => `<th>${chem(TK[t])}</th>`).join('')}</tr></thead><tbody>${g.rows.map(([n, v]) => `<tr><td>${chem(n)}</td>${['atp', 'nadh', 'fadh', 'gtp', 'co2'].map(t => `<td>${v[t] ? (v[t] > 0 ? '+' : '') + v[t] : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`; return; }
+  const LB = labOf(), S = LB && LB.kind === 'sum' && G.lab.on ? CORE.sumRows() : null;      // 따라 풀기: 구간마다 ATP 로 바꾼 칸
+  if (r.map === 'all') { const g = CORE.glucose(); el.innerHTML = `<table class="ledger"><thead><tr><th>구간</th>${['atp', 'nadh', 'fadh', 'gtp', 'co2'].map(t => `<th>${chem(TK[t])}</th>`).join('')}</tr></thead><tbody>${g.rows.map(([n, v]) => `<tr><td>${chem(n)}</td>${['atp', 'nadh', 'fadh', 'gtp', 'co2'].map(t => `<td>${v[t] ? (v[t] > 0 ? '+' : '') + v[t] : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>${S ? `<ul class="sums">${S.rows.map(x => `<li><b>${chem(x[0])}</b>${chem(x[1])} = <em>${x[2]}</em></li>`).join('')}</ul>` : ''}`; return; }
   if (!['gly', 'tca'].includes(r.map) || !G.tkOn.size) { el.innerHTML = ''; return; }
-  const L = CORE.ledger(r.map, { from: r.map === 'tca' ? 'acoa' : undefined, skip: G.solved ? r.skip : null }), rows = [];
+  const L = CORE.ledger(r.map, { from: r.map === 'tca' ? 'acoa' : undefined, skip: G.solved || (LB && LB.kind === 'skip' && G.lab.on) ? r.skip : null }), rows = [];
   [...G.tkOn].filter(e => L.by[e]).forEach(e => { const b = L.by[e], E = DATA.map(r.map).e[e]; for (const t in b.tk) rows.push(`<span class="lchip ${b.tk[t] < 0 ? 'neg' : ''}${b.k < 1 ? ' skip' : ''}"><b>${chem(E.n)}</b> ${chem(TK[t])} ${b.tk[t] > 0 ? '+' : '−'}${Math.abs(b.tk[t])}${b.n > 1 ? ` × ${b.n}` : ''}${b.k < 1 ? ' → 0' : ''}</span>`); });
-  const done = r.map === 'gly' && ['hk', 'pfk', 'pgk', 'pk', 'gapdh'].every(e => G.tkOn.has(e)), tot = L.tot;
-  el.innerHTML = `<span class="ltitle">장부${r.map === 'tca' ? ' · 아세틸-CoA 1분자' : ' · 포도당 1분자'}</span>${rows.join('')}${done ? `<span class="lsum">순 ATP <b>${tot.atp > 0 ? '+' : ''}${tot.atp}</b> · NADH <b>+${tot.nadh}</b></span>` : ''}`;
+  const done = r.map === 'gly' && ['hk', 'pfk', 'pgk', 'pk', 'gapdh'].every(e => G.tkOn.has(e)), tot = L.tot, mine = !G.solved && !!(LB && LB.kind === 'skip' && G.lab.on);      // 따라 풀기에서 우회로로 보내 본 동안은 합을 비워 둔다(더하는 것은 사람 몫)
+  el.innerHTML = `<span class="ltitle">장부${r.map === 'tca' ? ' · 아세틸-CoA 1분자' : ' · 포도당 1분자'}</span>${rows.join('')}${done ? `<span class="lsum">순 ATP <b>${mine ? '?' : (tot.atp > 0 ? '+' : '') + tot.atp}</b> · NADH <b>+${tot.nadh}</b>${mine ? ' <em>남은 표를 더해 보세요</em>' : ''}</span>` : ''}`;
 }
 function render() {
   const r = G.r, st = G.st;
   $('where').innerHTML = `<b>${st.id}</b> ${chem(st.n)}`;
   $('dots').innerHTML = st.rounds.map((x, i) => `<li class="${i < G.ri || (i === G.ri && G.solved) ? 'ok' : i === G.ri ? 'now' : ''}"></li>`).join('');
-  drawMap(); drawLed();
+  drawMap(); drawLed(); drawLab();
   $('q').innerHTML = html(r.q);
   $('mk').innerHTML = r.mk ? `<span class="mt">검사표</span>${r.mk.map(([m, l, note]) => `<span class="mc ${l}">${chem(DATA.map(r.map).m[m].n)} <b>${LVW[l]}</b>${note ? `<em>${chem(note)}</em>` : ''}</span>`).join('')}` : '';
   const kind = r.graph === 'dr' ? 'dr' : 'lb';
   $('chs').innerHTML = r.type === 'choose' ? r.ch.map((c, i) => G.solved && i !== r.ans ? '' : `<button class="ch${c.g ? ' g' : ''}${G.solved ? ' right' : ''}" data-act="ch" data-i="${i}" data-k="ch${i}" ${G.solved ? 'disabled' : ''}><kbd class="keyonly">${i + 1}</kbd>${c.g ? ART.thumb(kind, c.g) : ''}<span>${html(c.t)}</span></button>`).join('') : '';
   if (G.solved) $('card').innerHTML = cardHTML(r) + `<div class="row end"><button class="big" data-act="next" data-k="next">${G.ri + 1 < st.rounds.length ? '다음 물음' : '판 마치기'}<kbd class="padonly">X</kbd></button></div>`;
-  document.querySelector('[data-act="hint"]').disabled = G.solved;
+  document.querySelector('[data-act="hint"]').disabled = G.solved || (G.learn && G.rungs >= CORE.RUNGS); $('hintN').textContent = G.learn ? ` ${G.rungs}/${CORE.RUNGS}` : '';      // 따라 풀기: 귀띔 사다리의 몇 단째인가
   PD.sync();
 }
 function say(cls, h) { $('said').innerHTML = `<p class="${cls}">${h}</p>`; JU.enter($('said').firstChild, { y: 8 }); }
@@ -1747,7 +1867,8 @@ function wrong(r, why, what) {
   ST.ask({ wrong: [[keyOf(r), nameOf(r)]], q: r.q.replace(/<[^>]+>/g, ''), a: what });
   snd('thud', { g: .5 }); feel('wrong');
   let h = `<b>✗</b> ${why}`;
-  if (G.rw === 2 && !G.helped) { G.helped = true; G.tally.help++; ST.hint('귀띔'); h += `<br><span class="hn">귀띔 · ${html(r.hint)}</span>`; }
+  if (G.learn) { climb(true); h += `<br>${rungsHTML()}`; }      // 따라 풀기: 틀릴 때마다 사다리가 한 단씩 저절로 열린다
+  else if (G.rw === 2 && !G.helped) { G.helped = true; G.tally.help++; ST.hint('귀띔'); h += `<br><span class="hn">귀띔 · ${html(r.hint)}</span>`; }
   if (G.rw >= 3 && r.type === 'choose') h += `<br><span class="hn">답: ${html(r.ch[r.ans].t)}</span>`;
   if (G.rw === 3) { G.tally.shown++; ST.show([[keyOf(r), nameOf(r)]]); }
   say('bad', h);
@@ -1756,7 +1877,8 @@ function solve() {
   const r = G.r; G.solved = true; db.seen[r.id] = 1;
   if (!G.helped && db.miss[r.id]) { db.miss[r.id] = Math.round((db.miss[r.id] - .5) * 10) / 10; if (db.miss[r.id] <= 0) delete db.miss[r.id]; }
   save();
-  ST.ask({ right: [[keyOf(r), nameOf(r)]], hint: G.helped || (G.guide && !!r.guide), q: r.q.replace(/<[^>]+>/g, ''), a: r.type === 'choose' ? r.ch[r.ans].t.replace(/<[^>]+>/g, '') : r.ans.join(',') });
+  if (G.learn) { G.lt.n++; if (!G.rungs && !G.rw) G.lt.clean++; if (G.lab.used) G.lt.lab++; }
+  ST.ask({ right: [[keyOf(r), nameOf(r)]], hint: G.helped || (G.guide && !!r.guide) || (G.learn && G.lab.used), q: r.q.replace(/<[^>]+>/g, ''), a: r.type === 'choose' ? r.ch[r.ans].t.replace(/<[^>]+>/g, '') : r.ans.join(',') });
   if (r.tk) { const M = DATA.map(r.map); Object.keys(M.e).filter(e => r.map === 'tca' ? M.e[e].tk && e !== 'pdh' : CORE.tkFits(r, e)).forEach(e => G.tkOn.add(e)); }
   if (r.id === 'g4') ['hk', 'pfk', 'gapdh', 'pgk', 'pk'].forEach(e => G.tkOn.add(e));
   const lv = CORE.after(r), up = lv ? Object.keys(lv).filter(m => lv[m] === 'up').length : 0;
@@ -1766,8 +1888,16 @@ function solve() {
   const sd = $('side'), nb = $('card').querySelector('[data-act="next"]');      // 옆 칸이 길면 옆 칸만 내려 다음 단추를 보인다(휴대폰은 쪽 전체가 내려가므로 노선도를 그대로 둔다)
   if (nb && getComputedStyle(sd).overflowY === 'auto' && sd.scrollHeight > sd.clientHeight + 1) { const d = nb.getBoundingClientRect().bottom - sd.getBoundingClientRect().bottom + 8; if (d > 0) sd.scrollTop += d; }
 }
-function pickAt(id) {
-  const r = G.r; if (G.mode !== 'play' || G.solved || r.type !== 'pick' || !$('ov').hidden) return;
+// 따라 풀기: 해 보기가 열려 있으면 처음 누른 역은 「해 보기」(닫아 본다 · 표를 들여다본다), 같은 역을 한 번 더 누르거나 「답하기」를 누르면 답
+function pickAt(id, sure) {
+  const r = G.r; if (G.mode !== 'play' || G.solved || !$('ov').hidden) return;
+  const L = labOf();
+  if (!sure && L && (L.kind === 'cut' || L.kind === 'tk')) {
+    if (!L.ids.includes(id)) return;
+    if (G.lab.on === id) { if (r.type === 'pick') return commit(); G.lab.on = null; } else G.lab.on = id;
+    G.lab.used = true; G.bad = null; snd('slide', { g: .2 }); feel('tap'); render(); return;
+  }
+  if (r.type !== 'pick') return;
   const M = DATA.map(r.map), res = CORE.pick(r, id, G.picked), E = M.e[id] || M.p[id];
   if (res.none || res.again) return;
   if (res.ok) {
@@ -1793,9 +1923,31 @@ function chooseAt(i) {
   wrong(r, html(res.why), r.ch[i].t.replace(/<[^>]+>/g, ''));
   if (el) setTimeout(() => el.isConnected && el.classList.remove('no'), JU.fast ? 0 : 900);
 }
-function hint() { const r = G.r; if (G.mode !== 'play' || G.solved || !r) return; if (!G.helped) { G.helped = true; G.tally.help++; ST.hint('귀띔'); } snd('bell', { g: .2 }); say('info', `귀띔 · ${html(r.hint)}`); }
+function commit() { const id = G.lab.on; if (!id || !labOf() || G.r.type !== 'pick') return; G.lab.on = null; pickAt(id, true); }
+function labSet(v) { const L = labOf(); if (!L || !['kin', 'reveal', 'skip', 'sum'].includes(L.kind) || (L.kind === 'kin' && !L.opts.includes(v))) return; G.lab.on = G.lab.on === v ? null : v; G.lab.used = true; snd('slide', { g: .2 }); feel('tap'); render(); }
+function labReset() { if (!labOf()) return; G.lab.on = null; render(); }
+function labOpen() { if (!G.learn || G.solved || !G.lab.shut) return; G.lab.shut = false; snd('slide', { g: .2 }); render(); }
+// 귀띔 사다리(따라 풀기): 누를 때마다 한 단 더. 1 어디를 볼까 · 2 지름길 · 3 카드
+const rungsHTML = () => Array.from({ length: G.rungs }, (_, i) => { const g = CORE.rung(G.r, i + 1); return `<span class="hn">귀띔 ${i + 1} · ${g.t}${g.card ? ' — 아래에 카드를 폈습니다.' : ': ' + (i ? chem(g.say) : html(g.say))}</span>`; }).join('<br>');
+function climb(auto) {
+  if (G.solved || G.rungs >= CORE.RUNGS) return false; G.rungs++; if (!G.helped) { G.helped = true; G.tally.help++; ST.hint('귀띔'); }
+  if (G.rungs >= CORE.RUNGS) $('card').innerHTML = cardHTML(G.r);
+  if (!auto) { snd('bell', { g: .2 }); say('info', rungsHTML()); render(); } return true;
+}
+function hint() { const r = G.r; if (G.mode !== 'play' || G.solved || !r) return; if (G.learn) return void climb(); if (!G.helped) { G.helped = true; G.tally.help++; ST.hint('귀띔'); } snd('bell', { g: .2 }); say('info', `귀띔 · ${html(r.hint)}`); }
 function next() { if (G.mode !== 'play' || !G.solved || !$('ov').hidden) return; G.ri++; if (G.ri >= G.st.rounds.length) return finish(); round(); }
+// 따라 풀기 끝: 별은 없고 다음 판이 열린다(연습판이면 모두)
+function learnEnd() {
+  const st = G.st, L = G.lt, nx = STAGES[st.id], first = !db.clear[1] && !db.learn[1] && st.id === 1; db.learn[st.id] = 1; save(); ST.end('clear', { points: 0 });
+  snd('run', { notes: [5, 7, 9, 12], g: .2 }); feel('clear');
+  ov('end', `<p class="over">${st.id} · ${chem(st.n)}</p><h2>따라 풀기 끝</h2><p class="lead">물음 ${L.n}개 가운데 귀띔 없이 한 번에 푼 것 ${L.clean}개 · 먼저 해 본 것 ${L.lab}개</p>
+${first ? '<p class="lead">연습판을 따라 풀어 나머지 판이 모두 열렸습니다.</p>' : ''}<p class="lead sub">이제 해 보기 없이 혼자 풉니다. 막히면 언제든 다시 따라 풀 수 있습니다.</p>
+<h3>이 판의 지름길</h3><ul class="facts">${st.rounds.map(r => `<li class="${db.miss[r.id] ? 'hot' : ''}">${chem(r.card.k)}</li>`).join('')}</ul>
+<div class="row end"><button class="big" data-act="go" data-id="${st.id}" data-k="go">혼자 풀기</button>${nx ? `<button class="btn" data-act="stage" data-id="${nx.id}" data-k="nextst">${nx.id} · ${chem(nx.n)}</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+  G.mode = 'end';
+}
 function finish() {
+  if (G.learn) return learnEnd();
   const st = G.st, t = G.tally; t.ms = Date.now() - t.t0; stopClock();
   const s = CORE.stars(st, t), old = db.clear[st.id], first = !db.clear[1] && st.id === 1;
   if (!old || s.n > old.stars || (s.n === old.stars && t.ms < old.ms)) db.clear[st.id] = { stars: s.n, ms: t.ms, wrong: t.wrong };
@@ -1812,7 +1964,7 @@ ${first ? '<p class="lead">연습판을 풀어 나머지 판이 모두 열렸습
 
 // ---------- 조작 ----------
 const ACT = {
-  stage: b => go(+b.dataset.id), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how: () => how(), book,
+  stage: b => OLD ? go(+b.dataset.id) : intro(+b.dataset.id), go: b => go(+b.dataset.id), learn: b => go(+b.dataset.id, true), commit, labset: b => labSet(b.dataset.v), labreset: labReset, labopen: labOpen, close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how: () => how(), book,
   st: b => pickAt(b.dataset.id), ch: b => chooseAt(+b.dataset.i), next, hint,
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   quit: () => { const busy = G.mode === 'play' && (ST.open() || G.ri > 0 || G.picked.length || G.rw); if (!busy) { if (G.mode === 'play') ST.end('quit'); return title(); } ov('quit', '<h2>이 판을 그만둘까요?</h2><p class="lead">푼 물음의 카드는 도감에 남습니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">이어 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); },
@@ -1848,7 +2000,7 @@ PD.init({
   root: rootEl, ctx: () => !$('ov').hidden ? 'o' + G.ovId : G.mode === 'title' ? 't' : 'r' + (G.r ? G.r.id : '') + (G.solved ? 's' : ''),
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls.find(e => e.classList.contains('stage')) || ls[0]
     : G.solved ? ls.find(e => e.dataset.act === 'next') || ls[0] : ls.find(e => e.classList.contains('guide')) || ls.find(e => e.dataset.act === 'ch') || ls.find(e => e.dataset.act === 'st') || ls[0],
-  zone: e => e.closest('#hud') ? 'hud' : e.closest('#mapBox') ? 'map' : e.closest('#side') ? 'side' : e.closest('.foot') ? 'foot' : '', wrap: () => false, dir: ahead,
+  zone: e => e.closest('#hud') ? 'hud' : e.closest('#mapBox') ? 'map' : e.closest('#lab') ? 'lab' : e.closest('#side') ? 'side' : e.closest('.foot') ? 'foot' : '', wrap: () => false, dir: ahead,
   scroll: () => !$('ov').hidden ? $('ovBody') : G.mode === 'play' ? $('side') : null, swap: () => db.aBelow, note: padNote,
   move: () => { snd('tick', { g: .05, f: JU.note(8) }); feel('tick'); }, any: () => JU.unlock(),
   back: () => !$('ov').hidden ? (fixed() ? null : ovClose) : null,
@@ -1857,9 +2009,9 @@ PD.init({
 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
-  title(); if (Q.has('go')) { db.how = true; begin(+Q.get('go') || 1); }
+  title(); if (Q.has('go')) { db.how = true; begin(+Q.get('go') || 1, Q.has('learn')); }      // ?go=2&learn = 2판 따라 풀기로 바로
 }
-window.NS = { G, db: () => db, begin, title, pick: pickAt, choose: chooseAt, next, hint, ahead, test: { finish, book, how, render }, CORE, DATA };
+window.NS = { G, db: () => db, OLD, intro, go, begin, title, pick: pickAt, commit, labSet, labReset, labOpen, climb, choose: chooseAt, next, hint, ahead, test: { finish, book, how, render }, CORE, DATA };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 

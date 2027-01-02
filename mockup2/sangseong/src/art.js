@@ -32,7 +32,17 @@ const ART = (function () {
       + `<g fill="#fff" stroke="#1b1826" stroke-width="2"><ellipse cx="39" cy="50" rx="8" ry="7"/><ellipse cx="61" cy="50" rx="8" ry="7"/></g><g fill="#1b1826"><circle cx="38" cy="51" r="3.6"/><circle cx="60" cy="51" r="3.6"/></g>`
       + `<path d="M29 39 L46 45 M71 39 L54 45" stroke="#1b1826" stroke-width="4" stroke-linecap="round"/><path d="M40 66 L45 62 L50 66 L55 62 L60 66" fill="none" stroke="#1b1826" stroke-width="3" stroke-linejoin="round"/></svg>`;
   }
+  // 허수아비(수련 상대): 말뚝에 짚 몸통. 가슴의 과녁이 지금 관찰의 결 색을 입는다. 치지 않는다
+  function dummy(slot) {
+    const S = SLOT[slot] || SLOT[0];
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="46" y="60" width="8" height="37" rx="2" fill="#7a5a32" stroke="#1b1826" stroke-width="2.5"/><rect x="10" y="41" width="80" height="8" rx="4" fill="#7a5a32" stroke="#1b1826" stroke-width="2.5"/>`
+      + `<path d="M30 38 L70 38 L75 80 L25 80Z" fill="#e3c27a" stroke="#1b1826" stroke-width="3" stroke-linejoin="round"/><path d="M25 80 l4.2 8 l4.2 -8 l4.2 8 l4.2 -8 l4.2 8 l4.2 -8 l4.2 8 l4.2 -8 l4.2 8 l4.2 -8 l4.2 8 l3.8 -8" fill="#e3c27a" stroke="#1b1826" stroke-width="2.5" stroke-linejoin="round"/>`
+      + `<circle cx="50" cy="60" r="14" fill="#fff" stroke="#1b1826" stroke-width="2.5"/><circle cx="50" cy="60" r="9" fill="${S.c}" stroke="${S.d}" stroke-width="2"/><circle cx="50" cy="60" r="3" fill="#1b1826"/>`
+      + `<circle cx="50" cy="23" r="15" fill="#f0d79a" stroke="#1b1826" stroke-width="3"/><path d="M34 14 L66 14 L60 2 L40 2Z" fill="#8a6a3a" stroke="#1b1826" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 15 H73" stroke="#1b1826" stroke-width="4" stroke-linecap="round"/>`
+      + `<path d="M41 21 l5 5 m0 -5 l-5 5 M54 21 l5 5 m0 -5 l-5 5" stroke="#1b1826" stroke-width="2.4" stroke-linecap="round"/><path d="M43 32 Q50 36 57 32" fill="none" stroke="#1b1826" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  }
   const icon = {
+    idle: '<svg viewBox="0 0 24 24"><path d="M4 6 H11 L4 14 H11 M14 11 H20 L14 18 H20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     hit: '<svg viewBox="0 0 24 24"><path d="M4 20 L14 10 M12 4 L20 12 M15 3 L21 9" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
     big: '<svg viewBox="0 0 24 24"><path d="M12 2 L14.5 9 L22 9 L16 13.5 L18.5 21 L12 16.5 L5.5 21 L8 13.5 L2 9 L9.5 9Z" fill="currentColor"/></svg>',
     guard: '<svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V11 C20 16 16 20 12 22 C8 20 4 16 4 11 V5Z" fill="currentColor"/></svg>',
@@ -79,5 +89,5 @@ const ART = (function () {
         <path d="${curve(sat(27), 0, 110, 0, 1, X, Y)}" stroke="#f4f1ea" stroke-width="3" fill="none"/><path d="${curve(sat(40), 0, 110, 0, 1, X, Y)}" stroke="#ff8a7a" stroke-width="3" fill="none"/><path d="${curve(sat(16), 0, 110, 0, 1, X, Y)}" stroke="#62b8ff" stroke-width="3" fill="none"/>
         ${T(150, 112, '오른쪽: CO₂ · H⁺ · 열 · 2,3-BPG', { a: 'start', c: '#ffb0a6', fs: 14 })}${T(48, 30, '왼쪽: CO · 태아 헤모글로빈', { a: 'start', c: '#9fd0ff', fs: 14 })}`); },
   };
-  return { mon, foe, icon, dia: no => dia[no] ? dia[no]() : '' , has: no => !!dia[no] };
+  return { mon, foe, dummy, icon, dia: no => dia[no] ? dia[no]() : '' , has: no => !!dia[no] };
 })();

@@ -159,7 +159,7 @@ for (const s of STAGES) { const S = C.start(s.id); let g = 0; while (S.phase !==
 { const S = C.start(2), x = C.cur(S); C.tick(S, x.tn - 300 - S.t); C.press(S, x.ok); ok(S.i === 1 && near(C.vAt(S, x.tn), x.vn) && near(C.vAt(S, x.tn + 400), C.at(S.C.tl, x.tn + 400, 0)), '일찍 맞혀도 그래프는 박대로 이어진다');
   C.tick(S, 10); ok(S.phase === 'play', '다음 표로'); }
 { const S = C.start(5); while (C.cur(S)) P(S); ok(S.phase === 'play', '마지막 표 뒤에는 꼬리를 그린 뒤 끝난다'); C.tick(S, S.C.end - S.t + 5); ok(S.phase === 'done' && C.take(S).some(q => q.t === 'done'), '꼬리가 지나면 끝'); }
-// 같은 입력이면 같은 결과(?fast=1 검사가 기대는 것)
+// 같은 입력이면 같은 결과(?fast=1&lv=2 검사가 기대는 것)
 { const run = () => { const S = C.start(2, { slow: true }); let i = 0, g = 0; while (S.phase !== 'done' && g++ < 300) { if (C.cur(S)) { if (i === 1) { C.tick(S, 1e4); } else if (i === 3) { C.toNote(S); C.press(S, (C.cur(S).ok + 2) % 3); C.tick(S, 5000); } C.toNote(S, (i * 37) % 300 - 150); C.press(S, C.cur(S).ok); i++; } else C.tick(S, 1e5); } return JSON.stringify([S.res, S.tries, S.miss, S.wrong, Math.round(S.real), S.stars]); };
   const a = run(), b = run(); ok(a === b && JSON.parse(a)[1] === 2, '같은 입력이면 같은 결과 ' + a.slice(0, 80)); }
 // 그림용 점(카드의 작은 그래프)

@@ -5,7 +5,7 @@
 const path = require('path'), { open } = require('./dom.cjs');
 const file = process.env.PAGE || path.resolve(__dirname, '../index.html');
 let n = 0; const bad = [], ok = (c, m) => { n++; if (!c) { bad.push(m); console.log('  ✗ ' + m); } };
-const t = open(file, '?fast=1'), J = js => t.run(js);
+const t = open(file, '?fast=1&lv=2'), J = js => t.run(js);
 const state = () => J(`(() => { const G = JR.G, P = G.P; if (!document.querySelector('#ov').hidden) return { ov: G.ovId }; if (!P) return { mode: G.mode }; if (G.fin) return { fin: true, done: P.done }; const a = CORE.at(P); return { id: a.T.id, kind: a.T.kind, want: CORE.want(P), w: a.T.want, sid: P.sid, o: P.o, tut: !!a.O.tut }; })()`);
 const sel = s => (s.kind === 'strand' ? `[data-act="strand"][data-v="${s.want}"]` : s.kind === 'codon' ? (s.w === 'start' ? `[data-act="nt"][data-v="${s.want}"]` : `[data-act="cod"][data-v="${s.want}"]`) : `#opts [data-v="${s.want}"]`);
 const wrongSel = s => s.kind === 'strand' ? `[data-act="strand"][data-v="${s.want === 'top' ? 'bot' : 'top'}"]` : s.kind === 'build' ? `#opts [data-v="${['A', 'U', 'G', 'C', 'T'].find(x => x !== s.want)}"]` : s.kind === 'codon' ? (s.w === 'start' ? '[data-act="nt"][data-v="0"]' : '[data-act="cod"][data-v="1"]') : s.kind === 'segs' || s.kind === 'multi' ? null : `#opts [data-v="${s.want ? 0 : 1}"]`;

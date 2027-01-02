@@ -161,13 +161,86 @@
     enter();
     return B;
   }
+  // ---------- 허수아비 수련(따라 풀기) ----------
+  // 수련의 차례. part = 0 … (결의 수 − 1): 그 결의 줄을 「배우기 → 두세 수 뒤 다시」 로 엮는다(배1 배2 다1 배3 다2 … 배n 다n−1 다n).
+  // part = 결의 수: 「섞어서」 — 그 도장의 모든 줄을 한 번씩, 결마다 두세 줄씩 돌아가며 낸다(바꿔 내기를 해 보게). 배우기는 없다
+  function drillPlan(id, part, seed) {
+    const g = gymOf(id), R = rng(seed), out = [];
+    if (part < g.b.length) {
+      const ls = BUNDLES[g.b[part]].ln.map(l => l.id);
+      ls.forEach((x, i) => { out.push({ id: x, teach: true }); if (i) out.push({ id: ls[i - 1], teach: false }); });
+      out.push({ id: ls[ls.length - 1], teach: false });
+      return out;
+    }
+    const qs = g.b.map(b => shuffle(BUNDLES[b].ln.map(l => l.id), R));
+    while (qs.some(q => q.length)) qs.forEach(q => { q.splice(0, q.length > 4 ? 3 : q.length > 3 ? 2 : q.length).forEach(x => out.push({ id: x, teach: false })); });
+    return out;
+  }
+  // 허수아비와의 수련 한 판. battle 과 같은 꼴(obs · next · intent · panel · why · act · take)이라 화면이 그대로 쓴다.
+  // 허수아비는 치지 않고(intent = idle), 기술 횟수도 줄지 않고, 바꿔 내기는 늘 턴을 쓰지 않는다.
+  // - 배우기: 맞는 기술이 처음부터 빛난다(도움 받은 답으로 적힌다).
+  // - 다시 · 섞어서: 빛 없이 고른다. 틀리면 맞는 기술이 빛나고, 그 줄은 두 줄 뒤에 다시 끼어든다(clean = 빛 없이 한 번에 맞힌 줄 · total = 다시 나온 줄).
+  function drill(run, items, o) {
+    o = o || {}; const R = rng(o.seed || 1), g = gymOf(run.gym);
+    const f = { i: 0, n: '허수아비', boss: false, dummy: true, obs: items.map(x => x.id), teach: items.map(x => !!x.teach), oi: 0, hp: 0, max: 0, at: 0, p: ['idle'], atk: 0, panel: {}, miss: false };
+    const B = { run, drill: true, mix: !!o.mix, ft: { n: o.n || '허수아비 수련', foes: [0] }, fo: 0, foe: f, state: 'play', ev: [], glow: null, free: true, turn: 0, tries: {}, need: '', practice: false, clean: 0, total: 0, redo: 0, wrong: 0 };
+    const say = (t, x) => B.ev.push(Object.assign({ t }, x || {}));
+    const me = () => run.team[run.active];
+    B.me = me; B.slotOf = id => g.b.indexOf(line(id).b);
+    B.obs = () => line(f.obs[f.oi]) || null;
+    B.next = () => line(f.obs[f.oi + 1]) || null;
+    B.teach = () => !!f.teach[f.oi];
+    B.intent = () => ({ k: 'idle', n: 0 });
+    const sync = () => { f.max = f.obs.length * TUNE.layer; f.hp = (f.obs.length - f.oi) * TUNE.layer; };
+    const arm = () => { const l = B.obs(); B.glow = l && f.teach[f.oi] ? { line: l.id, m: l.a, teach: true } : null; if (l) run.seen[l.id] = 1; };
+    B.panel = () => {
+      const l = B.obs(), m = me(); if (!l) return { keys: [], on: false };
+      const order = Object.keys(BUNDLES[m.b].mv);
+      if (l.b !== m.b) return { keys: order.slice(0, 4), on: false, b: m.b };
+      if (f.panel[l.id]) return f.panel[l.id];      // 같은 줄이면 이 수련 내내 같은 넷
+      const pick = [l.a, ...l.f.filter(x => x !== l.a)].slice(0, 4), rest = shuffle(order.filter(x => !pick.includes(x)), R);
+      while (pick.length < 4 && rest.length) pick.push(rest.pop());
+      return (f.panel[l.id] = { keys: order.filter(x => pick.includes(x)), on: true, b: m.b });
+    };
+    B.pp = () => run.ppMax;
+    B.why = a => {
+      if (B.state !== 'play') return 'over';
+      if (a.t === 'move') { const p = B.panel(); if (!p.on) return 'type'; if (!p.keys.includes(a.m)) return 'gone'; return ''; }
+      if (a.t === 'swap') { const t = run.team[a.i]; if (!t || a.i === run.active) return 'swap'; return ''; }
+      return 'drill';
+    };
+    B.act = a => {
+      const w = B.why(a); if (w) return { ok: false, why: w };
+      B.turn++;
+      if (a.t === 'swap') { const from = run.active; run.active = a.i; say('swap', { from, to: a.i, free: true }); return { ok: true, free: true }; }
+      const l = B.obs();
+      if (a.m !== l.a) {
+        B.tries[l.id] = (B.tries[l.id] || 0) + 1; B.wrong++; f.miss = true; B.glow = { line: l.id, m: l.a };
+        say('weak', { m: a.m, line: l.id, n: 0, guard: false, want: l.a, drill: true });
+        return { ok: true, right: false, want: l.a };
+      }
+      const teach = f.teach[f.oi], helped = teach || f.miss;
+      if (!teach) { B.total++; if (!f.miss) B.clean++; }
+      if (f.miss) { const at = Math.min(f.obs.length, f.oi + 3); f.obs.splice(at, 0, l.id); f.teach.splice(at, 0, false); B.redo++; }      // 틀린 줄은 두 줄 뒤에 다시
+      say('super', { m: a.m, line: l.id, n: TUNE.layer, guard: false, helped, teach, drill: true });
+      f.oi++; f.miss = false; sync();
+      const nx = B.obs();
+      if (nx) { arm(); say('break', { line: l.id, next: nx.id }); }
+      else { B.glow = null; say('break', { line: l.id, next: null }); B.foe = null; B.state = 'win'; say('win'); }      // battle 처럼 다 끝나면 상대가 없다
+      return { ok: true, right: true, helped };
+    };
+    B.take = () => { const e = B.ev; B.ev = []; return e; };
+    const first = B.obs(); if (first) run.active = B.slotOf(first.id);      // 첫 줄의 결을 아는 정령이 나와 있다
+    sync(); arm();
+    return B;
+  }
   // 배틀을 이긴 뒤: 다음 배틀로(사범을 이기면 도장을 깼다)
   function advance(run) { run.step++; if (run.step >= 4) run.over = 'clear'; }
   // 별 셋: 틀림 두 번 이하 · 도감 안 봄 · 정해진 시간 안
   const PAR = [7, 7, 7, 7, 8, 8, 8, 9];      // 분
   function stars(run, o) { return { few: run.wrong <= 2, solo: !o.help, fast: o.ms <= PAR[run.gym - 1] * 60000 }; }
 
-  const CORE = { rng, shuffle, TUNE, PAR, CHOICE, gymOf, moveKey, newRun, alive, choose, pickLine, battle, advance, stars };
+  const CORE = { rng, shuffle, TUNE, PAR, CHOICE, gymOf, moveKey, newRun, alive, choose, pickLine, battle, advance, stars, drillPlan, drill };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);

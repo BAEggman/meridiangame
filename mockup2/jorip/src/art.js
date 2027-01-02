@@ -1,5 +1,5 @@
 /* 유전자 조립 공장 — 작업대의 도해. HTML 칸과 작은 SVG 만 그린다(맞고 틀림은 core.js 가 가린다).
-   ART.fig(작업, 단계, c) — c: { got: 이 작업에서 이미 낸 답, i: 붙인 염기 수, sel: 고른 조각 · 코돈, tut: 길잡이 화살표, fin: 완성품 보기 } */
+   ART.fig(작업, 단계, c) — c: { got: 이 작업에서 이미 낸 답, i: 붙인 염기 수, sel: 고른 조각 · 코돈, tut: 길잡이 화살표, fin: 완성품 보기, tight: 따라 풀기(그림을 조금 낮게) } */
 const ART = (() => {
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const tx = s => esc(s).replace(/\^(\w+)/g, '<sup>$1</sup>').replace(/₃/g, '<sub>3</sub>').replace(/⁻/g, '<sup>−</sup>');
@@ -99,7 +99,7 @@ const ART = (() => {
   function mut(O, T, c) {
     const wt = DATA.LAB, list = MUTS(), done = list.filter(s => c.got[s.id] !== undefined || !T);
     const lanes = [{ n: '정상', b: 9 }].concat(done.map(s => { const o = CORE.mutInfo(wt, s.m); return { n: mname(s.m), b: o.mt.aa.length, lab: DATA.TYPES.find(t => t[0] === o.type)[1] }; }));
-    const g = gel({ unit: '아미노산', max: 11, min: 3, ladder: [4, 6, 9], lanes: lanes.map((l, i) => Object.assign(l, { new: i === lanes.length - 1 && i > 0 })), h: 176 });
+    const g = gel({ unit: '아미노산', max: 11, min: 3, ladder: [4, 6, 9], lanes: lanes.map((l, i) => Object.assign(l, { new: i === lanes.length - 1 && i > 0 })), h: c.tight ? 140 : 176 });      // tight: 따라 풀기는 풀이 석 줄의 자리를 내느라 겔을 조금 낮춘다
     if (!T) return `<div class="lab">${g}</div>`;
     const o = CORE.mutInfo(wt, T.m), mark = T.m.to ? [T.m.at - 1] : T.m.ins !== undefined ? [T.m.ins] : [];
     const del = T.m.del ? `<span class="delmark">✂ ${wt.slice(T.m.del - 1, T.m.del - 1 + T.m.n)} 빠짐</span>` : '';

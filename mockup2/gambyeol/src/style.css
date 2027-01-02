@@ -144,6 +144,34 @@ a.pill { color: inherit; }
 .kcard.lock { opacity: .55; border-left-color: #6a6a80; }
 .kcard.lock .cut::before { content: ''; padding: 0; }
 
+/* 판 앞 창(카드 먼저) · 따라 풀기 */
+.ways { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 16.5px; line-height: 1.45; }
+.ways li { padding: 6px 12px; border-radius: 10px; background: #2b3156; }
+.ways b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: 6px; }
+.note { margin: 0; font-size: 15.5px; line-height: 1.5; color: #e2deef; }
+.note b { color: #fff; }
+.pred { margin-bottom: 8px; }
+.pred h3, .faceup h3 { margin: 0 0 4px; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 18px; color: #5a4a8a; }
+.pred h3 em { font-family: 'Noto Sans KR', sans-serif; font-style: normal; font-size: 13.5px; color: #5d5670; }
+.pred table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14.5px; line-height: 1.3; }
+.pred th, .pred td { border: 1px solid #d8cdb0; padding: 4px 3px; text-align: center; vertical-align: middle; }
+.pred th:first-child { width: 27%; }
+.pred thead tr:first-child th { background: #2a2030; color: #fff; font-weight: 700; font-size: 14px; }
+.pred thead tr:first-child th.ran { background: #8a5a10; }
+.pred tr.got th { background: var(--gold); color: #3a2a08; font-weight: 900; }
+.pred tr.got td { background: #fff1c2; color: #8a2a20; font-weight: 900; }
+.pred tr.got td.none { color: #b0a894; font-weight: 500; }
+.pred tbody th { background: #efe6cf; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 15px; }
+.pred td.col { background: #fff8e0; }
+.pred tr.gone th, .pred tr.gone td { opacity: .4; text-decoration: line-through; }
+.pred tr.ans th { background: #2f8a5a; color: #fff; }
+.peek { display: block; width: 100%; min-height: 34px; border-radius: 8px; background: #ded4ba; color: #5d5670; font-weight: 900; font-size: 16px; box-shadow: 0 2px 0 #0003; }
+#board .faceup .run .fig { max-height: 104px; }
+.run .rule { font-weight: 500; font-size: 14.5px; color: #5d5670; line-height: 1.35; margin-top: 2px; }
+#main[data-learn="pred"] .run .fig, #main[data-learn="cover"] .run .fig { max-height: 96px; }      /* 예상표 밑의 결과 그림은 작게 */
+.form { margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: #fff7e0; border: 2px solid #e6cf8f; font-size: 15.5px; line-height: 1.6; text-align: center; font-weight: 700; color: #5a4a10; }
+.tile.dco { border-color: var(--red); background: #ffe9e4; }
+
 .fast * { animation: none !important; transition: none !important; }
 
 /* 좁은 화면(휴대폰): 위에서 아래로 쌓고 #main 만 굴린다. 말 줄은 늘 맨 아래에 보인다 */

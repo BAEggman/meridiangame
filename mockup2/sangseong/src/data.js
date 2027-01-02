@@ -380,6 +380,7 @@
     big: { n: '세게 치기', say: '이번 턴에 두 배로 칩니다' },
     guard: { n: '웅크리기', say: '이번 턴엔 정답도 반만 들고 관찰이 안 깨집니다' },
     shift: { n: '관찰 바꾸기', say: '이번 턴 끝에 지금 관찰을 뒤로 돌리고 다음 관찰을 띱니다' },
+    idle: { n: '가만히', say: '허수아비는 치지 않습니다' },      // 허수아비 수련(따라 풀기)
   };
   const line = id => { const no = parseInt(id, 10), b = BUNDLES[no]; return b && b.ln.find(l => l.id === id); };
   const lines = () => Object.values(BUNDLES).flatMap(b => b.ln);

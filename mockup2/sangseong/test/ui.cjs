@@ -1,4 +1,4 @@
-// 화면 검사: 묶은 페이지를 ?fast=1 로 열어 첫 도장을 끝까지 하고(연습판 따라 하기 · 틀림 카드 · 결 바꾸기 · 고르기 · 끝 카드 · 저장),
+// 화면 검사: 묶은 페이지를 ?fast=1&lv=2 로 열어 첫 도장을 끝까지 하고(연습판 따라 하기 · 틀림 카드 · 결 바꾸기 · 고르기 · 끝 카드 · 저장),
 // 나머지 도장도 끝까지(기술 단추 글이 넘치지 않는가), 가짜 컨트롤러로 화면마다 방향만으로 모든 단추에 닿는지(WALK · AIM),
 // 창 1280×720 · 1024×640 · 390×844 · 844×390 에서 겹침 · 넘침 · 화면 밖 단추 · 글자 크기(15px 이상)를 본다. 스크린숏은 /tmp/shots_sangseong/.
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), records = require('../../../games/kit/test/rec.cjs');
@@ -44,7 +44,7 @@ const HAND = `(() => { const B = SH.G.B; if (!B || SH.G.busy) return 'wait'; if 
   const open = async (w, h, q, ds) => {
     const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage(), err = []; p.setDefaultTimeout(60000); p.on('pageerror', e => err.push((e.stack || '' + e).slice(0, 300)));
     await p.addInitScript(ds => { window.__pads = ds ? [{ id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', index: 0, connected: true, mapping: 'standard', vibrationActuator: { playEffect: () => Promise.resolve() }, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }] : []; window.__t = 1000; navigator.getGamepads = () => window.__pads; }, !!ds);
-    await p.goto('file://' + file + (q === 'slow' ? '?' : '?fast=1' + (q || ''))); await p.waitForFunction('window.SH && document.querySelector("#gyms li")');
+    await p.goto('file://' + file + (q === 'slow' ? '?lv=2' : '?fast=1&lv=2' + (q || ''))); await p.waitForFunction('window.SH && document.querySelector("#gyms li")');
     const pad = () => p.evaluate(() => { window.__pads = [{ id: 'Pro Controller', connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }]; });
     const press = async (...ks) => { await p.evaluate(is => { for (const i of is) for (const on of [true, false]) { const b = window.__pads[0].buttons[i]; b.pressed = on; b.value = on ? 1 : 0; window.__t += 20; PD.step(window.__t); } }, ks.map(k => BTN[k])); await p.waitForFunction('!SH.G.busy'); };
     const tap = async s => { await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('없음 ' + s); e.click(); }, s); await p.waitForFunction('!SH.G.busy'); };

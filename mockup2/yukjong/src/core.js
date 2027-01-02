@@ -68,11 +68,25 @@
   // ---------- 판 ----------
   const ARR = { ind: '독립', cis: '상인 AB/ab', trans: '상반 Ab/aB' };
   const PARENTAL = { cis: ['AB', 'ab'], trans: ['Ab', 'aB'] }, RECOMB = { cis: ['Ab', 'aB'], trans: ['AB', 'ab'] };
-  function newStage(id, run) {
+  function newStage(id, run, o) {
     const st = STAGES[id - 1], seed = hash(id, run, 77);
     const S = { id, run, seed, i: 0, gens: 0, wrong: 0, help: false, over: false, par: st.puzzles.reduce((a, p) => a + p.par, 0) };
+    if (o && o.plan) {      // 따라 풀기: 정해 준 차례대로. open = 패를 펴 놓음(답이 보인다 · 덤 문제 없음) · cover = 예상표를 덮어 둠
+      S.learn = true;
+      S.P = o.plan.map((x, i) => { const def = Object.assign({}, st.puzzles[x.i], x.open ? { follow: false } : {}); return { def, truth: x.truth, seed: hash(seed, i, 5), n: i, src: x.i, res: {}, order: [], phase: 'main', wrong: 0, tried: [], open: !!x.open, cover: !!x.cover, peek: {} }; });
+      return S;
+    }
     S.P = st.puzzles.map((def, i) => { const ps = hash(seed, i, 5), truth = run === 0 ? def.pool[0] : def.pool[Math.floor(rng(hash(ps, 3))() * def.pool.length)]; return { def, truth, seed: ps, n: i, res: {}, order: [], phase: 'main', wrong: 0, tried: [] }; });
     return S;
+  }
+  // 따라 풀기의 차례: 수수께끼마다 「펴 놓은 패」(그 꼴의 첫 답을 보여 준다) → 「덮은 패」(같은 꼴에서 숨긴 답 · 예상표를 곁에). 마지막 덮은 패는 예상표를 덮어 둔다
+  function learnPlan(id, seed) {
+    const st = STAGES[id - 1], R = rng(hash(id, seed, 991)), out = [];
+    st.puzzles.forEach((def, i) => {
+      const calc = def.kind === 'map' && def.ask !== 'arr', pool = calc && def.pool.length > 1 ? def.pool.slice(1) : def.pool;      // 답이 숫자인 꼴은 방금 풀어 보인 것과 다른 수로 낸다(고르는 꼴은 같은 답도 나온다 — 「아까와 다른 것」으로 찍지 못하게)
+      out.push({ i, truth: def.pool[0], open: true }); out.push({ i, truth: pool[Math.floor(R() * pool.length)], open: false, cover: i === st.puzzles.length - 1 });
+    });
+    return out;
   }
   const cur = S => S.P[S.i];
   function fill(P, c) { const r = P.res[c]; r.cls = classes(P.def.kind, c); r.counts = draw(dist(P.def.kind, P.truth, c), r.N, hash(P.seed, P.def.crosses.indexOf(c) + 11)); return r; }
@@ -140,6 +154,40 @@
     return pure / all;
   }
   const tcRatio = (type, order) => { const d = dist('epi', type, 'test2'), p = k => d.find(x => x.k === k).p; return ratio(order.map(p)); };
+
+  // 예상표(따라 풀기): 이 교배에서 후보마다 기대되는 자손. 줄 = { id(보기의 id), name, probs(무리마다의 몫), say(짧은 말) }. 셈은 모두 dist 가 한다
+  // 거리 재기 · aabb 셈처럼 후보가 숫자인 수수께끼는 null(대신 work 의 풀어 둔 셈)
+  function expect(P, c) {
+    const d = P.def, t = P.truth, kind = d.kind;
+    if (kind === 'map' && d.ask !== 'arr') return null;
+    const a = ask(Object.assign({}, P, { phase: 'main' })), name = id => a.list.find(x => x[0] === id)[1];
+    let ids, truthOf, say, note = '';
+    if (kind === 'mono') { ids = ['AA', 'Aa']; truthOf = id => id; say = (id, pr) => pr[1].p < 1e-9 ? '모두 빛남' : '빛남 : 어두움 = ' + ratio(pr.map(x => x.p)); note = `${c === 'test1' ? '검정교배' : '자가수분'} 자손이 모두 빛나도 Aa 일 수 있습니다(한 그루마다 ${c === 'test1' ? '1/2' : '3/4'}). 어두운 것이 하나라도 나오면 Aa, 더 키워도 안 나오면 AA 쪽입니다.`; }
+    else if (kind === 'two') {
+      const r = t.arr === 'ind' ? .15 : t.r; ids = ['ind', 'cis', 'trans']; truthOf = id => ({ arr: id, r: id === 'ind' ? .5 : r });
+      say = c === 'test2' ? id => ({ ind: '넷이 1 : 1 : 1 : 1', cis: 'AB · ab 많고 Ab · aB 적다', trans: 'Ab · aB 많고 AB · ab 적다' }[id]) : id => ({ ind: '9 : 3 : 3 : 1 · aabb 는 1/16', cis: 'aabb 가 1/16(6.25 %)보다 많다', trans: 'aabb 가 1/16(6.25 %)보다 드물다' }[id]);
+      note = c === 'test2' ? '검정교배 자손의 비가 곧 F₁ 배우자의 비입니다. 많은 두 무리가 부모형 — 이름이 아니라 개수로 정합니다.' : '자가수분으로는 aabb 의 몫을 봅니다. 검정교배가 더 또렷합니다.';
+    }
+    else if (kind === 'map') { ids = ['cis', 'trans']; truthOf = id => ({ arr: id, r: t.r }); say = id => `aabb = ${id === 'cis' ? '((1 − r)/2)²' : '(r/2)²'} = ${pc(aabbOf(id, t.r))}`; note = 'aabb 는 양쪽에서 ab 배우자를 하나씩 받아야 나옵니다. 상인이면 ab 가 부모형 배우자(많다), 상반이면 재조합 배우자(적다).'; }
+    else if (kind === 'epi') {
+      const n = c === 'self2' ? 16 : 4; ids = EPI_ORDER.slice(); truthOf = id => id;
+      say = (id, pr) => pr.map((x, i) => [FLOWER[i][1].replace(' 꽃', ''), Math.round(x.p * n)]).filter(x => x[1] > 0).map(x => x[0] + ' ' + x[1]).join(' : ');
+      note = c === 'self2' ? 'F₂ 는 16칸입니다. 자손 수를 (전체 ÷ 16)으로 나눠 16칸 비로 바꿔 견줍니다.' : '검정교배는 4칸(AaBb · Aabb · aaBb · aabb)입니다. 여러 방식이 같은 비를 내기도 합니다 — 자가수분 F₂ 가 더 잘 가립니다.';
+    }
+    else { ids = d.opts.slice(); truthOf = id => id; say = id => PAT[pat(id, c)]; note = '아들은 아버지의 Y 를, 딸은 아버지의 X 를 받습니다. 아들과 딸을 따로 봅니다.'; }
+    const k2 = kind === 'map' ? 'two' : kind;
+    return { c, truth: kind === 'mono' || kind === 'epi' || kind === 'sex' ? t : t.arr, note, rows: ids.map(id => { const pr = dist(k2, truthOf(id), c); return { id, name: name(id), probs: pr, say: say(id, pr) }; }) };
+  }
+  // 풀어 둔 셈(따라 풀기 · 후보가 숫자인 지도 거리 수수께끼): full = 다 적은 줄(펴 놓은 패) · blank = 빈칸(□)을 남긴 줄(덮은 패). 없으면 null
+  function work(P) {
+    const d = P.def, t = P.truth; if (d.kind !== 'map' || d.ask === 'arr') return null;
+    if (d.ask === 'dist') {
+      const m = measure(P); if (!m) return { full: '검정교배 자손의 비가 곧 F₁ 배우자의 비입니다. 적은 두 무리가 재조합형 — 둘을 더해 전체로 나눕니다(교배부터).', blank: '검정교배 자손의 비가 곧 F₁ 배우자의 비입니다. 적은 두 무리가 재조합형 — 둘을 더해 전체로 나눕니다(교배부터).' };
+      return { full: `재조합형 = 적은 두 무리 ${m.rec[0]} ${m.cx} + ${m.rec[1]} ${m.cy} = ${m.cx + m.cy} → ${m.cx + m.cy} ÷ ${m.N} × 100 = ${m.R} cM`, blank: `재조합형 = 적은 두 무리 □ + □ = □ → □ ÷ ${m.N} × 100 = □ cM` };
+    }
+    const g = gam2(t.arr, t.r), tr = t.arr === 'trans';
+    return { full: `${tr ? '상반(Ab/aB)' : '상인(AB/ab)'}에서 ab 는 ${tr ? '재조합' : '부모형'} 배우자 → ab = ${tr ? 'r/2' : '(1 − r)/2'} = ${r2(g.ab)} → aabb = ${r2(g.ab)} × ${r2(g.ab)} = ${pc(g.ab * g.ab)}`, blank: `ab 배우자 = □ (상인이면 (1 − r)/2 · 상반이면 r/2) → aabb = □ × □ = □ %` };
+  }
 
   function why(P, id) {
     const d = P.def, t = P.truth;
@@ -227,7 +275,7 @@
     return { h: s.n + (s.more ? ` (${s.more})` : ''), t: [`은빛 ♂ × 보통 ♀ → ${PAT[pat(t, 'ma')]} · 은빛 ♀ × 보통 ♂ → ${PAT[pat(t, 'fe')]}.`, { xr: '아버지의 X 는 딸에게만 갑니다. 아들은 어머니의 X 를 받으니, 은빛 어머니(XᵃXᵃ)의 아들은 모두 은빛.', xd: '은빛 아버지(XᴬY)의 X 는 딸에게만 가서 딸이 모두 은빛, 아들은 아버지의 Y 를 받아 보통.', si: '상염색체 유전자라 아버지 → 아들로 넘어갑니다. Bb 는 수컷에서 은빛, 암컷에서 보통.', mt: '자식의 미토콘드리아는 난자에서 옵니다. 아버지 쪽 0, 어머니 쪽 전부.' }[t]] };
   }
 
-  const CORE = { rng, hash, gam1, gam2, gamG, mate, PHEN, kids, parents, classes, dist, draw, newStage, cur, cross, more, advance, stars, ask, answer, key, why, hint, solve, measure, aabbOf, AABB, pureShare, tcRatio, followP, followOf, pat, PAT, frac, ratio, pc, r1, r2, sup, sixteen, ARR, PARENTAL, RECOMB };
+  const CORE = { rng, hash, gam1, gam2, gamG, mate, PHEN, kids, parents, classes, dist, draw, newStage, learnPlan, expect, work, cur, cross, more, advance, stars, ask, answer, key, why, hint, solve, measure, aabbOf, AABB, pureShare, tcRatio, followP, followOf, pat, PAT, frac, ratio, pc, r1, r2, sup, sixteen, ARR, PARENTAL, RECOMB };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,7 +59,7 @@ module.exports = function boot(file, search) {
   parse(body, bodyEl);
   Object.assign(doc, { hidden: false, activeElement: null, getElementById: id => doc.querySelector('#' + id), createElement: t => new El(t), addEventListener: (t, f) => { (DL[t] = DL[t] || []).push(f); }, removeEventListener() {}, getAnimations: () => [] });
   const errors = [], store = {}, raf = [];
-  const win = { document: doc, location: { search: search === undefined ? '?fast=1' : search, href: 'file:///x/index.html' + (search === undefined ? '?fast=1' : search), protocol: 'file:' }, navigator: { getGamepads: () => win.__pads || [], userAgent: 'node', vibrate: () => true },
+  const win = { document: doc, location: { search: search === undefined ? '?fast=1&lv=2' : search, href: 'file:///x/index.html' + (search === undefined ? '?fast=1&lv=2' : search), protocol: 'file:' }, navigator: { getGamepads: () => win.__pads || [], userAgent: 'node', vibrate: () => true },
     localStorage: { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     requestAnimationFrame: f => { raf.push(f); return raf.length; }, cancelAnimationFrame() {}, performance: { now: () => Date.now() }, matchMedia: () => ({ matches: false, addEventListener() {} }),
     setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, innerWidth: 1024, innerHeight: 640, devicePixelRatio: 1, addEventListener: (t, f) => { (DL['w' + t] = DL['w' + t] || []).push(f); }, removeEventListener() {},

@@ -3,11 +3,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strip = s => String(s).replace(/<[^>]+>/g, '');
 const { STAGES, CARDS } = DATA, KEY = 'muri.v1';
-let db = { sound: true, buzz: true, aBelow: false, clear: {}, cards: {}, miss: {} };
-const G = { S: null, mode: 'title', ovId: '', ovDone: null, busy: false, ms: 0, last: 0, said: null, picked: -1 };
+let db = { sound: true, buzz: true, aBelow: false, clear: {}, cards: {}, miss: {}, learn: {} };      // learn[판] = 따라 풀기를 끝냈다
+const G = { S: null, mode: 'title', ovId: '', ovDone: null, busy: false, ms: 0, last: 0, said: null, picked: -1, learn: false };      // learn = 지금 판이 따라 풀기인가
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
+const OLD = Q.get('lv') === '2';      // 예전 흐름(검사가 쓴다): 판 앞 창에 카드 · 따라 풀기 없이 「시작」 하나
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o), wait = ms => JU.wait(ms);
-const unlocked = i => i === 0 || !!db.clear[i] || Q.has('all');      // 앞 판을 풀면 다음 판이 열린다(db.clear 는 판 번호로 적힌다: i 번째 자리 = i 판)
+const unlocked = i => i === 0 || !!db.clear[i] || !OLD && !!db.learn[i] || Q.has('all');      // 앞 판을 풀면(따라 풀어도) 다음 판이 열린다(db.clear · db.learn 은 판 번호로 적힌다: i 번째 자리 = i 판)
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
@@ -21,7 +22,7 @@ function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function title() {
   clearInterval(G.tick); G.S = null; G.mode = 'title'; G.busy = false; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
-  $('stages').innerHTML = STAGES.map((st, i) => { const c = db.clear[st.id], on = unlocked(i); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}판</span><b>${esc(st.n)}</b><em>${on ? esc(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="tg">${esc(st.tag)}</span><span class="rec">${c ? `<i class="stars">${starTxt(c.stars)}</i>` : ''}</span></button></li>`; }).join('');
+  $('stages').innerHTML = STAGES.map((st, i) => { const c = db.clear[st.id], on = unlocked(i); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}판</span><b>${esc(st.n)}</b><em>${on ? esc(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="tg">${esc(st.tag)}</span><span class="rec">${c ? `<i class="stars">${starTxt(c.stars)}</i>` : !OLD && db.learn[st.id] ? '<i class="lrn">따라 풂</i>' : ''}</span></button></li>`; }).join('');
   $('stages').dataset.cards = Object.keys(db.cards).length;
   toggles(); PD.sync();
 }
@@ -36,7 +37,7 @@ function how() {
 <li><b>맞히면 섬에서 일이 일어납니다.</b> 유전자 아이콘이 드러나고, 짝을 짓고, 올빼미가 옵니다. 오른쪽 막대에서 기댓값과 실제를 견줍니다.</li>
 <li><b>틀리면 왜 틀렸는지 한 문장</b>을 보여 주고 그 보기는 꺼집니다. 한 번 틀리면 「귀띔」을 열 수 있고, 두 번 틀리면 귀띔이 저절로 열립니다.</li>
 <li><b>첫 판은 연습판</b>입니다. 화살표가 가리키는 대로 한 번 따라 해 봅니다.</li>
-<li><b>별 셋</b>: 틀림 한 번 이하 · 귀띔 없이 · 정한 시간 안에. 판을 풀면 <b>핵심직관 카드</b>가 도감에 모입니다.</li></ol>
+<li><b>별 셋</b>: 틀림 한 번 이하 · 귀띔 없이 · 정한 시간 안에. 판을 풀면 <b>핵심직관 카드</b>가 도감에 모입니다.</li>${OLD ? '' : '<li>판을 누르면 <b>카드를 먼저</b> 봅니다. <b>따라 풀기</b>는 무리를 줄 세운 그림과 네모 그림, 물음 밑의 <b>풀어 둔 셈</b>을 보며 빈칸만 채웁니다. 빈칸은 뒤로 갈수록 늘어납니다(별 없음). <b>혼자 풀기</b>는 위의 규칙 그대로입니다.</li>'}</ol>
 <div class="row end"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`);
 }
 function legend() {
@@ -53,22 +54,52 @@ function legend() {
 const cardHTML = c => `<div class="kcard" style="--a:${STAGES[c.stage - 1].tone[0]}"><p class="kh">핵심직관 · ${c.stage}판 · ${esc(c.n)}</p><p class="short">${esc(c.short)}</p><table><thead><tr>${c.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r => `<tr>${r.map((x, i) => `<td${i ? '' : ' class="k"'}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function book() {
   const got = CARDS.filter(c => db.cards[c.id]).length;
-  ov('book', `<h2>핵심직관 도감 · ${got} / ${CARDS.length}</h2><div class="cards">${CARDS.map(c => db.cards[c.id] ? cardHTML(c) : `<div class="kcard locked"><p class="kh">${c.stage}판 · ${esc(STAGES[c.stage - 1].n)}</p><p class="short">판을 풀면 열립니다</p></div>`).join('')}</div>
+  ov('book', `<h2>핵심직관 도감 · ${got} / ${CARDS.length}</h2><div class="cards">${CARDS.map(c => db.cards[c.id] ? cardHTML(c) : `<div class="kcard locked"><p class="kh">${c.stage}판 · ${esc(STAGES[c.stage - 1].n)}</p><p class="short">${OLD ? '판을 풀면' : '따라 풀거나 혼자 풀면'} 열립니다</p></div>`).join('')}</div>
 <div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 }
 function intro(id) {
   const st = STAGES[id - 1], c = db.clear[id];
+  if (!OLD) {      // 카드를 먼저 보고, 따라 풀지 혼자 풀지 고른다. 끝난 판 위에서 열었으면 닫을 때 첫 화면으로 간다
+    const did = c || db.learn[id], par = Math.round(st.par / 60 * 10) / 10;
+    return ov('intro', `<p class="over">${id}판 · ${esc(st.tag)}</p><h2>${esc(st.n)}</h2><p class="lead">${esc(st.intro)}</p>
+<p class="kfirst">먼저 보는 카드</p>${cardHTML(CARDS.find(x => x.stage === id))}
+<ul class="ways"><li><b>따라 풀기</b> 무리를 줄 세운 그림과 「풀어 둔 셈」을 보며 빈칸을 채웁니다. 빈칸은 물음마다 늘어납니다. 별은 없습니다.</li><li><b>혼자 풀기</b> 그림과 셈 없이 풉니다. 별 셋: 틀림 한 번 이하 · 귀띔 없이 · ${par}분 안에${c ? ` · 지난 기록 ${starTxt(c.stars)}` : ''}</li></ul>
+<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.S && G.S.done ? title : null);
+  }
   ov('intro', `<p class="over">${id}판 · ${esc(st.tag)}</p><h2>${esc(st.n)}</h2><p class="lead">${esc(st.intro)}</p><div class="pics">${id === 5 ? ART.one({ g: 'a', sex: 'm', x: true, genes: true }) + ART.one({ g: 'Aa', sex: 'f', x: true, genes: true }) : ART.one({ g: 'AA' }) + ART.one({ g: 'Aa' }) + ART.one({ g: 'aa' })}</div>
 <p class="fine">물음 ${st.steps.length}개${st.guide ? ' · 처음 셋은 화살표를 따라 합니다' : ''} · 별 셋: 틀림 한 번 이하 · 귀띔 없이 · ${Math.round(st.par / 60 * 10) / 10}분 안에${c ? ` · 지난 기록 ${starTxt(c.stars)}` : ''}</p>
 <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`);
 }
 
 // ---------- 한 판 ----------
-function start(id) {
+// 따라 풀기: 무리를 줄 세운다(같은 유전자형끼리). 1판은 평형 그대로(36 · 48 · 16)라 가로세로 6 : 4 의 네모가 된다 — 구석 4 × 4 가 흰 털, 띠 둘이 보인자
+function lineUp(v, S) {
+  if (v.big) return v;
+  const ord = { AA: 0, A: 0, Aa: 1, aa: 2, a: 2 }, by = (a, b) => ord[a.g] - ord[b.g], pool = { AA: [], Aa: [], aa: [] };
+  if (S.id === 1) v.cells.forEach(c => pool[c.g].push(c));
+  if (S.id === 1 && pool.AA.length === 36 && pool.Aa.length === 48 && pool.aa.length === 16) {
+    const out = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) out.push(pool[r < 6 && c < 6 ? 'AA' : r >= 6 && c >= 6 ? 'aa' : 'Aa'].pop());
+    v.cells = out; v.sq = { n: 6, mark: S.done ? '' : S.step < 2 ? 'aa' : S.step === 2 ? 'Aa' : '' };
+    if (!S.genes) v.cap = S.step < 2 ? '줄 세운 무리 · 흰 털 16마리 = 4 × 4' : '보인자는 띠 둘 = 6 × 4 + 4 × 6';
+  } else v.cells = v.split ? v.cells.slice(0, 50).sort(by).concat(v.cells.slice(50).sort(by)) : v.cells.slice().sort(by);
+  return v;
+}
+const workHTML = s => esc(s).replace(/□/g, '<i class="bl">?</i>');
+function learnEnd() {
+  const S = G.S, st = S.st, card = CARDS.find(c => c.stage === st.id), fresh = !db.cards[card.id], next = STAGES[st.id];
+  ST.end('clear', { points: 0 }); db.learn[st.id] = 1; db.cards[card.id] = 1; save(); hud(); render();
+  snd('run', { notes: [5, 9, 12], g: .18 }); feel('flock');
+  ov('clear', `<p class="over">${st.id}판 · ${esc(st.n)}</p><h2>따라 풀기 끝</h2><p class="lead">이제 그림과 셈 없이 같은 물음을 풉니다. 막히면 언제든 다시 따라 풀 수 있습니다.</p>
+<p class="fine">틀림 ${S.wrong}번${fresh ? ' · 새 카드를 도감에 넣었습니다' : ''}</p>
+${cardHTML(card)}
+<div class="row end"><button class="big" data-act="go" data-id="${st.id}" data-k="go">혼자 풀기</button>${next ? `<button class="btn" data-act="stage" data-id="${next.id}" data-k="nextst">${next.id}판 보기</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+}
+function start(id, learn) {
   $('ov').hidden = true; G.ovId = ''; const seed = +Q.get('seed') || 0;
-  G.S = CORE.newStage(id, seed); G.mode = 'game'; G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;
+  G.learn = !!learn;
+  G.S = CORE.newStage(id, seed, { noGuide: !OLD && (G.learn || !!db.learn[id] || !!db.clear[id]) }); G.mode = 'game'; G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;      // 연습판 화살표는 처음 온 사람이 혼자 풀기를 고를 때만
   $('said').innerHTML = ''; $('owlFly').className = ''; $('owlFly').innerHTML = '';      // 앞 판의 말(✓ 문장 · 올빼미)이 새 판에 남지 않게
-  ST.begin('muri', { mode: '판', name: G.S.st.n, n: id });
+  ST.begin('muri', { mode: G.learn ? '따라 풀기' : '판', name: G.S.st.n, n: id }); $('clock').hidden = G.learn;      // 따라 풀기는 시간을 재지 않는다
   $('scrTitle').hidden = true; $('scrGame').hidden = false; document.body.dataset.mode = 'game';
   const tn = G.S.st.tone; $('scrGame').style.setProperty('--a', tn[0]); $('scrGame').style.setProperty('--b', tn[1]);
   clearInterval(G.tick); G.tick = setInterval(clock, 250);
@@ -80,15 +111,14 @@ function start(id) {
 function clock() { const t = performance.now(); if (G.mode === 'game' && G.S && !G.S.done && $('ov').hidden && !document.hidden && !PD.held()) G.ms += Math.min(1000, t - G.last); G.last = t; const s = Math.floor(G.ms / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 function hud() {
   const S = G.S, st = S.st;
-  $('where').innerHTML = `<b>${st.id}판</b> ${esc(st.n)}`;
+  $('where').innerHTML = `<b>${st.id}판</b> ${esc(st.n)}${G.learn ? ' · 따라 풀기' : ''}`;
   $('dots').innerHTML = st.steps.map((_, i) => `<i class="${i < S.step ? 'on' : i === S.step && !S.done ? 'now' : ''}"></i>`).join('');
 }
 function render(o) {
-  const S = G.S; if (!S) return; const v = CORE.view(S);
-  hud(); $('isle').innerHTML = ART.herd(v.herd); $('chart').innerHTML = ART.chart(v.chart);
-  const sp = S.cur();
+  const S = G.S; if (!S) return; const v = CORE.view(S), sp = S.cur(), L = G.learn;
+  hud(); $('isle').innerHTML = ART.herd(L ? lineUp(v.herd, S) : v.herd); $('chart').innerHTML = L && sp && sp.pic ? ART.square(sp.pic) : ART.chart(v.chart);      // 따라 풀기: 줄 세운 무리 · 물음에 맞는 네모 그림
   if (!sp) { $('q').innerHTML = ''; $('choices').innerHTML = ''; PD.sync(); return; }
-  $('q').innerHTML = `<span class="qn">${S.step + 1}</span>${sp.q}`;
+  $('q').innerHTML = `<span class="qn">${S.step + 1}</span>${sp.q}` + (L && sp.work ? `<span class="work"><b>풀어 둔 셈</b>${workHTML(sp.work)}</span>` : '');
   const txt = sp.unit === 'text', g = S.guided(), left = sp.ch.map((_, i) => i).filter(i => !S.off.includes(i));
   $('choices').className = txt ? 'txt' : 'num'; $('choices').style.setProperty('--n', sp.ch.length);
   $('choices').innerHTML = sp.ch.map((c, i) => { const off = S.off.includes(i), lit = g && i === sp.a || left.length === 1 && i === left[0] && S.off.length; return `<button class="ch${off ? ' off' : ''}${lit ? ' guide' : ''}" data-act="pick" data-i="${i}" data-k="ch${i}" ${off ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${c.t}</span>${lit ? '<i class="arrow" aria-hidden="true">▼</i>' : ''}</button>`; }).join('')
@@ -111,13 +141,13 @@ async function pick(i) {
     if (r.auto) ST.hint('귀띔');
     render(); return;
   }
-  ST.ask({ right: [nameOf(sp)], hint: r.helped, q: strip(sp.q), a: strip(c.t) });
+  ST.ask({ right: [nameOf(sp)], hint: r.helped || G.learn, q: strip(sp.q), a: strip(c.t) });      // 따라 풀기의 답은 「도움」으로 적힌다
   snd('pluck', { f: JU.note(8 + S.step), g: .32 }); feel('tak', { on: el }); if (el) { el.classList.add('yes'); JU.punch(el, { s: 1.08 }); }
   say('good', `<b>✓</b> ${sp.done}`);
   G.busy = true;
   for (const f of r.fx) { await show(f); if (G.S !== S) return; }      // 그만두고 나갔으면 여기서 멈춘다
   G.busy = false;
-  if (r.end) return finish();
+  if (r.end) return G.learn ? learnEnd() : finish();
   render({ fresh: true }); if (S.guided()) $('said').insertAdjacentHTML('beforeend', `<p class="info"><b>따라 하기</b> ${S.cur().guide}</p>`);
 }
 // 맞힌 뒤 섬에서 일어나는 일을 보여 준다(규칙은 이미 CORE 가 바꿔 두었다)
@@ -153,13 +183,13 @@ function finish() {
 <ul class="starrow">${stars.map((s, i) => `<li class="${s ? 'on' : ''}"><b>${s ? '★' : '☆'}</b><span>${why[i]}</span></li>`).join('')}</ul>
 <p class="fine">틀림 ${S.wrong}번 · 귀띔 ${S.hints}번 · ${Math.floor(sec / 60)}분 ${sec % 60}초${fresh ? ' · 새 카드를 도감에 넣었습니다' : ''}</p>
 ${cardHTML(card)}
-<div class="row end">${next ? `<button class="big" data-act="go" data-id="${next.id}" data-k="nextst">${next.id}판 하기</button><button class="btn" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>` : `<button class="big" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>`}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row end">${next ? `<button class="big" data-act="${OLD ? 'go' : 'stage'}" data-id="${next.id}" data-k="nextst">${next.id}판 ${OLD ? '하기' : '보기'}</button><button class="btn" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>` : `<button class="big" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>`}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 
 // ---------- 조작 ----------
 const inGame = () => G.mode === 'game' && G.S && !G.S.done;
 const ACT = {
-  stage: b => intro(+b.dataset.id), go: b => start(+b.dataset.id), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); },
+  stage: b => intro(+b.dataset.id), go: b => start(+b.dataset.id), learn: b => start(+b.dataset.id, true), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); },
   how, book, legend, pick: b => pick(+b.dataset.i), hint,
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   quit: () => { if (!inGame() || !G.S.log.length) { ST.end('quit'); return title(); } ov('quit', '<h2>이 판을 그만둘까요?</h2><p class="lead">처음 물음부터 다시 하게 됩니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">이어 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); },
@@ -187,7 +217,7 @@ PD.init({
 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
-  title(); if (Q.has('go')) start(+Q.get('go') || 1);
+  title(); if (Q.has('go')) start(+Q.get('go') || 1, Q.has('learn'));
 }
 window.MURI = { G, db: () => db, start, title, pick, hint, finish, how, book, legend, intro, CORE, DATA };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));

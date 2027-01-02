@@ -79,6 +79,28 @@ a.pill { color: inherit; }
 .hint { padding: 8px 14px; border-radius: 12px; background: #24586b; border: 2px solid var(--gold); color: #ffe6a8; font-family: 'Jua', sans-serif; font-size: 16px; }
 .hint.used { opacity: .45; border-color: #3d7a90; }
 .fast .ch.guide, .fast .arrow { animation: none; }
+/* 판 앞 창(카드 먼저) · 따라 풀기 */
+.kfirst { margin: 10px 0 0; font-family: 'Jua', sans-serif; font-size: 16px; color: var(--gold); }
+.ways { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.45; text-align: left; }
+.ways li { padding: 6px 12px; border-radius: 10px; background: #ffffff14; }
+.ways b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: 6px; }
+.stage .rec .lrn { font-style: normal; font-size: 13.5px; color: var(--a); }
+.work { display: block; margin-top: 5px; font-size: 15px; font-weight: 500; line-height: 1.6; color: #ffe6a8; }
+.work b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 13.5px; background: var(--gold); color: #3a2a08; padding: 1px 9px; border-radius: 99px; margin-right: 8px; }
+.bl { display: inline-block; min-width: 26px; text-align: center; font-style: normal; font-weight: 900; color: #3a2a08; background: #fff; border-radius: 6px; padding: 0 6px; margin: 0 2px; line-height: 1.35; box-shadow: inset 0 0 0 2px var(--gold); }
+.herd .sql { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 8 6; }
+.herd .sqs { font-size: 1.4em; font-weight: 900; text-anchor: middle; fill: #0b2b37; paint-order: stroke; stroke: #ffffffaa; stroke-width: 3; }
+.herd .sqm { fill: none; stroke: #f2c04d; stroke-width: 4; }
+.sq .sAA { fill: #8a5a2b; } .sq .sAa { fill: #d9a86a; } .sq .saa { fill: #fffaf0; } .sq .saa.cut { fill: #d8d2c8; }
+.sq .sw { stroke: #2b1a0e; stroke-width: 1; }
+.sq .sqo { fill: none; stroke: #2b1a0e; stroke-width: 2.5; } .sq .sqd { fill: none; stroke: #2b1a0e; stroke-width: 1.2; }
+.sq .sqx { fill: none; stroke: #c0392b; stroke-width: 4; stroke-linecap: round; }
+.sq .sqs { font-size: 1.4em; font-weight: 900; text-anchor: middle; } .sq .sqs.e { text-anchor: end; } .sq .sqs.b { text-anchor: start; }
+.sq .sqh { font-size: 1.3em; font-weight: 700; text-anchor: middle; fill: #5b4a33; }
+.sq .lgb { font-size: 1.4em; font-weight: 900; } .sq .lgt { font-size: 1.35em; }
+.sq .sqn { font-size: 1.25em; text-anchor: middle; fill: #5b4a33; }
+
+
 
 /* 그림. 무리 · 막대 그림의 글 크기는 em 이다: art.js 가 svg 에 font-size="10"(그림 칸 단위)을 달아 두므로 1.4em = 그림 칸 14. px 로 쓰면 build.py 가 창 크기를 곱해 그림 안에서 한 번 더 커진다 */
 .herd .fur { fill: var(--brown); stroke: #5b3418; stroke-width: 1.2; }

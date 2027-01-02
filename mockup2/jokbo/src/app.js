@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = s => esc(s).replace(/\^(.)/g, '<sup>$1</sup>').replace(/_(\d)/g, '<sub>$1</sub>');      // X^A → X<sup>A</sup> · F_2 → F<sub>2</sub>(유전자형의 A_ · aaB_ 는 그대로)
 const { HANDS, FAM, HELPERS, ANTES, BOSS, BLINDS, PRICE, RULE } = DATA, KEY = 'jokbo.v1';
-let db = { sound: true, music: true, buzz: true, aBelow: false, how: false, guided: false, clear: {}, mem: {}, dex: {}, save: null };
-const G = { run: null, mode: 'title', sel: [], busy: false, call: null, peek: false, guide: 0, ovId: '', ovDone: null, sort: 'n', said: '', last: null, newCard: null };
-const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
+let db = { sound: true, music: true, buzz: true, aBelow: false, how: false, guided: false, clear: {}, learn: {}, mem: {}, dex: {}, save: null };
+const G = { run: null, mode: 'title', sel: [], busy: false, call: null, peek: false, guide: 0, ovId: '', ovDone: null, sort: 'n', said: '', last: null, newCard: null, L: null };
+const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot, OLD = Q.get('lv') === '2';      // ?lv=2 = 예전 흐름(판 소개 → 시작 · 따라 풀기 없음)
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o), wait = ms => JU.wait(ms);
 
 function load(d) {
@@ -34,7 +34,9 @@ const opened = () => CORE.opens(G.run ? G.run.ante : 5);
 const masked = () => G.run && G.run.B && G.run.B.boss === 'mask';
 // 이름을 보여 주는가: 연습판 · 이름 보기 · 익힌 족보 · 처음 보는 족보(미리 보기에서만)
 function nameShown(id, inPreview) {
-  if (id === 'none') return true; if (masked()) return false;
+  if (id === 'none') return true;
+  if (G.L) { const x = G.L.it[id]; return !x || x.named || (x.help >= CORE.LHELP && G.L.cur === id); }      // 따라 풀기: 앞 판의 족보 · 이 판에서 익힌 이름 · 지금 보여 주는 족보만
+  if (masked()) return false;
   if (G.run && G.run.ante === 1) return true; if (G.peek || CORE.mastered(db.mem, id)) return true;
   return !!inPreview && !(db.mem[CORE.lineKey(id, 0)] || {}).seen;
 }
@@ -50,11 +52,11 @@ function toggles() {
   $('btnBuzz').textContent = db.buzz ? '진동 켬' : '진동 끔'; PD.note && PD.note();
 }
 function padNote(s) { const el = $('padNote'); if (!el) return; el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · 방향으로 카드 · A 고르기 · X 내기 · Y 버리기 · B 고른 것 거두기 · + 도감 · − 놀이법` : ''; }
-const openAnte = i => i === 0 || !!db.clear[i] || Q.has('all');      // 앞 판을 깨면 다음 판이 열린다
+const openAnte = i => i === 0 || !!db.clear[i] || Q.has('all') || (!OLD && !!(db.learn[i] || db.learn[i + 1]));      // 앞 판을 깨거나 따라 풀면 다음 판이 열린다
 const starsOf = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function title() {
-  G.run = null; G.mode = 'title'; G.busy = false; G.call = null; G.sel = []; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
-  $('antes').innerHTML = ANTES.map((a, i) => { const c = db.clear[a.id], on = openAnte(i), sv = db.save && db.save.ante === a.id; return `<li><button class="ante${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="ante" data-id="${a.id}" data-k="an${a.id}" ${on ? '' : 'disabled'} style="--a:${a.tone[0]};--b:${a.tone[1]}"><i class="pic">${ART.ante(a.id)}</i><span class="no">${a.id}판</span><b>${esc(a.n)}</b><em>${on ? esc(a.lead) : '앞 판을 깨면 열립니다'}</em><span class="rec">${sv ? '하던 판 있음' : c ? `<span class="st">${starsOf(c.stars)}</span>` : a.id === 1 ? '연습판' : ''}</span></button></li>`; }).join('');
+  G.run = null; G.L = null; document.body.dataset.learn = ''; G.mode = 'title'; G.busy = false; G.call = null; G.sel = []; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
+  $('antes').innerHTML = ANTES.map((a, i) => { const c = db.clear[a.id], on = openAnte(i), sv = db.save && db.save.ante === a.id; return `<li><button class="ante${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="ante" data-id="${a.id}" data-k="an${a.id}" ${on ? '' : 'disabled'} style="--a:${a.tone[0]};--b:${a.tone[1]}"><i class="pic">${ART.ante(a.id)}</i><span class="no">${a.id}판</span><b>${esc(a.n)}</b><em>${on ? esc(a.lead) : '앞 판을 깨면 열립니다'}</em><span class="rec">${sv ? '하던 판 있음' : c ? `<span class="st">${starsOf(c.stars)}</span>` : !OLD && db.learn[a.id] ? '<u class="lrn">따라 풂</u>' : a.id === 1 ? '연습판' : ''}</span></button></li>`; }).join('');
   toggles(); music(); PD.sync();
 }
 
@@ -69,7 +71,7 @@ function how(done) {
 <li><b>점수 = (칩 + 눈금 합) × 배수.</b> 드문 족보일수록 칩과 배수가 큽니다. 심사의 목표 점수를 <b>내기 넷</b> 안에 넘기면 통과합니다. <b>버리기 셋</b>으로 안 맞는 카드를 바꿉니다.</li>
 <li><b>이름 부르기.</b> 처음 보는 족보는 이름을 보여 줍니다. 그다음부터는 낼 때 보기 셋 중에서 이름을 고릅니다. 맞히면 배수 × ${RULE.bonus}, 틀리면 덤이 없고 지름길과 비교표가 뜹니다. 두 번 맞힌 족보는 익힌 것이라 부르지 않아도 덤을 받습니다.</li>
 <li><b>장터.</b> 심사를 통과한 돈으로 도우미(조건이 맞으면 칩 · 배수를 더함) · 무리 카드 · 연구(족보 한 단계 올림) · 다듬기(덱에서 한 장 빼기)를 삽니다.</li>
-<li><b>판 하나 = 심사 셋.</b> 셋째 「으뜸 심사」는 규칙 하나가 바뀝니다. 판을 깨면 그 판 족보의 핵심직관 카드가 도감에 모입니다.</li></ol>
+<li><b>판 하나 = 심사 셋.</b> 셋째 「으뜸 심사」는 규칙 하나가 바뀝니다. 판을 깨면 그 판 족보의 핵심직관 카드가 도감에 모입니다.</li>${OLD ? '' : '<li><b>따라 풀기 · 혼자 풀기.</b> 판을 누르면 그 판의 카드가 먼저 나옵니다. 따라 풀기는 목표 점수 없이 새 족보를 하나씩 익히고(맞힐수록 도움이 옅어집니다), 혼자 풀기가 위의 규칙 그대로인 실전입니다.</li>'}</ol>
 <div class="row end"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`, done);
 }
 function dex() {
@@ -85,25 +87,38 @@ function deckView(trim) {
 }
 function intro(id) {
   const A = ANTES[id - 1], sv = db.save && db.save.ante === id, fresh = CORE.opens(id).filter(h => HANDS[h].ante === id);
+  if (!OLD) return front(id, A, sv, fresh);
   ov('intro', `<p class="over">${id}판${id === 1 ? ' · 연습판' : ''}</p><h2>${esc(A.n)}</h2><p class="lead">새로 열리는 족보: ${fresh.map(h => `<b class="tagR">${esc(ratioText(h))}</b>`).join(' ')}</p>
 <p class="fine">심사 셋 · 목표 ${A.goal.join(' → ')} · 으뜸 심사: <b>${esc(BOSS[A.boss].n)}</b> (${esc(BOSS[A.boss].text)})${A.shop0 ? ' · 처음에 장터가 열립니다' : ''}</p>
 <p class="fine">별 셋: 깨기 · 이름을 틀리지 않고 이름 보기를 안 쓰기 · 내기 ${A.stars3}번 안에 깨기</p>
 <div class="row end">${sv ? `<button class="big" data-act="resume" data-k="resume">이어 하기</button><button class="btn" data-act="go" data-id="${id}" data-k="go">처음부터</button>` : `<button class="big" data-act="go" data-id="${id}" data-k="go">시작</button>`}<button class="btn" data-act="close" data-k="close">닫기</button></div>`);
 }
+// 판 앞 창: 그 판의 카드를 먼저 보고, 따라 풀기와 혼자 풀기 가운데 고른다
+function front(id, A, sv, fresh) {
+  const c = db.clear[id], did = c || db.learn[id], n = CORE.learnNew(id).steps;
+  const back = () => { if (G.mode !== 'title' && (!G.run || G.run.over || (G.L && G.L.over))) title(); };      // 끝난 판 위에서 열었으면 닫을 때 첫 화면으로
+  ov('intro', `<p class="over">${id}판${id === 1 ? ' · 연습판' : ''} · ${esc(A.n)}</p><h2>먼저 보는 카드</h2><p class="lead">이 판에서 새로 열리는 족보 ${fresh.length}개입니다. 지금 다 외우지 않아도 됩니다.</p>
+${fresh.map(h => insight(h)).join('')}
+<ul class="ways"><li><b>따라 풀기</b>목표 점수 · 내기 수 · 장터 없이 새 족보를 하나씩 내 봅니다(${n}번쯤). 족보마다 <em>도움 ${dots(CORE.LHELP)}</em> 이 맞힐 때마다 옅어집니다: 이름과 도해를 보여 줌 → 도해를 보며 고름 → 지름길 한 줄만 → 도움 없이. 틀리면 한 칸 돌아옵니다. 맞힌 족보는 곧바로 한 번 더, 그다음에는 다른 족보를 사이에 두고 다시 나옵니다. 별은 없습니다.</li>
+<li><b>혼자 풀기</b>심사 셋 · 목표 ${A.goal.join(' → ')} · 으뜸 심사: <em>${esc(BOSS[A.boss].n)}</em> (${esc(BOSS[A.boss].text)})${A.shop0 ? ' · 처음에 장터가 열립니다' : ''}. 별 셋: 깨기 · 이름을 틀리지 않고 이름 보기를 안 쓰기 · 내기 ${A.stars3}번 안에 깨기.${c ? ` 지난 기록 ${starsOf(c.stars)}` : ''}</li></ul>
+<div class="row end"><button class="${did || sv ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button>${sv ? `<button class="big" data-act="resume" data-k="resume">이어 하기</button><button class="btn" data-act="go" data-id="${id}" data-k="go">혼자 풀기 · 처음부터</button>` : `<button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button>`}<button class="btn" data-act="close" data-k="close">닫기</button></div>`, back);
+}
 
 // ---------- 판 ----------
-function start(id) {
-  $('ov').hidden = true; G.ovId = ''; db.save = null; G.peek = false; G.sel = []; G.call = null; G.busy = false; G.last = null;
+function start(id, learn) {
+  $('ov').hidden = true; G.ovId = ''; G.peek = false; G.sel = []; G.call = null; G.busy = false; G.last = null; G.L = null; document.body.dataset.learn = '';
+  if (learn) return learnStart(id);
+  db.save = null;
   G.run = CORE.newRun(id, Math.floor(Math.random() * 2 ** 31) + 1);
   G.guide = id === 1 && !db.guided ? 1 : 0;
   if (G.guide) rig([3, 1]);
   ST.begin('jokbo', { mode: '판', name: ANTES[id - 1].n, n: id });
   showGame();
 }
-function resume() { const s = db.save; if (!s) return; $('ov').hidden = true; G.ovId = ''; G.run = s; G.peek = false; G.sel = []; G.call = null; G.guide = 0; G.last = null; ST.begin('jokbo', { mode: '이어 하기', name: ANTES[s.ante - 1].n, n: s.ante }); showGame(); }
+function resume() { const s = db.save; if (!s) return; $('ov').hidden = true; G.ovId = ''; G.L = null; document.body.dataset.learn = ''; G.run = s; G.peek = false; G.sel = []; G.call = null; G.guide = 0; G.last = null; ST.begin('jokbo', { mode: '이어 하기', name: ANTES[s.ante - 1].n, n: s.ante }); showGame(); }
 // 연습판 첫 손: 눈금 3 과 1 이 꼭 들어 있게(첫 내기를 말로 따라 한다)
 function rig(ns) { const B = G.run.B; ns.forEach(n => { if (B.hand.some(c => c.n === n)) return; const i = B.draw.findIndex(c => c.n === n); if (i < 0) return; const out = B.hand.findIndex(c => !ns.includes(c.n)); B.draw.push(B.hand[out]); B.hand[out] = B.draw.splice(i, 1)[0]; }); }
-function keep() { db.save = G.run && !G.run.over ? G.run : null; save(); }
+function keep() { if (G.L) return; db.save = G.run && !G.run.over ? G.run : null; save(); }      // 따라 풀기는 이어 하지 않는다(하던 실전 판은 그대로 둔다)
 function showGame() { $('scrTitle').hidden = true; $('scrGame').hidden = false; if (G.run.phase === 'shop') shop(); else if (G.run.phase === 'won') won(); else toPlay(); }
 function toPlay() {
   G.mode = 'play'; G.sel = []; G.busy = false; document.body.dataset.mode = 'play'; $('main').hidden = false; $('shop').hidden = true; $('call').hidden = true; G.call = null;
@@ -113,16 +128,21 @@ function toPlay() {
   if (G.guide === 1) coach();
 }
 function hud() {
-  const r = G.run, B = r.B, A = ANTES[r.ante - 1];
-  $('where').innerHTML = `<b>${r.ante}판</b> <span class="an">${esc(A.n)} · </span>${BLINDS[r.blind]}`;
-  const m = $('goal'); if (B) { m.hidden = false; m.setAttribute('aria-valuemax', B.goal); m.setAttribute('aria-valuenow', B.score); m.querySelector('b').style.width = Math.min(100, 100 * B.score / B.goal) + '%'; m.querySelector('span').textContent = `점수 ${B.score} / 목표 ${B.goal}`; m.classList.toggle('full', B.score >= B.goal); } else m.hidden = true;
+  const r = G.run, B = r.B, A = ANTES[r.ante - 1], L = G.L;
+  $('where').innerHTML = `<b>${r.ante}판</b> <span class="an">${esc(A.n)} · </span>${L ? '따라 풀기' : BLINDS[r.blind]}`;
+  const m = $('goal'); m.setAttribute('aria-label', L ? '따라 풀기 걸음' : '점수');
+  if (L) { const d = CORE.learnDone(L); m.hidden = false; m.setAttribute('aria-valuemax', L.steps); m.setAttribute('aria-valuenow', d); m.querySelector('b').style.width = Math.min(100, 100 * d / L.steps) + '%'; m.querySelector('span').textContent = `익힌 족보 ${L.ids.filter(id => L.it[id].done).length} / ${L.ids.length}`; m.classList.toggle('full', d >= L.steps); }
+  else if (B) { m.hidden = false; m.setAttribute('aria-valuemax', B.goal); m.setAttribute('aria-valuenow', B.score); m.querySelector('b').style.width = Math.min(100, 100 * B.score / B.goal) + '%'; m.querySelector('span').textContent = `점수 ${B.score} / 목표 ${B.goal}`; m.classList.toggle('full', B.score >= B.goal); } else m.hidden = true;
   $('hands').innerHTML = B ? `내기 <b>${B.hands}</b>` : ''; $('discs').innerHTML = B ? `버리기 <b>${B.discards}</b>` : ''; $('hands').hidden = $('discs').hidden = !B;
-  $('money').innerHTML = `돈 <b>${r.money}</b>`;
+  if (L) { $('hands').hidden = true; $('discs').hidden = !(B && B.discards); }      // 따라 풀기: 내기 수 · 돈이 없고, 버리기는 해 보는 차례에만
+  $('money').innerHTML = `돈 <b>${r.money}</b>`; $('money').hidden = !!L;
 }
 function table() {
   const r = G.run, B = r.B, fresh = new Set(r.B ? Object.keys(r.B.used) : []), ids = opened().sort((a, b) => (HANDS[b].ante === r.ante) - (HANDS[a].ante === r.ante));      // 이 판에서 새로 열린 족보를 맨 위에
-  $('table').innerHTML = ids.map(id => { const h = HANDS[id], b = CORE.baseOf(r, id), lv = CORE.level(r, id), show = nameShown(id); return `<li class="tr k-${h.kind}${h.ante === r.ante && r.ante > 1 ? ' new' : ''}${missed(id) ? ' hot' : ''}${CORE.mastered(db.mem, id) ? ' got' : ''}${B && B.boss === 'once' && fresh.has(id) ? ' usedUp' : ''}" data-id="${id}"><span class="rt">${esc(ratioText(id))}</span><span class="nm">${show ? fmt(h.n) : '?'}</span><span class="cm">${b.chips} × ${b.mult}${lv ? ` <em>+${lv}</em>` : ''}</span></li>`; }).join('');
-  const pk = document.querySelector('[data-act="peek"]'); pk.textContent = G.peek ? '이름 가리기' : '이름 보기'; pk.hidden = r.ante === 1 || masked(); pk.classList.toggle('on', G.peek);
+  $('table').innerHTML = ids.map(id => { const h = HANDS[id], b = CORE.baseOf(r, id), lv = CORE.level(r, id), show = nameShown(id), x = G.L && G.L.it[id];      // x = 따라 풀기에서 이 판의 새 족보
+    const cm = x ? `<i class="ld">${x.done ? '익힘' : x.named ? '이름 ✓' : x.n ? dots(x.help) : '새것'}</i>` : `${b.chips} × ${b.mult}${lv ? ` <em>+${lv}</em>` : ''}`;
+    return `<li class="tr k-${h.kind}${h.ante === r.ante && r.ante > 1 ? ' new' : ''}${!G.L && missed(id) ? ' hot' : ''}${(G.L ? x && x.done : CORE.mastered(db.mem, id)) ? ' got' : ''}${x && G.L.cur === id ? ' cur' : ''}${B && B.boss === 'once' && fresh.has(id) ? ' usedUp' : ''}" data-id="${id}"><span class="rt">${esc(ratioText(id))}</span><span class="nm">${show ? fmt(h.n) : '?'}</span><span class="cm">${cm}</span></li>`; }).join('');
+  const pk = document.querySelector('[data-act="peek"]'); pk.textContent = G.peek ? '이름 가리기' : '이름 보기'; pk.hidden = r.ante === 1 || masked() || !!G.L; pk.classList.toggle('on', G.peek);
 }
 function helpers() {
   const r = G.run;
@@ -156,7 +176,7 @@ function preview() {
     el.innerHTML = `<div class="pv none"><div class="pvL"><p class="ratio">${esc(cards.map(c => c.n).join(' : '))}</p><p class="name">족보 없음 <em>${why}</em></p><p class="calc">가장 큰 카드 하나만 셉니다 · <b>${s.total}</b></p></div></div>`;
     return;
   }
-  el.innerHTML = pvHTML(id, cards, j, s, { first: !(db.mem[CORE.lineKey(id, 0)] || {}).seen && !masked() });
+  el.innerHTML = pvHTML(id, cards, j, s, { first: G.L ? !!(G.L.it[id] && !G.L.it[id].n) : !(db.mem[CORE.lineKey(id, 0)] || {}).seen && !masked() });
 }
 function pvHTML(id, cards, j, s, o) {
   const h = HANDS[id], show = o.reveal || nameShown(id, true), x = j.x;
@@ -174,12 +194,13 @@ function toggle(u) {
   const i = G.sel.indexOf(u);
   if (i >= 0) { G.sel.splice(i, 1); snd('tick', { g: .12, f: JU.note(4) }); feel('tick'); }
   else { if (G.sel.length >= RULE.pick) { snd('clack', { g: .3 }); feel('deny'); toast(`한 번에 ${RULE.pick}장까지 냅니다`, 'bad', 1400); return; } G.sel.push(u); snd('tick', { g: .16, f: JU.note(8) }); feel('tap'); }
-  G.last = null; hand(); preview(); PD.sync(); if (G.guide) coach();
+  G.last = null; hand(); preview(); PD.sync(); if (G.guide) coach(); if (G.L) lcoach();
 }
-function unsel() { G.sel = []; G.last = null; hand(); preview(); PD.sync(); if (G.guide) coach(); }
+function unsel() { G.sel = []; G.last = null; hand(); preview(); PD.sync(); if (G.guide) coach(); if (G.L) lcoach(); }
 async function playSel() {
   const r = G.run, B = r.B; if (!B || G.busy || G.call || !G.sel.length || B.state !== 'play' || !$('ov').hidden) return;
   const cards = cardsOf(G.sel), j = CORE.judge(cards, r.ante); let call = '';
+  if (G.L) return learnPlay(j, cards);
   if (j.id !== 'none') {
     const c = CORE.callFor(j.id, db.mem, { mask: masked() });
     if (c.kind === 'first') { CORE.seeFirst(db.mem, j.id); save(); call = 'first'; }
@@ -190,20 +211,20 @@ async function playSel() {
   await doPlay(call, j, cards);
 }
 // 이름 부르기: 보기 셋 중 하나. 맞히면 덤(× RULE.bonus = 2), 틀리면 지름길 · 비교표를 보고 넘어간다
-function ask(j, i, cards) {
+function ask(j, i, cards, aid) {      // aid = 따라 풀기의 도움({ k 꼴 · lv 세기 · t 머리글 · html })
   const id = j.id, h = HANDS[id], line = h.lines[i], opts = CORE.options(G.run, id, i);
-  G.call = { id, i, opts, line };
-  const el = $('call');
-  el.innerHTML = `<div class="callIn"><p class="over">${i ? '이 족보의 한 줄' : '이름 부르기'} · 맞히면 배수 × ${RULE.bonus}</p><p class="q"><span class="ratio">${esc(j.r.join(' : '))}</span>${fmt(line.q)}</p><div class="opts">${opts.map((o, k) => `<button class="opt" data-act="ans" data-i="${k}" data-k="ans${k}"><kbd>${k + 1}</kbd>${fmt(o)}</button>`).join('')}</div><div class="res"></div></div>`;
-  el.hidden = false; JU.enter(el, { y: 12 }); snd('bell', { g: .15 }); hand(); PD.sync();
+  G.call = { id, i, opts, line, aid: aid || null };
+  const el = $('call'), head = aid ? `${i ? '이 족보의 다른 줄' : '이름 부르기'} · ${aid.t}` : `${i ? '이 족보의 한 줄' : '이름 부르기'} · 맞히면 배수 × ${RULE.bonus}`;
+  el.innerHTML = `<div class="callIn${aid ? ' aided a' + aid.k : ''}"><p class="over">${head}</p><p class="q"><span class="ratio">${esc(j.r.join(' : '))}</span>${fmt(line.q)}</p>${aid && aid.html ? `<div class="aid ${aid.k}">${aid.html}</div>` : ''}<div class="opts">${opts.map((o, k) => `<button class="opt" data-act="ans" data-i="${k}" data-k="ans${k}"><kbd>${k + 1}</kbd>${fmt(o)}</button>`).join('')}</div><div class="res"></div></div>`;
+  el.hidden = false; $('main').scrollTop = 0; JU.enter(el, { y: 12 }); snd('bell', { g: .15 }); hand(); PD.sync();      // 좁은 화면에서 아래로 굴려 두었어도 물음이 보이게
   return new Promise(res => { G.call.res = res; });
 }
 async function answer(k) {
   const C = G.call; if (!C || C.done) return; C.done = true;
   const right = C.opts[k] === C.line.a, key = 'jb:' + CORE.lineKey(C.id, C.i), text = `${ratioText(C.id)} · ${C.line.q} → ${C.line.a}`;
-  CORE.answer(db.mem, C.id, C.i, right); save();
-  const firstRight = right && !db.dex[C.id];
-  ST.ask({ right: right ? [[key, text]] : [], wrong: right ? [] : [[key, text]], hint: G.peek, q: `${ratioText(C.id)} · ${C.line.q}`, a: C.opts[k] });
+  if (!G.L) { CORE.answer(db.mem, C.id, C.i, right); save(); }      // 따라 풀기는 익힘 기록을 건드리지 않는다
+  const firstRight = right && !db.dex[C.id] && !G.L;
+  ST.ask({ right: right ? [[key, text]] : [], wrong: right ? [] : [[key, text]], hint: G.peek || !!(C.aid && C.aid.lv), q: `${ratioText(C.id)} · ${C.line.q}`, a: C.opts[k] });
   const el = $('call'), btn = el.querySelectorAll('.opt');
   btn.forEach((b, i) => { b.disabled = true; if (C.opts[i] === C.line.a) b.classList.add('right'); else if (i === k) b.classList.add('wrong'); });
   if (right) {
@@ -213,7 +234,7 @@ async function answer(k) {
     await wait(900); finishCall('ok');
   } else {
     C.wrong = true; ST.show([[key, text]]); snd('thud', { g: .5 }); feel('wrong'); JU.shake(el, { n: 4, d: 6 });
-    el.innerHTML = `<div class="callIn res"><p class="bad"><b>✗</b> <span class="ratio">${esc(ratioText(C.id))}</span> 「${fmt(C.line.a)}」 <s>${fmt(C.opts[k])}</s> — ${fmt(C.line.why)}</p><p class="short"><span>지름길</span>${fmt(HANDS[C.id].card.short)}</p><table class="mini"><tbody>${HANDS[C.id].card.rows.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="row go"><span class="fine">이 족보는 곧 다시 옵니다 · 덤 없이 점수를 냅니다</span><button class="big" data-act="callGo" data-k="callGo">계속</button></div></div>`;
+    el.innerHTML = `<div class="callIn res"><p class="bad"><b>✗</b> <span class="ratio">${esc(ratioText(C.id))}</span> 「${fmt(C.line.a)}」 <s>${fmt(C.opts[k])}</s> — ${fmt(C.line.why)}</p><p class="short"><span>지름길</span>${fmt(HANDS[C.id].card.short)}</p><table class="mini"><tbody>${HANDS[C.id].card.rows.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="row go"><span class="fine">${G.L ? (C.i ? '이 줄은 곧바로 다시 나옵니다' : '이 족보는 곧바로 다시 나옵니다 · 도움이 한 칸 돌아옵니다') : '이 족보는 곧 다시 옵니다 · 덤 없이 점수를 냅니다'}</span><button class="big" data-act="callGo" data-k="callGo">계속</button></div></div>`;
     PD.sync();
   }
 }
@@ -247,6 +268,7 @@ async function doPlay(call, j, cards) {
   await wait(350);
   if (G.run !== r) return;
   if (G.newCard) { const nc = G.newCard; G.newCard = null; await new Promise(done => ov('newcard', `<p class="over">핵심직관 카드가 도감에 모였습니다</p>${insight(nc)}<div class="row end"><button class="big" data-act="close" data-k="close">계속</button></div>`, done)); }
+  if (G.L) return learnAfter(call);
   if (B.state === 'won') return won();
   if (B.state === 'lost') return lost();
   render(); deal();
@@ -257,9 +279,93 @@ async function doPlay(call, j, cards) {
 let hadBest = null;      // 내기 직전 손패의 가장 좋은 족보(귀띔용)
 function discardSel() {
   const r = G.run, B = r.B; if (!B || G.busy || G.call || !G.sel.length || !B.discards) return;
+  if (G.L && G.sel.some(u => G.L.deal.want.includes(u))) { snd('clack', { g: .3 }); feel('deny'); toast('그 카드는 이번 족보에 씁니다 · 화살표가 붙은 카드를 버리세요', 'bad', 1800); return; }
   const res = CORE.discard(r, G.sel.slice()); if (!res.ok) return;
   snd('whoosh', { g: .25 }); feel('page'); G.sel = []; G.last = null; render(); deal(); keep();
+  if (G.L) { if (B.hand.some(c => c.u === G.L.deal.held)) G.L.deal.held = 0; return lcoach(); }      // 남겨 둔 한 장이 왔다
   if (G.guide === 3) { G.guide = 0; db.guided = true; save(); say(''); coach(); }
+}
+
+// ---------- 따라 풀기 ----------
+// 목표 점수 · 내기 수 · 장터 없이 그 판의 새 족보를 하나씩 익힌다. 차례마다 손패에 이번 족보를 이루는 카드가 꼭 있고, 그것을 찾아 내면 이름(익힌 뒤에는 그 족보의 다른 줄)을 묻는다.
+// 도움은 족보마다 따로 옅어진다(CORE.learnMark): 3 이름 · 도해를 보여 줌 → 2 도해를 보며 → 1 지름길 한 줄만 → 0 도움 없이. 틀리면 한 칸 돌아온다. 익힘 기록(db.mem)은 건드리지 않는다
+const dots = n => '●'.repeat(n) + '○'.repeat(CORE.LHELP - n);
+const cardLab = c => c.n + (c.g ? ' ' + c.g : c.s ? ' ' + c.s + (c.p ? '●' : '○') : '');
+function learnStart(id) {
+  G.run = CORE.newRun(id, Math.floor(Math.random() * 2 ** 31) + 1); if (G.run.phase === 'shop') CORE.leave(G.run);      // 장터 없이 곧바로 손패
+  G.L = CORE.learnNew(id); G.guide = 0; document.body.dataset.learn = '1';
+  ST.begin('jokbo', { mode: '따라 풀기', name: ANTES[id - 1].n, n: id });
+  $('scrTitle').hidden = true; $('scrGame').hidden = false; lturn();
+}
+// 다음 차례: 족보를 고르고 손패를 새로 돌린다
+function lturn() {
+  const L = G.L, x = CORE.learnNext(L); if (!x) return learnEnd();
+  if (x.id === L.last && (x.named || x.help < 2)) G.last = null;      // 같은 족보가 이어 나오면 앞 차례의 이름이 미리 보기에 남지 않게(보여 준 바로 다음은 그대로 둔다)
+  L.deal = CORE.learnDeal(G.run, x.id, x.n, L.toss); L.aim = 0;
+  G.mode = 'play'; G.sel = []; G.busy = false; G.call = null; document.body.dataset.mode = 'play'; $('main').hidden = false; $('shop').hidden = true; $('call').hidden = true;
+  render(); deal(); music(); lcoach();
+}
+// 할 일 한 줄과 화살표. miss = 방금 이번 족보가 아닌 것을 냈을 때의 말
+function lcoach(miss) {
+  document.querySelectorAll('.coach').forEach(e => e.classList.remove('coach'));
+  const L = G.L, B = G.run && G.run.B; if (!L || !B || L.over || G.busy || G.call) return;
+  const x = L.it[L.cur], D = L.deal, h = HANDS[x.id], rt = `<b>${esc(ratioText(x.id))}</b>`, nums = `<b>${esc(D.cards.map(cardLab).join(' · '))}</b>`;
+  const mark = us => us.forEach(u => { if (!G.sel.includes(u)) { const e = document.querySelector(`.card[data-u="${u}"]`); if (e) e.classList.add('coach'); } }), only = us => G.sel.length === us.length && us.every(u => G.sel.includes(u));
+  const btn = a => document.querySelector(`#acts [data-act="${a}"]`).classList.add('coach');
+  if (D.held) {      // 버리기를 해 보는 차례: 한 벌 중 한 장이 손에 없다
+    if (only(D.out)) { btn('discard'); return say('두 장을 골랐습니다. <b>버리기</b>를 누르면 버린 만큼 새 카드가 옵니다.', 'coachT'); }
+    mark(D.out); return say(`<b>새 족보</b> ${rt} — 그런데 손에 눈금 <b>${esc(cardLab(D.cards.find(c => c.u === D.held)))}</b> 카드가 없습니다. 화살표가 붙은 <b>안 쓸 카드 두 장</b>을 누른 뒤 <b>버리기</b>를 누르세요.`, 'coachT');
+  }
+  const made = !!G.sel.length && CORE.judge(cardsOf(G.sel), G.run.ante).id === x.id, show = x.help >= CORE.LHELP, pre = miss ? miss + ' ' : '';
+  if (show || L.aim) {
+    if (made) { btn('play'); return say(show ? `미리 보기에 이름 <b>${fmt(h.n)}</b> · 교배 도해가 떴습니다. <span class="sc">지름길</span>${fmt(h.card.short)} — <b>내기</b>를 누르세요.` : `고른 카드가 ${rt} 입니다. <b>내기</b>를 누르세요.`, 'coachT'); }
+    mark(D.want);
+    if (show) return say(`${pre}<b>${x.n ? '다시 보기' : '새 족보'}</b> ${rt} — 화살표가 붙은 눈금 ${nums} 카드를 누르세요.`, 'coachT');
+    return say(`${pre}이번에 낼 족보는 ${rt} 입니다. 눈금 ${nums} 카드에 화살표를 붙였습니다.`, 'coachT');
+  }
+  const lead = `<span class="ld">도움 ${dots(x.help)}</span> 이번 족보 ${rt} —`;
+  if (x.named) return say(`이번 족보 ${rt} — 한 번 더 냅니다. 내면 이 족보의 <b>다른 줄</b>을 카드를 펴 놓고 풉니다 (${x.line} / ${h.lines.length - 1}).`, 'coachT');
+  if (x.help === 2) return say(`${lead} 곧바로 한 번 더 냅니다. 눈금 ${nums} 카드를 골라 <b>내기</b>. 이번에는 <b>교배 도해를 보면서</b> 이름을 고릅니다.`, 'coachT');
+  if (x.help === 1) return say(`${lead} 이 족보가 되는 카드를 찾아 내세요. 이번에는 <b>지름길 한 줄만</b> 보고 이름을 고릅니다.`, 'coachT');
+  say(`${lead} 이 족보가 되는 카드를 찾아 내세요. 이번에는 <b>도움 없이</b> 이름을 고릅니다. 실전과 같습니다.`, 'coachT');
+}
+// 물음에 붙는 도움: 이름은 도해(2) → 지름길 한 줄(1) → 없음(0) · 다른 줄은 그 족보의 카드를 펴 놓고
+function aidOf(x, cards, j) {
+  const h = HANDS[x.id], short = `<p class="short"><span>지름길</span>${fmt(h.card.short)}</p>`;
+  if (x.named) return { k: 'c', lv: 2, t: '카드를 펴 놓고', html: `${short}<table class="mini"><tbody>${h.card.rows.map(r => `<tr>${r.map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>` };
+  if (x.help === 2) return { k: 'd', lv: 2, t: `도움 ${dots(2)} 교배 도해를 보면서`, html: `<div class="dia2">${ART.diagram(x.id, cards, j)}</div><ul class="cls">${h.cls.map((c, i) => `<li>${ART.swatch(x.id, i)}<span>${fmt(c)}</span><b>${j.r[i]}</b></li>`).join('')}${h.dead ? `<li class="dead"><span>${fmt(h.dead)}</span><b>0</b></li>` : ''}</ul>` };
+  if (x.help === 1) return { k: 's', lv: 1, t: `도움 ${dots(1)} 지름길 한 줄만`, html: short };
+  return { k: 'n', lv: 0, t: `도움 ${dots(0)} 없이 · 실전과 같습니다`, html: '' };
+}
+async function learnPlay(j, cards) {
+  const L = G.L, x = L.it[L.cur], r = G.run;
+  if (j.id !== x.id) {      // 이번 족보가 아니다: 차례는 그대로 두고 낼 카드에 화살표를 붙인다
+    L.aim = 1; L.tally.aim++; snd('clack', { g: .3 }); feel('deny');
+    return lcoach(j.id === 'none' ? '고른 카드는 족보가 아닙니다.' : `고른 카드는 <b>${esc(ratioText(j.id))}</b> 입니다.`);
+  }
+  document.querySelectorAll('.coach').forEach(e => e.classList.remove('coach'));
+  const call = x.help >= CORE.LHELP ? 'first' : await ask(j, x.line, cards, aidOf(x, cards, j));
+  if (!G.run || G.run !== r) return;
+  await doPlay(call, j, cards);
+}
+// 낸 뒤: 도움을 옅게 하거나 되돌리고(CORE.learnMark) 다음 차례로
+function learnAfter(call) {
+  const L = G.L, x = L.it[L.cur], h = HANDS[x.id], named = x.named, line = x.line, rt = `<b>${esc(ratioText(x.id))}</b>`;
+  CORE.learnMark(L, call === 'first' ? null : call === 'ok');
+  const passed = named ? x.done || x.line !== line : x.named;      // 이 줄(이름)을 넘겼는가
+  L.note = call === 'first' ? '' : call !== 'ok' ? (passed ? `${rt} ${named ? '이 줄은' : '이름은'} 실전에서 다시 봅니다` : named ? `${rt} 이 줄은 곧바로 다시 나옵니다` : `${rt} 도움이 ${dots(x.help)} 로 돌아옵니다 · 곧바로 다시`) : x.done ? `${rt} 익힘 ✓` : named ? `${rt} 다른 줄 ${line} / ${h.lines.length - 1} ✓` : x.named ? `${rt} 이름을 도움 없이 맞혔습니다 · 다음부터는 이 족보의 다른 줄` : `${rt} 도움이 ${dots(x.help)} 로 옅어집니다 · 조금 뒤에 다시`;
+  if (L.note) toast(L.note, call === 'ok' ? 'good' : 'bad', 2600);
+  lturn();
+}
+function learnEnd() {
+  const L = G.L, id = L.ante, A = ANTES[id - 1], nxt = ANTES[id], t = L.tally, clean = L.ids.filter(h => !L.it[h].wrong).length, weak = L.ids.filter(h => L.it[h].weak);
+  ST.end('clear', { points: 0 }); db.learn[id] = 1; L.ids.forEach(h => { db.dex[h] = true; }); if (id === 1) db.guided = true;      // 1판의 따라 풀기가 고르기 · 내기 · 버리기를 다 해 봤으니 실전의 길잡이는 다시 안 나온다
+  save(); snd('run', { notes: [5, 7, 9, 12], g: .2 }); feel('good');
+  ov('end', `<p class="over">${id}판 · ${esc(A.n)}</p><h2>따라 풀기 끝</h2>
+<p class="lead">낸 횟수 ${t.turns} · 물음 ${t.ask} · 맞힘 ${t.right} · 틀림 ${t.wrong} · 한 번도 안 틀린 족보 ${clean} / ${L.ids.length}</p>
+${weak.length ? `<p class="fine weak">아직 도움이 필요한 족보: ${weak.map(h => `<b class="tagR">${esc(ratioText(h))}</b>`).join(' ')} — 실전에서 다시 나옵니다.</p>` : ''}<p class="fine">이제 목표 점수 · 내기 넷 · 버리기 셋 · 장터가 있는 실전입니다. 실전은 족보마다 이름을 처음 한 번 보여 주고 그다음부터 묻습니다. 막히면 언제든 다시 따라 풀 수 있습니다.</p>
+<h3>이 판의 핵심직관 카드</h3>${L.ids.map(h => insight(h)).join('')}
+<div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="solo">혼자 풀기</button>${nxt ? `<button class="btn" data-act="ante" data-id="${nxt.id}" data-k="nextS">${nxt.id}판 · ${esc(nxt.n)} ▶</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 
 // ---------- 연습판 길잡이 ----------
@@ -296,14 +402,14 @@ function clear(pay) {
 <p class="lead">내기 ${t.hands}번 · 이름 맞힘 ${t.right} · 틀림 ${t.wrong}${t.peek ? ' · 이름 보기 씀' : ''}</p>
 <ul class="starWhy"><li class="on">★ 깸</li><li class="${!t.wrong && !t.peek ? 'on' : ''}">★ 도움 없이(이름 틀림 0 · 이름 보기 0)</li><li class="${t.hands <= A.stars3 ? 'on' : ''}">★ 내기 ${A.stars3}번 안에</li></ul>
 <h3>이 판의 핵심직관 카드</h3>${ids.map(id => insight(id, { hot: missed(id) })).join('')}
-<div class="row end">${nxt ? `<button class="big" data-act="go" data-id="${nxt.id}" data-k="nexta">${nxt.id}판 · ${esc(nxt.n)}</button>` : ''}<button class="${nxt ? 'btn' : 'big'}" data-act="go" data-id="${r.ante}" data-k="again">다시 하기</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row end">${nxt ? `<button class="big" data-act="${OLD ? 'go' : 'ante'}" data-id="${nxt.id}" data-k="nexta">${nxt.id}판 · ${esc(nxt.n)}</button>` : ''}<button class="${nxt ? 'btn' : 'big'}" data-act="go" data-id="${r.ante}" data-k="again">다시 하기</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 function lost() {
   const r = G.run, B = r.B, A = ANTES[r.ante - 1];
   ST.end('loss', { points: 0 }); db.save = null; save(); snd('gong', { g: .4 }); feel('lose');
   const bad = Object.keys(HANDS).filter(id => id !== 'none' && HANDS[id].ante <= r.ante && missed(id)).slice(0, 3);
   ov('lost', `<p class="over">${r.ante}판 · ${BLINDS[r.blind]}</p><h2>심사에서 떨어졌습니다</h2><p class="lead">${B.score} / ${B.goal} · 큰 족보(드문 비)일수록 칩과 배수가 큽니다. 버리기로 노리는 비의 눈금을 모아 보세요.</p>${bad.length ? `<h3>요즘 틀린 족보</h3>${bad.map(id => insight(id, { hot: true })).join('')}` : ''}
-<div class="row end"><button class="big" data-act="go" data-id="${r.ante}" data-k="again">다시 하기</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row end"><button class="big" data-act="go" data-id="${r.ante}" data-k="again">다시 하기</button>${OLD ? '' : `<button class="btn" data-act="learn" data-id="${r.ante}" data-k="learn">따라 풀기</button>`}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 
 // ---------- 장터 ----------
@@ -334,6 +440,7 @@ function buy(i) {
 // ---------- 조작 ----------
 const ACT = {
   ante: b => intro(+b.dataset.id), go: b => { const id = +b.dataset.id; if (db.how) return start(id); db.how = true; save(); how(() => start(id)); },      // 처음에는 놀이법부터
+  learn: b => { const id = +b.dataset.id; if (db.how) return start(id, true); db.how = true; save(); how(() => start(id, true)); },
   resume, close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how: () => how(), dex: () => dex(), deck: () => deckView(false),
   card: b => toggle(+b.dataset.u), play: playSel, discard: discardSel, sort: () => { G.sort = G.sort === 'n' ? 'k' : 'n'; hand(); PD.sync(); },
   ans: b => answer(+b.dataset.i), callGo: () => finishCall('bad'),
@@ -347,7 +454,7 @@ const ACT = {
   dropAsk: b => { const k = b.dataset.h; ov('drop', `<h2>도우미 내보내기</h2><p class="lead"><b>${esc(HELPERS[k].n)}</b> — ${esc(HELPERS[k].text)}</p><p class="fine">자리를 비워 다른 도우미를 살 수 있습니다. 돈은 돌려받지 않습니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">그대로 두기</button><button class="btn" data-act="dropOk" data-h="${k}" data-k="dropOk">내보내기</button></div>`); },
   dropOk: b => { CORE.drop(G.run, b.dataset.h); $('ov').hidden = true; G.ovId = ''; shop(); },
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); music(); }, music: () => { db.music = !db.music; save(); toggles(); music(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
-  quit: () => { if (!G.run || G.run.over) { ST.end('quit'); return title(); } ov('quit', '<h2>판을 그만둘까요?</h2><p class="lead">여기까지 한 것은 저장되어, 첫 화면에서 이 판을 누르면 이어 할 수 있습니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">계속 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); },
+  quit: () => { if (!G.run || G.run.over || (G.L && G.L.over)) { ST.end('quit'); return title(); } ov('quit', (G.L ? '<h2>따라 풀기를 그만둘까요?</h2><p class="lead">따라 풀기는 이어 하지 않습니다. 다음에는 처음부터 다시 합니다.</p>' : '<h2>판을 그만둘까요?</h2><p class="lead">여기까지 한 것은 저장되어, 첫 화면에서 이 판을 누르면 이어 할 수 있습니다.</p>') + '<div class="row end"><button class="big" data-act="close" data-k="close">계속 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); },
   quitOk: () => { ST.end('quit'); $('ov').hidden = true; G.ovId = ''; if (G.call) { $('call').hidden = true; G.call = null; } title(); },
 };
 // 내기 직전에 손패의 가장 좋은 족보를 적어 둔다(족보 없이 냈을 때 귀띔)
@@ -370,7 +477,7 @@ document.addEventListener('pointerdown', () => document.body.classList.remove('k
 
 PD.init({
   root: rootEl,
-  ctx: () => !$('ov').hidden ? 'o' + G.ovId : G.mode === 'title' ? 't' : G.call ? 'c' + (G.call.done ? 1 : 0) : G.mode === 'shop' ? 's' + G.run.blind : 'p' + G.run.blind + '_' + (G.run.B ? G.run.B.hands + G.run.B.discards : 0),
+  ctx: () => !$('ov').hidden ? 'o' + G.ovId : G.mode === 'title' ? 't' : G.call ? 'c' + (G.call.done ? 1 : 0) : G.mode === 'shop' ? 's' + G.run.blind : G.L ? 'pL' + G.L.turn + '_' + (G.run.B ? G.run.B.discards : 0) : 'p' + G.run.blind + '_' + (G.run.B ? G.run.B.hands + G.run.B.discards : 0),
   pick: (ls, ctx) => ctx[0] === 'o' ? ls.find(e => e.classList.contains('big')) || ls[0] : ctx === 't' ? ls.find(e => e.classList.contains('next')) || ls.find(e => e.classList.contains('ante')) || ls[0] : ctx[0] === 'c' ? ls.find(e => e.classList.contains('big')) || ls.find(e => e.classList.contains('opt')) || ls[0] : ctx[0] === 's' ? ls.find(e => e.classList.contains('ware') && !e.disabled) || ls.find(e => e.dataset.act === 'leave') || ls[0] : ls.find(e => e.classList.contains('card')) || ls[0],
   zone: e => e.closest('#hud') ? 'hud' : e.closest('#side') ? 'side' : e.closest('#helpers') ? 'help' : e.closest('#hand') ? 'hand' : e.closest('#acts') ? 'acts' : e.closest('.mine') ? 'mine' : e.closest('.wares') ? 'wares' : e.closest('.shopActs') ? 'sacts' : e.closest('.foot') ? 'foot' : '',
   wrap: () => false, scroll: () => !$('ov').hidden ? $('ovBody') : null, swap: () => db.aBelow, note: padNote,
@@ -381,8 +488,8 @@ PD.init({
 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
-  title(); if (Q.has('go')) start(+Q.get('go') || 1);
+  title(); if (Q.has('go')) start(+Q.get('go') || 1, !OLD && Q.has('learn'));
 }
-window.JB = { G, db: () => db, start, title, toggle, play: () => { before(); return playSel(); }, discard: discardSel, answer, shop, test: { how, dex, deckView, won, lost, clear, intro, render }, CORE, DATA };
+window.JB = { G, db: () => db, start, title, toggle, play: () => { before(); return playSel(); }, discard: discardSel, answer, shop, test: { how, dex, deckView, won, lost, clear, intro, render, learnEnd, lturn }, CORE, DATA, OLD };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
