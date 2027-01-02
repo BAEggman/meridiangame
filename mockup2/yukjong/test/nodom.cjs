@@ -114,7 +114,7 @@ const run = async (search) => {
 (async () => {
   process.on('unhandledRejection', e => { errs.push(String(e && e.stack || e)); });
   // 1) 연습판을 화살표만 따라 끝까지
-  { const t = await run('?fast=1'), { $, $$, tap, YJ, tick } = t;
+  { const t = await run('?fast=1&lv=2'), { $, $$, tap, YJ, tick } = t;
     ok($$('#stages .stage').length === 5 && $$('#stages .stage:not(:disabled)').length === 1, '첫 화면: 판 다섯 · 첫 판만 열림');
     tap('[data-id="1"]'); ok(YJ.G.ovId === 'how', '처음에는 놀이법'); tap('[data-act="close"]'); ok(YJ.G.mode === 'game' && YJ.G.S.id === 1 && YJ.G.guide, '연습판이 열린다');
     ok($$('#crosses .cross').length === 2 && $('#opts .wait'), '교배 둘 · 교배 전에는 못 고른다');
@@ -134,7 +134,7 @@ const run = async (search) => {
   }
   // 2) 판 2 ~ 5: 틀린 답 하나 · 귀띔 · 도감 · 더 키우기 · 덤 문제
   for (const id of [2, 3, 4, 5]) {
-    const t = await run('?fast=1&all'), { $, $$, tap, key, YJ, tick } = t; YJ.db().how = true;
+    const t = await run('?fast=1&lv=2&all'), { $, $$, tap, key, YJ, tick } = t; YJ.db().how = true;
     tap(`[data-id="${id}"]`); ok(YJ.G.S && YJ.G.S.id === id && !YJ.G.guide, `${id}판이 열린다`);
     let first = true;
     while (!YJ.G.S.over) {
@@ -158,7 +158,7 @@ const run = async (search) => {
     if (id < 5) ok($('[data-act="stage"][data-k="nexts"]'), '다음 판 단추');
   }
   // 3) 그만두기 · 덤 없이 셈하는 판(3판 둘째) · 도감 잠금
-  { const t = await run('?fast=1'), { $, $$, tap, key, YJ } = t; YJ.db().how = true;
+  { const t = await run('?fast=1&lv=2'), { $, $$, tap, key, YJ } = t; YJ.db().how = true;
     tap('[data-act="bookAll"]'); ok($$('#ovBody .card.locked').length === 5, '처음 도감: 다섯 장 모두 잠김'); key('Escape');
     YJ.start(3); YJ.cross('test2'); tap('[data-act="quit"]'); ok(YJ.G.ovId === 'quit', '교배한 뒤 그만은 묻는다'); tap('[data-act="quitOk"]'); ok(YJ.G.mode === 'title', '그만두기');
     YJ.start(3); const S = YJ.G.S; YJ.cross('test2'); const a = YJ.CORE.ask(S.P[0]); await YJ.ans(a.ans); tap('[data-act="next"]'); ok(S.i === 1 && !$('#opts .wait') && $$('#opts .opt').length === 5, '3판 둘째: 교배 전에 셈해서 고른다(다섯)');
