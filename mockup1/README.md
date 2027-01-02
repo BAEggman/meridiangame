@@ -1,8 +1,8 @@
 # 명문 · 심포 · 삼초 시제품 셋
 
-https://baeggman.github.io/meridiangame/mockup/
+https://baeggman.github.io/meridiangame/mockup1/ (시제품 목록 https://baeggman.github.io/meridiangame/mockup/ 의 「글도깨비의 밤」과 「처음 시제품」이 여기를 연다)
 
-해 보고 키울 것을 고르려고 따로 둔 쪽이다. 맞고는 `../games/matgo/`, 환약 단지는 `../games/hwanyak/` 로 자랐고, 여기에는 처음 만든 시제품이 그대로 있다. 첫 화면(`cards/`)의 게임 목록과 플레이 통계에는 넣지 않았다. 이 폴더를 지워도 다른 게임은 그대로다.
+해 보고 키울 것을 고르려고 따로 둔 쪽이다. 맞고는 `../games/matgo/`, 환약 단지는 `../games/hwanyak/` 로 자랐고, 여기에는 처음 만든 시제품이 그대로 있다. 첫 화면(`cards/`)의 게임 목록과 플레이 통계에는 넣지 않았다. 2027-01-02까지 `mockup/` 에 있었고, 그 주소를 시제품 전체의 목록에 내주면서 폴더만 옮겼다(기록은 주소가 아니라 사이트에 남으므로 그대로 이어진다). 주소 끝에 `#b` 를 붙이면 글도깨비의 밤을 바로 연다.
 
 | 놀이 | 본뜬 놀이 | 파일 |
 | --- | --- | --- |
