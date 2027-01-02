@@ -1,8 +1,8 @@
 # 생물학 게임 시제품
 
-https://baeggman.github.io/meridiangame/mockup2/
+https://baeggman.github.io/meridiangame/mockup/ 의 「생물학」 여덟 칸 (이 폴더의 옛 주소 `mockup2/` 를 열면 그리로 보낸다)
 
-해 보고 키울 것을 고르려고 따로 둔 쪽이다. 첫 화면(`cards/`)의 게임 목록과 플레이 통계에는 넣지 않았다(`games/kit/stats.js` 의 `GAMES` 번호가 없어 통계는 남지 않는다). 이 폴더를 지워도 다른 게임은 그대로다. 명문 · 심포 · 삼초 시제품은 `../mockup/` 에 그대로 있다.
+해 보고 키울 것을 고르려고 따로 둔 쪽이다. 첫 화면(`cards/`)의 게임 목록과 플레이 통계에는 넣지 않았다(`games/kit/stats.js` 의 `GAMES` 번호가 없어 통계는 남지 않는다). 이 폴더를 지우려면 `../mockup/index.html` 의 여덟 칸도 함께 지운다.
 
 | 게임 | 단원 · 오답 묶음 | 본뜬 놀이 |
 | --- | --- | --- |
@@ -16,6 +16,6 @@ https://baeggman.github.io/meridiangame/mockup2/
 | `gambyeol/` 유전 감별기 | 유전 방식 · 지도 · 10 · 11 · 13 | Turing Machine |
 
 - 놀이의 얼개만 빌렸고 이름 · 그림 · 이야기 · 판은 새로 만들었다. 판 끝에 핵심직관 카드(지름길 한 줄 + 비교표). 앞의 둘은 한 수가 비교표 한 줄로 끝나는 가벼운 쪽, 뒤의 여섯은 추론형이다.
-- `index.html`(이 폴더): 여덟을 고르는 쪽. 게임을 이 화면 안에 띄우고, 게임이 되돌릴 것이 없을 때의 B · Esc 는 「게임 목록으로 돌아갈까요?」를 묻는다(A 나가기 · B 남기).
+- `index.html`(이 폴더): 여덟의 목록이 있던 자리. 지금은 `../mockup/` 로 보내기만 한다(뒤에 붙은 `#이름` 은 그대로 넘긴다). 게임 안의 「다른 게임」도 여기를 거쳐 간다.
 - 다시 묶기: 게임 폴더에서 `python3 -I build.py --site` → `index.html`. 소리 · 떨림 · 컨트롤러 · 통계 틀은 `../../games/kit` 의 것을 묶을 때 가져온다. `index.html` 은 손으로 고치지 않는다.
 - 검사: 게임 폴더에서 `node test/core.test.cjs`(규칙 · 숫자 검산) · `node test/ui.cjs`(브라우저: 판 끝까지 · 창 크기별 겹침 · 컨트롤러로 모든 단추에 닿기).

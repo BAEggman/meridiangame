@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081226">
+<title>시제품 모음</title>
+<!-- 시제품 게임을 한데 모은 목록. 게임을 더할 때는 아래 <main> 에 칸 하나(네 줄)와 img/ 에 그림 한 장을 더한다. 자세한 것은 README.md -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#081226;color:#fff1cc;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;word-break:keep-all;touch-action:manipulation;background:#0c1a33}
+body.playing{overflow:hidden}
+h1,h2{margin:0;font-family:"Nanum Myeongjo","AppleMyungjo","Batang","Noto Serif CJK KR","Songti SC",serif;letter-spacing:-.03em}
+a{color:inherit}
+
+/* 목록 */
+#list{display:flex;flex-direction:column;justify-content:safe center;min-height:100vh;min-height:100dvh;max-width:2300px;margin:auto;--g:14px;--name:17px;--say:14px;
+ padding:calc(18px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+#list header{display:flex;align-items:baseline;gap:16px;margin-bottom:14px}
+h1{font-size:32px;line-height:1.3;color:#ffe3a6}
+#hub{margin-left:auto;padding:7px 14px;border-radius:10px;background:#1a2b4b;color:#ffe3a6;font-size:var(--say);font-weight:650;text-decoration:none;white-space:nowrap}
+#hub:hover{background:#29406a}
+main{display:grid;gap:22px}
+h2{margin-bottom:9px;font-size:21px;line-height:1.4;color:var(--lit)}
+.sa{--dim:#472528;--mid:#86434b;--lit:#ffc1c5}
+.gy{--dim:#123447;--mid:#166287;--lit:#a5ddff}
+.mm{--dim:#432536;--mid:#7f4466;--lit:#fac1df}
+.bi{--dim:#25361a;--mid:#45662e;--lit:#c0e0ae}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:var(--g)}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:14px;overflow:hidden;background:var(--dim);text-decoration:none;scroll-margin:24px;padding-bottom:11px}
+.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin-bottom:9px;background:#0005}
+.card b,.card i,.card span{padding:0 12px;font-style:normal}
+.card b{font-size:var(--name);line-height:1.3;color:#fff3cf}
+.card i{font-size:var(--say);line-height:1.4;color:var(--lit)}
+.card span{margin-top:3px;font-size:var(--say);line-height:1.4;color:#fff1cccc}
+.card u{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:20px;background:#081226e0;color:#ffe3a6;font-size:12.5px;font-weight:700;text-decoration:none}
+.card:hover{background:var(--mid)}
+[data-pad]:focus{outline:0}
+[data-pad]:focus-visible,.padon [data-pad].padc{outline:3px solid #ffd98a;outline-offset:3px}
+.card:focus-visible,.padon .card.padc{background:var(--mid)}
+.note{font-size:var(--say);line-height:1.6;color:#c3cfdc}
+.note p{margin:0 0 9px}
+.note a{color:#ffe3a6;text-underline-offset:3px;border-radius:5px}
+.keys{display:flex;flex-wrap:wrap;gap:7px 16px}
+.keys kbd{display:inline-block;margin-right:7px;padding:2px 8px;border-radius:7px;background:#1a2b4b;color:#fff3cf;font:700 .93em/1.4 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.padon .keys .key,body:not(.padon) .keys .pad{display:none}
+@media(hover:none){.keys .key,body:not(.padon) #way{display:none}}
+
+@media(min-width:900px){.row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 넓은 창: 왼쪽 셋 · 오른쪽 넷, 일곱 칸을 나란히 두고 창이 낮으면 그림의 키를 줄여 한 화면에 다 보인다 */
+@media(min-width:1260px){
+ #list{--g:clamp(10px,.9vw,18px);--b:clamp(20px,2vw,44px);--v:clamp(8px,2.2vh,26px);--name:clamp(15.5px,1.13vw,21px);--say:clamp(12.5px,.9vw,16.5px);--h1:clamp(26px,2.1vw,40px);--h2:clamp(18px,1.4vw,26px);padding:14px max(22px,2vw) 20px}
+ h1{font-size:var(--h1)}h2{font-size:var(--h2)}
+ main{grid-template:"sa gy" auto "mm bi" auto "no bi" 1fr/calc((100% - var(--b) - 5*var(--g))*3/7 + 2*var(--g)) minmax(0,1fr);gap:var(--v) var(--b)}
+ .sa{grid-area:sa}.gy{grid-area:gy}.mm{grid-area:mm}.bi{grid-area:bi}.note{grid-area:no;align-self:end}.note p{margin-bottom:6px}
+ .sa .row,.mm .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .card img{max-height:max(74px,calc((100dvh - 3.9*var(--name) - 12.6*var(--say) - 1.3*var(--h1) - 2.8*var(--h2) - var(--v) - var(--g) - 146px)/3))}
+}
+/* 휴대폰: 그림은 왼쪽, 글은 오른쪽 */
+@media(max-width:600px){
+ #list{--g:10px;--name:17px;--say:14px;padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+ h1{font-size:27px}
+ .row{grid-template-columns:minmax(0,1fr)}
+ .card{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;align-items:start;padding:0;min-height:88px}
+ .card img{grid-row:1/-1;height:100%;aspect-ratio:auto;min-height:88px;margin:0}
+ .card b{grid-area:2/2}.card i{grid-area:3/2}.card span{grid-area:4/2;margin:0}
+ .card u{right:auto;left:6px;top:6px;font-size:11.5px;padding:2px 7px}
+}
+
+/* 게임을 여는 자리. 위쪽 줄은 한의학 게임 첫 화면의 것과 같다 */
+#play{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-rows:auto minmax(0,1fr);background:#060d1d}
+#bar{min-height:clamp(34px,4.6vh,44px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:linear-gradient(90deg,#0f2439,#101e33,#0f2439);border-bottom:1px solid #34516c;font-size:clamp(13px,1.65vh,17px);font-weight:650}
+#bar button{font:inherit;cursor:pointer}
+#back{display:flex;align-items:center;justify-self:start;gap:8px;height:100%;padding:0 18px;border:0;border-right:1px solid #355670;background:#193249;color:#ffe1a2;font-weight:750!important;white-space:nowrap}
+#back:hover,#back:focus-visible{background:#29516f;color:#fff}
+#back svg{width:14px;height:14px;fill:currentColor}
+#name{color:#ffe4ac;white-space:nowrap}
+#side{justify-self:end;padding-right:17px;font-size:.9em;color:#adc8d9;white-space:nowrap}
+#dual{margin-left:12px;padding:4px 10px;border:1px solid #4d6c84;border-radius:8px;background:#13283c;color:#a9c3d4;font-size:.95em!important}
+#dual.ask{border-color:#d9a94e;background:#3d2f12;color:#ffe1a2}
+#dock{position:relative;display:grid;place-items:center}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#060d1d;outline:0}
+@media(max-width:620px){#back{padding:0 10px}#side{padding-right:8px}#way{display:none}}
+
+/* 하던 판을 그만둘지 묻는 창 */
+#ask{margin:auto;width:min(430px,92vw);padding:25px 26px 24px;text-align:center;color:#e8eff4;background:radial-gradient(ellipse at 6% -12%,#23495988,transparent 60%),#0e1b30;border:1px solid #ae9567;border-radius:19px;box-shadow:0 17px 90px #01050bd9}
+#ask::backdrop{background:#030917b3}
+#ask h2{margin:0 0 20px;font-size:21px;line-height:1.45;color:#ffe9bc}
+#ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ask button{min-height:46px;padding:8px;border:1px solid #7393b057;border-radius:11px;background:#20364b;color:inherit;font:700 16px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;outline:0;cursor:pointer}
+#ask button:hover{border-color:#e8c892}
+#ask button:focus{background:#f5d392;border-color:#f5dda5;color:#202431}
+#ask kbd{margin-left:9px;padding:1px 6px;border:1px solid;border-radius:9px;font:600 12px sans-serif;opacity:.75}
+body:not(.padon) #ask kbd{display:none}
+</style>
+</head>
+<body>
+<div id="list">
+<header><h1>시제품 모음</h1><a id="hub" data-pad href="../cards/">한의학 게임 첫 화면</a></header>
+<main>
+<section class="sa"><h2>사암 · 오수혈</h2><div class="row">
+<a class="card" id="jogakbo" data-pad href="../mockup4/"><img src="img/jogakbo.webp" alt="" width="640" height="360">
+ <b>사암 조각보</b>
+ <i>블록 블라스트식 퍼즐</i>
+ <span>정격 한 모양, 승격 한 모양으로 외웁니다</span></a>
+<a class="card" id="dok" data-pad href="../mockup5/"><img src="img/dok.webp" alt="" width="640" height="360">
+ <b>복불복 장독대</b>
+ <i>운빨존많겜식 디펜스</i>
+ <span>자리 둘만 고르면 사암 처방이 됩니다</span></a>
+<a class="card" id="kungdeok" data-pad href="../mockup6/"><img src="img/kungdeok.webp" alt="" width="640" height="360">
+ <b>쿵덕 사암</b>
+ <i>태고의 달인식 박자 게임</i>
+ <span>왼손은 보, 오른손은 사로 처방을 칩니다</span></a>
+</div></section>
+<section class="gy"><h2>경락</h2><div class="row">
+<a class="card" id="janggi" data-pad href="../mockup3/"><img src="img/janggi.webp" alt="" width="640" height="360">
+ <b>장부 장기</b>
+ <i>롤토체스식 자동 전투</i>
+ <span>경락 말을 유주 차례로 붙여 싸웁니다</span></a>
+<a class="card" id="jincheon" data-pad href="../mockup7/"><img src="img/jincheon.webp" alt="" width="640" height="360">
+ <b>진천뢰 해체</b>
+ <i>폭탄 해체</i>
+ <span>유주 · 팔회혈 · 오수혈로 장치를 풉니다</span></a>
+<a class="card" id="jeonggi" data-pad href="../mockup8/"><img src="img/jeonggi.webp" alt="" width="640" height="360">
+ <b>정기호</b>
+ <i>FTL식 우주선 운영</i>
+ <span>증상을 읽고 병든 경락 방을 고칩니다</span></a>
+<a class="card" id="sagikkun" data-pad href="../mockup9/"><img src="img/sagikkun.webp" alt="" width="640" height="360">
+ <b>사기꾼</b>
+ <i>전염병 주식회사식 전략</i>
+ <span>병이 되어 경락을 타고 온몸에 번집니다</span></a>
+</div></section>
+<section class="mm"><h2>명문 · 심포 · 삼초</h2><div class="row">
+<a class="card" id="dokkaebi" data-pad href="../mockup1/#b"><img src="img/dokkaebi.webp" alt="" width="640" height="360">
+ <b>글도깨비의 밤</b>
+ <i>그림 추리</i>
+ <span>그림과 책을 견줘 학설의 빈칸을 채웁니다</span></a>
+<a class="card" id="matgo" data-pad href="../games/matgo/"><img src="img/matgo.webp" alt="" width="640" height="360"><u>정식 게임</u>
+ <b>학설 맞고</b>
+ <i>맞고</i>
+ <span>학설마다 넉 장을 이어 먹습니다</span></a>
+<a class="card" id="hwanyak" data-pad href="../games/hwanyak/"><img src="img/hwanyak.webp" alt="" width="640" height="360"><u>정식 게임</u>
+ <b>환약 단지</b>
+ <i>수박게임</i>
+ <span>같은 학설 조각을 떨어뜨려 붙입니다</span></a>
+</div></section>
+<section class="bi"><h2>생물학</h2><div class="row">
+<a class="card" id="sangseong" data-pad href="../mockup2/sangseong/"><img src="img/sangseong.webp" alt="" width="640" height="360">
+ <b>세포 상성전</b>
+ <i>포켓몬식 배틀</i>
+ <span>관찰을 보고 맞는 기술을 골라 칩니다</span></a>
+<a class="card" id="jokbo" data-pad href="../mockup2/jokbo/"><img src="img/jokbo.webp" alt="" width="640" height="360">
+ <b>족보 품평회</b>
+ <i>발라트로식 카드</i>
+ <span>자손 카드로 9:3:4 같은 비율을 만듭니다</span></a>
+<a class="card" id="yukjong" data-pad href="../mockup2/yukjong/"><img src="img/yukjong.webp" alt="" width="640" height="360">
+ <b>육종가의 추리</b>
+ <i>꽃 교배 추리</i>
+ <span>교배를 골라 숨은 유전자형을 밝힙니다</span></a>
+<a class="card" id="noseon" data-pad href="../mockup2/noseon/"><img src="img/noseon.webp" alt="" width="640" height="360">
+ <b>대사 노선도</b>
+ <i>노선도 추리</i>
+ <span>무엇이 쌓였나 보고 막힌 효소를 찾습니다</span></a>
+<a class="card" id="jorip" data-pad href="../mockup2/jorip/"><img src="img/jorip.webp" alt="" width="640" height="360">
+ <b>유전자 조립 공장</b>
+ <i>조립 퍼즐</i>
+ <span>전사 · 스플라이싱 · 번역을 손으로 합니다</span></a>
+<a class="card" id="bakja" data-pad href="../mockup2/bakja/"><img src="img/bakja.webp" alt="" width="640" height="360">
+ <b>활동전위 박자</b>
+ <i>박자 게임</i>
+ <span>막전위에 맞춰 Na⁺ · K⁺ 통로를 엽니다</span></a>
+<a class="card" id="muri" data-pad href="../mockup2/muri/"><img src="img/muri.webp" alt="" width="640" height="360">
+ <b>섬의 무리</b>
+ <i>니치식 무리 키우기</i>
+ <span>털색을 세어 유전자 빈도를 구합니다</span></a>
+<a class="card" id="gambyeol" data-pad href="../mockup2/gambyeol/"><img src="img/gambyeol.webp" alt="" width="640" height="360">
+ <b>유전 감별기</b>
+ <i>튜링 머신식 추리</i>
+ <span>기계에 물어 유전 방식을 가려냅니다</span></a>
+</div></section>
+<div class="note">
+<p>학설 맞고와 환약 단지는 정식 게임이 열립니다. 둘의 <a id="first" data-pad href="../mockup1/"><b>처음 시제품</b></a>도 그대로 있습니다.</p>
+<div class="keys"><span class="key"><kbd>← ↑ ↓ →</kbd>이동</span><span class="key"><kbd>Enter</kbd>열기</span><span class="key"><kbd>Esc</kbd>게임 첫 화면에서 목록으로</span><span class="pad"><kbd>✥</kbd>이동</span><span class="pad"><kbd>A</kbd>열기</span><span class="pad"><kbd>B</kbd>게임 첫 화면에서 목록으로</span></div>
+</div>
+</main>
+</div>
+
+<div id="play" hidden>
+<div id="bar"><button id="back" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0 2 5l5 5 1-1-4-4 4-4z"/></svg>시제품 목록</button><span id="name"></span><span id="side"><span id="way"></span><button id="dual" type="button" hidden></button></span></div>
+<div id="dock"><span id="wait">게임 여는 중…</span></div>
+</div>
+<dialog id="ask" aria-labelledby="askT"><h2 id="askT">하던 판을 그만두고 목록으로 갈까요?</h2><div><button type="button" id="askStay">계속하기<kbd>B</kbd></button><button type="button" id="askGo">목록으로<kbd>A</kbd></button></div></dialog>
+
+<script src="../games/kit/pad.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), list = $('list'), play = $('play'), ask = $('ask'), TITLE = document.title, BASE = location.pathname + location.search;
+let cur = null, last = '';      // cur = { f: 게임을 담은 틀, a: 누른 칸, first: 첫 화면인가, out: B 로 되돌릴 것이 없는가, free: 연 단추를 놓았는가 }
+const named = hash => { const a = hash.length > 1 && $(hash.slice(1)); return a && a.matches('main [data-pad]') ? a : null; };
+const inside = f => { try { return f(cur.f.contentWindow); } catch (e) { return undefined; } };      // 아직 덜 열린 게임은 들여다볼 수 없다
+
+/* ── 열기 · 나가기 ── */
+function show(a) {
+  if (cur) drop();
+  const f = document.createElement('iframe'), name = (a.querySelector('b') || a).textContent;
+  f.title = name; f.allow = "gamepad 'self'; autoplay 'self'; fullscreen 'self'"; f.src = a.href;
+  f.addEventListener('load', () => { if (cur && cur.f === f) { $('wait').hidden = true; inside(hook); } });
+  cur = { f, a, first: false, out: false, free: false }; last = a.id;
+  $('name').textContent = document.title = name; $('wait').hidden = false; $('dock').append(f); play.hidden = false; list.inert = true; document.body.classList.add('playing');
+  const st = history.state, url = BASE + '#' + a.id; if (st && st.up) history.replaceState(st, '', url); else history.pushState({ up: 1 }, '', url);
+  PD.sync();
+}
+// 게임의 문서가 열릴 때마다: 제 「다른 게임」 단추는 위쪽 줄이 대신하므로 숨기고, Esc 와 다른 게임으로 가는 링크를 여기서 받는다
+function hook(w) {
+  const d = w.document, t = d.getElementById('scrTitle');
+  d.head.append(Object.assign(d.createElement('style'), { textContent: '.plat,a[href="../"],a[href="../mockup/"]{display:none!important}' }));
+  if (t && w.getComputedStyle(t).justifyContent === 'center') t.style.justifyContent = 'safe center';      // 옆으로 누인 휴대폰에서 첫 화면의 위가 잘리지 않게
+  d.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'), to = a && [...list.querySelectorAll('.card')].find(c => c.href === a.href); if (to) { e.preventDefault(); show(to); } }, true);
+  w.addEventListener('keydown', esc, true); w.focus();
+}
+function drop() {      // 통계를 적는 두 게임(맞고 · 환약 단지)은 나갈 때 그 판을 마무리한다. 마지막 기록이 적힐 때까지 잠깐 뒤에 치운다
+  const f = cur.f; inside(w => w.eval("typeof ST==='undefined'||ST.end((ST.peek()||{}).outcome||'quit')")); f.hidden = f.asking = true; setTimeout(() => f.remove(), 400); cur = null;
+}
+function close() {
+  const a = cur.a; drop(); play.hidden = true; list.inert = false; document.body.classList.remove('playing'); document.title = TITLE;
+  const st = history.state; if (st && st.up) history.replaceState(st, '', BASE);
+  PD.old = { ok: 1, back: 1, x: 1, y: 1, plus: 1, minus: 1, l: 1, r: 1, zl: 1, zr: 1 }; PD.sync(); a.focus();      // 나온 단추를 놓기 전에는 목록에서 새로 누른 것으로 치지 않는다
+}
+const title = w => w.document.getElementById('scrTitle') || w.document.getElementById('home');
+const busy = () => inside(w => { const t = title(w); return !!t && t.hidden; });      // 첫 화면을 떠나 있으면 하던 판이 있다
+function leave() { if (!cur || ask.open) return; if (busy()) question(); else close(); }
+let at = 0;
+function question() { cur.f.asking = true; at = performance.now(); ask.showModal(); $('askGo').focus(); PD.sync(); }      // asking: 묻는 동안 게임은 시계를 세우고 패드를 안 읽는다(games/kit/pad.js)
+function answer(go) { if (!ask.open || performance.now() - at < 250) return; ask.close(); if (go) close(); else { inside(w => w.focus()); PD.sync(); } }
+$('back').onclick = leave; $('askStay').onclick = () => answer(false); $('askGo').onclick = () => answer(true);
+ask.addEventListener('cancel', e => { e.preventDefault(); answer(false); });
+list.addEventListener('click', e => { const a = e.target.closest('main [data-pad]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); show(a); });
+
+/* ── 브라우저의 뒤로 가기: 게임에서는 목록으로, 목록에서는 이 쪽을 떠난다 ── */
+addEventListener('popstate', () => {
+  const st = history.state, a = named(location.hash);
+  if (st && st.up) { if (a && !(cur && cur.a === a)) show(a); return; }
+  if (a) { history.replaceState(null, '', BASE); show(a); return; }      // 주소 끝에 게임 이름을 써 넣었다
+  if (!cur) { history.back(); return; }
+  if (ask.open) answer(false); else if (!busy()) { close(); return; } else question();
+  history.pushState({ up: 1 }, '', BASE + '#' + cur.a.id);
+});
+
+/* ── 자판 ── */
+function esc(e) { if (e.key === 'Escape' && !e.repeat && !e.isComposing && cur && cur.first && !ask.open) { e.preventDefault(); e.stopPropagation(); leave(); } }
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  const d = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) + 1, mid = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+  if (ask.open) { if (d) { e.preventDefault(); PD.key = d % 2 ? '#askStay' : '#askGo'; PD.cur(); document.querySelector(PD.key).focus(); } return; }
+  if (cur) { esc(e); return; }
+  if (!d) return;
+  e.preventDefault(); const el = document.activeElement.closest('#list [data-pad]');
+  if (!el) PD.key = ''; else if (PD.key !== '#' + el.id) { PD.key = '#' + el.id; PD.cx = mid(el); }
+  PD.move(d); const to = PD.key && document.querySelector(PD.key); if (to) { if (d < 3 || !el) PD.cx = mid(to); to.focus(); }
+});
+
+/* ── 컨트롤러: 방향 · A 로 고르고, 게임 첫 화면에서 B 로 돌아온다 ── */
+PD.init({
+  root: () => ask.open ? ask : cur ? null : list,
+  ctx: () => ask.open ? 'ask' : cur ? 'play' : 'list',
+  pick: ls => ls.find(e => e.id === (ask.open ? 'askGo' : last)) || ls.find(e => e.matches('.card')) || ls[0] || null,
+  scroll: () => ask.open || cur ? null : document.scrollingElement,
+  back: () => ask.open ? () => answer(false) : cur && cur.free && cur.out ? leave : null,
+  move: () => { if (ask.open) { const el = PD.cur(); if (el) el.focus(); } },
+  swap: () => !!(cur && inside(w => w.PD.cfg.swap())),      // 게임에서 A · B 를 바꿔 두었으면 그 게임을 여닫는 B 도 따른다
+});
+const held = () => { try { return [...navigator.getGamepads()].some(p => p && p.connected !== false && [0, 1].some(i => p.buttons[i] && p.buttons[i].pressed)); } catch (e) { return false; } };
+// 한 장면에 한 번, 단추를 읽은 뒤에 게임의 형편을 적어 둔다. 게임 안의 창을 닫은 그 단추가 게임까지 나가게 하지 않으려고
+(function tick() {
+  requestAnimationFrame(tick); if (!cur) return;
+  const f = cur.f, down = held(); if (!down) { cur.free = true; if (f.asking && !ask.open) f.asking = false; }
+  cur.first = !!inside(w => { const t = title(w), o = w.document.getElementById('ov'); return t && !t.hidden && (!o || o.hidden); });
+  cur.out = f.stepBack ? !f.stepBack() : cur.first || !$('wait').hidden;
+  const way = !cur.first && !(PD.on && cur.out) ? '' : PD.on ? 'B · 목록으로' : 'Esc · 목록으로'; if ($('way').textContent !== way) $('way').textContent = way;
+  const k = inside(w => w.DS.face()), b = $('dual'); b.hidden = !(k && k.here); if (!b.hidden) { if (b.textContent !== k.label) b.textContent = k.label; b.title = k.say; b.classList.toggle('ask', !!k.ask); }      // 듀얼센스 떨림 단추(games/kit/dual.js)
+})();
+$('dual').onclick = () => inside(w => { w.DS.go(); w.focus(); });
+for (const k of ['pointerdown', 'keydown', 'click']) addEventListener(k, e => { if (e.isTrusted && cur) inside(w => w.DS.poke()); }, true);      // 위쪽 줄을 누른 것도 게임을 누른 것으로 친다(소리와 떨림이 열린다)
+
+{ const a = named(location.hash), st = history.state; if (a) { if (!(st && st.up)) history.replaceState(null, '', BASE); show(a); } }
+})();
+</script>
+</body>
+</html>
