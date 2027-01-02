@@ -25,12 +25,21 @@ const ART = (() => {
         + cells.map((c, i) => animal(gap * (i + 1) - 20 * s, 150, s, Object.assign({ genes: v.genes }, c))).join('') + `<text class="cap" x="250" y="${H - 8}">${esc(v.cap)}</text></svg>`;
     }
     const blocks = v.split ? [cells.slice(0, 50), cells.slice(50)] : [cells], bh = (H - 26) / blocks.length, lab = v.split ? 62 : 0;
+    const padL = v.sq ? 28 : 0, padT = v.sq ? 22 : 0;      // 네모 줄(따라 풀기 · 1판)이 있으면 변 이름 자리를 남긴다
     let out = '';
     blocks.forEach((bl, b) => {
-      const cols = v.cols, rows = Math.ceil(bl.length / cols), cw = (W - lab) / cols, ch = bh / rows, s = Math.min(cw / 40, ch / 32) * .94;
+      const cols = v.cols, rows = Math.ceil(bl.length / cols), cw = (W - lab - padL) / cols, ch = (bh - padT) / rows, s = Math.min(cw / 40, ch / 32) * .94;
       if (v.split) out += `<text class="blab" x="4" y="${b * bh + bh / 2 + 5}">${esc(v.split[b])}</text>`;
-      bl.forEach((c, i) => { const cx = lab + (i % cols) * cw + (cw - 40 * s) / 2, cy = b * bh + Math.floor(i / cols) * ch + (ch - 32 * s) / 2; out += animal(cx, cy, s, Object.assign({ genes: v.genes, x: v.x }, c)); });
+      bl.forEach((c, i) => { const cx = lab + padL + (i % cols) * cw + (cw - 40 * s) / 2, cy = b * bh + padT + Math.floor(i / cols) * ch + (ch - 32 * s) / 2; out += animal(cx, cy, s, Object.assign({ genes: v.genes, x: v.x }, c)); });
     });
+    if (v.sq) {      // 줄 세운 무리 = 네모: 가로세로를 A 쪽 n 칸 | a 쪽 10 − n 칸으로 가른다. mark 는 지금 볼 칸(aa 구석 · Aa 띠 둘)
+      const n = v.sq.n, cw = (W - padL) / 10, ch = (bh - padT) / 10, x = r2(padL + n * cw), y = r2(padT + n * ch), m = v.sq.mark;
+      if (m === 'aa') out += `<rect class="sqm" x="${x + 2}" y="${y + 2}" width="${r2(W - x - 5)}" height="${r2(bh - y - 4)}" rx="8"/>`;
+      if (m === 'Aa') out += `<rect class="sqm" x="${x + 2}" y="${padT + 1}" width="${r2(W - x - 5)}" height="${r2(y - padT - 4)}" rx="8"/><rect class="sqm" x="${padL + 1}" y="${y + 2}" width="${r2(x - padL - 4)}" height="${r2(bh - y - 4)}" rx="8"/>`;
+      out += `<path class="sql" d="M${x} ${padT - 2}V${r2(bh)}M${padL - 2} ${y}H${W}"/>`
+        + `<text class="sqs" x="${r2(padL + n * cw / 2)}" y="16">A 쪽 ${n}칸</text><text class="sqs" x="${r2(x + (10 - n) * cw / 2)}" y="16">a 쪽 ${10 - n}칸</text>`
+        + `<text class="sqs" transform="translate(18 ${r2(padT + n * ch / 2)}) rotate(-90)">A 쪽 ${n}칸</text><text class="sqs" transform="translate(18 ${r2(y + (10 - n) * ch / 2)}) rotate(-90)">a 쪽 ${10 - n}칸</text>`;
+    }
     return `<svg viewBox="0 0 ${W} ${H}" class="herd" font-size="10" role="img" aria-label="${esc(v.cap)}">${out}<text class="cap" x="250" y="${H - 6}">${esc(v.cap)}</text></svg>`;
   }
 
@@ -101,7 +110,23 @@ const ART = (() => {
     D.big.forEach((p, k) => { o += pl(p, 'bg', k); }); D.small.forEach((p, k) => { o += pl(p, 'sm', k); });
     return o;
   }
+  // 네모 그림(따라 풀기): 한 변을 A 쪽 | a 쪽으로 나눈 네모. 넓이가 곧 비율이다 — 구석 aa = q × q · 띠 둘 Aa = 2 × p × q
+  // o = { q, title, A, a(변 이름), top · left(변이 무엇인지), rows [[색, [굵은 줄, 셈 줄]]], cut(구석을 떼어 감), note }. 작은 q 는 보이게 키워 그린다
+  function square(o) {
+    const W = 480, H = 340, x0 = 52, y0 = 74, L = 204, f = Math.max(o.q, .14), a = r2(L * f), b = r2(L - a), lx = x0 + L + 20;
+    let s = `<text class="ttl" x="8" y="20">${esc(o.title)}</text>`;
+    if (o.top) s += `<text class="sqh" x="${x0 + L / 2}" y="${y0 - 27}">${esc(o.top)}</text><text class="sqh" transform="translate(${x0 - 30} ${y0 + L / 2}) rotate(-90)">${esc(o.left)}</text>`;
+    s += `<text class="sqs" x="${r2(x0 + b / 2)}" y="${y0 - 8}">${sup(o.A)}</text><text class="sqs${f < .2 ? ' e' : ''}" x="${r2(f < .2 ? x0 + L + 2 : x0 + b + a / 2)}" y="${y0 - 8}">${sup(o.a)}</text>`
+      + `<text class="sqs" transform="translate(${x0 - 9} ${r2(y0 + b / 2)}) rotate(-90)">${sup(o.A)}</text><text class="sqs${f < .2 ? ' b' : ''}" transform="translate(${x0 - 9} ${r2(f < .2 ? y0 + L + 2 : y0 + b + a / 2)}) rotate(-90)">${sup(o.a)}</text>`;
+    s += `<rect class="sAA" x="${x0}" y="${y0}" width="${b}" height="${b}"/><rect class="sAa" x="${r2(x0 + b)}" y="${y0}" width="${a}" height="${b}"/><rect class="sAa" x="${x0}" y="${r2(y0 + b)}" width="${b}" height="${a}"/><rect class="saa${o.cut ? ' cut' : ''}" x="${r2(x0 + b)}" y="${r2(y0 + b)}" width="${a}" height="${a}"/>`;
+    if (o.cut) s += `<path class="sqx" d="M${r2(x0 + b + 4)} ${r2(y0 + b + 4)}l${r2(a - 8)} ${r2(a - 8)}m0 ${r2(8 - a)}l${r2(8 - a)} ${r2(a - 8)}"/>`;
+    s += `<rect class="sqo" x="${x0}" y="${y0}" width="${L}" height="${L}"/><path class="sqd" d="M${r2(x0 + b)} ${y0}v${L}M${x0} ${r2(y0 + b)}h${L}"/>`;
+    (o.rows || []).forEach(([cls, t], i) => { const y = y0 + 14 + i * 58; s += `<rect class="sw ${cls}" x="${lx}" y="${y - 12}" width="16" height="16" rx="2"/><text class="lgb" x="${lx + 23}" y="${y + 1}">${esc(t[0])}</text><text class="lgt" x="${lx}" y="${y + 21}">${esc(t[1])}</text>`; });
+    if (o.q < .14) s += `<text class="sqn" x="${x0 + L / 2}" y="${y0 + L + 34}">a 쪽은 보이게 키워 그렸습니다</text>`;
+    s += `<text class="note" x="${W / 2}" y="${H - 7}">${esc(o.note || '')}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart sq" font-size="10" role="img" aria-label="${esc(o.title)}">${s}</svg>`;
+  }
   const owl = '<svg viewBox="0 0 60 50" class="owl" aria-hidden="true"><path class="ow" d="M4 20q12-14 26-4 14-10 26 4-8 0-14 6 2 14-12 20-14-6-12-20-6-6-14-6z"/><circle class="oe" cx="24" cy="22" r="4"/><circle class="oe" cx="36" cy="22" r="4"/><circle class="op" cx="24" cy="22" r="1.6"/><circle class="op" cx="36" cy="22" r="1.6"/><path class="ob" d="M28 27l2 4 2-4z"/></svg>';
   const one = o => `<svg viewBox="0 0 40 32" class="one">${animal(0, 0, 1, o)}</svg>`;
-  return { animal, herd, chart, owl, one, val, sup };
+  return { animal, herd, chart, square, owl, one, val, sup };
 })();

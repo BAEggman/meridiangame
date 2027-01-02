@@ -64,7 +64,7 @@ function intro(id) {
   const st = STAGES[id - 1], did = db.learn[id] || db.best[id];
   ov('intro', `<p class="over">${id}판 · ${esc(st.n)}</p><h2>먼저 보는 카드</h2>${cardHTML(id)}
 <ul class="ways"><li><b>따라 풀기</b> ${LEARN_SAY[st.rounds[0].type]}. 별은 없습니다.</li><li><b>혼자 풀기</b> 도움 없이 풉니다. 별 셋.</li></ul>
-<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`);
+<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.mode === 'end' ? title : null);      // 끝난 판 위에서 열었으면 닫을 때 첫 화면으로
 }
 
 // ---------- 따라 풀기 ----------

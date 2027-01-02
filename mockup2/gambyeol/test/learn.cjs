@@ -122,6 +122,9 @@ const FIT = `(() => { const out = [], R = e => e.getBoundingClientRect(), ov = !
     await solve(t); await t.p.evaluate(() => { GB.G.learn.i = GB.G.learn.plan.length - 2; }); await t.tap('[data-k="next"]');
     let s = await t.at(); ok(s.help === 'cover', `덮은 예상표 걸음: ${s.help}`); await see('덮은 예상표', 24 + 4 + 6);
     await solve(t); await t.tap('[data-k="next"]'); s = await t.at(); ok(s.ov === 'end', '끝 창'); await see('끝 창', 3); ok(await cur() === 'go', `끝 창의 첫 자리는 혼자 풀기: ${await cur()}`);
+    // 끝 창에서 다음 판을 눌러 판 앞 창을 열었다가 닫으면, 끝난 판이 아니라 첫 화면으로 간다
+    await t.tap('[data-k="nexts"]'); s = await t.at(); ok(s.ov === 'intro' && await t.p.evaluate(() => document.querySelector('#ovBody .over').textContent.startsWith('2판')), `끝 창의 다음 판 단추는 2판의 판 앞 창: ${s.ov}`);
+    await t.tap('[data-k="close"]'); s = await t.at(); ok(s.ov === '' && s.mode === 'title', `그 창을 닫으면 첫 화면: ${s.mode}`);
     ok(!t.err.length, '오류 없음(컨트롤러) ' + t.err.join(' | ')); await t.p.close();
   }
 

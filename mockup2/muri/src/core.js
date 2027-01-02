@@ -45,12 +45,12 @@
     inbreed: S => { S.herd = herdOf(HERD.inbred, S.R); S.inbred = true; },
   };
 
-  function newStage(id, seed) {
-    const st = STAGES[id - 1]; if (!st) return null;
+  function newStage(id, seed, o) {      // o.noGuide = 연습판 화살표 없이(따라 풀기 · 따라 풀어 본 사람의 혼자 풀기)
+    const st = STAGES[id - 1]; if (!st) return null; o = o || {};
     const S = { id, st, seed: seed || st.seed, R: rng(seed || st.seed), step: 0, wrong: 0, hints: 0, stepWrong: 0, stepHint: false, off: [], done: false, g: 0, hist: [], herd: [], genes: false, eaten: 0, log: [] };
     SETUP[id](S);
     S.cur = () => st.steps[S.step] || null;
-    S.guided = () => !S.done && (st.guide || []).includes(S.step);
+    S.guided = () => !S.done && !o.noGuide && (st.guide || []).includes(S.step);
     S.canHint = () => !S.done && !S.guided() && S.stepWrong >= 1 && !S.stepHint;
     S.hint = () => { const sp = S.cur(); if (!sp) return ''; if (!S.stepHint) { S.stepHint = true; S.hints++; } return sp.hint; };
     S.answer = i => {

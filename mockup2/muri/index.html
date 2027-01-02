@@ -92,6 +92,28 @@ a.pill { color: inherit; }
 .hint { padding: calc(8 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: #24586b; border: calc(2 * var(--u)) solid var(--gold); color: #ffe6a8; font-family: 'Jua', sans-serif; font-size: calc(16 * var(--u)); }
 .hint.used { opacity: .45; border-color: #3d7a90; }
 .fast .ch.guide, .fast .arrow { animation: none; }
+/* 판 앞 창(카드 먼저) · 따라 풀기 */
+.kfirst { margin: calc(10 * var(--u)) 0 0; font-family: 'Jua', sans-serif; font-size: calc(16 * var(--u)); color: var(--gold); }
+.ways { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: 0; display: flex; flex-direction: column; gap: calc(4 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.45; text-align: left; }
+.ways li { padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); background: #ffffff14; }
+.ways b { font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); margin-right: calc(6 * var(--u)); }
+.stage .rec .lrn { font-style: normal; font-size: calc(13.5 * var(--u)); color: var(--a); }
+.work { display: block; margin-top: calc(5 * var(--u)); font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1.6; color: #ffe6a8; }
+.work b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: calc(13.5 * var(--u)); background: var(--gold); color: #3a2a08; padding: calc(1 * var(--u)) calc(9 * var(--u)); border-radius: calc(99 * var(--u)); margin-right: calc(8 * var(--u)); }
+.bl { display: inline-block; min-width: calc(26 * var(--u)); text-align: center; font-style: normal; font-weight: 900; color: #3a2a08; background: #fff; border-radius: calc(6 * var(--u)); padding: 0 calc(6 * var(--u)); margin: 0 calc(2 * var(--u)); line-height: 1.35; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--gold); }
+.herd .sql { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 8 6; }
+.herd .sqs { font-size: 1.4em; font-weight: 900; text-anchor: middle; fill: #0b2b37; paint-order: stroke; stroke: #ffffffaa; stroke-width: 3; }
+.herd .sqm { fill: none; stroke: #f2c04d; stroke-width: 4; }
+.sq .sAA { fill: #8a5a2b; } .sq .sAa { fill: #d9a86a; } .sq .saa { fill: #fffaf0; } .sq .saa.cut { fill: #d8d2c8; }
+.sq .sw { stroke: #2b1a0e; stroke-width: 1; }
+.sq .sqo { fill: none; stroke: #2b1a0e; stroke-width: 2.5; } .sq .sqd { fill: none; stroke: #2b1a0e; stroke-width: 1.2; }
+.sq .sqx { fill: none; stroke: #c0392b; stroke-width: 4; stroke-linecap: round; }
+.sq .sqs { font-size: 1.4em; font-weight: 900; text-anchor: middle; } .sq .sqs.e { text-anchor: end; } .sq .sqs.b { text-anchor: start; }
+.sq .sqh { font-size: 1.3em; font-weight: 700; text-anchor: middle; fill: #5b4a33; }
+.sq .lgb { font-size: 1.4em; font-weight: 900; } .sq .lgt { font-size: 1.35em; }
+.sq .sqn { font-size: 1.25em; text-anchor: middle; fill: #5b4a33; }
+
+
 
 /* 그림. 무리 · 막대 그림의 글 크기는 em 이다: art.js 가 svg 에 font-size="10"(그림 칸 단위)을 달아 두므로 1.4em = 그림 칸 14. px 로 쓰면 build.py 가 창 크기를 곱해 그림 안에서 한 번 더 커진다 */
 .herd .fur { fill: var(--brown); stroke: #5b3418; stroke-width: 1.2; }
@@ -1131,7 +1153,7 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118, hwanyak: 119 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1214,6 +1236,7 @@ const ST = (() => {
 /* 섬의 무리 — 자료. 판 다섯 · 판마다 물음 넷(연습판은 다섯) · 핵심직관 카드 다섯.
    물음마다 보기(ch)의 t 는 화면 글, v 는 그 글의 값(숫자 보기만), why 는 그 보기를 고르면 보여 줄 한 문장(바른 보기에는 없음).
    a 는 바른 보기의 자리, done 은 맞힌 뒤 남기는 셈, hint 는 막혔을 때만 여는 귀띔, guide 는 연습판에서 따라 하게 하는 말.
+   work 는 따라 풀기에서 물음 밑에 보이는 「풀어 둔 셈」(□ = 빈칸 · 판 안에서 뒤로 갈수록 빈칸이 는다), pic 은 따라 풀기에서 막대 자리에 그리는 네모 그림(art.js 의 square).
    fx 는 맞힌 뒤 섬에서 일어나는 일(규칙은 core.js): reveal 유전자 아이콘이 드러남 · mate 무작위 교배 · eat 올빼미 · run 여러 세대 · inbreed 사촌끼리.
    숫자는 모두 test/core.test.cjs 가 공식으로 다시 셈한다. 틀린 문항(src)은 학생의 오답 묶음 14 「하디-바인베르크 빈도」에서 옮겼다. */
 (function (root) {
@@ -1226,22 +1249,24 @@ const ST = (() => {
       lead: '겉모습만 보고 q² → q → 2pq 를 셉니다.',
       intro: '이 섬의 솜뭉이는 갈색 털(A)이 흰 털(a)보다 우성입니다. 흰 털은 aa 일 때만 보이고, 갈색은 AA 인지 Aa 인지 겉으로는 모릅니다.',
       steps: [
-        { k: 'q2', unit: '', q: '흰 털은 100마리 가운데 16마리입니다. 흰 털(aa)의 비율, q² 는?', a: 0,
+        { k: 'q2', work: '흰 털은 aa 일 때만 보인다 → q² = 흰 털 ÷ 모두 = 16 ÷ 100 = □', unit: '', q: '흰 털은 100마리 가운데 16마리입니다. 흰 털(aa)의 비율, q² 는?', a: 0,
           ch: [{ t: '0.16', v: .16 }, { t: '0.4', v: .4, why: '0.4 는 제곱근을 씌운 q 입니다. 흰 털의 비율 그 자체가 q² 입니다.' }, { t: '0.84', v: .84, why: '0.84 는 갈색(AA + Aa)의 비율입니다.' }],
           guide: '흰 털은 열성이라 aa 일 때만 보입니다. 흰 털 16마리 ÷ 100마리 = 0.16 이 바로 q² 입니다. 화살표가 가리키는 단추를 누르세요.',
           hint: '흰 털 마리 수 ÷ 모든 마리 수.', done: 'q² = 16 ÷ 100 = 0.16' },
-        { k: 'q', unit: '', q: 'a(흰 털 대립유전자)의 빈도 q 는?', a: 2,
+        { k: 'q', work: 'q² = 0.16 → q = √0.16 = □ · 줄 세운 무리에서 a 쪽 한 변이 10칸 가운데 4칸', unit: '', q: 'a(흰 털 대립유전자)의 빈도 q 는?', a: 2,
           ch: [{ t: '0.16', v: .16, why: '0.16 은 q² 입니다. q 는 그 제곱근입니다.' }, { t: '0.08', v: .08, why: 'q² 를 2 로 나눈 값입니다. 나누지 말고 제곱근을 씌웁니다.' }, { t: '0.4', v: .4 }, { t: '0.6', v: .6, why: '0.6 은 p(갈색 A 의 빈도) = 1 − q 입니다.' }],
           guide: 'q² = 0.16 이면 q = √0.16 = 0.4 입니다. 그러면 A 의 빈도 p = 1 − 0.4 = 0.6.',
           hint: 'q = √q²', done: 'q = √0.16 = 0.4 · p = 1 − q = 0.6' },
-        { k: '2pq', unit: '마리', q: '갈색 84마리 가운데 보인자(Aa)는 몇 마리쯤일까요?', a: 1, fx: ['reveal'],
+        { k: '2pq', work: 'p = 1 − 0.4 = 0.6 → 보인자 = 2pq = 2 × 0.6 × 0.4 = 0.48 → 100마리 가운데 □', unit: '마리', q: '갈색 84마리 가운데 보인자(Aa)는 몇 마리쯤일까요?', a: 1, fx: ['reveal'],
           ch: [{ t: '40마리', v: 40, why: 'q(0.4)를 그대로 보인자로 썼습니다. 보인자는 2pq 입니다.' }, { t: '48마리', v: 48 }, { t: '32마리', v: 32, why: '2q²(2 × 0.16)입니다. 보인자는 2pq 입니다.' }, { t: '24마리', v: 24, why: 'pq 입니다. Aa 와 aA 두 경우라 2 를 곱합니다.' }],
           guide: '보인자는 2pq = 2 × 0.6 × 0.4 = 0.48, 100마리면 48마리입니다. 누르면 유전자 아이콘(● A · ○ a)이 드러납니다.',
           hint: '2 × p × q × 100마리', done: '2pq = 2 × 0.6 × 0.4 = 0.48 → 48마리 · AA 는 p² = 0.36 → 36마리' },
-        { k: 'rare400', unit: '%', q: '이웃 섬에서는 흰 털이 400마리 가운데 1마리입니다. 그 섬의 보인자(Aa)는 약 몇 %일까요?', a: 2, src: '12-16-bio-pm-15',
+        { k: 'rare400', work: 'q² = 1/400 → q = 1/20 = 0.05 → p = 0.95 → 2pq = 2 × 0.95 × 0.05 = □', pic: { q: .05, title: '이웃 섬 · 흰 털 1/400', A: 'A 19/20', a: 'a 1/20', rows: [['saa', ['흰 털 aa(구석)', '1/20 × 1/20 = 1/400']], ['sAa', ['보인자 Aa(띠 둘)', '19/20 × 1/20 이 두 칸 = ?']]], note: '구석은 작아도 띠 둘은 길다' },
+          unit: '%', q: '이웃 섬에서는 흰 털이 400마리 가운데 1마리입니다. 그 섬의 보인자(Aa)는 약 몇 %일까요?', a: 2, src: '12-16-bio-pm-15',
           ch: [{ t: '0.5%', v: .5, why: '2q²(2 × 1/400)입니다. 보인자는 2pq 입니다.' }, { t: '5%', v: 5, why: '5% 는 q(= √(1/400) = 1/20)입니다. 보인자는 두 칸이라 2pq 입니다.' }, { t: '9.5%', v: 9.5 }, { t: '0.25%', v: .25, why: '0.25% 는 흰 털의 비율(q² = 1/400)입니다.' }],
           hint: 'q = √(1/400) = 1/20 = 0.05 → p = 0.95 → 2pq = 2 × 0.95 × 0.05.', done: '2pq = 2 × 0.95 × 0.05 = 0.095 → 9.5% · 어림(2q)으로는 10%' },
-        { k: 'rare', unit: 'frac', q: '바다 건너 큰 섬에서는 흰 털이 10,000마리 가운데 1마리입니다. 아무나 하나를 골랐을 때 보인자일 확률에 가장 가까운 것은?', a: 2, src: '12-16-bio-13',
+        { k: 'rare', work: 'q² = 1/10,000 → q = □ → p ≈ 1 → 2pq ≈ 2 × q = □', pic: { q: .01, title: '큰 섬 · 흰 털 1/10,000', A: 'A ≈ 1', a: 'a ?', rows: [['saa', ['흰 털 aa(구석)', 'a 쪽 한 변 × 한 변 = 1/10,000']], ['sAa', ['보인자 Aa(띠 둘)', '약 2 × a 쪽 한 변 = ?']]], note: '드물수록 띠 둘은 구석의 몇백 배' },
+          unit: 'frac', q: '바다 건너 큰 섬에서는 흰 털이 10,000마리 가운데 1마리입니다. 아무나 하나를 골랐을 때 보인자일 확률에 가장 가까운 것은?', a: 2, src: '12-16-bio-13',
           ch: [{ t: '1/100', v: 1 / 100, why: '1/100 은 q 입니다. 보인자는 두 칸(Aa · aA)이라 약 2q 입니다.' }, { t: '1/10,000', v: 1 / 10000, why: '1/10,000 은 흰 털의 비율(q²)입니다.' }, { t: '1/50', v: 1 / 50 }, { t: '1/25', v: 1 / 25, why: '2 를 한 번 더 곱했습니다. 보인자 ≈ 2q = 2/100 입니다.' }],
           hint: 'q = √(1/10,000) = 1/100. 드문 열성이면 p ≈ 1 이라 2pq ≈ 2q.', done: 'q = 1/100 → 2pq = 2 × 0.99 × 0.01 ≈ 1/50 · 흰 털(1/10,000)보다 약 200배 흔하다' },
       ],
@@ -1251,16 +1276,17 @@ const ST = (() => {
       lead: '평형이 아닌 무리도 한 번 섞이면 p² : 2pq : q² 가 됩니다.',
       intro: '이번 무리는 유전자 아이콘이 보입니다(● A · ○ a). 이웃 섬에서 건너온 무리라 아직 섞이지 않았습니다.',
       steps: [
-        { k: 'count', unit: '', q: 'AA 42 · Aa 36 · aa 22마리입니다. 이 무리의 q 는?', a: 1,
+        { k: 'count', work: 'a 는 aa 22마리에 2개씩 + Aa 36마리에 1개씩 = 80개 · 대립유전자는 모두 200개 → q = 80 ÷ 200 = □', unit: '', q: 'AA 42 · Aa 36 · aa 22마리입니다. 이 무리의 q 는?', a: 1,
           ch: [{ t: '0.47', v: Math.sqrt(.22), why: '√0.22 입니다. 평형인지 모를 때는 제곱근을 쓰지 않고 대립유전자를 셉니다.' }, { t: '0.40', v: .4 }, { t: '0.22', v: .22, why: 'aa 의 비율입니다. Aa 가 가진 a 도 셉니다.' }, { t: '0.58', v: .58, why: 'aa 와 Aa 의 비율을 더했습니다. Aa 는 a 를 하나만 가져 반만 셉니다.' }],
           hint: 'a 를 셉니다: aa 22마리 × 2 + Aa 36마리 × 1 = 80개, 모두 200개.', done: 'q = (2 × 22 + 36) ÷ 200 = 0.40' },
-        { k: 'eq', unit: 'text', q: '이 무리는 하디-바인베르크 평형(HW)일까요? 오른쪽 막대를 보세요.', a: 1,
+        { k: 'eq', work: 'q = 0.4 라면 기대하는 Aa = 2 × 0.6 × 0.4 = 0.48 · 실제 Aa = 0.36 → 평형인가? □', unit: 'text', q: '이 무리는 하디-바인베르크 평형(HW)일까요? 오른쪽 막대를 보세요.', a: 1,
           ch: [{ t: '그렇다 · p + q = 1 이니까', why: 'p + q = 1 은 어느 무리에서나 맞습니다. 평형은 유전자형 비율로 봅니다.' }, { t: '아니다 · Aa 가 기대(0.48)보다 적다(0.36)' }, { t: '그렇다 · 세 유전자형이 다 있으니까', why: '세 유전자형이 다 있어도 비율이 p² : 2pq : q² 가 아니면 평형이 아닙니다.' }],
           hint: 'q = 0.4 면 기대 비율은 0.36 : 0.48 : 0.16. 실제는 0.42 : 0.36 : 0.22.', done: '기대 0.36 : 0.48 : 0.16 인데 실제 0.42 : 0.36 : 0.22 · 이형접합이 모자라다' },
-        { k: 'one', unit: '%', q: '이제 무리 전체가 무작위로 짝짓습니다. 새끼 가운데 aa 의 기댓값은?', a: 2, fx: ['mate'],
+        { k: 'one', work: '새끼는 정자와 난자에서 하나씩 받는다 → aa = q × q = □ × □ = □', pic: { q: .4, title: '새끼 한 마리 = 정자 하나 × 난자 하나', A: 'A 0.6', a: 'a 0.4', top: '정자', left: '난자', rows: [['sAA', ['AA', '0.6 × 0.6 = 0.36']], ['sAa', ['Aa(띠 둘)', '0.6 × 0.4 가 두 칸 = 0.48']], ['saa', ['aa(구석)', 'a 쪽 × a 쪽 = ?']]], note: '어미 무리가 평형이 아니어도 새끼는 이 네모대로' },
+          unit: '%', q: '이제 무리 전체가 무작위로 짝짓습니다. 새끼 가운데 aa 의 기댓값은?', a: 2, fx: ['mate'],
           ch: [{ t: '22%', v: 22, why: '어미의 aa 비율이 그대로 가지 않습니다. 새끼의 aa 는 q² 입니다.' }, { t: '19%', v: 19, why: '절반쯤 다가가지 않습니다. 한 세대 만에 q² 가 됩니다.' }, { t: '16%', v: 16 }, { t: '5세대 뒤에야 16%', why: '상염색체의 한 유전자 자리는 무작위 교배 한 세대 만에 평형 비율이 됩니다.' }],
           hint: '새끼는 정자와 난자에서 대립유전자를 하나씩 받습니다. a 를 받을 확률 q = 0.4 가 두 번: 0.4 × 0.4.', done: '한 세대 무작위 교배 → aa = q² = 0.16 · Aa = 0.48 · AA = 0.36' },
-        { k: 'keep', unit: 'text', q: '새끼들이 자라 또 무작위로 짝짓습니다. 다음 세대 q 의 기댓값은?', a: 0, fx: ['mate'],
+        { k: 'keep', work: '짝을 섞어도 a 의 개수는 □ → 다음 세대의 q = □', unit: 'text', q: '새끼들이 자라 또 무작위로 짝짓습니다. 다음 세대 q 의 기댓값은?', a: 0, fx: ['mate'],
           ch: [{ t: '0.4 그대로' }, { t: '0.16', why: '0.16 은 aa 의 비율(q²)입니다.' }, { t: '점점 준다 · 열성이니까', why: '우성 · 열성은 빈도를 바꾸지 않습니다. 선택 · 부동 · 이주 · 돌연변이가 없으면 q 는 그대로입니다.' }, { t: '0.5 로 다가간다', why: '무작위 교배는 대립유전자 빈도를 옮기지 않습니다.' }],
           hint: '짝을 섞어도 a 의 개수는 그대로입니다.', done: '무작위 교배는 유전자형 비율만 맞출 뿐 q 는 그대로(0.4)' },
       ],
@@ -1270,16 +1296,18 @@ const ST = (() => {
       lead: '흰 털만 잡아먹혀도 a 는 보인자 속에 숨어 천천히 줄어듭니다.',
       intro: '흰 털은 풀밭에서 눈에 띕니다. 올빼미가 번식하기 전의 흰 털(aa)을 모두 잡아먹습니다. 갈색(AA · Aa)은 무사합니다. 처음 새끼들의 q = 0.25.',
       steps: [
-        { k: 'sel', unit: '', q: '올빼미가 흰 털(aa)을 모두 잡아먹었습니다. 살아남은 무리의 q 는(처음 q = 0.25)?', a: 2,
+        { k: 'sel', work: '남은 것은 AA 와 Aa · a 는 Aa 에 하나씩 → q′ = pq ÷ (p² + 2pq) = 0.1875 ÷ 0.9375 = □', pic: { q: .25, cut: true, title: '올빼미가 구석(aa)을 떼어 간다', A: 'A 0.75', a: 'a 0.25', rows: [['sAA', ['AA = p²', '0.75 × 0.75 = 0.5625']], ['sAa', ['Aa(띠 둘) = 2pq', '0.1875 가 두 칸 = 0.375']], ['saa cut', ['aa(구석) = 0.0625', '모두 잡아먹힘']]], note: '남은 a 는 띠 둘(Aa)에 하나씩' },
+          unit: '', q: '올빼미가 흰 털(aa)을 모두 잡아먹었습니다. 살아남은 무리의 q 는(처음 q = 0.25)?', a: 2,
           ch: [{ t: '0', v: 0, why: '흰 털만 사라졌습니다. a 는 보인자(Aa) 속에 숨어 남습니다.' }, { t: '0.125', v: .125, why: '반으로 줄지 않습니다. 빠진 것은 aa 의 몫뿐입니다.' }, { t: '0.2', v: .2 }, { t: '0.25', v: .25, why: 'aa 가 가진 a 가 빠졌으니 q 는 줄었습니다.' }],
           hint: '살아남은 것은 AA(p²)와 Aa(2pq). q′ = pq ÷ (p² + 2pq) = q ÷ (1 + q) = 0.25 ÷ 1.25.', done: 'q′ = q ÷ (1 + q) = 0.25 ÷ 1.25 = 0.2 · 살아남은 무리의 40% 가 보인자' },
-        { k: 'back', unit: '%', q: '살아남은 무리가 무작위로 짝짓습니다. 다음 봄 새끼 가운데 흰 털(aa)은?', a: 1, fx: ['mate', 'eat'],
+        { k: 'back', work: '살아남은 무리의 q = 0.2 → 새끼의 aa = q × q = □', pic: { q: .2, title: '살아남은 무리가 낳는 새끼', A: 'A 0.8', a: 'a 0.2', top: '정자', left: '난자', rows: [['sAA', ['AA', '0.8 × 0.8 = 0.64']], ['sAa', ['Aa(띠 둘)', '0.8 × 0.2 가 두 칸 = 0.32']], ['saa', ['aa(구석)', 'a 쪽 × a 쪽 = ?']]], note: '보인자끼리 만나면 흰 털이 다시 나온다' },
+          unit: '%', q: '살아남은 무리가 무작위로 짝짓습니다. 다음 봄 새끼 가운데 흰 털(aa)은?', a: 1, fx: ['mate', 'eat'],
           ch: [{ t: '0%', v: 0, why: '보인자끼리(Aa × Aa) 짝지으면 1/4 이 aa 로 다시 나옵니다.' }, { t: '4%', v: 4 }, { t: '1.56%', v: 1.5625, why: 'q 를 반(0.125)으로 줄여 제곱했습니다. q 는 0.2 입니다.' }, { t: '6.25%', v: 6.25, why: '올빼미가 오기 전의 q²(0.25²)입니다.' }],
           hint: '새끼의 aa = q′² = 0.2².', done: '새끼의 aa = 0.2² = 0.04 → 4% · 올빼미가 또 잡아먹는다' },
-        { k: 'inv', unit: 'frac', q: '올빼미가 또 흰 털을 잡아먹었습니다. 1/q 는 4 → 5 로 늘었습니다. 이번에 살아남은 무리의 q 는?', a: 2,
+        { k: 'inv', work: '1/q 는 세대마다 1 씩 는다: 4 → 5 → □ · q = 1 ÷ □', unit: 'frac', q: '올빼미가 또 흰 털을 잡아먹었습니다. 1/q 는 4 → 5 로 늘었습니다. 이번에 살아남은 무리의 q 는?', a: 2,
           ch: [{ t: '0.15', v: .15, why: 'q 가 같은 폭(0.05)으로 줄지 않습니다. 같은 폭으로 느는 것은 1/q 입니다.' }, { t: '0.1', v: .1, why: '반으로 줄지 않습니다. 1/q 가 1 늡니다.' }, { t: '1/6', v: 1 / 6 }, { t: '0.04', v: .04, why: '0.04 는 새끼의 aa 비율(q²)입니다.' }],
           hint: 'q′ = q ÷ (1 + q) 를 뒤집으면 1/q′ = 1/q + 1. 5 + 1 = 6.', done: '1/q: 4 → 5 → 6 · q = 1/6 ≈ 0.167' },
-        { k: 'half', unit: '세대', q: '처음 q = 0.25 가 반(0.125)이 되려면 몇 세대가 걸릴까요?', a: 2, fx: ['run'], src: '12-11-bio-14',
+        { k: 'half', work: '반(0.125)이 되면 1/q = □ · 4 에서 거기까지 1 씩 → □세대', unit: '세대', q: '처음 q = 0.25 가 반(0.125)이 되려면 몇 세대가 걸릴까요?', a: 2, fx: ['run'], src: '12-11-bio-14',
           ch: [{ t: '1세대', v: 1, why: '반감이 아닙니다. 1/q 가 세대마다 1 씩 늡니다.' }, { t: '2세대', v: 2, why: '두 세대 뒤에는 1/q = 6, q = 1/6 입니다.' }, { t: '4세대', v: 4 }, { t: '8세대', v: 8, why: '1/q 가 4 에서 8 로, 4 만 늘면 됩니다.' }],
           hint: '1/q 가 4 에서 8 이 되면 q = 1/8 = 0.125.', done: '1/q: 4 → 5 → 6 → 7 → 8 · 네 세대. q 가 작을수록 더 느려진다' },
       ],
@@ -1289,16 +1317,16 @@ const ST = (() => {
       lead: '작은 무리에서는 우연이 빈도를 크게 흔듭니다.',
       intro: '폭풍이 큰 섬(q = 0.1)의 솜뭉이 4마리를 작은 섬으로 날려 보냈습니다. 작은 무리에서는 우연이 빈도를 흔듭니다.',
       steps: [
-        { k: 'found', unit: '', q: '큰 섬의 q 는 0.1 입니다. 작은 섬에 닿은 4마리는 AA 2 · Aa 2 입니다. 작은 섬의 q 는?', a: 2,
+        { k: 'found', work: '대립유전자는 4마리 × 2 = 8개 · a 는 Aa 두 마리에 하나씩 = 2개 → q = 2 ÷ 8 = □', unit: '', q: '큰 섬의 q 는 0.1 입니다. 작은 섬에 닿은 4마리는 AA 2 · Aa 2 입니다. 작은 섬의 q 는?', a: 2,
           ch: [{ t: '0.1', v: .1, why: '떠나온 섬의 값입니다. 몇 마리만 옮겨 가면 빈도가 우연히 달라집니다(창시자 효과).' }, { t: '0.5', v: .5, why: '마리 수(2/4)로 셌습니다. 4마리면 대립유전자는 8개이고 a 는 2개입니다.' }, { t: '0.25', v: .25 }, { t: '0.0625', v: .0625, why: '0.0625 는 0.25 의 제곱입니다.' }],
           hint: '4마리 × 2 = 대립유전자 8개. 그 가운데 a 는 Aa 두 마리의 2개.', done: 'a 2개 ÷ 8개 = 0.25 · 떠나온 섬(0.1)과 다르다 = 창시자 효과' },
-        { k: 'drift', unit: 'text', q: '4마리짜리 작은 섬 넷과 200마리짜리 큰 섬 넷을 12세대 지켜보았습니다(그림). q 가 크게 흔들려 0 이나 1 에 닿는 쪽은?', a: 1,
+        { k: 'drift', work: '붉은 선(4마리 섬)과 푸른 선(200마리 섬) 가운데 0 이나 1 에 닿는 쪽 → □', unit: 'text', q: '4마리짜리 작은 섬 넷과 200마리짜리 큰 섬 넷을 12세대 지켜보았습니다(그림). q 가 크게 흔들려 0 이나 1 에 닿는 쪽은?', a: 1,
           ch: [{ t: '큰 섬', why: '큰 무리는 우연의 몫이 작아 q 가 0.25 근처에 머뭅니다.' }, { t: '작은 섬' }, { t: '둘 다 같다', why: '부동은 무리가 작을수록 셉니다. 그림의 선을 견주어 보세요.' }],
           hint: '붉은 선(작은 섬)과 푸른 선(큰 섬)을 견줍니다.', done: '작은 무리일수록 부동(drift)이 세다 · 대립유전자가 사라지거나(0) 고정된다(1)' },
-        { k: 'chance', unit: 'text', q: '부동과 병목(무리가 갑자기 줄어듦)에 대해 옳은 것은?', a: 2,
+        { k: 'chance', work: '부동 · 병목 · 창시자 효과는 모두 우연 → 이로운 대립유전자만 남는가? □', unit: 'text', q: '부동과 병목(무리가 갑자기 줄어듦)에 대해 옳은 것은?', a: 2,
           ch: [{ t: '부동은 적응에 유리한 대립유전자를 늘린다', why: '부동은 적합도와 상관없는 우연입니다.' }, { t: '병목을 겪으면 살아남으려고 돌연변이가 늘어난다', why: '병목은 우연히 몇 마리만 남는 일입니다. 돌연변이를 부르지 않습니다.' }, { t: '우연이라 해로운 대립유전자도 고정될 수 있다' }, { t: '부동은 큰 무리에서 더 세다', why: '부동은 작은 무리에서 셉니다.' }],
           hint: '부동 · 병목 · 창시자 효과는 모두 「우연」입니다.', done: '부동 · 병목 · 창시자 효과는 모두 우연 · 유전적 다양성이 줄기 쉽다' },
-        { k: 'inbred', unit: 'text', q: '작은 섬에서는 사촌끼리 짝짓기 쉽습니다. q = 0.2 인 무리가 무작위 교배 대신 사촌끼리 짝지으면?', a: 0, fx: ['inbreed'],
+        { k: 'inbred', work: '친척은 같은 대립유전자를 나눠 가졌다 → 동형접합은 □ · 이형접합은 □ · a 의 개수(q)는 □', unit: 'text', q: '작은 섬에서는 사촌끼리 짝짓기 쉽습니다. q = 0.2 인 무리가 무작위 교배 대신 사촌끼리 짝지으면?', a: 0, fx: ['inbreed'],
           ch: [{ t: 'AA · aa 가 늘고 Aa 가 준다 · q 는 그대로' }, { t: 'aa 가 늘어 q 가 오른다', why: '근친교배는 짝만 바꿉니다. 대립유전자 수는 그대로라 q 도 그대로입니다.' }, { t: 'Aa 가 늘어난다', why: '친척끼리 짝지으면 같은 대립유전자를 물려받기 쉬워 이형접합이 줄어듭니다.' }, { t: '아무것도 안 바뀐다', why: '유전자형 비율이 바뀝니다. 동형접합이 늡니다.' }],
           hint: '친척은 같은 대립유전자를 나눠 가졌을 때가 많습니다.', done: '사촌(근친 계수 F = 1/16): aa 0.04 → 0.05 · Aa 0.32 → 0.30 · AA 0.64 → 0.65 · q 0.2 그대로' },
       ],
@@ -1308,16 +1336,18 @@ const ST = (() => {
       lead: '수컷은 X 가 하나라 수컷의 빈도가 곧 q 입니다.',
       intro: '줄무늬 털은 X 염색체의 열성 대립유전자(a)가 만듭니다. 수컷은 X 가 하나(XY), 암컷은 둘(XX)입니다. 수컷의 점은 하나뿐입니다.',
       steps: [
-        { k: 'xq', unit: '', q: '수컷 50마리 가운데 4마리(8%)가 줄무늬입니다. q 는?', a: 1,
+        { k: 'xq', work: '수컷은 X 가 하나뿐 → 줄무늬 수컷의 비율이 곧 q = 4 ÷ 50 = □', unit: '', q: '수컷 50마리 가운데 4마리(8%)가 줄무늬입니다. q 는?', a: 1,
           ch: [{ t: '0.28', v: Math.sqrt(.08), why: '수컷은 X 가 하나라 제곱근을 씌우지 않습니다. 수컷의 빈도가 곧 q 입니다.' }, { t: '0.08', v: .08 }, { t: '0.04', v: .04, why: '수컷 하나에 X 하나이니 나눌 까닭이 없습니다.' }, { t: '0.16', v: .16, why: '0.16 은 2q 입니다. 수컷의 빈도가 곧 q 입니다.' }],
           hint: `수컷은 ${XA}Y 아니면 ${Xa}Y. 줄무늬 수컷의 비율 = a 를 가진 X 의 비율.`, done: '수컷은 X 하나 → 줄무늬 수컷의 비율 = q = 0.08' },
-        { k: 'xf', unit: '%', q: `암컷 가운데 줄무늬(${Xa}${Xa})는?`, a: 3,
+        { k: 'xf', work: '암컷은 X 가 둘 → 둘 다 a 일 확률 = q × q = 0.08 × 0.08 = □', pic: { q: .08, title: '암컷 새끼 = 아비의 X 하나 × 어미의 X 하나', A: 'X<sup>A</sup> 0.92', a: 'X<sup>a</sup> 0.08', top: '아비가 준 X', left: '어미가 준 X', rows: [['saa', ['줄무늬 암컷(구석)', '0.08 × 0.08 = ?']], ['sAa', ['보인자 암컷(띠 둘)', '0.92 × 0.08 이 두 칸']]], note: '수컷은 X 하나라 한 변(0.08)이 곧 줄무늬' },
+          unit: '%', q: `암컷 가운데 줄무늬(${Xa}${Xa})는?`, a: 3,
           ch: [{ t: '8%', v: 8, why: '수컷의 빈도를 암컷에 그대로 썼습니다. 암컷은 X 둘이 모두 a 여야 합니다.' }, { t: '4%', v: 4, why: '반으로 나누지 않고 곱합니다: q × q.' }, { t: '16%', v: 16, why: '16% 는 2q 입니다. 암컷 줄무늬는 q² 입니다.' }, { t: '0.64%', v: .64 }],
           hint: '암컷은 X 를 둘 받습니다. 둘 다 a 일 확률 = q × q.', done: '암컷 줄무늬 = q² = 0.08² = 0.0064 → 0.64% · 수컷(8%)보다 12.5배 드물다' },
-        { k: 'xc', unit: '%', q: `암컷 보인자(${XA}${Xa})는?`, a: 1, fx: ['reveal'], src: '12-14-bio-10',
+        { k: 'xc', work: '암컷 보인자 = 2pq = 2 × □ × 0.08 = □', pic: { q: .08, title: '암컷 새끼 = 아비의 X 하나 × 어미의 X 하나', A: 'X<sup>A</sup> ?', a: 'X<sup>a</sup> 0.08', top: '아비가 준 X', left: '어미가 준 X', rows: [['saa', ['줄무늬 암컷(구석)', '0.08 × 0.08 = 0.0064']], ['sAa', ['보인자 암컷(띠 둘)', '띠 하나 × 2 = ?']]], note: '띠가 둘이라 2 를 곱한다' },
+          unit: '%', q: `암컷 보인자(${XA}${Xa})는?`, a: 1, fx: ['reveal'], src: '12-14-bio-10',
           ch: [{ t: '16%', v: 16, why: '2q 로 어림했습니다. p = 0.92 까지 곱합니다: 2 × 0.92 × 0.08.' }, { t: '14.72%', v: 14.72 }, { t: '7.36%', v: 7.36, why: `pq 입니다. ${XA}${Xa} 와 ${Xa}${XA} 두 경우라 2 를 곱합니다.` }, { t: '8%', v: 8, why: '8% 는 q(줄무늬 수컷)입니다.' }],
           hint: '2pq = 2 × 0.92 × 0.08', done: '2pq = 2 × 0.92 × 0.08 = 0.1472 → 14.72%' },
-        { k: 'xall', unit: '%', q: '무리 전체(암수 반반)에서 줄무늬인 것은?', a: 2,
+        { k: 'xall', work: '(수컷 줄무늬 □ + 암컷 줄무늬 □) ÷ 2 = □', unit: '%', q: '무리 전체(암수 반반)에서 줄무늬인 것은?', a: 2,
           ch: [{ t: '8.64%', v: 8.64, why: '수컷(8%)과 암컷(0.64%)을 더하기만 했습니다. 반반이니 2 로 나눕니다.' }, { t: '8%', v: 8, why: '8% 는 수컷만의 비율입니다.' }, { t: '4.32%', v: 4.32 }, { t: '0.64%', v: .64, why: '0.64% 는 암컷만의 비율입니다.' }],
           hint: '(수컷 비율 + 암컷 비율) ÷ 2', done: '(0.08 + 0.0064) ÷ 2 = 0.0432 → 4.32%' },
       ],
@@ -1407,12 +1437,12 @@ const ST = (() => {
     inbreed: S => { S.herd = herdOf(HERD.inbred, S.R); S.inbred = true; },
   };
 
-  function newStage(id, seed) {
-    const st = STAGES[id - 1]; if (!st) return null;
+  function newStage(id, seed, o) {      // o.noGuide = 연습판 화살표 없이(따라 풀기 · 따라 풀어 본 사람의 혼자 풀기)
+    const st = STAGES[id - 1]; if (!st) return null; o = o || {};
     const S = { id, st, seed: seed || st.seed, R: rng(seed || st.seed), step: 0, wrong: 0, hints: 0, stepWrong: 0, stepHint: false, off: [], done: false, g: 0, hist: [], herd: [], genes: false, eaten: 0, log: [] };
     SETUP[id](S);
     S.cur = () => st.steps[S.step] || null;
-    S.guided = () => !S.done && (st.guide || []).includes(S.step);
+    S.guided = () => !S.done && !o.noGuide && (st.guide || []).includes(S.step);
     S.canHint = () => !S.done && !S.guided() && S.stepWrong >= 1 && !S.stepHint;
     S.hint = () => { const sp = S.cur(); if (!sp) return ''; if (!S.stepHint) { S.stepHint = true; S.hints++; } return sp.hint; };
     S.answer = i => {
@@ -1519,12 +1549,21 @@ const ART = (() => {
         + cells.map((c, i) => animal(gap * (i + 1) - 20 * s, 150, s, Object.assign({ genes: v.genes }, c))).join('') + `<text class="cap" x="250" y="${H - 8}">${esc(v.cap)}</text></svg>`;
     }
     const blocks = v.split ? [cells.slice(0, 50), cells.slice(50)] : [cells], bh = (H - 26) / blocks.length, lab = v.split ? 62 : 0;
+    const padL = v.sq ? 28 : 0, padT = v.sq ? 22 : 0;      // 네모 줄(따라 풀기 · 1판)이 있으면 변 이름 자리를 남긴다
     let out = '';
     blocks.forEach((bl, b) => {
-      const cols = v.cols, rows = Math.ceil(bl.length / cols), cw = (W - lab) / cols, ch = bh / rows, s = Math.min(cw / 40, ch / 32) * .94;
+      const cols = v.cols, rows = Math.ceil(bl.length / cols), cw = (W - lab - padL) / cols, ch = (bh - padT) / rows, s = Math.min(cw / 40, ch / 32) * .94;
       if (v.split) out += `<text class="blab" x="4" y="${b * bh + bh / 2 + 5}">${esc(v.split[b])}</text>`;
-      bl.forEach((c, i) => { const cx = lab + (i % cols) * cw + (cw - 40 * s) / 2, cy = b * bh + Math.floor(i / cols) * ch + (ch - 32 * s) / 2; out += animal(cx, cy, s, Object.assign({ genes: v.genes, x: v.x }, c)); });
+      bl.forEach((c, i) => { const cx = lab + padL + (i % cols) * cw + (cw - 40 * s) / 2, cy = b * bh + padT + Math.floor(i / cols) * ch + (ch - 32 * s) / 2; out += animal(cx, cy, s, Object.assign({ genes: v.genes, x: v.x }, c)); });
     });
+    if (v.sq) {      // 줄 세운 무리 = 네모: 가로세로를 A 쪽 n 칸 | a 쪽 10 − n 칸으로 가른다. mark 는 지금 볼 칸(aa 구석 · Aa 띠 둘)
+      const n = v.sq.n, cw = (W - padL) / 10, ch = (bh - padT) / 10, x = r2(padL + n * cw), y = r2(padT + n * ch), m = v.sq.mark;
+      if (m === 'aa') out += `<rect class="sqm" x="${x + 2}" y="${y + 2}" width="${r2(W - x - 5)}" height="${r2(bh - y - 4)}" rx="8"/>`;
+      if (m === 'Aa') out += `<rect class="sqm" x="${x + 2}" y="${padT + 1}" width="${r2(W - x - 5)}" height="${r2(y - padT - 4)}" rx="8"/><rect class="sqm" x="${padL + 1}" y="${y + 2}" width="${r2(x - padL - 4)}" height="${r2(bh - y - 4)}" rx="8"/>`;
+      out += `<path class="sql" d="M${x} ${padT - 2}V${r2(bh)}M${padL - 2} ${y}H${W}"/>`
+        + `<text class="sqs" x="${r2(padL + n * cw / 2)}" y="16">A 쪽 ${n}칸</text><text class="sqs" x="${r2(x + (10 - n) * cw / 2)}" y="16">a 쪽 ${10 - n}칸</text>`
+        + `<text class="sqs" transform="translate(18 ${r2(padT + n * ch / 2)}) rotate(-90)">A 쪽 ${n}칸</text><text class="sqs" transform="translate(18 ${r2(y + (10 - n) * ch / 2)}) rotate(-90)">a 쪽 ${10 - n}칸</text>`;
+    }
     return `<svg viewBox="0 0 ${W} ${H}" class="herd" font-size="10" role="img" aria-label="${esc(v.cap)}">${out}<text class="cap" x="250" y="${H - 6}">${esc(v.cap)}</text></svg>`;
   }
 
@@ -1595,9 +1634,25 @@ const ART = (() => {
     D.big.forEach((p, k) => { o += pl(p, 'bg', k); }); D.small.forEach((p, k) => { o += pl(p, 'sm', k); });
     return o;
   }
+  // 네모 그림(따라 풀기): 한 변을 A 쪽 | a 쪽으로 나눈 네모. 넓이가 곧 비율이다 — 구석 aa = q × q · 띠 둘 Aa = 2 × p × q
+  // o = { q, title, A, a(변 이름), top · left(변이 무엇인지), rows [[색, [굵은 줄, 셈 줄]]], cut(구석을 떼어 감), note }. 작은 q 는 보이게 키워 그린다
+  function square(o) {
+    const W = 480, H = 340, x0 = 52, y0 = 74, L = 204, f = Math.max(o.q, .14), a = r2(L * f), b = r2(L - a), lx = x0 + L + 20;
+    let s = `<text class="ttl" x="8" y="20">${esc(o.title)}</text>`;
+    if (o.top) s += `<text class="sqh" x="${x0 + L / 2}" y="${y0 - 27}">${esc(o.top)}</text><text class="sqh" transform="translate(${x0 - 30} ${y0 + L / 2}) rotate(-90)">${esc(o.left)}</text>`;
+    s += `<text class="sqs" x="${r2(x0 + b / 2)}" y="${y0 - 8}">${sup(o.A)}</text><text class="sqs${f < .2 ? ' e' : ''}" x="${r2(f < .2 ? x0 + L + 2 : x0 + b + a / 2)}" y="${y0 - 8}">${sup(o.a)}</text>`
+      + `<text class="sqs" transform="translate(${x0 - 9} ${r2(y0 + b / 2)}) rotate(-90)">${sup(o.A)}</text><text class="sqs${f < .2 ? ' b' : ''}" transform="translate(${x0 - 9} ${r2(f < .2 ? y0 + L + 2 : y0 + b + a / 2)}) rotate(-90)">${sup(o.a)}</text>`;
+    s += `<rect class="sAA" x="${x0}" y="${y0}" width="${b}" height="${b}"/><rect class="sAa" x="${r2(x0 + b)}" y="${y0}" width="${a}" height="${b}"/><rect class="sAa" x="${x0}" y="${r2(y0 + b)}" width="${b}" height="${a}"/><rect class="saa${o.cut ? ' cut' : ''}" x="${r2(x0 + b)}" y="${r2(y0 + b)}" width="${a}" height="${a}"/>`;
+    if (o.cut) s += `<path class="sqx" d="M${r2(x0 + b + 4)} ${r2(y0 + b + 4)}l${r2(a - 8)} ${r2(a - 8)}m0 ${r2(8 - a)}l${r2(8 - a)} ${r2(a - 8)}"/>`;
+    s += `<rect class="sqo" x="${x0}" y="${y0}" width="${L}" height="${L}"/><path class="sqd" d="M${r2(x0 + b)} ${y0}v${L}M${x0} ${r2(y0 + b)}h${L}"/>`;
+    (o.rows || []).forEach(([cls, t], i) => { const y = y0 + 14 + i * 58; s += `<rect class="sw ${cls}" x="${lx}" y="${y - 12}" width="16" height="16" rx="2"/><text class="lgb" x="${lx + 23}" y="${y + 1}">${esc(t[0])}</text><text class="lgt" x="${lx}" y="${y + 21}">${esc(t[1])}</text>`; });
+    if (o.q < .14) s += `<text class="sqn" x="${x0 + L / 2}" y="${y0 + L + 34}">a 쪽은 보이게 키워 그렸습니다</text>`;
+    s += `<text class="note" x="${W / 2}" y="${H - 7}">${esc(o.note || '')}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart sq" font-size="10" role="img" aria-label="${esc(o.title)}">${s}</svg>`;
+  }
   const owl = '<svg viewBox="0 0 60 50" class="owl" aria-hidden="true"><path class="ow" d="M4 20q12-14 26-4 14-10 26 4-8 0-14 6 2 14-12 20-14-6-12-20-6-6-14-6z"/><circle class="oe" cx="24" cy="22" r="4"/><circle class="oe" cx="36" cy="22" r="4"/><circle class="op" cx="24" cy="22" r="1.6"/><circle class="op" cx="36" cy="22" r="1.6"/><path class="ob" d="M28 27l2 4 2-4z"/></svg>';
   const one = o => `<svg viewBox="0 0 40 32" class="one">${animal(0, 0, 1, o)}</svg>`;
-  return { animal, herd, chart, owl, one, val, sup };
+  return { animal, herd, chart, square, owl, one, val, sup };
 })();
 
 /* 섬의 무리 — 화면 · 소리 · 조작. 규칙은 core.js(CORE), 자료는 data.js(DATA), 그림은 art.js(ART). */
@@ -1605,11 +1660,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strip = s => String(s).replace(/<[^>]+>/g, '');
 const { STAGES, CARDS } = DATA, KEY = 'muri.v1';
-let db = { sound: true, buzz: true, aBelow: false, clear: {}, cards: {}, miss: {} };
-const G = { S: null, mode: 'title', ovId: '', ovDone: null, busy: false, ms: 0, last: 0, said: null, picked: -1 };
+let db = { sound: true, buzz: true, aBelow: false, clear: {}, cards: {}, miss: {}, learn: {} };      // learn[판] = 따라 풀기를 끝냈다
+const G = { S: null, mode: 'title', ovId: '', ovDone: null, busy: false, ms: 0, last: 0, said: null, picked: -1, learn: false };      // learn = 지금 판이 따라 풀기인가
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
+const OLD = Q.get('lv') === '2';      // 예전 흐름(검사가 쓴다): 판 앞 창에 카드 · 따라 풀기 없이 「시작」 하나
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o), wait = ms => JU.wait(ms);
-const unlocked = i => i === 0 || !!db.clear[i] || Q.has('all');      // 앞 판을 풀면 다음 판이 열린다(db.clear 는 판 번호로 적힌다: i 번째 자리 = i 판)
+const unlocked = i => i === 0 || !!db.clear[i] || !OLD && !!db.learn[i] || Q.has('all');      // 앞 판을 풀면(따라 풀어도) 다음 판이 열린다(db.clear · db.learn 은 판 번호로 적힌다: i 번째 자리 = i 판)
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
@@ -1623,7 +1679,7 @@ function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function title() {
   clearInterval(G.tick); G.S = null; G.mode = 'title'; G.busy = false; $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
-  $('stages').innerHTML = STAGES.map((st, i) => { const c = db.clear[st.id], on = unlocked(i); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}판</span><b>${esc(st.n)}</b><em>${on ? esc(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="tg">${esc(st.tag)}</span><span class="rec">${c ? `<i class="stars">${starTxt(c.stars)}</i>` : ''}</span></button></li>`; }).join('');
+  $('stages').innerHTML = STAGES.map((st, i) => { const c = db.clear[st.id], on = unlocked(i); return `<li><button class="stage${c ? ' done' : ''}${on && !c ? ' next' : ''}" data-act="stage" data-id="${st.id}" data-k="st${st.id}" ${on ? '' : 'disabled'} style="--a:${st.tone[0]};--b:${st.tone[1]}"><span class="no">${st.id}판</span><b>${esc(st.n)}</b><em>${on ? esc(st.lead) : '앞 판을 풀면 열립니다'}</em><span class="tg">${esc(st.tag)}</span><span class="rec">${c ? `<i class="stars">${starTxt(c.stars)}</i>` : !OLD && db.learn[st.id] ? '<i class="lrn">따라 풂</i>' : ''}</span></button></li>`; }).join('');
   $('stages').dataset.cards = Object.keys(db.cards).length;
   toggles(); PD.sync();
 }
@@ -1638,7 +1694,7 @@ function how() {
 <li><b>맞히면 섬에서 일이 일어납니다.</b> 유전자 아이콘이 드러나고, 짝을 짓고, 올빼미가 옵니다. 오른쪽 막대에서 기댓값과 실제를 견줍니다.</li>
 <li><b>틀리면 왜 틀렸는지 한 문장</b>을 보여 주고 그 보기는 꺼집니다. 한 번 틀리면 「귀띔」을 열 수 있고, 두 번 틀리면 귀띔이 저절로 열립니다.</li>
 <li><b>첫 판은 연습판</b>입니다. 화살표가 가리키는 대로 한 번 따라 해 봅니다.</li>
-<li><b>별 셋</b>: 틀림 한 번 이하 · 귀띔 없이 · 정한 시간 안에. 판을 풀면 <b>핵심직관 카드</b>가 도감에 모입니다.</li></ol>
+<li><b>별 셋</b>: 틀림 한 번 이하 · 귀띔 없이 · 정한 시간 안에. 판을 풀면 <b>핵심직관 카드</b>가 도감에 모입니다.</li>${OLD ? '' : '<li>판을 누르면 <b>카드를 먼저</b> 봅니다. <b>따라 풀기</b>는 무리를 줄 세운 그림과 네모 그림, 물음 밑의 <b>풀어 둔 셈</b>을 보며 빈칸만 채웁니다. 빈칸은 뒤로 갈수록 늘어납니다(별 없음). <b>혼자 풀기</b>는 위의 규칙 그대로입니다.</li>'}</ol>
 <div class="row end"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`);
 }
 function legend() {
@@ -1655,22 +1711,52 @@ function legend() {
 const cardHTML = c => `<div class="kcard" style="--a:${STAGES[c.stage - 1].tone[0]}"><p class="kh">핵심직관 · ${c.stage}판 · ${esc(c.n)}</p><p class="short">${esc(c.short)}</p><table><thead><tr>${c.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r => `<tr>${r.map((x, i) => `<td${i ? '' : ' class="k"'}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function book() {
   const got = CARDS.filter(c => db.cards[c.id]).length;
-  ov('book', `<h2>핵심직관 도감 · ${got} / ${CARDS.length}</h2><div class="cards">${CARDS.map(c => db.cards[c.id] ? cardHTML(c) : `<div class="kcard locked"><p class="kh">${c.stage}판 · ${esc(STAGES[c.stage - 1].n)}</p><p class="short">판을 풀면 열립니다</p></div>`).join('')}</div>
+  ov('book', `<h2>핵심직관 도감 · ${got} / ${CARDS.length}</h2><div class="cards">${CARDS.map(c => db.cards[c.id] ? cardHTML(c) : `<div class="kcard locked"><p class="kh">${c.stage}판 · ${esc(STAGES[c.stage - 1].n)}</p><p class="short">${OLD ? '판을 풀면' : '따라 풀거나 혼자 풀면'} 열립니다</p></div>`).join('')}</div>
 <div class="row end"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 }
 function intro(id) {
   const st = STAGES[id - 1], c = db.clear[id];
+  if (!OLD) {      // 카드를 먼저 보고, 따라 풀지 혼자 풀지 고른다. 끝난 판 위에서 열었으면 닫을 때 첫 화면으로 간다
+    const did = c || db.learn[id], par = Math.round(st.par / 60 * 10) / 10;
+    return ov('intro', `<p class="over">${id}판 · ${esc(st.tag)}</p><h2>${esc(st.n)}</h2><p class="lead">${esc(st.intro)}</p>
+<p class="kfirst">먼저 보는 카드</p>${cardHTML(CARDS.find(x => x.stage === id))}
+<ul class="ways"><li><b>따라 풀기</b> 무리를 줄 세운 그림과 「풀어 둔 셈」을 보며 빈칸을 채웁니다. 빈칸은 물음마다 늘어납니다. 별은 없습니다.</li><li><b>혼자 풀기</b> 그림과 셈 없이 풉니다. 별 셋: 틀림 한 번 이하 · 귀띔 없이 · ${par}분 안에${c ? ` · 지난 기록 ${starTxt(c.stars)}` : ''}</li></ul>
+<div class="row end"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="go" data-id="${id}" data-k="go">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.S && G.S.done ? title : null);
+  }
   ov('intro', `<p class="over">${id}판 · ${esc(st.tag)}</p><h2>${esc(st.n)}</h2><p class="lead">${esc(st.intro)}</p><div class="pics">${id === 5 ? ART.one({ g: 'a', sex: 'm', x: true, genes: true }) + ART.one({ g: 'Aa', sex: 'f', x: true, genes: true }) : ART.one({ g: 'AA' }) + ART.one({ g: 'Aa' }) + ART.one({ g: 'aa' })}</div>
 <p class="fine">물음 ${st.steps.length}개${st.guide ? ' · 처음 셋은 화살표를 따라 합니다' : ''} · 별 셋: 틀림 한 번 이하 · 귀띔 없이 · ${Math.round(st.par / 60 * 10) / 10}분 안에${c ? ` · 지난 기록 ${starTxt(c.stars)}` : ''}</p>
 <div class="row end"><button class="big" data-act="go" data-id="${id}" data-k="go">시작</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`);
 }
 
 // ---------- 한 판 ----------
-function start(id) {
+// 따라 풀기: 무리를 줄 세운다(같은 유전자형끼리). 1판은 평형 그대로(36 · 48 · 16)라 가로세로 6 : 4 의 네모가 된다 — 구석 4 × 4 가 흰 털, 띠 둘이 보인자
+function lineUp(v, S) {
+  if (v.big) return v;
+  const ord = { AA: 0, A: 0, Aa: 1, aa: 2, a: 2 }, by = (a, b) => ord[a.g] - ord[b.g], pool = { AA: [], Aa: [], aa: [] };
+  if (S.id === 1) v.cells.forEach(c => pool[c.g].push(c));
+  if (S.id === 1 && pool.AA.length === 36 && pool.Aa.length === 48 && pool.aa.length === 16) {
+    const out = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) out.push(pool[r < 6 && c < 6 ? 'AA' : r >= 6 && c >= 6 ? 'aa' : 'Aa'].pop());
+    v.cells = out; v.sq = { n: 6, mark: S.done ? '' : S.step < 2 ? 'aa' : S.step === 2 ? 'Aa' : '' };
+    if (!S.genes) v.cap = S.step < 2 ? '줄 세운 무리 · 흰 털 16마리 = 4 × 4' : '보인자는 띠 둘 = 6 × 4 + 4 × 6';
+  } else v.cells = v.split ? v.cells.slice(0, 50).sort(by).concat(v.cells.slice(50).sort(by)) : v.cells.slice().sort(by);
+  return v;
+}
+const workHTML = s => esc(s).replace(/□/g, '<i class="bl">?</i>');
+function learnEnd() {
+  const S = G.S, st = S.st, card = CARDS.find(c => c.stage === st.id), fresh = !db.cards[card.id], next = STAGES[st.id];
+  ST.end('clear', { points: 0 }); db.learn[st.id] = 1; db.cards[card.id] = 1; save(); hud(); render();
+  snd('run', { notes: [5, 9, 12], g: .18 }); feel('flock');
+  ov('clear', `<p class="over">${st.id}판 · ${esc(st.n)}</p><h2>따라 풀기 끝</h2><p class="lead">이제 그림과 셈 없이 같은 물음을 풉니다. 막히면 언제든 다시 따라 풀 수 있습니다.</p>
+<p class="fine">틀림 ${S.wrong}번${fresh ? ' · 새 카드를 도감에 넣었습니다' : ''}</p>
+${cardHTML(card)}
+<div class="row end"><button class="big" data-act="go" data-id="${st.id}" data-k="go">혼자 풀기</button>${next ? `<button class="btn" data-act="stage" data-id="${next.id}" data-k="nextst">${next.id}판 보기</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+}
+function start(id, learn) {
   $('ov').hidden = true; G.ovId = ''; const seed = +Q.get('seed') || 0;
-  G.S = CORE.newStage(id, seed); G.mode = 'game'; G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;
+  G.learn = !!learn;
+  G.S = CORE.newStage(id, seed, { noGuide: !OLD && (G.learn || !!db.learn[id] || !!db.clear[id]) }); G.mode = 'game';      // 연습판 화살표는 처음 온 사람이 혼자 풀기를 고를 때만 G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;
   $('said').innerHTML = ''; $('owlFly').className = ''; $('owlFly').innerHTML = '';      // 앞 판의 말(✓ 문장 · 올빼미)이 새 판에 남지 않게
-  ST.begin('muri', { mode: '판', name: G.S.st.n, n: id });
+  ST.begin('muri', { mode: G.learn ? '따라 풀기' : '판', name: G.S.st.n, n: id }); $('clock').hidden = G.learn;      // 따라 풀기는 시간을 재지 않는다
   $('scrTitle').hidden = true; $('scrGame').hidden = false; document.body.dataset.mode = 'game';
   const tn = G.S.st.tone; $('scrGame').style.setProperty('--a', tn[0]); $('scrGame').style.setProperty('--b', tn[1]);
   clearInterval(G.tick); G.tick = setInterval(clock, 250);
@@ -1682,15 +1768,14 @@ function start(id) {
 function clock() { const t = performance.now(); if (G.mode === 'game' && G.S && !G.S.done && $('ov').hidden && !document.hidden && !PD.held()) G.ms += Math.min(1000, t - G.last); G.last = t; const s = Math.floor(G.ms / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 function hud() {
   const S = G.S, st = S.st;
-  $('where').innerHTML = `<b>${st.id}판</b> ${esc(st.n)}`;
+  $('where').innerHTML = `<b>${st.id}판</b> ${esc(st.n)}${G.learn ? ' · 따라 풀기' : ''}`;
   $('dots').innerHTML = st.steps.map((_, i) => `<i class="${i < S.step ? 'on' : i === S.step && !S.done ? 'now' : ''}"></i>`).join('');
 }
 function render(o) {
-  const S = G.S; if (!S) return; const v = CORE.view(S);
-  hud(); $('isle').innerHTML = ART.herd(v.herd); $('chart').innerHTML = ART.chart(v.chart);
-  const sp = S.cur();
+  const S = G.S; if (!S) return; const v = CORE.view(S), sp = S.cur(), L = G.learn;
+  hud(); $('isle').innerHTML = ART.herd(L ? lineUp(v.herd, S) : v.herd); $('chart').innerHTML = L && sp && sp.pic ? ART.square(sp.pic) : ART.chart(v.chart);      // 따라 풀기: 줄 세운 무리 · 물음에 맞는 네모 그림
   if (!sp) { $('q').innerHTML = ''; $('choices').innerHTML = ''; PD.sync(); return; }
-  $('q').innerHTML = `<span class="qn">${S.step + 1}</span>${sp.q}`;
+  $('q').innerHTML = `<span class="qn">${S.step + 1}</span>${sp.q}` + (L && sp.work ? `<span class="work"><b>풀어 둔 셈</b>${workHTML(sp.work)}</span>` : '');
   const txt = sp.unit === 'text', g = S.guided(), left = sp.ch.map((_, i) => i).filter(i => !S.off.includes(i));
   $('choices').className = txt ? 'txt' : 'num'; $('choices').style.setProperty('--n', sp.ch.length);
   $('choices').innerHTML = sp.ch.map((c, i) => { const off = S.off.includes(i), lit = g && i === sp.a || left.length === 1 && i === left[0] && S.off.length; return `<button class="ch${off ? ' off' : ''}${lit ? ' guide' : ''}" data-act="pick" data-i="${i}" data-k="ch${i}" ${off ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${c.t}</span>${lit ? '<i class="arrow" aria-hidden="true">▼</i>' : ''}</button>`; }).join('')
@@ -1713,13 +1798,13 @@ async function pick(i) {
     if (r.auto) ST.hint('귀띔');
     render(); return;
   }
-  ST.ask({ right: [nameOf(sp)], hint: r.helped, q: strip(sp.q), a: strip(c.t) });
+  ST.ask({ right: [nameOf(sp)], hint: r.helped || G.learn, q: strip(sp.q), a: strip(c.t) });      // 따라 풀기의 답은 「도움」으로 적힌다
   snd('pluck', { f: JU.note(8 + S.step), g: .32 }); feel('tak', { on: el }); if (el) { el.classList.add('yes'); JU.punch(el, { s: 1.08 }); }
   say('good', `<b>✓</b> ${sp.done}`);
   G.busy = true;
   for (const f of r.fx) { await show(f); if (G.S !== S) return; }      // 그만두고 나갔으면 여기서 멈춘다
   G.busy = false;
-  if (r.end) return finish();
+  if (r.end) return G.learn ? learnEnd() : finish();
   render({ fresh: true }); if (S.guided()) $('said').insertAdjacentHTML('beforeend', `<p class="info"><b>따라 하기</b> ${S.cur().guide}</p>`);
 }
 // 맞힌 뒤 섬에서 일어나는 일을 보여 준다(규칙은 이미 CORE 가 바꿔 두었다)
@@ -1755,13 +1840,13 @@ function finish() {
 <ul class="starrow">${stars.map((s, i) => `<li class="${s ? 'on' : ''}"><b>${s ? '★' : '☆'}</b><span>${why[i]}</span></li>`).join('')}</ul>
 <p class="fine">틀림 ${S.wrong}번 · 귀띔 ${S.hints}번 · ${Math.floor(sec / 60)}분 ${sec % 60}초${fresh ? ' · 새 카드를 도감에 넣었습니다' : ''}</p>
 ${cardHTML(card)}
-<div class="row end">${next ? `<button class="big" data-act="go" data-id="${next.id}" data-k="nextst">${next.id}판 하기</button><button class="btn" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>` : `<button class="big" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>`}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row end">${next ? `<button class="big" data-act="${OLD ? 'go' : 'stage'}" data-id="${next.id}" data-k="nextst">${next.id}판 ${OLD ? '하기' : '보기'}</button><button class="btn" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>` : `<button class="big" data-act="go" data-id="${st.id}" data-k="again">다시 하기</button>`}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
 
 // ---------- 조작 ----------
 const inGame = () => G.mode === 'game' && G.S && !G.S.done;
 const ACT = {
-  stage: b => intro(+b.dataset.id), go: b => start(+b.dataset.id), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); },
+  stage: b => intro(+b.dataset.id), go: b => start(+b.dataset.id), learn: b => start(+b.dataset.id, true), close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); },
   how, book, legend, pick: b => pick(+b.dataset.i), hint,
   sound: () => { db.sound = !db.sound; JU.muted = !db.sound; save(); toggles(); }, buzz: () => { db.buzz = !db.buzz; JU.still = !db.buzz; save(); toggles(); feel('press'); }, dual: () => DS.go(), swap: () => { db.aBelow = !db.aBelow; save(); PD.note(); },
   quit: () => { if (!inGame() || !G.S.log.length) { ST.end('quit'); return title(); } ov('quit', '<h2>이 판을 그만둘까요?</h2><p class="lead">처음 물음부터 다시 하게 됩니다.</p><div class="row end"><button class="big" data-act="close" data-k="close">이어 하기</button><button class="btn" data-act="quitOk" data-k="quitOk">그만두기</button></div>'); },
@@ -1789,7 +1874,7 @@ PD.init({
 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
-  title(); if (Q.has('go')) start(+Q.get('go') || 1);
+  title(); if (Q.has('go')) start(+Q.get('go') || 1, Q.has('learn'));
 }
 window.MURI = { G, db: () => db, start, title, pick, hint, finish, how, book, legend, intro, CORE, DATA };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
