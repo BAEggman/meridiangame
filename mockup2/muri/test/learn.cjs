@@ -110,6 +110,17 @@ const FIT = `(() => { const out = [], R = e => e.getBoundingClientRect(), ov = !
     ok(!t.err.length, '오류 없음(컨트롤러) ' + t.err.join(' | ')); await t.p.close();
   }
 
+  // ---------- 3-2) 새 판을 열면 앞 판의 시계 · 고른 보기 · 말 · 바쁨이 남지 않는다(따라 풀기도 혼자 풀기도) ----------
+  {
+    const t = await open(1280, 720, '&all');
+    for (const learn of [false, true]) {
+      await t.p.evaluate(() => { MURI.start(1); Object.assign(MURI.G, { ms: 90000, picked: 2, said: { t: 'x' }, busy: true }); });
+      const v = await t.p.evaluate(learn => { MURI.start(2, learn); const G = MURI.G; return { ms: G.ms, picked: G.picked, said: G.said, busy: G.busy, learn: G.learn }; }, learn);
+      ok(v.ms < 1000 && v.picked === -1 && v.said === null && v.busy === false && v.learn === learn, `새 판(${learn ? '따라 풀기' : '혼자 풀기'})은 처음 상태에서 시작: ${JSON.stringify(v)}`);
+    }
+    ok(!t.err.length, '오류 없음(새 판) ' + t.err.join(' | ')); await t.p.close();
+  }
+
   // ---------- 4) 예전 흐름(?lv=2) ----------
   {
     const t = await open(1280, 720, '&lv=2'); await t.tap('[data-k="st1"]');

@@ -97,7 +97,7 @@ ${cardHTML(card)}
 function start(id, learn) {
   $('ov').hidden = true; G.ovId = ''; const seed = +Q.get('seed') || 0;
   G.learn = !!learn;
-  G.S = CORE.newStage(id, seed, { noGuide: !OLD && (G.learn || !!db.learn[id] || !!db.clear[id]) }); G.mode = 'game';      // 연습판 화살표는 처음 온 사람이 혼자 풀기를 고를 때만 G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;
+  G.S = CORE.newStage(id, seed, { noGuide: !OLD && (G.learn || !!db.learn[id] || !!db.clear[id]) }); G.mode = 'game'; G.busy = false; G.ms = 0; G.last = performance.now(); G.said = null; G.picked = -1;      // 연습판 화살표는 처음 온 사람이 혼자 풀기를 고를 때만
   $('said').innerHTML = ''; $('owlFly').className = ''; $('owlFly').innerHTML = '';      // 앞 판의 말(✓ 문장 · 올빼미)이 새 판에 남지 않게
   ST.begin('muri', { mode: G.learn ? '따라 풀기' : '판', name: G.S.st.n, n: id }); $('clock').hidden = G.learn;      // 따라 풀기는 시간을 재지 않는다
   $('scrTitle').hidden = true; $('scrGame').hidden = false; document.body.dataset.mode = 'game';
