@@ -17,7 +17,7 @@ const ART = (() => {
     const c = lv === 'up' ? 'up' : lv === 'down' ? 'down' : 'norm';
     return `<g class="bdg ${c}"><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 7}" font-size="20">${LV[lv] || '?'}</text>${note ? `<text class="nt" x="${x + 20}" y="${y + 6}" font-size="14">${esc(note)}</text>` : ''}</g>`;
   }
-  // 노선도 하나. s = { lv 대사물마다 ↑↓ · cut 닫힌 역/전원 · show 보일 우회로 · alt 우회로 이름 · mk 검사표 · tk 역마다 표 · can 누를 수 있는 것 · picked 맞힌 것 · guide 화살표 · bad 방금 틀린 것 }
+  // 노선도 하나. s = { lv 대사물마다 ↑↓ · cut 닫힌 역/전원 · show 보일 우회로 · alt 우회로 이름 · mk 검사표 · tk 역마다 표 · can 누를 수 있는 것 · picked 맞힌 것 · guide 화살표 · bad 방금 틀린 것 · peek 해 보는 중인 것(따라 풀기) }
   function board(M, s) {
     s = s || {}; const H = M.h, lv = s.lv || {}, cut = s.cut || new Set(), can = s.can || new Set(), picked = s.picked || new Set(), mk = s.mk || {};
     const lines = M.ln.concat(...(s.show || []).map(k => (M.alt || {})[k] || []));
@@ -38,12 +38,12 @@ const ART = (() => {
     const pos = at => `left:${at[0] / 10}%;top:${at[1] / H * 100}%`;
     let btns = '';
     for (const e of Object.keys(M.e).filter(k => !M.e[k].auto)) {
-      const E = M.e[e], on = can.has(e), dead = cut.has(e) || Object.keys(M.p || {}).some(p => cut.has(p) && M.p[p].to.includes(e)), cls = `st lab-${E.lab || 's'}${dead ? ' cut' : ''}${picked.has(e) ? ' got' : ''}${s.guide === e ? ' guide' : ''}${s.bad === e ? ' bad' : ''}`;
+      const E = M.e[e], on = can.has(e), dead = cut.has(e) || Object.keys(M.p || {}).some(p => cut.has(p) && M.p[p].to.includes(e)), cls = `st lab-${E.lab || 's'}${dead ? ' cut' : ''}${picked.has(e) ? ' got' : ''}${s.guide === e ? ' guide' : ''}${s.bad === e ? ' bad' : ''}${s.peek === e ? ' peek' : ''}`;
       const inner = `<i></i><b>${esc(E.n)}${s.tk && s.tk[e] ? `<span class="tk">${s.tk[e]}</span>` : ''}</b>`;      // 표는 이름표 아래에 붙인다(선 위의 글과 겹치지 않게)
       btns += on ? `<button class="${cls}" data-act="st" data-id="${e}" data-k="st-${e}" style="${pos(E.at)}" aria-label="${esc(E.f || E.n)}">${inner}</button>` : `<span class="${cls} still" style="${pos(E.at)}">${inner}</span>`;
     }
     for (const pk in M.p || {}) {
-      const P = M.p[pk], on = can.has(pk), cls = `pwr lab-${P.lab || 'e'}${cut.has(pk) ? ' cut' : ''}${picked.has(pk) ? ' got' : ''}${s.guide === pk ? ' guide' : ''}${s.bad === pk ? ' bad' : ''}`, inner = `<i></i><b>${esc(P.n)}</b>`;
+      const P = M.p[pk], on = can.has(pk), cls = `pwr lab-${P.lab || 'e'}${cut.has(pk) ? ' cut' : ''}${picked.has(pk) ? ' got' : ''}${s.guide === pk ? ' guide' : ''}${s.bad === pk ? ' bad' : ''}${s.peek === pk ? ' peek' : ''}`, inner = `<i></i><b>${esc(P.n)}</b>`;
       btns += on ? `<button class="${cls}" data-act="st" data-id="${pk}" data-k="st-${pk}" style="${pos(P.at)}" aria-label="${esc(P.f || P.n)}">${inner}</button>` : `<span class="${cls} still" style="${pos(P.at)}">${inner}</span>`;
     }
     return `<div class="board" style="--ar:1000/${H};--c:${M.c}"><svg viewBox="0 0 1000 ${H}" aria-hidden="true">${svg}${top}</svg>${btns}</div>`;

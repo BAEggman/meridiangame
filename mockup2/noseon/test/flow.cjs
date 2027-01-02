@@ -10,7 +10,7 @@ const els = {}, on = {}, $ = id => els[id] || (els[id] = el(id));
 ['scrGame', 'ov', 'dualNote'].forEach(id => { $(id).hidden = true; });
 const log = { ask: [], hint: [], show: [], end: [], begin: [] }, store = {};
 Object.assign(globalThis, {
-  window: globalThis, location: { search: '?fast=1' }, innerWidth: 1024, innerHeight: 640,
+  window: globalThis, location: { search: '?fast=1&lv=2' }, innerWidth: 1024, innerHeight: 640,
   localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } },
   document: { getElementById: $, querySelector: () => el('q'), querySelectorAll: () => [], addEventListener: (t, f) => { (on[t] = on[t] || []).push(f); }, body: { classList: cl(), dataset: {} }, documentElement: { classList: cl() }, activeElement: null },
   GR: { bits: { H: () => ({}), G: () => ({}), U: () => ({}) } },

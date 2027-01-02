@@ -81,7 +81,48 @@
   function stars(st, t) { const a = t.wrong <= 1, b = !t.help, c = t.ms <= st.par * 1000; return { n: 1 * a + 1 * b + 1 * c, few: a, alone: b, fast: c }; }
   const stage = id => STAGES[id - 1];
 
-  const CORE = { flow, now, ledger, atpOf, glucose, mm, inhib, lb, resp, agon, cands, misfit, tkFits, pick, choose, after, stars, stage, works, stations, map };
+  // ---------- 따라 풀기: 먼저 해 보기(만져 보는 모형) · 귀띔 사다리 ----------
+  // 이 물음에서 답하기 전에 해 볼 수 있는 것. cut = 역 · 전원을 닫아 본다 · tk = 역의 표를 들여다본다 · kin = 저해제를 바꿔 넣는다 · reveal = 숨긴 선을 그려 본다 · skip = 우회로로 보낸다 · sum = 장부를 ATP 로 바꾼다 · 없으면 null
+  function lab(r) {
+    if (r.map === 'kin') return ['comp', 'non', 'unc'].includes(r.inh) ? { kind: 'kin', opts: ['comp', 'non', 'unc'] } : { kind: 'reveal' };
+    if (r.map === 'all') return { kind: 'sum' };
+    const M = map(r.map);
+    if (r.mk || r.cut) return { kind: 'cut', rule: r.now ? 'now' : 'flow', ids: r.type === 'pick' ? cands(r) : stations(M).concat(Object.keys(M.p || {})) };
+    if (r.type === 'pick' && r.tk) return { kind: 'tk', ids: cands(r) };
+    if (r.show && r.skip) return { kind: 'skip' };
+    return null;
+  }
+  // 닫아 본 결과: 쌓이는 것 · 비는 것 · (검사표가 있으면) 줄마다 맞는가
+  function tryCut(r, id) {
+    const L = lab(r); if (!L || L.kind !== 'cut' || !L.ids.includes(id)) return null;
+    const lv = L.rule === 'now' ? now(r.map, [id]) : flow(r.map, [id]), ks = Object.keys(map(r.map).m);
+    const mk = (r.mk || []).map(([m, want]) => ({ m, want, got: lv[m], ok: lv[m] === want }));
+    return { id, lv, up: ks.filter(m => lv[m] === 'up'), down: ks.filter(m => lv[m] === 'down'), mk, fits: mk.length > 0 && mk.every(x => x.ok) };
+  }
+  // 역의 표를 들여다본 결과: 표 · 지나는 승객 수 · 하는 일 · 이 물음이 찾는 역인가
+  function peekTk(r, id) {
+    const M = map(r.map), E = M.e[id]; if (!E || !cands(r).includes(id)) return null;
+    const L = ledger(r.map, { from: r.map === 'tca' ? 'acoa' : undefined });
+    return { id, tk: E.tk || null, n: (L.by[id] || {}).n || L.n[E.in[0]] || 0, say: E.say || '', fits: tkFits(r, id) };
+  }
+  // 저해제를 넣어 본 결과: 겉보기 Km · Vmax 가 몇 배인가, 라인위버-버크에서 무엇이 그대로인가
+  function tryInh(type) {
+    const K = inhib(type, 1), a = lb({ Vmax: 1, Km: 1 }), b = lb(K), eq = (x, y) => Math.abs(x - y) < 1e-9;
+    return { type, Km: K.Km, Vmax: K.Vmax, sameY: eq(a.y, b.y), sameX: eq(a.x, b.x), sameSlope: eq(a.slope, b.slope) };
+  }
+  // 포도당 장부를 ATP 로 바꾼 줄: [구간, 셈, ATP] 와 합
+  function sumRows(o) {
+    const g = glucose(o), cyto = RATE[(o && o.shuttle) || 'cyto'];
+    const rows = g.rows.map(([n, v], i) => { const k = i === 0 ? cyto : RATE.nadh, parts = [];
+      if (v.atp) parts.push(`ATP ${v.atp}`); if (v.gtp) parts.push(`GTP ${v.gtp}`); if (v.nadh) parts.push(`NADH ${v.nadh} × ${k}`); if (v.fadh) parts.push(`FADH₂ ${v.fadh} × ${RATE.fadh}`);
+      return [n, parts.join(' + '), (v.atp || 0) + (v.gtp || 0) + (v.nadh || 0) * k + (v.fadh || 0) * RATE.fadh]; });
+    return { rows, total: rows.reduce((a, x) => a + x[2], 0) };
+  }
+  // 귀띔 사다리: 1단 어디를 볼까(귀띔 글) · 2단 지름길 한 줄(카드의 첫 줄) · 3단 카드(비교표)
+  const RUNGS = 3;
+  const rung = (r, k) => k === 1 ? { t: '어디를 볼까', say: r.hint } : k === 2 ? { t: '지름길', say: r.card.k } : k === 3 ? { t: '카드', card: true } : null;
+
+  const CORE = { flow, now, ledger, atpOf, glucose, mm, inhib, lb, resp, agon, cands, misfit, tkFits, pick, choose, after, stars, stage, works, stations, map, lab, tryCut, peekTk, tryInh, sumRows, RUNGS, rung };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);
