@@ -49,9 +49,9 @@ a.pill { color: inherit; }
 .sp { flex: 1; }
 
 /* 작업대 */
-#work { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 16px 6px; gap: 6px; overflow: auto; }
+#work { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 16px 6px; gap: 6px; overflow: auto; }      /* 작업대(#bench)는 남는 높이를 채우되 제 그림보다 작아지지는 않는다: 모자라면 그림이 물음을 덮지 않고 이 칸이 굴러간다(가로 휴대폰) */
 #order { margin: 0; font-size: 15px; color: var(--mut); }
-#bench { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#bench { flex: 1 0 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 #ask { text-align: center; max-width: 900px; }
 #ask .q { margin: 0; font-size: 20px; line-height: 1.35; } #ask .q.ok { color: var(--green); }
 #ask .guide { margin: 4px 0 0; font-size: 15.5px; color: var(--gold); } #ask .done { margin: 4px 0 0; font-size: 16px; }
@@ -202,3 +202,23 @@ button.cod:hover { border-color: #8fa3b8; }
   .cell { flex-wrap: wrap; justify-content: center; row-gap: 8px; } .org { min-width: 0; padding: 10px 12px; }
   .erow { flex-wrap: wrap; row-gap: 4px; } .erow .sname { width: 100%; } .bar { width: 150px; }
 }
+
+/* ---------- 카드 먼저 · 따라 풀기 ---------- */
+.stage .rec .lrn { text-decoration: none; display: inline-block; font-size: 13px; font-weight: 900; color: #1b2128; background: var(--a); border-radius: 999px; padding: 1px 9px; }
+.ways { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.ways li { background: #0003; border-left: 5px solid var(--gold); border-radius: 10px; padding: 7px 12px; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.ways li + li { border-color: var(--blue); }
+.ways li b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 17px; color: var(--gold); margin-right: 10px; } .ways li + li b { color: #bcd6ff; }
+.ways li em { font-style: normal; color: #ffe9b0; }
+#clock[hidden] { display: none; }
+#hintN { font-size: 13px; color: var(--gold); }
+.btn:disabled { opacity: .5; }
+.sol { margin: 5px auto 0; max-width: 880px; display: flex; align-items: center; gap: 10px; text-align: left; background: #0004; border: 2px dashed #7a6a3a; border-radius: 12px; padding: 4px 12px 5px 8px; }      /* 풀이 석 줄 */
+.sol.s3 { border-style: solid; border-color: var(--gold); }
+.sol .st { flex: none; font-family: 'Jua', sans-serif; font-size: 15px; line-height: 1.25; text-align: center; width: 58px; color: #3a2a08; background: var(--gold); border-radius: 10px; padding: 4px 4px; word-break: keep-all; }
+.sol ol { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: 15.5px; line-height: 1.4; }
+.sol li { display: flex; gap: 8px; } .sol li b { flex: none; width: 84px; font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); } .sol li span { min-width: 0; }
+.sol li.off, .sol li.off b { color: #7d8894; } .sol li.off i { font-style: normal; letter-spacing: 2px; }
+.sol li em { font-style: normal; font-size: 13px; color: #bcd6ff; margin-left: 8px; white-space: nowrap; }
+#bench .tut { position: relative; z-index: 1; }
+@media (max-width: 759px), (max-height: 474px) { .sol { display: block; padding: 5px 9px 6px; } .sol .st { display: inline-block; width: auto; padding: 0 10px; border-radius: 999px; margin-bottom: 2px; } .sol ol { font-size: 15px; } .sol li { display: block; } .sol li b { display: inline; margin-right: 8px; } }

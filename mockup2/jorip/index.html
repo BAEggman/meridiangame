@@ -62,9 +62,9 @@ a.pill { color: inherit; }
 .sp { flex: 1; }
 
 /* 작업대 */
-#work { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); gap: calc(6 * var(--u)); overflow: auto; }
+#work { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)); gap: calc(6 * var(--u)); overflow: auto; }      /* 작업대(#bench)는 남는 높이를 채우되 제 그림보다 작아지지는 않는다: 모자라면 그림이 물음을 덮지 않고 이 칸이 굴러간다(가로 휴대폰) */
 #order { margin: 0; font-size: calc(15 * var(--u)); color: var(--mut); }
-#bench { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
+#bench { flex: 1 0 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
 #ask { text-align: center; max-width: calc(900 * var(--u)); }
 #ask .q { margin: 0; font-size: calc(20 * var(--u)); line-height: 1.35; } #ask .q.ok { color: var(--green); }
 #ask .guide { margin: calc(4 * var(--u)) 0 0; font-size: calc(15.5 * var(--u)); color: var(--gold); } #ask .done { margin: calc(4 * var(--u)) 0 0; font-size: calc(16 * var(--u)); }
@@ -216,6 +216,26 @@ button.cod:hover { border-color: #8fa3b8; }
   .erow { flex-wrap: wrap; row-gap: calc(4 * var(--u)); } .erow .sname { width: 100%; } .bar { width: calc(150 * var(--u)); }
 }
 
+/* ---------- 카드 먼저 · 따라 풀기 ---------- */
+.stage .rec .lrn { text-decoration: none; display: inline-block; font-size: calc(13 * var(--u)); font-weight: 900; color: #1b2128; background: var(--a); border-radius: calc(999 * var(--u)); padding: calc(1 * var(--u)) calc(9 * var(--u)); }
+.ways { list-style: none; margin: calc(10 * var(--u)) 0 0; padding: 0; display: grid; gap: calc(6 * var(--u)); text-align: left; }
+.ways li { background: #0003; border-left: calc(5 * var(--u)) solid var(--gold); border-radius: calc(10 * var(--u)); padding: calc(7 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.5; word-break: keep-all; }
+.ways li + li { border-color: var(--blue); }
+.ways li b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: calc(17 * var(--u)); color: var(--gold); margin-right: calc(10 * var(--u)); } .ways li + li b { color: #bcd6ff; }
+.ways li em { font-style: normal; color: #ffe9b0; }
+#clock[hidden] { display: none; }
+#hintN { font-size: calc(13 * var(--u)); color: var(--gold); }
+.btn:disabled { opacity: .5; }
+.sol { margin: calc(5 * var(--u)) auto 0; max-width: calc(880 * var(--u)); display: flex; align-items: center; gap: calc(10 * var(--u)); text-align: left; background: #0004; border: calc(2 * var(--u)) dashed #7a6a3a; border-radius: calc(12 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)); }      /* 풀이 석 줄 */
+.sol.s3 { border-style: solid; border-color: var(--gold); }
+.sol .st { flex: none; font-family: 'Jua', sans-serif; font-size: calc(15 * var(--u)); line-height: 1.25; text-align: center; width: calc(58 * var(--u)); color: #3a2a08; background: var(--gold); border-radius: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(4 * var(--u)); word-break: keep-all; }
+.sol ol { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: calc(15.5 * var(--u)); line-height: 1.4; }
+.sol li { display: flex; gap: calc(8 * var(--u)); } .sol li b { flex: none; width: calc(84 * var(--u)); font-family: 'Jua', sans-serif; font-weight: 400; color: var(--gold); } .sol li span { min-width: 0; }
+.sol li.off, .sol li.off b { color: #7d8894; } .sol li.off i { font-style: normal; letter-spacing: calc(2 * var(--u)); }
+.sol li em { font-style: normal; font-size: calc(13 * var(--u)); color: #bcd6ff; margin-left: calc(8 * var(--u)); white-space: nowrap; }
+#bench .tut { position: relative; z-index: 1; }
+@media (max-width: 759px), (max-height: 474px) { .sol { display: block; padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u)); } .sol .st { display: inline-block; width: auto; padding: 0 calc(10 * var(--u)); border-radius: calc(999 * var(--u)); margin-bottom: calc(2 * var(--u)); } .sol ol { font-size: calc(15 * var(--u)); } .sol li { display: block; } .sol li b { display: inline; margin-right: calc(8 * var(--u)); } }
+
 </style>
 </head>
 <body>
@@ -238,7 +258,7 @@ button.cod:hover { border-color: #8fa3b8; }
       <div class="chip" id="clock"></div>
       <span class="sp"></span>
       <button class="btn" data-act="codes" data-k="hcodes">코돈표<kbd class="padonly">X</kbd><kbd class="keyonly">K</kbd></button>
-      <button class="btn" data-act="hint" data-k="hhint">귀띔<kbd class="padonly">Y</kbd><kbd class="keyonly">H</kbd></button>
+      <button class="btn" data-act="hint" data-k="hhint">귀띔<span id="hintN"></span><kbd class="padonly">Y</kbd><kbd class="keyonly">H</kbd></button>
       <button class="btn" data-act="book" data-k="hbook">도감<kbd class="padonly">+</kbd></button>
       <button class="btn" data-act="quit" data-k="quit">그만</button>
     </header>
@@ -1177,7 +1197,7 @@ const JU_REC = {"ref":{"wood":830,"clack":1250,"rim":620},"wav":{"wood1":"UklGRi
 //   ST.open()                                                 그만두면 잃을 것이 있나: 판을 연 뒤에 무엇이든 눌렀고 아직 끝나지 않았다(첫 화면이 묻고 나갈지 여기서 안다)
 const ST = (() => {
   const DB = 'hanui.play.v1', VER = 1, STORE = 'segments';      // cards/index.html 과 같아야 한다(cards/check-games.cjs 가 맞대 본다)
-  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
+  const GAMES = { hwatu: 100, danro: 101, mulle: 102, gogae: 103, geomsu: 104, jaepan: 105, maek: 106, munjigi: 107, jinbeop: 108, guri: 109, mulgil: 110, hwalja: 111, kongpat: 112, calvin: 113, mulkko: 114, sinho: 115, simsa: 116, gongbang: 117, matgo: 118, hwanyak: 119 };      // 한의카드의 게임 번호(0 ~ 7) 뒤에 둔 자리. cards/index.html 의 sideGames 와 같아야 한다
   const IDLE = 90000;                                           // 조작이 없은 지 90초가 넘으면 시간을 세지 않는다(한의카드와 같다)
   let chan = null, seg = null, order = 0, lastT = 0, lastIn = 0, hands = 0, dirty = false;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1517,7 +1537,69 @@ const ST = (() => {
   // 별 셋: 틀림 한 번까지 · 도움 없음 · 정한 시간 안
   function stars(P, ms) { const S = stage(P.sid); return [P.wrong <= 1, P.help === 0, ms <= S.par * 1000]; }
 
-  const CORE = { PAIR, WOB, END, rev, comp, toRNA, aa3, aaKo, stage, layout, firstAUG, translate, offStops, mutate, mutInfo, mutWhy, reads, newPlay, at, want, answer, hint, stars, segsOk, multiOk };
+  // ---------- 따라 풀기: 풀어 둔 예에서 빈칸 늘리기 ----------
+  // 단계마다 풀이 석 줄(① 어디를 볼까 ② 풀이 ③ 답). 판의 처음에는 석 줄을 다 적어 두고(풀어 둔 예 · 답에 표시) 갈수록 줄을 비운다. 귀띔은 빈 줄을 하나씩 채운다.
+  const RUNGS = 3;
+  const FADE = { s1a: 3, s1b: 3, s1c: 2, s1d: 2, s1e: 2, s1f: 0, s2a: 3, s2b: 2, s2c: 1, s2d: 0, s3a: 3, s3b: 3, s3c: 2, s3d: 2, s3e: 1, s3f: 1, s3g: 0, s4a: 3, s4b: 2, s4c: 2, s4d: 2, s4e: 1, s4f: 3, s4g: 2, s4h: 1, s4i: 0, s5a: 3, s5b: 2, s5c: 2, s5d: 1, s5e: 1, s5f: 0 };      // 처음에 적어 두는 줄 수
+  const ROW = { s4i: ['c4', 3], s5b: ['c5', 1], s5c: ['c5', 2], s5d: ['c6', 0], s5e: ['c6', 2], s5f: ['c6', 2] };      // 셈으로 풀이를 못 내는 물음은 카드의 줄(가르는 기준 · 정답 쪽 신호)
+  // 지금 단계(붙이기는 지금 염기)에 처음부터 적어 두는 줄 수. 붙이기는 셋으로 나눠 뒤로 갈수록 한 줄씩 비운다
+  function fade(P) { const { O, T } = at(P); if (!T) return 0; const f = FADE[T.id] || 0; if (T.kind !== 'build') return f; return Math.max(0, f - Math.floor(P.sub.i * 3 / layout(O.gene).mrna.length)); }
+  // 지금 단계의 풀이 석 줄: look(어디를 볼까 = 귀띔) · key(풀이) · concl(답). 숫자와 서열은 모두 위의 셈에서 나온다
+  function worked(P) {
+    const { S, O, T } = at(P); if (!T) return null;
+    const w = { look: T.hint || '', key: '', concl: '' }, ko = r => r === 'top' ? '위' : '아래';
+    if (T.kind === 'strand') {
+      const L = layout(O.gene), R = L.dir === 'R', d = r => R ? `${END[r][0]}→${END[r][1]}` : `${END[r][1]}→${END[r][0]}`;
+      w.key = `${R ? '→' : '←'} 쪽으로 따라가면 위 가닥은 ${d('top')}, 아래 가닥은 ${d('bot')} 입니다.`;
+      w.concl = `전사 방향으로 3′→5′ 인 ${ko(L.tpl)} 가닥이 주형입니다.`;
+    } else if (T.kind === 'build') {
+      const L = layout(O.gene), t = L.read[P.sub.i], r = L.mrna[P.sub.i];
+      w.key = `중합효소 밑의 주형 염기는 ${t} 입니다. 짝은 A→U · T→A · G→C · C→G.`;
+      w.concl = `주형 ${t} 의 짝 ${r} 를 붙입니다.`;
+    } else if (T.kind === 'segs') {
+      w.key = '조각의 두 끝: ' + O.segs.map((g, i) => `${i + 1}번 ${g.a.slice(0, 2)}…${g.z.slice(-2)}`).join(' · ');
+      w.concl = `인트론은 GU 로 시작해 AG 로 끝나는 조각 ${segsOk(O).map(i => i + 1).join(' · ')} 입니다.`;
+    } else if (T.kind === 'multi') {
+      const I = O.anti[2];
+      w.key = '코돈의 셋째 글자: ' + T.codons.map(c => `${c} 는 ${c[2]}`).join(' · ');
+      w.concl = `셋째가 ${WOB[I].split('').join(' · ')} 인 ${multiOk(O, T).map(i => T.codons[i]).join(' · ')} 를 고릅니다.`;
+    } else if (T.kind === 'codon') {
+      const s = O.rna, st = firstAUG(s), tr = translate(s, st);
+      if (T.want === 'start') {
+        const all = []; for (let i = 0; i + 3 <= s.length; i++) if (s.slice(i, i + 3) === 'AUG') all.push(i);
+        w.key = `AUG 는 ${all.map(i => `${i + 1}번째`).join(' · ')} 염기에서 시작합니다.`;
+        w.concl = `${all.length > 1 ? '더 5′ 쪽인 ' : ''}${st + 1}번째 염기의 AUG 가 개시 코돈입니다.`;
+      } else {
+        const last = tr.cods.length - 1, off = offStops(s, st).filter(i => i < tr.stop);
+        w.key = `세 칸씩 끊으면 ${tr.cods.map(c => c.c).join(' ')}` + (off.length ? ` · 칸에 걸친 ${s.slice(off[0], off[0] + 3)} 는 읽지 않습니다.` : ' 입니다.');
+        w.concl = `${last + 1}번째 칸의 ${tr.cods[last].c} 가 틀 안의 종결 코돈입니다.`;
+      }
+    } else if (T.kind === 'mut') {
+      const o = mutInfo(D.LAB, T.m), n = Math.abs(o.dl), name = D.TYPES.find(t => t[0] === o.type)[1];
+      if (!o.dl) { w.key = `바뀐 코돈은 ${o.c0} → ${o.c1} 입니다. 코돈표에서 ${o.c0} 는 ${aa3(o.a0)}, ${o.c1} 는 ${o.a1 === '*' ? '종결 코돈입니다' : aa3(o.a1) + ' 입니다'}.`; w.concl = o.type === 'silent' ? `아미노산이 그대로라 ${name}입니다.` : o.type === 'missense' ? `아미노산이 바뀌어 ${name}입니다.` : `종결 코돈이 생겨 일찍 끝납니다. ${name}입니다.`; }
+      else { w.key = `${o.dl > 0 ? '끼어든' : '빠진'} 염기는 ${n}개입니다. ${n} ÷ 3 의 나머지는 ${n % 3} 입니다.`; w.concl = o.type === 'frameshift' ? `3 의 배수가 아니라 뒤의 세 칸이 모두 밀립니다. ${name}입니다.` : `3 의 배수라 코돈 ${n / 3}개(${aa3(o.lost)})만 빠집니다. ${name}입니다.`; }
+    } else if (T.kind === 'pick') {
+      const ok = T.opts.find(o => o.ok);
+      if (O.gene) { const L = layout(O.gene); w.key = `비주형(${ko(L.code)}) 가닥을 5′ 끝부터 읽으면 5′-${O.gene.coding}-3′ 입니다.`; w.concl = `T 만 U 로 바꾼 5′-${L.mrna}-3′ 입니다.`; }
+      else if (S.id === 2) {
+        const segs = S.orders[0].segs, ex = segs.filter(g => !g.intron), tot = ex.reduce((a, g) => a + g.len, 0), e2 = segs[segs.map(g => !!g.intron).lastIndexOf(true) - 1];      // e2: 망가진 공여 자리(인트론 2 의 GU) 바로 앞의 엑손
+        if (O.band) { const d = O.band - tot, g = segs.find(x => x.intron && x.len === d); w.key = `${O.band} − ${tot} = ${d} nt 가 더 붙었습니다.`; w.concl = `남은 것은 길이가 ${d} nt 인 ${g.n} 입니다.`; }
+        else if (ok.v !== undefined) { w.key = `정상은 ${ex.map(g => g.len).join(' + ')} = ${tot} nt 입니다.`; w.concl = `${e2.n}(${e2.len} nt)를 건너뛰어 ${tot} − ${e2.len} = ${tot - e2.len} nt 입니다.`; }
+        else { w.key = `빠진 길이 ${e2.len} ÷ 3 = ${e2.len / 3}, 나머지 ${e2.len % 3} 입니다.`; w.concl = `나머지가 0 이라 틀은 유지됩니다. 코돈 ${e2.len / 3}개만 빠집니다.`; }
+      } else if (O.rna) {
+        const tr = translate(O.rna, firstAUG(O.rna));
+        if (ok.v !== undefined) { w.key = `세 칸씩 끊으면 ${tr.cods.map(c => c.c).join(' ')} — 코돈 ${tr.cods.length}개입니다.`; w.concl = `종결 코돈은 아미노산을 넣지 않으니 ${tr.cods.length} − 1 = ${tr.aa.length}개입니다.`; }
+        else { const c = tr.cods[1]; w.key = `코돈표에서 첫째 ${c.c[0]} 줄 · 둘째 ${c.c[1]} 칸을 찾고 그 안에서 셋째 ${c.c[2]} 를 봅니다.`; w.concl = `${c.c} 는 ${aa3(c.a)}(${aaKo(c.a)})입니다.`; }
+      } else if (O.lanes) {
+        const wt = O.lanes[0], l = O.lanes[T.lane], same = l.kda === wt.kda;
+        w.key = `야생형 ${wt.kda} kDa · ${l.n} ${l.kda} kDa 라 크기가 ${same ? '그대로입니다' : '작아졌습니다'}. 활성은 ${l.act ? '있습니다' : '없습니다'}.`;
+        w.concl = !same ? '띠가 짧아졌으니 일찍 끝난 무의미(정지)입니다.' : l.act ? '크기도 활성도 그대로면 침묵이 가장 알맞습니다.' : '크기는 그대로인데 활성이 없으니 과오입니다.';
+      } else if (ROW[T.id]) { const row = D.CARDS[ROW[T.id][0]].rows[ROW[T.id][1]]; w.key = `가르는 기준: ${row[1]}`; w.concl = row[2]; }
+    }
+    return w;
+  }
+
+  const CORE = { PAIR, WOB, END, rev, comp, toRNA, aa3, aaKo, stage, layout, firstAUG, translate, offStops, mutate, mutInfo, mutWhy, reads, newPlay, at, want, answer, hint, stars, segsOk, multiOk, RUNGS, FADE, ROW, fade, worked };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1525,7 +1607,7 @@ const ST = (() => {
 </script>
 <script>
 /* 유전자 조립 공장 — 작업대의 도해. HTML 칸과 작은 SVG 만 그린다(맞고 틀림은 core.js 가 가린다).
-   ART.fig(작업, 단계, c) — c: { got: 이 작업에서 이미 낸 답, i: 붙인 염기 수, sel: 고른 조각 · 코돈, tut: 길잡이 화살표, fin: 완성품 보기 } */
+   ART.fig(작업, 단계, c) — c: { got: 이 작업에서 이미 낸 답, i: 붙인 염기 수, sel: 고른 조각 · 코돈, tut: 길잡이 화살표, fin: 완성품 보기, tight: 따라 풀기(그림을 조금 낮게) } */
 const ART = (() => {
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const tx = s => esc(s).replace(/\^(\w+)/g, '<sup>$1</sup>').replace(/₃/g, '<sub>3</sub>').replace(/⁻/g, '<sup>−</sup>');
@@ -1625,7 +1707,7 @@ const ART = (() => {
   function mut(O, T, c) {
     const wt = DATA.LAB, list = MUTS(), done = list.filter(s => c.got[s.id] !== undefined || !T);
     const lanes = [{ n: '정상', b: 9 }].concat(done.map(s => { const o = CORE.mutInfo(wt, s.m); return { n: mname(s.m), b: o.mt.aa.length, lab: DATA.TYPES.find(t => t[0] === o.type)[1] }; }));
-    const g = gel({ unit: '아미노산', max: 11, min: 3, ladder: [4, 6, 9], lanes: lanes.map((l, i) => Object.assign(l, { new: i === lanes.length - 1 && i > 0 })), h: 176 });
+    const g = gel({ unit: '아미노산', max: 11, min: 3, ladder: [4, 6, 9], lanes: lanes.map((l, i) => Object.assign(l, { new: i === lanes.length - 1 && i > 0 })), h: c.tight ? 140 : 176 });      // tight: 따라 풀기는 풀이 석 줄의 자리를 내느라 겔을 조금 낮춘다
     if (!T) return `<div class="lab">${g}</div>`;
     const o = CORE.mutInfo(wt, T.m), mark = T.m.to ? [T.m.at - 1] : T.m.ins !== undefined ? [T.m.ins] : [];
     const del = T.m.del ? `<span class="delmark">✂ ${wt.slice(T.m.del - 1, T.m.del - 1 + T.m.n)} 빠짐</span>` : '';
@@ -1690,17 +1772,18 @@ const ART = (() => {
 /* 유전자 조립 공장 — 화면 · 소리 · 조작. 규칙은 core.js(CORE), 자료는 data.js(DATA), 도해는 art.js(ART). */
 const $ = id => document.getElementById(id);
 const { esc, tx } = ART, { STAGES, CARDS, TYPES } = DATA, KEY = 'jorip.v1';
-let db = { sound: true, buzz: true, aBelow: false, how: false, clear: {}, cards: {}, miss: {} };
-const G = { mode: 'title', P: null, fin: null, sel: [], t0: 0, ms: 0, ovId: '', ovDone: null, busy: false, peek: false, tick: 0 };
+let db = { sound: true, buzz: true, aBelow: false, how: false, clear: {}, learn: {}, cards: {}, miss: {} };
+const G = { mode: 'title', P: null, fin: null, sel: [], t0: 0, ms: 0, ovId: '', ovDone: null, busy: false, peek: false, tick: 0, learn: false, rung: 0, at: '', cur: null, lt: null };
 const Q = new URLSearchParams(location.search), hot = window.claude && window.claude.hot;
 const snd = (n, o) => JU.play(n, o), feel = (n, o) => JU.feel(n, o), now = () => performance.now();
+const OLD = Q.get('lv') === '2';      // 예전 흐름(판을 누르면 바로 시작 · 따라 풀기 없음). 원래 검사가 쓴다
 
 function load(d) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') db = Object.assign(db, s); } catch (e) { /* 저장소를 못 쓰는 곳에서는 기록 없이 논다 */ }
   if (d && d.db) db = Object.assign(db, d.db); JU.muted = !db.sound; JU.still = db.buzz === false;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 위와 같음 */ } if (hot && hot.snapshot) hot.snapshot(() => ({ db })); }
-const open = id => id === 1 || Q.has('all') || !!db.clear[id - 1] || !!db.clear[id];      // 앞 판을 풀면 다음 판이 열린다
+const open = id => id === 1 || Q.has('all') || !!db.clear[id - 1] || !!db.clear[id] || (!OLD && (!!db.learn[id - 1] || !!db.learn[id]));      // 앞 판을 풀거나 따라 풀면 다음 판이 열린다
 const starTxt = b => b ? [0, 1, 2].map(i => i < b ? '★' : '☆').join('') : '';
 
 // ---------- 첫 화면 ----------
@@ -1711,7 +1794,7 @@ function toggles() {
 function padNote(s) { const el = $('padNote'); if (el) el.textContent = s.on ? `컨트롤러 이어짐 · ${s.flip ? 'A 아래쪽 · B 오른쪽' : 'A 오른쪽 · B 아래쪽'} · 방향으로 고르기 · A 누르기 · B 거두기 · X 코돈표 · Y 귀띔 · + 도감` : ''; }
 function title() {
   G.mode = 'title'; G.P = null; G.fin = null; G.busy = false; clearInterval(G.tick); $('scrGame').hidden = true; $('scrTitle').hidden = false; document.body.dataset.mode = 'title';
-  $('stages').innerHTML = STAGES.map(S => { const on = open(S.id), c = db.clear[S.id], next = on && !c; return `<li><button class="stage${c ? ' done' : ''}${next ? ' next' : ''}" data-act="stage" data-id="${S.id}" data-k="stg${S.id}" ${on ? '' : 'disabled'} style="--a:${S.tone[0]};--b:${S.tone[1]}"><span class="no">${S.id}판</span><b>${esc(S.n)}${S.tag ? `<small>${esc(S.tag)}</small>` : ''}</b><em>${on ? esc(S.lead) : '앞 판을 풀면 열립니다'}</em><span class="rec">${c ? `<i>${starTxt(c.stars)}</i>${Math.round(c.ms / 1000)}초` : ''}</span></button></li>`; }).join('');
+  $('stages').innerHTML = STAGES.map(S => { const on = open(S.id), c = db.clear[S.id], next = on && !c; return `<li><button class="stage${c ? ' done' : ''}${next ? ' next' : ''}" data-act="stage" data-id="${S.id}" data-k="stg${S.id}" ${on ? '' : 'disabled'} style="--a:${S.tone[0]};--b:${S.tone[1]}"><span class="no">${S.id}판</span><b>${esc(S.n)}${S.tag ? `<small>${esc(S.tag)}</small>` : ''}</b><em>${on ? esc(S.lead) : '앞 판을 풀면 열립니다'}</em><span class="rec">${c ? `<i>${starTxt(c.stars)}</i>${Math.round(c.ms / 1000)}초` : !OLD && db.learn[S.id] ? '<u class="lrn">따라 풂</u>' : ''}</span></button></li>`; }).join('');
   toggles(); PD.sync();
 }
 
@@ -1725,7 +1808,7 @@ function how(done) {
 <li><b>방향이 전부입니다.</b> RNA 중합효소는 주형 가닥을 3′→5′ 로 읽고 mRNA 를 5′→3′ 로 만듭니다. mRNA 는 비주형 가닥과 같고 T 만 U 입니다.</li>
 <li><b>틀리면 왜 틀렸는지 한 줄로 알려 줍니다.</b> 한 단계에서 두 번 틀리면 귀띔이 저절로 열립니다.</li>
 <li><b>별 셋:</b> 틀림 한 번까지 · 귀띔 없이 · 정한 시간 안. 1판은 화살표를 따라 하는 연습판입니다.</li>
-<li><b>판을 풀면 핵심직관 카드</b>(지름길 한 줄 + 헷갈리는 것 비교표)가 도감에 모입니다.</li></ol>
+<li><b>판을 풀면 핵심직관 카드</b>(지름길 한 줄 + 헷갈리는 것 비교표)가 도감에 모입니다.</li>${OLD ? '' : '<li><b>따라 풀기:</b> 판을 누르면 카드가 먼저 나옵니다. 따라 풀기는 풀이 석 줄을 적어 둔 예부터 시작해 갈수록 줄을 비웁니다. 별과 시간은 재지 않습니다.</li>'}</ol>
 <p class="fine">자판: 방향키 · Enter · 숫자(보기) · A U G C T(염기) · H 귀띔 · K 코돈표 · Esc · 컨트롤러: A 누르기 · B 거두기 · X 코돈표 · Y 귀띔 · + 도감 · − 놀이법</p>
 <div class="row acts"><button class="big" data-act="close" data-k="close">알겠습니다</button></div>`, done);
 }
@@ -1738,14 +1821,42 @@ ${miss.length ? `<h3>자주 틀린 자리</h3><ul class="facts">${miss.map(m => 
 <div class="row acts"><button class="big" data-act="close" data-k="close">닫기</button></div>`);
 }
 function codes() { ov('codes', `<h2>코돈표</h2><p class="lead">mRNA 코돈(5′→3′) · 첫째 글자는 줄, 둘째 글자는 칸, 셋째 글자는 칸 안</p>${ART.codes()}<div class="row acts"><button class="big" data-act="close" data-k="close">닫기</button></div>`); }
+// 판 앞 창: 그 판의 카드를 먼저 보고 따라 풀기 · 혼자 풀기를 고른다
+function intro(id) {
+  if (!open(id)) return; const S = CORE.stage(id), c = db.clear[id], did = c || db.learn[id], n = S.orders.reduce((a, o) => a + o.steps.length, 0);
+  ov('intro', `<p class="over">${S.id}판 · ${esc(S.n)}${S.tag ? ` · ${esc(S.tag)}` : ''}</p><h2>먼저 보는 카드</h2><p class="lead">${esc(S.lead)}</p>
+<div class="kcards one">${S.cards.map(k => cardHTML(k)).join('')}</div>
+<ul class="ways"><li><b>따라 풀기</b>단계 ${n}개를 시간을 재지 않고 풉니다. 단계마다 <em>풀이 석 줄</em>(어디를 볼까 · 풀이 · 답)이 붙습니다. 처음에는 다 적어 둔 예를 따라 누르고, 갈수록 줄이 비워집니다. 귀띔은 빈 줄을 하나씩 엽니다. 별은 없습니다.</li><li><b>혼자 풀기</b>같은 작업을 풀이 줄 없이 풉니다. 별 셋.${c ? ` 지난 기록 ${starTxt(c.stars)} · ${Math.round(c.ms / 1000)}초` : ''}</li></ul>
+<div class="row acts"><button class="${did ? 'btn' : 'big'}" data-act="learn" data-id="${id}" data-k="learn">따라 풀기</button><button class="${did ? 'big' : 'btn'}" data-act="solo" data-id="${id}" data-k="solo">혼자 풀기</button><button class="btn" data-act="close" data-k="close">닫기</button></div>`, G.P && G.P.done ? title : null);      // 끝난 판 위에서 열었으면 닫을 때 첫 화면으로
+}
+function enter(id, learn) { $('ov').hidden = true; G.ovId = ''; if (db.how) return start(id, learn); db.how = true; save(); how(() => start(id, learn)); }      // 처음에는 놀이법부터
 
 // ---------- 한 판 ----------
-function start(id) {
+function start(id, learn) {
   $('ov').hidden = true; G.ovId = ''; G.P = CORE.newPlay(id); G.fin = null; G.sel = []; G.peek = false; G.busy = false; G.t0 = now(); G.mode = 'play';
-  ST.begin('jorip', { mode: '판', name: CORE.stage(id).n, n: id });
+  G.learn = !!learn; G.at = ''; G.cur = null; G.rung = 0; G.lt = { n: 0, ex: 0, self: 0, opened: 0 };
+  ST.begin('jorip', { mode: G.learn ? '따라 풀기' : '판', name: CORE.stage(id).n, n: id });
   $('scrTitle').hidden = true; $('scrGame').hidden = false; document.body.dataset.mode = 'play'; $('said').innerHTML = '';
-  clearInterval(G.tick); G.tick = setInterval(clock, 1000); clock();
-  draw(); if (id === 1) say('info', '연습판입니다. 노란 화살표와 글을 따라 해 보세요.');
+  $('clock').hidden = G.learn; clearInterval(G.tick); if (!G.learn) { G.tick = setInterval(clock, 1000); clock(); }      // 따라 풀기는 시간을 재지 않는다
+  draw(); if (G.learn) say('info', '따라 풀기입니다. 풀이 석 줄을 읽고 답을 누르세요. 갈수록 줄이 비워집니다.'); else if (id === 1 && (OLD || !db.learn[1])) say('info', '연습판입니다. 노란 화살표와 글을 따라 해 보세요.');
+}
+// 따라 풀기: 새 단계(붙이기는 새 염기)에 들어서면 처음에 적어 둘 줄 수를 정한다
+function stepIn(P, T) {
+  const k = `${P.o}.${P.s}.${P.sub.i}`; if (G.at === k) return; G.at = k; G.rung = CORE.fade(P);
+  if (!G.cur || G.cur.id !== T.id) G.cur = { id: T.id, start: G.rung, wrong: 0, opened: 0 };
+}
+const SOLN = ['빈칸 셋', '빈칸 둘', '빈칸 하나', '풀어 둔 예'];
+function solHTML(P) {
+  const w = CORE.worked(P), r = G.rung, base = Math.min(r, CORE.fade(P)), rows = [['어디를 볼까', w.look], ['풀이', w.key], ['답', w.concl]];
+  return `<div class="sol s${base}"><span class="st">${SOLN[base]}</span><ol>${rows.map(([n, t], i) => i < r ? `<li${i >= base ? ' class="hinted"' : ''}><b>${n}</b><span>${tx(t)}${i >= base ? '<em>귀띔</em>' : ''}</span></li>` : `<li class="off"><b>${n}</b><span><i>□ □ □</i>${i === r ? `<em>${i ? '' : '스스로 채워 보세요 · '}막히면 귀띔</em>` : ''}</span></li>`).join('')}</ol></div>`;
+}
+// 답에 표시(풀어 둔 예 · 연습판 화살표)
+function mark(T, w) {
+  const add = q => { const e = document.querySelector(q); if (e) e.classList.add('tut'); };
+  if (T.kind === 'build' || T.kind === 'pick' || T.kind === 'mut') add(`#opts [data-v="${w}"]`);
+  else if (T.kind === 'multi') w.forEach(i => add(`#opts [data-v="${i}"]`));
+  else if (T.kind === 'segs') w.forEach(i => add(`#bench [data-k="sg${i}"]`));
+  else if (T.kind === 'codon') (T.want === 'start' ? [w, w + 1, w + 2] : [w]).forEach(i => add(`#bench [data-k="${T.want === 'start' ? 'nt' : 'cd'}${i}"]`));
 }
 function clock() { if (G.mode !== 'play' || !G.P) return; const S = CORE.stage(G.P.sid), s = Math.round(((G.P.done ? G.ms : now() - G.t0)) / 1000); $('clock').innerHTML = `${s}초<i> / ${S.par}</i>`; $('clock').classList.toggle('over', s > S.par); }
 function hud(S, oi) {
@@ -1755,7 +1866,10 @@ function hud(S, oi) {
 // 지금 단계(또는 다 된 작업)를 그린다
 function draw() {
   const P = G.P; if (!P) return;
-  const S = CORE.stage(P.sid), fin = G.fin, oi = fin ? fin.o : P.o, O = S.orders[oi], T = fin ? null : O.steps[P.s], c = { got: fin ? fin.got : P.got, i: P.sub.i, sel: G.sel, tut: !!O.tut && !fin };
+  const S = CORE.stage(P.sid), fin = G.fin, oi = fin ? fin.o : P.o, O = S.orders[oi], T = fin ? null : O.steps[P.s];
+  if (G.learn && T) stepIn(P, T);
+  const lead = G.learn ? G.rung >= CORE.RUNGS : !!O.tut && (OLD || !db.learn[P.sid]);      // 답에 표시하나: 따라 풀기는 석 줄이 다 열렸을 때 · 혼자 풀기는 연습판 첫 작업(따라 푼 적이 없을 때만)
+  const c = { got: fin ? fin.got : P.got, i: P.sub.i, sel: G.sel, tut: lead && !fin, tight: G.learn && !fin };
   hud(S, oi);
   $('order').innerHTML = `작업 ${oi + 1} · ${esc(O.n)}`;
   $('bench').innerHTML = ART.fig(O, T, c);
@@ -1765,12 +1879,12 @@ function draw() {
     $('ask').innerHTML = `<h2 class="q ok">✓ 작업 완료</h2><p class="done">${tx(O.done)}</p>`;
     $('opts').innerHTML = `<button class="big" data-act="next" data-k="next">${P.done ? '판 끝내기' : '다음 작업'} ▶</button>`;
   } else {
-    $('ask').innerHTML = `<h2 class="q">${tx(T.q)}</h2>${S.id === 1 && T.guide ? `<p class="guide">${tx(T.guide)}</p>` : ''}`;
+    $('ask').innerHTML = `<h2 class="q">${tx(T.q)}</h2>${G.learn ? solHTML(P) : S.id === 1 && T.guide && (OLD || !db.learn[1]) ? `<p class="guide">${tx(T.guide)}</p>` : ''}`;
     $('opts').innerHTML = opts(O, T, c);
   }
-  const w = !fin && c.tut ? CORE.want(P) : null;      // 연습판의 길잡이 화살표
-  if (w !== null && T.kind === 'build') { const b = document.querySelector(`#opts [data-v="${w}"]`); if (b) b.classList.add('tut'); }
-  if (w !== null && T.kind === 'pick') { const b = document.querySelector(`#opts [data-v="${w}"]`); if (b) b.classList.add('tut'); }
+  const w = !fin && c.tut ? CORE.want(P) : null;      // 연습판의 길잡이 화살표 · 풀어 둔 예의 답 표시
+  if (w !== null) mark(T, w);
+  document.querySelector('#hud [data-act="hint"]').disabled = G.learn && (!!fin || G.rung >= CORE.RUNGS); $('hintN').textContent = G.learn && !fin ? ` ${G.rung}/${CORE.RUNGS}` : '';      // 따라 풀기: 석 줄 가운데 몇 줄이 열렸나
   document.body.dataset.kind = fin ? 'fin' : T.kind; PD.sync();
 }
 function opts(O, T, c) {
@@ -1798,15 +1912,17 @@ function goodLine(O, T, v, r) {
 // 답 하나를 낸다
 function give(v, el) {
   const P = G.P; if (!P || G.busy || G.fin || P.done || !$('ov').hidden) return;
-  const S = CORE.stage(P.sid), O = S.orders[P.o], T = O.steps[P.s], helped = P.hinted || G.peek, r = CORE.answer(P, v), key = [['jr:' + T.id, `${S.id}판 · ${T.q}`]];
+  const S = CORE.stage(P.sid), O = S.orders[P.o], T = O.steps[P.s], helped = P.hinted || G.peek || (G.learn && G.rung > 0), r = CORE.answer(P, v), key = [['jr:' + T.id, `${S.id}판 · ${T.q}`]];
   if (!r.ok) {
     snd('thud', { g: .5 }); feel('wrong', { on: el }); if (el) JU.shake(el, { n: 5, d: 7 });
     ST.ask({ wrong: key, q: T.q, a: ansText(T, v) }); db.miss[T.id] = Math.min(9, (db.miss[T.id] || 0) + 1); save();
-    say('bad', `<b>✗</b> ${tx(r.why)}${r.hint ? `<br><span class="hint">귀띔 · ${tx(r.hint)}</span>` : ''}`); if (r.hint) ST.hint('귀띔');
+    say('bad', `<b>✗</b> ${tx(r.why)}${r.hint && !G.learn ? `<br><span class="hint">귀띔 · ${tx(r.hint)}</span>` : ''}`); if (r.hint && !G.learn) ST.hint('귀띔');
     if (T.kind === 'segs' || T.kind === 'multi') G.sel = [];
+    if (G.learn) { if (G.cur) G.cur.wrong++; if (G.rung < CORE.RUNGS) { G.rung++; G.lt.opened++; if (G.cur) G.cur.opened++; } }      // 따라 풀기: 틀릴 때마다 빈 줄이 하나 저절로 열린다
     draw(); return;
   }
   if (r.step) { ST.ask({ right: key, hint: helped, q: T.q, a: ansText(T, v) }); if (!helped && db.miss[T.id]) { db.miss[T.id] -= .5; if (db.miss[T.id] <= 0) delete db.miss[T.id]; save(); } }
+  if (G.learn && r.step) { const k = G.cur || { start: 0, wrong: 0, opened: 0 }; G.lt.n++; if (k.start >= CORE.RUNGS) G.lt.ex++; else if (!k.wrong && !k.opened) G.lt.self++; }      // 풀어 둔 예였나 · 빈칸을 귀띔 없이 한 번에 채웠나
   if (T.kind === 'build') snd('pluck', { f: JU.note(3 + r.built), g: .26 }); else if (T.kind === 'segs') snd('snap', { g: .4 }); else snd('wood', { g: .28 });
   feel(T.kind === 'segs' ? 'cut' : 'click', { on: el });
   say('good', `<b>✓</b> ${goodLine(O, T, v, r)}`); G.sel = [];
@@ -1816,6 +1932,7 @@ function give(v, el) {
 }
 function nextOrder() { if (!G.fin) return; G.fin = null; if (G.P.done) return finish(); $('said').innerHTML = ''; draw(); }
 function finish() {
+  if (G.learn) return learnEnd();
   const P = G.P, S = CORE.stage(P.sid), st = CORE.stars(P, G.ms), n = st.filter(Boolean).length, old = db.clear[S.id];
   clearInterval(G.tick); clock(); ST.end('clear', { points: n });
   if (!old || n > old.stars || (n === old.stars && G.ms < old.ms)) db.clear[S.id] = { stars: n, wrong: P.wrong, help: P.help, ms: Math.round(G.ms) };
@@ -1829,13 +1946,25 @@ function ending() {
   const rows = miss.map(id => S.orders.flatMap(o => o.steps).find(t => t.id === id)).filter(Boolean);
   ov('end', `<p class="over">${S.id}판 · ${esc(S.n)}</p><h2>판을 풀었습니다</h2><p class="stars">${st.map(b => `<i class="${b ? 'on' : ''}">★</i>`).join('')}</p><ul class="crit">${st.map((b, i) => `<li class="${b ? 'on' : ''}">${b ? '★' : '☆'} ${why[i]}</li>`).join('')}</ul>
 ${rows.length ? `<h3>틀린 자리</h3><ul class="facts">${rows.map(t => `<li class="hot">${tx(t.q)} <em>— ${tx(t.hint)}</em></li>`).join('')}</ul>` : '<p class="fine">한 번도 틀리지 않았습니다.</p>'}
-<div class="row acts">${nx ? `<button class="big" data-act="stage" data-id="${nx.id}" data-k="nextS">${nx.id}판 ${esc(nx.n)} ▶</button>` : ''}<button class="${nx ? 'btn' : 'big'}" data-act="stage" data-id="${S.id}" data-k="again">다시 하기</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+<div class="row acts">${nx ? `<button class="big" data-act="stage" data-id="${nx.id}" data-k="nextS">${nx.id}판 ${esc(nx.n)} ▶</button>` : ''}<button class="${nx ? 'btn' : 'big'}" data-act="${OLD ? 'stage' : 'solo'}" data-id="${S.id}" data-k="again">다시 하기</button><button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
 }
-function hint() { const P = G.P; if (!P || G.fin || P.done) return; const h = CORE.hint(P); ST.hint('귀띔'); snd('bell', { g: .2 }); feel('tap'); say('info', `<b>귀띔</b> · ${tx(h)}`); }
+// 따라 풀기의 끝: 별 없음 · 카드는 도감에 · 다음 판이 열린다
+function learnEnd() {
+  const P = G.P, S = CORE.stage(P.sid), nx = STAGES.find(x => x.id === S.id + 1), t = G.lt;
+  clearInterval(G.tick); ST.end('clear', { points: 0 });
+  db.learn[S.id] = 1; S.cards.forEach(id => { db.cards[id] = 1; }); save();
+  snd('run', { notes: [5, 7, 9, 12], g: .16 }); feel('clear');
+  ov('end', `<p class="over">${S.id}판 · ${esc(S.n)}</p><h2>따라 풀기 끝</h2><p class="lead">단계 ${t.n}개 · 풀어 둔 예 ${t.ex}개 · 빈칸을 귀띔 없이 한 번에 채운 것 ${t.self}개 · 귀띔으로 연 줄 ${t.opened}줄</p><p class="fine">이제 풀이 줄 없이 혼자 풉니다. 막히면 언제든 다시 따라 풀 수 있습니다.</p>
+<div class="kcards one">${S.cards.map(id => cardHTML(id)).join('')}</div>
+<div class="row acts"><button class="big" data-act="solo" data-id="${S.id}" data-k="solo">혼자 풀기</button>${nx ? `<button class="btn" data-act="stage" data-id="${nx.id}" data-k="nextS">${nx.id}판 ${esc(nx.n)} ▶</button>` : ''}<button class="btn" data-act="home" data-k="home">판 고르기</button></div>`);
+}
+// 따라 풀기의 귀띔: 빈 줄을 하나 연다(어디를 볼까 → 풀이 → 답)
+function climb() { const P = G.P; if (!P || G.fin || P.done || G.rung >= CORE.RUNGS) return; G.rung++; G.lt.opened++; if (G.cur) G.cur.opened++; ST.hint('귀띔'); snd('bell', { g: .2 }); feel('tap'); draw(); }
+function hint() { const P = G.P; if (!P || G.fin || P.done) return; if (G.learn) return climb(); const h = CORE.hint(P); ST.hint('귀띔'); snd('bell', { g: .2 }); feel('tap'); say('info', `<b>귀띔</b> · ${tx(h)}`); }
 
 // ---------- 조작 ----------
 const ACT = {
-  stage: b => { const id = +b.dataset.id; $('ov').hidden = true; G.ovId = ''; if (db.how) return start(id); db.how = true; save(); how(() => start(id)); },      // 처음에는 놀이법부터
+  stage: b => OLD ? enter(+b.dataset.id) : intro(+b.dataset.id), solo: b => enter(+b.dataset.id), learn: b => enter(+b.dataset.id, true),      // 판을 누르면 카드 먼저(예전 흐름은 바로 시작)
   close: ovClose, home: () => { $('ov').hidden = true; G.ovId = ''; title(); }, how: () => how(), bookAll: book, book, codes,
   strand: b => give(b.dataset.v, b), base: b => give(b.dataset.v, b), pick: b => give(+b.dataset.v, b),
   nt: b => give(+b.dataset.v, b), cod: b => give(+b.dataset.v, b),
@@ -1875,9 +2004,9 @@ PD.init({
 
 function boot(d) {
   load(d); if (JU.fast) document.documentElement.classList.add('fast'); DS.init({ audio: () => JU.A && JU.A.ctx });
-  title(); if (Q.has('go')) start(+Q.get('go') || 1);
+  title(); if (Q.has('go')) start(+Q.get('go') || 1, Q.has('learn'));
 }
-window.JR = { G, db: () => db, start, title, give, draw, next: nextOrder, test: { finish, ending, how, book, codes, hint }, CORE, DATA };
+window.JR = { G, db: () => db, start, title, give, draw, next: nextOrder, test: { finish, ending, how, book, codes, hint }, CORE, DATA, OLD, intro, enter, climb };
 if (hot && hot.snapshot) hot.snapshot(() => ({ db }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
