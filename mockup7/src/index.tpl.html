@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>진천뢰 해체</title>
+<meta name="claude:search" content="무쇠 폭탄에 달린 장치를 심지가 다 타기 전에 푸는 경락 게임. 실 장치는 열두 경락의 실을 다음 경락으로 넘어가는 자리에 꽂고, 침 장치는 등에 뜬 차례대로 八會穴을 누르고, 스위치 장치는 조건에 맞는 경락만 올리고, 다이얼 장치는 五輸穴과 原絡郄募를 맞춘다. 설명서를 펴 볼 수 있지만 그동안에도 심지가 타고, 안 펴고 맞힌 칸은 설명서에서 지워진다. 마우스 · 자판 · 터치 · 컨트롤러로 한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-hidden="true"></canvas>
+
+  <section id="scrTitle">
+    <header class="mast"><h1>진천뢰 해체</h1><p class="lead">폭탄에 달린 장치를 심지가 다 타기 전에 풉니다. 처음에는 설명서를 보고, 익으면 안 보고 풉니다</p></header>
+    <div class="sheet">
+      <div class="seg" id="segMode" role="group" aria-label="난이도"></div>
+      <button class="big" data-act="start" data-k="start"><span id="startText">시작</span><kbd class="padonly">+</kbd></button>
+      <p class="fine" id="planNote"></p>
+      <div class="row solo" id="solo"></div>
+      <p class="fine" id="record"></p>
+    </div>
+    <footer class="foot">
+      <div class="row"><button class="pill" data-act="how" data-k="how">놀이법<kbd class="padonly">−</kbd></button><button class="pill" data-act="book" data-k="tbook">설명서<kbd class="padonly">X</kbd></button><button class="pill" data-act="sound" data-k="snd">소리 켬</button><button class="pill" data-act="music" data-k="mus">음악 켬</button><button class="pill" data-act="buzz" id="btnBuzz" data-k="buzz">진동 켬</button><button class="pill" data-act="dual" data-k="dual" hidden>듀얼센스 끔</button><button class="pill padonly" data-act="swap" data-k="swap">A · B 바꾸기</button></div>
+      <p class="fine" id="padNote"></p>
+      <p class="fine" id="dualNote" hidden></p>
+      <div class="row plat"><claude-share></claude-share><claude-comment></claude-comment></div>
+    </footer>
+  </section>
+
+  <section id="scrGame" hidden>
+    <div id="cells"></div>
+    <header id="hud">
+      <div class="chip" id="clock" role="timer" aria-label="남은 시간"></div>
+      <div class="chip" id="miss"></div>
+      <div class="chip" id="hour"></div>
+      <span class="sp"></span>
+      <button class="btn" data-act="book" data-k="book" id="btnBook">설명서<kbd class="keyonly">R</kbd><kbd class="padonly">X</kbd></button>
+      <button class="btn hint" data-act="hint" data-k="hint">힌트<kbd class="keyonly">E</kbd><kbd class="padonly">ZL</kbd></button>
+      <button class="btn" data-act="quit" data-k="quit">그만</button>
+    </header>
+    <p id="todo" role="status" aria-live="polite"></p>
+    <nav id="tabs" aria-label="장치"></nav>
+    <div id="toast" aria-live="polite"></div>
+    <i id="hand" hidden aria-hidden="true"></i>
+  </section>
+
+  <div id="ov" hidden><div id="ovBox" role="dialog" aria-modal="true"><div id="ovBody"></div></div></div>
+</div>
+<script>
+/*{{THREE}}*/
+</script>
+<script>
+/*{{KIT}}*/
+</script>
+<script>
+/*{{CORE}}*/
+</script>
+<script>
+/*{{APP}}*/
+</script>
+</body>
+</html>

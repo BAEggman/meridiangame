@@ -1,0 +1,7 @@
+/* 힌트를 보는 동안: 밑의 장치 고르기는 숨고 그 자리에 띠가 든다 */
+:root.showing #tabs, :root.showing #toast { display: none; }
+:root.showing #scrGame { height: 100%; min-height: 0; }
+#showBar { background: rgba(33, 23, 15, .975); }      /* 조금 비치게: 꽉 막으면 어떤 브라우저가 밑의 입체 화면을 위쪽까지 잘라 그린다 */
+#showBar .c { vertical-align: middle; } #showBar .sh-say { font-weight: 700; }
+@media (min-width: 861px) and (min-height: 560px) { :root.showing { --u: min(100vw / 1024, 100vh / 620); } #showBar { height: auto; min-height: 10.5vh; } }
+@media (max-width: 860px), (max-height: 559px) { :root.showing #app { padding-bottom: 0; } }
