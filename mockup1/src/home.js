@@ -80,5 +80,6 @@ PD.init({
   swap: () => false, note: () => {}, move: () => { JU.play('tick', { g: .05, f: JU.note(8) }); JU.feel('tick'); if (K.now === 'gB') K.B.look($('.padc')); }, any: () => JU.unlock(),
 });
 home();
+if (location.hash === '#b') K.B.start();      // 시제품 목록(../mockup/)의 「글도깨비의 밤」은 이 놀이를 바로 연다
 // 듀얼센스 떨림판. 이 틀 없이 떨림을 보내면 떨림판이 쉰 것을 적어 두지 못해, 같은 사이트의 다른 게임까지 떨림이 멎는다
 DS.init({ audio: () => JU.A && JU.A.ctx });

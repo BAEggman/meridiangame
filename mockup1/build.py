@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """명문 · 심포 · 삼초 시제품 셋 — 한 파일로 묶기.
-  python3 -I build.py --site  →  index.html       (사이트에 올라가는 것: /mockup/)
+  python3 -I build.py --site  →  index.html       (사이트에 올라가는 것: /mockup1/)
   python3 -I build.py         →  dist/index.html  (claude.ai 미리 보기 페이지용 · 저장소에는 안 넣음)
 소리 · 떨림 · 독음 · 컨트롤러 틀(../games/kit)과 학설 자료 · 물건 그림(../games/munjigi)은 이 저장소의 것을 그대로 가져온다."""
 import json, os, runpy, sys
