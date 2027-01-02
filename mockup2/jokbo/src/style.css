@@ -197,8 +197,40 @@ table.mini td:last-child, .ins td:last-child { color: #ffe9b0; }
   .mast h1 { font-size: 34px; } .ante { grid-template-columns: 40px 1fr; } .ante .no { display: none; } .ante .pic { width: 38px; height: 38px; } .ante em { grid-column: 2; } .ante .rec { grid-column: 2; grid-row: 3; }
   .ins table { font-size: 15px; } .ins td { padding: 3px 5px; } .ins th { font-size: 13px; }
 }
+/* 따라 풀기 */
+.ante .rec .lrn { text-decoration: none; display: inline-block; font-size: 13px; font-weight: 900; color: #1b1826; background: var(--a); border-radius: 999px; padding: 1px 9px; }
+.ways { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.ways li { background: #0003; border-left: 5px solid var(--gold); border-radius: 10px; padding: 7px 12px; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.ways li + li { border-color: var(--blue); }
+.ways li b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 17px; color: var(--gold); margin-right: 10px; } .ways li + li b { color: #bcd6ff; }
+.ways li em { font-style: normal; color: #ffe9b0; }
+.v-intro > .row.end, .v-end > .row.end { position: sticky; bottom: -18px; z-index: 2; margin: 14px -22px -18px; padding: 10px 22px 14px; background: linear-gradient(#15362f00, #15362f 30%); }      /* 카드가 길어 굴려도 단추 줄은 늘 보인다 */
+body[data-learn="1"] #helpers { display: none; }      /* 따라 풀기에는 도우미가 없다: 그 자리를 판에 준다 */
+.tr.cur { box-shadow: 0 0 0 2px var(--gold); }
+.tr .ld { font-style: normal; font-size: 14px; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
+#said .ld { display: inline-block; font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--gold); background: #0006; border-radius: 6px; padding: 0 8px; margin-right: 4px; white-space: nowrap; }
+#said .sc { display: inline-block; font-size: 13px; font-weight: 900; background: var(--gold); color: #3a2a08; border-radius: 6px; padding: 0 7px; margin: 0 6px 0 2px; }
+#call .over { letter-spacing: .5px; }
+.aid .short { margin: 0; font-size: 16px; text-align: center; }
+.aid.d { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.aid .dia2 svg { display: block; height: 190px; width: auto; max-width: 290px; }
+.aid.d .cls { justify-content: center; max-width: 270px; margin: 0; }
+.callIn.ad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto; column-gap: 16px; align-items: center; }      /* 도해를 보면서: 왼쪽에 물음과 보기, 오른쪽에 도해 */
+.callIn.ad .over { grid-column: 1 / -1; } .callIn.ad .q, .callIn.ad .opts, .callIn.ad .res { grid-column: 1; } .callIn.ad .aid { grid-column: 2; grid-row: 2 / 5; }
+.callIn.ac { gap: 6px; } #call .callIn.ac .q .ratio { display: inline; font-size: 22px; margin-right: 10px; } .aid.c table.mini { margin-top: 4px; }      /* 카드를 펴 놓고: 표가 들어가게 비와 물음을 한 줄에 */
+.v-end .weak { color: #ffd0c8; }
+@media (max-width: 759px) {
+  .callIn.ad { display: flex; } .aid .dia2 svg { height: 132px; } .aid.d .cls { max-width: 100%; }
+}
 /* 낮은 화면(휴대폰 가로) */
 @media (max-height: 474px) and (min-width: 760px) {
   #hud { height: 38px; } #helpers { height: 38px; } .hp { height: 36px; } .hp em { display: none; } #hand { height: 112px; } .card { height: 98px; } .card .seeds { height: 30px; } #acts { height: 40px; }
+  #hud .btn { flex: none; white-space: nowrap; } #where .an { display: none; }
+  #stage { padding: 4px 8px 4px; gap: 4px; } #said p { padding: 3px 10px; line-height: 1.25; }
+  #hand { height: 100px; gap: 5px; padding-top: 10px; } #hand .card { width: 68px; height: 88px; flex: 0 1 68px; min-width: 0; } #hand .card .num { font-size: 27px; } #hand .card .seeds { width: 58px; max-width: 100%; height: 26px; } #acts { height: 38px; } #acts .btn, #acts .big { padding-top: 5px; padding-bottom: 5px; }      /* 여덟 장이 옆으로 넘치지 않게 좁히고, 판이 눌리지 않게 낮춘다 */
+  #preview { padding: 5px 12px; } .pv .ratio { font-size: 27px; } .pv .name { font-size: 18px; } .pvL { gap: 1px; } .cls { margin: 0; } .calc { margin: 0; font-size: 15px; } .calc b { font-size: 20px; } .calc.done b { font-size: 24px; }
+  #call { position: fixed; inset: 40px 4px 4px 242px; z-index: 40; border: 3px solid #0a1a17; }      /* 물음은 손패 자리까지 덮어 보기 셋이 한눈에 들어오게 */
+  .aid .dia2 svg { height: 150px; } .callIn.ad .opts { flex-direction: column; gap: 5px; } .callIn.ad .opt { min-height: 42px; }
+  .coach::after { top: -22px; font-size: 17px; }
 }
 .fast * { animation: none !important; transition: none !important; }

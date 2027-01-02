@@ -329,7 +329,60 @@
     return top;
   }
 
-  const CORE = { rnd, shuffle, gcd, reduce, keyOf, GEN, kindOf, make, tagOf, judge, HELP, baseOf, level, score, lineKey, callFor, answer, seeFirst, mastered, options, deckOf, newRun, opens, sizeOf, startBlind, refill, needs, pull, play, discard, cashOut, stars, openShop, offers, buy, trim, drop, rerollCost, reroll, leave, subsets, best };
+  // ---------- 따라 풀기 ----------
+  // 그 판에서 새로 열리는 족보를 하나씩 들인다. 족보마다 도움이 LHELP(3 = 이름과 도해를 보여 주고 묻지 않는다)에서 시작해,
+  // 이름을 맞힐 때마다 한 칸 옅어지고(2 도해를 보면서 · 1 지름길 한 줄만 · 0 도움 없이) 틀리면 한 칸 돌아온다.
+  // 보여 준 족보와 틀린 족보는 곧바로 다시, 맞힌 족보는 다른 족보를 LGAP 만큼 사이에 두고 다시 나온다(하나 → 둘).
+  // 이름을 도움 없이 맞히면 그 족보의 다른 줄을 카드를 펴 놓고 한 번씩 푼다(틀린 줄은 곧바로 다시). 점수 · 내기 수 · 장터 · 별은 없다.
+  const LHELP = 3, LGAP = [2, 1], LCAP = 9, LTRY = 3;      // LGAP[다음에 받을 도움] = 사이에 둘 차례 수: 도움 1 은 하나 뒤 · 도움 0 은 둘 뒤. LCAP · LTRY = 끝없이 돌지 않게 하는 마개(아래)
+  function learnNew(ante) {
+    const ids = opens(ante).filter(id => HANDS[id].ante === ante), it = {};
+    ids.forEach(id => { it[id] = { id, help: LHELP, line: 0, due: 0, n: 0, tries: 0, hot: false, named: false, weak: false, done: false, right: 0, wrong: 0 }; });
+    return { ante, ids, it, turn: 0, cur: null, last: null, toss: false, over: false, steps: ids.reduce((s, id) => s + 3 + HANDS[id].lines.length, 0), tally: { turns: 0, ask: 0, right: 0, wrong: 0, aim: 0 } };
+  }
+  // 그 족보가 밟은 걸음: 보여 줌 1 + 이름 셋(도움 2 · 1 · 0) + 다른 줄마다 1
+  const learnAt = x => x.done ? 3 + HANDS[x.id].lines.length : x.named ? 3 + x.line : LHELP - x.help;
+  const learnDone = L => L.ids.reduce((s, id) => s + learnAt(L.it[id]), 0);
+  // 다음 차례의 족보: 곧바로 다시 나올 것 → 때가 된 이름(이른 것부터) → 새 족보 → 때가 된 다른 줄 → 때가 안 됐어도 가장 이른 것(남은 족보가 적을 때).
+  // 다른 줄을 새 족보보다 뒤에 두어, 먼저 익힌 족보의 다른 줄이 나중 족보의 이름 사이사이에 끼게 한다
+  function learnNext(L) {
+    const live = L.ids.map(id => L.it[id]).filter(x => !x.done);
+    if (!live.length) { L.cur = null; L.over = true; return null; }
+    const met = live.filter(x => x.n > 0), by = (a, b) => a.due - b.due || b.help - a.help || L.ids.indexOf(a.id) - L.ids.indexOf(b.id), due = met.filter(x => x.due <= L.turn).sort(by);
+    const x = met.find(x => x.hot) || due.find(x => !x.named) || live.find(x => !x.n) || due[0] || met.filter(x => x.id !== L.last).sort(by)[0] || met.sort(by)[0];
+    L.toss = L.ante === 1 && !x.n && L.ids.indexOf(x.id) === 1;      // 1판의 둘째 족보를 보여 주는 차례에 버리기를 한 번 해 본다
+    L.cur = x.id; return x;
+  }
+  // 차례가 끝났다. right: true 맞힘 · false 틀림 · null 보여 주기만 한 차례
+  function learnMark(L, right) {
+    const x = L.it[L.cur], n = HANDS[x.id].lines.length; x.n++; L.turn++; L.last = x.id; L.tally.turns++; x.hot = false;
+    const next = () => { x.tries = 0; if (++x.line >= n) x.done = true; else x.due = L.turn + 1; };      // 다음 줄로(없으면 이 족보는 끝)
+    if (x.help >= LHELP) { x.help = LHELP - 1; x.hot = true; x.due = L.turn; return x; }      // 보여 준 것은 곧바로 묻는다
+    L.tally.ask++; L.tally[right ? 'right' : 'wrong']++; x[right ? 'right' : 'wrong']++;
+    if (x.named) { if (right || ++x.tries >= LTRY) next(); else { x.hot = true; x.due = L.turn; } return x; }      // 다른 줄: 틀리면 곧바로 다시(세 번 틀리면 실전으로 넘긴다)
+    if (right && !x.help) { x.named = true; x.line = 0; next(); return x; }      // 이름을 도움 없이 맞혔다 → 다음부터는 다른 줄
+    if (!right && x.n >= LCAP) { x.named = true; x.weak = true; x.line = 0; next(); return x; }      // 아홉 번 나오도록 못 익힌 이름은 붙잡아 두지 않고 실전으로 넘긴다
+    if (right) { x.help--; x.due = L.turn + LGAP[x.help]; } else { x.help = Math.min(LHELP, x.help + 1); x.hot = true; x.due = L.turn; }      // 맞히면 한 칸 옅어지고 사이를 두고 · 틀리면 한 칸 돌아오고 곧바로
+    return x;
+  }
+  // 이 카드들로 그 족보를 만들 수 있는가
+  function canMake(cards, id) {
+    return needs(id).some(need => { const took = new Set(); return need.every(w => { const c = cards.find(c => !took.has(c.u) && fits(c, w)); if (c) took.add(c.u); return !!c; }); });
+  }
+  // 따라 풀기의 손패: 덱에서 그 족보를 이루는 카드 한 벌(나올 때마다 다른 배수)을 꼭 넣고 나머지를 섞어 채운다.
+  // hold = 한 벌 중 한 장을 뽑을 더미 맨 위에 남기고, 손으로는 그 족보를 못 만들게 채운다(버리기를 해 보는 차례)
+  function learnDeal(run, id, n, hold) {
+    const B = run.B, pool = shuffle(run.deck.map(c => Object.assign({}, c)), run), sets = [];
+    for (const need of needs(id)) { const took = new Set(), got = []; for (const w of need) { const c = pool.find(c => !took.has(c.u) && fits(c, w)); if (!c) break; took.add(c.u); got.push(c); } if (got.length === need.length) sets.push(got); }
+    const want = sets[n % sets.length], ws = new Set(want.map(c => c.u)), size = sizeOf(run), held = hold ? want[want.length - 1] : null, inHand = want.filter(c => c !== held), fill = [], rest = [];
+    for (const c of pool) { if (ws.has(c.u)) continue; if (fill.length < size - inHand.length && !(held && canMake(inHand.concat(fill, [c]), id))) fill.push(c); else rest.push(c); }
+    B.hand = shuffle(inHand.concat(fill), run); B.draw = (held ? [held] : []).concat(rest);
+    B.hands = RULE.hands; B.discards = held ? 1 : 0; B.score = 0; B.goal = 1e9; B.state = 'play'; B.again = null; B.used = {}; B.plays = [];
+    const ns = new Set(want.map(c => c.n)), spare = fill.filter(c => !ns.has(c.n)).concat(fill.filter(c => ns.has(c.n)));      // 버려 볼 두 장: 이번 족보의 눈금과 다른 것부터
+    return { id, want: want.map(c => c.u), cards: want.map(c => Object.assign({}, c)), held: held ? held.u : 0, out: held ? spare.slice(0, 2).map(c => c.u) : [] };
+  }
+
+  const CORE = { rnd, shuffle, gcd, reduce, keyOf, GEN, kindOf, make, tagOf, judge, HELP, baseOf, level, score, lineKey, callFor, answer, seeFirst, mastered, options, deckOf, newRun, opens, sizeOf, startBlind, refill, needs, pull, play, discard, cashOut, stars, openShop, offers, buy, trim, drop, rerollCost, reroll, leave, subsets, best, LHELP, LGAP, LCAP, LTRY, learnNew, learnAt, learnDone, learnNext, learnMark, canMake, learnDeal };
   root.CORE = CORE;
   if (typeof module !== 'undefined') module.exports = CORE;
 })(typeof window !== 'undefined' ? window : globalThis);
