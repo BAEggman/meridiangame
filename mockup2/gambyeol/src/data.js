@@ -13,16 +13,19 @@
   const MODE = { AD: '상염색체 우성', AR: '상염색체 열성', XD: 'X 연관 우성', XR: 'X 연관 열성', MT: '미토콘드리아', YL: 'Y 연관' };
   const W = { 1: '모두 환자', '1/2': '절반이 환자', 0: '환자 없음' };
   const pair = k => { if (k === 'nomom') return '환자 어머니가 없다'; const [s, d] = k.split(','); return `아들 ${W[s]} · 딸 ${W[d]}`; };
+  // 예상표(따라 풀기)의 칸에 적는 짧은 말. 줄이 둘이면 ' / ' 로 나눈다
+  const WS = { 1: '모두', '1/2': '절반', 0: '0' };
+  const pairS = k => { if (k === 'nomom') return '환자 어머니 없음'; const [s, d] = k.split(','); return `아들 ${WS[s]} / 딸 ${WS[d]}`; };
   const MODE_MACH = [
     { id: 'nn', n: '정상 부부', q: '정상 × 정상 부부에게서 환자 아이가 나올 수 있나?', fig: 'fam', fam: { fa: 0, mo: 0 },
-      lab: { none: '환자 아이가 나올 수 없다', both: '아들도 딸도 환자가 나올 수 있다', son: '환자 아들만 나올 수 있다' },
+      lab: { none: '환자 아이가 나올 수 없다', both: '아들도 딸도 환자가 나올 수 있다', son: '환자 아들만 나올 수 있다' }, sh: { none: '안 나옴', both: '아들 · 딸 모두', son: '아들만' },
       out: { AD: 'none', AR: 'both', XD: 'none', XR: 'son', MT: 'none', YL: 'none' } },
-    { id: 'fa', n: '환자 아버지', q: '환자 아버지 × 정상 어머니(보인자 아님)의 아이는?', fig: 'fam', fam: { fa: 1, mo: 0 }, lab: pair,
+    { id: 'fa', n: '환자 아버지', q: '환자 아버지 × 정상 어머니(보인자 아님)의 아이는?', fig: 'fam', fam: { fa: 1, mo: 0 }, lab: pair, sh: pairS,
       out: { AD: '1/2,1/2', AR: '0,0', XD: '0,1', XR: '0,0', MT: '0,0', YL: '1,0' } },
-    { id: 'mo', n: '환자 어머니', q: '환자 어머니 × 정상 아버지(보인자 아님)의 아이는?', fig: 'fam', fam: { fa: 0, mo: 1 }, lab: pair,
+    { id: 'mo', n: '환자 어머니', q: '환자 어머니 × 정상 아버지(보인자 아님)의 아이는?', fig: 'fam', fam: { fa: 0, mo: 1 }, lab: pair, sh: pairS,
       out: { AD: '1/2,1/2', AR: '0,0', XD: '1/2,1/2', XR: '1,0', MT: '1,1', YL: 'nomom' } },
     { id: 'sx', n: '환자 성비', q: '환자는 남녀 가운데 어느 쪽에 많은가?', fig: 'sex',
-      lab: { eq: '남녀가 비슷하다', f2: '여자가 약 두 배', m: '남자가 훨씬 많다', mo: '남자만 걸린다' },
+      lab: { eq: '남녀가 비슷하다', f2: '여자가 약 두 배', m: '남자가 훨씬 많다', mo: '남자만 걸린다' }, sh: { eq: '남 = 여', f2: '여자 두 배', m: '남자가 훨씬', mo: '남자만' },
       out: { AD: 'eq', AR: 'eq', XD: 'f2', XR: 'm', MT: 'eq', YL: 'mo' } },
   ];
   // 후보가 왜 그 결과를 내는가(지울 때 한 줄로 보인다)
@@ -39,12 +42,12 @@
   const SEX = { XR: 'X 연관 열성', SI: '종성 유전(상염색체)', SL: '한성 유전(상염색체)', YL: 'Y 연관' };
   const SEX_MACH = [
     { id: 'fs', n: '아버지 → 아들', q: '형질 있는 아버지 × 정상 어머니의 아들은?', fig: 'fam', fam: { fa: 1, mo: 0, only: 's', word: '형질' },
-      lab: { 0: '아들에게 없다', '1/2': '아들 절반에게 있다', 1: '아들 모두에게 있다' }, out: { XR: '0', SI: '1/2', SL: '1/2', YL: '1' } },
-    { id: 'fem', n: '여자', q: '여자에게도 형질이 나타나나?', fig: 'sex', lab: { rare: '드물게 나타난다', no: '나타나지 않는다' }, out: { XR: 'rare', SI: 'rare', SL: 'no', YL: 'no' } },
+      lab: { 0: '아들에게 없다', '1/2': '아들 절반에게 있다', 1: '아들 모두에게 있다' }, sh: { 0: '0', '1/2': '절반', 1: '모두' }, out: { XR: '0', SI: '1/2', SL: '1/2', YL: '1' } },
+    { id: 'fem', n: '여자', q: '여자에게도 형질이 나타나나?', fig: 'sex', lab: { rare: '드물게 나타난다', no: '나타나지 않는다' }, sh: { rare: '드물게', no: '안 나타남' }, out: { XR: 'rare', SI: 'rare', SL: 'no', YL: 'no' } },
     { id: 'mo', n: '형질 있는 어머니', q: '형질 있는 여자 × 정상 남자의 아들은?', fig: 'fam', fam: { fa: 0, mo: 1, only: 's', word: '형질' },
-      lab: { 1: '아들 모두에게 있다', none: '형질 있는 여자가 없다' }, out: { XR: '1', SI: '1', SL: 'none', YL: 'none' } },
+      lab: { 1: '아들 모두에게 있다', none: '형질 있는 여자가 없다' }, sh: { 1: '아들 모두', none: '그런 여자 없음' }, out: { XR: '1', SI: '1', SL: 'none', YL: 'none' } },
     { id: 'fd', n: '아버지 → 딸', q: '형질 있는 아버지 × 정상 어머니의 딸은?', fig: 'fam', fam: { fa: 1, mo: 0, only: 'd', word: '형질' },
-      lab: { 0: '딸에게는 없다' }, out: { XR: '0', SI: '0', SL: '0', YL: '0' } },
+      lab: { 0: '딸에게는 없다' }, sh: { 0: '0' }, out: { XR: '0', SI: '0', SL: '0', YL: '0' } },
   ];
   const SEX_RULE = {
     XR: { fs: '아들은 아버지의 Y 를 받는다', fem: '열성 대립유전자를 두 벌 받은 여자에게 나타난다', mo: '어머니의 X 를 받는 아들 모두', fd: '딸은 보인자가 된다' },
@@ -55,10 +58,10 @@
   const MOS = { GM: '생식선 모자이크', IP: '불완전 침투', AR: '상염색체 열성(부모가 보인자)', DN: '아이마다 따로 생긴 새 돌연변이' };
   const MOS_MACH = [
     { id: 'blood', n: '부모 혈액 검사', q: '부모의 혈액 DNA 에 그 변이가 있나?', fig: 'tube',
-      lab: { none: '두 사람 모두 없다', one: '한 사람에게 있다', two: '두 사람 모두 하나씩 있다' }, out: { GM: 'none', IP: 'one', AR: 'two', DN: 'none' } },
+      lab: { none: '두 사람 모두 없다', one: '한 사람에게 있다', two: '두 사람 모두 하나씩 있다' }, sh: { none: '둘 다 없음', one: '한 사람', two: '둘 다 하나씩' }, out: { GM: 'none', IP: 'one', AR: 'two', DN: 'none' } },
     { id: 'kids', n: '아이 유전자 검사', q: '두 아이의 변이는?', fig: 'tube',
-      lab: { same1: '둘 다 같은 염기 변화 · 한 벌(이형접합)', two: '둘 다 두 벌(양쪽 대립유전자)', diff: '둘 다 한 벌이지만 서로 다른 염기 변화' }, out: { GM: 'same1', IP: 'same1', AR: 'two', DN: 'diff' } },
-    { id: 'sex', n: '아이 성별', q: '앓는 두 아이의 성별은?', fig: 'tube', lab: { mix: '아들 하나 · 딸 하나' }, out: { GM: 'mix', IP: 'mix', AR: 'mix', DN: 'mix' } },
+      lab: { same1: '둘 다 같은 염기 변화 · 한 벌(이형접합)', two: '둘 다 두 벌(양쪽 대립유전자)', diff: '둘 다 한 벌이지만 서로 다른 염기 변화' }, sh: { same1: '같은 변화 / 한 벌', two: '두 벌', diff: '다른 변화 / 한 벌' }, out: { GM: 'same1', IP: 'same1', AR: 'two', DN: 'diff' } },
+    { id: 'sex', n: '아이 성별', q: '앓는 두 아이의 성별은?', fig: 'tube', lab: { mix: '아들 하나 · 딸 하나' }, sh: { mix: '아들 · 딸' }, out: { GM: 'mix', IP: 'mix', AR: 'mix', DN: 'mix' } },
   ];
   const MOS_RULE = {
     GM: { blood: '변이는 부모의 생식선에만 있어 혈액에는 없다', kids: '한 생식선 세포 무리에서 나온 같은 변이를 받는다', sex: '상염색체라 성별과 상관없다' },
@@ -139,11 +142,11 @@
       ] },
   ];
 
-  // 문제 꼴(table)마다의 후보 · 기계 · 까닭 · 전제
+  // 문제 꼴(table)마다의 후보 · 기계 · 까닭 · 전제 · ladder = 따라 풀기에서 후보를 펴는 차례(헷갈리는 짝이 먼저 만난다)
   const SETS = {
-    mode: { names: MODE, mach: MODE_MACH, rule: MODE_RULE, assume: '드문 질환 · 침투도 완전 · 새 돌연변이 없음 · 우성 질환의 환자는 이형접합 · 「정상」 배우자는 보인자도 아님' },
-    sex: { names: SEX, mach: SEX_MACH, rule: SEX_RULE, assume: '드문 형질 · 형질 있는 남자는 이형접합(X · Y 연관은 하나뿐) · 「정상」 배우자의 집안에는 형질이 없음' },
-    mos: { names: MOS, mach: MOS_MACH, rule: MOS_RULE, assume: '부모 둘 다 증상 없음 · 두 아이는 같은 질환 · 따로 생긴 새 돌연변이가 우연히 같은 변화일 확률은 0 으로 봄' },
+    mode: { names: MODE, mach: MODE_MACH, rule: MODE_RULE, ladder: ['AR', 'XR', 'AD', 'XD', 'MT', 'YL'], assume: '드문 질환 · 침투도 완전 · 새 돌연변이 없음 · 우성 질환의 환자는 이형접합 · 「정상」 배우자는 보인자도 아님' },
+    sex: { names: SEX, mach: SEX_MACH, rule: SEX_RULE, ladder: ['XR', 'SI', 'SL', 'YL'], assume: '드문 형질 · 형질 있는 남자는 이형접합(X · Y 연관은 하나뿐) · 「정상」 배우자의 집안에는 형질이 없음' },
+    mos: { names: MOS, mach: MOS_MACH, rule: MOS_RULE, ladder: ['GM', 'IP', 'AR', 'DN'], assume: '부모 둘 다 증상 없음 · 두 아이는 같은 질환 · 따로 생긴 새 돌연변이가 우연히 같은 변화일 확률은 0 으로 봄' },
   };
 
   // 간섭 판의 기계(core.js 가 결과를 셈한다)

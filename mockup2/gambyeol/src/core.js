@@ -3,7 +3,8 @@
    후보 c 는 「지금까지 누른 기계마다, c 가 답이라면 냈을 결과가 나온 결과와 같을 때」 남는다(fits).
    답을 고르면: 결과와 어긋난 후보 → 틀림 · 아직 다른 후보도 남음 → 「아직 정할 수 없음」 · 하나만 남은 그 후보 → 풂.
    계산 문제(calc)는 기계가 중간값만 알려 주고, 고른 값이 답이 아니면 틀림(함정 한 줄).
-   시도 = 누른 기계 + 틀림 + 이른 답. 기준 = 문제마다 꼭 필요한 기계 수(need)의 합 + 여유(slack). */
+   시도 = 누른 기계 + 틀림 + 이른 답. 기준 = 문제마다 꼭 필요한 기계 수(need)의 합 + 여유(slack).
+   따라 풀기(화면이 차례를 짠다)는 round 에 o.cands(후보 몇만) · o.hidden(숨은 답) · o.key(3점 자료) · o.open(답을 펴 놓은 패) · o.pre(기계를 미리 돌림)를 준다. */
 (function (root) {
   'use strict';
   const D = root.DATA;
@@ -65,12 +66,12 @@
     const st = D.STAGES[stageId - 1], def = st.rounds[ri], R = rng(o.seed || 1);
     const S = { st: stageId, ri, def, type: def.type, kind: def.type === 'calc' ? 'calc' : 'deduce', runs: {}, order: [], step: 'ask', tests: 0, wrong: 0, early: 0, hint: false, crossed: {}, guide: false };
     if (def.type === 'table') {
-      const set = D.SETS[def.set]; S.set = set; S.cands = Object.keys(set.names); S.names = Object.assign({}, set.names);
+      const set = D.SETS[def.set]; S.set = set; S.cands = Object.keys(set.names).filter(c => !o.cands || o.cands.includes(c)); S.names = Object.assign({}, set.names);
       S.mach = set.mach.map(m => ({ id: m.id, n: m.n, q: m.q }));
-      if (o.guide && def.guide) { S.hidden = def.guide; S.guide = true; } else S.hidden = pickOne(S.cands.filter(c => c !== o.avoid), R);
+      if (o.hidden) S.hidden = o.hidden; else if (o.guide && def.guide) { S.hidden = def.guide; S.guide = true; } else S.hidden = pickOne(S.cands.filter(c => c !== o.avoid), R);
       S.assume = set.assume;
     } else if (def.type === 'tiles') {
-      const key = pickOne(def.pool, R), ds = D.CROSS[key]; S.ds = ds; S.dsKey = key; S.info = crossInfo(ds);
+      const key = o.key || pickOne(def.pool, R), ds = D.CROSS[key]; S.ds = ds; S.dsKey = key; S.info = crossInfo(ds);
       S.cands = GENES.slice(); S.names = { A: '가운데 A', B: '가운데 B', C: '가운데 C' }; S.hidden = S.info.mid;
       S.mach = shuffle(Object.keys(ds.tiles), R).map(t => ({ id: t, n: t, q: '' }));
       S.dist = shuffle(Object.keys(S.info.choices), R).map(k => ({ id: k, v: S.info.choices[k] }));
@@ -78,11 +79,13 @@
     } else if (def.type === 'interf') {
       S.cands = def.cands.slice(); S.names = {}; S.cands.forEach(c => { S.names[c] = '간섭 ' + dec(Q(c)); });
       S.mach = def.mach.map(m => ({ id: m, n: D.INTERF_MACH[m].n, q: D.INTERF_MACH[m].q })); S.broken = def.broken || null;
-      S.hidden = pickOne(def.pool, R); S.assume = `차례 A–B–C · A–B ${def.d1} cM(센티모건) · B–C ${def.d2} cM · 자손 ${def.N}`;
+      S.hidden = o.hidden || pickOne(def.pool, R); S.assume = `차례 A–B–C · A–B ${def.d1} cM(센티모건) · B–C ${def.d2} cM · 자손 ${def.N}`;
     } else {
       S.cands = shuffle(Object.keys(def.cands), R); S.names = {}; S.cands.forEach(c => { S.names[c] = (def.shows && def.shows[c]) || c.replace('%', ' %'); });
       S.mach = (def.probes || []).map(p => ({ id: p.id, n: p.n, q: '' })); S.hidden = def.ans; S.assume = def.note || '';
     }
+    if (o.open || o.pre) S.mach.forEach(m => { S.runs[m.id] = out(S, m.id, S.hidden); S.order.push(m.id); });      // 시도로 세지 않는다
+    if (o.open) { S.open = true; S.step = 'done'; }
     return S;
   }
 
